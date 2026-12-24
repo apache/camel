@@ -232,6 +232,10 @@ final class AiProviderSelector {
         if (client.detectEndpoint()) {
             return null;
         }
+        String rejected = client.keyRejectedMessage();
+        if (rejected != null) {
+            return rejected + " Or press Ctrl+P to choose another provider.";
+        }
         if (url != null && !url.isBlank()) {
             return "The LLM at " + url + " does not answer. A URL that is set is the only one tried: start the LLM there,"
                    + " or press Ctrl+P to choose another provider.";

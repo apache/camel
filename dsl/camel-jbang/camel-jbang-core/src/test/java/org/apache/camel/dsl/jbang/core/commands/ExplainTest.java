@@ -133,6 +133,18 @@ class ExplainTest extends CamelCommandBaseTestSupport {
         assertThat(printer.getStderr()).contains("  API Key: ****abcd").doesNotContain("sk-1234567890");
     }
 
+    /**
+     * CAMEL-27597: a server that refuses the key is there: the command says that the key is the problem.
+     */
+    @Test
+    void aRejectedKeyIsReported() throws Exception {
+        llm.reply("/api/tags", 404, "").reply("/v1/models", 403, "");
+
+        assertThat(openAiCommand(route.toString(), "--api-key=sk-wrong").doCall()).isEqualTo(1);
+        assertThat(printer.getStderr()).contains("answers, but rejects the API key (HTTP 403)")
+                .doesNotContain("not running or not reachable");
+    }
+
     @Test
     void unknownFormatIsAUsageError() {
         Explain command = command(route.toString(), "--format=json");
