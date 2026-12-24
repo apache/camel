@@ -4663,3 +4663,13 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-pgevent - the channel is the whole last segment of the URI path
+
+The channel of a `pgevent` endpoint is now the whole last segment of the URI path. Before, the channel ended at the
+first character that is not a letter, digit or underscore, so `pgevent://myhost/mydb/my-channel` used the channel `my`.
+Now the producer sends to `my-channel`, and the consumer fails to start, as it accepts only letters, digits and
+underscores.
+
+The short form `pgevent:mydb/mychannel` now connects to the database `mydb` on localhost and uses the channel
+`mychannel`. Before, it used the channel `mydb`.
