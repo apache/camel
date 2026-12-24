@@ -4663,3 +4663,13 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-dapr - an unknown httpExtension fails, the pubSub consumer requires pubSubName and topic
+
+A text value of the `httpExtension` option or of the `CamelDaprHttpExtension` header that is not an HTTP method
+(`GET`, `POST`, `PUT`, `DELETE`, `PATCH`, `HEAD`, `CONNECT`, `OPTIONS`, `TRACE` or `NONE`, in any case) now fails with an
+`IllegalArgumentException`, so an endpoint with such an `httpExtension` option fails to start. Before, it was
+converted to `HttpExtension.NONE` without a warning, and `PATCH` was converted to `NONE` too.
+
+The `pubSub` consumer now fails to start without the `pubSubName` or the `topic` option also when the `previewClient`
+option is set. Before, it subscribed with a `null` name or topic.
