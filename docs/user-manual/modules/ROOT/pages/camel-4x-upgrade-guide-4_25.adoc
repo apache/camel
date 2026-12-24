@@ -4663,3 +4663,11 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-azure-eventhubs - prefetchCount applies to the consumer, CamelMessageTimestamp has milliseconds
+
+The `prefetchCount` option is now passed to the `EventProcessorClient` of the consumer (before, it always used the
+Azure SDK default of 500). A value outside 1 to 8000 now makes the consumer fail to start.
+
+The `CamelMessageTimestamp` header of the consumer now keeps the milliseconds of the enqueued time of the event.
+Before, the time was cut to the second (the last three digits were always 0).

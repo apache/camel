@@ -387,8 +387,7 @@ public interface EventHubsEndpointBuilderFactory {
         /**
          * The number of events that the Event Hubs client receives and queues
          * locally for each partition, ahead of their processing, from 1 to
-         * 8000. Note: the consumer does not pass this option to its
-         * EventProcessorClient, which uses its own default of 500.
+         * 8000.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -405,8 +404,7 @@ public interface EventHubsEndpointBuilderFactory {
         /**
          * The number of events that the Event Hubs client receives and queues
          * locally for each partition, ahead of their processing, from 1 to
-         * 8000. Note: the consumer does not pass this option to its
-         * EventProcessorClient, which uses its own default of 500.
+         * 8000.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1404,7 +1402,7 @@ public interface EventHubsEndpointBuilderFactory {
          * EventData.getOffset(): a Long, or null when the offset is not a
          * number.
          * 
-         * The option is a: {@code Integer} type.
+         * The option is a: {@code Long} type.
          * 
          * Group: consumer
          * 
@@ -1455,7 +1453,7 @@ public interface EventHubsEndpointBuilderFactory {
         }
         /**
          * The time at which the event was enqueued, in milliseconds since the
-         * epoch, with second precision (the last three digits are always 0).
+         * epoch.
          * 
          * The option is a: {@code long} type.
          * 

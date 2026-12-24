@@ -61,7 +61,7 @@ public final class EventHubsConstants {
     @Metadata(label = "consumer",
               description = "The offset of the event in its partition, from the deprecated EventData.getOffset(): a Long,"
                             + " or null when the offset is not a number.",
-              javaType = "Integer")
+              javaType = "Long")
     public static final String OFFSET = HEADER_PREFIX + "Offset";
     /**
      * The instant (in UTC) at which the event was enqueued in its partition.
@@ -88,12 +88,10 @@ public final class EventHubsConstants {
               javaType = "Map<String, Object>")
     public static final String METADATA = HEADER_PREFIX + "Metadata";
     /**
-     * The time at which the event was enqueued, in milliseconds since the epoch, with second precision (the last three
-     * digits are always 0).
+     * The time at which the event was enqueued, in milliseconds since the epoch.
      */
     @Metadata(label = "consumer",
-              description = "The time at which the event was enqueued, in milliseconds since the epoch, with second precision"
-                            + " (the last three digits are always 0).",
+              description = "The time at which the event was enqueued, in milliseconds since the epoch.",
               javaType = "long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     /**

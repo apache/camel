@@ -157,7 +157,7 @@ public class EventHubsConsumer extends DefaultConsumer implements ShutdownAware 
         message.setHeader(EventHubsConstants.ENQUEUED_TIME, eventContext.getEventData().getEnqueuedTime());
         message.setHeader(EventHubsConstants.SEQUENCE_NUMBER, eventContext.getEventData().getSequenceNumber());
         if (eventContext.getEventData().getEnqueuedTime() != null) {
-            long ts = eventContext.getEventData().getEnqueuedTime().getEpochSecond() * 1000;
+            long ts = eventContext.getEventData().getEnqueuedTime().toEpochMilli();
             message.setHeader(EventHubsConstants.MESSAGE_TIMESTAMP, ts);
         }
         message.setHeader(EventHubsConstants.METADATA, eventContext.getEventData().getProperties());
