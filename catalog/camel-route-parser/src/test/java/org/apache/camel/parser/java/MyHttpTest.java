@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Disabled // on purpose to ignore
-public class MyNettyTest extends CamelTestSupport {
+public class MyHttpTest extends CamelTestSupport {
 
     public int getNextPort() {
         return 8080;
@@ -42,10 +42,10 @@ public class MyNettyTest extends CamelTestSupport {
 
             @Override
             public void configure() {
-                from("netty-http:http://0.0.0.0:{{port}}/foo")
+                from("undertow:http://0.0.0.0:{{port}}/foo")
                         .to("mock:input1")
-                        .to("netty-http:http://0.0.0.0:" + port2 + "/bar");
-                from("netty-http:http://0.0.0.0:" + port2 + "/bar")
+                        .to("http://0.0.0.0:" + port2 + "/bar");
+                from("undertow:http://0.0.0.0:" + port2 + "/bar")
                         .to("mock:input2")
                         .transform().constant("Bye World");
             }

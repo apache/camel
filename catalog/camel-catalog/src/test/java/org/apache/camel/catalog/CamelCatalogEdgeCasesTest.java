@@ -109,13 +109,13 @@ public class CamelCatalogEdgeCasesTest {
         result = catalog.validateEndpointProperties("jms:queue:{{sys:Q}}");
         assertTrue(result.isSuccess(), result.summaryErrorMessage(false));
 
-        result = catalog.validateEndpointProperties("netty-http:http://foo.{{env:NS:default}}.svc/x");
+        result = catalog.validateEndpointProperties("ftp:foo.{{env:NS:default}}.svc/x");
         assertTrue(result.isSuccess(), result.summaryErrorMessage(false));
 
         Map<String, String> map = catalog.endpointProperties("kafka:{{env:TOPIC}}");
         assertEquals("{{env:TOPIC}}", map.get("topic"));
 
-        map = catalog.endpointProperties("netty-http:http://foo.{{env:NS:default}}.svc:8080/x");
+        map = catalog.endpointProperties("ftp:foo.{{env:NS:default}}.svc:8080/x");
         assertEquals("foo.{{env:NS:default}}.svc", map.get("host"));
         assertEquals("8080", map.get("port"));
     }
