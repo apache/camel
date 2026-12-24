@@ -450,13 +450,13 @@ The `salesforce:application-json` data type transformer converts Salesforce resp
 
 * A Salesforce DTO body (such as an `SObject`, a `GlobalObjects`, a `CreateSObjectResult`, a `Limits`, an `Approvals`, a composite response, a `PlatformEvent` or a Bulk API `JobInfo`) -- serializes it with the Salesforce Jackson `ObjectMapper`.
 * A Jackson `JsonNode` body -- serializes it, preserving its field names.
-* A `List` or `Iterable` body, or a `Map` body -- serializes it as a JSON array or object. Elements and values may be DTOs or plain values, mirroring the MongoDB JSON transformer.
+* A `List` or `Iterable` body, or a `Map` body -- serializes it as a JSON array or object. The streaming `subscribe` consumer delivers push topic records and change events as a Map.
 * A `String`, `byte[]` or `InputStream` body -- passes through unchanged, so raw payloads are left as they are.
 * Other body types pass through unchanged without a `Content-Type` header.
 
 The transformer sets the `Content-Type` header to `application/json` when it converts a body.
 
-Streamed query results are not converted: with `streamQueryResult=true` the body is an `Iterator` of records, which passes through unchanged. Use the transformer on a non-streamed query result instead, or convert each record as it is consumed.
+Streamed query results are not converted: with `streamQueryResult=true` the body is an `Iterator` of records, which passes through unchanged. Use the transformer on a non-streamed query result instead, or convert each record as it is consumed. A `pubSubSubscribe` event deserialized as an Avro `GenericRecord` (the `AVRO`/`GENERIC_RECORD` types) also passes through unchanged.
 
 The following YAML route transforms a Salesforce response to JSON:
 
