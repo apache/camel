@@ -3924,6 +3924,19 @@ back as before. An endpoint that sets `kex` or `keyExchangeProtocols` is unaffec
 sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256,mlkem1024nistp384-sha384,mlkem768nistp256-sha256,curve25519-sha256,curve25519-sha256@libssh.org,curve448-sha512,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group18-sha512,diffie-hellman-group17-sha512,diffie-hellman-group16-sha512,diffie-hellman-group15-sha512,diffie-hellman-group14-sha256
 ----
 
+=== camel-xml-jaxp - closing the XMLStreamReader or XMLEventReader of a File closes the file
+
+The type converters from a `File` to `XMLStreamReader` and to `XMLEventReader` open the file. Closing the reader did
+not close the file: by their contract, `XMLStreamReader.close()` and `XMLEventReader.close()` leave the input open.
+So the file could stay open, at least until a garbage collection. Windows does not delete or move such a file. A file
+endpoint could then get the same file again. Closing the reader now closes the file too.
+
+For a `File`, the converter to `XMLStreamReader` now returns a `StreamReaderDelegate`, and the converter to
+`XMLEventReader` returns an `EventReaderDelegate`. Code that casts such a reader to a type of the StAX implementation,
+such as `XMLStreamReader2`, now fails. An `instanceof` check for such a type is now false. When the reader is one of
+these delegates, call its `getParent()` to get the reader of the implementation. Still close the reader itself, as
+closing its parent does not close the file.
+
 === camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
 
 The `XmlStringHelper` class, added in Camel 4.24 for the XML functions of the Simple language, is moved from
