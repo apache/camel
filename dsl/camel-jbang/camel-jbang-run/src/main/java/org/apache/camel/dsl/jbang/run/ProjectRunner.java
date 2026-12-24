@@ -170,6 +170,11 @@ public class ProjectRunner extends ProjectExporter {
     public RunningIntegration start(RunRequest request) throws Exception {
         // camel run . or camel run dirName, and the runtime of an existing Maven project, which cannot run in this JVM
         Path dir = RunPipeline.detectDirectory(request);
+        if (dir != null) {
+            // the directory has the application properties of the run: in this JVM, and of the project that a run with
+            // Maven exports (Quarkus and Spring Boot read those of the current directory instead, CAMEL-28408)
+            request.baseDir = dir;
+        }
         RunPipeline.detectRuntime(request);
         String packagingError = request.packagingError();
         if (packagingError != null) {
@@ -182,10 +187,6 @@ public class ProjectRunner extends ProjectExporter {
         } else if (request.runtime == RuntimeType.springBoot) {
             return new SpringBootRunner(this, request).start();
         } else if (request.runtime == RuntimeType.jbang) {
-            // the directory has the application properties of a run in this JVM (a run with Maven exports its files)
-            if (dir != null) {
-                request.baseDir = dir;
-            }
             return configure(request).start();
         }
         throw new IllegalArgumentException("Cannot run the runtime " + request.runtime + " with ProjectRunner");
