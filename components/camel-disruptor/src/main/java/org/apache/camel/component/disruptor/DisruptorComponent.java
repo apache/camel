@@ -48,7 +48,7 @@ public class DisruptorComponent extends DefaultComponent {
     private int bufferSize = -1;
     @Metadata(label = "consumer", defaultValue = "1",
               description = "The default of the endpoint option concurrentConsumers: the number of threads that process the"
-                            + " exchanges of each consumer. A value less than 1 is rejected.")
+                            + " exchanges of each consumer. A consumer with a value less than 1 fails to start.")
     private int defaultConcurrentConsumers = 1;
     @Metadata(label = "consumer",
               description = "The default of the endpoint option multipleConsumers: whether more than one consumer may consume"
@@ -90,7 +90,12 @@ public class DisruptorComponent extends DefaultComponent {
                                                + MAX_CONCURRENT_CONSUMERS + " was " + concurrentConsumers);
         }
 
-        validateConcurrentConsumers(concurrentConsumers);
+        // a value of 0 is accepted here, as it only matters for a consumer (see DisruptorEndpoint#createConsumer)
+        if (concurrentConsumers < 0) {
+            throw new IllegalArgumentException(
+                    "concurrentConsumers found to be " + concurrentConsumers
+                                               + ", must be greater than 0");
+        }
 
         int size = 0;
         if (parameters.containsKey("size")) {
@@ -263,7 +268,7 @@ public class DisruptorComponent extends DefaultComponent {
 
     /**
      * The default of the endpoint option concurrentConsumers: the number of threads that process the exchanges of each
-     * consumer. A value less than 1 is rejected.
+     * consumer. A consumer with a value less than 1 fails to start.
      */
     public void setDefaultConcurrentConsumers(final int defaultConcurrentConsumers) {
         this.defaultConcurrentConsumers = defaultConcurrentConsumers;

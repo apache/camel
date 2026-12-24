@@ -4666,6 +4666,5 @@ because the URI path of every endpoint sets the ID of the secret. Set the ID of 
 
 === camel-disruptor - concurrentConsumers must be at least 1
 
-An endpoint of `camel-disruptor` or `camel-disruptor-vm` with `concurrentConsumers=0` (or a component with
-`defaultConcurrentConsumers=0`) now fails to be created. Before, it was accepted, and a consumer of such an endpoint
-had no thread to process the exchanges, so the exchanges sent to it stayed pending forever.
+A consumer of `camel-disruptor` or `camel-disruptor-vm` with `concurrentConsumers` (or the component
+`defaultConcurrentConsumers`) below 1 now fails to start.

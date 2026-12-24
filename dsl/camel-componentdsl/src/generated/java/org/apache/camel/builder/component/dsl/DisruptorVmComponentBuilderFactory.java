@@ -105,8 +105,8 @@ public interface DisruptorVmComponentBuilderFactory {
         
         /**
          * The default of the endpoint option concurrentConsumers: the number of
-         * threads that process the exchanges of each consumer. A value less
-         * than 1 is rejected.
+         * threads that process the exchanges of each consumer. A consumer with
+         * a value less than 1 fails to start.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 

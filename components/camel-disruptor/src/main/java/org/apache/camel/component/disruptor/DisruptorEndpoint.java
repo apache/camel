@@ -92,7 +92,7 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
                             + " an LMAX Disruptor event handler that sees every exchange and processes only those whose ring"
                             + " buffer sequence modulo concurrentConsumers is its index, so the exchanges are spread round-robin"
                             + " over the threads. With multipleConsumers, each consumer has this number of threads. A value"
-                            + " less than 1 or greater than 500 is rejected.")
+                            + " greater than 500 is rejected, and a consumer with a value less than 1 fails to start.")
     private int concurrentConsumers = 1;
     @UriParam(label = "consumer",
               description = "Whether more than one consumer (route) may consume from this endpoint, for publish-subscribe"
@@ -185,7 +185,8 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
      * The number of threads that process the exchanges of each consumer of this endpoint. Each thread is an LMAX
      * Disruptor event handler that sees every exchange and processes only those whose ring buffer sequence modulo
      * concurrentConsumers is its index, so the exchanges are spread round-robin over the threads. With
-     * multipleConsumers, each consumer has this number of threads. A value less than 1 or greater than 500 is rejected.
+     * multipleConsumers, each consumer has this number of threads. A value greater than 500 is rejected, and a consumer
+     * with a value less than 1 fails to start.
      */
     public void setConcurrentConsumers(int concurrentConsumers) {
         this.concurrentConsumers = concurrentConsumers;
