@@ -4664,13 +4664,7 @@ The `secretId` option of the `cyberark-vault` component (not of the endpoint) is
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
 
-=== camel-atom and camel-rss - the default delay of the consumer is 60 seconds
-
-The default `delay` of the `atom` and `rss` consumers is now 60000 ms (60 seconds), as the documentation of both
-components says. Before, the consumers polled the feed every 500 ms, the default of the scheduled poll consumers. Set
-`delay=500` on the endpoint to keep the old polling rate. With `throttleEntries=true` (the default) each poll routes one
-entry, so the entries of a feed are now routed one per minute; set a lower `delay` or `throttleEntries=false` to route
-them faster.
+=== camel-atom - the idempotent strategy compares the dates with their time zone offset
 
 The default idempotent strategy of `atom` now compares the updated (or published) dates of the entries with their time
 zone offset, as the feed reader parses them. Before, the offset was dropped and the time was read in the time zone of

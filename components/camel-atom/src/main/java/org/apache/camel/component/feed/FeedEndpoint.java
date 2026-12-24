@@ -16,8 +16,6 @@
  */
 package org.apache.camel.component.feed;
 
-import java.util.concurrent.TimeUnit;
-
 import org.apache.camel.Consumer;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -26,7 +24,6 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultPollingEndpoint;
-import org.apache.camel.support.ScheduledPollConsumer;
 import org.apache.camel.util.ObjectHelper;
 
 /**
@@ -69,10 +66,6 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
                             + " poll reads the feed and routes all its entries (for Atom, those that pass the idempotent"
                             + " check).")
     private boolean throttleEntries = true;
-    // the default delay of the scheduled poll consumers (500 ms) is too often for polling a feed
-    @UriParam(defaultValue = "" + FeedPollingConsumer.DEFAULT_CONSUMER_DELAY, label = "consumer,scheduler",
-              description = "Milliseconds before the next poll.")
-    private long delay = -1;
 
     protected FeedEndpoint() {
     }
@@ -97,36 +90,10 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
         } else {
             answer = createPollingConsumer(this, processor);
         }
+
+        // the delay option of the endpoint (default 500 millis) sets the delay of the consumer
         configureConsumer(answer);
         return answer;
-    }
-
-    @Override
-    protected void doConfigureConsumer(Consumer consumer) {
-        super.doConfigureConsumer(consumer);
-        if (delay < 0 && consumer instanceof ScheduledPollConsumer spc) {
-            // the delay is not set, so use the default of the feed components (in the time unit of the consumer)
-            spc.setDelay(Math.max(1, getTimeUnit().convert(FeedPollingConsumer.DEFAULT_CONSUMER_DELAY, TimeUnit.MILLISECONDS)));
-        }
-    }
-
-    @Override
-    public long getDelay() {
-        return delay;
-    }
-
-    /**
-     * Milliseconds before the next poll.
-     */
-    @Override
-    public void setDelay(long delay) {
-        super.setDelay(delay);
-        this.delay = delay;
-    }
-
-    @Override
-    public long getDefaultDelay() {
-        return FeedPollingConsumer.DEFAULT_CONSUMER_DELAY;
     }
 
     protected abstract FeedPollingConsumer createPollingConsumer(FeedEndpoint feedEndpoint, Processor processor)

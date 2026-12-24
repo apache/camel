@@ -385,7 +385,7 @@ public interface AtomEndpointBuilderFactory {
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 60000
+         * Default: 500
          * Group: scheduler
          * 
          * @param delay the value to set
@@ -400,7 +400,7 @@ public interface AtomEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 60000
+         * Default: 500
          * Group: scheduler
          * 
          * @param delay the value to set
