@@ -65,6 +65,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "databasePort": getOrCreateConfiguration(target).setDatabasePort(property(camelContext, int.class, value)); return true;
         case "databasequerytimeoutms":
         case "databaseQueryTimeoutMs": getOrCreateConfiguration(target).setDatabaseQueryTimeoutMs(property(camelContext, int.class, value)); return true;
+        case "databaseshutdowndraintimeoutms":
+        case "databaseShutdownDrainTimeoutMs": getOrCreateConfiguration(target).setDatabaseShutdownDrainTimeoutMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "databasesslcert":
         case "databaseSslcert": getOrCreateConfiguration(target).setDatabaseSslcert(property(camelContext, java.lang.String.class, value)); return true;
         case "databasesslfactory":
@@ -153,6 +155,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "notificationEnabledChannels": getOrCreateConfiguration(target).setNotificationEnabledChannels(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": getOrCreateConfiguration(target).setNotificationHttpAllowPrivateNetworks(property(camelContext, boolean.class, value)); return true;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": getOrCreateConfiguration(target).setNotificationHttpAuthorization(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpretries":
         case "notificationHttpRetries": getOrCreateConfiguration(target).setNotificationHttpRetries(property(camelContext, int.class, value)); return true;
         case "notificationhttptimeoutms":
@@ -227,6 +231,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "schemaRefreshMode": getOrCreateConfiguration(target).setSchemaRefreshMode(property(camelContext, java.lang.String.class, value)); return true;
         case "signaldatacollection":
         case "signalDataCollection": getOrCreateConfiguration(target).setSignalDataCollection(property(camelContext, java.lang.String.class, value)); return true;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": getOrCreateConfiguration(target).setSignalDataCollectionValidationEnabled(property(camelContext, boolean.class, value)); return true;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": getOrCreateConfiguration(target).setSignalEmitFailureBackoffMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "signalemitfailuremaxretries":
@@ -301,6 +307,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "streamingDelayMs": getOrCreateConfiguration(target).setStreamingDelayMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "tableexcludelist":
         case "tableExcludeList": getOrCreateConfiguration(target).setTableExcludeList(property(camelContext, java.lang.String.class, value)); return true;
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": getOrCreateConfiguration(target).setTableFilterExcludedCacheSize(property(camelContext, int.class, value)); return true;
         case "tableignorebuiltin":
         case "tableIgnoreBuiltin": getOrCreateConfiguration(target).setTableIgnoreBuiltin(property(camelContext, boolean.class, value)); return true;
         case "tableincludelist":
@@ -364,6 +372,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "databasePort": return int.class;
         case "databasequerytimeoutms":
         case "databaseQueryTimeoutMs": return int.class;
+        case "databaseshutdowndraintimeoutms":
+        case "databaseShutdownDrainTimeoutMs": return long.class;
         case "databasesslcert":
         case "databaseSslcert": return java.lang.String.class;
         case "databasesslfactory":
@@ -452,6 +462,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "notificationEnabledChannels": return java.lang.String.class;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return boolean.class;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return java.lang.String.class;
         case "notificationhttpretries":
         case "notificationHttpRetries": return int.class;
         case "notificationhttptimeoutms":
@@ -526,6 +538,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "schemaRefreshMode": return java.lang.String.class;
         case "signaldatacollection":
         case "signalDataCollection": return java.lang.String.class;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return boolean.class;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return long.class;
         case "signalemitfailuremaxretries":
@@ -600,6 +614,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "streamingDelayMs": return long.class;
         case "tableexcludelist":
         case "tableExcludeList": return java.lang.String.class;
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": return int.class;
         case "tableignorebuiltin":
         case "tableIgnoreBuiltin": return boolean.class;
         case "tableincludelist":
@@ -664,6 +680,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "databasePort": return getOrCreateConfiguration(target).getDatabasePort();
         case "databasequerytimeoutms":
         case "databaseQueryTimeoutMs": return getOrCreateConfiguration(target).getDatabaseQueryTimeoutMs();
+        case "databaseshutdowndraintimeoutms":
+        case "databaseShutdownDrainTimeoutMs": return getOrCreateConfiguration(target).getDatabaseShutdownDrainTimeoutMs();
         case "databasesslcert":
         case "databaseSslcert": return getOrCreateConfiguration(target).getDatabaseSslcert();
         case "databasesslfactory":
@@ -752,6 +770,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "notificationEnabledChannels": return getOrCreateConfiguration(target).getNotificationEnabledChannels();
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return getOrCreateConfiguration(target).isNotificationHttpAllowPrivateNetworks();
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return getOrCreateConfiguration(target).getNotificationHttpAuthorization();
         case "notificationhttpretries":
         case "notificationHttpRetries": return getOrCreateConfiguration(target).getNotificationHttpRetries();
         case "notificationhttptimeoutms":
@@ -826,6 +846,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "schemaRefreshMode": return getOrCreateConfiguration(target).getSchemaRefreshMode();
         case "signaldatacollection":
         case "signalDataCollection": return getOrCreateConfiguration(target).getSignalDataCollection();
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return getOrCreateConfiguration(target).isSignalDataCollectionValidationEnabled();
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return getOrCreateConfiguration(target).getSignalEmitFailureBackoffMs();
         case "signalemitfailuremaxretries":
@@ -900,6 +922,8 @@ public class DebeziumPostgresComponentConfigurer extends PropertyConfigurerSuppo
         case "streamingDelayMs": return getOrCreateConfiguration(target).getStreamingDelayMs();
         case "tableexcludelist":
         case "tableExcludeList": return getOrCreateConfiguration(target).getTableExcludeList();
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": return getOrCreateConfiguration(target).getTableFilterExcludedCacheSize();
         case "tableignorebuiltin":
         case "tableIgnoreBuiltin": return getOrCreateConfiguration(target).isTableIgnoreBuiltin();
         case "tableincludelist":

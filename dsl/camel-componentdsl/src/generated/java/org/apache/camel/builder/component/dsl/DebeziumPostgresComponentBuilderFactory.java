@@ -510,7 +510,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Default:
-         * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
+         * .*secret$|.*password$|.*token$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$|.*authorization$
          * Group: postgres
          * 
          * &#64;param customSanitizePattern the value to set
@@ -651,6 +651,30 @@ public interface DebeziumPostgresComponentBuilderFactory {
          */
         default DebeziumPostgresComponentBuilder databaseQueryTimeoutMs(int databaseQueryTimeoutMs) {
             doSetProperty("databaseQueryTimeoutMs", databaseQueryTimeoutMs);
+            return this;
+        }
+    
+        
+        /**
+         * Maximum time in milliseconds that the connector keeps reading the
+         * replication stream after the database server terminates the
+         * connector's regular JDBC connection with SQLSTATE 57P01
+         * (admin_shutdown), for example during a fast shutdown, so that
+         * delivered changes can be confirmed before the server stops. A value
+         * above the sum of the runtime's offset commit interval and
+         * status.update.interval.ms is a safe margin. Ignored when
+         * lsn.flush.mode is manual. The default value of 0 disables draining.
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Default: 0ms
+         * Group: postgres
+         * 
+         * &#64;param databaseShutdownDrainTimeoutMs the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumPostgresComponentBuilder databaseShutdownDrainTimeoutMs(long databaseShutdownDrainTimeoutMs) {
+            doSetProperty("databaseShutdownDrainTimeoutMs", databaseShutdownDrainTimeoutMs);
             return this;
         }
     
@@ -1464,6 +1488,23 @@ public interface DebeziumPostgresComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The complete value of the Authorization header sent with every HTTP
+         * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'.
+         * Omitted when unset.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: postgres
+         * 
+         * &#64;param notificationHttpAuthorization the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumPostgresComponentBuilder notificationHttpAuthorization(java.lang.String notificationHttpAuthorization) {
+            doSetProperty("notificationHttpAuthorization", notificationHttpAuthorization);
+            return this;
+        }
+    
         
         /**
          * Number of retries after the first failed HTTP notification delivery
@@ -1964,6 +2005,24 @@ public interface DebeziumPostgresComponentBuilderFactory {
          */
         default DebeziumPostgresComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
+            return this;
+        }
+    
+        
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: postgres
+         * 
+         * &#64;param signalDataCollectionValidationEnabled the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumPostgresComponentBuilder signalDataCollectionValidationEnabled(boolean signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
             return this;
         }
     
@@ -2690,6 +2749,25 @@ public interface DebeziumPostgresComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Group: postgres
+         * 
+         * &#64;param tableFilterExcludedCacheSize the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumPostgresComponentBuilder tableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
+            return this;
+        }
+    
         
         /**
          * Flag specifying whether built-in tables should be ignored.
@@ -2927,6 +3005,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
             case "databasePassword": getOrCreateConfiguration((DebeziumPostgresComponent) component).setDatabasePassword((java.lang.String) value); return true;
             case "databasePort": getOrCreateConfiguration((DebeziumPostgresComponent) component).setDatabasePort((int) value); return true;
             case "databaseQueryTimeoutMs": getOrCreateConfiguration((DebeziumPostgresComponent) component).setDatabaseQueryTimeoutMs((int) value); return true;
+            case "databaseShutdownDrainTimeoutMs": getOrCreateConfiguration((DebeziumPostgresComponent) component).setDatabaseShutdownDrainTimeoutMs((long) value); return true;
             case "databaseSslcert": getOrCreateConfiguration((DebeziumPostgresComponent) component).setDatabaseSslcert((java.lang.String) value); return true;
             case "databaseSslfactory": getOrCreateConfiguration((DebeziumPostgresComponent) component).setDatabaseSslfactory((java.lang.String) value); return true;
             case "databaseSslkey": getOrCreateConfiguration((DebeziumPostgresComponent) component).setDatabaseSslkey((java.lang.String) value); return true;
@@ -2969,6 +3048,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
             case "messagePrefixIncludeList": getOrCreateConfiguration((DebeziumPostgresComponent) component).setMessagePrefixIncludeList((java.lang.String) value); return true;
             case "notificationEnabledChannels": getOrCreateConfiguration((DebeziumPostgresComponent) component).setNotificationEnabledChannels((java.lang.String) value); return true;
             case "notificationHttpAllowPrivateNetworks": getOrCreateConfiguration((DebeziumPostgresComponent) component).setNotificationHttpAllowPrivateNetworks((boolean) value); return true;
+            case "notificationHttpAuthorization": getOrCreateConfiguration((DebeziumPostgresComponent) component).setNotificationHttpAuthorization((java.lang.String) value); return true;
             case "notificationHttpRetries": getOrCreateConfiguration((DebeziumPostgresComponent) component).setNotificationHttpRetries((int) value); return true;
             case "notificationHttpTimeoutMs": getOrCreateConfiguration((DebeziumPostgresComponent) component).setNotificationHttpTimeoutMs((int) value); return true;
             case "notificationHttpUrl": getOrCreateConfiguration((DebeziumPostgresComponent) component).setNotificationHttpUrl((java.lang.String) value); return true;
@@ -2996,6 +3076,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
             case "schemaNameAdjustmentMode": getOrCreateConfiguration((DebeziumPostgresComponent) component).setSchemaNameAdjustmentMode((java.lang.String) value); return true;
             case "schemaRefreshMode": getOrCreateConfiguration((DebeziumPostgresComponent) component).setSchemaRefreshMode((java.lang.String) value); return true;
             case "signalDataCollection": getOrCreateConfiguration((DebeziumPostgresComponent) component).setSignalDataCollection((java.lang.String) value); return true;
+            case "signalDataCollectionValidationEnabled": getOrCreateConfiguration((DebeziumPostgresComponent) component).setSignalDataCollectionValidationEnabled((boolean) value); return true;
             case "signalEmitFailureBackoffMs": getOrCreateConfiguration((DebeziumPostgresComponent) component).setSignalEmitFailureBackoffMs((long) value); return true;
             case "signalEmitFailureMaxRetries": getOrCreateConfiguration((DebeziumPostgresComponent) component).setSignalEmitFailureMaxRetries((int) value); return true;
             case "signalEnabledChannels": getOrCreateConfiguration((DebeziumPostgresComponent) component).setSignalEnabledChannels((java.lang.String) value); return true;
@@ -3033,6 +3114,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
             case "statusUpdateIntervalMs": getOrCreateConfiguration((DebeziumPostgresComponent) component).setStatusUpdateIntervalMs((int) value); return true;
             case "streamingDelayMs": getOrCreateConfiguration((DebeziumPostgresComponent) component).setStreamingDelayMs((long) value); return true;
             case "tableExcludeList": getOrCreateConfiguration((DebeziumPostgresComponent) component).setTableExcludeList((java.lang.String) value); return true;
+            case "tableFilterExcludedCacheSize": getOrCreateConfiguration((DebeziumPostgresComponent) component).setTableFilterExcludedCacheSize((int) value); return true;
             case "tableIgnoreBuiltin": getOrCreateConfiguration((DebeziumPostgresComponent) component).setTableIgnoreBuiltin((boolean) value); return true;
             case "tableIncludeList": getOrCreateConfiguration((DebeziumPostgresComponent) component).setTableIncludeList((java.lang.String) value); return true;
             case "timePrecisionMode": getOrCreateConfiguration((DebeziumPostgresComponent) component).setTimePrecisionMode((java.lang.String) value); return true;
