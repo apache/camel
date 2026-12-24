@@ -216,10 +216,10 @@ public interface MinioComponentBuilderFactory {
     
         
         /**
-         * Whether the consumer closes the stream that it read the content of
-         * the object from, when the exchange is done. Only used when
-         * includeBody is true. If false, the consumer does not close the
-         * stream.
+         * Whether the consumer closes the stream of the object when the
+         * exchange is done. Deprecation note: Not used: the consumer always
+         * closes the stream right after it read the content of the object into
+         * the body.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -229,6 +229,7 @@ public interface MinioComponentBuilderFactory {
          * &#64;param autoCloseBody the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default MinioComponentBuilder autoCloseBody(boolean autoCloseBody) {
             doSetProperty("autoCloseBody", autoCloseBody);
             return this;
@@ -322,8 +323,9 @@ public interface MinioComponentBuilderFactory {
     
         /**
          * The bucket that the consumer moves the consumed objects to, with
-         * moveAfterRead, which requires it. The producer reads the bucket of
-         * copyObject from the CamelMinioDestinationBucketName header instead.
+         * moveAfterRead, which requires it: the consumer fails to start without
+         * it. The producer reads the bucket of copyObject from the
+         * CamelMinioDestinationBucketName header instead.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -396,8 +398,8 @@ public interface MinioComponentBuilderFactory {
         /**
          * Whether the listing requests of the consumer ask for the user
          * metadata of the objects (a MinIO extension of ListObjectsV2). The
-         * consumer does not set this metadata on the message. The listing fails
-         * if useVersion1 or includeVersions is also true.
+         * consumer does not set this metadata on the message. The consumer
+         * fails to start if useVersion1 or includeVersions is also true.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -433,8 +435,8 @@ public interface MinioComponentBuilderFactory {
     
         /**
          * The number of bytes of the object, from offset, that the consumer
-         * gets. With moveAfterRead, the consumer copies only these bytes. The
-         * default 0 means up to the end of the object.
+         * gets. With moveAfterRead, the consumer still moves the whole object.
+         * The default 0 means up to the end of the object.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -467,6 +469,7 @@ public interface MinioComponentBuilderFactory {
     
         
         /**
+         * The maximum number of connections to the server. Deprecation note:
          * Not used: the component does not pass this value to the MinIO client.
          * Configure the connection pool of the OkHttpClient of the
          * customHttpClient option instead.
@@ -479,6 +482,7 @@ public interface MinioComponentBuilderFactory {
          * &#64;param maxConnections the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default MinioComponentBuilder maxConnections(int maxConnections) {
             doSetProperty("maxConnections", maxConnections);
             return this;
@@ -576,8 +580,8 @@ public interface MinioComponentBuilderFactory {
     
         /**
          * The position of the first byte of the object that the consumer gets.
-         * With moveAfterRead, the consumer copies only the bytes from this
-         * position. The default 0 is the start of the object.
+         * With moveAfterRead, the consumer still moves the whole object. The
+         * default 0 is the start of the object.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 

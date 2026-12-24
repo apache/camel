@@ -336,7 +336,7 @@ final class InternalRouteStartupManager {
             AbstractCamelContext camelContext,
             Map<Integer, DefaultRouteStartupOrder> inputs, boolean resumeOnly, boolean addingRoute)
             throws Exception {
-        List<Endpoint> routeInputs = new ArrayList<>();
+        List<RouteInput> routeInputs = new ArrayList<>();
 
         for (Map.Entry<Integer, DefaultRouteStartupOrder> entry : inputs.entrySet()) {
             Integer order = entry.getKey();
@@ -363,14 +363,16 @@ final class InternalRouteStartupManager {
                 Endpoint endpoint = consumer.getEndpoint();
 
                 // check multiple consumer violation, with the other routes to be started
-                if (!doCheckMultipleConsumerSupportClash(endpoint, routeInputs)) {
+                Route otherRoute = findMultipleConsumersClash(endpoint, routeInputs);
+                if (otherRoute != null) {
                     throw new FailedToStartRouteException(
-                            routeService.getId(), "Multiple consumers for the same endpoint is not allowed: " + endpoint);
+                            routeService.getId(), routeService.getLocation(),
+                            multipleConsumersNotAllowed(endpoint, otherRoute));
                 }
 
                 // check for multiple consumer violations with existing routes
                 // which have already been started, or is currently starting
-                List<Endpoint> existingEndpoints = new ArrayList<>();
+                List<RouteInput> existingInputs = new ArrayList<>();
                 for (Route existingRoute : camelContext.getRoutes()) {
                     if (route.getId().equals(existingRoute.getId())) {
                         // skip ourselves
@@ -379,12 +381,14 @@ final class InternalRouteStartupManager {
                     Endpoint existing = existingRoute.getEndpoint();
                     ServiceStatus status = camelContext.getRouteStatus(existingRoute.getId());
                     if (status != null && (status.isStarted() || status.isStarting())) {
-                        existingEndpoints.add(existing);
+                        existingInputs.add(new RouteInput(existing, existingRoute));
                     }
                 }
-                if (!doCheckMultipleConsumerSupportClash(endpoint, existingEndpoints)) {
+                otherRoute = findMultipleConsumersClash(endpoint, existingInputs);
+                if (otherRoute != null) {
                     throw new FailedToStartRouteException(
-                            routeService.getId(), "Multiple consumers for the same endpoint is not allowed: " + endpoint);
+                            routeService.getId(), routeService.getLocation(),
+                            multipleConsumersNotAllowed(endpoint, otherRoute));
                 }
 
                 // start the consumer on the route
@@ -425,7 +429,7 @@ final class InternalRouteStartupManager {
                             getRouteLoggerLogLevel(camelContext));
                 }
 
-                routeInputs.add(endpoint);
+                routeInputs.add(new RouteInput(endpoint, route));
 
                 // add to the order which they was started, so we know how to
                 // stop them in reverse order
@@ -463,7 +467,13 @@ final class InternalRouteStartupManager {
         }
     }
 
-    private boolean doCheckMultipleConsumerSupportClash(Endpoint endpoint, List<Endpoint> routeInputs) {
+    /**
+     * Finds the route that already consumes from the endpoint, when the endpoint does not allow another consumer.
+     *
+     * @return the route of the first input whose endpoint is equal to the given endpoint, or <code>null</code> if there
+     *         is none, or if the endpoint allows multiple consumers
+     */
+    private static Route findMultipleConsumersClash(Endpoint endpoint, List<RouteInput> routeInputs) {
         // is multiple consumers supported
         boolean multipleConsumersSupported = false;
         if (endpoint instanceof MultipleConsumersSupport consumersSupport) {
@@ -471,16 +481,34 @@ final class InternalRouteStartupManager {
         }
 
         if (multipleConsumersSupported) {
-            // multiple consumer allowed, so return true
-            return true;
+            // multiple consumer allowed, so there is no clash
+            return null;
         }
 
         // check in progress list
-        if (routeInputs.contains(endpoint)) {
-            return false;
+        for (RouteInput input : routeInputs) {
+            if (endpoint.equals(input.endpoint())) {
+                return input.route();
+            }
         }
 
-        return true;
+        return null;
+    }
+
+    private static String multipleConsumersNotAllowed(Endpoint endpoint, Route otherRoute) {
+        String message = "Multiple consumers for the same endpoint is not allowed: " + endpoint
+                         + ", already consumed by route: " + otherRoute.getId();
+        String location = otherRoute.getSourceLocationShort();
+        if (location != null) {
+            message += " (source: " + location + ")";
+        }
+        return message;
+    }
+
+    /**
+     * An endpoint that a route consumes from, with that route.
+     */
+    private record RouteInput(Endpoint endpoint, Route route) {
     }
 
     int incrementRouteStartupOrder() {

@@ -61,7 +61,7 @@ public class ForecastHandler extends AbstractWatsonxAiHandler {
         headers.put(WatsonxAiConstants.FORECAST_RESULTS, response.results());
         headers.put(WatsonxAiConstants.FORECAST_INPUT_DATA_POINTS, response.inputDataPoints());
         headers.put(WatsonxAiConstants.FORECAST_OUTPUT_DATA_POINTS, response.outputDataPoints());
-        headers.put(WatsonxAiConstants.MODEL_ID, response.modelId());
+        headers.put(WatsonxAiConstants.RESPONSE_MODEL_ID, response.modelId());
 
         return WatsonxAiOperationResponse.create(response.results(), headers);
     }

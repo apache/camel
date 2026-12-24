@@ -90,21 +90,22 @@ public class EventGridProducer extends DefaultProducer {
                     throw new IllegalArgumentException(
                             "The List body has a null element: each element is the data of an event");
                 }
-                events.add(createCloudEvent(exchange, item, message));
+                // the id header is for a single event: each event of a List gets its own id, as the source and id of
+                // a CloudEvent must be unique
+                events.add(createCloudEvent(exchange, item, message, null));
             }
         } else {
-            events.add(createCloudEvent(exchange, body, message));
+            events.add(createCloudEvent(exchange, body, message, message.getHeader(EventGridConstants.ID, String.class)));
         }
 
         LOG.debug("Publishing {} events to Event Grid", events.size());
         publisherClient.sendEvents(events);
     }
 
-    private CloudEvent createCloudEvent(Exchange exchange, Object data, Message message) throws Exception {
+    private CloudEvent createCloudEvent(Exchange exchange, Object data, Message message, String id) throws Exception {
         // Extract CloudEvent properties from headers or use defaults
         String eventType = message.getHeader(EventGridConstants.EVENT_TYPE, String.class);
         String subject = message.getHeader(EventGridConstants.SUBJECT, String.class);
-        String id = message.getHeader(EventGridConstants.ID, String.class);
         OffsetDateTime eventTime = message.getHeader(EventGridConstants.EVENT_TIME, OffsetDateTime.class);
 
         // Set defaults if not provided

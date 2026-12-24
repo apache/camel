@@ -16,8 +16,12 @@
  */
 package org.apache.camel.component.azure.eventgrid;
 
+import java.util.Map;
+
+import com.azure.core.models.CloudEvent;
 import com.azure.identity.DefaultAzureCredential;
 import com.azure.identity.DefaultAzureCredentialBuilder;
+import com.azure.messaging.eventgrid.EventGridPublisherClient;
 import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.component.azure.common.CredentialType;
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -28,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 class EventGridComponentTest extends CamelTestSupport {
 
@@ -97,5 +102,36 @@ class EventGridComponentTest extends CamelTestSupport {
 
         assertThrows(UnsupportedOperationException.class, () -> endpoint.createConsumer(exchange -> {
         }));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testTopicEndpointWithComponentPublisherClient() {
+        EventGridPublisherClient<CloudEvent> client = mock(EventGridPublisherClient.class);
+        EventGridComponent component = context.getComponent("azure-eventgrid", EventGridComponent.class);
+        component.getConfiguration().setPublisherClient(client);
+
+        final EventGridEndpoint endpoint = context.getEndpoint(
+                "azure-eventgrid:https://mytopic.eventgrid.azure.net/api/events", EventGridEndpoint.class);
+
+        assertSame(client, endpoint.getConfiguration().getPublisherClient());
+        assertEquals("https://mytopic.eventgrid.azure.net/api/events", endpoint.getConfiguration().getTopicEndpoint());
+        assertEquals("https://mytopic.eventgrid.azure.net/api/events", endpoint.getServiceUrl());
+        assertEquals(Map.of("topicEndpoint", "https://mytopic.eventgrid.azure.net/api/events"),
+                endpoint.getServiceMetadata());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testTopicEndpointWithAutowiredPublisherClient() {
+        // the single publisher client in the registry is autowired on the component
+        EventGridPublisherClient<CloudEvent> client = mock(EventGridPublisherClient.class);
+        context.getRegistry().bind("myClient", client);
+
+        final EventGridEndpoint endpoint = context.getEndpoint(
+                "azure-eventgrid:https://mytopic.eventgrid.azure.net/api/events", EventGridEndpoint.class);
+
+        assertSame(client, endpoint.getConfiguration().getPublisherClient());
+        assertEquals("https://mytopic.eventgrid.azure.net/api/events", endpoint.getServiceUrl());
     }
 }

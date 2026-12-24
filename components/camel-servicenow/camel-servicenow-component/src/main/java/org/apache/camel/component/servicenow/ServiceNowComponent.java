@@ -111,18 +111,24 @@ public class ServiceNowComponent extends DefaultComponent implements SSLContextP
                     EndpointHelper.resolveParameter(context, (String) entry.getValue(), Class.class));
         }
 
-        Map<String, Object> requestModels = PropertiesHelper.extractProperties(parameters, "requestModel.");
-        for (Map.Entry<String, Object> entry : requestModels.entrySet()) {
-            configuration.addRequestModel(
-                    entry.getKey(),
-                    EndpointHelper.resolveParameter(context, (String) entry.getValue(), Class.class));
+        // request-model. is the prefix of the requestModels option, and requestModel. the older form
+        for (String prefix : new String[] { "request-model.", "requestModel." }) {
+            Map<String, Object> requestModels = PropertiesHelper.extractProperties(parameters, prefix);
+            for (Map.Entry<String, Object> entry : requestModels.entrySet()) {
+                configuration.addRequestModel(
+                        entry.getKey(),
+                        EndpointHelper.resolveParameter(context, (String) entry.getValue(), Class.class));
+            }
         }
 
-        Map<String, Object> responseModels = PropertiesHelper.extractProperties(parameters, "responseModel.");
-        for (Map.Entry<String, Object> entry : responseModels.entrySet()) {
-            configuration.addResponseModel(
-                    entry.getKey(),
-                    EndpointHelper.resolveParameter(context, (String) entry.getValue(), Class.class));
+        // response-model. is the prefix of the responseModels option, and responseModel. the older form
+        for (String prefix : new String[] { "response-model.", "responseModel." }) {
+            Map<String, Object> responseModels = PropertiesHelper.extractProperties(parameters, prefix);
+            for (Map.Entry<String, Object> entry : responseModels.entrySet()) {
+                configuration.addResponseModel(
+                        entry.getKey(),
+                        EndpointHelper.resolveParameter(context, (String) entry.getValue(), Class.class));
+            }
         }
 
         if (ObjectHelper.isEmpty(remaining)) {

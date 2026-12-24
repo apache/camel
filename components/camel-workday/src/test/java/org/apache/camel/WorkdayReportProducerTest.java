@@ -21,6 +21,7 @@ import org.apache.camel.component.workday.WorkdayConfiguration;
 import org.apache.camel.component.workday.WorkdayEndpoint;
 import org.apache.camel.component.workday.producer.WorkdayReportProducer;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -79,5 +80,28 @@ public class WorkdayReportProducerTest extends CamelTestSupport {
         assertEquals(
                 "https://camel.myworkday.com/ccx/service/customreport2/camel/ISU_Camel/Custom_Report_Employees?param=test1&format=json",
                 workdayUri);
+    }
+
+    @Test
+    public void reportParametersAreEncoded() throws Exception {
+        WorkdayEndpoint workdayEndpoint = context.getEndpoint(
+                "workday:report:/ISU_Camel/Custom_Report?" + "host=camel.myworkday.com"
+                                                              + "&tenant=camel"
+                                                              + "&clientId=f7014d38-99d2-4969-b740-b5b62db6b46a"
+                                                              + "&clientSecret=7dbaf280-3cea-11ea-b77f-2e728ce88125"
+                                                              + "&tokenRefresh=88689ab63cda"
+                                                              + "&Worker=John%20Smith"
+                                                              + "&name=RAW(a b&c=d#e+f%)",
+                WorkdayEndpoint.class);
+
+        WorkdayReportProducer workdayProducer = new WorkdayReportProducer(workdayEndpoint);
+        String workdayUri = workdayProducer.prepareUri(workdayEndpoint.getWorkdayConfiguration());
+
+        assertEquals(
+                "https://camel.myworkday.com/ccx/service/customreport2/camel/ISU_Camel/Custom_Report"
+                     + "?Worker=John+Smith&name=a+b%26c%3Dd%23e%2Bf%25&format=json",
+                workdayUri);
+        // the url is valid for the http client
+        assertEquals(workdayUri, new HttpGet(workdayUri).getUri().toString());
     }
 }
