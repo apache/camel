@@ -50,14 +50,23 @@ final class LumberjackMessageHandler extends SimpleChannelInboundHandler<Lumberj
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, LumberjackWindow window) throws Exception {
-        // Count down from window size; when it reaches zero all messages have been processed successfully.
-        AtomicInteger remaining = new AtomicInteger(window.getSize());
+        // A window that is complete is acknowledged with its size, as before. A window that the decoder emits before it
+        // is complete (the client sent a new window frame) has fewer messages than declared: count down from the number
+        // of messages received, and acknowledge the sequence number of the last message received.
+        int received = window.getMessageCount();
+        if (received == 0) {
+            // nothing to process, acknowledge the empty window right away so the client does not wait for it
+            ctx.writeAndFlush(new LumberjackAck(window.getVersion(), 0));
+            return;
+        }
+        int ackSequence = window.isComplete() ? window.getSize() : window.getLastSequenceNumber();
+        AtomicInteger remaining = new AtomicInteger(received);
         for (LumberjackMessage msg : window) {
             if (process) {
                 messageProcessor.onMessageReceived(msg.getPayload(), success -> {
                     if (success) {
                         if (remaining.decrementAndGet() == 0) {
-                            ctx.writeAndFlush(new LumberjackAck(window.getVersion(), window.getSize()));
+                            ctx.writeAndFlush(new LumberjackAck(window.getVersion(), ackSequence));
                         }
                     } else {
                         ctx.close();
