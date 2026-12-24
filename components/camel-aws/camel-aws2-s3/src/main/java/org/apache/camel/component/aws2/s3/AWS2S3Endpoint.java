@@ -270,14 +270,22 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
                     // We are not requested to create it if it doesn't, so we can only assume that it does
                     return;
                 }
+                // the bucket exists (another account owns the name, or access is denied), so it cannot be created
+                // either; the response of HeadBucket has no body, so the message of the exception says little
+                throw withMessage(ase, "Bucket [" + bucketName + "] exists but access is denied (403), so it cannot"
+                                       + " be checked or created with autoCreateBucket=true");
             }
             /* 404 means the bucket doesn't exist */
             if (ase.statusCode() != 404) {
                 throw ase;
             }
+            LOG.trace("Bucket [{}] doesn't exist yet", bucketName);
+            if (!getConfiguration().isAutoCreateBucket() && ObjectHelper.isNotEmpty(configuration.getPolicy())) {
+                // the policy is only set on a bucket that the endpoint creates
+                throw withMessage(ase, "Bucket [" + bucketName + "] does not exist and autoCreateBucket is false,"
+                                       + " so the policy cannot be set on it");
+            }
         }
-
-        LOG.trace("Bucket [{}] doesn't exist yet", bucketName);
 
         if (getConfiguration().isAutoCreateBucket()) {
             // creates the new bucket because it doesn't exist yet
@@ -290,16 +298,23 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
             s3Client.createBucket(createBucketRequest);
 
             LOG.trace("Bucket created");
+
+            // the policy is only set on the bucket created here: a restart must not overwrite the policy of an
+            // existing bucket, which may be managed elsewhere
+            if (ObjectHelper.isNotEmpty(configuration.getPolicy())) {
+                LOG.trace("Updating bucket [{}] with policy [{}]", bucketName, configuration.getPolicy());
+
+                s3Client.putBucketPolicy(
+                        PutBucketPolicyRequest.builder().bucket(bucketName).policy(configuration.getPolicy()).build());
+
+                LOG.trace("Bucket policy updated");
+            }
         }
+    }
 
-        if (ObjectHelper.isNotEmpty(configuration.getPolicy())) {
-            LOG.trace("Updating bucket [{}] with policy [{}]", bucketName, configuration.getPolicy());
-
-            s3Client.putBucketPolicy(
-                    PutBucketPolicyRequest.builder().bucket(bucketName).policy(configuration.getPolicy()).build());
-
-            LOG.trace("Bucket policy updated");
-        }
+    private static AwsServiceException withMessage(AwsServiceException ase, String message) {
+        // keeps the type, the status code and the error details of the S3 exception
+        return ase.toBuilder().message(message).cause(ase).build();
     }
 
     @Override
