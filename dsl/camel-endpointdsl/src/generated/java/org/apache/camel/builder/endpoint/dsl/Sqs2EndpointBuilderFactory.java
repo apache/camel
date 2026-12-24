@@ -688,12 +688,13 @@ public interface Sqs2EndpointBuilderFactory {
         }
         /**
          * The name of a message system attribute, such as SentTimestamp, by
-         * which the consumer sorts the messages of a poll, comparing the values
-         * as text. It applies only when maxMessagesPerPoll is above 10, as the
-         * receive requests of a poll then run at the same time and return the
-         * messages in no particular order. The consumer asks for the attribute
-         * in each receive request. All and unknown names are logged and not
-         * used.
+         * which the consumer sorts the messages of a poll, comparing whole
+         * numbers (such as ApproximateReceiveCount) by their value and other
+         * values as text; a message without the attribute comes first. It
+         * applies only when maxMessagesPerPoll is above 10, as the receive
+         * requests of a poll then run at the same time and return the messages
+         * in no particular order. The consumer asks for the attribute in each
+         * receive request. All and unknown names are logged and not used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2219,9 +2220,9 @@ public interface Sqs2EndpointBuilderFactory {
             return this;
         }
         /**
-         * The separator that splits a String body into the messages of the
-         * sendBatchMessage operation. It is a plain string, not a regular
-         * expression.
+         * The separator that splits a String body, or a body of bytes or a
+         * stream read as text, into the messages of the sendBatchMessage
+         * operation. It is a plain string, not a regular expression.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2321,7 +2322,9 @@ public interface Sqs2EndpointBuilderFactory {
          * warning for each extra header and drops it, WARN_ONCE logs one
          * warning and drops the extra headers, IGNORE drops them without a
          * warning, and FAIL fails the exchange without sending the message.
-         * Only the headers that the headerFilterStrategy does not filter count.
+         * Only the headers that the headerFilterStrategy does not filter, and
+         * whose value can be sent as a message attribute (a non-empty String, a
+         * number, a boolean, a date or bytes), count.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

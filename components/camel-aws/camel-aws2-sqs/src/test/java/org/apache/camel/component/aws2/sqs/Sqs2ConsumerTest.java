@@ -430,6 +430,44 @@ class Sqs2ConsumerTest extends CamelTestSupport {
     }
 
     @Test
+    void shouldSortNumericAttributeByValue() throws Exception {
+        // given
+        generateSequenceNumber = false;
+        configuration.setSortAttributeName("ApproximateReceiveCount");
+        // added from 25 down to 1, so that a sort by text ("10" before "2") gives another order
+        var messages = IntStream.rangeClosed(1, 25)
+                .map(i -> 26 - i)
+                .mapToObj(i -> Message.builder()
+                        .body(Integer.toString(i))
+                        .attributes(Map.of(MessageSystemAttributeName.APPROXIMATE_RECEIVE_COUNT, Integer.toString(i)))
+                        .build())
+                .toList();
+        messages.forEach(sqsClientMock::addMessage);
+
+        try (var tested = createConsumer(25)) {
+
+            // when
+            var polledMessagesCount = tested.poll();
+
+            // then
+            assertThat(polledMessagesCount).isEqualTo(25);
+            assertThat(receiveMessageBodies())
+                    .containsExactly(IntStream.rangeClosed(1, 25).mapToObj(Integer::toString).toArray());
+        }
+    }
+
+    @Test
+    void shouldCompareAttributeValues() {
+        // a missing value first, then numbers of any size by their value, then the other values as text
+        var values = new ArrayList<>(
+                List.of("b", "10", "", "2", "18446744073709551616000", "a", "9223372036854775807", "02", "1"));
+        values.sort(Sqs2Consumer::compareAttributeValues);
+
+        assertThat(values).containsExactly("", "1", "2", "02", "10", "9223372036854775807", "18446744073709551616000", "a",
+                "b");
+    }
+
+    @Test
     void shouldRethrowQueueDoesNotExistExceptionOnPoll() throws Exception {
         // given
         sqsClientMock.setReceiveRequestHandler(request -> {

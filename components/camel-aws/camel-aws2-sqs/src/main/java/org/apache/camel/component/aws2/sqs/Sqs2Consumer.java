@@ -963,12 +963,56 @@ public class Sqs2Consumer extends ScheduledBatchPollingConsumer {
                 LOG.trace("Received {} messages in {} requests", messages.size(), numberOfRequestsPerPoll);
             }
             if (sortAttributeName != null) {
-                return messages.stream().sorted(comparing(message -> message.attributes().getOrDefault(sortAttributeName, "")))
+                return messages.stream()
+                        .sorted(comparing(message -> message.attributes().getOrDefault(sortAttributeName, ""),
+                                Sqs2Consumer::compareAttributeValues))
                         .toList();
             }
             return messages;
         }
 
+    }
+
+    /**
+     * Compares the values of a message system attribute: a missing (empty) value sorts first, then the whole numbers
+     * (such as ApproximateReceiveCount, SentTimestamp or SequenceNumber) by their value, then the other values as text.
+     */
+    static int compareAttributeValues(String a, String b) {
+        int rankA = attributeValueRank(a);
+        int rankB = attributeValueRank(b);
+        if (rankA != rankB) {
+            return Integer.compare(rankA, rankB);
+        }
+        if (rankA == 1) {
+            // numbers of any size (a SequenceNumber has more digits than a long): without leading zeros, the shorter
+            // number is the smaller one, and numbers of the same length compare as text
+            String na = stripLeadingZeros(a);
+            String nb = stripLeadingZeros(b);
+            int c = Integer.compare(na.length(), nb.length());
+            return c != 0 ? c : na.compareTo(nb);
+        }
+        return a.compareTo(b);
+    }
+
+    private static int attributeValueRank(String value) {
+        if (value.isEmpty()) {
+            return 0;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (ch < '0' || ch > '9') {
+                return 2;
+            }
+        }
+        return 1;
+    }
+
+    private static String stripLeadingZeros(String digits) {
+        int i = 0;
+        while (i < digits.length() - 1 && digits.charAt(i) == '0') {
+            i++;
+        }
+        return digits.substring(i);
     }
 
     private record PollingContext(AtomicReference<UUID> missingQueueHandlerRequestId, Queue<Exception> errors) {
