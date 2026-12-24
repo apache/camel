@@ -1736,7 +1736,8 @@ public interface SjmsEndpointBuilderFactory {
          * replies on: Temporary, a temporary queue that the producer creates,
          * or Exclusive, the queue named by replyTo, which only this producer
          * consumes from. The kind follows from replyTo: without replyTo a
-         * temporary queue is used, and Temporary together with replyTo fails.
+         * temporary queue is always used, whatever replyToType says, and
+         * Temporary together with replyTo fails when the producer starts.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.ReplyToType</code> type.
@@ -1755,7 +1756,8 @@ public interface SjmsEndpointBuilderFactory {
          * replies on: Temporary, a temporary queue that the producer creates,
          * or Exclusive, the queue named by replyTo, which only this producer
          * consumes from. The kind follows from replyTo: without replyTo a
-         * temporary queue is used, and Temporary together with replyTo fails.
+         * temporary queue is always used, whatever replyToType says, and
+         * Temporary together with replyTo fails when the producer starts.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.ReplyToType</code> type.

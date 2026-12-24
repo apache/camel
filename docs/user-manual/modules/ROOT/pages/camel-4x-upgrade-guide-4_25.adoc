@@ -4676,3 +4676,8 @@ also when another constructor has `@Autowired`.
 
 A custom `org.apache.camel.spi.Injector` can support this by implementing the new
 `newInstance(Class<T> type, Consumer<T> configurer)` method. By default, the bean is configured after it is created.
+
+=== camel-sjms - replyToType=Temporary with replyTo fails at startup
+
+On `camel-sjms` and `camel-sjms2`, a producer with `replyToType=Temporary` together with `replyTo` now fails when it
+starts, instead of at the first request-reply message. Remove `replyToType`, or set it to `Exclusive`.

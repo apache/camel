@@ -163,7 +163,8 @@ public class SjmsEndpoint extends DefaultEndpoint
               description = "The kind of queue that a request/reply (InOut) producer receives its replies on: Temporary, a"
                             + " temporary queue that the producer creates, or Exclusive, the queue named by replyTo, which only"
                             + " this producer consumes from. The kind follows from replyTo: without replyTo a temporary queue is"
-                            + " used, and Temporary together with replyTo fails.")
+                            + " always used, whatever replyToType says, and Temporary together with replyTo fails when the"
+                            + " producer starts.")
     private ReplyToType replyToType;
     @UriParam(defaultValue = "AUTO_ACKNOWLEDGE",
               enums = "SESSION_TRANSACTED,CLIENT_ACKNOWLEDGE,AUTO_ACKNOWLEDGE,DUPS_OK_ACKNOWLEDGE",
@@ -1008,7 +1009,8 @@ public class SjmsEndpoint extends DefaultEndpoint
     /**
      * The kind of queue that a request/reply (InOut) producer receives its replies on: Temporary, a temporary queue
      * that the producer creates, or Exclusive, the queue named by replyTo, which only this producer consumes from. The
-     * kind follows from replyTo: without replyTo a temporary queue is used, and Temporary together with replyTo fails.
+     * kind follows from replyTo: without replyTo a temporary queue is always used, whatever replyToType says, and
+     * Temporary together with replyTo fails when the producer starts.
      */
     public void setReplyToType(ReplyToType replyToType) {
         this.replyToType = replyToType;
