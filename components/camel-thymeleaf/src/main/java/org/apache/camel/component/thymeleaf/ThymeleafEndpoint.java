@@ -432,9 +432,10 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
                 exchange.getIn().removeHeader(ThymeleafConstants.THYMELEAF_RESOURCE_URI);
                 log.debug("{} set to {}, creating new endpoint to handle exchange",
                         ThymeleafConstants.THYMELEAF_RESOURCE_URI, newResourceUri);
-                try (ThymeleafEndpoint newEndpoint = findOrCreateEndpoint(getEndpointUri(), newResourceUri)) {
-                    newEndpoint.onExchange(exchange);
-                }
+                // the endpoint is shared in the endpoint registry (also with routes that use the same uri),
+                // so it must not be stopped after use
+                ThymeleafEndpoint newEndpoint = findOrCreateEndpoint(getEndpointUri(), newResourceUri);
+                newEndpoint.onExchange(exchange);
                 return;
             }
         }

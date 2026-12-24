@@ -24,14 +24,19 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The template that Camel loads itself (resource URI with a scheme) is rendered with every resolver, the DEFAULT
- * resolver renders the template of each message, and the URL resolver applies checkExistence.
+ * resolver renders the template of each message, the URL resolver applies checkExistence, and the endpoint of the
+ * resource URI header is not stopped after use.
  */
 public class ThymeleafResolverTemplateTest extends ThymeleafAbstractBaseTest {
+
+    private static final String SHARED_URI
+            = "thymeleaf:org/apache/camel/component/thymeleaf/letter.html?allowContextMapAll=true&allowTemplateFromHeader=true";
 
     @TempDir
     static Path tempDir;
@@ -85,6 +90,23 @@ public class ThymeleafResolverTemplateTest extends ThymeleafAbstractBaseTest {
         assertTrue(message.contains("template might not exist"), message);
     }
 
+    @Test
+    public void testResourceUriHeaderKeepsSharedEndpointStarted() throws Exception {
+        // the endpoint that route shared sends to
+        ThymeleafEndpoint shared = context.getEndpoint(SHARED_URI, ThymeleafEndpoint.class);
+        assertTrue(shared.isStarted());
+
+        String out = template.request("direct:uri", resourceUriHeaderProcessor).getMessage().getBody(String.class);
+        assertTrue(out.contains(THANK_YOU_FOR_YOUR_ORDER), out);
+
+        // the endpoint of the resource uri header is the one of route shared, and it must still be started
+        assertSame(shared, context.getEndpoint(SHARED_URI));
+        assertTrue(shared.isStarted());
+
+        out = template.request("direct:shared", basicHeaderProcessor).getMessage().getBody(String.class);
+        assertTrue(out.contains(THANK_YOU_FOR_YOUR_ORDER), out);
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -109,6 +131,14 @@ public class ThymeleafResolverTemplateTest extends ThymeleafAbstractBaseTest {
                 from("direct:header")
                         .to("thymeleaf:classpath:org/apache/camel/component/thymeleaf/letter.html"
                             + "?allowTemplateFromHeader=true&templateMode=TEXT&resolver=STRING");
+
+                from("direct:uri")
+                        .setBody(constant(SPAZZ_TESTING_SERVICE))
+                        .to("thymeleaf:dontcare?allowContextMapAll=true&allowTemplateFromHeader=true");
+
+                from("direct:shared")
+                        .setBody(constant(SPAZZ_TESTING_SERVICE))
+                        .to(SHARED_URI);
 
                 from("direct:url")
                         .to("thymeleaf:dontcare?allowTemplateFromHeader=true&checkExistence=true&resolver=URL");
