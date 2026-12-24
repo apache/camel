@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.jcache;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.cache.Cache;
@@ -42,6 +44,73 @@ public class JCacheProducerInvokeTest extends JCacheComponentTestSupport {
             return "processor-" + entry.getValue();
         }
     };
+
+    // returns the arguments it gets, so the test sees what the producer passed
+    private static final EntryProcessor<Object, Object, Object> ARGUMENTS_PROCESSOR
+            = new EntryProcessor<Object, Object, Object>() {
+                @Override
+                public Object process(MutableEntry<Object, Object> entry, Object... arguments) {
+                    return Arrays.asList(arguments);
+                }
+            };
+
+    @Test
+    public void testInvokeWithArguments() throws Exception {
+        final Map<String, Object> headers = new HashMap<>();
+        final Cache<Object, Object> cache = getCacheFromEndpoint("jcache://test-cache");
+
+        final String key = randomString();
+        cache.put(key, randomString());
+
+        headers.put(JCacheConstants.ACTION, "INVOKE");
+        headers.put(JCacheConstants.KEY, key);
+        headers.put(JCacheConstants.ENTRY_PROCESSOR, ARGUMENTS_PROCESSOR);
+        headers.put(JCacheConstants.ARGUMENTS, List.of("a", 2));
+
+        Object body = template.requestBodyAndHeaders("direct:invoke", null, headers);
+
+        // the elements of the collection are the arguments, not the collection itself
+        assertEquals(List.of("a", 2), body);
+    }
+
+    @Test
+    public void testInvokeWithoutArguments() throws Exception {
+        final Map<String, Object> headers = new HashMap<>();
+        final Cache<Object, Object> cache = getCacheFromEndpoint("jcache://test-cache");
+
+        final String key = randomString();
+        cache.put(key, randomString());
+
+        headers.put(JCacheConstants.ACTION, "INVOKE");
+        headers.put(JCacheConstants.KEY, key);
+        headers.put(JCacheConstants.ENTRY_PROCESSOR, ARGUMENTS_PROCESSOR);
+
+        Object body = template.requestBodyAndHeaders("direct:invoke", null, headers);
+
+        assertEquals(List.of(), body);
+    }
+
+    @Test
+    public void testInvokeAllWithArguments() throws Exception {
+        final Map<String, Object> headers = new HashMap<>();
+        final Cache<Object, Object> cache = getCacheFromEndpoint("jcache://test-cache");
+
+        final Map<Object, Object> values = generateRandomMap(2);
+        cache.putAll(values);
+
+        headers.put(JCacheConstants.ACTION, "INVOKE");
+        headers.put(JCacheConstants.KEYS, values.keySet());
+        headers.put(JCacheConstants.ENTRY_PROCESSOR, ARGUMENTS_PROCESSOR);
+        headers.put(JCacheConstants.ARGUMENTS, List.of("a", 2));
+
+        Map<Object, EntryProcessorResult<Object>> body
+                = template.requestBodyAndHeaders("direct:invoke-all", null, headers, Map.class);
+
+        assertEquals(values.keySet(), body.keySet());
+        for (EntryProcessorResult<Object> result : body.values()) {
+            assertEquals(List.of("a", 2), result.get());
+        }
+    }
 
     @Test
     public void testInvoke() throws Exception {

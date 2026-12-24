@@ -4663,3 +4663,13 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-jcache - INVOKE passes the elements of CamelJCacheEntryArgs as arguments, lookupProviders is deprecated
+
+The `INVOKE` operation now passes the elements of the `CamelJCacheEntryArgs` header (a `Collection`) as the arguments
+of the `EntryProcessor`, in their order. Before, the `EntryProcessor` got the `Collection` itself as its only argument,
+and without the header it got one empty `List` as argument. An `EntryProcessor` that read `arguments[0]` as the
+`Collection` must now read the arguments directly.
+
+The `lookupProviders` option is deprecated: nothing reads it, so it never had an effect. The caching provider is chosen
+by the `cachingProvider` option.
