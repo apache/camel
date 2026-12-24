@@ -20,9 +20,15 @@ import java.io.File;
 import java.nio.file.Path;
 
 import ai.djl.modality.cv.Image;
+import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
+import org.apache.camel.TypeConversionException;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DJLConverterTest {
@@ -45,5 +51,30 @@ class DJLConverterTest {
         Image image = DJLConverter.toImage(path);
         assertNotNull(image);
         assertTrue(image.getWidth() > 0 && image.getHeight() > 0);
+    }
+
+    @Test
+    void toBytesWritesImageInKnownFileType() throws Exception {
+        Image image = DJLConverter.toImage(Path.of(DJLConverterTest.class.getResource(IMAGE_RESOURCE).toURI()));
+        try (CamelContext context = new DefaultCamelContext()) {
+            Exchange exchange = new DefaultExchange(context);
+            exchange.getMessage().setHeader(DJLConstants.FILE_TYPE, "png");
+            byte[] bytes = DJLConverter.toBytes(image, exchange);
+            assertTrue(bytes.length > 0);
+        }
+    }
+
+    // javax.imageio has no writer for this format: DJL ignores the false result of ImageIO.write, so the converter
+    // must fail instead of returning an empty byte array
+    @Test
+    void toBytesFailsForFileTypeWithoutImageWriter() throws Exception {
+        Image image = DJLConverter.toImage(Path.of(DJLConverterTest.class.getResource(IMAGE_RESOURCE).toURI()));
+        try (CamelContext context = new DefaultCamelContext()) {
+            Exchange exchange = new DefaultExchange(context);
+            exchange.getMessage().setHeader(DJLConstants.FILE_TYPE, "no-such-format");
+            TypeConversionException e = assertThrows(TypeConversionException.class,
+                    () -> DJLConverter.toBytes(image, exchange));
+            assertTrue(e.getCause().getMessage().contains("no-such-format"), e.getCause().getMessage());
+        }
     }
 }
