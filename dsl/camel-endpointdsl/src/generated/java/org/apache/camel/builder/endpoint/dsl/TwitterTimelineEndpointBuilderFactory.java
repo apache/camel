@@ -1847,6 +1847,7 @@ public interface TwitterTimelineEndpointBuilderFactory {
          * 
          * @return the dsl builder for the headers' name.
          */
+        @Deprecated
         default TwitterTimelineHeaderNameBuilder twitterTimeline() {
             return TwitterTimelineHeaderNameBuilder.INSTANCE;
         }
@@ -1873,6 +1874,7 @@ public interface TwitterTimelineEndpointBuilderFactory {
          * @param path timelineType
          * @return the dsl builder
          */
+        @Deprecated
         default TwitterTimelineEndpointBuilder twitterTimeline(String path) {
             return TwitterTimelineEndpointBuilderFactory.endpointBuilder("twitter-timeline", path);
         }
@@ -1901,6 +1903,7 @@ public interface TwitterTimelineEndpointBuilderFactory {
          * @param path timelineType
          * @return the dsl builder
          */
+        @Deprecated
         default TwitterTimelineEndpointBuilder twitterTimeline(String componentName, String path) {
             return TwitterTimelineEndpointBuilderFactory.endpointBuilder(componentName, path);
         }

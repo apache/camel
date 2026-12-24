@@ -1752,6 +1752,7 @@ public interface TwitterSearchEndpointBuilderFactory {
          * 
          * @return the dsl builder for the headers' name.
          */
+        @Deprecated
         default TwitterSearchHeaderNameBuilder twitterSearch() {
             return TwitterSearchHeaderNameBuilder.INSTANCE;
         }
@@ -1773,6 +1774,7 @@ public interface TwitterSearchEndpointBuilderFactory {
          * @param path keywords
          * @return the dsl builder
          */
+        @Deprecated
         default TwitterSearchEndpointBuilder twitterSearch(String path) {
             return TwitterSearchEndpointBuilderFactory.endpointBuilder("twitter-search", path);
         }
@@ -1796,6 +1798,7 @@ public interface TwitterSearchEndpointBuilderFactory {
          * @param path keywords
          * @return the dsl builder
          */
+        @Deprecated
         default TwitterSearchEndpointBuilder twitterSearch(String componentName, String path) {
             return TwitterSearchEndpointBuilderFactory.endpointBuilder(componentName, path);
         }

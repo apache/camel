@@ -1752,6 +1752,7 @@ public interface TwitterDirectMessageEndpointBuilderFactory {
          * 
          * @return the dsl builder for the headers' name.
          */
+        @Deprecated
         default TwitterDirectMessageHeaderNameBuilder twitterDirectmessage() {
             return TwitterDirectMessageHeaderNameBuilder.INSTANCE;
         }
@@ -1774,6 +1775,7 @@ public interface TwitterDirectMessageEndpointBuilderFactory {
          * @param path user
          * @return the dsl builder
          */
+        @Deprecated
         default TwitterDirectMessageEndpointBuilder twitterDirectmessage(String path) {
             return TwitterDirectMessageEndpointBuilderFactory.endpointBuilder("twitter-directmessage", path);
         }
@@ -1798,6 +1800,7 @@ public interface TwitterDirectMessageEndpointBuilderFactory {
          * @param path user
          * @return the dsl builder
          */
+        @Deprecated
         default TwitterDirectMessageEndpointBuilder twitterDirectmessage(String componentName, String path) {
             return TwitterDirectMessageEndpointBuilderFactory.endpointBuilder(componentName, path);
         }

@@ -4,7 +4,7 @@
     "name": "twitter-directmessage",
     "title": "Twitter Direct Message",
     "description": "Send and receive Twitter direct messages.",
-    "deprecated": false,
+    "deprecated": true,
     "firstVersion": "2.10.0",
     "label": "saas,social",
     "javaType": "org.apache.camel.component.twitter.directmessage.TwitterDirectMessageComponent",

@@ -4697,6 +4697,15 @@ dependencies, using Flink 2.3.1; Camel Flink does not include this connector at 
 Remove `collect=false` from `flink:datastream` URIs. The `collect` option is no longer supported, so leaving it in the
 URI causes an unknown-parameter error.
 
+=== camel-twitter - deprecated
+
+The `camel-twitter` component (`twitter-directmessage`, `twitter-search` and `twitter-timeline`) is deprecated, and
+will be removed in a future release. It uses the twitter4j library, which has had no release since October 2022 and
+supports only version 1.1 of the X API. X lists v1.1 as legacy and recommends
+https://docs.x.com/x-api/fundamentals/versioning[version 2]; since August 2023 many v1.1 endpoints are retired, so the
+search, timeline and direct message endpoints are not expected to work for most users. To use the X API, call
+version 2 with the xref:components::http-component.adoc[HTTP] component and an OAuth 2.0 token.
+
 === camel-twitter - incomplete proxy options and an unknown distanceMetric fail at startup
 
 A `twitter-directmessage`, `twitter-search` or `twitter-timeline` endpoint now fails to be created when `httpProxyHost`
