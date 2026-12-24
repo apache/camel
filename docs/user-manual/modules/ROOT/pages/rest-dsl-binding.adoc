@@ -428,7 +428,7 @@ custom binary payload, etc.
 
 The JSON binding writes a response body that already is JSON text as it is: a `String` that holds a JSON object or
 array, a `byte[]` or a stream. Any other `String`, such as `hello`, is written as the JSON string `"hello"`. See
-xref:components:dataformats:jackson3-dataformat.adoc#_a_body_that_is_already_json[A body that is already JSON].
+xref:next@components:dataformats:jackson3-dataformat.adoc#_a_body_that_is_already_json[A body that is already JSON].
 
 The `Content-Type` of the request describes the body of the request, not the answer. When the route answers with an
 object, such as a `Map`, a `List` or a POJO, and sets no `Content-Type` of its own, the binding marshals the answer
