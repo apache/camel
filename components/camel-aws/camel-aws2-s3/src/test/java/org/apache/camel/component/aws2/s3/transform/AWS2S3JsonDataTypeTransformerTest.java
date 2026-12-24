@@ -38,6 +38,7 @@ import software.amazon.awssdk.services.s3.model.CopyObjectResponse;
 import software.amazon.awssdk.services.s3.model.CopyObjectResult;
 import software.amazon.awssdk.services.s3.model.DeleteObjectResponse;
 import software.amazon.awssdk.services.s3.model.ListObjectsResponse;
+import software.amazon.awssdk.services.s3.model.ObjectStorageClass;
 import software.amazon.awssdk.services.s3.model.PutObjectResponse;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
@@ -160,6 +161,16 @@ class AWS2S3JsonDataTypeTransformerTest {
         assertEquals(1L, json.getJsonObject(0).getLong("Size"));
         assertEquals("b.txt", json.getJsonObject(1).getString("Key"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
+    void shouldWriteEnumMembersAsAwsStringValue() throws Exception {
+        S3Object object = S3Object.builder().key("a.txt").storageClass(ObjectStorageClass.STANDARD_IA).build();
+
+        Exchange exchange = transform(object);
+
+        JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
+        assertEquals("STANDARD_IA", json.getString("StorageClass"));
     }
 
     @Test

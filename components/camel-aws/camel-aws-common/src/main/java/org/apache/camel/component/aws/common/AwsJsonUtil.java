@@ -17,7 +17,6 @@
 package org.apache.camel.component.aws.common;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +42,8 @@ import software.amazon.awssdk.core.util.SdkAutoConstructMap;
  * of the AWS API and CLI output. Fields without a value are omitted, including the lists and maps that the SDK leaves
  * unset ({@link SdkAutoConstructList} and {@link SdkAutoConstructMap}); a list or map that is set to an empty value is
  * written as {@code []} or {@code {}}. {@link Instant} fields are written as epoch milliseconds, {@link SdkBytes}
- * fields as Base64 strings, and enum fields as their name.
+ * fields as Base64 strings, and enum members as their AWS string value (for example {@code running} or
+ * {@code STANDARD_IA}).
  * <p>
  * The transport metadata that the SDK adds to its response objects ({@code sdkHttpResponse} and
  * {@code responseMetadata}) is not a modeled field, so it is not written.
@@ -65,15 +65,13 @@ public final class AwsJsonUtil {
         Object body = message.getBody();
         if (body instanceof SdkPojo pojo) {
             message.setBody(toJson(pojo).toJson());
-        } else if (body instanceof Iterable<?> iterable) {
-            // copy once: the Iterable may only be iterated a single time
-            List<Object> elements = new ArrayList<>();
-            iterable.forEach(elements::add);
-            if (!elements.stream().allMatch(SdkPojo.class::isInstance)) {
+        } else if (body instanceof List<?> list) {
+            // a List, not any Iterable: a Path is an Iterable too, and an SdkIterable fetches pages while iterating
+            if (!list.stream().allMatch(SdkPojo.class::isInstance)) {
                 return;
             }
             JsonArray array = new JsonArray();
-            for (Object element : elements) {
+            for (Object element : list) {
                 array.add(toJson((SdkPojo) element));
             }
             message.setBody(array.toJson());

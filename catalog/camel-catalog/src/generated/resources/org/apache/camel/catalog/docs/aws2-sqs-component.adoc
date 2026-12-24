@@ -191,8 +191,9 @@ remove the header when the body passes through.
 The JSON keys are the AWS member names of the SDK model fields (`MessageId`, `Body`, `MD5OfMessageBody`, ...),
 the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the
 lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`.
-Binary values (`SdkBytes`) are written as Base64 strings and enum fields as their name. The SDK transport metadata
-(`sdkHttpResponse`, `responseMetadata`) is not a modeled field and is left out.
+Binary values (`SdkBytes`) are written as Base64 strings and enum members as their AWS string value (for example
+`running` or `STANDARD_IA`). The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not a modeled field
+and is left out.
 
 Note that the default send operation sets the response fields as headers (`CamelAwsSqsMessageId`,
 `CamelAwsSqsMD5OfBody`, `CamelAwsSqsSequenceNumber`) and leaves the body unchanged; `sendBatchMessage` sets the body
