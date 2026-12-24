@@ -4663,3 +4663,17 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-couchdb - the consumer sends its style, an invalid style fails at startup, heartbeat is deprecated
+
+The consumer now sends the `style` option in its `_changes` request. Before, the style was never sent, so CouchDB
+always used `main_only`. A consumer with `style=all_docs` now receives all the leaf revisions of each document in the
+`changes` of a change. A `style` other than `main_only` or `all_docs` now fails the start of the consumer.
+
+The `heartbeat` option is deprecated. It never had an effect: the consumer polls the normal `_changes` feed, which
+returns at once, and a heartbeat applies only to a longpoll or continuous feed. Use the `delay` option to set how often
+the consumer polls.
+
+The consumer now reads the `update_seq` of the database when it starts, not when it is created, so the changes made in
+between are no longer skipped. The new `since` option sets the start point instead, for example `since=0` to read all
+the changes of the database.

@@ -54,9 +54,10 @@ public class CouchDbClientWrapper {
                         .build();
 
                 client.putDatabase(putDatabaseOptions).execute();
+                log.debug("Database {} created", dbName);
+            } else {
+                log.debug("Database {} already exists", dbName);
             }
-
-            log.debug("Database {} created", dbName);
         }
     }
 
@@ -89,10 +90,21 @@ public class CouchDbClientWrapper {
         return client.deleteDocument(deleteDocumentOptions).execute();
     }
 
+    /**
+     * @deprecated the heartbeat is not sent, use {@link #pollChanges(String, String, long)}
+     */
+    @Deprecated(since = "4.25")
     public Response<ChangesResult> pollChanges(String style, String since, long heartBeat, long maxMessagesPerPoll) {
+        return pollChanges(style, since, maxMessagesPerPoll);
+    }
+
+    public Response<ChangesResult> pollChanges(String style, String since, long maxMessagesPerPoll) {
         PostChangesOptions.Builder builder = new PostChangesOptions.Builder()
                 .db(dbName)
-                .since(since);
+                .since(since)
+                .style(style);
+        // the consumer reads the normal feed, which returns at once: a heartbeat applies only to a longpoll or
+        // continuous feed, so it is not sent
         // 0 or a negative number means unlimited: CouchDB has no such limit value, so do not send one
         if (maxMessagesPerPoll > 0) {
             builder.limit(maxMessagesPerPoll);
