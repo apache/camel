@@ -64,6 +64,11 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 public class ThymeleafEndpoint extends ResourceEndpoint {
 
     private TemplateEngine templateEngine;
+    private boolean customTemplateEngine;
+    // the template that the DEFAULT resolver of templateEngine always returns
+    private String defaultResolverTemplate;
+    // renders the template text that Camel loads itself (resource URI with a scheme)
+    private TemplateEngine textTemplateEngine;
     private String template;
     private JakartaServletWebApplication jakartaServletWebApplication;
 
@@ -73,13 +78,13 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
                             + " FILE (FileTemplateResolver) reads a file, relative to the working directory or absolute,"
                             + " URL (UrlTemplateResolver) reads the template name as a URL,"
                             + " STRING (StringTemplateResolver) uses the template name itself as the template text,"
-                            + " DEFAULT (DefaultTemplateResolver) uses the template of the first message for all"
-                            + " messages, as the template engine is created on the first message,"
+                            + " DEFAULT (DefaultTemplateResolver) also uses the template name as the template text, and"
+                            + " creates the template engine again when the template changes,"
                             + " and WEB_APP (WebApplicationTemplateResolver) reads a resource of a Jakarta Servlet web"
                             + " application, which needs a JakartaServletWebApplication set on the endpoint in Java."
                             + " When the resource URI has a scheme such as classpath:, file: or ref: and the resolver is not"
-                            + " URL, Camel loads the template text itself and passes the text as the template name, which"
-                            + " only STRING and DEFAULT can use.",
+                            + " URL, Camel loads the template text itself and renders the text as the template, with the"
+                            + " templateMode option.",
               javaType = "org.apache.camel.component.thymeleaf.ThymeleafResolverType")
     private ThymeleafResolverType resolver = ThymeleafResolverType.CLASS_LOADER;
     @UriParam(description = "The Thymeleaf template mode: HTML, XML, TEXT, JAVASCRIPT, CSS, or RAW (outputs the template"
@@ -113,8 +118,8 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
     private Integer order;
     @UriParam(description = "Whether the template resolver checks that the template resource exists before it returns it."
                             + " A missing template then fails with a template resolution error instead of an error when"
-                            + " the template is read. Thymeleaf defaults to false. Not passed to the URL resolver, and the"
-                            + " STRING and DEFAULT resolvers always find their template.")
+                            + " the template is read. Thymeleaf defaults to false. The URL resolver checks a URL other than"
+                            + " file: with a HEAD request. The STRING and DEFAULT resolvers always find their template.")
     private Boolean checkExistence;
     @UriParam(description = "How long, in milliseconds, a cached template stays valid in the template cache of the"
                             + " template engine before it is resolved and parsed again. Only used when the template is"
@@ -123,7 +128,7 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
     private Long cacheTimeToLive;
     @UriParam(description = "Whether the template engine caches the resolved and parsed template. When not set, the"
                             + " Thymeleaf default applies: true for the CLASS_LOADER, FILE, URL and WEB_APP resolvers, false"
-                            + " for STRING. Set it to false to read a changed template again on every message. The DEFAULT"
+                            + " for STRING and for a template that Camel loads itself (resource URI with a scheme). Set it to false to read a changed template again on every message. The DEFAULT"
                             + " resolver always caches.")
     private Boolean cacheable;
     @UriParam(description = "Whether the CamelThymeleafResourceUri and CamelThymeleafTemplate headers can replace the"
@@ -180,11 +185,11 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
      * (ClassLoaderTemplateResolver) reads a resource from the classpath, FILE (FileTemplateResolver) reads a file,
      * relative to the working directory or absolute, URL (UrlTemplateResolver) reads the template name as a URL, STRING
      * (StringTemplateResolver) uses the template name itself as the template text, DEFAULT (DefaultTemplateResolver)
-     * uses the template of the first message for all messages, as the template engine is created on the first message,
-     * and WEB_APP (WebApplicationTemplateResolver) reads a resource of a Jakarta Servlet web application, which needs a
-     * JakartaServletWebApplication set on the endpoint in Java. When the resource URI has a scheme such as classpath:,
-     * file: or ref: and the resolver is not URL, Camel loads the template text itself and passes the text as the
-     * template name, which only STRING and DEFAULT can use.
+     * also uses the template name as the template text, and creates the template engine again when the template
+     * changes, and WEB_APP (WebApplicationTemplateResolver) reads a resource of a Jakarta Servlet web application,
+     * which needs a JakartaServletWebApplication set on the endpoint in Java. When the resource URI has a scheme such
+     * as classpath:, file: or ref: and the resolver is not URL, Camel loads the template text itself and renders the
+     * text as the template, with the templateMode option.
      */
     public void setResolver(ThymeleafResolverType resolver) {
         this.resolver = resolver;
@@ -247,7 +252,8 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
     /**
      * Whether the template resolver checks that the template resource exists before it returns it. A missing template
      * then fails with a template resolution error instead of an error when the template is read. Thymeleaf defaults to
-     * false. Not passed to the URL resolver, and the STRING and DEFAULT resolvers always find their template.
+     * false. The URL resolver checks a URL other than file: with a HEAD request. The STRING and DEFAULT resolvers
+     * always find their template.
      */
     public void setCheckExistence(Boolean checkExistence) {
         this.checkExistence = checkExistence;
@@ -273,8 +279,9 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
 
     /**
      * Whether the template engine caches the resolved and parsed template. When not set, the Thymeleaf default applies:
-     * true for the CLASS_LOADER, FILE, URL and WEB_APP resolvers, false for STRING. Set it to false to read a changed
-     * template again on every message. The DEFAULT resolver always caches.
+     * true for the CLASS_LOADER, FILE, URL and WEB_APP resolvers, false for STRING and for a template that Camel loads
+     * itself (resource URI with a scheme). Set it to false to read a changed template again on every message. The
+     * DEFAULT resolver always caches.
      */
     public void setCacheable(Boolean cacheable) {
         this.cacheable = cacheable;
@@ -299,6 +306,7 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         getInternalLock().lock();
         try {
             if (templateEngine == null) {
+                defaultResolverTemplate = resolver == ThymeleafResolverType.DEFAULT ? template : null;
                 ITemplateResolver templateResolver;
 
                 switch (resolver) {
@@ -336,10 +344,56 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
     }
 
     /**
+     * Gets the template engine that renders the given template with the configured resolver.
+     */
+    private TemplateEngine getTemplateEngine(String template) {
+        getInternalLock().lock();
+        try {
+            if (templateEngine != null && defaultResolverTemplate != null && !defaultResolverTemplate.equals(template)) {
+                // the DEFAULT resolver always returns the template it was created with
+                templateEngine = null;
+            }
+            this.template = template;
+            return getTemplateEngine();
+        } finally {
+            getInternalLock().unlock();
+        }
+    }
+
+    /**
+     * Gets the template engine that renders template text that Camel has loaded itself.
+     */
+    private TemplateEngine getTextTemplateEngine(String text) {
+        if (customTemplateEngine || resolver == ThymeleafResolverType.STRING || resolver == ThymeleafResolverType.DEFAULT) {
+            // these resolvers read the template name as the template text
+            return getTemplateEngine(text);
+        }
+        getInternalLock().lock();
+        try {
+            if (textTemplateEngine == null) {
+                this.template = text;
+                TemplateEngine engine = new TemplateEngine();
+                engine.setTemplateResolver(stringTemplateResolver());
+                textTemplateEngine = engine;
+            }
+            return textTemplateEngine;
+        } finally {
+            getInternalLock().unlock();
+        }
+    }
+
+    /**
      * To use the {@link TemplateEngine} otherwise a new engine is created
      */
     public void setTemplateEngine(TemplateEngine templateEngine) {
-        this.templateEngine = templateEngine;
+        getInternalLock().lock();
+        try {
+            this.templateEngine = templateEngine;
+            this.customTemplateEngine = templateEngine != null;
+            this.defaultResolverTemplate = null;
+        } finally {
+            getInternalLock().unlock();
+        }
     }
 
     public void setJakartaServletWebApplication(JakartaServletWebApplication jakartaServletWebApplication) {
@@ -354,6 +408,9 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
     public void clearContentCache() {
         if (templateEngine != null) {
             templateEngine.clearTemplateCache();
+        }
+        if (textTemplateEngine != null) {
+            textTemplateEngine.clearTemplateCache();
         }
     }
 
@@ -388,8 +445,14 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
             // remove the header so that it is not propagated in the exchange
             exchange.getIn().removeHeader(ThymeleafConstants.THYMELEAF_TEMPLATE);
         }
+        boolean loadedText = false;
         if (template == null) {
             template = path;
+            if (!resolver.equals(ThymeleafResolverType.URL) && ResourceHelper.hasScheme(template)) {
+                // favour to use Camel to load via resource loader
+                template = IOHelper.loadText(getResourceAsInputStream());
+                loadedText = true;
+            }
         }
 
         @SuppressWarnings("unchecked")
@@ -402,14 +465,8 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
             exchange.getIn().removeHeader(ThymeleafConstants.THYMELEAF_VARIABLE_MAP);
         }
 
-        if (!resolver.equals(ThymeleafResolverType.URL) && ResourceHelper.hasScheme(template)) {
-            // favour to use Camel to load via resource loader
-            template = IOHelper.loadText(getResourceAsInputStream());
-        }
-        this.template = template;
-
         // let thymeleaf parse and generate the result
-        TemplateEngine templateEngine = getTemplateEngine();
+        TemplateEngine templateEngine = loadedText ? getTextTemplateEngine(template) : getTemplateEngine(template);
         Context context = new Context();
         context.setVariables(dataModel);
         String buffer = templateEngine.process(template, context);
@@ -538,6 +595,9 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
         }
         if (encoding != null) {
             resolver.setCharacterEncoding(encoding);
+        }
+        if (checkExistence != null) {
+            resolver.setCheckExistence(checkExistence);
         }
         if (order != null) {
             resolver.setOrder(order);
