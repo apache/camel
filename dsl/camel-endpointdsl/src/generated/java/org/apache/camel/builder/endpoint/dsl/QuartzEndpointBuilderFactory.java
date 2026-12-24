@@ -598,8 +598,7 @@ public interface QuartzEndpointBuilderFactory {
          * job, with the id of the endpoint and an underscore, such as
          * endpoint3_myTimer. The endpoint id is generated in the order the
          * endpoints are created in the JVM, so it can differ after a restart.
-         * Setting this option on an endpoint sets the option of the component,
-         * so it also applies to the quartz endpoints created after this one.
+         * When not set on the endpoint, the option of the component is used.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -618,8 +617,7 @@ public interface QuartzEndpointBuilderFactory {
          * job, with the id of the endpoint and an underscore, such as
          * endpoint3_myTimer. The endpoint id is generated in the order the
          * endpoints are created in the JVM, so it can differ after a restart.
-         * Setting this option on an endpoint sets the option of the component,
-         * so it also applies to the quartz endpoints created after this one.
+         * When not set on the endpoint, the option of the component is used.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -705,9 +703,10 @@ public interface QuartzEndpointBuilderFactory {
         /**
          * Whether the JobDataMap of the job holds the name of the CamelContext,
          * instead of its management name (the default). The job uses this name
-         * to find the CamelContext when it fires, and the component registers
-         * the CamelContext in the scheduler context by its management name, so
-         * this works only when both names are the same.
+         * to find the CamelContext when it fires: the component registers the
+         * CamelContext in the scheduler context by its management name, and
+         * when no CamelContext is registered by the name of the job, the job
+         * uses the CamelContext with that name in the scheduler context.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -724,9 +723,10 @@ public interface QuartzEndpointBuilderFactory {
         /**
          * Whether the JobDataMap of the job holds the name of the CamelContext,
          * instead of its management name (the default). The job uses this name
-         * to find the CamelContext when it fires, and the component registers
-         * the CamelContext in the scheduler context by its management name, so
-         * this works only when both names are the same.
+         * to find the CamelContext when it fires: the component registers the
+         * CamelContext in the scheduler context by its management name, and
+         * when no CamelContext is registered by the name of the job, the job
+         * uses the CamelContext with that name in the scheduler context.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

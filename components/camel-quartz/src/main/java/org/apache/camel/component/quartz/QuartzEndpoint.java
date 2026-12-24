@@ -149,15 +149,15 @@ public class QuartzEndpoint extends DefaultEndpoint {
     @UriParam(label = "advanced",
               description = "Whether the JobDataMap of the job holds the name of the CamelContext, instead of its"
                             + " management name (the default). The job uses this name to find the CamelContext when it"
-                            + " fires, and the component registers the CamelContext in the scheduler context by its"
-                            + " management name, so this works only when both names are the same.")
+                            + " fires: the component registers the CamelContext in the scheduler context by its"
+                            + " management name, and when no CamelContext is registered by the name of the job, the job"
+                            + " uses the CamelContext with that name in the scheduler context.")
     private boolean usingFixedCamelContextName;
     @UriParam(label = "advanced",
               description = "Whether to prefix the trigger name, which is also the name of the job, with the id of the"
                             + " endpoint and an underscore, such as endpoint3_myTimer. The endpoint id is generated in the"
-                            + " order the endpoints are created in the JVM, so it can differ after a restart. Setting this"
-                            + " option on an endpoint sets the option of the component, so it also applies to the quartz"
-                            + " endpoints created after this one.")
+                            + " order the endpoints are created in the JVM, so it can differ after a restart. When not set"
+                            + " on the endpoint, the option of the component is used.")
     private boolean prefixJobNameWithEndpointId;
     @UriParam(prefix = "trigger.", multiValue = true, label = "advanced",
               description = "Options of the Quartz trigger. A cron trigger supports timeZone (a java.util.TimeZone ID,"
@@ -316,8 +316,9 @@ public class QuartzEndpoint extends DefaultEndpoint {
 
     /**
      * Whether the JobDataMap of the job holds the name of the CamelContext, instead of its management name (the
-     * default). The job uses this name to find the CamelContext when it fires, and the component registers the
-     * CamelContext in the scheduler context by its management name, so this works only when both names are the same.
+     * default). The job uses this name to find the CamelContext when it fires: the component registers the CamelContext
+     * in the scheduler context by its management name, and when no CamelContext is registered by the name of the job,
+     * the job uses the CamelContext with that name in the scheduler context.
      */
     public void setUsingFixedCamelContextName(boolean usingFixedCamelContextName) {
         this.usingFixedCamelContextName = usingFixedCamelContextName;
@@ -376,8 +377,7 @@ public class QuartzEndpoint extends DefaultEndpoint {
     /**
      * Whether to prefix the trigger name, which is also the name of the job, with the id of the endpoint and an
      * underscore, such as endpoint3_myTimer. The endpoint id is generated in the order the endpoints are created in the
-     * JVM, so it can differ after a restart. Setting this option on an endpoint sets the option of the component, so it
-     * also applies to the quartz endpoints created after this one.
+     * JVM, so it can differ after a restart. When not set on the endpoint, the option of the component is used.
      */
     public void setPrefixJobNameWithEndpointId(boolean prefixJobNameWithEndpointId) {
         this.prefixJobNameWithEndpointId = prefixJobNameWithEndpointId;

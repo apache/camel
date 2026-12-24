@@ -4663,3 +4663,11 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-quartz - the endpoint option prefixJobNameWithEndpointId applies to that endpoint only
+
+Setting `prefixJobNameWithEndpointId` on a quartz endpoint no longer sets the option of the component. Before, the
+quartz endpoints created after it also got the endpoint id as prefix of their trigger and job names. Now only that
+endpoint does, and the other endpoints use the option of the component (default `false`). A job name stored in a
+persistent job store can therefore be different. Set `prefixJobNameWithEndpointId=true` on the quartz component to
+prefix the names of all the endpoints.

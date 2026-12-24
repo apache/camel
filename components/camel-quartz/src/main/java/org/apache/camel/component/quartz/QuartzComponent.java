@@ -116,8 +116,8 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
     private boolean enableJmx = true;
     @Metadata(description = "Whether to prefix the trigger name, which is also the name of the job, with the id of the"
                             + " endpoint and an underscore, such as endpoint3_myTimer. The endpoint id is generated in the"
-                            + " order the endpoints are created in the JVM, so it can differ after a restart. Can also be"
-                            + " set on the endpoint.")
+                            + " order the endpoints are created in the JVM, so it can differ after a restart. This is the"
+                            + " default for the endpoints, and an endpoint can set the option for itself.")
     private boolean prefixJobNameWithEndpointId;
     @Metadata(defaultValue = "true",
               description = "Whether to add the management name of the CamelContext to the instance name of the Quartz"
@@ -157,7 +157,8 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
     /**
      * Whether to prefix the trigger name, which is also the name of the job, with the id of the endpoint and an
      * underscore, such as endpoint3_myTimer. The endpoint id is generated in the order the endpoints are created in the
-     * JVM, so it can differ after a restart. Can also be set on the endpoint.
+     * JVM, so it can differ after a restart. This is the default for the endpoints, and an endpoint can set the option
+     * for itself.
      */
     public void setPrefixJobNameWithEndpointId(boolean prefixJobNameWithEndpointId) {
         this.prefixJobNameWithEndpointId = prefixJobNameWithEndpointId;
@@ -472,10 +473,9 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         if (autoStartScheduler != null) {
             this.autoStartScheduler = autoStartScheduler;
         }
-        Boolean prefixJobNameWithEndpointId = getAndRemoveParameter(parameters, "prefixJobNameWithEndpointId", Boolean.class);
-        if (prefixJobNameWithEndpointId != null) {
-            this.prefixJobNameWithEndpointId = prefixJobNameWithEndpointId;
-        }
+        // the endpoint option applies to this endpoint only, and the component option is the default
+        Boolean prefix = getAndRemoveParameter(parameters, "prefixJobNameWithEndpointId", Boolean.class);
+        boolean prefixJobNameWithEndpointId = prefix != null ? prefix : this.prefixJobNameWithEndpointId;
 
         // Extract trigger.XXX and job.XXX properties to be set on the endpoint below
         Map<String, Object> triggerParameters = PropertiesHelper.extractProperties(parameters, "trigger.");
@@ -483,16 +483,14 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
 
         // Create quartz endpoint
         QuartzEndpoint result = new QuartzEndpoint(uri, this);
-        TriggerKey triggerKey = createTriggerKey(uri, remaining, result);
+        TriggerKey triggerKey = createTriggerKey(uri, remaining, result, prefixJobNameWithEndpointId);
         result.setTriggerKey(triggerKey);
         result.setTriggerParameters(triggerParameters);
         result.setJobParameters(jobParameters);
         if (autoStartScheduler != null) {
             result.setAutoStartScheduler(autoStartScheduler);
         }
-        if (prefixJobNameWithEndpointId != null) {
-            result.setPrefixJobNameWithEndpointId(prefixJobNameWithEndpointId);
-        }
+        result.setPrefixJobNameWithEndpointId(prefixJobNameWithEndpointId);
         // special for cron where we replace + as space
         String cron = getAndRemoveParameter(parameters, "cron", String.class);
         if (cron != null) {
@@ -505,7 +503,9 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         return result;
     }
 
-    private TriggerKey createTriggerKey(String uri, String remaining, QuartzEndpoint endpoint) throws Exception {
+    private TriggerKey createTriggerKey(
+            String uri, String remaining, QuartzEndpoint endpoint, boolean prefixJobNameWithEndpointId)
+            throws Exception {
         // Parse uri for trigger name and group
         URI u = new URI(uri);
         String path = StringHelper.after(u.getPath(), "/");
