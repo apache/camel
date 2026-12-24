@@ -4663,3 +4663,13 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-aws-secrets-manager - replicateSecretToRegions uses every region, listSecrets pages with a header
+
+The `replicateSecretToRegions` operation now replicates the secret to every region of the
+`CamelAwsSecretsManagerSecretReplicationRegions` header. Before, only the last region of a comma-separated list was
+sent to Secrets Manager.
+
+The `listSecrets` operation now sets the `CamelAwsSecretsManagerNextToken` header to the token of the next page (no
+value on the last page) and reads it to get that page. A route that calls `listSecrets` again on the same message now
+gets the next page instead of the first one: remove the header to start from the first page.
