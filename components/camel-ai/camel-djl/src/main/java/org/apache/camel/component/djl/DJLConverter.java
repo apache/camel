@@ -71,8 +71,15 @@ public class DJLConverter {
             return null;
         }
 
-        Rectangle rect = detectedObject.getBoundingBox().getBounds();
         Image image = exchange.getMessage().getHeader(DJLConstants.INPUT, Image.class);
+        if (image == null) {
+            throw new TypeConversionException(
+                    detectedObject, Image.class,
+                    new IllegalStateException(
+                            "The original image must be provided via " + DJLConstants.INPUT
+                                              + " header to cut out a detected object"));
+        }
+        Rectangle rect = detectedObject.getBoundingBox().getBounds();
         return image.getSubImage(
                 (int) (rect.getX()),
                 (int) (rect.getY()),
