@@ -170,9 +170,8 @@ public class ParameterStoreProducer extends DefaultProducer {
         } else {
             GetParametersRequest.Builder builder = GetParametersRequest.builder();
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_NAMES))) {
-                List<String> parameterNames = Arrays.asList(
-                        exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_NAMES, String.class).split(","));
-                builder.names(parameterNames);
+                builder.names(parseParameterNames(
+                        exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_NAMES, String.class)));
             } else {
                 throw new IllegalArgumentException("Parameter Names must be specified");
             }
@@ -190,6 +189,17 @@ public class ParameterStoreProducer extends DefaultProducer {
         }
         Message message = getMessageForResponse(exchange);
         message.setBody(result);
+    }
+
+    private static List<String> parseParameterNames(String names) {
+        List<String> parameterNames = Arrays.stream(names.split(","))
+                .map(String::trim)
+                .filter(name -> !name.isEmpty())
+                .toList();
+        if (parameterNames.isEmpty()) {
+            throw new IllegalArgumentException("Parameter Names must be specified");
+        }
+        return parameterNames;
     }
 
     private void getParametersByPath(SsmClient ssmClient, Exchange exchange)
@@ -319,9 +329,8 @@ public class ParameterStoreProducer extends DefaultProducer {
         } else {
             DeleteParametersRequest.Builder builder = DeleteParametersRequest.builder();
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_NAMES))) {
-                List<String> parameterNames = Arrays.asList(
-                        exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_NAMES, String.class).split(","));
-                builder.names(parameterNames);
+                builder.names(parseParameterNames(
+                        exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_NAMES, String.class)));
             } else {
                 throw new IllegalArgumentException("Parameter Names must be specified");
             }
