@@ -58,7 +58,8 @@ public interface CamundaComponentBuilderFactory {
          * such as http://localhost:26500 (https:// for TLS). Ignored when
          * clusterId is set. By default the Camunda client sends its commands
          * over the REST API (restAddress) instead. With oAuthAPI, this address
-         * is also the audience of the token request.
+         * is also the audience of the token request, unless oAuthAudience is
+         * set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -236,6 +237,23 @@ public interface CamundaComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The audience of the token request to oAuthAPI, such as the client id
+         * of the Camunda API in the identity provider. By default the
+         * grpcAddress. Only used together with oAuthAPI.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * &#64;param oAuthAudience the value to set
+         * &#64;return the dsl builder
+         */
+        default CamundaComponentBuilder oAuthAudience(java.lang.String oAuthAudience) {
+            doSetProperty("oAuthAudience", oAuthAudience);
+            return this;
+        }
+    
         
         /**
          * The region of the Camunda 8 SaaS cluster, such as bru-2. Only used
@@ -277,6 +295,7 @@ public interface CamundaComponentBuilderFactory {
             case "clientSecret": ((CamundaComponent) component).setClientSecret((java.lang.String) value); return true;
             case "clusterId": ((CamundaComponent) component).setClusterId((java.lang.String) value); return true;
             case "oAuthAPI": ((CamundaComponent) component).setOAuthAPI((java.lang.String) value); return true;
+            case "oAuthAudience": ((CamundaComponent) component).setOAuthAudience((java.lang.String) value); return true;
             case "region": ((CamundaComponent) component).setRegion((java.lang.String) value); return true;
             default: return false;
             }

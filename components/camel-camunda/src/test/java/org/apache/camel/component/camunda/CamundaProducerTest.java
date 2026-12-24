@@ -194,6 +194,157 @@ class CamundaProducerTest {
         assertEquals("a", request.getValue().getVariables().get("v1"));
     }
 
+    private static JobResponse jobSuccess() {
+        JobResponse response = new JobResponse();
+        response.setSuccess(true);
+        return response;
+    }
+
+    private static JobWorkerMessage workerJob(int retries) {
+        JobWorkerMessage job = new JobWorkerMessage();
+        job.setKey(42);
+        job.setType("myJobType");
+        job.setProcessInstanceKey(7);
+        job.setRetries(retries);
+        job.setVariables(Map.of("v1", "a"));
+        return job;
+    }
+
+    @Test
+    void throwErrorReadsErrorHeadersForWorkerJob() throws Exception {
+        when(service.throwError(any())).thenReturn(jobSuccess());
+
+        // the documented example: the body is still the job of the worker
+        Exchange exchange = exchange(workerJob(3));
+        exchange.getMessage().setHeader(CamundaConstants.JOB_KEY, 42L);
+        exchange.getMessage().setHeader(CamundaConstants.ERROR_CODE, "INVALID_DATA");
+        exchange.getMessage().setHeader(CamundaConstants.ERROR_MESSAGE, "Data validation failed");
+        producer(OperationName.THROW_ERROR).process(exchange);
+
+        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
+        verify(service).throwError(request.capture());
+        assertEquals(42L, request.getValue().getJobKey());
+        assertEquals("INVALID_DATA", request.getValue().getErrorCode());
+        assertEquals("Data validation failed", request.getValue().getErrorMessage());
+    }
+
+    @Test
+    void throwErrorReadsErrorHeadersForWorkerJson() throws Exception {
+        when(service.throwError(any())).thenReturn(jobSuccess());
+
+        // the JSON of the job of a worker with formatJSON=true
+        String json = JsonMapper.builder().build().writeValueAsString(workerJob(3));
+        Exchange exchange = exchange(json);
+        exchange.getMessage().setHeader(CamundaConstants.JOB_KEY, 42L);
+        exchange.getMessage().setHeader(CamundaConstants.ERROR_CODE, "INVALID_DATA");
+        producer(OperationName.THROW_ERROR).process(exchange);
+
+        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
+        verify(service).throwError(request.capture());
+        assertEquals(42L, request.getValue().getJobKey());
+        assertEquals("INVALID_DATA", request.getValue().getErrorCode());
+    }
+
+    @Test
+    void failJobOfWorkerJobSendsOneRetryLess() throws Exception {
+        when(service.failJob(any())).thenReturn(jobSuccess());
+
+        Exchange exchange = exchange(workerJob(3));
+        exchange.getMessage().setHeader(CamundaConstants.ERROR_MESSAGE, "try again");
+        producer(OperationName.FAIL_JOB).process(exchange);
+
+        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
+        verify(service).failJob(request.capture());
+        assertEquals(42L, request.getValue().getJobKey());
+        assertEquals(2, request.getValue().getRetries());
+        assertEquals("try again", request.getValue().getFailMessage());
+    }
+
+    @Test
+    void failJobOfWorkerJsonSendsOneRetryLess() throws Exception {
+        when(service.failJob(any())).thenReturn(jobSuccess());
+
+        String json = JsonMapper.builder().build().writeValueAsString(workerJob(3));
+        producer(OperationName.FAIL_JOB).process(exchange(json));
+
+        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
+        verify(service).failJob(request.capture());
+        assertEquals(42L, request.getValue().getJobKey());
+        assertEquals(2, request.getValue().getRetries());
+    }
+
+    @Test
+    void failJobReadsRetriesHeader() throws Exception {
+        when(service.failJob(any())).thenReturn(jobSuccess());
+
+        Exchange exchange = exchange(null);
+        exchange.getMessage().setHeader(CamundaConstants.JOB_KEY, 42L);
+        exchange.getMessage().setHeader(CamundaConstants.RETRIES, 5);
+        producer(OperationName.FAIL_JOB).process(exchange);
+
+        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
+        verify(service).failJob(request.capture());
+        assertEquals(42L, request.getValue().getJobKey());
+        assertEquals(5, request.getValue().getRetries());
+    }
+
+    @Test
+    void updateJobRetriesReadsRetriesHeader() throws Exception {
+        when(service.updateJobRetries(any())).thenReturn(jobSuccess());
+
+        Exchange exchange = exchange(workerJob(0));
+        exchange.getMessage().setHeader(CamundaConstants.RETRIES, "4");
+        producer(OperationName.UPDATE_JOB_RETRIES).process(exchange);
+
+        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
+        verify(service).updateJobRetries(request.capture());
+        assertEquals(42L, request.getValue().getJobKey());
+        assertEquals(4, request.getValue().getRetries());
+    }
+
+    @Test
+    void completeJobReadsJsonBytesWithJobKeyHeader() throws Exception {
+        when(service.completeJob(any())).thenReturn(jobSuccess());
+
+        Exchange exchange = exchange("{\"variables\":{\"v1\":\"a\"}}".getBytes(StandardCharsets.UTF_8));
+        exchange.getMessage().setHeader(CamundaConstants.JOB_KEY, 42L);
+        producer(OperationName.COMPLETE_JOB).process(exchange);
+
+        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
+        verify(service).completeJob(request.capture());
+        assertEquals(42L, request.getValue().getJobKey());
+        assertEquals("a", request.getValue().getVariables().get("v1"));
+    }
+
+    @Test
+    void completeJobReadsJsonStreamWithJobKeyHeader() throws Exception {
+        when(service.completeJob(any())).thenReturn(jobSuccess());
+
+        Exchange exchange = exchange(
+                new ByteArrayInputStream("{\"variables\":{\"v1\":\"a\"}}".getBytes(StandardCharsets.UTF_8)));
+        exchange.getMessage().setHeader(CamundaConstants.JOB_KEY, 42L);
+        producer(OperationName.COMPLETE_JOB).process(exchange);
+
+        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
+        verify(service).completeJob(request.capture());
+        assertEquals(42L, request.getValue().getJobKey());
+        assertEquals("a", request.getValue().getVariables().get("v1"));
+    }
+
+    @Test
+    void completeJobReadsMapBodyWithJobKeyHeader() throws Exception {
+        when(service.completeJob(any())).thenReturn(jobSuccess());
+
+        Exchange exchange = exchange(Map.of("approved", true));
+        exchange.getMessage().setHeader(CamundaConstants.JOB_KEY, 42L);
+        producer(OperationName.COMPLETE_JOB).process(exchange);
+
+        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
+        verify(service).completeJob(request.capture());
+        assertEquals(42L, request.getValue().getJobKey());
+        assertEquals(true, request.getValue().getVariables().get("approved"));
+    }
+
     @Test
     void snakeCaseJsonIsNotRead() throws Exception {
         when(service.startProcess(any())).thenReturn(processSuccess());
@@ -285,6 +436,8 @@ class CamundaProducerTest {
         assertSame(response, exchange.getMessage().getBody());
         assertFalse(exchange.getMessage().getHeader(CamundaConstants.IS_SUCCESS, Boolean.class));
         assertEquals("invalid resource", exchange.getMessage().getHeader(CamundaConstants.ERROR_MESSAGE));
+        // Camunda gives no error code for a deployment: no header with a null value
+        assertFalse(exchange.getMessage().getHeaders().containsKey(CamundaConstants.ERROR_CODE));
     }
 
     @Test

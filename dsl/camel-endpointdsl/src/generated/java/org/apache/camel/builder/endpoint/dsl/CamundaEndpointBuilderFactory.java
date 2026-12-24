@@ -543,9 +543,9 @@ public interface CamundaEndpointBuilderFactory {
         }
         /**
          * failJob and throwError: the error message to send, read only when the
-         * job key comes from the CamelCamundaJobKey header (the body is a Map
-         * of variables or empty). deployResource: the error message when the
-         * deployment failed.
+         * body is not a JobRequest (the body is a Map of variables, empty, or
+         * the job of the job worker). deployResource: the error message when
+         * the deployment failed.
          * 
          * The option is a: {@code String} type.
          * 
@@ -558,9 +558,9 @@ public interface CamundaEndpointBuilderFactory {
         }
         /**
          * throwError: the error code of the BPMN error to throw, which an error
-         * catch event with the same code catches. Read only when the job key
-         * comes from the CamelCamundaJobKey header (the body is a Map of
-         * variables or empty).
+         * catch event with the same code catches. Read only when the body is
+         * not a JobRequest (the body is a Map of variables, empty, or the job
+         * of the job worker).
          * 
          * The option is a: {@code String} type.
          * 
@@ -570,6 +570,23 @@ public interface CamundaEndpointBuilderFactory {
          */
         public String camundaErrorCode() {
             return "CamelCamundaErrorCode";
+        }
+        /**
+         * failJob and updateJobRetries: the number of retries the job has left,
+         * read only when the body is not a JobRequest (the body is a Map of
+         * variables, empty, or the job of the job worker). With retries 0,
+         * failJob creates an incident. Without this header, failJob of the job
+         * of the job worker sends one retry less than the job has, as the
+         * consumer does when the route fails; otherwise 0 is sent.
+         * 
+         * The option is a: {@code int} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code CamundaRetries}.
+         */
+        public String camundaRetries() {
+            return "CamelCamundaRetries";
         }
         /**
          * deployResource: the BPMN process id of the deployed process (the

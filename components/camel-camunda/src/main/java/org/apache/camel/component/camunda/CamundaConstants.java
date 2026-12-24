@@ -53,26 +53,42 @@ public final class CamundaConstants {
     public static final String IS_SUCCESS = HEADER_PREFIX + "IsSuccess";
 
     /**
-     * failJob and throwError: the error message to send, read only when the job key comes from the CamelCamundaJobKey
-     * header (the body is a Map of variables or empty). deployResource: the error message when the deployment failed.
+     * failJob and throwError: the error message to send, read only when the body is not a JobRequest (the body is a Map
+     * of variables, empty, or the job of the job worker). deployResource: the error message when the deployment failed.
      */
     @Metadata(label = "producer",
-              description = "failJob and throwError: the error message to send, read only when the job key comes from"
-                            + " the CamelCamundaJobKey header (the body is a Map of variables or empty). deployResource:"
-                            + " the error message when the deployment failed.",
+              description = "failJob and throwError: the error message to send, read only when the body is not a"
+                            + " JobRequest (the body is a Map of variables, empty, or the job of the job worker)."
+                            + " deployResource: the error message when the deployment failed.",
               javaType = "String")
     public static final String ERROR_MESSAGE = HEADER_PREFIX + "ErrorMessage";
 
     /**
      * throwError: the error code of the BPMN error to throw, which an error catch event with the same code catches.
-     * Read only when the job key comes from the CamelCamundaJobKey header (the body is a Map of variables or empty).
+     * Read only when the body is not a JobRequest (the body is a Map of variables, empty, or the job of the job
+     * worker).
      */
     @Metadata(label = "producer",
               description = "throwError: the error code of the BPMN error to throw, which an error catch event with the"
-                            + " same code catches. Read only when the job key comes from the CamelCamundaJobKey header"
-                            + " (the body is a Map of variables or empty).",
+                            + " same code catches. Read only when the body is not a JobRequest (the body is a Map of"
+                            + " variables, empty, or the job of the job worker).",
               javaType = "String")
     public static final String ERROR_CODE = HEADER_PREFIX + "ErrorCode";
+
+    /**
+     * failJob and updateJobRetries: the number of retries the job has left, read only when the body is not a JobRequest
+     * (the body is a Map of variables, empty, or the job of the job worker). With retries 0, failJob creates an
+     * incident. Without this header, failJob of the job of the job worker sends one retry less than the job has, as the
+     * consumer does when the route fails; otherwise 0 is sent.
+     */
+    @Metadata(label = "producer",
+              description = "failJob and updateJobRetries: the number of retries the job has left, read only when the"
+                            + " body is not a JobRequest (the body is a Map of variables, empty, or the job of the job"
+                            + " worker). With retries 0, failJob creates an incident. Without this header, failJob of the"
+                            + " job of the job worker sends one retry less than the job has, as the consumer does when"
+                            + " the route fails; otherwise 0 is sent.",
+              javaType = "int")
+    public static final String RETRIES = HEADER_PREFIX + "Retries";
 
     /**
      * deployResource: the BPMN process id of the deployed process (the first one, when the deployment has several).

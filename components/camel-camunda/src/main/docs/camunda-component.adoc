@@ -463,6 +463,11 @@ YAML::
 For advanced scenarios, you can explicitly call `completeJob`, `failJob`, or `throwError` in the route.
 When you do, the consumer skips auto-complete/auto-fail.
 
+When the body is still the job of the worker (a `JobWorkerMessage`, or its JSON with `formatJSON=true`), or a `Map` of
+variables, the `CamelCamundaErrorCode`, `CamelCamundaErrorMessage` and `CamelCamundaRetries` headers are used.
+`failJob` of the job of the worker sends one retry less than the job has, as the auto-fail does, unless
+`CamelCamundaRetries` is set; with retries `0` Camunda creates an incident.
+
 * *Throw a business error* — signals a BPMN error with an error code and message:
 
 [tabs]
