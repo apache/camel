@@ -34,6 +34,9 @@ public class LangChain4jServiceConfiguration {
         return method;
     }
 
+    /**
+     * The method name to invoke on the AI Service. Required as soon as the registered instance exposes several methods.
+     */
     public void setMethod(String method) {
         this.method = method;
     }

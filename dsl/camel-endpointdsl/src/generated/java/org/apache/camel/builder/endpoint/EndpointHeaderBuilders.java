@@ -3120,7 +3120,7 @@ public class EndpointHeaderBuilders {
      * Invoke LangChain4j AI Services and agents from Camel routes.
      * 
      * Category: ai
-     * Since: 4.24
+     * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-langchain4j-service
      * 
      * @return the dsl builder for the headers' name.

@@ -27,11 +27,17 @@ import org.apache.camel.spi.Metadata;
 public final class LangChain4jServiceHeaders {
 
     // The docs generator drops an '@', so name the annotation in words rather than writing it out
+    /**
+     * Map of template variable name to value, bound to the template variable parameters of the AI Service method
+     */
     @Metadata(description = "Map of template variable name to value, bound to the template variable parameters of the"
                             + " AI Service method",
               javaType = "java.util.Map")
     public static final String VARIABLES = "CamelLangChain4jServiceVariables";
 
+    /**
+     * Memory ID for stateful AI Services
+     */
     @Metadata(description = "Memory ID for stateful AI Services", javaType = "Object")
     public static final String MEMORY_ID = "CamelLangChain4jServiceMemoryId";
 

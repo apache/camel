@@ -3615,10 +3615,10 @@ public interface ComponentsBuilderFactory {
      * Invoke LangChain4j AI Services and agents from Camel routes.
      * 
      * Category: ai
-     * Since: 4.24
+     * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-langchain4j-service
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jServiceComponentBuilderFactory.Langchain4jServiceComponentBuilder langchain4jService() {
         return Langchain4jServiceComponentBuilderFactory.langchain4jService();

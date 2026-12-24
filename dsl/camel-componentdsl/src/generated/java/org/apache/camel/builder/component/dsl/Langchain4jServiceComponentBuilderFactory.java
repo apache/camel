@@ -36,10 +36,10 @@ public interface Langchain4jServiceComponentBuilderFactory {
      * Invoke LangChain4j AI Services and agents from Camel routes.
      * 
      * Category: ai
-     * Since: 4.24
+     * Since: 4.25
      * Maven coordinates: org.apache.camel:camel-langchain4j-service
      * 
-     * @return the dsl builder
+     * &#64;return the dsl builder
      */
     static Langchain4jServiceComponentBuilder langchain4jService() {
         return new Langchain4jServiceComponentBuilderImpl();
@@ -67,8 +67,8 @@ public interface Langchain4jServiceComponentBuilderFactory {
          * Default: false
          * Group: producer
          * 
-         * @param lazyStartProducer the value to set
-         * @return the dsl builder
+         * &#64;param lazyStartProducer the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jServiceComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
@@ -89,8 +89,8 @@ public interface Langchain4jServiceComponentBuilderFactory {
          * Default: true
          * Group: advanced
          * 
-         * @param autowiredEnabled the value to set
-         * @return the dsl builder
+         * &#64;param autowiredEnabled the value to set
+         * &#64;return the dsl builder
          */
         default Langchain4jServiceComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
