@@ -19,9 +19,11 @@ package org.apache.camel.spring.routebuilder;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.camel.PropertyInject;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spring.SpringTestSupport;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.support.AbstractXmlApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
@@ -47,6 +49,40 @@ public class SpringRouteTemplateLocalBeanTest extends SpringTestSupport {
         template.sendBody("direct:one", "World");
 
         assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testPropertyWinsOverPropertyInject() throws Exception {
+        context.addRouteFromTemplate("second", "myInjectTemplate", new HashMap<>());
+
+        MockEndpoint mock = getMockEndpoint("mock:inject");
+        mock.expectedBodiesReceived("Camel injected");
+
+        template.sendBody("direct:inject", "World");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    public static class MyInjectedLocalBean implements InitializingBean {
+
+        @PropertyInject(value = "name", defaultValue = "injected")
+        private String name;
+        @PropertyInject(value = "other", defaultValue = "injected")
+        private String other;
+        private String atInit;
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public void afterPropertiesSet() {
+            atInit = name + " " + other;
+        }
+
+        public String hello(String body) {
+            return atInit;
+        }
     }
 
 }
