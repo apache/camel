@@ -41,12 +41,19 @@ import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.Transformer;
 import org.apache.camel.spi.TransformerKey;
 import org.apache.camel.support.DefaultExchange;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SalesforceJsonDataTypeTransformerTest {
 
@@ -77,12 +84,12 @@ class SalesforceJsonDataTypeTransformerTest {
     void shouldTransformSObject() throws Exception {
         Exchange exchange = transform(sobject("Account"));
 
-        Assertions.assertInstanceOf(String.class, exchange.getMessage().getBody());
+        assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertEquals("Account", parsed.get("name").asString());
-        Assertions.assertEquals("Account label", parsed.get("label").asString());
-        Assertions.assertFalse(parsed.get("custom").asBoolean());
-        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertEquals("Account", parsed.get("name").asString());
+        assertEquals("Account label", parsed.get("label").asString());
+        assertFalse(parsed.get("custom").asBoolean());
+        assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
@@ -95,10 +102,10 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(globalObjects);
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertEquals("UTF-8", parsed.get("encoding").asString());
-        Assertions.assertEquals(200, parsed.get("maxBatchSize").asInt());
-        Assertions.assertEquals("Account", parsed.get("sobjects").get(0).get("name").asString());
-        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertEquals("UTF-8", parsed.get("encoding").asString());
+        assertEquals(200, parsed.get("maxBatchSize").asInt());
+        assertEquals("Account", parsed.get("sobjects").get(0).get("name").asString());
+        assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
@@ -111,9 +118,9 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(result);
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertEquals("001xx000003DGb2AAG", parsed.get("id").asString());
-        Assertions.assertTrue(parsed.get("success").asBoolean());
-        Assertions.assertTrue(parsed.get("errors").isArray());
+        assertEquals("001xx000003DGb2AAG", parsed.get("id").asString());
+        assertTrue(parsed.get("success").asBoolean());
+        assertTrue(parsed.get("errors").isArray());
     }
 
     @Test
@@ -124,9 +131,9 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(limits);
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertEquals(15000, parsed.get("dailyApiRequests").get("max").asInt());
-        Assertions.assertEquals(14999, parsed.get("dailyApiRequests").get("remaining").asInt());
-        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertEquals(15000, parsed.get("dailyApiRequests").get("max").asInt());
+        assertEquals(14999, parsed.get("dailyApiRequests").get("remaining").asInt());
+        assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
@@ -138,7 +145,7 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(approvals);
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertEquals("Account_Approval",
+        assertEquals("Account_Approval",
                 parsed.get("approvals").get("Account").get(0).get("name").asString());
     }
 
@@ -152,9 +159,9 @@ class SalesforceJsonDataTypeTransformerTest {
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
         JsonNode result = parsed.get("compositeResponse").get(0);
-        Assertions.assertEquals(201, result.get("httpStatusCode").asInt());
-        Assertions.assertEquals("refAccount", result.get("referenceId").asString());
-        Assertions.assertEquals("001xx000003DGb2AAG", result.get("body").get("id").asString());
+        assertEquals(201, result.get("httpStatusCode").asInt());
+        assertEquals("refAccount", result.get("referenceId").asString());
+        assertEquals("001xx000003DGb2AAG", result.get("body").get("id").asString());
     }
 
     @Test
@@ -165,8 +172,8 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(event);
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertEquals("005xx0000012345", parsed.get("createdById").asString());
-        Assertions.assertEquals("12345", parsed.get("eventData").get("Order_Id__c").asString());
+        assertEquals("005xx0000012345", parsed.get("createdById").asString());
+        assertEquals("12345", parsed.get("eventData").get("Order_Id__c").asString());
     }
 
     @Test
@@ -179,8 +186,8 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(jobInfo);
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertEquals("750xx0000000001", parsed.get("id").asString());
-        Assertions.assertEquals("Account", parsed.get("object").asString());
+        assertEquals("750xx0000000001", parsed.get("id").asString());
+        assertEquals("Account", parsed.get("object").asString());
     }
 
     @Test
@@ -190,10 +197,10 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(node);
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertTrue(parsed.isObject());
-        Assertions.assertEquals("Account", parsed.get("name").asString());
-        Assertions.assertFalse(parsed.get("custom").asBoolean());
-        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertTrue(parsed.isObject());
+        assertEquals("Account", parsed.get("name").asString());
+        assertFalse(parsed.get("custom").asBoolean());
+        assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
@@ -201,18 +208,18 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(List.of(sobject("Account"), sobject("Contact")));
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertTrue(parsed.isArray());
-        Assertions.assertEquals(2, parsed.size());
-        Assertions.assertEquals("Account", parsed.get(0).get("name").asString());
-        Assertions.assertEquals("Contact", parsed.get(1).get("name").asString());
+        assertTrue(parsed.isArray());
+        assertEquals(2, parsed.size());
+        assertEquals("Account", parsed.get(0).get("name").asString());
+        assertEquals("Contact", parsed.get(1).get("name").asString());
     }
 
     @Test
     void shouldTransformEmptyList() throws Exception {
         Exchange exchange = transform(List.of());
 
-        Assertions.assertEquals("[]", exchange.getMessage().getBody(String.class));
-        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertEquals("[]", exchange.getMessage().getBody(String.class));
+        assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
@@ -220,8 +227,8 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(Set.of("Account"));
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertTrue(parsed.isArray());
-        Assertions.assertEquals("Account", parsed.get(0).asString());
+        assertTrue(parsed.isArray());
+        assertEquals("Account", parsed.get(0).asString());
     }
 
     @Test
@@ -233,8 +240,8 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = transform(map);
 
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
-        Assertions.assertEquals("Account", parsed.get("name").asString());
-        Assertions.assertFalse(parsed.get("custom").asBoolean());
+        assertEquals("Account", parsed.get("name").asString());
+        assertFalse(parsed.get("custom").asBoolean());
     }
 
     @Test
@@ -245,8 +252,8 @@ class SalesforceJsonDataTypeTransformerTest {
 
         transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME));
 
-        Assertions.assertEquals("{\"name\":\"Account\"}", exchange.getMessage().getBody());
-        Assertions.assertEquals("text/plain", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertEquals("{\"name\":\"Account\"}", exchange.getMessage().getBody());
+        assertEquals("text/plain", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
@@ -254,8 +261,8 @@ class SalesforceJsonDataTypeTransformerTest {
         byte[] bytes = "{\"name\":\"Account\"}".getBytes(StandardCharsets.UTF_8);
         Exchange exchange = transform(bytes);
 
-        Assertions.assertSame(bytes, exchange.getMessage().getBody());
-        Assertions.assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertSame(bytes, exchange.getMessage().getBody());
+        assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
@@ -263,24 +270,24 @@ class SalesforceJsonDataTypeTransformerTest {
         InputStream stream = new ByteArrayInputStream("{\"name\":\"Account\"}".getBytes(StandardCharsets.UTF_8));
         Exchange exchange = transform(stream);
 
-        Assertions.assertSame(stream, exchange.getMessage().getBody());
-        Assertions.assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertSame(stream, exchange.getMessage().getBody());
+        assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
     void shouldPassThroughNull() throws Exception {
         Exchange exchange = transform(null);
 
-        Assertions.assertNull(exchange.getMessage().getBody());
-        Assertions.assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertNull(exchange.getMessage().getBody());
+        assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
     void shouldPassThroughOtherTypes() throws Exception {
         Exchange exchange = transform(42);
 
-        Assertions.assertEquals(42, exchange.getMessage().getBody());
-        Assertions.assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertEquals(42, exchange.getMessage().getBody());
+        assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
@@ -290,7 +297,7 @@ class SalesforceJsonDataTypeTransformerTest {
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setBody(cyclic);
 
-        Assertions.assertThrows(JacksonException.class,
+        assertThrows(JacksonException.class,
                 () -> transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME)));
     }
 
@@ -300,7 +307,7 @@ class SalesforceJsonDataTypeTransformerTest {
             context.start();
             Transformer found = context.getTransformerRegistry()
                     .resolveTransformer(new TransformerKey(DataType.ANY, new DataType(TRANSFORMER_NAME)));
-            Assertions.assertInstanceOf(SalesforceJsonDataTypeTransformer.class, found);
+            assertInstanceOf(SalesforceJsonDataTypeTransformer.class, found);
         }
     }
 }
