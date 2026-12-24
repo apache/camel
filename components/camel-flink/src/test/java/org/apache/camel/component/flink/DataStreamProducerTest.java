@@ -19,13 +19,18 @@ package org.apache.camel.component.flink;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.Exchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.flink.api.common.RuntimeExecutionMode;
+import org.apache.flink.api.common.eventtime.WatermarkStrategy;
 import org.apache.flink.configuration.ExecutionOptions;
-import org.apache.flink.streaming.api.CheckpointingMode;
+import org.apache.flink.connector.file.src.FileSource;
+import org.apache.flink.connector.file.src.reader.TextLineInputFormat;
+import org.apache.flink.core.execution.CheckpointingMode;
+import org.apache.flink.core.fs.Path;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.DataStreamSource;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
@@ -42,7 +47,16 @@ class DataStreamProducerTest extends CamelTestSupport {
     String flinkDataStreamUri = "flink:dataStream?dataStream=#myDataStream";
 
     @BindToRegistry("myDataStream")
-    private DataStreamSource<String> dss = streamExecutionEnvironment.readTextFile("src/test/resources/testds.txt");
+    private DataStreamSource<String> dss = streamExecutionEnvironment.fromSource(
+            createTextFileSource("src/test/resources/testds.txt"),
+            WatermarkStrategy.noWatermarks(),
+            "stream-text-source");
+
+    private static FileSource<String> createTextFileSource(String path) {
+        return FileSource.forRecordStreamFormat(
+                new TextLineInputFormat(),
+                new Path(path)).build();
+    }
 
     @Test
     void shouldExecuteDataStreamCallback() {
@@ -78,6 +92,23 @@ class DataStreamProducerTest extends CamelTestSupport {
     }
 
     @Test
+    void shouldUseDataStreamFromHeader() {
+        DataStreamSource<String> headerDataStream = Flinks.createStreamExecutionEnvironment().fromData("header");
+        AtomicReference<DataStream> receivedDataStream = new AtomicReference<>();
+
+        template.send(flinkDataStreamUri, exchange -> {
+            exchange.getIn().setHeader(FlinkConstants.FLINK_DATASTREAM_HEADER, headerDataStream);
+            exchange.getIn().setHeader(FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER, new VoidDataStreamCallback() {
+                @Override
+                public void doOnDataStream(DataStream ds, Object... payloads) {
+                    receivedDataStream.set(ds);
+                }
+            });
+        });
+        Assertions.assertThat(receivedDataStream.get()).isSameAs(headerDataStream);
+    }
+
+    @Test
     void shouldExecuteDataStreamCallbackWithMultiplePayloads() {
         AtomicBoolean callbackExecuted = new AtomicBoolean(false);
         List<String> payloads = Arrays.asList("payload1", "payload2", "payload3");
@@ -109,10 +140,10 @@ class DataStreamProducerTest extends CamelTestSupport {
     public void shouldConfigureCheckpointing() {
         StreamExecutionEnvironment env = Flinks.createStreamExecutionEnvironment();
         env.enableCheckpointing(5000);
-        env.getCheckpointConfig().setCheckpointingMode(CheckpointingMode.EXACTLY_ONCE);
+        env.getCheckpointConfig().setCheckpointingConsistencyMode(CheckpointingMode.EXACTLY_ONCE);
 
         Assertions.assertThat(env.getCheckpointConfig().getCheckpointInterval()).isEqualTo(5000);
-        Assertions.assertThat(env.getCheckpointConfig().getCheckpointingMode())
+        Assertions.assertThat(env.getCheckpointConfig().getCheckpointingConsistencyMode())
                 .isEqualTo(CheckpointingMode.EXACTLY_ONCE);
     }
 
