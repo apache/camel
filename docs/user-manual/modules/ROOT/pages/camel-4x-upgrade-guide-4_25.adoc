@@ -4676,3 +4676,13 @@ also when another constructor has `@Autowired`.
 
 A custom `org.apache.camel.spi.Injector` can support this by implementing the new
 `newInstance(Class<T> type, Consumer<T> configurer)` method. By default, the bean is configured after it is created.
+
+=== camel-twitter - incomplete proxy options and an unknown distanceMetric fail at startup
+
+A `twitter-directmessage`, `twitter-search` or `twitter-timeline` endpoint now fails to be created when `httpProxyHost`
+is set without `httpProxyPort`, when `httpProxyUser` is set without `httpProxyPassword`, or when `distanceMetric` is
+not `km` or `mi`. Before, the endpoint started and every call to the Twitter API (or every geographic search) failed.
+
+With `type=direct`, the polls that follow the first read now start after the newest tweet or direct message of that
+first read, so a `twitter-directmessage` consumer with `filterOld` (the default) no longer routes the direct messages
+of the first read a second time.
