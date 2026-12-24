@@ -6952,8 +6952,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
-     * a callback that builds the job.
+     * Run Apache Flink DataStream jobs, passing the message body to a callback
+     * that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -6962,10 +6962,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flink:endpointType</code>
      * 
      * Path parameter: endpointType (required)
-     * The type of the endpoint: dataset calls the dataSetCallback with a
-     * DataSet (the DataSet API is deprecated in Apache Flink), datastream calls
-     * the dataStreamCallback with a DataStream.
-     * There are 2 enums and the value can be one of: dataset, datastream
+     * The type of the endpoint: datastream calls the dataStreamCallback with a
+     * DataStream.
+     * There are 1 enums and the value can be one of: datastream
      * 
      * @param path endpointType
      * @return the dsl builder
@@ -6975,8 +6974,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
-     * a callback that builds the job.
+     * Run Apache Flink DataStream jobs, passing the message body to a callback
+     * that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -6985,10 +6984,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flink:endpointType</code>
      * 
      * Path parameter: endpointType (required)
-     * The type of the endpoint: dataset calls the dataSetCallback with a
-     * DataSet (the DataSet API is deprecated in Apache Flink), datastream calls
-     * the dataStreamCallback with a DataStream.
-     * There are 2 enums and the value can be one of: dataset, datastream
+     * The type of the endpoint: datastream calls the dataStreamCallback with a
+     * DataStream.
+     * There are 1 enums and the value can be one of: datastream
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
