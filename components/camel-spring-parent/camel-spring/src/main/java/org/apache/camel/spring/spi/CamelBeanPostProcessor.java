@@ -172,6 +172,9 @@ public class CamelBeanPostProcessor
 
     @Override
     public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
+        if (SpringInjector.isPostProcessed(bean)) {
+            return bean;
+        }
         try {
             return delegate.postProcessBeforeInitialization(bean, beanName);
         } catch (BeansException e) {

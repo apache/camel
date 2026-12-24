@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.cxf.jaxws;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -24,6 +27,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -65,10 +69,14 @@ public class CxfConsumerStartTwiceTest {
             });
 
             Exception ex = assertThrows(Exception.class, context::start);
-            assertTrue(ex.getMessage().endsWith(
-                    "Multiple consumers for the same endpoint is not allowed: cxf://http://localhost:" + PORT.getPort()
-                                                + "/" + getClass().getSimpleName()
-                                                + "/test?serviceClass=org.apache.camel.component.cxf.jaxws.HelloService"));
+            // Camel assigns the ids of the two routes, so the message must name another route than the one that failed
+            String endpoint = "cxf://http://localhost:" + PORT.getPort() + "/" + getClass().getSimpleName()
+                              + "/test?serviceClass=org.apache.camel.component.cxf.jaxws.HelloService";
+            String regex = "Failed to start route: (route[0-9]+) because: Multiple consumers for the same endpoint is not"
+                           + " allowed: " + Pattern.quote(endpoint) + ", already consumed by route: (route[0-9]+)$";
+            Matcher matcher = Pattern.compile(regex).matcher(ex.getMessage());
+            assertTrue(matcher.find(), ex.getMessage());
+            assertNotEquals(matcher.group(1), matcher.group(2));
 
             context.stop();
         }

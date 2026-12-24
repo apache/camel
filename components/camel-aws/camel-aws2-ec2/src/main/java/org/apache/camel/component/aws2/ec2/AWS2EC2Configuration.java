@@ -31,11 +31,11 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
     @UriPath(description = "A logical name for the endpoint, of your choice. The component does not use it.")
     @Metadata(required = true)
     private String label;
-    @UriParam(label = "producer",
+    @UriParam(label = "producer,advanced",
               description = "To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When this option is set or"
                             + " autowired, the region, credentials, proxy, endpoint override and trustAllCertificates"
                             + " options are not used. The endpoint does not close a client that is set or autowired.")
-    @Metadata(label = "advanced", autowired = true)
+    @Metadata(autowired = true)
     private Ec2Client amazonEc2Client;
     @UriParam(label = "producer,security", security = "secret",
               description = "The access key ID of the AWS credentials, used together with the secretKey option. It is not"
@@ -53,7 +53,6 @@ public class AWS2EC2Configuration implements Cloneable, AwsCommonConfiguration {
     @UriParam(label = "producer",
               description = "The operation that the producer performs. The CamelAwsEC2Operation header replaces this"
                             + " option.")
-    @Metadata(required = true)
     private AWS2EC2Operations operation;
     @UriParam(label = "producer,proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
               description = "The protocol of the proxy that the EC2 client uses. It is used only when the proxyHost and"

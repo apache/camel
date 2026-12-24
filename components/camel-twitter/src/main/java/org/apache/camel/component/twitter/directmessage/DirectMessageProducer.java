@@ -29,6 +29,7 @@ import twitter4j.v1.User;
 /**
  * Produces text as a direct message.
  */
+@Deprecated(since = "4.25")
 public class DirectMessageProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(DirectMessageProducer.class);

@@ -32,9 +32,10 @@ import tools.jackson.databind.ObjectMapper;
 public class JsonValidatorComponent extends DefaultComponent {
 
     @Metadata(defaultValue = "true",
-              description = "The contentCache value that the component sets on each endpoint that it creates. The endpoint"
-                            + " loads the schema on the first message and keeps it, whatever this value is. The JMX"
-                            + " operation clearContentCache makes the endpoint load the schema again on the next message.")
+              description = "The contentCache value that the component sets on each endpoint that it creates. If true, the"
+                            + " endpoint loads the schema on the first message and keeps it; the JMX operation"
+                            + " clearContentCache makes the endpoint load the schema again on the next message. If false,"
+                            + " the endpoint loads the schema for each message, so a changed schema is used.")
     private boolean contentCache = true;
     @Metadata(defaultValue = "true",
               description = "Whether the endpoints use the Jackson 3 (tools.jackson) ObjectMapper of the registry to parse the"
@@ -68,9 +69,9 @@ public class JsonValidatorComponent extends DefaultComponent {
     }
 
     /**
-     * The contentCache value that the component sets on each endpoint that it creates. The endpoint loads the schema on
-     * the first message and keeps it, whatever this value is. The JMX operation clearContentCache makes the endpoint
-     * load the schema again on the next message.
+     * The contentCache value that the component sets on each endpoint that it creates. If true, the endpoint loads the
+     * schema on the first message and keeps it; the JMX operation clearContentCache makes the endpoint load the schema
+     * again on the next message. If false, the endpoint loads the schema for each message, so a changed schema is used.
      */
     public void setContentCache(boolean contentCache) {
         this.contentCache = contentCache;

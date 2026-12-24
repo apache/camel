@@ -26,6 +26,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 
 @Component("crypto")
 public class DigitalSignatureComponent extends DefaultComponent {
@@ -50,7 +51,13 @@ public class DigitalSignatureComponent extends DefaultComponent {
 
         config.setCamelContext(getCamelContext());
         try {
-            config.setCryptoOperation(new URI(remaining).getScheme());
+            URI u = new URI(remaining);
+            config.setCryptoOperation(u.getScheme());
+            // the name is the part after the operation, as in crypto:sign:name or crypto:sign://name
+            String name = StringHelper.removeStartingCharacters(u.getSchemeSpecificPart(), '/');
+            if (ObjectHelper.isNotEmpty(name)) {
+                config.setName(name);
+            }
         } catch (Exception e) {
             throw new MalformedURLException(
                     String.format("An invalid crypto uri was provided '%s'."

@@ -181,7 +181,7 @@
         <fastjson-version>2.0.66</fastjson-version>
         <google-maps-services-version>2.2.0</google-maps-services-version>
         <flatpack-version>4.0.18</flatpack-version>
-        <flink-version>1.20.6</flink-version>
+        <flink-version>2.3.1</flink-version>
         <flowable-version>7.2.0</flowable-version>
         <fop-version>2.12</fop-version>
         <formatter-maven-plugin-version>2.29.0</formatter-maven-plugin-version>
@@ -548,7 +548,7 @@
         <tamboui-version>0.7.0</tamboui-version>
         <testcontainers-version>2.0.5</testcontainers-version>
         <thymeleaf-version>3.1.7.RELEASE</thymeleaf-version>
-        <tika-version>4.1.0</tika-version>
+        <tika-version>4.3.0</tika-version>
         <twilio-version>13.1.0</twilio-version>
         <twitter4j-version>4.1.2</twitter4j-version>
         <undertow-ee-version>2.0.3.Final</undertow-ee-version>

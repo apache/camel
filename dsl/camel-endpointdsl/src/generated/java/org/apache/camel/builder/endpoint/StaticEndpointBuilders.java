@@ -5336,9 +5336,12 @@ public class StaticEndpointBuilders {
      * Path parameter: name (required)
      * The name of the data format, for example jaxb, csv or jackson. The
      * endpoint gets its own instance of the data format, configured first from
-     * the global camel.dataformat properties of this data format and then from
-     * the other URI parameters of the endpoint. If no data format of this name
-     * can be created, the DataFormat bean of this name in the registry is used.
+     * the DataFormat bean of this name in the registry or the global
+     * camel.dataformat properties of this data format, and then from the other
+     * URI parameters of the endpoint. If no data format of this name can be
+     * created, the DataFormat bean of this name in the registry is used, and
+     * the URI parameters are set on that bean, which is shared with the other
+     * users of the bean.
      * 
      * Path parameter: operation (required)
      * Whether the producer marshals the message body into the data format
@@ -5366,9 +5369,12 @@ public class StaticEndpointBuilders {
      * Path parameter: name (required)
      * The name of the data format, for example jaxb, csv or jackson. The
      * endpoint gets its own instance of the data format, configured first from
-     * the global camel.dataformat properties of this data format and then from
-     * the other URI parameters of the endpoint. If no data format of this name
-     * can be created, the DataFormat bean of this name in the registry is used.
+     * the DataFormat bean of this name in the registry or the global
+     * camel.dataformat properties of this data format, and then from the other
+     * URI parameters of the endpoint. If no data format of this name can be
+     * created, the DataFormat bean of this name in the registry is used, and
+     * the URI parameters are set on that bean, which is shared with the other
+     * users of the bean.
      * 
      * Path parameter: operation (required)
      * Whether the producer marshals the message body into the data format
@@ -6940,8 +6946,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
-     * a callback that builds the job.
+     * Run Apache Flink DataStream jobs, passing the message body to a callback
+     * that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -6950,10 +6956,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flink:endpointType</code>
      * 
      * Path parameter: endpointType (required)
-     * The type of the endpoint: dataset calls the dataSetCallback with a
-     * DataSet (the DataSet API is deprecated in Apache Flink), datastream calls
-     * the dataStreamCallback with a DataStream.
-     * There are 2 enums and the value can be one of: dataset, datastream
+     * The type of the endpoint: datastream calls the dataStreamCallback with a
+     * DataStream.
+     * There are 1 enums and the value can be one of: datastream
      * 
      * @param path endpointType
      * @return the dsl builder
@@ -6963,8 +6968,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
-     * a callback that builds the job.
+     * Run Apache Flink DataStream jobs, passing the message body to a callback
+     * that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -6973,10 +6978,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flink:endpointType</code>
      * 
      * Path parameter: endpointType (required)
-     * The type of the endpoint: dataset calls the dataSetCallback with a
-     * DataSet (the DataSet API is deprecated in Apache Flink), datastream calls
-     * the dataStreamCallback with a DataStream.
-     * There are 2 enums and the value can be one of: dataset, datastream
+     * The type of the endpoint: datastream calls the dataStreamCallback with a
+     * DataStream.
+     * There are 1 enums and the value can be one of: datastream
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -7442,10 +7446,15 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project of the dataset. The endpoint sets it
-     * as the project of the BigQuery client that it creates.
+     * as the project of the BigQuery client that it creates, and the rows go to
+     * the dataset in this project also with a client from a connectionFactory.
+     * If empty, such as google-bigquery::mydataset:mytable, the projectId of
+     * the component is used.
      * 
      * Path parameter: datasetId (required)
-     * The ID of the BigQuery dataset that holds the table.
+     * The ID of the BigQuery dataset that holds the table. If empty, such as
+     * google-bigquery:myproject::mytable, the datasetId of the component is
+     * used.
      * 
      * Path parameter: tableId
      * The ID of the table to insert the rows into. The
@@ -7470,10 +7479,15 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project of the dataset. The endpoint sets it
-     * as the project of the BigQuery client that it creates.
+     * as the project of the BigQuery client that it creates, and the rows go to
+     * the dataset in this project also with a client from a connectionFactory.
+     * If empty, such as google-bigquery::mydataset:mytable, the projectId of
+     * the component is used.
      * 
      * Path parameter: datasetId (required)
-     * The ID of the BigQuery dataset that holds the table.
+     * The ID of the BigQuery dataset that holds the table. If empty, such as
+     * google-bigquery:myproject::mytable, the datasetId of the component is
+     * used.
      * 
      * Path parameter: tableId
      * The ID of the table to insert the rows into. The
@@ -9570,6 +9584,7 @@ public class StaticEndpointBuilders {
      * Path parameter: smnService (required)
      * The SMN service that the producer calls. Only publishMessageService is
      * supported.
+     * There are 1 enums and the value can be one of: publishMessageService
      * 
      * @param path smnService
      * @return the dsl builder
@@ -9591,6 +9606,7 @@ public class StaticEndpointBuilders {
      * Path parameter: smnService (required)
      * The SMN service that the producer calls. Only publishMessageService is
      * supported.
+     * There are 1 enums and the value can be one of: publishMessageService
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -13409,8 +13425,8 @@ public class StaticEndpointBuilders {
      * Path parameter: host (required)
      * The host name or IP address of the network interface to listen on for the
      * connections of the Lumberjack clients, such as 0.0.0.0 to listen on all
-     * the interfaces. An IPv6 address literal is not supported, as the first
-     * colon ends the host.
+     * the interfaces. Enclose an IPv6 address literal in brackets, such as
+     * [::1] or [::].
      * 
      * Path parameter: port
      * The TCP port to listen on for the connections of the Lumberjack clients.
@@ -13437,8 +13453,8 @@ public class StaticEndpointBuilders {
      * Path parameter: host (required)
      * The host name or IP address of the network interface to listen on for the
      * connections of the Lumberjack clients, such as 0.0.0.0 to listen on all
-     * the interfaces. An IPv6 address literal is not supported, as the first
-     * colon ends the host.
+     * the interfaces. Enclose an IPv6 address literal in brackets, such as
+     * [::1] or [::].
      * 
      * Path parameter: port
      * The TCP port to listen on for the connections of the Lumberjack clients.
@@ -15989,7 +16005,8 @@ public class StaticEndpointBuilders {
      * slot name.
      * 
      * Path parameter: host
-     * The host name or IP address of the PostgreSQL server.
+     * The host name or IP address of the PostgreSQL server. In the endpoint URI
+     * an IPv6 address is in brackets, for example [::1].
      * Default value: localhost
      * 
      * Path parameter: port
@@ -15999,7 +16016,6 @@ public class StaticEndpointBuilders {
      * Path parameter: database (required)
      * The name of the database to connect to. A logical replication slot
      * belongs to one database and decodes only the changes of that database.
-     * The endpoint accepts only letters, digits and underscores in the name.
      * 
      * Path parameter: outputPlugin (required)
      * The name of the logical decoding output plugin, for example
@@ -16032,7 +16048,8 @@ public class StaticEndpointBuilders {
      * slot name.
      * 
      * Path parameter: host
-     * The host name or IP address of the PostgreSQL server.
+     * The host name or IP address of the PostgreSQL server. In the endpoint URI
+     * an IPv6 address is in brackets, for example [::1].
      * Default value: localhost
      * 
      * Path parameter: port
@@ -16042,7 +16059,6 @@ public class StaticEndpointBuilders {
      * Path parameter: database (required)
      * The name of the database to connect to. A logical replication slot
      * belongs to one database and decodes only the changes of that database.
-     * The endpoint accepts only letters, digits and underscores in the name.
      * 
      * Path parameter: outputPlugin (required)
      * The name of the logical decoding output plugin, for example
@@ -20038,6 +20054,7 @@ public class StaticEndpointBuilders {
      * @param path user
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageEndpointBuilder twitterDirectmessage(String path) {
         return twitterDirectmessage("twitter-directmessage", path);
     }
@@ -20061,6 +20078,7 @@ public class StaticEndpointBuilders {
      * @param path user
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageEndpointBuilder twitterDirectmessage(String componentName, String path) {
         return TwitterDirectMessageEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
@@ -20082,6 +20100,7 @@ public class StaticEndpointBuilders {
      * @param path keywords
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchEndpointBuilder twitterSearch(String path) {
         return twitterSearch("twitter-search", path);
     }
@@ -20105,6 +20124,7 @@ public class StaticEndpointBuilders {
      * @param path keywords
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchEndpointBuilder twitterSearch(String componentName, String path) {
         return TwitterSearchEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
@@ -20130,6 +20150,7 @@ public class StaticEndpointBuilders {
      * @param path timelineType
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineEndpointBuilder twitterTimeline(String path) {
         return twitterTimeline("twitter-timeline", path);
     }
@@ -20157,6 +20178,7 @@ public class StaticEndpointBuilders {
      * @param path timelineType
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineEndpointBuilder twitterTimeline(String componentName, String path) {
         return TwitterTimelineEndpointBuilderFactory.endpointBuilder(componentName, path);
     }

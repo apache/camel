@@ -34,6 +34,7 @@ import org.apache.camel.core.xml.CamelJMXAgentDefinition;
 import org.apache.camel.impl.engine.CamelPostProcessorHelper;
 import org.apache.camel.impl.engine.DefaultCamelBeanPostProcessor;
 import org.apache.camel.spi.Metadata;
+import org.apache.camel.spring.spi.SpringInjector;
 import org.apache.camel.support.service.ServiceHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -172,6 +173,9 @@ public class CamelBeanPostProcessor
 
     @Override
     public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
+        if (SpringInjector.isPostProcessed(bean)) {
+            return bean;
+        }
         try {
             return delegate.postProcessBeforeInitialization(bean, beanName);
         } catch (BeansException e) {

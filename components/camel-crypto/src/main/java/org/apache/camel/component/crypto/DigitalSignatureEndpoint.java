@@ -62,6 +62,12 @@ public class DigitalSignatureEndpoint extends DefaultEndpoint {
     }
 
     @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        configuration.resolveReferenceNames(getCamelContext());
+    }
+
+    @Override
     public boolean isRemote() {
         return false;
     }
