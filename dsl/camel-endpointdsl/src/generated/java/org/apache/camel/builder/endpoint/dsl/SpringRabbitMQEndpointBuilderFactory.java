@@ -599,8 +599,8 @@ public interface SpringRabbitMQEndpointBuilderFactory {
         /**
          * The delay in milliseconds between the retries of a message that the
          * route failed to process (see maximumRetryAttempts), the same for
-         * every retry. A value of 0 or less does not remove the delay: the
-         * default delay of Spring, 1000 milliseconds, is used then.
+         * every retry. 0 retries without a delay; a negative value fails the
+         * start of the consumer.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -617,8 +617,8 @@ public interface SpringRabbitMQEndpointBuilderFactory {
         /**
          * The delay in milliseconds between the retries of a message that the
          * route failed to process (see maximumRetryAttempts), the same for
-         * every retry. A value of 0 or less does not remove the delay: the
-         * default delay of Spring, 1000 milliseconds, is used then.
+         * every retry. 0 retries without a delay; a negative value fails the
+         * start of the consumer.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1568,7 +1568,9 @@ public interface SpringRabbitMQEndpointBuilderFactory {
         /**
          * Whether auto-declare (autoDeclare, autoDeclareProducer) skips
          * declaring the queues, for queues that exist already. They are still
-         * bound to the exchange, unless skipBindQueue is true.
+         * bound to the exchange, unless skipBindQueue is true; without the
+         * queues option, there is no queue to bind, and only the exchange is
+         * declared.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1585,7 +1587,9 @@ public interface SpringRabbitMQEndpointBuilderFactory {
         /**
          * Whether auto-declare (autoDeclare, autoDeclareProducer) skips
          * declaring the queues, for queues that exist already. They are still
-         * bound to the exchange, unless skipBindQueue is true.
+         * bound to the exchange, unless skipBindQueue is true; without the
+         * queues option, there is no queue to bind, and only the exchange is
+         * declared.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

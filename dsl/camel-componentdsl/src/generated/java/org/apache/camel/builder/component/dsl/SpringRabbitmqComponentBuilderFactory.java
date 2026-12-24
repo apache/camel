@@ -303,8 +303,8 @@ public interface SpringRabbitmqComponentBuilderFactory {
         /**
          * The delay in milliseconds between the retries of a message that the
          * route failed to process (see maximumRetryAttempts), the same for
-         * every retry. A value of 0 or less does not remove the delay: the
-         * default delay of Spring, 1000 milliseconds, is used then.
+         * every retry. 0 retries without a delay; a negative value fails the
+         * start of the consumer.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 

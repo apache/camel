@@ -233,7 +233,8 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
     private boolean skipDeclareExchange;
     @UriParam(label = "producer",
               description = "Whether auto-declare (autoDeclare, autoDeclareProducer) skips declaring the queues, for queues that"
-                            + " exist already. They are still bound to the exchange, unless skipBindQueue is true.")
+                            + " exist already. They are still bound to the exchange, unless skipBindQueue is true; without the queues"
+                            + " option, there is no queue to bind, and only the exchange is declared.")
     private boolean skipDeclareQueue;
     @UriParam(label = "producer",
               description = "Whether auto-declare (autoDeclare, autoDeclareProducer) skips binding the queues to the exchange.")
@@ -304,8 +305,8 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
     private int maximumRetryAttempts = 5;
     @UriParam(label = "consumer", defaultValue = "1000",
               description = "The delay in milliseconds between the retries of a message that the route failed to process (see"
-                            + " maximumRetryAttempts), the same for every retry. A value of 0 or less does not remove the delay:"
-                            + " the default delay of Spring, 1000 milliseconds, is used then.")
+                            + " maximumRetryAttempts), the same for every retry. 0 retries without a delay; a negative value fails"
+                            + " the start of the consumer.")
     private int retryDelay = 1000;
     @UriParam(label = "consumer", defaultValue = "true",
               description = "What the consumer does with a message that the route still failed to process after the retries. If"
@@ -453,7 +454,8 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
 
     /**
      * Whether auto-declare (autoDeclare, autoDeclareProducer) skips declaring the queues, for queues that exist
-     * already. They are still bound to the exchange, unless skipBindQueue is true.
+     * already. They are still bound to the exchange, unless skipBindQueue is true; without the queues option, there is
+     * no queue to bind, and only the exchange is declared.
      */
     public void setSkipDeclareQueue(boolean skipDeclareQueue) {
         this.skipDeclareQueue = skipDeclareQueue;
@@ -835,8 +837,8 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
 
     /**
      * The delay in milliseconds between the retries of a message that the route failed to process (see
-     * maximumRetryAttempts), the same for every retry. A value of 0 or less does not remove the delay: the default
-     * delay of Spring, 1000 milliseconds, is used then.
+     * maximumRetryAttempts), the same for every retry. 0 retries without a delay; a negative value fails the start of
+     * the consumer.
      */
     public void setRetryDelay(int retryDelay) {
         this.retryDelay = retryDelay;
@@ -989,6 +991,18 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         }
     }
 
+    /**
+     * The value of an endpoint arg without an element prefix, such as arg.x-dead-letter-exchange, without removing it
+     * from the endpoint args.
+     */
+    private String endpointArgString(String key, String defaultValue) {
+        Object answer = args != null ? args.get(key) : null;
+        if (answer == null) {
+            answer = defaultValue;
+        }
+        return answer != null ? getCamelContext().getTypeConverter().convertTo(String.class, answer) : null;
+    }
+
     public void declareElements(AbstractMessageListenerContainer container) {
         if (container instanceof MessageListenerContainer messageListenerContainer) {
             AmqpAdmin admin = messageListenerContainer.getAmqpAdmin();
@@ -1071,12 +1085,13 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
                 if (exclusive) {
                     qb.exclusive();
                 }
-                // setup DLQ
-                String dle = parseArgsString(args, "x-dead-letter-exchange", deadLetterExchange);
+                // setup DLQ (the queue args in map, which are set last, take precedence); the endpoint args are only
+                // read, so that every queue, and every later declaration on a new connection, gets the same arguments
+                String dle = endpointArgString(SpringRabbitMQConstants.DEAD_LETTER_EXCHANGE, deadLetterExchange);
                 if (dle != null) {
                     qb.deadLetterExchange(dle);
                 }
-                String dlrk = parseArgsString(args, "x-dead-letter-routing-key", deadLetterRoutingKey);
+                String dlrk = endpointArgString(SpringRabbitMQConstants.DEAD_LETTER_ROUTING_KEY, deadLetterRoutingKey);
                 if (dlrk != null) {
                     qb.deadLetterRoutingKey(dlrk);
                 }
@@ -1098,8 +1113,8 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
                         qn = rabbitQueue.getName();
                     }
                 }
-                if (!skipBindQueue) {
-                    // bind queue to exchange
+                if (!skipBindQueue && !qn.isEmpty()) {
+                    // bind queue to exchange (a queue without a name is not declared with skipDeclareQueue: nothing to bind)
                     Binding binding = new Binding(
                             qn, Binding.DestinationType.QUEUE, exchangeName, routingKey,
                             getBindingArgs());
@@ -1196,6 +1211,27 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         arg = args.get(SpringRabbitMQConstants.SINGLE_ACTIVE_CONSUMER);
         if (arg instanceof String str) {
             args.put(SpringRabbitMQConstants.SINGLE_ACTIVE_CONSUMER, Boolean.parseBoolean(str));
+        }
+        arg = args.get(SpringRabbitMQConstants.CONSUMER_TIMEOUT);
+        if (arg instanceof String str) {
+            args.put(SpringRabbitMQConstants.CONSUMER_TIMEOUT, Long.parseLong(str));
+        }
+        arg = args.get(SpringRabbitMQConstants.QUORUM_INITIAL_GROUP_SIZE);
+        if (arg instanceof String str) {
+            args.put(SpringRabbitMQConstants.QUORUM_INITIAL_GROUP_SIZE, Integer.parseInt(str));
+        }
+        arg = args.get(SpringRabbitMQConstants.INITIAL_CLUSTER_SIZE);
+        if (arg instanceof String str) {
+            args.put(SpringRabbitMQConstants.INITIAL_CLUSTER_SIZE, Integer.parseInt(str));
+        }
+        arg = args.get(SpringRabbitMQConstants.STREAM_MAX_SEGMENT_SIZE_BYTES);
+        if (arg instanceof String str) {
+            args.put(SpringRabbitMQConstants.STREAM_MAX_SEGMENT_SIZE_BYTES, Long.parseLong(str));
+        }
+        // the consumer priority (arg.consumer.x-priority) of basic.consume
+        arg = args.get(SpringRabbitMQConstants.CONSUMER_PRIORITY);
+        if (arg instanceof String str) {
+            args.put(SpringRabbitMQConstants.CONSUMER_PRIORITY, Integer.parseInt(str));
         }
     }
 

@@ -176,6 +176,11 @@ public final class SpringRabbitMQConstants {
     public static final String DELIVERY_LIMIT = "x-delivery-limit";
     public static final String EXPIRES = "x-expires";
     public static final String SINGLE_ACTIVE_CONSUMER = "x-single-active-consumer";
+    public static final String CONSUMER_TIMEOUT = "x-consumer-timeout";
+    public static final String QUORUM_INITIAL_GROUP_SIZE = "x-quorum-initial-group-size";
+    public static final String INITIAL_CLUSTER_SIZE = "x-initial-cluster-size";
+    public static final String STREAM_MAX_SEGMENT_SIZE_BYTES = "x-stream-max-segment-size-bytes";
+    public static final String CONSUMER_PRIORITY = "x-priority";
 
     private SpringRabbitMQConstants() {
         // Constants class

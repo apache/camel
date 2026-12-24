@@ -5298,3 +5298,10 @@ HEAD of an object stored with SSE-C without the key, and a HEAD of an object not
 
 The presigner of `createDownloadLink` and `createUploadLink` now uses `uriEndpointOverride` only when
 `overrideEndpoint=true`, as the S3 client does.
+
+=== camel-spring-rabbitmq - retryDelay 0 retries without a delay, a negative retryDelay fails at startup
+
+The consumer now retries a failed message without a delay when `retryDelay` is `0`. Before, a `retryDelay` of `0` or
+less used the default delay of Spring, which starts at 1000 milliseconds and grows with each retry. A negative
+`retryDelay` now fails the start of the consumer with an `IllegalArgumentException`: remove the option to use the
+default delay of 1000 milliseconds.

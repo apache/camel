@@ -163,8 +163,8 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
     private int maximumRetryAttempts = 5;
     @Metadata(label = "consumer", defaultValue = "1000",
               description = "The delay in milliseconds between the retries of a message that the route failed to process (see"
-                            + " maximumRetryAttempts), the same for every retry. A value of 0 or less does not remove the delay:"
-                            + " the default delay of Spring, 1000 milliseconds, is used then.")
+                            + " maximumRetryAttempts), the same for every retry. 0 retries without a delay; a negative value fails"
+                            + " the start of the consumer.")
     private int retryDelay = 1000;
     @Metadata(label = "consumer", defaultValue = "true",
               description = "What the consumer does with a message that the route still failed to process after the retries. If"
@@ -582,8 +582,8 @@ public class SpringRabbitMQComponent extends HeaderFilterStrategyComponent {
 
     /**
      * The delay in milliseconds between the retries of a message that the route failed to process (see
-     * maximumRetryAttempts), the same for every retry. A value of 0 or less does not remove the delay: the default
-     * delay of Spring, 1000 milliseconds, is used then.
+     * maximumRetryAttempts), the same for every retry. 0 retries without a delay; a negative value fails the start of
+     * the consumer.
      */
     public void setRetryDelay(int retryDelay) {
         this.retryDelay = retryDelay;
