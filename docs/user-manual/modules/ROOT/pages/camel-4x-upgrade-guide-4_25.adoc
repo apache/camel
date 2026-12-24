@@ -4663,3 +4663,12 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-drill - directory or clusterId alone gets the default of the other one
+
+In ZK mode, a `drill` endpoint that sets only `directory` or only `clusterId` now completes the JDBC URL with the
+default of Drill for the other one: `directory=foo` gives `jdbc:drill:zk=host:port/foo/drillbits1`, and
+`clusterId=bar` gives `jdbc:drill:zk=host:port/drill/bar`. Before, the single value went in the URL as
+`zk=host:port/foo`, which the Drill JDBC driver takes as a ZooKeeper chroot path, under which it looks for its own
+default root and cluster id. To keep a ZooKeeper chroot, set both options to the full path, for example
+`directory=foo/drill&clusterId=drillbits1`.
