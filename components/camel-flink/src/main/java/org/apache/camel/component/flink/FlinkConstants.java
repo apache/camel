@@ -21,20 +21,6 @@ import org.apache.camel.spi.Metadata;
 public final class FlinkConstants {
 
     /**
-     * The DataSet to compute on, which overrides the dataSet option. When collect is false and the dataSetCallback
-     * returns a DataSet, the producer sets this header to that DataSet.
-     */
-    @Metadata(description = "The DataSet to compute on, which overrides the dataSet option. When collect is false and the"
-                            + " dataSetCallback returns a DataSet, the producer sets this header to that DataSet.",
-              javaType = "Object")
-    public static final String FLINK_DATASET_HEADER = "CamelFlinkDataSet";
-    /**
-     * The callback to call with the DataSet, which overrides the dataSetCallback option.
-     */
-    @Metadata(description = "The callback to call with the DataSet, which overrides the dataSetCallback option.",
-              javaType = "org.apache.camel.component.flink.DataSetCallback")
-    public static final String FLINK_DATASET_CALLBACK_HEADER = "CamelFlinkDataSetCallback";
-    /**
      * The DataStream to compute on, which overrides the dataStream option. When the dataStreamCallback returns a
      * DataStream, the producer sets this header to that DataStream.
      */
