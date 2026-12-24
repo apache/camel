@@ -35,8 +35,8 @@ public class MapstructComponent extends DefaultComponent {
     @Metadata(label = "advanced", autowired = true,
               description = "A custom MapStructMapperFinder that finds the MapStruct mappers and registers their mapping"
                             + " methods as Camel type converters, for example for a runtime where classpath scanning does"
-                            + " not work. When set, the component does not create the default finder and does not pass"
-                            + " the mapperPackageName option to it.")
+                            + " not work. When set, the component does not create the default finder, and passes the"
+                            + " mapperPackageName option on to the custom finder when it has no package name of its own.")
     private MapStructMapperFinder mapStructConverter;
     @Metadata(required = true,
               description = "The packages (separated by comma, sub packages included) that Camel scans on startup for"
@@ -61,7 +61,8 @@ public class MapstructComponent extends DefaultComponent {
     /**
      * A custom MapStructMapperFinder that finds the MapStruct mappers and registers their mapping methods as Camel type
      * converters, for example for a runtime where classpath scanning does not work. When set, the component does not
-     * create the default finder and does not pass the mapperPackageName option to it.
+     * create the default finder, and passes the mapperPackageName option on to the custom finder when it has no package
+     * name of its own.
      */
     public void setMapStructConverter(MapStructMapperFinder mapStructConverter) {
         this.mapStructConverter = mapStructConverter;
@@ -87,6 +88,14 @@ public class MapstructComponent extends DefaultComponent {
             mapStructConverter = new DefaultMapStructFinder();
             CamelContextAware.trySetCamelContext(mapStructConverter, getCamelContext());
             mapStructConverter.setMapperPackageName(mapperPackageName);
+        } else {
+            if (mapStructConverter instanceof CamelContextAware cca && cca.getCamelContext() == null) {
+                cca.setCamelContext(getCamelContext());
+            }
+            // a custom finder without packages of its own uses the packages configured on the component
+            if (mapStructConverter.getMapperPackageName() == null && mapperPackageName != null) {
+                mapStructConverter.setMapperPackageName(mapperPackageName);
+            }
         }
         ServiceHelper.startService(mapStructConverter);
 
