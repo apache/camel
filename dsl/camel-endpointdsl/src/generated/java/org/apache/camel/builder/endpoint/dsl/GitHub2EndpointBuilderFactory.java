@@ -141,6 +141,44 @@ public interface GitHub2EndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether the consumer routes the items that already exist when it
+         * starts (true), or only the ones that arrive after it started (false).
+         * Used by the event, pullRequest, pullRequestComment and tag consumers
+         * (the commit consumer uses startingSha). Applies again each time the
+         * consumer starts.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param startFromBeginning the value to set
+         * @return the dsl builder
+         */
+        default GitHub2EndpointConsumerBuilder startFromBeginning(boolean startFromBeginning) {
+            doSetProperty("startFromBeginning", startFromBeginning);
+            return this;
+        }
+        /**
+         * Whether the consumer routes the items that already exist when it
+         * starts (true), or only the ones that arrive after it started (false).
+         * Used by the event, pullRequest, pullRequestComment and tag consumers
+         * (the commit consumer uses startingSha). Applies again each time the
+         * consumer starts.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param startFromBeginning the value to set
+         * @return the dsl builder
+         */
+        default GitHub2EndpointConsumerBuilder startFromBeginning(String startFromBeginning) {
+            doSetProperty("startFromBeginning", startFromBeginning);
+            return this;
+        }
+        /**
          * Where the commit consumer starts: last routes only the commits that
          * are pushed after the consumer started, beginning routes up to the 100
          * newest commits of the branch on the first poll, and a commit SHA

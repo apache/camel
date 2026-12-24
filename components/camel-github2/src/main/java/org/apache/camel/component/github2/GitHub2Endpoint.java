@@ -135,6 +135,12 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
                             + " and a commit SHA routes the commits that come after that commit on the branch. Applies"
                             + " again each time the consumer starts.")
     private String startingSha = "last";
+    @UriParam(label = "consumer",
+              description = "Whether the consumer routes the items that already exist when it starts (true), or only the"
+                            + " ones that arrive after it started (false). Used by the event, pullRequest,"
+                            + " pullRequestComment and tag consumers (the commit consumer uses startingSha). Applies again"
+                            + " each time the consumer starts.")
+    private boolean startFromBeginning;
     @UriParam(label = "consumer", defaultValue = "true",
               description = "Whether the commit consumer sets the commit message as the body (true), or the"
                             + " org.kohsuke.github.GHCommit (false).")
@@ -274,6 +280,19 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
      */
     public void setStartingSha(String startingSha) {
         this.startingSha = startingSha;
+    }
+
+    public boolean isStartFromBeginning() {
+        return startFromBeginning;
+    }
+
+    /**
+     * Whether the consumer routes the items that already exist when it starts (true), or only the ones that arrive
+     * after it started (false). Used by the event, pullRequest, pullRequestComment and tag consumers (the commit
+     * consumer uses startingSha). Applies again each time the consumer starts.
+     */
+    public void setStartFromBeginning(boolean startFromBeginning) {
+        this.startFromBeginning = startFromBeginning;
     }
 
     public String getOauthToken() {
