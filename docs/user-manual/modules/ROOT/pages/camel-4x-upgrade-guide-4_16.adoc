@@ -131,6 +131,8 @@ item.setDataValueListener(dataValue -> processValue(dataValue));
 item.setDataValueListener((monitoredItem, dataValue) -> processValue(dataValue));
 ----
 
+NOTE: Most users will not be affected by these changes as they primarily affect advanced use cases where you directly interact with the Milo API. Standard camel-milo endpoint configurations remain unchanged.
+
 === camel-flink
 
 Apache Flink deprecated the DataSet API in version 1.12 in favor of a unified DataStream API that handles both
@@ -277,5 +279,3 @@ public DataStreamCallback dataStreamCallback() {
     };
 }
 -----------------------------------
-
-NOTE: Most users will not be affected by these changes as they primarily affect advanced use cases where you directly interact with the Milo API. Standard camel-milo endpoint configurations remain unchanged.
