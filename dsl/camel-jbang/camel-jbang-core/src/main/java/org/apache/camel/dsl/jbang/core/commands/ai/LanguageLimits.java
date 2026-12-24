@@ -256,6 +256,10 @@ final class LanguageLimits {
         // id is the id of the node in a route, and expression the text itself
         names.remove("id");
         names.remove("expression");
+        if (names.contains(m.group(1))) {
+            // the language has the option, but not the value given: the error says why (CAMEL-28823)
+            return null;
+        }
         return language + " has no option " + m.group(1)
                + (names.isEmpty() ? "" : "; its options are " + String.join(", ", names))
                + (BodyKinds.reader(language) == BodyKinds.Reader.DATA

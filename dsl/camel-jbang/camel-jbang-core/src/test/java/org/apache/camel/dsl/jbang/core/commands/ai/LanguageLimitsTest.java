@@ -132,6 +132,16 @@ class LanguageLimitsTest {
                 .doesNotContain("parses the body");
     }
 
+    /** CAMEL-28823: an option the language has, with a value it cannot take, is not an option it does not have. */
+    @Test
+    void anInvalidValueOfAnOptionIsNotAnUnknownOption() {
+        assertThat(LanguageLimits.hints(CATALOG, "groovy", "body.orderId",
+                "Error binding property (resultType=com.foo.NoSuchClass) with name: resultType on bean: groovy{body.orderId}"
+                                                                           + " with value: com.foo.NoSuchClass:"
+                                                                           + " com.foo.NoSuchClass"))
+                .noneMatch(hint -> hint.contains("has no option"));
+    }
+
     @Test
     void theResultTypesOfXQuery() {
         assertThat(LanguageLimits.hints(CATALOG, "xquery", "//item",
