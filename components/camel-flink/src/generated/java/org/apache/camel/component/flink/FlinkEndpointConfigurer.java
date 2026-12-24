@@ -26,11 +26,6 @@ public class FlinkEndpointConfigurer extends PropertyConfigurerSupport implement
         case "checkpointTimeout": target.setCheckpointTimeout(property(camelContext, java.lang.Long.class, value)); return true;
         case "checkpointingmode":
         case "checkpointingMode": target.setCheckpointingMode(property(camelContext, java.lang.String.class, value)); return true;
-        case "collect": target.setCollect(property(camelContext, boolean.class, value)); return true;
-        case "dataset":
-        case "dataSet": target.setDataSet(property(camelContext, org.apache.flink.api.java.DataSet.class, value)); return true;
-        case "datasetcallback":
-        case "dataSetCallback": target.setDataSetCallback(property(camelContext, org.apache.camel.component.flink.DataSetCallback.class, value)); return true;
         case "datastream":
         case "dataStream": target.setDataStream(property(camelContext, org.apache.flink.streaming.api.datastream.DataStream.class, value)); return true;
         case "datastreamcallback":
@@ -59,11 +54,6 @@ public class FlinkEndpointConfigurer extends PropertyConfigurerSupport implement
         case "checkpointTimeout": return java.lang.Long.class;
         case "checkpointingmode":
         case "checkpointingMode": return java.lang.String.class;
-        case "collect": return boolean.class;
-        case "dataset":
-        case "dataSet": return org.apache.flink.api.java.DataSet.class;
-        case "datasetcallback":
-        case "dataSetCallback": return org.apache.camel.component.flink.DataSetCallback.class;
         case "datastream":
         case "dataStream": return org.apache.flink.streaming.api.datastream.DataStream.class;
         case "datastreamcallback":
@@ -93,11 +83,6 @@ public class FlinkEndpointConfigurer extends PropertyConfigurerSupport implement
         case "checkpointTimeout": return target.getCheckpointTimeout();
         case "checkpointingmode":
         case "checkpointingMode": return target.getCheckpointingMode();
-        case "collect": return target.isCollect();
-        case "dataset":
-        case "dataSet": return target.getDataSet();
-        case "datasetcallback":
-        case "dataSetCallback": return target.getDataSetCallback();
         case "datastream":
         case "dataStream": return target.getDataStream();
         case "datastreamcallback":
