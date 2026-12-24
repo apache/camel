@@ -40,10 +40,10 @@ import tools.jackson.databind.ObjectMapper;
  * {@code GlobalObjects}, a {@code Limits}, an {@code Approvals}, a composite response, a {@code PlatformEvent} or a
  * Bulk API {@code JobInfo}) is serialized with the Salesforce Jackson {@link ObjectMapper}, as is a {@link JsonNode}
  * body, preserving its field names. A {@code List} or {@code Iterable} body is encoded as a JSON array and a
- * {@code Map} body as a JSON object (DTOs and plain values alike, mirroring the MongoDB JSON transformer). A
- * {@link String}, {@code byte[]} or {@link InputStream} body passes through unchanged, so raw payloads are left as they
- * are. Streamed query results ({@code streamQueryResult=true}) arrive as an {@link java.util.Iterator} and are not
- * converted.
+ * {@code Map} body as a JSON object (the streaming {@code subscribe} consumer delivers push topic records and change
+ * events as a {@code Map}). A {@link String}, {@code byte[]} or {@link InputStream} body passes through unchanged, so
+ * raw payloads are left as they are. Streamed query results ({@code streamQueryResult=true}) arrive as an
+ * {@link java.util.Iterator} and are not converted.
  *
  * @since 4.25
  */
