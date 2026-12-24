@@ -113,7 +113,7 @@ final class WebTerminal extends SimpleChannelInboundHandler<TextWebSocketFrame> 
     }
 
     static Size size(JsonObject message) {
-        return new Size(bounded(message.get("cols"), 80, MAX_COLUMNS), bounded(message.get("rows"), 24, MAX_ROWS));
+        return Size.of(bounded(message.get("cols"), 80, MAX_COLUMNS), bounded(message.get("rows"), 24, MAX_ROWS));
     }
 
     private static int bounded(Object value, int otherwise, int max) {
