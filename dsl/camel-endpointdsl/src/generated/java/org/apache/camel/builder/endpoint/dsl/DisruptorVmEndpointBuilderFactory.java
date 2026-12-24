@@ -95,8 +95,8 @@ public interface DisruptorVmEndpointBuilderFactory {
          * sees every exchange and processes only those whose ring buffer
          * sequence modulo concurrentConsumers is its index, so the exchanges
          * are spread round-robin over the threads. With multipleConsumers, each
-         * consumer has this number of threads. A value greater than 500 is
-         * rejected.
+         * consumer has this number of threads. A value less than 1 or greater
+         * than 500 is rejected.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -116,8 +116,8 @@ public interface DisruptorVmEndpointBuilderFactory {
          * sees every exchange and processes only those whose ring buffer
          * sequence modulo concurrentConsumers is its index, so the exchanges
          * are spread round-robin over the threads. With multipleConsumers, each
-         * consumer has this number of threads. A value greater than 500 is
-         * rejected.
+         * consumer has this number of threads. A value less than 1 or greater
+         * than 500 is rejected.
          * 
          * The option will be converted to a <code>int</code> type.
          * 

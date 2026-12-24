@@ -112,6 +112,40 @@ public class DisruptorConfigureTest extends CamelTestSupport {
     }
 
     @Test
+    void testIllegalConcurrentConsumersZeroConfigured() {
+        // a consumer without event handler thread never processes an exchange, the exchanges would stay pending forever
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class, () -> {
+            resolveMandatoryEndpoint("disruptor:foo?concurrentConsumers=0", DisruptorEndpoint.class);
+        });
+        assertEquals(
+                "Failed to resolve endpoint: disruptor://foo?concurrentConsumers=0 due to: concurrentConsumers found to be 0,"
+                     + " must be greater than 0",
+                e.getMessage());
+    }
+
+    @Test
+    void testIllegalDefaultConcurrentConsumersZeroComponentProperty() {
+        final DisruptorComponent disruptor = context.getComponent("disruptor", DisruptorComponent.class);
+        disruptor.setDefaultConcurrentConsumers(0);
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class, () -> {
+            resolveMandatoryEndpoint("disruptor:foo", DisruptorEndpoint.class);
+        });
+        assertEquals("Failed to resolve endpoint: disruptor://foo due to: concurrentConsumers found to be 0,"
+                     + " must be greater than 0",
+                e.getMessage());
+    }
+
+    @Test
+    void testIllegalConcurrentConsumersZeroSetOnEndpoint() {
+        final DisruptorEndpoint endpoint = resolveMandatoryEndpoint("disruptor:foo", DisruptorEndpoint.class);
+        endpoint.setConcurrentConsumers(0);
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> endpoint.createConsumer(exchange -> {
+                }));
+        assertEquals("concurrentConsumers found to be 0, must be greater than 0", e.getMessage());
+    }
+
+    @Test
     void testDefaultConcurrentConsumersComponentProperty() {
         final DisruptorComponent disruptor = context.getComponent("disruptor", DisruptorComponent.class);
         disruptor.setDefaultConcurrentConsumers(5);
