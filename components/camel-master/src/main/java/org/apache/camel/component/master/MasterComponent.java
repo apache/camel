@@ -161,4 +161,17 @@ public class MasterComponent extends DefaultComponent {
                     () -> new IllegalStateException("No cluster service found"));
         }
     }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+
+        // validated on start, as the component is initialized as soon as it is looked up, before it is configured.
+        // A delay of 0 or less is rejected by the scheduler when the leadership is taken, and the node would then keep
+        // the leadership without ever starting the consumer of the delegate endpoint
+        if (backOffDelay <= 0) {
+            throw new IllegalArgumentException(
+                    "The backOffDelay option of the master component must be greater than 0, was: " + backOffDelay);
+        }
+    }
 }

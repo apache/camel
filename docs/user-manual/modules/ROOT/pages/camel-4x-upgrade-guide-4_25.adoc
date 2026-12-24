@@ -4663,3 +4663,8 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-master - a backOffDelay of 0 or less fails at startup
+
+The `backOffDelay` option of the `master` component must be greater than 0. A value of 0 or less now fails the start
+of the component. Before, the node took the leadership but never started the consumer of the delegate endpoint.
