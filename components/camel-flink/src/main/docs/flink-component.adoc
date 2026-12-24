@@ -93,6 +93,10 @@ try {
 
 The recommended approach using the DataStream API in batch mode.
 
+This example uses Flink's `flink-connector-files`. Add `org.apache.flink:flink-connector-files` as an application
+dependency, using the same Flink version as Camel Flink. This connector is test-scoped in `camel-flink` and is not
+included in its runtime dependencies.
+
 ._Java-only: Spring @Bean configuration_
 
 [source,java]
@@ -107,7 +111,11 @@ public StreamExecutionEnvironment streamExecutionEnvironment() {
 
 @Bean
 public DataStreamSource<String> myDataStream(StreamExecutionEnvironment env) {
-    return env.readTextFile("src/test/resources/testds.txt");
+    FileSource<String> source = FileSource.forRecordStreamFormat(
+        new TextLineInputFormat(),
+        new Path("src/test/resources/testds.txt"))
+        .build();
+    return env.fromSource(source, WatermarkStrategy.noWatermarks(), "text-file-source");
 }
 
 @Bean
@@ -194,7 +202,7 @@ public DataStreamCallback streamingProcessCallback() {
             dataStream
                 .map(event -> processEvent(event))
                 .keyBy(event -> event.getKey())
-                .window(TumblingEventTimeWindows.of(Time.minutes(5)))
+                .window(TumblingEventTimeWindows.of(Duration.ofMinutes(5)))
                 .aggregate(new MyAggregateFunction())
                 .addSink(new MyCustomSink());
 
@@ -350,9 +358,8 @@ YAML::
 
 ==== Counting Elements
 
-._Java-only: Flink DataStream API migration pattern_
+._Java-only: Flink DataStream API pattern_
 
-.After (DataStream)
 [source,java]
 ----
 // Use a custom sink or reduce operation
@@ -364,7 +371,7 @@ dataStream
 
 ==== Collecting Results
 
-._Java-only: Flink    DataStream API migration pattern_
+._Java-only: Flink DataStream API pattern_
 
 [source,java]
 ----

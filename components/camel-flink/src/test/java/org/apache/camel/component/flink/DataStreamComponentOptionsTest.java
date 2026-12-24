@@ -65,4 +65,16 @@ class DataStreamComponentOptionsTest extends CamelTestSupport {
         assertThat(result.getException()).isNull();
         assertThat(used.get()).isSameAs(dss);
     }
+
+    @Test
+    void shouldReturnDataStreamAndSetHeader() {
+        Exchange result = template.send("flink:datastream?dataStream=#myDataStream",
+                exchange -> exchange.getIn().setHeader(FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER,
+                        (DataStreamCallback<DataStream>) (ds, payloads) -> ds.rebalance()));
+
+        assertThat(result.getException()).isNull();
+        assertThat(result.getMessage().getBody()).isInstanceOf(DataStream.class).isNotSameAs(dss);
+        assertThat(result.getMessage().getHeader(FlinkConstants.FLINK_DATASTREAM_HEADER))
+                .isSameAs(result.getMessage().getBody());
+    }
 }
