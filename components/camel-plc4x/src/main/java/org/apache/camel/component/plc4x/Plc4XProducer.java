@@ -25,7 +25,6 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.support.DefaultAsyncProducer;
-import org.apache.plc4x.java.api.exceptions.PlcConnectionException;
 import org.apache.plc4x.java.api.exceptions.PlcException;
 import org.apache.plc4x.java.api.exceptions.PlcInvalidTagException;
 import org.apache.plc4x.java.api.messages.PlcWriteRequest;
@@ -47,18 +46,10 @@ public class Plc4XProducer extends DefaultAsyncProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        try {
-            plc4XEndpoint.setupConnection();
-            if (plc4XEndpoint.isConnected() && !plc4XEndpoint.canWrite()) {
-                throw new PlcException("This connection (" + plc4XEndpoint.getUri() + ") doesn't support writing.");
-            }
-        } catch (PlcConnectionException e) {
-            if (log.isTraceEnabled()) {
-                log.error("Connection setup failed, stopping producer", e);
-            } else {
-                log.error("Connection setup failed, stopping producer");
-            }
-            doStop();
+        // without autoReconnect a connection that cannot be set up fails the start, as every write would fail
+        plc4XEndpoint.setupConnection();
+        if (plc4XEndpoint.isConnected() && !plc4XEndpoint.canWrite()) {
+            throw new PlcException("This connection (" + plc4XEndpoint.getUri() + ") doesn't support writing.");
         }
     }
 

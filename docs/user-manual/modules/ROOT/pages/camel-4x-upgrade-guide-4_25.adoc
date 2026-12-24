@@ -4663,3 +4663,10 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-plc4x - a connection that cannot be opened fails the start without autoReconnect
+
+With the default `autoReconnect=false`, a connection to the PLC that cannot be opened now fails the start of the
+consumer without a `trigger`, of the producer and of the polling consumer, as it already did for the consumer with a
+`trigger`. Before, the route started, and the consumer never read the tags and every write failed. Set
+`autoReconnect=true` to start anyway and connect when reading or writing.
