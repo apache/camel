@@ -5298,3 +5298,8 @@ HEAD of an object stored with SSE-C without the key, and a HEAD of an object not
 
 The presigner of `createDownloadLink` and `createUploadLink` now uses `uriEndpointOverride` only when
 `overrideEndpoint=true`, as the S3 client does.
+
+=== camel-paho-mqtt5 - executorServiceTimeout is deprecated
+
+The `executorServiceTimeout` option of `camel-paho-mqtt5` is deprecated. It never had an effect, because the Paho MQTT 5
+client does not read it. Remove it from your endpoints and from the component configuration.
