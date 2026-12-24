@@ -77,6 +77,13 @@ When the debugger is at a step that calls a Kamelet or a route template of the i
 `.kamelet.yaml` file of the project, `camel debug` now steps into it, instead of running it as one step. The Kamelets
 of the Kamelet catalog still run as one step. To debug as before, use `camel debug --templates=none`.
 
+=== Camel CLI - camel transform route --output lists the files it writes
+
+`camel transform route --output` now prints a line for each file it writes, such as
+`Transformed: route.yaml -> xml/route.xml`, with `(overwritten)` when the file was there before. It printed nothing.
+An output directory that already has files is now written to again (it failed with `DirectoryNotEmptyException`, an
+internal error, `70`).
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
