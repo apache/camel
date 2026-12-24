@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
+import com.azure.messaging.eventhubs.EventData;
 import com.azure.messaging.eventhubs.EventProcessorClient;
 import com.azure.messaging.eventhubs.models.CloseContext;
 import com.azure.messaging.eventhubs.models.CloseReason;
@@ -137,6 +138,7 @@ public class EventHubsConsumer extends DefaultConsumer implements ShutdownAware 
         return (EventHubsEndpoint) super.getEndpoint();
     }
 
+    @SuppressWarnings("deprecation")
     Exchange createAzureEventHubExchange(final EventContext eventContext) {
         final Exchange exchange = createExchange(true);
         final Message message = exchange.getIn();
@@ -153,7 +155,8 @@ public class EventHubsConsumer extends DefaultConsumer implements ShutdownAware 
             message.setHeader(EventHubsConstants.PARTITION_KEY, partitionKey);
             exchange.setProperty(EventHubsConstants.RECEIVED_PARTITION_KEY, partitionKey);
         }
-        message.setHeader(EventHubsConstants.OFFSET, eventContext.getEventData().getOffset());
+        message.setHeader(EventHubsConstants.OFFSET_STRING, eventContext.getEventData().getOffsetString());
+        message.setHeader(EventHubsConstants.OFFSET, numericOffset(eventContext.getEventData()));
         message.setHeader(EventHubsConstants.ENQUEUED_TIME, eventContext.getEventData().getEnqueuedTime());
         message.setHeader(EventHubsConstants.SEQUENCE_NUMBER, eventContext.getEventData().getSequenceNumber());
         if (eventContext.getEventData().getEnqueuedTime() != null) {
@@ -163,6 +166,19 @@ public class EventHubsConsumer extends DefaultConsumer implements ShutdownAware 
         message.setHeader(EventHubsConstants.METADATA, eventContext.getEventData().getProperties());
 
         return exchange;
+    }
+
+    /**
+     * The numeric offset of the event, for the deprecated offset header: null when the offset is not a number (offsets
+     * of geo-replicated namespaces), or when the SDK no longer gives it.
+     */
+    @SuppressWarnings("deprecation")
+    private static Long numericOffset(final EventData eventData) {
+        try {
+            return eventData.getOffset();
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private Exchange createAzureEventHubExchange(final ErrorContext errorContext) {

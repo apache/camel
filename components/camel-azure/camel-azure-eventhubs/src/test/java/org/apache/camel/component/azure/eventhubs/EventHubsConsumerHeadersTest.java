@@ -28,6 +28,7 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -50,18 +51,65 @@ class EventHubsConsumerHeadersTest extends CamelTestSupport {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     void offsetIsLong() {
         Message message = received(Instant.now(), 42L).getMessage();
 
         assertEquals(Long.valueOf(42L), message.getHeader(EventHubsConstants.OFFSET));
     }
 
+    @Test
     @SuppressWarnings("deprecation")
+    void offsetStringAndDeprecatedOffsetAreBothSet() {
+        Message message = received(Instant.now(), "42", 42L).getMessage();
+
+        assertEquals("42", message.getHeader(EventHubsConstants.OFFSET_STRING));
+        assertEquals(Long.valueOf(42L), message.getHeader(EventHubsConstants.OFFSET));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void nonNumericOffsetOnlyInOffsetString() {
+        // geo-replicated namespaces have offsets that are not numbers: the SDK returns null from getOffset()
+        Message message = received(Instant.now(), "1:42:7", null).getMessage();
+
+        assertEquals("1:42:7", message.getHeader(EventHubsConstants.OFFSET_STRING));
+        assertNull(message.getHeader(EventHubsConstants.OFFSET));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void failingNumericOffsetDoesNotFailTheExchange() {
+        EventData eventData = event(Instant.now());
+        when(eventData.getOffsetString()).thenReturn("1:42:7");
+        when(eventData.getOffset()).thenThrow(new UnsupportedOperationException("not numeric"));
+
+        Message message = received(eventData).getMessage();
+
+        assertEquals("1:42:7", message.getHeader(EventHubsConstants.OFFSET_STRING));
+        assertNull(message.getHeader(EventHubsConstants.OFFSET));
+    }
+
     private Exchange received(Instant enqueuedTime, Long offset) {
+        return received(enqueuedTime, offset == null ? null : offset.toString(), offset);
+    }
+
+    @SuppressWarnings("deprecation")
+    private Exchange received(Instant enqueuedTime, String offsetString, Long offset) {
+        EventData eventData = event(enqueuedTime);
+        when(eventData.getOffsetString()).thenReturn(offsetString);
+        when(eventData.getOffset()).thenReturn(offset);
+        return received(eventData);
+    }
+
+    private static EventData event(Instant enqueuedTime) {
         EventData eventData = mock(EventData.class);
         when(eventData.getBody()).thenReturn("event".getBytes(StandardCharsets.UTF_8));
         when(eventData.getEnqueuedTime()).thenReturn(enqueuedTime);
-        when(eventData.getOffset()).thenReturn(offset);
+        return eventData;
+    }
+
+    private Exchange received(EventData eventData) {
         PartitionContext partitionContext = mock(PartitionContext.class);
         when(partitionContext.getPartitionId()).thenReturn("0");
         EventContext eventContext = mock(EventContext.class);

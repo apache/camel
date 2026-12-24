@@ -4664,10 +4664,13 @@ The `secretId` option of the `cyberark-vault` component (not of the endpoint) is
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
 
-=== camel-azure-eventhubs - prefetchCount applies to the consumer, CamelMessageTimestamp has milliseconds
+=== camel-azure-eventhubs - prefetchCount applies to the consumer, CamelMessageTimestamp has milliseconds, numeric offset header deprecated
 
 The `prefetchCount` option is now passed to the `EventProcessorClient` of the consumer (before, it always used the
 Azure SDK default of 500). A value outside 1 to 8000 now makes the consumer fail to start.
 
 The `CamelMessageTimestamp` header of the consumer now keeps the milliseconds of the enqueued time of the event.
 Before, the time was cut to the second (the last three digits were always 0).
+
+The `CamelAzureEventHubsOffset` header (a `Long`) is deprecated, because the Azure SDK deprecated the numeric offset,
+which does not work for geo-replicated namespaces. Use the new `CamelAzureEventHubsOffsetString` header (a `String`).

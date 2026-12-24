@@ -58,11 +58,23 @@ public final class EventHubsConstants {
      * The offset of the event in its partition, from the deprecated EventData.getOffset(): a Long, or null when the
      * offset is not a number.
      */
+    @Deprecated
     @Metadata(label = "consumer",
               description = "The offset of the event in its partition, from the deprecated EventData.getOffset(): a Long,"
                             + " or null when the offset is not a number.",
-              javaType = "Long")
+              javaType = "Long",
+              deprecationNote = "Use CamelAzureEventHubsOffsetString; the Azure SDK deprecated the numeric offset, which"
+                                + " does not work for geo-replicated namespaces")
     public static final String OFFSET = HEADER_PREFIX + "Offset";
+    /**
+     * The offset of the event in its partition (EventData.getOffsetString()). It is not always a number: the offsets of
+     * geo-replicated namespaces are not numeric.
+     */
+    @Metadata(label = "consumer",
+              description = "The offset of the event in its partition (EventData.getOffsetString()). It is not always a"
+                            + " number: the offsets of geo-replicated namespaces are not numeric.",
+              javaType = "String")
+    public static final String OFFSET_STRING = HEADER_PREFIX + "OffsetString";
     /**
      * The instant (in UTC) at which the event was enqueued in its partition.
      */
