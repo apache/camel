@@ -33,9 +33,11 @@ import org.apache.camel.component.dynamicrouter.filter.PrioritizedFilter;
 import org.apache.camel.component.dynamicrouter.filter.PrioritizedFilterStatistics;
 import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.service.ServiceSupport;
+import org.apache.camel.util.ObjectHelper;
 
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_INVALID_PREDICATE_EXPRESSION;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_NO_PREDICATE_BEAN_FOUND;
+import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_NO_SUBSCRIPTION_ID;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_PREDICATE_CLASS;
 
 /**
@@ -114,10 +116,28 @@ public class DynamicRouterControlService extends ServiceSupport {
     }
 
     /**
+     * Returns the subscription ID to use. A new subscription without an ID gets a generated unique ID, while an update
+     * needs the ID of the subscription to update.
+     *
+     * @param  subscriptionId the subscription ID, if any
+     * @param  update         whether the subscription is updated (true) or added (false)
+     * @return                the subscription ID to use
+     */
+    String subscriptionIdToUse(final String subscriptionId, final boolean update) {
+        if (ObjectHelper.isNotEmpty(subscriptionId)) {
+            return subscriptionId;
+        }
+        if (update) {
+            throw new IllegalArgumentException(String.format(ERROR_NO_SUBSCRIPTION_ID, "update"));
+        }
+        return camelContext.getUuidGenerator().generateUuid();
+    }
+
+    /**
      * Subscribes for dynamic routing with a predicate expression.
      *
      * @param  subscribeChannel   the subscribe channel
-     * @param  subscriptionId     the subscription ID
+     * @param  subscriptionId     the subscription ID, or null to generate one for a new subscription
      * @param  destinationUri     the destination URI
      * @param  priority           the priority
      * @param  predicate          the predicate
@@ -134,7 +154,7 @@ public class DynamicRouterControlService extends ServiceSupport {
             String predicate,
             String expressionLanguage,
             boolean update) {
-        return filterService.addFilterForChannel(subscriptionId, priority,
+        return filterService.addFilterForChannel(subscriptionIdToUse(subscriptionId, update), priority,
                 obtainPredicateFromExpression(camelContext, predicate, expressionLanguage),
                 destinationUri, subscribeChannel, update);
     }
@@ -143,7 +163,7 @@ public class DynamicRouterControlService extends ServiceSupport {
      * Subscribes for dynamic routing with the name of a predicate bean in the registry.
      *
      * @param  subscribeChannel the subscribe channel
-     * @param  subscriptionId   the subscription ID
+     * @param  subscriptionId   the subscription ID, or null to generate one for a new subscription
      * @param  destinationUri   the destination URI
      * @param  priority         the priority
      * @param  predicateBean    the predicate bean name
@@ -158,7 +178,7 @@ public class DynamicRouterControlService extends ServiceSupport {
             int priority,
             String predicateBean,
             boolean update) {
-        return filterService.addFilterForChannel(subscriptionId, priority,
+        return filterService.addFilterForChannel(subscriptionIdToUse(subscriptionId, update), priority,
                 obtainPredicateFromBeanName(predicateBean, camelContext),
                 destinationUri, subscribeChannel, update);
     }
@@ -167,7 +187,7 @@ public class DynamicRouterControlService extends ServiceSupport {
      * Subscribes for dynamic routing with a predicate instance.
      *
      * @param  subscribeChannel the subscribe channel
-     * @param  subscriptionId   the subscription ID
+     * @param  subscriptionId   the subscription ID, or null to generate one for a new subscription
      * @param  destinationUri   the destination URI
      * @param  priority         the priority
      * @param  predicate        the predicate instance
@@ -182,7 +202,8 @@ public class DynamicRouterControlService extends ServiceSupport {
             int priority,
             Object predicate,
             boolean update) {
-        return filterService.addFilterForChannel(subscriptionId, priority, obtainPredicateFromInstance(predicate),
+        return filterService.addFilterForChannel(subscriptionIdToUse(subscriptionId, update), priority,
+                obtainPredicateFromInstance(predicate),
                 destinationUri, subscribeChannel, update);
     }
 
@@ -197,6 +218,9 @@ public class DynamicRouterControlService extends ServiceSupport {
     public boolean removeSubscription(
             String subscribeChannel,
             String subscriptionId) {
+        if (ObjectHelper.isEmpty(subscriptionId)) {
+            throw new IllegalArgumentException(String.format(ERROR_NO_SUBSCRIPTION_ID, "remove"));
+        }
         return filterService.removeFilterById(subscriptionId, subscribeChannel);
     }
 

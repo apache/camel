@@ -287,8 +287,7 @@ public interface DynamicRouterEndpointBuilderFactory {
         }
         /**
          * A Processor to call with the copy of the exchange for each recipient
-         * before it is sent. The Dynamic Router currently ignores this option:
-         * set onPrepare to the name of a Processor bean instead.
+         * before it is sent. It takes precedence over onPrepare.
          * 
          * The option is a: <code>org.apache.camel.Processor</code> type.
          * 
@@ -303,8 +302,7 @@ public interface DynamicRouterEndpointBuilderFactory {
         }
         /**
          * A Processor to call with the copy of the exchange for each recipient
-         * before it is sent. The Dynamic Router currently ignores this option:
-         * set onPrepare to the name of a Processor bean instead.
+         * before it is sent. It takes precedence over onPrepare.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.Processor</code> type.
