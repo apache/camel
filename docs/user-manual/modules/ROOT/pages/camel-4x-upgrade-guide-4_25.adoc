@@ -4663,3 +4663,14 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-flatpack - allowShortLines and ignoreExtraColumns no longer hide the other parse warnings
+
+With `allowShortLines` or `ignoreExtraColumns`, the `flatpack` producer used to turn off all the parse warnings of
+FlatPack. A line that FlatPack leaves out with a warning, such as a delimited line with an odd number of text
+qualifiers, was then dropped without notice. The producer now fails with a `FlatpackException` on such a line, as it
+does without these options. The lines that these options pad or truncate are still accepted, and their warnings are now
+in the errors of the `DataSet`.
+
+The mapping of a `flatpack:fixed` endpoint is now read with the charset of the exchange (the `CamelCharsetName` header
+or property), as the mapping of a `flatpack:delim` endpoint, instead of the default charset of the JVM.

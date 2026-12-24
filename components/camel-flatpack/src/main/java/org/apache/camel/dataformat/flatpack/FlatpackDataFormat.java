@@ -245,38 +245,29 @@ public class FlatpackDataFormat extends ServiceSupport implements DataFormat, Da
     //-------------------------------------------------------------------------
 
     protected Parser createParser(Exchange exchange, Reader bodyReader) throws IOException {
+        Parser parser;
         if (isFixed()) {
             InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(exchange.getContext(), getDefinition());
             InputStreamReader reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
-            Parser parser = getParserFactory().newFixedLengthParser(reader, bodyReader);
-            if (allowShortLines) {
-                parser.setHandlingShortLines(true);
-                parser.setIgnoreParseWarnings(true);
-            }
-            if (ignoreExtraColumns) {
-                parser.setIgnoreExtraColumns(true);
-                parser.setIgnoreParseWarnings(true);
-            }
-            return parser;
+            parser = getParserFactory().newFixedLengthParser(reader, bodyReader);
+        } else if (ObjectHelper.isEmpty(getDefinition())) {
+            parser = getParserFactory().newDelimitedParser(bodyReader, delimiter, textQualifier);
         } else {
-            if (ObjectHelper.isEmpty(getDefinition())) {
-                return getParserFactory().newDelimitedParser(bodyReader, delimiter, textQualifier);
-            } else {
-                InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(exchange.getContext(), getDefinition());
-                InputStreamReader reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
-                Parser parser = getParserFactory().newDelimitedParser(reader, bodyReader, delimiter, textQualifier,
-                        ignoreFirstRecord);
-                if (allowShortLines) {
-                    parser.setHandlingShortLines(true);
-                    parser.setIgnoreParseWarnings(true);
-                }
-                if (ignoreExtraColumns) {
-                    parser.setIgnoreExtraColumns(true);
-                    parser.setIgnoreParseWarnings(true);
-                }
-                return parser;
-            }
+            InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(exchange.getContext(), getDefinition());
+            InputStreamReader reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
+            parser = getParserFactory().newDelimitedParser(reader, bodyReader, delimiter, textQualifier,
+                    ignoreFirstRecord);
         }
+        // also for delimited data without a definition, where the first line gives the columns
+        if (allowShortLines) {
+            parser.setHandlingShortLines(true);
+            parser.setIgnoreParseWarnings(true);
+        }
+        if (ignoreExtraColumns) {
+            parser.setIgnoreExtraColumns(true);
+            parser.setIgnoreParseWarnings(true);
+        }
+        return parser;
     }
 
     private Writer createWriter(Exchange exchange, Map<String, Object> firstRow, OutputStream stream) throws IOException {
