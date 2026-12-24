@@ -4663,3 +4663,9 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-pdf - an unknown font fails at startup
+
+A `pdf:create` or `pdf:append` endpoint with a `font` value that is not one of the 14 standard fonts (the value is
+case-sensitive) now fails when the endpoint is created, instead of failing each message. The `font` option is not
+checked when `fontFile` is set, or for the `extractText` and `merge` operations, which do not use it.
