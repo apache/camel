@@ -98,8 +98,11 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
               description = "Whether more than one consumer (route) may consume from this endpoint, for publish-subscribe"
                             + " messaging: each consumer receives its own copy of every exchange. A producer that waits for the"
                             + " reply waits until all the consumers are done, and gets the failure of a consumer that failed"
-                            + " (the results are not aggregated). When false, starting a second consumer on this endpoint"
-                            + " fails.")
+                            + " (the results are not aggregated). All the endpoints of the same name share one ring buffer,"
+                            + " so the consumers of all the endpoints of a name receive every exchange: set it to true on"
+                            + " every endpoint of the name that has a consumer. When false, starting a second consumer on"
+                            + " this endpoint, or on another endpoint of the same name (with disruptor-vm, also of another"
+                            + " CamelContext), fails.")
     private boolean multipleConsumers;
     @UriParam(label = "producer", defaultValue = "IfReplyExpected",
               description = "Whether the producer waits for the consumer to complete the exchange before it continues: Always,"
@@ -251,8 +254,11 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
     /**
      * Whether more than one consumer (route) may consume from this endpoint, for publish-subscribe messaging: each
      * consumer receives its own copy of every exchange. A producer that waits for the reply waits until all the
-     * consumers are done, and gets the failure of a consumer that failed (the results are not aggregated). When false,
-     * starting a second consumer on this endpoint fails.
+     * consumers are done, and gets the failure of a consumer that failed (the results are not aggregated). All the
+     * endpoints of the same name share one ring buffer, so the consumers of all the endpoints of a name receive every
+     * exchange: set it to true on every endpoint of the name that has a consumer. When false, starting a second
+     * consumer on this endpoint, or on another endpoint of the same name (with disruptor-vm, also of another
+     * CamelContext), fails.
      */
     public void setMultipleConsumers(boolean multipleConsumers) {
         this.multipleConsumers = multipleConsumers;
@@ -409,13 +415,18 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
                 throw new IllegalStateException(
                         "Multiple consumers for the same endpoint is not allowed: " + this);
             }
-            if (consumers.add(consumer)) {
-                LOGGER.debug("Starting consumer {} on endpoint {}", consumer, getEndpointUri());
-                getDisruptor().reconfigure();
-            } else {
-                LOGGER.debug("Tried to start Consumer {} on endpoint {} but it was already started", consumer,
-                        getEndpointUri());
-            }
+            // the endpoints of the same name share one disruptor, whose consumers all receive every exchange: the
+            // disruptor checks the consumers of the other endpoints, and registers this one under its own lock
+            final DisruptorReference reference = getDisruptor();
+            reference.addConsumer(this, () -> {
+                if (consumers.add(consumer)) {
+                    LOGGER.debug("Starting consumer {} on endpoint {}", consumer, getEndpointUri());
+                    reference.reconfigure();
+                } else {
+                    LOGGER.debug("Tried to start Consumer {} on endpoint {} but it was already started", consumer,
+                            getEndpointUri());
+                }
+            });
         } finally {
             lock.unlock();
         }
@@ -444,6 +455,13 @@ public class DisruptorEndpoint extends DefaultEndpoint implements AsyncEndpoint,
         } finally {
             lock.unlock();
         }
+    }
+
+    /**
+     * Whether this endpoint has consumers, counting those of suspended routes, which are resumed on this endpoint.
+     */
+    boolean hasConsumers() {
+        return !consumers.isEmpty() || !suspendedConsumers.isEmpty();
     }
 
     void onStarted(final DisruptorProducer producer) {

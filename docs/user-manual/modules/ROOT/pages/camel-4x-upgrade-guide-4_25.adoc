@@ -4668,3 +4668,12 @@ because the URI path of every endpoint sets the ID of the secret. Set the ID of 
 
 A consumer of `camel-disruptor` or `camel-disruptor-vm` with `concurrentConsumers` (or the component
 `defaultConcurrentConsumers`) below 1 now fails to start.
+
+=== camel-disruptor - consumers on several endpoints of the same name need multipleConsumers
+
+The endpoints of `camel-disruptor` (and of `camel-disruptor-vm`, also across CamelContexts) with the same name share
+one ring buffer, also when their URIs differ, such as `disruptor:foo` and `disruptor:foo?concurrentConsumers=5`.
+Consumers on several such endpoints used to all receive every exchange (publish-subscribe), even without
+`multipleConsumers`. Now a route that consumes from another endpoint of a name that already has a consumer fails to
+start, unless `multipleConsumers=true` is set on both endpoints. For publish-subscribe, set `multipleConsumers=true` on
+all the endpoints of the name that have a consumer.
