@@ -4663,3 +4663,9 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-zookeeper - an unknown create mode fails
+
+An unknown `createMode` option (a name that is not one of `PERSISTENT`, `PERSISTENT_SEQUENTIAL`, `EPHEMERAL` or
+`EPHEMERAL_SEQUENTIAL`) now fails the start of the endpoint, and an unknown value of the `CamelZookeeperCreateMode`
+header fails the exchange. Before, both silently created an `EPHEMERAL` znode.

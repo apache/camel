@@ -215,6 +215,7 @@ public interface ZookeeperComponentBuilderFactory {
          * appends a sequence number to the name, and each write creates a new
          * znode. When this option is not set, the CamelZookeeperCreateMode
          * header decides, and EPHEMERAL is used when there is no header either.
+         * An unknown mode fails the start of the endpoint.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

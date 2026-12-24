@@ -70,6 +70,13 @@ public class ZooKeeperEndpoint extends DefaultEndpoint implements EndpointServic
     }
 
     @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        // an unknown createMode fails here, rather than creating EPHEMERAL znodes
+        ZooKeeperUtils.getCreateModeFromString(configuration.getCreateMode(), null);
+    }
+
+    @Override
     public String getServiceUrl() {
         return configuration.getConnectString();
     }

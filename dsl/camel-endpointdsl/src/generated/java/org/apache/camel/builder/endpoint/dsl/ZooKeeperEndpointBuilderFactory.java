@@ -506,6 +506,7 @@ public interface ZooKeeperEndpointBuilderFactory {
          * appends a sequence number to the name, and each write creates a new
          * znode. When this option is not set, the CamelZookeeperCreateMode
          * header decides, and EPHEMERAL is used when there is no header either.
+         * An unknown mode fails the start of the endpoint.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -817,8 +818,8 @@ public interface ZooKeeperEndpointBuilderFactory {
         /**
          * The create mode of a znode that the producer creates (see the create
          * option), as a CreateMode or its name, such as PERSISTENT. Only used
-         * when the createMode option is not set; an unknown name, or no header,
-         * means EPHEMERAL.
+         * when the createMode option is not set; no header means EPHEMERAL, and
+         * an unknown name fails the exchange.
          * 
          * The option is a: {@code org.apache.zookeeper.CreateMode or String}
          * type.

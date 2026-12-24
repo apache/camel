@@ -84,7 +84,8 @@ public class ZooKeeperConfiguration implements Cloneable {
                             + " deleted when the session of the endpoint ends, such as when the route stops; with a"
                             + " SEQUENTIAL mode ZooKeeper appends a sequence number to the name, and each write creates"
                             + " a new znode. When this option is not set, the CamelZookeeperCreateMode header decides,"
-                            + " and EPHEMERAL is used when there is no header either.")
+                            + " and EPHEMERAL is used when there is no header either. An unknown mode fails the"
+                            + " start of the endpoint.")
     private String createMode;
     @UriParam(label = "consumer", defaultValue = "true",
               description = "Whether the consumer sends a message without a body when the znode is deleted, with the"
@@ -100,7 +101,12 @@ public class ZooKeeperConfiguration implements Cloneable {
 
     public ZooKeeperConfiguration copy() {
         try {
-            return (ZooKeeperConfiguration) clone();
+            ZooKeeperConfiguration answer = (ZooKeeperConfiguration) clone();
+            // each copy has its own list, so the hosts of one endpoint URI are not added to the shared configuration
+            if (servers != null) {
+                answer.servers = new ArrayList<>(servers);
+            }
+            return answer;
         } catch (CloneNotSupportedException e) {
             throw new RuntimeCamelException(e);
         }
@@ -226,7 +232,7 @@ public class ZooKeeperConfiguration implements Cloneable {
      * The create mode of a znode that the producer creates (see create). An EPHEMERAL znode is deleted when the session
      * of the endpoint ends, such as when the route stops; with a SEQUENTIAL mode ZooKeeper appends a sequence number to
      * the name, and each write creates a new znode. When this option is not set, the CamelZookeeperCreateMode header
-     * decides, and EPHEMERAL is used when there is no header either.
+     * decides, and EPHEMERAL is used when there is no header either. An unknown mode fails the start of the endpoint.
      */
     public void setCreateMode(String createMode) {
         this.createMode = createMode;
