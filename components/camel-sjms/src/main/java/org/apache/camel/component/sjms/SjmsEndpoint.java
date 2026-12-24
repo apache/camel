@@ -206,8 +206,9 @@ public class SjmsEndpoint extends DefaultEndpoint
     private int priority = Message.DEFAULT_PRIORITY;
     @UriParam(defaultValue = "true", label = "producer",
               description = "Whether the producer sends messages with the PERSISTENT delivery mode (true) or the NON_PERSISTENT"
-                            + " one (false). deliveryMode takes precedence. Also used for the replies that the consumer sends."
-                            + " Setting it turns explicitQosEnabled on, unless that is set to false.")
+                            + " one (false). deliveryMode takes precedence. Also used for the replies that the consumer sends,"
+                            + " unless replyToDeliveryPersistent is false. Setting it turns explicitQosEnabled on, unless that is"
+                            + " set to false.")
     private boolean deliveryPersistent = true;
     @UriParam(description = "Whether to ignore reply-to. The consumer sends no reply, neither to the JMSReplyTo of a received"
                             + " message nor to replyTo. The producer sends an exchange that expects a reply (InOut) as a one-way"
@@ -222,8 +223,10 @@ public class SjmsEndpoint extends DefaultEndpoint
                             + " system forwards the reply to that queue.")
     private String replyToOverride;
     @UriParam(defaultValue = "true", label = "consumer",
-              description = "Not used: the replies that the consumer sends get the delivery mode of deliveryPersistent and"
-                            + " deliveryMode.")
+              description = "Set to false to send the replies of the consumer with the NON_PERSISTENT delivery mode, whatever"
+                            + " deliveryPersistent and deliveryMode are. When true, the replies get the delivery mode of"
+                            + " deliveryPersistent and deliveryMode. With preserveMessageQos, a JMSDeliveryMode header on the reply"
+                            + " message wins.")
     private boolean replyToDeliveryPersistent = true;
     @UriParam(label = "consumer,advanced", defaultValue = "Poison JMS message payload: ${exception.message}",
               description = "With eagerLoadingOfProperties, the body to give the exchange of a message whose body or JMS"
@@ -238,8 +241,8 @@ public class SjmsEndpoint extends DefaultEndpoint
     @UriParam(enums = "1,2", label = "producer",
               description = "The JMS delivery mode of the messages that the producer sends: 1 (NON_PERSISTENT) or 2 (PERSISTENT),"
                             + " as defined by jakarta.jms.DeliveryMode. Takes precedence over deliveryPersistent, and is also used"
-                            + " for the replies that the consumer sends. Setting it turns explicitQosEnabled on, unless that is set"
-                            + " to false.")
+                            + " for the replies that the consumer sends, unless replyToDeliveryPersistent is false. Setting it"
+                            + " turns explicitQosEnabled on, unless that is set to false.")
     private Integer deliveryMode;
     @UriParam(defaultValue = "-1", label = "producer",
               description = "The time to live in millis of the messages that the producer sends: the JMS provider discards a"
@@ -805,8 +808,8 @@ public class SjmsEndpoint extends DefaultEndpoint
 
     /**
      * Whether the producer sends messages with the PERSISTENT delivery mode (true) or the NON_PERSISTENT one (false).
-     * deliveryMode takes precedence. Also used for the replies that the consumer sends. Setting it turns
-     * explicitQosEnabled on, unless that is set to false.
+     * deliveryMode takes precedence. Also used for the replies that the consumer sends, unless
+     * replyToDeliveryPersistent is false. Setting it turns explicitQosEnabled on, unless that is set to false.
      */
     public void setDeliveryPersistent(boolean deliveryPersistent) {
         this.deliveryPersistent = deliveryPersistent;
@@ -846,7 +849,9 @@ public class SjmsEndpoint extends DefaultEndpoint
     }
 
     /**
-     * Not used: the replies that the consumer sends get the delivery mode of deliveryPersistent and deliveryMode.
+     * Set to false to send the replies of the consumer with the NON_PERSISTENT delivery mode, whatever
+     * deliveryPersistent and deliveryMode are. When true, the replies get the delivery mode of deliveryPersistent and
+     * deliveryMode. With preserveMessageQos, a JMSDeliveryMode header on the reply message wins.
      */
     public void setReplyToDeliveryPersistent(boolean replyToDeliveryPersistent) {
         this.replyToDeliveryPersistent = replyToDeliveryPersistent;
@@ -885,7 +890,8 @@ public class SjmsEndpoint extends DefaultEndpoint
     /**
      * The JMS delivery mode of the messages that the producer sends: 1 (NON_PERSISTENT) or 2 (PERSISTENT), as defined
      * by jakarta.jms.DeliveryMode. Takes precedence over deliveryPersistent, and is also used for the replies that the
-     * consumer sends. Setting it turns explicitQosEnabled on, unless that is set to false.
+     * consumer sends, unless replyToDeliveryPersistent is false. Setting it turns explicitQosEnabled on, unless that is
+     * set to false.
      */
     public void setDeliveryMode(Integer deliveryMode) {
         this.deliveryMode = deliveryMode;
