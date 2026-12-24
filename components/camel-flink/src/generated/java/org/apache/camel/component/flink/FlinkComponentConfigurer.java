@@ -22,8 +22,6 @@ public class FlinkComponentConfigurer extends PropertyConfigurerSupport implemen
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "autowiredenabled":
         case "autowiredEnabled": target.setAutowiredEnabled(property(camelContext, boolean.class, value)); return true;
-        case "datasetcallback":
-        case "dataSetCallback": target.setDataSetCallback(property(camelContext, org.apache.camel.component.flink.DataSetCallback.class, value)); return true;
         case "datastream":
         case "dataStream": target.setDataStream(property(camelContext, org.apache.flink.streaming.api.datastream.DataStream.class, value)); return true;
         case "datastreamcallback":
@@ -39,8 +37,6 @@ public class FlinkComponentConfigurer extends PropertyConfigurerSupport implemen
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "autowiredenabled":
         case "autowiredEnabled": return boolean.class;
-        case "datasetcallback":
-        case "dataSetCallback": return org.apache.camel.component.flink.DataSetCallback.class;
         case "datastream":
         case "dataStream": return org.apache.flink.streaming.api.datastream.DataStream.class;
         case "datastreamcallback":
@@ -57,8 +53,6 @@ public class FlinkComponentConfigurer extends PropertyConfigurerSupport implemen
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "autowiredenabled":
         case "autowiredEnabled": return target.isAutowiredEnabled();
-        case "datasetcallback":
-        case "dataSetCallback": return target.getDataSetCallback();
         case "datastream":
         case "dataStream": return target.getDataStream();
         case "datastreamcallback":

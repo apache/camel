@@ -18,14 +18,18 @@ package org.apache.camel.component.flink;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.apache.flink.api.common.RuntimeExecutionMode;
 import org.apache.flink.api.common.functions.MapFunction;
+import org.apache.flink.configuration.ExecutionOptions;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.DataStreamSource;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+import org.apache.flink.util.CollectionUtil;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -34,6 +38,8 @@ import org.junit.jupiter.api.Test;
  * data transformations.
  */
 public class DataStreamBatchProcessingIT extends CamelTestSupport {
+
+    private final AtomicInteger callbackParallelism = new AtomicInteger();
 
     // Create separate environments for isolation
     StreamExecutionEnvironment batchEnv = Flinks.createStreamExecutionEnvironment();
@@ -47,20 +53,21 @@ public class DataStreamBatchProcessingIT extends CamelTestSupport {
             = transformEnv.fromElements("apache", "camel", "flink", "integration", "test");
 
     @BindToRegistry("multiplyCallback")
-    public DataStreamCallback multiplyCallback() {
-        return new VoidDataStreamCallback() {
+    public DataStreamCallback<List<?>> multiplyCallback() {
+        return new DataStreamCallback<>() {
             @Override
-            public void doOnDataStream(DataStream ds, Object... payloads) throws Exception {
+            public List<?> onDataStream(DataStream ds, Object... payloads) throws Exception {
+                callbackParallelism.set(ds.getExecutionEnvironment().getParallelism());
                 int multiplier = (Integer) payloads[0];
-                ds.map((MapFunction<Integer, Integer>) value -> value * multiplier)
-                        .print();
+                return CollectionUtil.iteratorToList(
+                        ds.map((MapFunction<Integer, Integer>) value -> value * multiplier).executeAndCollect());
             }
         };
     }
 
     @Test
     public void testBatchProcessingWithTransformation() {
-        // Verify that the callback executes without error and the transformation is set up
+        List<Object> results = new ArrayList<>();
         template.sendBodyAndHeader(
                 "direct:batchTransform",
                 null,
@@ -71,16 +78,19 @@ public class DataStreamBatchProcessingIT extends CamelTestSupport {
                         // Verify environment is configured with batch mode and parallelism=2
                         StreamExecutionEnvironment env = ds.getExecutionEnvironment();
                         Assertions.assertThat(env.getParallelism()).isEqualTo(2);
+                        Assertions.assertThat(env.getConfiguration().get(ExecutionOptions.RUNTIME_MODE))
+                                .isEqualTo(RuntimeExecutionMode.BATCH);
 
-                        // Set up transformation (won't execute in test context)
-                        ds.map((MapFunction<Integer, Integer>) value -> value * 2).print();
+                        results.addAll(CollectionUtil.iteratorToList(
+                                ds.map((MapFunction<Integer, Integer>) value -> value * 2).executeAndCollect()));
                     }
                 });
+        Assertions.assertThat(results).containsExactlyInAnyOrder(2, 4, 6, 8, 10, 12, 14, 16, 18, 20);
     }
 
     @Test
     public void testBatchProcessingWithPayload() {
-        List<Integer> results = new ArrayList<>();
+        List<Object> results = new ArrayList<>();
 
         template.sendBodyAndHeader(
                 "direct:withPayload",
@@ -93,15 +103,16 @@ public class DataStreamBatchProcessingIT extends CamelTestSupport {
                         int multiplier = (Integer) payloads[0];
                         Assertions.assertThat(multiplier).isEqualTo(3);
 
-                        ds.map((MapFunction<Integer, Integer>) value -> value * multiplier)
-                                .print();
+                        results.addAll(CollectionUtil.iteratorToList(
+                                ds.map((MapFunction<Integer, Integer>) value -> value * multiplier).executeAndCollect()));
                     }
                 });
+        Assertions.assertThat(results).containsExactlyInAnyOrder(3, 6, 9, 12, 15, 18, 21, 24, 27, 30);
     }
 
     @Test
     public void testBatchProcessingWithFilter() {
-        // Verify filter operation can be set up
+        List<Object> results = new ArrayList<>();
         template.sendBodyAndHeader(
                 "direct:batchFilter",
                 null,
@@ -113,15 +124,16 @@ public class DataStreamBatchProcessingIT extends CamelTestSupport {
                         StreamExecutionEnvironment env = ds.getExecutionEnvironment();
                         Assertions.assertThat(env.getParallelism()).isEqualTo(1);
 
-                        // Set up filter (won't execute in test context)
-                        ds.filter(value -> ((Integer) value) % 2 == 0).print();
+                        results.addAll(CollectionUtil.iteratorToList(
+                                ds.filter(value -> ((Integer) value) % 2 == 0).executeAndCollect()));
                     }
                 });
+        Assertions.assertThat(results).containsExactlyInAnyOrder(2, 4, 6, 8, 10);
     }
 
     @Test
     public void testStringProcessingWithBatchMode() {
-        // Verify string transformation can be set up
+        List<Object> results = new ArrayList<>();
         template.sendBodyAndHeader(
                 "direct:stringTransform",
                 null,
@@ -133,15 +145,16 @@ public class DataStreamBatchProcessingIT extends CamelTestSupport {
                         StreamExecutionEnvironment env = ds.getExecutionEnvironment();
                         Assertions.assertThat(env.getParallelism()).isEqualTo(3);
 
-                        // Set up transformation
-                        ds.map((MapFunction<String, String>) String::toUpperCase).print();
+                        results.addAll(CollectionUtil.iteratorToList(
+                                ds.map((MapFunction<String, String>) String::toUpperCase).executeAndCollect()));
                     }
                 });
+        Assertions.assertThat(results).containsExactlyInAnyOrder("APACHE", "CAMEL", "FLINK", "INTEGRATION", "TEST");
     }
 
     @Test
     public void testHighParallelismProcessing() {
-        // Verify high parallelism configuration
+        List<Object> results = new ArrayList<>();
         template.sendBodyAndHeader(
                 "direct:highParallelism",
                 null,
@@ -155,48 +168,24 @@ public class DataStreamBatchProcessingIT extends CamelTestSupport {
                         Assertions.assertThat(env.getParallelism()).isEqualTo(16);
                         Assertions.assertThat(env.getMaxParallelism()).isEqualTo(256);
 
-                        // Set up transformation
-                        ds.map((MapFunction<Integer, Integer>) value -> value * value).print();
+                        results.addAll(CollectionUtil.iteratorToList(
+                                ds.map((MapFunction<Integer, Integer>) value -> value * value).executeAndCollect()));
                     }
                 });
+        Assertions.assertThat(results).containsExactlyInAnyOrder(1, 4, 9, 16, 25, 36, 49, 64, 81, 100);
     }
 
     @Test
     public void testCallbackFromRegistry() {
-        // Track that the callback was actually invoked
-        final boolean[] callbackInvoked = { false };
-
-        // Send body with multiplier and verify callback executes
-        template.sendBodyAndHeader(
-                "direct:registryCallback",
-                5,
-                FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER,
-                new VoidDataStreamCallback() {
-                    @Override
-                    public void doOnDataStream(DataStream ds, Object... payloads) throws Exception {
-                        // Verify the callback is invoked
-                        callbackInvoked[0] = true;
-
-                        // Verify environment configuration
-                        StreamExecutionEnvironment env = ds.getExecutionEnvironment();
-                        Assertions.assertThat(env.getParallelism()).isEqualTo(4);
-
-                        // Verify payload was passed correctly
-                        Assertions.assertThat(payloads).hasSize(1);
-                        Assertions.assertThat(payloads[0]).isEqualTo(5);
-
-                        // Set up the transformation (using the registry callback pattern)
-                        ds.map((MapFunction<Integer, Integer>) value -> value * (Integer) payloads[0]).print();
-                    }
-                });
-
-        // Verify callback was executed
-        Assertions.assertThat(callbackInvoked[0]).isTrue();
+        // Verifies the endpoint resolves its registry callback and returns the callback's executed results.
+        List<Integer> results = template.requestBody("direct:registryCallback", 5, List.class);
+        Assertions.assertThat(callbackParallelism).hasValue(4);
+        Assertions.assertThat(results).containsExactlyInAnyOrder(5, 10, 15, 20, 25, 30, 35, 40, 45, 50);
     }
 
     @Test
     public void testMultipleOperations() {
-        // Verify chained operations can be set up
+        List<Object> results = new ArrayList<>();
         template.sendBodyAndHeader(
                 "direct:multipleOps",
                 null,
@@ -208,13 +197,13 @@ public class DataStreamBatchProcessingIT extends CamelTestSupport {
                         StreamExecutionEnvironment env = ds.getExecutionEnvironment();
                         Assertions.assertThat(env.getParallelism()).isEqualTo(4);
 
-                        // Set up chained operations
-                        ds.filter(value -> ((Integer) value) > 3)
+                        results.addAll(CollectionUtil.iteratorToList(ds.filter(value -> ((Integer) value) > 3)
                                 .map((MapFunction<Integer, Integer>) value -> value * 10)
                                 .map((MapFunction<Integer, Integer>) value -> value + 5)
-                                .print();
+                                .executeAndCollect()));
                     }
                 });
+        Assertions.assertThat(results).containsExactlyInAnyOrder(45, 55, 65, 75, 85, 95, 105);
     }
 
     @Test
