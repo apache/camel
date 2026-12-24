@@ -170,9 +170,9 @@ public class PahoConfiguration implements Cloneable {
     private Properties customWebSocketHeaders;
     @UriParam(label = "advanced", defaultValue = "1",
               description = "The time in seconds that the Paho client waits for its executor service to terminate when it "
-                            + "shuts down. It has no effect: the Paho client version that this component uses never shuts down "
-                            + "an executor service with it, and the clients that the component creates have no executor "
-                            + "service.")
+                            + "shuts down.")
+    @Metadata(deprecationNote = "Not used: the Paho MQTT 3 client does not read this option, so setting it has no effect")
+    @Deprecated
     private int executorServiceTimeout = 1;
     @UriParam(label = "consumer",
               description = "Whether the consumer acknowledges each QoS 1 and QoS 2 message itself when the exchange "
@@ -513,15 +513,15 @@ public class PahoConfiguration implements Cloneable {
         this.customWebSocketHeaders = customWebSocketHeaders;
     }
 
+    @Deprecated
     public int getExecutorServiceTimeout() {
         return executorServiceTimeout;
     }
 
     /**
-     * The time in seconds that the Paho client waits for its executor service to terminate when it shuts down. It has
-     * no effect: the Paho client version that this component uses never shuts down an executor service with it, and the
-     * clients that the component creates have no executor service.
+     * The time in seconds that the Paho client waits for its executor service to terminate when it shuts down.
      */
+    @Deprecated
     public void setExecutorServiceTimeout(int executorServiceTimeout) {
         this.executorServiceTimeout = executorServiceTimeout;
     }

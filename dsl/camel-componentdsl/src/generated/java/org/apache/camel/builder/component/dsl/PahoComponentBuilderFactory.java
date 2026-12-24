@@ -577,10 +577,9 @@ public interface PahoComponentBuilderFactory {
         
         /**
          * The time in seconds that the Paho client waits for its executor
-         * service to terminate when it shuts down. It has no effect: the Paho
-         * client version that this component uses never shuts down an executor
-         * service with it, and the clients that the component creates have no
-         * executor service.
+         * service to terminate when it shuts down. Deprecation note: Not used:
+         * the Paho MQTT 3 client does not read this option, so setting it has
+         * no effect.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -590,6 +589,7 @@ public interface PahoComponentBuilderFactory {
          * &#64;param executorServiceTimeout the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default PahoComponentBuilder executorServiceTimeout(int executorServiceTimeout) {
             doSetProperty("executorServiceTimeout", executorServiceTimeout);
             return this;

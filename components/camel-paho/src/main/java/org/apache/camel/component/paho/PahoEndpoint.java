@@ -133,7 +133,6 @@ public class PahoEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         mq.setAutomaticReconnect(config.isAutomaticReconnect());
         mq.setCleanSession(config.isCleanSession());
         mq.setConnectionTimeout(config.getConnectionTimeout());
-        mq.setExecutorServiceTimeout(config.getExecutorServiceTimeout());
         mq.setCustomWebSocketHeaders(config.getCustomWebSocketHeaders());
         mq.setHttpsHostnameVerificationEnabled(config.isHttpsHostnameVerificationEnabled());
         mq.setKeepAliveInterval(config.getKeepAliveInterval());
