@@ -63,7 +63,7 @@ public final class BeanModelHelper {
 
         boolean script = def.getScriptLanguage() != null && def.getScript() != null;
         boolean viaBuilder = def.getBuilderClass() != null;
-        boolean viaInferredBuilder = false;
+        boolean propertiesSet = false;
 
         // the type (class name) is optional for a bean created by a script or a builder
         String type = def.getType();
@@ -121,15 +121,14 @@ public final class BeanModelHelper {
                         def.getBuilderMethod());
                 target = newInstanceViaBuilder(context, builder, bm, def.getProperties());
                 setRemainingProperties(context, target, def.getProperties(), builder);
-                viaInferredBuilder = true;
             } else {
-                target = PropertyBindingSupport.resolveBean(context, factoryOrConstructorType(def, type));
+                target = newConfiguredInstance(context, factoryOrConstructorType(def, type), def.getProperties());
             }
+            propertiesSet = true;
         }
 
         // do not set properties when using #type as it uses an existing shared bean
-        boolean setProps = !viaInferredBuilder && (type == null || !type.startsWith("#type"));
-        if (setProps) {
+        if (!propertiesSet && (type == null || !type.startsWith("#type"))) {
             // set optional properties on created bean
             if (def.getProperties() != null && !def.getProperties().isEmpty()) {
                 PropertyBindingSupport.setPropertiesOnTarget(context, target, def.getProperties());
@@ -282,11 +281,8 @@ public final class BeanModelHelper {
                         // properties already applied via builder, skip setPropertiesOnTarget
                         postCreateBean(camelContext, def, local, Collections.emptyMap(), routeTemplateContext);
                     } else {
-                        local = PropertyBindingSupport.resolveBean(camelContext, classType);
-                        // do not set properties when using #type as it uses an existing shared bean
-                        boolean setProps = !classType.startsWith("#type");
-                        postCreateBean(camelContext, def, local, setProps ? props : Collections.emptyMap(),
-                                routeTemplateContext);
+                        local = newConfiguredInstance(camelContext, classType, props);
+                        postCreateBean(camelContext, def, local, Collections.emptyMap(), routeTemplateContext);
                     }
                     return local;
                 } catch (Exception e) {
@@ -300,6 +296,35 @@ public final class BeanModelHelper {
                     "Route template local bean: " + def.getName() + " has invalid type syntax: " + def.getType()
                                                + ". To refer to a class then prefix the value with #class such as: #class:fullyQualifiedClassName");
         }
+    }
+
+    /**
+     * Creates the bean and sets its properties. A bean created from only its class gets the properties before the init
+     * callbacks of the runtime are called (such as Spring), as these callbacks may use the properties.
+     */
+    private static Object newConfiguredInstance(CamelContext camelContext, String type, Map<String, Object> properties)
+            throws Exception {
+        boolean hasProperties = properties != null && !properties.isEmpty();
+        if (hasProperties && isClassOnly(type)) {
+            Class<?> clazz = resolveBeanClass(camelContext, type);
+            if (PropertyBindingSupport.noPublicConstructorHint(clazz) == null) {
+                return camelContext.getInjector().newInstance(clazz,
+                        bean -> PropertyBindingSupport.setPropertiesOnTarget(camelContext, bean, properties));
+            }
+        }
+        Object answer = PropertyBindingSupport.resolveBean(camelContext, type);
+        // do not set properties when using #type as it uses an existing shared bean
+        if (hasProperties && !type.startsWith("#type")) {
+            PropertyBindingSupport.setPropertiesOnTarget(camelContext, answer, properties);
+        }
+        return answer;
+    }
+
+    /**
+     * Whether the type is a class without a factory method or constructor arguments (#class:com.foo.Bar#create('x'))
+     */
+    private static boolean isClassOnly(String type) {
+        return type.startsWith("#class:") && type.indexOf('#', 7) == -1 && type.indexOf('(') == -1;
     }
 
     /**
@@ -343,11 +368,7 @@ public final class BeanModelHelper {
     private static Object inferBuilder(CamelContext camelContext, BeanFactoryDefinition<?> def, String type) throws Exception {
         boolean explicit = def.getBuilderClass() != null || def.getFactoryMethod() != null || def.getFactoryBean() != null
                 || def.getConstructors() != null && !def.getConstructors().isEmpty();
-        if (explicit || type == null || !type.startsWith("#class:")) {
-            return null;
-        }
-        // the type can also carry a factory method or constructor arguments (#class:com.foo.Bar#create('x'))
-        if (type.indexOf('#', 7) != -1 || type.indexOf('(') != -1) {
+        if (explicit || type == null || !isClassOnly(type)) {
             return null;
         }
         return PropertyBindingSupport.newBuilderInstance(resolveBeanClass(camelContext, type));
