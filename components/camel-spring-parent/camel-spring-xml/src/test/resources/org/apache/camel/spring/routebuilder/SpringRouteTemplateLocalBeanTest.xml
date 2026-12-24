@@ -43,6 +43,18 @@
                 <to uri="mock:{{bar}}"/>
             </route>
         </routeTemplate>
+        <routeTemplate id="myInjectTemplate">
+            <templateBean name="myBean" type="#class:org.apache.camel.spring.routebuilder.SpringRouteTemplateLocalBeanTest$MyInjectedLocalBean">
+                <properties>
+                    <property key="name" value="Camel"/>
+                </properties>
+            </templateBean>
+            <route>
+                <from uri="direct:inject"/>
+                <to uri="bean:{{myBean}}?method=hello"/>
+                <to uri="mock:inject"/>
+            </route>
+        </routeTemplate>
     </camelContext>
 
 </beans>
