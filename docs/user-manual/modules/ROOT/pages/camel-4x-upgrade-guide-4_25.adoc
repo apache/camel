@@ -4676,3 +4676,9 @@ also when another constructor has `@Autowired`.
 
 A custom `org.apache.camel.spi.Injector` can support this by implementing the new
 `newInstance(Class<T> type, Consumer<T> configurer)` method. By default, the bean is configured after it is created.
+
+=== camel-azure-storage-blob - URIs with extra path segments fail at startup
+
+A URI with path segments after the container, such as `azure-storage-blob://account/container/folder/file.txt`, now
+fails at startup; before, the extra segments were silently ignored. Set the blob with the `blobName` option instead. The
+same applies to `azure-storage-datalake` after the file system name (use the `directoryName` and `fileName` options).

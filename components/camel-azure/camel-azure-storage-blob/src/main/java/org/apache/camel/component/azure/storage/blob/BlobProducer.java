@@ -29,11 +29,15 @@ import org.apache.camel.component.azure.storage.blob.operations.BlobOperations;
 import org.apache.camel.component.azure.storage.blob.operations.BlobServiceOperations;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.util.ObjectHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A Producer which sends messages to the Azure Storage Blob Service
  */
 public class BlobProducer extends DefaultProducer {
+
+    private static final Logger LOG = LoggerFactory.getLogger(BlobProducer.class);
 
     private final BlobConfiguration configuration;
     private final BlobConfigurationOptionsProxy configurationProxy;
@@ -46,6 +50,21 @@ public class BlobProducer extends DefaultProducer {
         this.blobServiceClientWrapper = new BlobServiceClientWrapper(getEndpoint().getBlobServiceClient());
         this.blobServiceOperations = new BlobServiceOperations(configuration, blobServiceClientWrapper);
         this.configurationProxy = new BlobConfigurationOptionsProxy(configuration);
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+
+        // listBlobContainers is the default operation, and it does not use the blob name
+        BlobOperationsDefinition operation = configuration.getOperation();
+        if (ObjectHelper.isNotEmpty(configuration.getBlobName())
+                && (operation == null || operation == BlobOperationsDefinition.listBlobContainers)) {
+            LOG.warn("The producer of {} has the blobName option set, but its operation is listBlobContainers (the default),"
+                     + " which lists the containers of the account and does not use the blob name."
+                     + " Set the operation option (or the {} header) to an operation such as getBlob or uploadBlockBlob.",
+                    getEndpoint(), BlobConstants.BLOB_OPERATION);
+        }
     }
 
     @Override
