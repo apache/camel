@@ -425,6 +425,18 @@ route input: the `Failed delivery ... at` log, and the `CamelFailureNodeId` and 
 properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did
 not run.
 
+=== camel-core - the startup error of a second consumer can name both routes and their source locations
+
+A route fails to start when another route already consumes from its endpoint, and the endpoint allows one consumer.
+The `Multiple consumers for the same endpoint` error can now name the route that already consumes. It can also name
+the source location of each of the two routes, when Camel knows it. An example is
+`Failed to start route: route2 (source: MyRoutes:25) because: Multiple consumers for the same endpoint is not allowed:
+direct://orders, already consumed by route: route1 (source: MyRoutes:20)`.
+
+`getLocation()` of the `FailedToStartRouteException` can now return the source location of the route that fails to
+start. Routes from YAML or XML files can have a source location by default. A test or a log alert that checks the
+whole message can need an update.
+
 === camel-core - duplicate node ids inside transacted and saga are detected
 
 The check for duplicate node ids now also looks at the steps inside a `transacted` and a `saga`. Before, these steps

@@ -18,10 +18,12 @@ package org.apache.camel.component.direct;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.FailedToStartRouteException;
+import org.apache.camel.Route;
 import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -69,7 +71,7 @@ public class DirectEndpointRouteInlinedTest extends ContextTestSupport {
     }
 
     @Test
-    public void testDirectExistingExistsNamesTheOtherRouteAndItsSource() throws Exception {
+    public void testDirectExistingExistsNamesBothRoutesAndTheirSources() throws Exception {
         context.setSourceLocationEnabled(true);
         context.addRoutes(new RouteBuilder() {
             @Override
@@ -93,9 +95,45 @@ public class DirectEndpointRouteInlinedTest extends ContextTestSupport {
                     });
                 }, "Should have thrown exception");
 
-        assertEquals("Failed to start route: second because: Multiple consumers for the same endpoint is not allowed:"
-                     + " direct://start, already consumed by route: first (source: " + source + ")",
-                e.getMessage());
+        // the route that fails to start has its own from, on another line
+        String failed = e.getLocation();
+        assertNotNull(failed, "The exception should know the source location of the route that fails to start");
+        assertTrue(failed.matches("DirectEndpointRouteInlinedTest:[0-9]+"), failed);
+        assertNotEquals(source, failed);
+
+        assertEquals("second", e.getRouteId());
+        String expected = "Failed to start route: second (source: " + failed + ") because: Multiple consumers for the"
+                          + " same endpoint is not allowed: direct://start, already consumed by route: first (source: "
+                          + source + ")";
+        assertEquals(expected, e.getMessage());
+    }
+
+    @Test
+    public void testSameRouteBuilderClassAddedTwiceNamesTheSameSourceTwice() throws Exception {
+        context.setSourceLocationEnabled(true);
+        context.addRoutes(new StartRouteBuilder());
+
+        Route first = context.getRoutes().get(0);
+        String source = first.getSourceLocationShort();
+        assertNotNull(source, "The route should know its source location");
+
+        FailedToStartRouteException e = assertThrows(FailedToStartRouteException.class,
+                () -> context.addRoutes(new StartRouteBuilder()), "Should have thrown exception");
+
+        // both routes come from the same line of the same class, and each has its own id
+        assertEquals(source, e.getLocation());
+        assertNotEquals(first.getId(), e.getRouteId());
+        String expected = "Failed to start route: " + e.getRouteId() + " (source: " + source + ") because: Multiple"
+                          + " consumers for the same endpoint is not allowed: direct://start, already consumed by"
+                          + " route: " + first.getId() + " (source: " + source + ")";
+        assertEquals(expected, e.getMessage());
+    }
+
+    private static class StartRouteBuilder extends RouteBuilder {
+        @Override
+        public void configure() {
+            from("direct:start").to("mock:result");
+        }
     }
 
 }
