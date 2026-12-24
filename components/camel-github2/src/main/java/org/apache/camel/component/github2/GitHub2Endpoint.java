@@ -151,8 +151,8 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
     @Metadata(required = true)
     private String repoName;
     @UriParam(label = "producer", enums = "error,failure,pending,success",
-              description = "The state of the commit status that the pullRequestState producer creates. GitHub rejects"
-                            + " the request when it is not set.")
+              description = "The state of the commit status that the pullRequestState producer creates. Required by"
+                            + " the pullRequestState producer: it fails to start when the state is not set or unknown.")
     private String state;
     @UriParam(label = "producer",
               description = "The URL that the commit status of the pullRequestState producer links to, such as the page"
@@ -316,8 +316,8 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
     }
 
     /**
-     * The state of the commit status that the pullRequestState producer creates. GitHub rejects the request when it is
-     * not set.
+     * The state of the commit status that the pullRequestState producer creates. Required by the pullRequestState
+     * producer: it fails to start when the state is not set or unknown.
      */
     public void setState(String state) {
         this.state = state;

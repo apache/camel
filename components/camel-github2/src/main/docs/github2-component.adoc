@@ -140,7 +140,10 @@ This can be configured by the `commitMessageAsBody` option.
 
 |pullRequestComment |String (comment text) | - `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number.
 
-The comment is always added to the conversation of the pull request: the `CamelGitHubInResponseTo` header is not used.
+- `CamelGitHubInResponseTo` (long): The id of a review comment (a comment on the code) of the pull request. When set,
+the comment is a reply to that review comment, and the result is a `org.kohsuke.github.GHPullRequestReviewComment`.
+Otherwise the comment is added to the conversation of the pull request, and the result is a
+`org.kohsuke.github.GHIssueComment`.
 
 |closePullRequest |none | - `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number.
 
@@ -148,7 +151,7 @@ The comment is always added to the conversation of the pull request: the `CamelG
 
 |pullRequestState |String (description of the status) | - `CamelGitHubPullRequestHeadCommitSha` (String) (REQUIRED): The sha
 of the commit to set the status on.
-Sets the commit status on a pull request.
+Sets the commit status on a pull request. The `state` option (`error`, `failure`, `pending` or `success`) is required.
 
 |pullRequestFiles |none | - `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number.
 Returns the list of files changed in a pull request.

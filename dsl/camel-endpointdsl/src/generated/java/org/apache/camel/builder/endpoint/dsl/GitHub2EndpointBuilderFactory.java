@@ -971,7 +971,8 @@ public interface GitHub2EndpointBuilderFactory {
         }
         /**
          * The state of the commit status that the pullRequestState producer
-         * creates. GitHub rejects the request when it is not set.
+         * creates. Required by the pullRequestState producer: it fails to start
+         * when the state is not set or unknown.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1288,9 +1289,10 @@ public interface GitHub2EndpointBuilderFactory {
             return "CamelGitHubPullRequest";
         }
         /**
-         * The id of a comment to reply to. Not used: the pullRequestComment
-         * producer always adds a new comment to the conversation of the pull
-         * request.
+         * The id of a review comment (a comment on the code) of the pull
+         * request to reply to. When it is set, the pullRequestComment producer
+         * replies to that review comment; otherwise it adds a comment to the
+         * conversation of the pull request.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -1401,7 +1403,7 @@ public interface GitHub2EndpointBuilderFactory {
          * repository and creation time; getPayload(Class) gives the payload of
          * the event.
          * 
-         * The option is a: {@code org.kohsuke.github.GHEventPayload} type.
+         * The option is a: {@code org.kohsuke.github.GHEventInfo} type.
          * 
          * Group: consumer
          * 
