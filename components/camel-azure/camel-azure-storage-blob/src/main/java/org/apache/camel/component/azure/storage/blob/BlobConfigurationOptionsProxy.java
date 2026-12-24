@@ -86,19 +86,30 @@ public class BlobConfigurationOptionsProxy {
     }
 
     public ListBlobsOptions getListBlobOptions(final Exchange exchange) {
-        ListBlobsOptions blobsOptions = getListBlobsOptions(exchange);
+        // a copy, so the ListBlobsOptions of the header is not changed, and the values of the header are kept
+        // unless their own header or option is set
+        final ListBlobsOptions headerOptions = getListBlobsOptions(exchange);
+        final ListBlobsOptions blobsOptions = new ListBlobsOptions();
 
-        if (blobsOptions == null) {
-            blobsOptions = new ListBlobsOptions();
+        final BlobListDetails blobListDetails
+                = getOption(BlobExchangeHeaders::getBlobListDetailsFromHeaders, () -> null, exchange);
+        if (blobListDetails != null) {
+            blobsOptions.setDetails(blobListDetails);
+        } else if (headerOptions != null && headerOptions.getDetails() != null) {
+            blobsOptions.setDetails(headerOptions.getDetails());
+        } else {
+            blobsOptions.setDetails(new BlobListDetails());
         }
 
-        final BlobListDetails blobListDetails = getBlobListDetails(exchange);
-        final String prefix = getPrefix(exchange);
-        final Integer maxResultsPerPage = getMaxResultsPerPage(exchange);
+        // when a regex is set, no prefix is used
+        if (ObjectHelper.isEmpty(getRegex(exchange))) {
+            final String prefix = getPrefix(exchange);
+            blobsOptions.setPrefix(prefix != null || headerOptions == null ? prefix : headerOptions.getPrefix());
+        }
 
-        blobsOptions.setDetails(blobListDetails);
-        blobsOptions.setMaxResultsPerPage(maxResultsPerPage);
-        blobsOptions.setPrefix(prefix);
+        final Integer maxResultsPerPage = getMaxResultsPerPage(exchange);
+        blobsOptions.setMaxResultsPerPage(maxResultsPerPage != null || headerOptions == null
+                ? maxResultsPerPage : headerOptions.getMaxResultsPerPage());
 
         return blobsOptions;
     }

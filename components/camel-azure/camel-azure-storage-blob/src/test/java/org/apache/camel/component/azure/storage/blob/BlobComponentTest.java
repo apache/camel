@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -290,6 +291,36 @@ class BlobComponentTest extends CamelTestSupport {
         assertNull(endpoint.getConfiguration().getDestinationBlobPrefix());
         assertNull(endpoint.getConfiguration().getDestinationBlobSuffix());
         assertFalse(endpoint.getConfiguration().isRemovePrefixOnMove());
+    }
+
+    @Test
+    void testBlobServiceClientEndpointOptionIsUsed() {
+        final BlobConfiguration configuration = new BlobConfiguration();
+        configuration.setCredentials(storageSharedKeyCredential());
+        configuration.setCredentialType(SHARED_KEY_CREDENTIAL);
+        final BlobServiceClient endpointClient = BlobClientFactory.createBlobServiceClient(configuration);
+        final BlobServiceClient serviceClient = BlobClientFactory.createBlobServiceClient(configuration);
+        context.getRegistry().bind("endpointClient", endpointClient);
+        context.getRegistry().bind("serviceClient", serviceClient);
+
+        final BlobEndpoint endpoint = (BlobEndpoint) context.getEndpoint(
+                "azure-storage-blob://camelazure/container?blobServiceClient=#endpointClient&serviceClient=#serviceClient");
+        endpoint.start();
+        try {
+            assertSame(endpointClient, endpoint.getBlobServiceClient());
+        } finally {
+            endpoint.stop();
+        }
+
+        // without the endpoint option, the serviceClient option is used
+        final BlobEndpoint other = (BlobEndpoint) context.getEndpoint(
+                "azure-storage-blob://camelazure/other?serviceClient=#serviceClient");
+        other.start();
+        try {
+            assertSame(serviceClient, other.getBlobServiceClient());
+        } finally {
+            other.stop();
+        }
     }
 
     private StorageSharedKeyCredential storageSharedKeyCredential() {

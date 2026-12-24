@@ -148,9 +148,9 @@ import org.apache.camel.util.ObjectHelper;
                                                  + " downloadLink"))
 public class BlobEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
-    @UriParam(description = "Not used: when the endpoint starts, it replaces this client with the serviceClient option,"
-                            + " or with a client that it creates from the other options. Use serviceClient to set the"
-                            + " client.")
+    @UriParam(description = "The com.azure.storage.blob.BlobServiceClient that this endpoint uses. It takes precedence"
+                            + " over the serviceClient option. If neither is set, the endpoint creates a client from the"
+                            + " other options when it starts.")
     private BlobServiceClient blobServiceClient;
 
     @UriParam
@@ -182,8 +182,11 @@ public class BlobEndpoint extends ScheduledPollEndpoint implements EndpointServi
     public void doStart() throws Exception {
         super.doStart();
 
-        blobServiceClient = configuration.getServiceClient() != null
-                ? configuration.getServiceClient() : BlobClientFactory.createBlobServiceClient(configuration);
+        // a client set on the endpoint is kept, otherwise the serviceClient option, or a client created from the options
+        if (blobServiceClient == null) {
+            blobServiceClient = configuration.getServiceClient() != null
+                    ? configuration.getServiceClient() : BlobClientFactory.createBlobServiceClient(configuration);
+        }
     }
 
     public void setResponseOnExchange(final BlobOperationResponse response, final Exchange exchange) {
@@ -209,8 +212,8 @@ public class BlobEndpoint extends ScheduledPollEndpoint implements EndpointServi
     }
 
     /**
-     * Not used: when the endpoint starts, it replaces this client with the serviceClient option, or with a client that
-     * it creates from the other options. Use serviceClient to set the client.
+     * The com.azure.storage.blob.BlobServiceClient that this endpoint uses. It takes precedence over the serviceClient
+     * option. If neither is set, the endpoint creates a client from the other options when it starts.
      */
     public void setBlobServiceClient(BlobServiceClient blobServiceClient) {
         this.blobServiceClient = blobServiceClient;
