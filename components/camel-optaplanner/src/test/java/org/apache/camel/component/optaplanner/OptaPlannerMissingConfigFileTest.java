@@ -21,7 +21,8 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Without a SolverManager and without a configFile, the producer fails with a clear message instead of a
@@ -54,9 +55,9 @@ class OptaPlannerMissingConfigFileTest {
             producer.process(exchange, doneSync -> {
             });
 
-            assertThat(exchange.getException())
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("A SolverManager or the configFile option is required");
+            Exception exception = assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+            assertTrue(exception.getMessage().contains("A SolverManager or the configFile option is required"),
+                    exception.getMessage());
         }
     }
 }
