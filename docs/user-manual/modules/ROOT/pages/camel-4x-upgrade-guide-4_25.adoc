@@ -4663,3 +4663,13 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-lucene - the default index directory, and maxHits is checked at startup
+
+When the `indexDir` option is not set, the index is now in the directory `indexDirectory` of the current working
+directory. Before, it was in the relative directory `file:/indexDirectory`, that is a directory named `file:` in the
+current working directory. To keep using an existing index made with the old default, move it to `indexDirectory`, or
+set `indexDir` to a `java.io.File` bean of the old directory.
+
+A `query` endpoint with `maxHits` of `0` or less now fails to start with an `IllegalArgumentException`. Before, the
+endpoint started, and then every query failed.

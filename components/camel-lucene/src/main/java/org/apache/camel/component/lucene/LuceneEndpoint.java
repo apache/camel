@@ -101,6 +101,16 @@ public class LuceneEndpoint extends DefaultEndpoint implements EndpointServiceLo
     }
 
     @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        if (config != null && config.getOperation() == LuceneOperation.query && config.getMaxHits() <= 0) {
+            throw new IllegalArgumentException(
+                    "The maxHits option must be greater than 0, was: " + config.getMaxHits() + " for endpoint: "
+                                               + getEndpointUri());
+        }
+    }
+
+    @Override
     protected void doShutdown() throws Exception {
         // the index directory is shared by all producers of this endpoint, so it is closed with the endpoint
         // and not when a producer (route) stops
