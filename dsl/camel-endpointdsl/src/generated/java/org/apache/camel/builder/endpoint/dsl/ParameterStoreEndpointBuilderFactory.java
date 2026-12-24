@@ -699,9 +699,10 @@ public interface ParameterStoreEndpointBuilderFactory {
         }
         /**
          * The names of the parameters, separated by commas, which getParameters
-         * and deleteParameters require. Parameter Store accepts at most 10
-         * names in one request. The names that Parameter Store does not find or
-         * cannot use are listed in the invalidParameters() of the response.
+         * and deleteParameters require. Spaces around the names are trimmed and
+         * empty names are ignored. Parameter Store accepts at most 10 names in
+         * one request. The names that Parameter Store does not find or cannot
+         * use are listed in the invalidParameters() of the response.
          * 
          * The option is a: {@code String} type.
          * 
