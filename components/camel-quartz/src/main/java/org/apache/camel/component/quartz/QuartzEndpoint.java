@@ -140,11 +140,14 @@ public class QuartzEndpoint extends DefaultEndpoint {
                             + " past, also when the scheduler is not started yet. With a cron trigger, trigger.startAt"
                             + " replaces this start time.")
     private long triggerStartDelay = 500;
+    @Deprecated
     @UriParam(label = "scheduler", defaultValue = "true",
               description = "Whether the component starts the Quartz scheduler once the CamelContext has started (and when"
                             + " a route is added later), unless the scheduler is already running. The scheduler is shared"
                             + " by the quartz endpoints: setting this option on an endpoint sets the option of the component,"
                             + " for all its endpoints.")
+    @Metadata(deprecationNote = "Configure autoStartScheduler on the quartz component; the scheduler is shared by all"
+                                + " quartz endpoints.")
     private boolean autoStartScheduler = true;
     @UriParam(label = "advanced",
               description = "Whether the JobDataMap of the job holds the name of the CamelContext, instead of its"
@@ -357,6 +360,7 @@ public class QuartzEndpoint extends DefaultEndpoint {
         this.jobParameters = jobParameters;
     }
 
+    @Deprecated
     public boolean isAutoStartScheduler() {
         return autoStartScheduler;
     }
@@ -366,6 +370,7 @@ public class QuartzEndpoint extends DefaultEndpoint {
      * later), unless the scheduler is already running. The scheduler is shared by the quartz endpoints: setting this
      * option on an endpoint sets the option of the component, for all its endpoints.
      */
+    @Deprecated
     public void setAutoStartScheduler(boolean autoStartScheduler) {
         this.autoStartScheduler = autoStartScheduler;
     }

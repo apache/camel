@@ -267,7 +267,9 @@ public interface QuartzEndpointBuilderFactory {
          * CamelContext has started (and when a route is added later), unless
          * the scheduler is already running. The scheduler is shared by the
          * quartz endpoints: setting this option on an endpoint sets the option
-         * of the component, for all its endpoints.
+         * of the component, for all its endpoints. Deprecation note: Configure
+         * autoStartScheduler on the quartz component; the scheduler is shared
+         * by all quartz endpoints.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -277,6 +279,7 @@ public interface QuartzEndpointBuilderFactory {
          * @param autoStartScheduler the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default QuartzEndpointBuilder autoStartScheduler(boolean autoStartScheduler) {
             doSetProperty("autoStartScheduler", autoStartScheduler);
             return this;
@@ -286,7 +289,9 @@ public interface QuartzEndpointBuilderFactory {
          * CamelContext has started (and when a route is added later), unless
          * the scheduler is already running. The scheduler is shared by the
          * quartz endpoints: setting this option on an endpoint sets the option
-         * of the component, for all its endpoints.
+         * of the component, for all its endpoints. Deprecation note: Configure
+         * autoStartScheduler on the quartz component; the scheduler is shared
+         * by all quartz endpoints.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -296,6 +301,7 @@ public interface QuartzEndpointBuilderFactory {
          * @param autoStartScheduler the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default QuartzEndpointBuilder autoStartScheduler(String autoStartScheduler) {
             doSetProperty("autoStartScheduler", autoStartScheduler);
             return this;

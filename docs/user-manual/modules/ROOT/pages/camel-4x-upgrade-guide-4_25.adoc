@@ -4671,3 +4671,5 @@ quartz endpoints created after it also got the endpoint id as prefix of their tr
 endpoint does, and the other endpoints use the option of the component (default `false`). A job name stored in a
 persistent job store can therefore be different. Set `prefixJobNameWithEndpointId=true` on the quartz component to
 prefix the names of all the endpoints.
+
+The endpoint option `autoStartScheduler` is deprecated: the scheduler is shared by all quartz endpoints, so it always set the option of the component; configure `autoStartScheduler` on the quartz component instead.
