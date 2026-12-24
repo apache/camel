@@ -52,6 +52,27 @@ public interface ZookeeperComponentBuilderFactory {
     
         
         /**
+         * How long, in milliseconds, to wait for the connection to the
+         * ZooKeeper servers, at start and after a session expired, before
+         * failing. At start the route fails to start. After a session expired,
+         * the exchange of the producer fails, and the consumer tries again
+         * after the backoff. 0 or less fails at startup.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Default: 10000
+         * Group: common
+         * 
+         * &#64;param connectTimeout the value to set
+         * &#64;return the dsl builder
+         */
+        default ZookeeperComponentBuilder connectTimeout(int connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+    
+        
+        /**
          * Whether to use the names of the child znodes (a List of String)
          * instead of the data. The consumer sends the child names of the znode,
          * and with repeat again each time a child is created or deleted. The
@@ -79,8 +100,8 @@ public interface ZookeeperComponentBuilderFactory {
          * keeps the value within its bounds, by default 2 to 20 times its
          * tickTime. The client also derives its connect timeout per server
          * (this value divided by the number of servers) and its read timeout
-         * (two thirds of this value) from it. Camel waits without a time limit
-         * for the client to connect.
+         * (two thirds of this value) from it. How long Camel waits for the
+         * client to connect is set by connectTimeout.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -314,6 +335,7 @@ public interface ZookeeperComponentBuilderFactory {
                 String name,
                 Object value) {
             switch (name) {
+            case "connectTimeout": getOrCreateConfiguration((ZooKeeperComponent) component).setConnectTimeout((int) value); return true;
             case "listChildren": getOrCreateConfiguration((ZooKeeperComponent) component).setListChildren((boolean) value); return true;
             case "timeout": getOrCreateConfiguration((ZooKeeperComponent) component).setTimeout((int) value); return true;
             case "backoff": getOrCreateConfiguration((ZooKeeperComponent) component).setBackoff((long) value); return true;

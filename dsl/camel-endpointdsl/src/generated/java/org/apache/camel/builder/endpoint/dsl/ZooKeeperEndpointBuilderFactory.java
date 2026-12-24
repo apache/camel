@@ -44,6 +44,44 @@ public interface ZooKeeperEndpointBuilderFactory {
             return (AdvancedZooKeeperEndpointConsumerBuilder) this;
         }
         /**
+         * How long, in milliseconds, to wait for the connection to the
+         * ZooKeeper servers, at start and after a session expired, before
+         * failing. At start the route fails to start. After a session expired,
+         * the exchange of the producer fails, and the consumer tries again
+         * after the backoff. 0 or less fails at startup.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 10000
+         * Group: common
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default ZooKeeperEndpointConsumerBuilder connectTimeout(int connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
+         * How long, in milliseconds, to wait for the connection to the
+         * ZooKeeper servers, at start and after a session expired, before
+         * failing. At start the route fails to start. After a session expired,
+         * the exchange of the producer fails, and the consumer tries again
+         * after the backoff. 0 or less fails at startup.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 10000
+         * Group: common
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default ZooKeeperEndpointConsumerBuilder connectTimeout(String connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
          * Whether to use the names of the child znodes (a List of String)
          * instead of the data. The consumer sends the child names of the znode,
          * and with repeat again each time a child is created or deleted. The
@@ -88,8 +126,8 @@ public interface ZooKeeperEndpointBuilderFactory {
          * keeps the value within its bounds, by default 2 to 20 times its
          * tickTime. The client also derives its connect timeout per server
          * (this value divided by the number of servers) and its read timeout
-         * (two thirds of this value) from it. Camel waits without a time limit
-         * for the client to connect.
+         * (two thirds of this value) from it. How long Camel waits for the
+         * client to connect is set by connectTimeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -110,8 +148,8 @@ public interface ZooKeeperEndpointBuilderFactory {
          * keeps the value within its bounds, by default 2 to 20 times its
          * tickTime. The client also derives its connect timeout per server
          * (this value divided by the number of servers) and its read timeout
-         * (two thirds of this value) from it. Camel waits without a time limit
-         * for the client to connect.
+         * (two thirds of this value) from it. How long Camel waits for the
+         * client to connect is set by connectTimeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -376,6 +414,44 @@ public interface ZooKeeperEndpointBuilderFactory {
         }
 
         /**
+         * How long, in milliseconds, to wait for the connection to the
+         * ZooKeeper servers, at start and after a session expired, before
+         * failing. At start the route fails to start. After a session expired,
+         * the exchange of the producer fails, and the consumer tries again
+         * after the backoff. 0 or less fails at startup.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 10000
+         * Group: common
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default ZooKeeperEndpointProducerBuilder connectTimeout(int connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
+         * How long, in milliseconds, to wait for the connection to the
+         * ZooKeeper servers, at start and after a session expired, before
+         * failing. At start the route fails to start. After a session expired,
+         * the exchange of the producer fails, and the consumer tries again
+         * after the backoff. 0 or less fails at startup.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 10000
+         * Group: common
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default ZooKeeperEndpointProducerBuilder connectTimeout(String connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
          * Whether to use the names of the child znodes (a List of String)
          * instead of the data. The consumer sends the child names of the znode,
          * and with repeat again each time a child is created or deleted. The
@@ -420,8 +496,8 @@ public interface ZooKeeperEndpointBuilderFactory {
          * keeps the value within its bounds, by default 2 to 20 times its
          * tickTime. The client also derives its connect timeout per server
          * (this value divided by the number of servers) and its read timeout
-         * (two thirds of this value) from it. Camel waits without a time limit
-         * for the client to connect.
+         * (two thirds of this value) from it. How long Camel waits for the
+         * client to connect is set by connectTimeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -442,8 +518,8 @@ public interface ZooKeeperEndpointBuilderFactory {
          * keeps the value within its bounds, by default 2 to 20 times its
          * tickTime. The client also derives its connect timeout per server
          * (this value divided by the number of servers) and its read timeout
-         * (two thirds of this value) from it. Camel waits without a time limit
-         * for the client to connect.
+         * (two thirds of this value) from it. How long Camel waits for the
+         * client to connect is set by connectTimeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -590,6 +666,44 @@ public interface ZooKeeperEndpointBuilderFactory {
         }
 
         /**
+         * How long, in milliseconds, to wait for the connection to the
+         * ZooKeeper servers, at start and after a session expired, before
+         * failing. At start the route fails to start. After a session expired,
+         * the exchange of the producer fails, and the consumer tries again
+         * after the backoff. 0 or less fails at startup.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 10000
+         * Group: common
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default ZooKeeperEndpointBuilder connectTimeout(int connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
+         * How long, in milliseconds, to wait for the connection to the
+         * ZooKeeper servers, at start and after a session expired, before
+         * failing. At start the route fails to start. After a session expired,
+         * the exchange of the producer fails, and the consumer tries again
+         * after the backoff. 0 or less fails at startup.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 10000
+         * Group: common
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default ZooKeeperEndpointBuilder connectTimeout(String connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
          * Whether to use the names of the child znodes (a List of String)
          * instead of the data. The consumer sends the child names of the znode,
          * and with repeat again each time a child is created or deleted. The
@@ -634,8 +748,8 @@ public interface ZooKeeperEndpointBuilderFactory {
          * keeps the value within its bounds, by default 2 to 20 times its
          * tickTime. The client also derives its connect timeout per server
          * (this value divided by the number of servers) and its read timeout
-         * (two thirds of this value) from it. Camel waits without a time limit
-         * for the client to connect.
+         * (two thirds of this value) from it. How long Camel waits for the
+         * client to connect is set by connectTimeout.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -656,8 +770,8 @@ public interface ZooKeeperEndpointBuilderFactory {
          * keeps the value within its bounds, by default 2 to 20 times its
          * tickTime. The client also derives its connect timeout per server
          * (this value divided by the number of servers) and its read timeout
-         * (two thirds of this value) from it. Camel waits without a time limit
-         * for the client to connect.
+         * (two thirds of this value) from it. How long Camel waits for the
+         * client to connect is set by connectTimeout.
          * 
          * The option will be converted to a <code>int</code> type.
          * 

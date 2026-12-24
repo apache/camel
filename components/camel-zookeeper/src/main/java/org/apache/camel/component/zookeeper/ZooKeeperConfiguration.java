@@ -50,9 +50,15 @@ public class ZooKeeperConfiguration implements Cloneable {
                             + " hear nothing from the client for this long, the session expires and its ephemeral znodes"
                             + " are deleted. The server keeps the value within its bounds, by default 2 to 20 times its"
                             + " tickTime. The client also derives its connect timeout per server (this value divided by"
-                            + " the number of servers) and its read timeout (two thirds of this value) from it. Camel"
-                            + " waits without a time limit for the client to connect.")
+                            + " the number of servers) and its read timeout (two thirds of this value) from it. How long"
+                            + " Camel waits for the client to connect is set by connectTimeout.")
     private int timeout = 5000;
+    @UriParam(defaultValue = "10000",
+              description = "How long, in milliseconds, to wait for the connection to the ZooKeeper servers, at start and"
+                            + " after a session expired, before failing. At start the route fails to start. After a"
+                            + " session expired, the exchange of the producer fails, and the consumer tries again after"
+                            + " the backoff. 0 or less fails at startup.")
+    private int connectTimeout = 10000;
     @UriParam(label = "consumer", defaultValue = "5000",
               description = "The delay in milliseconds after the consumer failed to read or watch the znode (for"
                             + " example because the session expired) before it starts again: it opens a new session"
@@ -142,11 +148,24 @@ public class ZooKeeperConfiguration implements Cloneable {
      * The ZooKeeper session timeout in milliseconds that the client asks for: when the servers hear nothing from the
      * client for this long, the session expires and its ephemeral znodes are deleted. The server keeps the value within
      * its bounds, by default 2 to 20 times its tickTime. The client also derives its connect timeout per server (this
-     * value divided by the number of servers) and its read timeout (two thirds of this value) from it. Camel waits
-     * without a time limit for the client to connect.
+     * value divided by the number of servers) and its read timeout (two thirds of this value) from it. How long Camel
+     * waits for the client to connect is set by connectTimeout.
      */
     public void setTimeout(int timeout) {
         this.timeout = timeout;
+    }
+
+    public int getConnectTimeout() {
+        return connectTimeout;
+    }
+
+    /**
+     * How long, in milliseconds, to wait for the connection to the ZooKeeper servers, at start and after a session
+     * expired, before failing. At start the route fails to start. After a session expired, the exchange of the producer
+     * fails, and the consumer tries again after the backoff. 0 or less fails at startup.
+     */
+    public void setConnectTimeout(int connectTimeout) {
+        this.connectTimeout = connectTimeout;
     }
 
     public boolean isListChildren() {

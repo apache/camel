@@ -4669,3 +4669,10 @@ because the URI path of every endpoint sets the ID of the secret. Set the ID of 
 An unknown `createMode` option (a name that is not one of `PERSISTENT`, `PERSISTENT_SEQUENTIAL`, `EPHEMERAL` or
 `EPHEMERAL_SEQUENTIAL`) now fails the start of the endpoint, and an unknown value of the `CamelZookeeperCreateMode`
 header fails the exchange. Before, both silently created an `EPHEMERAL` znode.
+
+=== camel-zookeeper - an unreachable server fails after connectTimeout
+
+The wait for the connection to the ZooKeeper servers is now bounded by the new `connectTimeout` option (default 10000
+ms). When no server can be reached, the start of the route now fails after `connectTimeout`, and so does an exchange of
+the producer that needs a new session after the previous one expired. Before, both waited forever. A `connectTimeout`
+of 0 or less fails the start of the endpoint.
