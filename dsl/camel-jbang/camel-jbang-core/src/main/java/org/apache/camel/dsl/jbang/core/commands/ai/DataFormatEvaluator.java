@@ -416,9 +416,21 @@ public final class DataFormatEvaluator {
                 ServiceHelper.stopService(processor, format);
             } catch (PropertyBindingException e) {
                 result.put("status", "error");
-                result.put("error", rootCause(e));
-                // named with the options of the catalog by the caller, which has the catalog
-                result.put("unknownOption", e);
+                if (e.getCause() == null) {
+                    // not bound: the data format has no such option, named with the options of the catalog by the
+                    // caller, which has the catalog
+                    result.put("error", rootCause(e));
+                    result.put("unknownOption", e);
+                } else {
+                    // the data format has the option, but not this value, such as a class that is not found: the
+                    // reason, not that the option does not exist, which a model or user read to drop the option
+                    // (CAMEL-28823)
+                    result.put("error", invalidValue(r.dataFormat(), e));
+                    if (e.getValue() instanceof String text && text.startsWith("#")) {
+                        addNote(result, "a local scratch context has no beans of the integration, so " + text
+                                        + " is not found here");
+                    }
+                }
             } catch (Exception e) {
                 result.put("status", "error");
                 result.put("error", rootCause(e));
@@ -484,6 +496,12 @@ public final class DataFormatEvaluator {
             // the catalog does not know it
         }
         return null;
+    }
+
+    /** The error of an option of the data format that cannot have the value given, with the reason. */
+    static String invalidValue(String dataFormat, PropertyBindingException e) {
+        return "The option " + e.getPropertyName() + " of the data format " + dataFormat + " cannot be set to "
+               + e.getValue() + ": " + rootCause(e);
     }
 
     private static String rootCause(Throwable e) {
