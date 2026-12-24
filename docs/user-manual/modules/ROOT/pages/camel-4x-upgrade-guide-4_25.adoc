@@ -4663,3 +4663,8 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-paho - a user name without a password is sent
+
+The `userName` option is now sent to the broker also when the `password` option is not set (MQTT allows a user name
+without a password). Before, a user name without a password was dropped, and the client connected without a user name.

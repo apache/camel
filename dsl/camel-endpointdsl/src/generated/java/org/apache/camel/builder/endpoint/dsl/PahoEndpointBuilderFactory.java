@@ -832,8 +832,7 @@ public interface PahoEndpointBuilderFactory {
             return this;
         }
         /**
-         * The user name for authentication with the MQTT broker. It is sent
-         * only when the password option is set too.
+         * The user name for authentication with the MQTT broker.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1843,8 +1842,7 @@ public interface PahoEndpointBuilderFactory {
             return this;
         }
         /**
-         * The user name for authentication with the MQTT broker. It is sent
-         * only when the password option is set too.
+         * The user name for authentication with the MQTT broker.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2783,8 +2781,7 @@ public interface PahoEndpointBuilderFactory {
             return this;
         }
         /**
-         * The user name for authentication with the MQTT broker. It is sent
-         * only when the password option is set too.
+         * The user name for authentication with the MQTT broker.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

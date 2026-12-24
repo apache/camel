@@ -91,8 +91,7 @@ public class PahoConfiguration implements Cloneable {
     @UriParam(description = "Whether the broker publishes the will message as a retained message.")
     private boolean willRetained;
     @UriParam(label = "security",
-              description = "The user name for authentication with the MQTT broker. It is sent only when the password option "
-                            + "is set too.")
+              description = "The user name for authentication with the MQTT broker.")
     @Metadata(security = "secret")
     private String userName;
     @UriParam(label = "security",
@@ -271,7 +270,7 @@ public class PahoConfiguration implements Cloneable {
     }
 
     /**
-     * The user name for authentication with the MQTT broker. It is sent only when the password option is set too.
+     * The user name for authentication with the MQTT broker.
      */
     public void setUserName(String userName) {
         this.userName = userName;

@@ -700,8 +700,7 @@ public interface PahoComponentBuilderFactory {
         }
     
         /**
-         * The user name for authentication with the MQTT broker. It is sent
-         * only when the password option is set too.
+         * The user name for authentication with the MQTT broker.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
