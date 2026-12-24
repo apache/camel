@@ -79,14 +79,15 @@ public interface Injector {
 
     /**
      * Instantiates a new instance of the given type, and configures it before the init callbacks of the runtime are
-     * called (such as <tt>afterPropertiesSet</tt> and <tt>@PostConstruct</tt> with Spring).
-     * <p/>
+     * called (such as {@code afterPropertiesSet} and {@code @PostConstruct} with Spring).
+     * <p>
      * The default implementation is for injectors without such callbacks, and configures the instance after it has been
      * created by {@link #newInstance(Class)}.
      *
      * @param  type       the type of object to create
      * @param  configurer configures the created instance, such as setting its properties
      * @return            a newly created and configured instance
+     * @since             4.25
      */
     default <T> T newInstance(Class<T> type, Consumer<T> configurer) {
         T answer = newInstance(type);

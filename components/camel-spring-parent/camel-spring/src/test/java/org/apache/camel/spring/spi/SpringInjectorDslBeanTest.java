@@ -22,6 +22,7 @@ import java.util.Map;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
+import org.apache.camel.PropertyInject;
 import org.apache.camel.RouteTemplateContext;
 import org.apache.camel.model.BeanFactoryDefinition;
 import org.apache.camel.model.BeanModelHelper;
@@ -53,6 +54,7 @@ class SpringInjectorDslBeanTest {
     void setUp() {
         spring = new AnnotationConfigApplicationContext();
         spring.registerBean(MyService.class);
+        spring.registerBean(CamelBeanPostProcessor.class);
         spring.registerBean("recorder", BeanPostProcessor.class, () -> new BeanPostProcessor() {
             @Override
             public Object postProcessBeforeInitialization(Object bean, String beanName) {
@@ -64,6 +66,8 @@ class SpringInjectorDslBeanTest {
         });
         spring.refresh();
         context = new SpringCamelContext(spring);
+        spring.getBean(CamelBeanPostProcessor.class).setCamelContext(context);
+        context.build();
     }
 
     @AfterEach
@@ -113,6 +117,21 @@ class SpringInjectorDslBeanTest {
         assertEquals("Camel", bean.nameAtInit);
     }
 
+    @Test
+    void testPropertyWinsOverPropertyInject() throws Exception {
+        BeanFactoryDefinition<?> def = definition(MyInjectedBean.class);
+        def.setProperties(Map.of("name", "Camel"));
+
+        MyInjectedBean bean = (MyInjectedBean) BeanModelHelper.newInstance(def, context);
+
+        assertEquals("Camel", bean.name);
+        assertEquals("Camel", bean.nameAtInit);
+        // injected as the DSL does not set it
+        assertEquals("injected", bean.otherAtInit);
+        // the next bean is injected as normal
+        assertEquals("injected", context.getInjector().newInstance(MyInjectedBean.class).name);
+    }
+
     private void assertMyBean(MyBean bean) {
         assertEquals("Camel", bean.nameAtInit);
         assertEquals(1, bean.initCalls);
@@ -160,6 +179,26 @@ class SpringInjectorDslBeanTest {
         @Override
         public void setCamelContext(CamelContext camelContext) {
             this.camelContext = camelContext;
+        }
+    }
+
+    public static class MyInjectedBean implements InitializingBean {
+
+        @PropertyInject(value = "name", defaultValue = "injected")
+        private String name;
+        @PropertyInject(value = "other", defaultValue = "injected")
+        private String other;
+        private String nameAtInit;
+        private String otherAtInit;
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public void afterPropertiesSet() {
+            nameAtInit = name;
+            otherAtInit = other;
         }
     }
 

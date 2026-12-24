@@ -127,7 +127,8 @@ public final class BeanModelHelper {
             propertiesSet = true;
         }
 
-        if (!propertiesSet) {
+        // do not set properties when using #type as it uses an existing shared bean
+        if (!propertiesSet && (type == null || !type.startsWith("#type"))) {
             // set optional properties on created bean
             if (def.getProperties() != null && !def.getProperties().isEmpty()) {
                 PropertyBindingSupport.setPropertiesOnTarget(context, target, def.getProperties());
