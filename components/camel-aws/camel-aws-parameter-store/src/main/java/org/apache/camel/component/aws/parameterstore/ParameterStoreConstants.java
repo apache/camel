@@ -56,8 +56,9 @@ public interface ParameterStoreConstants {
      * names that Parameter Store does not find or cannot use are listed in the invalidParameters() of the response.
      */
     @Metadata(description = "The names of the parameters, separated by commas, which getParameters and deleteParameters"
-                            + " require. Spaces around the names are trimmed and empty names are ignored. Parameter Store accepts at most 10 names in one request. The names that Parameter"
-                            + " Store does not find or cannot use are listed in the invalidParameters() of the response.",
+                            + " require. Spaces around the names are trimmed and empty names are ignored. Parameter Store"
+                            + " accepts at most 10 names in one request. The names that Parameter Store does not find or"
+                            + " cannot use are listed in the invalidParameters() of the response.",
               javaType = "String")
     String PARAMETER_NAMES = "CamelAwsParameterStoreNames";
     /**
