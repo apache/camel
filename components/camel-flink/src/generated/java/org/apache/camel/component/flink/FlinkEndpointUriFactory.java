@@ -23,13 +23,10 @@ public class FlinkEndpointUriFactory extends org.apache.camel.support.component.
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(15);
+        Set<String> props = new HashSet<>(12);
         props.add("checkpointInterval");
         props.add("checkpointTimeout");
         props.add("checkpointingMode");
-        props.add("collect");
-        props.add("dataSet");
-        props.add("dataSetCallback");
         props.add("dataStream");
         props.add("dataStreamCallback");
         props.add("endpointType");
