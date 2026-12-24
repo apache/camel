@@ -4663,3 +4663,17 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-coap - endpoint options are not sent to the server, a consumer without a port uses the default port of its scheme
+
+A `camel-coap` producer and an observe consumer no longer send the options of the endpoint URI (such as
+`lazyStartProducer=true` or `observe=true`) to the server as Uri-Query options. Before, any option also made the
+producer send a `GET` without the message body; now a producer with a body sends a `POST`, as without options. Set the
+`CamelCoapMethod` header to choose the method.
+
+A consumer whose URI has no port now listens on the default port of its scheme: 5683 for `coap` and `coap+tcp`, and
+5684 for `coaps` and `coaps+tcp`, as a producer without a port uses. Before, it listened on 5684 for every scheme. Add
+the port to the URI, such as `coap://0.0.0.0:5684/sensors`, to keep it on 5684.
+
+The `configurationFile` of the component no longer replaces the JVM-wide standard configuration of Californium
+(`Configuration.getStandard()`): it is only used by the servers and clients that the component creates.
