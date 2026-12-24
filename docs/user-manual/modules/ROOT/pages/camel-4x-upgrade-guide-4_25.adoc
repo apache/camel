@@ -4663,3 +4663,9 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-neo4j - CREATE_VECTOR updates the node with the same id
+
+The `CREATE_VECTOR` operation now merges the node on its `id` only, and sets the text and the embedding on it. Before,
+it merged on the `id` and the text together, so the same id with another text created a second node with the same id.
+Now the existing node is updated with the new text and embedding.
