@@ -4676,3 +4676,9 @@ also when another constructor has `@Autowired`.
 
 A custom `org.apache.camel.spi.Injector` can support this by implementing the new
 `newInstance(Class<T> type, Consumer<T> configurer)` method. By default, the bean is configured after it is created.
+
+=== camel-quickfix - a consumer with a session qualifier receives only the events of that session
+
+A consumer whose `sessionID` ends with a session qualifier, such as `FIX.4.4:MARKET->TRADER:q1`, now receives only the
+events of the sessions with that qualifier. Before, the qualifier was not compared, and the consumer also received the
+events of the sessions with another qualifier or none. A `sessionID` without a qualifier still matches every qualifier.
