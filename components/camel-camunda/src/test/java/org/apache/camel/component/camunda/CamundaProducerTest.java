@@ -303,32 +303,19 @@ class CamundaProducerTest {
     }
 
     @Test
-    void completeJobReadsJsonBytesWithJobKeyHeader() throws Exception {
+    void completeJobWithJobKeyHeaderIgnoresStreamBody() throws Exception {
         when(service.completeJob(any())).thenReturn(jobSuccess());
 
-        Exchange exchange = exchange("{\"variables\":{\"v1\":\"a\"}}".getBytes(StandardCharsets.UTF_8));
-        exchange.getMessage().setHeader(CamundaConstants.JOB_KEY, 42L);
-        producer(OperationName.COMPLETE_JOB).process(exchange);
-
-        ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
-        verify(service).completeJob(request.capture());
-        assertEquals(42L, request.getValue().getJobKey());
-        assertEquals("a", request.getValue().getVariables().get("v1"));
-    }
-
-    @Test
-    void completeJobReadsJsonStreamWithJobKeyHeader() throws Exception {
-        when(service.completeJob(any())).thenReturn(jobSuccess());
-
+        // the response of an HTTP call in the route: the job key header wins, the body gives no variables
         Exchange exchange = exchange(
-                new ByteArrayInputStream("{\"variables\":{\"v1\":\"a\"}}".getBytes(StandardCharsets.UTF_8)));
+                new ByteArrayInputStream("<html>not json</html>".getBytes(StandardCharsets.UTF_8)));
         exchange.getMessage().setHeader(CamundaConstants.JOB_KEY, 42L);
         producer(OperationName.COMPLETE_JOB).process(exchange);
 
         ArgumentCaptor<JobRequest> request = ArgumentCaptor.forClass(JobRequest.class);
         verify(service).completeJob(request.capture());
         assertEquals(42L, request.getValue().getJobKey());
-        assertEquals("a", request.getValue().getVariables().get("v1"));
+        assertTrue(request.getValue().getVariables().isEmpty());
     }
 
     @Test

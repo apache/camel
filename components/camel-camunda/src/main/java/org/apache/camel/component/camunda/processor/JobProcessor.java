@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.camunda.processor;
 
-import java.io.InputStream;
 import java.util.Map;
 
 import org.apache.camel.CamelException;
@@ -53,7 +52,7 @@ public class JobProcessor extends AbstractBaseProcessor {
             if (headerJobKey != null) {
                 message = buildFromHeaders(exchange, headerJobKey);
             }
-        } else if (headerJobKey == null || body instanceof String || body instanceof byte[] || body instanceof InputStream) {
+        } else if (body instanceof String || headerJobKey == null) {
             JsonNode json = readJson(exchange, JsonNode.class, "Cannot convert body to JobRequest");
             if (json != null && isJobWorkerJson(json)) {
                 // the JSON of the job of the job worker (formatJSON=true)
@@ -63,7 +62,8 @@ public class JobProcessor extends AbstractBaseProcessor {
                 message = convertJson(json);
             }
         } else {
-            // a body that is not JSON: the job key comes from the header
+            // the job key header wins over any other body (such as the stream of an HTTP response): the job is
+            // completed by the key of the header, without variables
             message = buildFromHeaders(exchange, headerJobKey);
         }
         if (message == null) {

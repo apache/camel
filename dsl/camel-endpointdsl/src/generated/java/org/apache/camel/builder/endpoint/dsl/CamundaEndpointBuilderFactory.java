@@ -501,7 +501,9 @@ public interface CamundaEndpointBuilderFactory {
 
         /**
          * (consumer) Job key of the worker job that was activated. (producer)
-         * Job key of the job to act on, when the body does not carry one.
+         * Job key of the job to act on, when the body does not carry one. With
+         * this header, the variables are taken from a Map body: unmarshal a
+         * JSON body to a Map first.
          * 
          * The option is a: {@code long} type.
          * 

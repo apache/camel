@@ -24,10 +24,12 @@ public final class CamundaConstants {
 
     /**
      * (consumer) Job key of the worker job that was activated. (producer) Job key of the job to act on, when the body
-     * does not carry one.
+     * does not carry one. With this header, the variables are taken from a Map body: unmarshal a JSON body to a Map
+     * first.
      */
     @Metadata(description = "(consumer) Job key of the worker job that was activated."
-                            + " (producer) Job key of the job to act on, when the body does not carry one.",
+                            + " (producer) Job key of the job to act on, when the body does not carry one. With this"
+                            + " header, the variables are taken from a Map body: unmarshal a JSON body to a Map first.",
               javaType = "long")
     public static final String JOB_KEY = HEADER_PREFIX + "JobKey";
 

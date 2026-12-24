@@ -457,6 +457,12 @@ YAML::
 ----
 ====
 
+With the `CamelCamundaJobKey` header (the consumer sets it on every exchange), the job is completed by the key of the
+header, and the output variables are taken from a `Map` body. A body of another type, such as the `InputStream` of the
+response of an HTTP call, gives no variables. Unmarshal a JSON body to a `Map` first, for example with the JSON data
+format (`unmarshal().json()`). A `String` body is read as the JSON of a `JobRequest` (with `jobKey` and `variables`
+properties), so a JSON `String` of another shape gives no variables either.
+
 [[Worker_Flow_Examples]]
 ==== Advanced Worker Flow Examples
 

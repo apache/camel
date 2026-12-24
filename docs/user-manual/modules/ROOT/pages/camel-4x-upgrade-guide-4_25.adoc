@@ -4664,14 +4664,9 @@ The `secretId` option of the `cyberark-vault` component (not of the endpoint) is
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
 
-=== camel-camunda - failJob of the job of the worker keeps retries, a JSON body wins over the job key header
+=== camel-camunda - failJob of the job of the worker keeps retries
 
 When the body sent to `camunda:failJob` is still the job of the job worker (a `JobWorkerMessage`, or its JSON with
 `formatJSON=true`), `failJob` now sends one retry less than the job has, as the auto-fail of the consumer does. Before,
 it sent retries `0` (or, for the JSON, the retries of the job unchanged), so the job became an incident. Set the new
 `CamelCamundaRetries` header to choose the retries, for example `0` to create an incident right away.
-
-With the `CamelCamundaJobKey` header set (the consumer always sets it), a `byte[]` or `InputStream` body is now read as
-the JSON of a `JobRequest`, as a `String` body already was. Before, such a body was ignored. A body of these types that
-is not JSON, such as the response of an HTTP call, now fails the exchange: set the body to a `Map` of variables, or to
-`null`, before sending it to `camunda:completeJob`, `camunda:failJob` or `camunda:throwError`.
