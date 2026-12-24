@@ -4663,3 +4663,16 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-jgroups - a second cluster name on a shared channel fails at startup, a destination header that is not an Address fails
+
+An endpoint whose `JChannel` is already connected to another cluster (the `channel` option of the component, or a
+channel given to several endpoints) now fails to start. Before, it started and silently joined the cluster of the
+channel instead of the one in its URI. Use the same cluster name, or give the endpoint another channel.
+
+The producer now fails the exchange with a `NoSuchHeaderException` when the `CamelJGroupsDest` or `CamelJGroupsSrc`
+header is set but is not an `org.jgroups.Address` (for example a `String`). Before, such a destination was ignored and
+the message was sent to all the members of the cluster.
+
+When several endpoints share a channel, the consumers of all of them now receive its messages. Before, only the
+consumer that started last received them.

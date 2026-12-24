@@ -54,8 +54,10 @@ public interface JgroupsComponentBuilderFactory {
          * A JChannel that the application created, used by all the endpoints of
          * the component instead of a JChannel that each endpoint creates, so
          * channelProperties is not used. A JChannel joins one cluster: the
-         * first endpoint that connects it chooses the cluster name. Camel
-         * connects and disconnects this channel, but does not close it.
+         * first endpoint that connects it chooses the cluster name, and an
+         * endpoint with another cluster name fails to start. The consumers of
+         * all the endpoints receive the messages of the channel. Camel connects
+         * and disconnects this channel, but does not close it.
          * 
          * The option is a: &lt;code&gt;org.jgroups.JChannel&lt;/code&gt; type.
          * 
