@@ -463,8 +463,8 @@ String subscribeWithPredicateExpression(String, String, String, int, String, Str
 This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are
 as follows:
 
-- subscription ID
 - channel name
+- subscription ID
 - destination URI
 - priority
 - predicate expression
@@ -481,8 +481,8 @@ String subscribeWithPredicateBean(String, String, String, int, String, boolean)
 This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the
 registry. The parameters, in order, are as follows:
 
-- subscription ID
 - channel name
+- subscription ID
 - destination URI
 - priority
 - predicate bean name
@@ -498,8 +498,8 @@ String subscribeWithPredicateInstance(String, String, String, int, Object, boole
 This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order,
 are as follows:
 
-- subscription ID
 - channel name
+- subscription ID
 - destination URI
 - priority
 - predicate instance
@@ -514,8 +514,12 @@ boolean removeSubscription(String, String)
 ----
 This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
 
-- subscription ID
 - channel name
+- subscription ID
+
+The subscribe operations fail with an `IllegalArgumentException` when a subscription with the same ID already exists
+on the channel (use `update=true` to change it), or when `update` is `true` and no subscription with the ID exists.
+`removeSubscription` fails with an `IllegalArgumentException` when no subscription with the ID exists on the channel.
 
 ._Java-only: JMX operation_
 

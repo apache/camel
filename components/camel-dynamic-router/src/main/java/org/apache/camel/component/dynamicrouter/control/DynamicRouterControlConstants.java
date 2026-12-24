@@ -132,6 +132,13 @@ public final class DynamicRouterControlConstants {
               + "CamelDynamicRouterSubscriptionId header";
 
     /**
+     * Error when a subscription is added or updated without a subscribe channel.
+     */
+    public static final String ERROR_NO_SUBSCRIBE_CHANNEL
+            = "The subscribe channel is required to %s a subscription: set the 'subscribeChannel' option or the "
+              + "CamelDynamicRouterSubscribeChannel header";
+
+    /**
      * Error when a subscription is added or updated without a priority.
      */
     public static final String ERROR_NO_PRIORITY
