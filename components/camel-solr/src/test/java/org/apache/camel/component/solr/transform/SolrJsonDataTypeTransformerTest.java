@@ -18,6 +18,7 @@ package org.apache.camel.component.solr.transform;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Base64;
@@ -329,18 +330,54 @@ class SolrJsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldTransformSingleUseIterableWithoutLosingEntries() throws Exception {
-        // an Iterable backed by one Iterator can only be walked once: checking the element types must not use up the
-        // entries, or the result would be an empty array that looks like a search without matches
+    void shouldLeaveSingleUseIterableUnconsumed() {
+        // an Iterable that is not a Collection may only be walked once (a cursor, an SdkIterable that fetches pages):
+        // the type check must not consume it
         Iterator<SolrDocument> iterator = List.of(document("1", "First"), document("2", "Second")).iterator();
         Iterable<SolrDocument> singleUse = () -> iterator;
         Exchange exchange = transform(singleUse);
 
-        JsonArray json = (JsonArray) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        assertEquals(2, json.size());
-        assertEquals("1", ((JsonObject) json.get(0)).get("id"));
-        assertEquals("2", ((JsonObject) json.get(1)).get("id"));
+        assertSame(singleUse, exchange.getMessage().getBody());
+        assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+        assertTrue(iterator.hasNext());
+    }
+
+    @Test
+    void shouldLeavePathUnchanged() {
+        // a Path is an Iterable<Path> that iterates nothing: it must not become an empty JSON array
+        Path path = Path.of("/");
+        Exchange exchange = transform(path);
+
+        assertSame(path, exchange.getMessage().getBody());
+        assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
+    void shouldTransformChildDocuments() throws Exception {
+        SolrDocument parent = new SolrDocument();
+        parent.setField("id", "parent");
+        SolrDocument child = new SolrDocument();
+        child.setField("id", "child-1");
+        child.setField("name", "first");
+        parent.addChildDocument(child);
+
+        Exchange exchange = transform(parent);
+
+        JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
+        assertEquals("parent", json.get("id"));
+        JsonArray children = json.getJsonArray("_childDocuments_");
+        assertEquals(1, children.size());
+        assertEquals("child-1", children.getJsonObject(0).getString("id"));
+        assertEquals("first", children.getJsonObject(0).getString("name"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
+    void shouldNotWriteChildDocumentsWhenThereAreNone() throws Exception {
+        Exchange exchange = transform(document("1", "First"));
+
+        JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
+        assertFalse(json.containsKey("_childDocuments_"));
     }
 
     @Test

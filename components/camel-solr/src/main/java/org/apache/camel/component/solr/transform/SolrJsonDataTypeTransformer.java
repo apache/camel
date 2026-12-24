@@ -20,8 +20,8 @@ import java.lang.reflect.Array;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.TemporalAccessor;
-import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -52,17 +52,19 @@ import org.apache.solr.common.util.NamedList;
  * Solr producer returns is a {@link NamedList} (a {@code SimpleOrderedMap}) with the {@code responseHeader} and, for a
  * search, the documents under {@code response}: when that entry is a {@link SolrDocumentList}, the transformer
  * serializes it as a {@link QueryResponse} does; any other {@link NamedList} (a PING or an INSERT/DELETE response)
- * passes through unchanged. A {@code List} or {@code Iterable} of {@link SolrDocument} becomes a JSON array; an empty
- * list or iterable becomes {@code []}.
+ * passes through unchanged. A {@code Collection} (such as a {@code List}) of {@link SolrDocument} becomes a JSON array;
+ * an empty collection becomes {@code []}. Anonymous child documents of a {@link SolrDocument} (from
+ * {@code fl=*,[child]} on a schema without {@code _nest_path_}) are written under {@code _childDocuments_}, the key
+ * that Solr's JSON response writer uses.
  * <p>
  * Field values are converted recursively: {@code null}, strings, numbers and booleans as they are, {@link Date} and
  * {@code java.time} values (such as {@link Instant}) as ISO-8601 strings, {@code byte[]} values as Base64 strings,
  * nested {@link SolrDocument}, {@link NamedList} and {@link Map} values as JSON objects, and collections and arrays as
  * JSON arrays. Any other value is written as its string representation.
  * <p>
- * A {@code null}, {@link String} or {@code byte[]} body, a {@link SolrInputDocument} (the body of an INSERT), a list
- * with an element that is not a {@link SolrDocument}, or any other body passes through unchanged. The transformer sets
- * the {@code Content-Type} header to {@code application/json} only when it converts a body.
+ * A {@code null}, {@link String} or {@code byte[]} body, a {@link SolrInputDocument} (the body of an INSERT), a
+ * collection with an element that is not a {@link SolrDocument}, or any other body passes through unchanged. The
+ * transformer sets the {@code Content-Type} header to {@code application/json} only when it converts a body.
  *
  * @since 4.25
  */
@@ -70,7 +72,7 @@ import org.apache.solr.common.util.NamedList;
                      description = "Transforms Solr search results to JSON")
 @BodyTypes(transformerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.MAP, Carrier.LIST, Carrier.POJO },
                                      description = "A SolrDocument, a SolrDocumentList, a QueryResponse, the NamedList"
-                                                   + " response of Solr, a List or Iterable of SolrDocument, a String"
+                                                   + " response of Solr, a Collection of SolrDocument, a String"
                                                    + " or a byte array"),
            transformerOut = @BodyType(value = Carrier.TEXT, javaType = "java.lang.String", format = "json",
                                       description = "JSON as a String, with the Content-Type application/json"))
@@ -97,17 +99,15 @@ public class SolrJsonDataTypeTransformer extends Transformer {
             }
             message.setBody(toJson(results).toJson());
         } else if (body instanceof SolrInputDocument) {
-            // the body of an INSERT, not a search result; an empty one is an Iterable too, so check it before Iterable
+            // the body of an INSERT, not a search result
             return;
-        } else if (body instanceof Iterable<?> iterable) {
-            // copy once: the Iterable may only be iterated a single time
-            List<Object> elements = new ArrayList<>();
-            iterable.forEach(elements::add);
-            if (!elements.stream().allMatch(SolrDocument.class::isInstance)) {
+        } else if (body instanceof Collection<?> collection) {
+            // a Collection, not any Iterable: a Path is an Iterable too, and a single-use Iterable must not be consumed
+            if (!collection.stream().allMatch(SolrDocument.class::isInstance)) {
                 return;
             }
             JsonArray array = new JsonArray();
-            for (Object element : elements) {
+            for (Object element : collection) {
                 array.add(toJson((SolrDocument) element));
             }
             message.setBody(array.toJson());
@@ -123,6 +123,13 @@ public class SolrJsonDataTypeTransformer extends Transformer {
         // getFieldValueMap() is a view whose entrySet() throws UnsupportedOperationException: read the fields by name
         for (String name : document.getFieldNames()) {
             json.put(String.valueOf(name), toJsonValue(document.getFieldValue(name)));
+        }
+        if (document.hasChildDocuments()) {
+            JsonArray children = new JsonArray();
+            for (SolrDocument child : document.getChildDocuments()) {
+                children.add(child == null ? null : toJson(child));
+            }
+            json.put("_childDocuments_", children);
         }
         return json;
     }
