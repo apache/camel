@@ -4663,3 +4663,10 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-flink - an invalid value of a datastream option fails at startup
+
+A `flink` endpoint with an invalid `executionMode` or `checkpointingMode` now fails to start. Before, the value was
+logged at WARN and ignored. The same applies to a `checkpointInterval` from 1 to 9, a `checkpointTimeout` below 10, a
+negative `minPauseBetweenCheckpoints`, a `parallelism` below 1 other than -1, and a `maxParallelism` outside 1 to 32768:
+before, Flink rejected these values when the first message was processed, and every message failed.
