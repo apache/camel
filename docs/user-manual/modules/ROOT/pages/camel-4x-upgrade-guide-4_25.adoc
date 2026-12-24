@@ -4664,6 +4664,39 @@ The `secretId` option of the `cyberark-vault` component (not of the endpoint) is
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
 
+=== camel-spring - properties of DSL beans are set before the Spring init callbacks
+
+On Spring and Spring Boot, a bean declared in the YAML or XML DSL with `properties` now gets these properties before
+Spring calls its init callbacks (`@PostConstruct`, `afterPropertiesSet()` and the bean post processors). Before, the
+callbacks ran first and saw the properties unset. A property of the DSL still wins over a value injected by
+`@PropertyInject`.
+
+If the class of such a bean has several constructors, Spring now uses the one with the most arguments it can autowire,
+also when another constructor has `@Autowired`.
+
+A custom `org.apache.camel.spi.Injector` can support this by implementing the new
+`newInstance(Class<T> type, Consumer<T> configurer)` method. By default, the bean is configured after it is created.
+
+=== camel-flink - upgraded to Apache Flink 2.3.1
+
+The `camel-flink` component now uses Apache Flink 2.3.1, which no longer includes the DataSet API. The `flink:dataset`
+endpoint, DataSet callback types, and `dataSet`, `dataSetCallback`, and `collect` options have been removed. The
+`CamelFlinkDataSet` and `CamelFlinkDataSetCallback` headers are also removed, as is the
+`Flinks.createExecutionEnvironment()` helper. Applications using these APIs must migrate to the DataStream API and
+update their code for the Flink 2.0 API changes described below.
+
+DataStream callback code may also need changes for Flink 2.0. Follow the
+https://flink.apache.org/2025/03/24/apache-flink-2.0.0-a-new-era-of-real-time-data-processing[Flink 2.0 release notes],
+including migrating from the legacy `SinkFunction` API to Sink V2 and updating time-window calls to use
+`java.time.Duration`. Ensure the Flink cluster uses a compatible Flink 2.x version.
+
+`StreamExecutionEnvironment.readTextFile()` is no longer available. Replace it with a `FileSource` and
+`StreamExecutionEnvironment.fromSource()`, and add `org.apache.flink:flink-connector-files` to your application
+dependencies, using Flink 2.3.1; Camel Flink does not include this connector at runtime.
+
+Remove `collect=false` from `flink:datastream` URIs. The `collect` option is no longer supported, so leaving it in the
+URI causes an unknown-parameter error.
+
 === camel-zookeeper - an unknown create mode fails
 
 An unknown `createMode` option (a name that is not one of `PERSISTENT`, `PERSISTENT_SEQUENTIAL`, `EPHEMERAL` or
