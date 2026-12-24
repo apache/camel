@@ -28,6 +28,7 @@ import com.azure.core.http.rest.PagedIterable;
 import com.azure.security.keyvault.secrets.SecretClient;
 import com.azure.security.keyvault.secrets.models.KeyVaultSecret;
 import com.azure.security.keyvault.secrets.models.SecretProperties;
+import org.apache.camel.component.pqc.PQCParameterSpecResolver;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
 import org.junit.jupiter.api.BeforeAll;
@@ -168,6 +169,16 @@ class AzureKeyVaultKeyLifecycleManagerTest {
         assertNotNull(rotated);
         assertEquals(KeyMetadata.KeyStatus.DEPRECATED, manager.getKeyMetadata("old-key").getStatus());
         assertEquals(KeyMetadata.KeyStatus.ACTIVE, manager.getKeyMetadata("new-key").getStatus());
+    }
+
+    @Test
+    void testRotateKeyKeepsTheParameterSet() throws Exception {
+        manager.generateKeyPair("MLDSA", "old-key", PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-87"));
+
+        // a manager with an empty cache, so the old key is read back from the vault
+        KeyPair rotated = new AzureKeyVaultKeyLifecycleManager(client, "pqc-keys").rotateKey("old-key", "new-key", "MLDSA");
+
+        assertEquals("ML-DSA-87", rotated.getPublic().getAlgorithm());
     }
 
     @Test

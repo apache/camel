@@ -1507,6 +1507,14 @@ Calling key generation without an explicit `parameterSpec` for algorithms withou
 `EC`) now throws an `IllegalArgumentException`. In addition, `KeyLifecycleManager.rotateKey` now rejects calls where
 `oldKeyId` equals `newKeyId`.
 
+`KeyLifecycleManager.rotateKey`, and so the `rotateKey` operation and the `KeyRotationScheduler`, now generates the new
+key with the parameter set of the old key. Before, the new key always got the default parameter set of the algorithm: an
+`ML-DSA-87` key was replaced by an `ML-DSA-44` key, and an `ML-KEM-1024` key by an `ML-KEM-768` key. Check the keys that
+were rotated with an earlier version. The managers now read the old key pair to rotate it, so the credentials used for
+rotation need read access to it. When the old key pair cannot be loaded, or its parameter set cannot be determined,
+`rotateKey` now fails and leaves the old key as it is. The stateful algorithms (XMSS, XMSSMT, LMS, HSS) still get their
+default parameter set.
+
 === camel-pqc - HashicorpVaultKeyLifecycleManager namespace path consistency
 
 When `cloud=true` and `namespace` is configured on `HashicorpVaultKeyLifecycleManager`, key writes, metadata updates,
