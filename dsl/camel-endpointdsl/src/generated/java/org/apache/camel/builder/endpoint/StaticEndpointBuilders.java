@@ -20054,6 +20054,7 @@ public class StaticEndpointBuilders {
      * @param path user
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageEndpointBuilder twitterDirectmessage(String path) {
         return twitterDirectmessage("twitter-directmessage", path);
     }
@@ -20077,6 +20078,7 @@ public class StaticEndpointBuilders {
      * @param path user
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageEndpointBuilder twitterDirectmessage(String componentName, String path) {
         return TwitterDirectMessageEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
@@ -20098,6 +20100,7 @@ public class StaticEndpointBuilders {
      * @param path keywords
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchEndpointBuilder twitterSearch(String path) {
         return twitterSearch("twitter-search", path);
     }
@@ -20121,6 +20124,7 @@ public class StaticEndpointBuilders {
      * @param path keywords
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchEndpointBuilder twitterSearch(String componentName, String path) {
         return TwitterSearchEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
@@ -20146,6 +20150,7 @@ public class StaticEndpointBuilders {
      * @param path timelineType
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineEndpointBuilder twitterTimeline(String path) {
         return twitterTimeline("twitter-timeline", path);
     }
@@ -20173,6 +20178,7 @@ public class StaticEndpointBuilders {
      * @param path timelineType
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineEndpointBuilder twitterTimeline(String componentName, String path) {
         return TwitterTimelineEndpointBuilderFactory.endpointBuilder(componentName, path);
     }

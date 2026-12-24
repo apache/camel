@@ -4616,6 +4616,7 @@ public class EndpointHeaderBuilders {
      * 
      * @return the dsl builder for the headers' name.
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageHeaderNameBuilder twitterDirectmessage() {
         return TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageHeaderNameBuilder.INSTANCE;
     }
@@ -4629,6 +4630,7 @@ public class EndpointHeaderBuilders {
      * 
      * @return the dsl builder for the headers' name.
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchHeaderNameBuilder twitterSearch() {
         return TwitterSearchEndpointBuilderFactory.TwitterSearchHeaderNameBuilder.INSTANCE;
     }
@@ -4643,6 +4645,7 @@ public class EndpointHeaderBuilders {
      * 
      * @return the dsl builder for the headers' name.
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineHeaderNameBuilder twitterTimeline() {
         return TwitterTimelineEndpointBuilderFactory.TwitterTimelineHeaderNameBuilder.INSTANCE;
     }
