@@ -115,11 +115,11 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
                             + " deleteAfterRead false, it is copied, not moved. If the exchange fails, nothing is copied.")
     private boolean moveAfterRead;
     @UriParam(label = "consumer", defaultValue = "false",
-              description = "Whether moveAfterRead removes the value of the prefix option from the start of the key in the"
-                            + " destinationBucket. The prefix is removed from the key built from destinationBucketPrefix,"
-                            + " the object key and destinationBucketSuffix, so it is removed only when that key starts"
-                            + " with it, in practice when destinationBucketPrefix is not set: with the prefix demo/notify/,"
-                            + " the object demo/notify/example.txt is copied as example.txt.")
+              description = "Whether moveAfterRead removes the value of the prefix option from the start of the object"
+                            + " key, before it adds destinationBucketPrefix and destinationBucketSuffix: with the prefix"
+                            + " demo/notify/ and the destinationBucketPrefix demo/archive/, the object"
+                            + " demo/notify/example.txt is copied as demo/archive/example.txt, and without"
+                            + " destinationBucketPrefix as example.txt.")
     private boolean removePrefixOnMove;
     @UriParam(label = "consumer",
               description = "The bucket that moveAfterRead copies the consumed objects to. The consumer checks at startup"
@@ -211,9 +211,8 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     @UriParam(label = "producer,advanced", defaultValue = "false",
               description = "Whether to encrypt the uploaded objects with SSE-KMS (server-side encryption with AWS KMS"
                             + " keys), with the KMS key of the awsKMSKeyId option. It applies to PutObject, multipart"
-                            + " uploads (also in streaming upload mode) and the copy of copyObject. Set awsKMSKeyId too:"
-                            + " without it, PutObject and copyObject do not ask for SSE-KMS, while a multipart upload uses"
-                            + " the AWS managed key aws/s3.")
+                            + " uploads (also in streaming upload mode) and the copy of copyObject. Without awsKMSKeyId,"
+                            + " S3 uses the AWS managed key aws/s3.")
     private boolean useAwsKMS;
     @UriParam(label = "producer,advanced",
               description = "The AWS KMS key (key ID, key ARN or alias) that encrypts the uploaded objects when useAwsKMS"
@@ -223,8 +222,8 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
               description = "Whether to use server-side encryption with a customer-provided key (SSE-C), the key of the"
                             + " customerKeyId, customerKeyMD5 and customerAlgorithm options. The key is sent with the get of"
                             + " each consumed object, and by the producer with PutObject, multipart uploads (also in"
-                            + " streaming upload mode), getObject, getObjectRange and copyObject (for the source and the"
-                            + " copy). S3 needs the same key to read an object stored with it. Amazon S3 blocks SSE-C by"
+                            + " streaming upload mode), getObject, getObjectRange, headObject and copyObject (for the"
+                            + " source and the copy). S3 needs the same key to read an object stored with it. Amazon S3 blocks SSE-C by"
                             + " default on the general purpose buckets created since April 2026 and rejects the uploads"
                             + " with a 403 AccessDenied: allow it on the bucket first, with PutBucketEncryption and"
                             + " BlockedEncryptionTypes set to NONE.")
@@ -586,11 +585,10 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     }
 
     /**
-     * Whether moveAfterRead removes the value of the prefix option from the start of the key in the destinationBucket.
-     * The prefix is removed from the key built from destinationBucketPrefix, the object key and
-     * destinationBucketSuffix, so it is removed only when that key starts with it, in practice when
-     * destinationBucketPrefix is not set: with the prefix demo/notify/, the object demo/notify/example.txt is copied as
-     * example.txt.
+     * Whether moveAfterRead removes the value of the prefix option from the start of the object key, before it adds
+     * destinationBucketPrefix and destinationBucketSuffix: with the prefix demo/notify/ and the destinationBucketPrefix
+     * demo/archive/, the object demo/notify/example.txt is copied as demo/archive/example.txt, and without
+     * destinationBucketPrefix as example.txt.
      */
     public void setRemovePrefixOnMove(boolean removePrefixOnMove) {
         this.removePrefixOnMove = removePrefixOnMove;
@@ -739,8 +737,7 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     /**
      * Whether to encrypt the uploaded objects with SSE-KMS (server-side encryption with AWS KMS keys), with the KMS key
      * of the awsKMSKeyId option. It applies to PutObject, multipart uploads (also in streaming upload mode) and the
-     * copy of copyObject. Set awsKMSKeyId too: without it, PutObject and copyObject do not ask for SSE-KMS, while a
-     * multipart upload uses the AWS managed key aws/s3.
+     * copy of copyObject. Without awsKMSKeyId, S3 uses the AWS managed key aws/s3.
      */
     public void setUseAwsKMS(boolean useAwsKMS) {
         this.useAwsKMS = useAwsKMS;
@@ -764,8 +761,8 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     /**
      * Whether to use server-side encryption with a customer-provided key (SSE-C), the key of the customerKeyId,
      * customerKeyMD5 and customerAlgorithm options. The key is sent with the get of each consumed object, and by the
-     * producer with PutObject, multipart uploads (also in streaming upload mode), getObject, getObjectRange and
-     * copyObject (for the source and the copy). S3 needs the same key to read an object stored with it. Amazon S3
+     * producer with PutObject, multipart uploads (also in streaming upload mode), getObject, getObjectRange, headObject
+     * and copyObject (for the source and the copy). S3 needs the same key to read an object stored with it. Amazon S3
      * blocks SSE-C by default on the general purpose buckets created since April 2026 and rejects the uploads with a
      * 403 AccessDenied: allow it on the bucket first, with PutBucketEncryption and BlockedEncryptionTypes set to NONE.
      */

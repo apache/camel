@@ -143,6 +143,40 @@ class AWS2S3ConsumerDeleteMoveAfterReadTest extends CamelTestSupport {
     }
 
     @Test
+    void removePrefixOnMoveRemovesThePrefixBeforeTheDestinationPrefixIsAdded() throws Exception {
+        s3.put("demo/notify/example.txt", "a");
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("a");
+        AWS2S3Consumer consumer = startRoute(
+                "&prefix=demo/notify/&removePrefixOnMove=true&moveAfterRead=true&destinationBucket=archive"
+                                             + "&destinationBucketPrefix=demo/archive/&destinationBucketSuffix=.bak",
+                route -> {
+                });
+
+        assertEquals(1, consumer.poll());
+
+        mock.assertIsSatisfied();
+        assertEquals(List.of("bkt/demo/notify/example.txt -> archive/demo/archive/example.txt.bak"), s3.copies());
+        assertEquals(List.of("demo/notify/example.txt"), s3.deletes());
+    }
+
+    @Test
+    void removePrefixOnMoveWithoutDestinationPrefix() throws Exception {
+        s3.put("demo/notify/example.txt", "a");
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("a");
+        AWS2S3Consumer consumer = startRoute(
+                "&prefix=demo/notify/&removePrefixOnMove=true&moveAfterRead=true&destinationBucket=archive",
+                route -> {
+                });
+
+        assertEquals(1, consumer.poll());
+
+        mock.assertIsSatisfied();
+        assertEquals(List.of("bkt/demo/notify/example.txt -> archive/example.txt"), s3.copies());
+    }
+
+    @Test
     void deleteThatCannotBeSentIsReportedToTheExceptionHandler() throws Exception {
         s3.put("a.txt", "a");
         MockEndpoint mock = getMockEndpoint("mock:result");

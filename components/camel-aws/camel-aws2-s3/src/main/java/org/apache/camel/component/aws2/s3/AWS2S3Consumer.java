@@ -507,18 +507,17 @@ public class AWS2S3Consumer extends ScheduledBatchPollingConsumer {
                 LOG.trace("Moving object from bucket {} with key {} to bucket {}...", bucketName, key,
                         getConfiguration().getDestinationBucket());
 
-                StringBuilder builder = new StringBuilder();
-
-                builder.append(AWS2S3Utils.evaluateDestinationBucketPrefix(exchange, getConfiguration()));
-                builder.append(key);
-                builder.append(AWS2S3Utils.evaluateDestinationBucketSuffix(exchange, getConfiguration()));
-
-                String destinationKey = builder.toString();
+                // the prefix is removed from the key of the object, before the destination prefix and suffix are added
+                String movedKey = key;
                 if (getConfiguration().isRemovePrefixOnMove()
                         && ObjectHelper.isNotEmpty(getConfiguration().getPrefix())
-                        && destinationKey.startsWith(getConfiguration().getPrefix())) {
-                    destinationKey = destinationKey.substring(getConfiguration().getPrefix().length());
+                        && movedKey.startsWith(getConfiguration().getPrefix())) {
+                    movedKey = movedKey.substring(getConfiguration().getPrefix().length());
                 }
+
+                String destinationKey = AWS2S3Utils.evaluateDestinationBucketPrefix(exchange, getConfiguration())
+                                        + movedKey
+                                        + AWS2S3Utils.evaluateDestinationBucketSuffix(exchange, getConfiguration());
 
                 getAmazonS3Client().copyObject(CopyObjectRequest.builder().destinationKey(destinationKey)
                         .destinationBucket(getConfiguration().getDestinationBucket())

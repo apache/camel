@@ -280,7 +280,7 @@ public final class AwsClientBuilderUtil {
      * @throws IllegalArgumentException when useSessionCredentials is true and the accessKey, secretKey or sessionToken
      *                                  is missing, or when only one of accessKey and secretKey is set
      */
-    static AwsCredentialsProvider resolveCredentialsProvider(AwsCommonConfiguration config) {
+    public static AwsCredentialsProvider resolveCredentialsProvider(AwsCommonConfiguration config) {
 
         // Priority 1: Default credentials provider (IAM roles, env vars, etc.)
         if (config.isUseDefaultCredentialsProvider()) {

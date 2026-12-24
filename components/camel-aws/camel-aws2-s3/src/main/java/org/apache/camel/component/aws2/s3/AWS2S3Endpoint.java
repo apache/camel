@@ -189,7 +189,7 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
     public String getServiceUrl() {
         if (!configuration.isOverrideEndpoint()) {
             if (configuration.isForcePathStyle()) {
-                return getServiceProtocol() + "." + configuration.getRegion() + "." + ".amazonaws.com" + "/"
+                return getServiceProtocol() + "." + configuration.getRegion() + ".amazonaws.com/"
                        + configuration.getBucketName() + "/";
             } else {
                 return configuration.getBucketName() + "." + configuration.getRegion() + "." + getServiceProtocol()
@@ -242,6 +242,9 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
 
         s3Client = ObjectHelper.isNotEmpty(configuration.getAmazonS3Client())
                 ? configuration.getAmazonS3Client() : AWS2S3ClientFactory.getS3Client(configuration);
+
+        // started before the bucket checks, which can return early
+        ServiceHelper.startService(inProgressRepository);
 
         String fileName = getConfiguration().getFileName();
 
@@ -297,8 +300,6 @@ public class AWS2S3Endpoint extends ScheduledPollEndpoint implements EndpointSer
 
             LOG.trace("Bucket policy updated");
         }
-
-        ServiceHelper.startService(inProgressRepository);
     }
 
     @Override
