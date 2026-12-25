@@ -5185,3 +5185,13 @@ Consumers on several such endpoints used to all receive every exchange (publish-
 `multipleConsumers`. Now a route that consumes from another endpoint of a name that already has a consumer fails to
 start, unless `multipleConsumers=true` is set on both endpoints. For publish-subscribe, set `multipleConsumers=true` on
 all the endpoints of the name that have a consumer.
+
+=== camel-lucene - the default index directory, and maxHits is checked at startup
+
+When the `indexDir` option is not set, the index is now in the directory `indexDirectory` of the current working
+directory. Before, it was in the relative directory `file:/indexDirectory`, that is a directory named `file:` in the
+current working directory. To keep using an existing index made with the old default, move it to `indexDirectory`, or
+set `indexDir` to a `java.io.File` bean of the old directory.
+
+A `query` endpoint with `maxHits` of `0` or less now fails to start with an `IllegalArgumentException`. Before, the
+endpoint started, and then every query failed.

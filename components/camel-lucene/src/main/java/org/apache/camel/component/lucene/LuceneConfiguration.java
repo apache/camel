@@ -31,6 +31,11 @@ import org.apache.lucene.analysis.standard.StandardAnalyzer;
 
 @UriParams
 public class LuceneConfiguration implements Cloneable {
+    /**
+     * The index directory when indexDir is not set: indexDirectory in the current working directory.
+     */
+    public static final String DEFAULT_INDEX_DIRECTORY = "indexDirectory";
+
     private transient URI uri;
     private transient String authority;
 
@@ -47,26 +52,24 @@ public class LuceneConfiguration implements Cloneable {
                             + " file text in the contents field and the file path in the path field; the document of a"
                             + " path that is already in the index is replaced. Not used by the query operation. Refer to a"
                             + " java.io.File bean in the registry, such as #mySourceDir: a plain path is looked up as a"
-                            + " bean name." + " Set it on the endpoint: a value set on the component is not used.")
+                            + " bean name.")
     private File srcDir;
     @UriParam(description = "The file system directory of the Lucene index: insert writes the index there (the"
                             + " directory is created when missing) and query searches the index there. Refer to a"
                             + " java.io.File bean in the registry, such as #myIndexDir: a plain path is looked up as a"
-                            + " bean name. When not set, the relative path file:/indexDirectory is used, that is a"
-                            + " directory named file: in the current working directory."
-                            + " Set it on the endpoint: a value set on the component is not used.")
+                            + " bean name. When not set, the directory indexDirectory in the current working directory"
+                            + " is used.")
     private File indexDir;
     @UriParam(description = "The Lucene Analyzer that breaks text into terms: insert uses it to analyze the fields of"
                             + " the documents it adds, and query uses it to analyze the query text, so use the same"
                             + " analyzer for both. Refer to an org.apache.lucene.analysis.Analyzer bean in the registry,"
-                            + " such as #myAnalyzer. When not set, the Lucene StandardAnalyzer is used."
-                            + " Set it on the endpoint: a value set on the component is not used.")
+                            + " such as #myAnalyzer. When not set, the Lucene StandardAnalyzer is used.")
     private Analyzer analyzer;
-    @UriParam(description = "The maximum number of hits that the query operation returns, the documents with the"
-                            + " highest score first. Must be greater than 0, otherwise each query fails. When not set, 10"
-                            + " hits are returned. Not used by the insert operation."
-                            + " Set it on the endpoint: a value set on the component is not used.")
-    private int maxHits;
+    @UriParam(defaultValue = "10",
+              description = "The maximum number of hits that the query operation returns, the documents with the"
+                            + " highest score first. Must be greater than 0: a query endpoint with a lower value fails"
+                            + " to start. Not used by the insert operation.")
+    private int maxHits = 10;
 
     public LuceneConfiguration() {
     }
@@ -108,14 +111,21 @@ public class LuceneConfiguration implements Cloneable {
         }
         setOperation(LuceneOperation.valueOf(op));
 
+        // an option missing in the URI keeps the value of this configuration, that is a copy of the component configuration
         srcDir = component.resolveAndRemoveReferenceParameter(
-                parameters, "srcDir", File.class, null);
+                parameters, "srcDir", File.class, srcDir);
         indexDir = component.resolveAndRemoveReferenceParameter(
-                parameters, "indexDir", File.class, new File("file:///./indexDirectory"));
+                parameters, "indexDir", File.class, indexDir);
+        if (indexDir == null) {
+            indexDir = new File(DEFAULT_INDEX_DIRECTORY);
+        }
         analyzer = component.resolveAndRemoveReferenceParameter(
-                parameters, "analyzer", Analyzer.class, new StandardAnalyzer());
+                parameters, "analyzer", Analyzer.class, analyzer);
+        if (analyzer == null) {
+            analyzer = new StandardAnalyzer();
+        }
 
-        setMaxHits(component.getAndRemoveParameter(parameters, "maxHits", Integer.class, 10));
+        setMaxHits(component.getAndRemoveParameter(parameters, "maxHits", Integer.class, maxHits));
     }
 
     private boolean isValidAuthority() {
@@ -174,8 +184,7 @@ public class LuceneConfiguration implements Cloneable {
      * A directory of files that the insert operation adds to the index when the endpoint is created. Each file, also in
      * subdirectories, is indexed as one Lucene document with the file text in the contents field and the file path in
      * the path field; the document of a path that is already in the index is replaced. Not used by the query operation.
-     * Refer to a java.io.File bean in the registry, such as #mySourceDir: a plain path is looked up as a bean name. Set
-     * it on the endpoint: a value set on the component is not used.
+     * Refer to a java.io.File bean in the registry, such as #mySourceDir: a plain path is looked up as a bean name.
      */
     public void setSrcDir(File srcDir) {
         this.srcDir = srcDir;
@@ -188,9 +197,8 @@ public class LuceneConfiguration implements Cloneable {
     /**
      * The file system directory of the Lucene index: insert writes the index there (the directory is created when
      * missing) and query searches the index there. Refer to a java.io.File bean in the registry, such as #myIndexDir: a
-     * plain path is looked up as a bean name. When not set, the relative path file:/indexDirectory is used, that is a
-     * directory named file: in the current working directory. Set it on the endpoint: a value set on the component is
-     * not used.
+     * plain path is looked up as a bean name. When not set, the directory indexDirectory in the current working
+     * directory is used.
      */
     public void setIndexDir(File indexDir) {
         this.indexDir = indexDir;
@@ -204,7 +212,7 @@ public class LuceneConfiguration implements Cloneable {
      * The Lucene Analyzer that breaks text into terms: insert uses it to analyze the fields of the documents it adds,
      * and query uses it to analyze the query text, so use the same analyzer for both. Refer to an
      * org.apache.lucene.analysis.Analyzer bean in the registry, such as #myAnalyzer. When not set, the Lucene
-     * StandardAnalyzer is used. Set it on the endpoint: a value set on the component is not used.
+     * StandardAnalyzer is used.
      */
     public void setAnalyzer(Analyzer analyzer) {
         this.analyzer = analyzer;
@@ -216,8 +224,7 @@ public class LuceneConfiguration implements Cloneable {
 
     /**
      * The maximum number of hits that the query operation returns, the documents with the highest score first. Must be
-     * greater than 0, otherwise each query fails. When not set, 10 hits are returned. Not used by the insert operation.
-     * Set it on the endpoint: a value set on the component is not used.
+     * greater than 0: a query endpoint with a lower value fails to start. Not used by the insert operation.
      */
     public void setMaxHits(int maxHits) {
         this.maxHits = maxHits;
