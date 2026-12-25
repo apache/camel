@@ -402,7 +402,8 @@ camel cmd route-topology orders.camel.yaml --theme=unicode --zoom=bare
 ----
 
 The error handling (`--errors`) zooms with the topology. The developer console takes the same in topology mode
-(`?mode=topology&format=unicode&zoom=bare`, or `zoom=fit&rows=30`). A topology image is always drawn detailed.
+(`?mode=topology&format=unicode&zoom=bare`, or `zoom=fit&rows=30`), and the `camel_render_route_topology` MCP tool
+draws the topology of source files with the same `zoom` and `rows`. A topology image is always drawn detailed.
 
 == Error Handling in the Topology
 
