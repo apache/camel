@@ -4721,6 +4721,13 @@ report, for example in the text of a successful report.
 
 A custom `uriResolver` is now called with the location of the rules file as the base URI, instead of no base URI.
 
+=== camel-ehcache - CamelEhcacheActionSucceeded is false when PUT_IF_ABSENT or REPLACE changes nothing
+
+The producer now sets the `CamelEhcacheActionSucceeded` header to `false` when the action left the cache as it was:
+a `PUT_IF_ABSENT` when the key already had a value, and a `REPLACE` without the `CamelEhcacheOldValue` header when
+the key had no value. Before, the header was `true` in both cases. A `REMOVE` or `REPLACE` with the
+`CamelEhcacheOldValue` header already worked this way.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
