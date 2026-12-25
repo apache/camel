@@ -80,6 +80,11 @@ public class RssEndpoint extends FeedEndpoint implements EndpointServiceLocation
     }
 
     @Override
+    protected String createEndpointUri() {
+        return "rss:" + feedUri;
+    }
+
+    @Override
     public Producer createProducer() throws Exception {
         throw new UnsupportedOperationException("RssProducer is not implemented");
     }
