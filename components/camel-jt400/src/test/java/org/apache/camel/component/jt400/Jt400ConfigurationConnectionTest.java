@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class Jt400ConfigurationConnectionTest extends Jt400TestSupport {
 
@@ -55,6 +57,35 @@ public class Jt400ConfigurationConnectionTest extends Jt400TestSupport {
     @Test
     public void testCssid() {
         assertEquals(37, connection.getCcsid());
+    }
+
+    @Test
+    public void testCcsidWithReusedConnection() throws Exception {
+        AS400 pooled = new AS400("host", "USER", "password");
+        // a pool that hands back the same AS400 object, like a real pool does after it is returned
+        MockAS400ConnectionPool pool = new MockAS400ConnectionPool() {
+            @Override
+            public AS400 getConnection(String systemName, String userID, String password) {
+                return pooled;
+            }
+        };
+        try {
+            Jt400Configuration configuration
+                    = new Jt400Configuration("jt400://USER:password@host/QSYS.LIB/LIBRARY.LIB/QUEUE.DTAQ", pool);
+            configuration.setCcsid(37);
+
+            AS400 first = configuration.getConnection();
+            assertEquals(37, first.getCcsid());
+            // the properties of an AS400 object are frozen once it connects (getServicePort does the same offline)
+            first.getServicePort(AS400.COMMAND);
+            assertTrue(first.arePropertiesFrozen());
+
+            AS400 second = configuration.getConnection();
+            assertSame(first, second);
+            assertEquals(37, second.getCcsid());
+        } finally {
+            pool.close();
+        }
     }
 
     @Test

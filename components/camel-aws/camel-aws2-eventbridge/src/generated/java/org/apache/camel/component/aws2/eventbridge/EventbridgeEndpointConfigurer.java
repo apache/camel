@@ -87,6 +87,8 @@ public class EventbridgeEndpointConfigurer extends PropertyConfigurerSupport imp
         case "sendEmptyMessageWhenIdle": target.setSendEmptyMessageWhenIdle(property(camelContext, boolean.class, value)); return true;
         case "sessiontoken":
         case "sessionToken": target.getConfiguration().setSessionToken(property(camelContext, java.lang.String.class, value)); return true;
+        case "sqsuriendpointoverride":
+        case "sqsUriEndpointOverride": target.getConfiguration().setSqsUriEndpointOverride(property(camelContext, java.lang.String.class, value)); return true;
         case "startscheduler":
         case "startScheduler": target.setStartScheduler(property(camelContext, boolean.class, value)); return true;
         case "timeunit":
@@ -186,6 +188,8 @@ public class EventbridgeEndpointConfigurer extends PropertyConfigurerSupport imp
         case "sendEmptyMessageWhenIdle": return boolean.class;
         case "sessiontoken":
         case "sessionToken": return java.lang.String.class;
+        case "sqsuriendpointoverride":
+        case "sqsUriEndpointOverride": return java.lang.String.class;
         case "startscheduler":
         case "startScheduler": return boolean.class;
         case "timeunit":
@@ -281,6 +285,8 @@ public class EventbridgeEndpointConfigurer extends PropertyConfigurerSupport imp
         case "sendEmptyMessageWhenIdle": return target.isSendEmptyMessageWhenIdle();
         case "sessiontoken":
         case "sessionToken": return target.getConfiguration().getSessionToken();
+        case "sqsuriendpointoverride":
+        case "sqsUriEndpointOverride": return target.getConfiguration().getSqsUriEndpointOverride();
         case "startscheduler":
         case "startScheduler": return target.isStartScheduler();
         case "timeunit":

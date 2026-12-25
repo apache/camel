@@ -116,11 +116,13 @@ public final class CamelJBangConstants {
     public static final String RESOURCE_DIRS = "camel.jbang.resourceDirs";
 
     /**
-     * Runtime of the project that camel export creates: camel-main, spring-boot or quarkus. camel run does not read it,
-     * it runs with its --runtime option.
+     * Runtime of the project that camel export creates: camel-main, spring-boot or quarkus (main, camel, spring,
+     * camel-spring-boot and camel-quarkus are accepted too). camel run does not read it, it runs with its --runtime
+     * option.
      */
-    @Metadata(description = "Runtime of the project that camel export creates: camel-main, spring-boot or quarkus. camel"
-                            + " run does not read it, it runs with its --runtime option.",
+    @Metadata(description = "Runtime of the project that camel export creates: camel-main, spring-boot or quarkus (main,"
+                            + " camel, spring, camel-spring-boot and camel-quarkus are accepted too). camel run does not"
+                            + " read it, it runs with its --runtime option.",
               javaType = "String", enums = "camel-main,spring-boot,quarkus")
     public static final String RUNTIME = "camel.jbang.runtime";
 

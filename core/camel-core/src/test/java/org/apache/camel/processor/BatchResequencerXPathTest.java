@@ -52,6 +52,25 @@ public class BatchResequencerXPathTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
+    @Test
+    public void testResequenceByTheTextContentOfAnElement() throws Exception {
+        String a1 = orderWithIdElement("A1");
+        String a10 = orderWithIdElement("A10");
+        String a2 = orderWithIdElement("A2");
+        String b = orderWithIdElement("B");
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        // with its tags, <id>A1</id> comes after <id>A10</id>, as the character < comes after the character 0
+        mock.expectedBodiesReceived(a1, a10, a2, b);
+
+        template.sendBody("direct:element", a2);
+        template.sendBody("direct:element", b);
+        template.sendBody("direct:element", a10);
+        template.sendBody("direct:element", a1);
+
+        assertMockEndpointsSatisfied();
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -61,11 +80,19 @@ public class BatchResequencerXPathTest extends ContextTestSupport {
                 from("direct:start")
                         .resequence(xpath("/order/@id")).batch().size(4).timeout(60000)
                         .to("mock:result");
+
+                from("direct:element")
+                        .resequence(xpath("/order/id")).batch().size(4).timeout(60000)
+                        .to("mock:result");
             }
         };
     }
 
     private static String order(String id) {
         return "<order id=\"" + id + "\"/>";
+    }
+
+    private static String orderWithIdElement(String id) {
+        return "<order><id>" + id + "</id></order>";
     }
 }
