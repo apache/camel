@@ -81,12 +81,13 @@ public interface SecretsManagerConstants {
               javaType = "String")
     String SECRET_ID = "CamelAwsSecretsManagerSecretId";
     /**
-     * The names or ARNs of the secrets that batchGetSecret gets, separated by commas, up to 20 secrets. Spaces around
-     * the names are removed. Required by batchGetSecret.
+     * The names or ARNs of the secrets that batchGetSecret gets, as a Collection of String or as a String separated by
+     * commas, up to 20 secrets. Spaces around the names are removed. Required by batchGetSecret.
      */
-    @Metadata(description = "The names or ARNs of the secrets that batchGetSecret gets, separated by commas, up to 20"
-                            + " secrets. Spaces around the names are removed. Required by batchGetSecret.",
-              javaType = "String")
+    @Metadata(description = "The names or ARNs of the secrets that batchGetSecret gets, as a Collection of String or as"
+                            + " a String separated by commas, up to 20 secrets. Spaces around the names are removed. Required"
+                            + " by batchGetSecret.",
+              javaType = "Collection<String>")
     String SECRET_IDS = "CamelAwsSecretsManagerSecretIds";
     /**
      * The ARN of the Lambda function that rotates the secret, for rotateSecret. If not set, Secrets Manager rotates the
@@ -115,14 +116,15 @@ public interface SecretsManagerConstants {
               javaType = "List<String>")
     String SECRET_VERSION_IDS = "CamelAwsSecretsManagerSecretVersionIds";
     /**
-     * The AWS regions to replicate the secret to, as region IDs such as eu-west-1 separated by commas. Spaces around
-     * the region IDs are removed. Required by replicateSecretToRegions. Each replica is encrypted with the AWS managed
-     * key aws/secretsmanager of its region.
+     * The AWS regions to replicate the secret to, as region IDs such as eu-west-1, as a Collection of String or as a
+     * String separated by commas. Spaces around the region IDs are removed. Required by replicateSecretToRegions. Each
+     * replica is encrypted with the AWS managed key aws/secretsmanager of its region.
      */
-    @Metadata(description = "The AWS regions to replicate the secret to, as region IDs such as eu-west-1 separated by commas."
-                            + " Spaces around the region IDs are removed. Required by replicateSecretToRegions. Each replica"
-                            + " is encrypted with the AWS managed key aws/secretsmanager of its region.",
-              javaType = "String")
+    @Metadata(description = "The AWS regions to replicate the secret to, as region IDs such as eu-west-1, as a Collection"
+                            + " of String or as a String separated by commas. Spaces around the region IDs are removed."
+                            + " Required by replicateSecretToRegions. Each replica is encrypted with the AWS managed key"
+                            + " aws/secretsmanager of its region.",
+              javaType = "Collection<String>")
     String SECRET_REPLICATION_REGIONS = "CamelAwsSecretsManagerSecretReplicationRegions";
     /**
      * Whether deleteSecret deletes the secret at once, without a recovery window, so that it cannot be restored. If not
