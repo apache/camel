@@ -31,6 +31,7 @@ import twitter4j.v1.Query;
 import twitter4j.v1.QueryResult;
 import twitter4j.v1.Status;
 
+@Deprecated(since = "4.25")
 public class SearchProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(SearchProducer.class);
