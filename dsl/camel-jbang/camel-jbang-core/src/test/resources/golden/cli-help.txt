@@ -1604,7 +1604,8 @@ Examples:
 == camel cmd route-topology --help
 Display inter-route topology connections
 Usage: camel cmd route-topology [-h] [--json] [--theme=<theme>]
-                                 [--output=<output>] [--box-width=<box-width>]
+                                 [--output=<output>] [--zoom=<zoom>]
+                                 [--rows=<rows>] [--box-width=<box-width>]
                                  [--font-size=<font-size>] [--description]
                                  [--metric] [--external] [--errors] [--kamelets]
                                  [--ignore-loading-error] [--compile]
@@ -1619,6 +1620,17 @@ Options:
                             ascii/unicode for plain text output.
       --output=<output>     Save diagram to a file (PNG for image themes, text
                             for ascii theme)
+      --zoom=<zoom>         How much room a route of a text topology (ascii or
+                            unicode theme) takes, as in the topology of camel
+                            tui: detailed (a box per route), compact (a box with
+                            one line of text), bare (no boxes, a route is a mark
+                            and its name; overview is drawn as bare) or fit (the
+                            most detailed level in which the topology fits the
+                            rows of --rows)
+                            Default: detailed
+      --rows=<rows>         The rows the topology should fit in with --zoom=fit.
+                            Default: the height of the terminal, or 40 when
+                            writing to a file
       --box-width=<box-width>
                             Width of diagram node boxes
                             Default: 180
@@ -1655,6 +1667,7 @@ Examples:
   camel cmd route-topology
   camel cmd route-topology --json
   camel cmd route-topology --theme=unicode
+  camel cmd route-topology --theme=unicode --zoom=fit
   camel cmd route-topology --theme=dark
   camel cmd route-topology --theme=dark --output=topology.png
   camel cmd route-topology hello.yaml bye.yaml

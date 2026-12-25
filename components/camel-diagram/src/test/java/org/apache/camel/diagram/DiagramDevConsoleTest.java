@@ -164,6 +164,32 @@ class DiagramDevConsoleTest extends CamelTestSupport {
     }
 
     @Test
+    void testTopologyTextZoom() {
+        DevConsole console = resolveConsole();
+        String detailed = (String) console.call(DevConsole.MediaType.TEXT,
+                Map.of(DiagramDevConsole.MODE, "topology", DiagramDevConsole.FORMAT, "unicode"));
+        String bare = (String) console.call(DevConsole.MediaType.TEXT,
+                Map.of(DiagramDevConsole.MODE, "topology", DiagramDevConsole.FORMAT, "unicode",
+                        DiagramDevConsole.ZOOM, "bare"));
+
+        // no boxes: a route is a mark and its name
+        assertThat(detailed).contains("\u250c", "myRoute");
+        assertThat(bare).contains("\u25cf myRoute", "\u25cf otherRoute").doesNotContain("\u250c");
+        assertThat(bare.lines().count()).isLessThan(detailed.lines().count());
+    }
+
+    @Test
+    void testTopologyJsonZoomFit() {
+        DevConsole console = resolveConsole();
+        JsonObject json = (JsonObject) console.call(DevConsole.MediaType.JSON,
+                Map.of(DiagramDevConsole.MODE, "topology", DiagramDevConsole.THEME, "unicode",
+                        DiagramDevConsole.ZOOM, "fit", DiagramDevConsole.ROWS, "3"));
+
+        // no level fits three rows: bare, the least detail of a topology
+        assertThat(json.getString("text")).contains("\u25cf myRoute").doesNotContain("\u250c");
+    }
+
+    @Test
     void testTopologyPngOutput() {
         System.setProperty("java.awt.headless", "true");
         DevConsole console = resolveConsole();

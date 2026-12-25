@@ -51,6 +51,8 @@ public class TopologyAsciiRenderer {
     private static final char UNI_ARROW = '▼';
     private static final char UNI_DASH_V = '┆';
     private static final char UNI_DASH_H = '┄';
+    private static final char UNI_MARK = '●';
+    private static final char UNI_EXTERNAL_MARK = '◌';
 
     private final int nodeWidth;
     private final int boxWidth;
@@ -59,6 +61,7 @@ public class TopologyAsciiRenderer {
     private final boolean showDescription;
     private final List<CounterPos> counterPositions = new ArrayList<>();
     private final List<NodeBox> nodeBoxes = new ArrayList<>();
+    private RouteDensity density = RouteDensity.DETAILED;
 
     public enum CounterType {
         OK,
@@ -83,6 +86,16 @@ public class TopologyAsciiRenderer {
         this.unicode = unicode;
         this.metrics = metrics;
         this.showDescription = showDescription;
+    }
+
+    /**
+     * How much room a route takes ({@link TopologyZoom}): a box with its lines (detailed), a box of one line with the
+     * count in its border (compact), or a mark and a name on a row (bare; the overview is drawn as bare, as a route is
+     * a name there too). The layout must have been placed with the same density by {@link TopologyZoom#apply}.
+     */
+    public TopologyAsciiRenderer withDensity(RouteDensity density) {
+        this.density = density != null ? density.forTopology() : RouteDensity.DETAILED;
+        return this;
     }
 
     public int getBoxWidth() {
@@ -119,7 +132,8 @@ public class TopologyAsciiRenderer {
         counterPositions.clear();
         nodeBoxes.clear();
 
-        int gridWidth = toCol(result.totalWidth) + boxWidth + 4;
+        // a bare route is a mark and its name, which can reach past the column of a box
+        int gridWidth = toCol(result.totalWidth) + boxWidth + (density.boxed() ? 4 : 8);
         int gridHeight = toRow(result.totalHeight) + 10;
         gridWidth = Math.max(gridWidth, 40);
         gridHeight = Math.max(gridHeight, 10);
@@ -212,17 +226,61 @@ public class TopologyAsciiRenderer {
         return "external-in".equals(node.nodeType) || "external-out".equals(node.nodeType);
     }
 
+    /** The first line of a route: the uri of an external system, else the description or the route id. */
+    private String label(TopologyLayoutNode node) {
+        if (isExternalNode(node)) {
+            return node.from;
+        } else if (showDescription && node.description != null && !node.description.isBlank()) {
+            return node.description;
+        } else {
+            return node.routeId;
+        }
+    }
+
+    /** The messages of a route: ok, and failed after a slash with a !, or empty without metrics. */
+    private String count(TopologyLayoutNode node) {
+        if (!metrics || node.exchangesTotal <= 0 && node.exchangesFailed <= 0) {
+            return "";
+        }
+        long ok = node.exchangesTotal - node.exchangesFailed;
+        StringBuilder sb = new StringBuilder();
+        if (ok > 0) {
+            sb.append(ok);
+        }
+        if (node.exchangesFailed > 0) {
+            if (!sb.isEmpty()) {
+                sb.append("/");
+            }
+            sb.append(node.exchangesFailed).append("!");
+        }
+        return sb.toString();
+    }
+
+    /** The positions of the ok and the failed parts of a count drawn at the given row and column, for the colours. */
+    private void addCounterPositions(TopologyLayoutNode node, String count, int row, int col) {
+        long ok = node.exchangesTotal - node.exchangesFailed;
+        if (ok > 0) {
+            counterPositions.add(new CounterPos(row, col, String.valueOf(ok).length(), CounterType.OK));
+        }
+        if (node.exchangesFailed > 0) {
+            String failStr = node.exchangesFailed + "!";
+            counterPositions.add(
+                    new CounterPos(row, col + count.length() - failStr.length(), failStr.length(), CounterType.FAIL));
+        }
+    }
+
     private void drawNode(char[][] grid, TopologyLayoutNode node) {
+        if (!density.boxed()) {
+            drawBareNode(grid, node);
+            return;
+        }
         int col = toCol(node.x);
         int row = toRow(node.y);
 
-        String line1;
-        if (isExternalNode(node)) {
-            line1 = node.from;
-        } else if (showDescription && node.description != null && !node.description.isBlank()) {
-            line1 = node.description;
-        } else {
-            line1 = node.routeId;
+        String line1 = label(node);
+        if (density == RouteDensity.COMPACT) {
+            drawCompactNode(grid, node, line1, col, row);
+            return;
         }
 
         List<String> lines = new ArrayList<>(wrapText(line1, boxWidth - 4));
@@ -321,10 +379,95 @@ public class TopologyAsciiRenderer {
         nodeBoxes.add(new NodeBox(node.routeId, row, row + height - 1, col, col + boxWidth - 1, node.layer));
     }
 
+    /** A route at the compact density: a box of one line, its label, with the count of its messages in its border. */
+    private void drawCompactNode(char[][] grid, TopologyLayoutNode node, String label, int col, int row) {
+        if (row + 3 >= grid.length) {
+            return;
+        }
+        boolean ext = isExternalNode(node);
+        char h = ext ? (unicode ? UNI_DASH_H : '-') : (unicode ? UNI_H : '-');
+        char v = ext ? (unicode ? UNI_DASH_V : ':') : (unicode ? UNI_V : '|');
+        int right = col + boxWidth - 1;
+        int bottom = row + 2;
+        for (int c = col + 1; c < right; c++) {
+            setChar(grid, row, c, h);
+            setChar(grid, row + 1, c, ' ');
+            setChar(grid, bottom, c, h);
+        }
+        setChar(grid, row, col, unicode ? UNI_TL : '+');
+        setChar(grid, row, right, unicode ? UNI_TR : '+');
+        setChar(grid, bottom, col, unicode ? UNI_BL : '+');
+        setChar(grid, bottom, right, unicode ? UNI_BR : '+');
+        setChar(grid, row + 1, col, v);
+        setChar(grid, row + 1, right, v);
+
+        int innerWidth = boxWidth - 4;
+        String text = fit(label, innerWidth);
+        int textCol = col + 2 + Math.max(0, (innerWidth - text.length()) / 2);
+        drawText(grid, row + 1, textCol, text);
+        if (ext) {
+            counterPositions.add(new CounterPos(row + 1, textCol, text.length(), CounterType.EXTERNAL));
+        }
+
+        String count = count(node);
+        if (!count.isEmpty() && count.length() + 4 < innerWidth) {
+            // in the bottom border, a space either side
+            int countCol = right - 2 - count.length();
+            drawText(grid, bottom, countCol - 1, " " + count + " ");
+            addCounterPositions(node, count, bottom, countCol);
+        }
+        nodeBoxes.add(new NodeBox(node.routeId, row, bottom, col, right, node.layer));
+    }
+
+    /**
+     * A route at the bare density: a mark, its label and the count of its messages on one row, with no box; the arrows
+     * meet at the mark.
+     */
+    private void drawBareNode(char[][] grid, TopologyLayoutNode node) {
+        int col = toCol(node.x);
+        int row = toRow(node.y);
+        if (row >= grid.length) {
+            return;
+        }
+        boolean ext = isExternalNode(node);
+        String count = count(node);
+        // up to half way to the next route of the layer
+        int room = Math.max(4, boxWidth + 4 - 3 - (count.isEmpty() ? 0 : count.length() + 1));
+        String label = fit(label(node), room);
+        setChar(grid, row, col + 1, ext ? (unicode ? UNI_EXTERNAL_MARK : 'o') : (unicode ? UNI_MARK : '*'));
+        drawText(grid, row, col + 3, label);
+        if (ext) {
+            counterPositions.add(new CounterPos(row, col + 3, label.length(), CounterType.EXTERNAL));
+        }
+        int end = col + 3 + label.length();
+        if (!count.isEmpty()) {
+            drawText(grid, row, end + 1, count);
+            addCounterPositions(node, count, row, end + 1);
+            end += count.length() + 1;
+        }
+        nodeBoxes.add(new NodeBox(node.routeId, row, row, col, end - 1, node.layer));
+    }
+
+    /** The text cut to the given width, with ... at the end when it is cut. */
+    private static String fit(String text, int width) {
+        if (text == null) {
+            return "";
+        }
+        if (text.length() <= width) {
+            return text;
+        }
+        return text.substring(0, Math.max(1, width - 3)) + "...";
+    }
+
+    /** Where the arrows meet a route: the middle of its box, or the mark of a bare route. */
+    private int anchorCol(TopologyLayoutNode node) {
+        return density.boxed() ? toCol(node.x + node.width / 2) : toCol(node.x) + 1;
+    }
+
     private void drawEdge(char[][] grid, TopologyLayoutEdge edge) {
-        int fromCx = toCol(edge.from.x + edge.from.width / 2);
+        int fromCx = anchorCol(edge.from);
         int fromBottom = toRow(edge.from.y) + boxHeight(edge.from);
-        int toCx = toCol(edge.to.x + edge.to.width / 2);
+        int toCx = anchorCol(edge.to);
         int toTop = toRow(edge.to.y);
 
         if (fromBottom >= toTop) {
@@ -390,6 +533,9 @@ public class TopologyAsciiRenderer {
     }
 
     private int boxHeight(TopologyLayoutNode node) {
+        if (density != RouteDensity.DETAILED) {
+            return TopologyZoom.boxRows(density);
+        }
         if (isExternalNode(node)) {
             int lines = 1; // URI
             if (metrics && node.exchangesTotal > 0) {

@@ -23,6 +23,7 @@ import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -101,6 +102,60 @@ class CamelRouteTopologyActionRenderTest {
         assertTrue(out.contains("+- Error handling -"), "the frame: " + out);
         assertTrue(out.contains("< producer: dead letter, handled"), "where its failures come from: " + out);
         assertTrue(out.indexOf("Error handling") < out.indexOf("parked"), "parked in the frame: " + out);
+    }
+
+    @Test
+    void testDrawsTheTopologyAtAZoom() throws Exception {
+        StringPrinter printer = new StringPrinter();
+        CamelRouteTopologyAction command
+                = new CamelJBangMain().withPrinter(printer).command(new CamelRouteTopologyAction());
+        command.theme = "unicode";
+        command.renderTopology(twoRouteTopologyWithEdge());
+        String detailed = printer.getOutput();
+
+        printer = new StringPrinter();
+        command = new CamelJBangMain().withPrinter(printer).command(new CamelRouteTopologyAction());
+        command.theme = "unicode";
+        command.zoom = "bare";
+        command.renderTopology(twoRouteTopologyWithEdge());
+        String bare = printer.getOutput();
+
+        // CAMEL-28881: no boxes, a route is a mark and its name
+        assertTrue(detailed.contains("\u250c"), "a box per route: " + detailed);
+        assertTrue(bare.contains("\u25cf producer") && bare.contains("\u25cf consumer"), "a mark and a name: " + bare);
+        assertTrue(!bare.contains("\u250c"), "no boxes: " + bare);
+        assertTrue(bare.lines().count() < detailed.lines().count(), "fewer rows: " + bare);
+
+        // fit: no level fits three rows, so bare
+        printer = new StringPrinter();
+        command = new CamelJBangMain().withPrinter(printer).command(new CamelRouteTopologyAction());
+        command.theme = "unicode";
+        command.zoom = "fit";
+        command.rows = 3;
+        command.renderTopology(twoRouteTopologyWithEdge());
+        assertEquals(bare, printer.getOutput());
+    }
+
+    @Test
+    void testCheckZoom() {
+        CamelRouteTopologyAction command = new CamelRouteTopologyAction();
+        assertNull(command.checkZoom(), "detailed by default");
+        command.zoom = "tiny";
+        assertTrue(command.checkZoom().contains("Unknown zoom: tiny"), command.checkZoom());
+
+        // a zoom other than detailed only for a text topology
+        command.zoom = "compact";
+        assertTrue(command.checkZoom().contains("only for a text topology"), command.checkZoom());
+        command.theme = "dark";
+        assertTrue(command.checkZoom().contains("only for a text topology"), command.checkZoom());
+        command.theme = "ascii";
+        assertNull(command.checkZoom());
+        command.zoom = "fit";
+        assertNull(command.checkZoom());
+        command.jsonOutput = true;
+        assertTrue(command.checkZoom().contains("only for a text topology"), command.checkZoom());
+        command.zoom = "detailed";
+        assertNull(command.checkZoom());
     }
 
     private static JsonObject twoRouteTopologyWithEdge() {

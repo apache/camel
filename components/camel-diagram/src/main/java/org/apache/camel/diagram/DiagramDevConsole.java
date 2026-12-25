@@ -133,17 +133,21 @@ public class DiagramDevConsole extends AbstractDevConsole {
      * How much room a step of a route diagram takes: detailed (a box or card per step, with the detail below the
      * title), compact (a box or card with one line of text), bare (no boxes, each step a mark and its text on one row),
      * overview (each step a cell, to see the shape of a large route) or fit (the most detailed level in which a text
-     * route fits the rows, or the image fits the height). In route mode
+     * route fits the rows, or the image fits the height). In topology mode a route of a text topology is a box
+     * (detailed), a box of one line (compact) or a mark and its name (bare, and overview is drawn as bare), and fit
+     * picks the most detailed level in which the topology fits the rows; a topology image is always detailed
      */
     @Metadata(label = "query",
-              description = "How much room a step of a route diagram takes: detailed (a box or card per step, with the detail below the title), compact (a box or card with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (the most detailed level in which a text route fits the rows, or the image fits the height). In route mode",
+              description = "How much room a step of a route diagram takes: detailed (a box or card per step, with the detail below the title), compact (a box or card with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (the most detailed level in which a text route fits the rows, or the image fits the height). In topology mode a route of a text topology is a box (detailed), a box of one line (compact) or a mark and its name (bare, and overview is drawn as bare), and fit picks the most detailed level in which the topology fits the rows; a topology image is always detailed",
               defaultValue = "detailed", javaType = "java.lang.String", enums = "detailed,compact,bare,overview,fit")
     public static final String ZOOM = "zoom";
 
     /**
-     * The rows each route should fit in, with zoom fit
+     * The rows each route (in topology mode, the topology) should fit in, with zoom fit
      */
-    @Metadata(label = "query", description = "The rows each route should fit in, with zoom fit", defaultValue = "40",
+    @Metadata(label = "query",
+              description = "The rows each route (in topology mode, the topology) should fit in, with zoom fit",
+              defaultValue = "40",
               javaType = "java.lang.Integer")
     public static final String ROWS = "rows";
 
@@ -195,7 +199,8 @@ public class DiagramDevConsole extends AbstractDevConsole {
             RouteDiagramDumper dumper = PluginHelper.getRouteDiagramDumper(getCamelContext());
             boolean textFormat = isTextFormat(format);
             if ("topology".equalsIgnoreCase(mode)) {
-                sj.add(doCallTopologyText(dumper, theme, nodeWidth, metric, fontSize, refresh, format, external, errors));
+                sj.add(doCallTopologyText(dumper, theme, nodeWidth, metric, fontSize, refresh, format, external, errors,
+                        zoom(options), optionInt(options, ROWS, 0)));
             } else if (isTextTheme(theme) || textFormat) {
                 boolean unicode = isUnicodeTheme(theme) || "unicode".equalsIgnoreCase(format);
                 String text = dumper.dumpRoutesAsAsciiArt(filter,
@@ -261,7 +266,8 @@ public class DiagramDevConsole extends AbstractDevConsole {
         try {
             RouteDiagramDumper dumper = PluginHelper.getRouteDiagramDumper(getCamelContext());
             if ("topology".equalsIgnoreCase(mode)) {
-                return doCallTopologyJson(dumper, theme, nodeWidth, metric, fontSize, external, errors);
+                return doCallTopologyJson(dumper, theme, nodeWidth, metric, fontSize, external, errors, zoom(options),
+                        optionInt(options, ROWS, 0));
             } else if (isTextTheme(theme)) {
                 text = dumper.dumpRoutesAsAsciiArt(filter,
                         RouteDiagramDumper.NodeLabelMode.valueOf(nodeLabel.toUpperCase()),
@@ -295,12 +301,13 @@ public class DiagramDevConsole extends AbstractDevConsole {
 
     private String doCallTopologyText(
             RouteDiagramDumper dumper, String theme, int nodeWidth,
-            boolean metric, int fontSize, boolean refresh, String format, boolean external, boolean errors)
+            boolean metric, int fontSize, boolean refresh, String format, boolean external, boolean errors,
+            RouteDiagramDumper.Zoom zoom, int rows)
             throws Exception {
         boolean textFormat = isTextFormat(format);
         if (isTextTheme(theme) || textFormat) {
             boolean unicode = isUnicodeTheme(theme) || "unicode".equalsIgnoreCase(format);
-            return dumper.dumpTopologyAsAsciiArt(nodeWidth, unicode, external, errors);
+            return dumper.dumpTopologyAsAsciiArt(nodeWidth, unicode, external, errors, zoom, rows);
         } else if ("png".equalsIgnoreCase(format)) {
             BufferedImage image = dumper.dumpTopologyAsImage(
                     RouteDiagramDumper.Theme.valueOf(theme.toUpperCase()), metric, nodeWidth, fontSize, external, errors);
@@ -326,12 +333,12 @@ public class DiagramDevConsole extends AbstractDevConsole {
 
     private Map<String, Object> doCallTopologyJson(
             RouteDiagramDumper dumper, String theme, int nodeWidth,
-            boolean metric, int fontSize, boolean external, boolean errors)
+            boolean metric, int fontSize, boolean external, boolean errors, RouteDiagramDumper.Zoom zoom, int rows)
             throws Exception {
         String text = null;
         String image = null;
         if (isTextTheme(theme)) {
-            text = dumper.dumpTopologyAsAsciiArt(nodeWidth, isUnicodeTheme(theme), external, errors);
+            text = dumper.dumpTopologyAsAsciiArt(nodeWidth, isUnicodeTheme(theme), external, errors, zoom, rows);
         } else {
             BufferedImage bufferedImage = dumper.dumpTopologyAsImage(
                     RouteDiagramDumper.Theme.valueOf(theme.toUpperCase()), metric, nodeWidth, fontSize, external, errors);

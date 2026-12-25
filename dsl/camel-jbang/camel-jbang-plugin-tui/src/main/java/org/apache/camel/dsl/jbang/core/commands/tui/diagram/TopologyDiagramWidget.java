@@ -34,6 +34,7 @@ import org.apache.camel.diagram.TopologyErrorFrame;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutEdge;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutNode;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutResult;
+import org.apache.camel.diagram.TopologyZoom;
 import org.apache.camel.dsl.jbang.core.commands.tui.Theme;
 
 import static org.apache.camel.dsl.jbang.core.commands.tui.diagram.DiagramColors.*;
