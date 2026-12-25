@@ -129,7 +129,7 @@ class ParameterStoreProducerTest {
 
             assertThat(captor.getValue().names()).containsExactly("/a", "/b");
         }
-       }
+    }
 
     @Test
     void putParameterAcceptsTheSdkEnumsAsTypeAndTier() throws Exception {
