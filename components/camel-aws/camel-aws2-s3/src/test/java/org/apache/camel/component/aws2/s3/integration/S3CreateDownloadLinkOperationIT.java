@@ -101,7 +101,7 @@ public class S3CreateDownloadLinkOperationIT extends Aws2S3Base {
 
                 from("direct:createDownloadLinkWithUriOverride")
                         .to(awsEndpoint
-                            + "&accessKey=xxx&secretKey=yyy&region=eu-west-1&uriEndpointOverride=http://localhost:8080");
+                            + "&accessKey=xxx&secretKey=yyy&region=eu-west-1&overrideEndpoint=true&uriEndpointOverride=http://localhost:8080");
             }
         };
     }
