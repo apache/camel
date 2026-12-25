@@ -40,6 +40,7 @@ import org.apache.camel.spi.DataFormatName;
 import org.apache.camel.spi.annotations.Dataformat;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.service.ServiceSupport;
+import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 
 @Dataformat("grok")
@@ -163,19 +164,27 @@ public class GrokDataFormat extends ServiceSupport implements DataFormat, DataFo
     public Object unmarshal(Exchange exchange, Object body) throws Exception {
         List<Map<String, Object>> result = new ArrayList<>();
 
-        Reader reader = null;
-        if (body instanceof String s) {
-            reader = new StringReader(s);
-        } else if (body instanceof Reader r) {
-            reader = r;
-        } else {
-            // fallback to input stream
-            InputStream is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
-            reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
-        }
+        InputStream is = null;
+        try {
+            Reader reader = null;
+            if (body instanceof String s) {
+                reader = new StringReader(s);
+            } else if (body instanceof Reader r) {
+                reader = r;
+            } else {
+                // fallback to input stream
+                is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
+                reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
+            }
 
-        try (Stream<String> lines = new BufferedReader(reader).lines()) {
-            lines.forEachOrdered(line -> processLine(line, result));
+            try (Stream<String> lines = new BufferedReader(reader).lines()) {
+                lines.forEachOrdered(line -> processLine(line, result));
+            }
+        } finally {
+            if (is != null && is != body) {
+                // the type converter gave this stream to this method, so this method closes it
+                IOHelper.close(is, "input stream");
+            }
         }
 
         if (result.isEmpty()) {

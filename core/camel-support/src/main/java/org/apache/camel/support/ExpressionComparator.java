@@ -32,12 +32,16 @@ import org.apache.camel.TypeConverter;
  * <p>
  * The two values are compared by the first of these rules that applies:
  * <ul>
+ * <li>with {@link ObjectHelper#typeCoerceCompare(TypeConverter, Object, Object)}, when both are a {@link Number}</li>
  * <li>by their {@link Long} values, when both convert to a {@link Long}</li>
  * <li>as text, when both are a {@link NodeList} and both have a text</li>
  * <li>with {@link ObjectHelper#compare(Object, Object)}</li>
  * </ul>
+ * By the first rule, two numbers are compared with their decimals, so 1.2 comes before 1.9. By their {@link Long}
+ * values, these two would be equal.
+ * <p>
  * The default result type of an XPath expression is {@link NodeList}. A DOM node can be a {@link NodeList} too, for
- * example one from the DOM parser of the JDK. So the second rule can apply to two such nodes too, for example to two
+ * example one from the DOM parser of the JDK. So the third rule can apply to two such nodes too, for example to two
  * message bodies that are DOM documents.
  * <p>
  * The text of a list of elements is the joined text content of the elements, so it has neither their tags nor their
@@ -56,8 +60,14 @@ public class ExpressionComparator implements Comparator<Exchange> {
         Object o1 = expression.evaluate(e1, Object.class);
         Object o2 = expression.evaluate(e2, Object.class);
 
-        // if they are numeric then use numeric comparison instead of text
         TypeConverter converter = e1.getContext().getTypeConverter();
+
+        // compare two numbers with their decimals, as their Long values have none
+        if (o1 instanceof Number && o2 instanceof Number) {
+            return ObjectHelper.typeCoerceCompare(converter, o1, o2);
+        }
+
+        // if they are numeric then use numeric comparison instead of text
         Long l1 = converter.tryConvertTo(Long.class, e1, o1);
         Long l2 = converter.tryConvertTo(Long.class, e2, o2);
         if (l1 != null && l2 != null) {

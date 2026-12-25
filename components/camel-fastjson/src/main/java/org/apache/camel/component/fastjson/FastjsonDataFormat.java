@@ -38,6 +38,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Dataformat;
 import org.apache.camel.support.JsonPayloadHelper;
 import org.apache.camel.support.service.ServiceSupport;
+import org.apache.camel.util.IOHelper;
 
 /**
  * Marshal POJOs to JSON and back using <a href="https://github.com/alibaba/fastjson">Fastjson</a>
@@ -154,10 +155,17 @@ public class FastjsonDataFormat extends ServiceSupport
         } else {
             // fallback to input stream
             InputStream is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
-            if (unmarshalGenericType == null) {
-                return JSON.parseObject(is, config.getCharset(), unmarshalType, config.getFeatures());
-            } else {
-                return JSON.parseObject(is, config.getCharset(), unmarshalGenericType, config.getFeatures());
+            try {
+                if (unmarshalGenericType == null) {
+                    return JSON.parseObject(is, config.getCharset(), unmarshalType, config.getFeatures());
+                } else {
+                    return JSON.parseObject(is, config.getCharset(), unmarshalGenericType, config.getFeatures());
+                }
+            } finally {
+                if (is != null && is != body) {
+                    // the type converter gave this stream to this method, so this method closes it
+                    IOHelper.close(is, "input stream");
+                }
             }
         }
     }

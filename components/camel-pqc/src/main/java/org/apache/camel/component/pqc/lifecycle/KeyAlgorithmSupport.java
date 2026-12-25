@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pqc.lifecycle;
 
+import java.security.Key;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.spec.AlgorithmParameterSpec;
@@ -111,6 +112,36 @@ public final class KeyAlgorithmSupport {
             } catch (IllegalArgumentException e2) {
                 return algorithm;
             }
+        }
+    }
+
+    /**
+     * The parameter set to use when a key is rotated, so that the new key keeps the security level of the old one.
+     *
+     * @param  algorithm                the Camel PQC algorithm name to generate the new key for
+     * @param  oldAlgorithm             the algorithm name in the metadata of the old key
+     * @param  oldKeyPair               the old key pair; its private key is used when it has no public key, as is the
+     *                                  case for an imported private key
+     * @return                          the parameter set, or {@code null} to use the default one: the stateful
+     *                                  algorithms have no parameter set that can be selected by name, and a rotation
+     *                                  can also move to another algorithm
+     * @throws IllegalArgumentException if the algorithm stays the same but the parameter set of the old key cannot be
+     *                                  determined
+     */
+    public static AlgorithmParameterSpec getRotationParameterSpec(
+            String algorithm, String oldAlgorithm, KeyPair oldKeyPair) {
+        if (!PQCParameterSpecResolver.isSupported(algorithm)) {
+            return null;
+        }
+        Key oldKey = oldKeyPair.getPublic() != null ? oldKeyPair.getPublic() : oldKeyPair.getPrivate();
+        try {
+            return PQCParameterSpecResolver.resolve(algorithm, BouncyCastlePqcCompatibility.parameterSetName(oldKey));
+        } catch (IllegalArgumentException e) {
+            if (algorithm.equals(oldAlgorithm)) {
+                throw new IllegalArgumentException(
+                        "Cannot determine the " + algorithm + " parameter set of the key to rotate", e);
+            }
+            return null;
         }
     }
 
