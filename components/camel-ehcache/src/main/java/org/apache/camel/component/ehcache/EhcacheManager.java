@@ -125,11 +125,17 @@ public class EhcacheManager extends ServiceSupport {
                 cacheConfiguration = CacheConfiguration.class.cast(effectiveConfig.getConfiguration());
             }
         }
+        // without a configuration, the types of a cache that the cache manager already has (such as from an XML
+        // configuration), as such a cache can only be looked up with its own types
+        CacheConfiguration<?, ?> typesConfiguration = cacheConfiguration;
+        if (typesConfiguration == null && (keyType == null || valueType == null)) {
+            typesConfiguration = cacheManager.getRuntimeConfiguration().getCacheConfigurations().get(name);
+        }
         if (keyType == null) {
-            keyType = cacheConfiguration != null ? cacheConfiguration.getKeyType() : (Class<K>) Object.class;
+            keyType = typesConfiguration != null ? (Class<K>) typesConfiguration.getKeyType() : (Class<K>) Object.class;
         }
         if (valueType == null) {
-            valueType = cacheConfiguration != null ? cacheConfiguration.getValueType() : (Class<V>) Object.class;
+            valueType = typesConfiguration != null ? (Class<V>) typesConfiguration.getValueType() : (Class<V>) Object.class;
         }
         Cache<K, V> cache = cacheManager.getCache(name, keyType, valueType);
         if (cache == null && effectiveConfig != null && effectiveConfig.isCreateCacheIfNotExist()) {

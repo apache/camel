@@ -49,9 +49,9 @@ public interface HiveMQEndpointBuilderFactory {
          * (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The
          * two protocol versions behave differently when this is false: with
          * MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS
-         * 1/2 messages) indefinitely, while with MQTT 5 the session still
-         * expires on disconnect, since this component does not set a session
-         * expiry interval.
+         * 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the
+         * session only for the sessionExpiryInterval, which is 0 by default, so
+         * the session ends on disconnect.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -70,9 +70,9 @@ public interface HiveMQEndpointBuilderFactory {
          * (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The
          * two protocol versions behave differently when this is false: with
          * MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS
-         * 1/2 messages) indefinitely, while with MQTT 5 the session still
-         * expires on disconnect, since this component does not set a session
-         * expiry interval.
+         * 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the
+         * session only for the sessionExpiryInterval, which is 0 by default, so
+         * the session ends on disconnect.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -222,6 +222,52 @@ public interface HiveMQEndpointBuilderFactory {
          */
         default HiveMQEndpointConsumerBuilder qos(String qos) {
             doSetProperty("qos", qos);
+            return this;
+        }
+        /**
+         * The session expiry interval in seconds that the client sends when it
+         * connects with MQTT 5: how long the broker keeps the session
+         * (subscriptions and queued QoS 1/2 messages) after the client
+         * disconnects. With 0 the session ends when the client disconnects, and
+         * 4294967295 means the session never expires. Set it together with
+         * cleanStart false and a clientId, so that a consumer gets its session
+         * back when it connects again. It only applies to MQTT 5: MQTT 3.1.1
+         * has no session expiry interval, and the option is ignored (with a
+         * WARN log).
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: common
+         * 
+         * @param sessionExpiryInterval the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointConsumerBuilder sessionExpiryInterval(long sessionExpiryInterval) {
+            doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
+            return this;
+        }
+        /**
+         * The session expiry interval in seconds that the client sends when it
+         * connects with MQTT 5: how long the broker keeps the session
+         * (subscriptions and queued QoS 1/2 messages) after the client
+         * disconnects. With 0 the session ends when the client disconnects, and
+         * 4294967295 means the session never expires. Set it together with
+         * cleanStart false and a clientId, so that a consumer gets its session
+         * back when it connects again. It only applies to MQTT 5: MQTT 3.1.1
+         * has no session expiry interval, and the option is ignored (with a
+         * WARN log).
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: common
+         * 
+         * @param sessionExpiryInterval the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointConsumerBuilder sessionExpiryInterval(String sessionExpiryInterval) {
+            doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
             return this;
         }
         /**
@@ -474,9 +520,9 @@ public interface HiveMQEndpointBuilderFactory {
          * (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The
          * two protocol versions behave differently when this is false: with
          * MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS
-         * 1/2 messages) indefinitely, while with MQTT 5 the session still
-         * expires on disconnect, since this component does not set a session
-         * expiry interval.
+         * 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the
+         * session only for the sessionExpiryInterval, which is 0 by default, so
+         * the session ends on disconnect.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -495,9 +541,9 @@ public interface HiveMQEndpointBuilderFactory {
          * (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The
          * two protocol versions behave differently when this is false: with
          * MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS
-         * 1/2 messages) indefinitely, while with MQTT 5 the session still
-         * expires on disconnect, since this component does not set a session
-         * expiry interval.
+         * 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the
+         * session only for the sessionExpiryInterval, which is 0 by default, so
+         * the session ends on disconnect.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -647,6 +693,52 @@ public interface HiveMQEndpointBuilderFactory {
          */
         default HiveMQEndpointProducerBuilder qos(String qos) {
             doSetProperty("qos", qos);
+            return this;
+        }
+        /**
+         * The session expiry interval in seconds that the client sends when it
+         * connects with MQTT 5: how long the broker keeps the session
+         * (subscriptions and queued QoS 1/2 messages) after the client
+         * disconnects. With 0 the session ends when the client disconnects, and
+         * 4294967295 means the session never expires. Set it together with
+         * cleanStart false and a clientId, so that a consumer gets its session
+         * back when it connects again. It only applies to MQTT 5: MQTT 3.1.1
+         * has no session expiry interval, and the option is ignored (with a
+         * WARN log).
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: common
+         * 
+         * @param sessionExpiryInterval the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointProducerBuilder sessionExpiryInterval(long sessionExpiryInterval) {
+            doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
+            return this;
+        }
+        /**
+         * The session expiry interval in seconds that the client sends when it
+         * connects with MQTT 5: how long the broker keeps the session
+         * (subscriptions and queued QoS 1/2 messages) after the client
+         * disconnects. With 0 the session ends when the client disconnects, and
+         * 4294967295 means the session never expires. Set it together with
+         * cleanStart false and a clientId, so that a consumer gets its session
+         * back when it connects again. It only applies to MQTT 5: MQTT 3.1.1
+         * has no session expiry interval, and the option is ignored (with a
+         * WARN log).
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: common
+         * 
+         * @param sessionExpiryInterval the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointProducerBuilder sessionExpiryInterval(String sessionExpiryInterval) {
+            doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
             return this;
         }
         /**
@@ -822,9 +914,9 @@ public interface HiveMQEndpointBuilderFactory {
          * (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The
          * two protocol versions behave differently when this is false: with
          * MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS
-         * 1/2 messages) indefinitely, while with MQTT 5 the session still
-         * expires on disconnect, since this component does not set a session
-         * expiry interval.
+         * 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the
+         * session only for the sessionExpiryInterval, which is 0 by default, so
+         * the session ends on disconnect.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -843,9 +935,9 @@ public interface HiveMQEndpointBuilderFactory {
          * (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The
          * two protocol versions behave differently when this is false: with
          * MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS
-         * 1/2 messages) indefinitely, while with MQTT 5 the session still
-         * expires on disconnect, since this component does not set a session
-         * expiry interval.
+         * 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the
+         * session only for the sessionExpiryInterval, which is 0 by default, so
+         * the session ends on disconnect.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -995,6 +1087,52 @@ public interface HiveMQEndpointBuilderFactory {
          */
         default HiveMQEndpointBuilder qos(String qos) {
             doSetProperty("qos", qos);
+            return this;
+        }
+        /**
+         * The session expiry interval in seconds that the client sends when it
+         * connects with MQTT 5: how long the broker keeps the session
+         * (subscriptions and queued QoS 1/2 messages) after the client
+         * disconnects. With 0 the session ends when the client disconnects, and
+         * 4294967295 means the session never expires. Set it together with
+         * cleanStart false and a clientId, so that a consumer gets its session
+         * back when it connects again. It only applies to MQTT 5: MQTT 3.1.1
+         * has no session expiry interval, and the option is ignored (with a
+         * WARN log).
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: common
+         * 
+         * @param sessionExpiryInterval the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointBuilder sessionExpiryInterval(long sessionExpiryInterval) {
+            doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
+            return this;
+        }
+        /**
+         * The session expiry interval in seconds that the client sends when it
+         * connects with MQTT 5: how long the broker keeps the session
+         * (subscriptions and queued QoS 1/2 messages) after the client
+         * disconnects. With 0 the session ends when the client disconnects, and
+         * 4294967295 means the session never expires. Set it together with
+         * cleanStart false and a clientId, so that a consumer gets its session
+         * back when it connects again. It only applies to MQTT 5: MQTT 3.1.1
+         * has no session expiry interval, and the option is ignored (with a
+         * WARN log).
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: common
+         * 
+         * @param sessionExpiryInterval the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointBuilder sessionExpiryInterval(String sessionExpiryInterval) {
+            doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
             return this;
         }
         /**

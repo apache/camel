@@ -17,8 +17,12 @@
 package org.apache.camel.component.ldap;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Hashtable;
+import java.util.Map;
 import java.util.Set;
 
+import javax.naming.Context;
 import javax.naming.directory.Attributes;
 import javax.naming.directory.SearchResult;
 import javax.naming.ldap.LdapContext;
@@ -117,6 +121,31 @@ public class LdapRouteTest extends AbstractLdapTestUnit {
     }
 
     @Test
+    public void testLdapRouteWithPagingHashtableBean() throws Exception {
+        // the component creates the context from the environment: it must be an LdapContext for paging
+        camel.getRegistry().bind("ldapEnv", new Hashtable<>(environment()));
+        camel.addRoutes(createRouteBuilder("ldap:ldapEnv?base=ou=system&pageSize=5"));
+        camel.start();
+
+        Exchange out = template.request("direct:start", exchange -> exchange.getIn().setBody("(objectClass=*)"));
+
+        Collection<SearchResult> searchResults = defaultLdapModuleOutAssertions(out);
+        assertEquals(16, searchResults.size());
+    }
+
+    @Test
+    public void testLdapRouteWithPagingMapBean() throws Exception {
+        camel.getRegistry().bind("ldapEnv", environment());
+        camel.addRoutes(createRouteBuilder("ldap:ldapEnv?base=ou=system&pageSize=5"));
+        camel.start();
+
+        Exchange out = template.request("direct:start", exchange -> exchange.getIn().setBody("(objectClass=*)"));
+
+        Collection<SearchResult> searchResults = defaultLdapModuleOutAssertions(out);
+        assertEquals(16, searchResults.size());
+    }
+
+    @Test
     public void testLdapRouteReturnedAttributes() throws Exception {
         // LDAP servers behave differently when it comes to what attributes are returned
         // by default (Apache Directory server returns all attributes by default)
@@ -185,6 +214,16 @@ public class LdapRouteTest extends AbstractLdapTestUnit {
         assertEquals("Tom Cruise", entry.get("cn"));
         assertEquals(Set.of("drama", "adventure"), Set.copyOf((JsonArray) entry.get("ou")));
         assertEquals("application/json", out.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    private Map<String, String> environment() {
+        Map<String, String> env = new HashMap<>();
+        env.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory");
+        env.put(Context.PROVIDER_URL, "ldap://localhost:" + port);
+        env.put(Context.SECURITY_AUTHENTICATION, "simple");
+        env.put(Context.SECURITY_PRINCIPAL, "uid=admin,ou=system");
+        env.put(Context.SECURITY_CREDENTIALS, "secret");
+        return env;
     }
 
     @SuppressWarnings("unchecked")

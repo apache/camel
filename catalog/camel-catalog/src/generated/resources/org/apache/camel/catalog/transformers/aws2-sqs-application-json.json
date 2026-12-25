@@ -1,0 +1,34 @@
+{
+  "transformer": {
+    "kind": "transformer",
+    "name": "aws2-sqs:application-json",
+    "title": "Aws2 Sqs (Application Json)",
+    "description": "Transforms AWS SQS response payloads to JSON",
+    "deprecated": false,
+    "javaType": "org.apache.camel.component.aws2.sqs.transform.AWS2SQSJsonDataTypeTransformer",
+    "groupId": "org.apache.camel",
+    "artifactId": "camel-aws2-sqs",
+    "version": "4.25.0-SNAPSHOT"
+  },
+  "bodyTypes": {
+    "transformerIn": {
+      "carriers": [
+        "text",
+        "bytes",
+        "stream",
+        "list",
+        "pojo"
+      ],
+      "description": "An AWS SDK v2 response or model object, or a List of them, a String, a byte array or a stream"
+    },
+    "transformerOut": {
+      "carriers": [
+        "text"
+      ],
+      "javaType": "java.lang.String",
+      "format": "json",
+      "description": "JSON as a String, with the Content-Type application\/json. A String, byte array or stream body passes through unchanged"
+    }
+  }
+}
+

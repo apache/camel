@@ -18,6 +18,7 @@ package org.apache.camel.component.exec;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Component;
+import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.test.spring.junit6.CamelSpringTest;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -233,6 +235,21 @@ public class ExecEndpointTest {
         assertEquals(outFile, e.getOutFile());
         assertSame(customBinding, e.getBinding());
         assertSame(customExecutor, e.getCommandExecutor());
+    }
+
+    @Test
+    @DirtiesContext
+    public void testCreateEndpointWithExitValuesWithSpaces() throws Exception {
+        ExecEndpoint e = (ExecEndpoint) camelContext.getEndpoint("exec:test?exitValues=0,%201");
+        assertEquals("0, 1", e.getExitValues());
+    }
+
+    @Test
+    @DirtiesContext
+    public void testCreateEndpointWithInvalidExitValuesFailsAtStartup() throws Exception {
+        ExecEndpoint e = createExecEndpoint("exec:test?exitValues=0,one");
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> ServiceHelper.initService(e));
+        assertTrue(ex.getMessage().contains("one is not an integer"), ex.getMessage());
     }
 
     private ExecEndpoint createExecEndpoint(String uri) throws Exception {

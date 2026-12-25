@@ -34,6 +34,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
 import org.apache.camel.support.DefaultProducer;
+import org.apache.camel.util.ObjectHelper;
 
 /**
  * The Google Secret Manager producer.
@@ -89,7 +90,7 @@ public class GoogleSecretManagerProducer extends DefaultProducer {
                 response = client.addSecretVersion(request);
             }
         } else {
-            String secretId = exchange.getMessage().getHeader(GoogleSecretManagerConstants.SECRET_ID, String.class);
+            String secretId = getMandatorySecretId(exchange, GoogleSecretManagerOperations.createSecret);
             // read the value first: a message without a body then fails before the secret is created, instead of
             // leaving a secret without a version behind
             String secretValue = exchange.getMessage().getMandatoryBody(String.class);
@@ -123,7 +124,7 @@ public class GoogleSecretManagerProducer extends DefaultProducer {
             AccessSecretVersionRequest request = exchange.getIn().getMandatoryBody(AccessSecretVersionRequest.class);
             response = client.accessSecretVersion(request);
         } else {
-            String secretId = exchange.getMessage().getHeader(GoogleSecretManagerConstants.SECRET_ID, String.class);
+            String secretId = getMandatorySecretId(exchange, GoogleSecretManagerOperations.getSecretVersion);
             String versionId
                     = exchange.getMessage().getHeader(GoogleSecretManagerConstants.VERSION_ID, defaultVersion, String.class);
             String projectId = getConfiguration().getProject();
@@ -139,7 +140,7 @@ public class GoogleSecretManagerProducer extends DefaultProducer {
             DeleteSecretRequest request = exchange.getIn().getMandatoryBody(DeleteSecretRequest.class);
             client.deleteSecret(request);
         } else {
-            String secretId = exchange.getMessage().getHeader(GoogleSecretManagerConstants.SECRET_ID, String.class);
+            String secretId = getMandatorySecretId(exchange, GoogleSecretManagerOperations.deleteSecret);
             client.deleteSecret(SecretName.of(getConfiguration().getProject(), secretId));
         }
     }
@@ -155,6 +156,16 @@ public class GoogleSecretManagerProducer extends DefaultProducer {
         }
         Message message = getMessageForResponse(exchange);
         message.setBody(response);
+    }
+
+    private static String getMandatorySecretId(Exchange exchange, GoogleSecretManagerOperations operation) {
+        String secretId = exchange.getMessage().getHeader(GoogleSecretManagerConstants.SECRET_ID, String.class);
+        if (ObjectHelper.isEmpty(secretId)) {
+            throw new IllegalArgumentException(
+                    "The " + GoogleSecretManagerConstants.SECRET_ID + " header with the ID of the secret is required for the "
+                                               + operation + " operation, unless pojoRequest=true");
+        }
+        return secretId;
     }
 
     private GoogleSecretManagerOperations determineOperation(Exchange exchange) {

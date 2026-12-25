@@ -110,6 +110,15 @@ public class PgEventConsumer extends DefaultConsumer {
         }
     }
 
+    private static void validateChannel(String channel) {
+        // the name goes into the LISTEN and UNLISTEN statements
+        if (!channel.matches("[a-zA-Z_][a-zA-Z0-9_]*")) {
+            throw new IllegalArgumentException(
+                    "Invalid channel name: " + channel
+                                               + " (only letters, digits and underscores, not starting with a digit)");
+        }
+    }
+
     public class PgEventListener implements PGNotificationListener {
 
         public void reconnect() {
@@ -154,9 +163,7 @@ public class PgEventConsumer extends DefaultConsumer {
 
         public void initConnection() throws Exception {
             String channel = endpoint.getChannel();
-            if (!channel.matches("[a-zA-Z_][a-zA-Z0-9_]*")) {
-                throw new IllegalArgumentException("Invalid channel name");
-            }
+            validateChannel(channel);
             // the connection that is replaced (a lost one, when reconnecting) is closed first, so that a pooled
             // data source gets it back
             PGConnection previous = dbConnection;
@@ -165,10 +172,12 @@ public class PgEventConsumer extends DefaultConsumer {
 
             PGConnection connection = endpoint.initJdbc();
             try {
-                String sql = String.format("LISTEN %s", channel);
+                // quoted, so PostgreSQL keeps the case of the name, as pg_notify of the producer does
+                String sql = String.format("LISTEN \"%s\"", channel);
                 try (PreparedStatement statement = connection.prepareStatement(sql)) { // NOSONAR
                     statement.execute();
                 }
+                // the driver matches the filter (a regular expression) against the name of the channel, case-sensitive
                 connection.addNotificationListener(channel, channel, listener);
             } catch (Exception e) {
                 // not used, and the next attempt gets a new one
@@ -184,11 +193,9 @@ public class PgEventConsumer extends DefaultConsumer {
             if (connection != null) {
                 String channel = endpoint.getChannel();
                 try {
-                    if (!channel.matches("[a-zA-Z_][a-zA-Z0-9_]*")) {
-                        throw new IllegalArgumentException("Invalid channel name");
-                    }
+                    validateChannel(channel);
                     connection.removeNotificationListener(channel);
-                    String sql = String.format("UNLISTEN %s", channel);
+                    String sql = String.format("UNLISTEN \"%s\"", channel);
                     try (PreparedStatement statement = connection.prepareStatement(sql)) { // NOSONAR
                         statement.execute();
                     }

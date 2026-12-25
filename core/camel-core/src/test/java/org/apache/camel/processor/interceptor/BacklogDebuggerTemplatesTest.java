@@ -16,6 +16,7 @@
  */
 package org.apache.camel.processor.interceptor;
 
+import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -56,14 +57,22 @@ class BacklogDebuggerTemplatesTest {
 
     private CamelContext context;
     private BacklogDebugger debugger;
+    private URLClassLoader jarClassLoader;
 
     @AfterEach
-    void stop() {
-        if (debugger != null) {
-            debugger.resumeAll();
-        }
-        if (context != null) {
-            context.stop();
+    void stop() throws IOException {
+        try {
+            if (debugger != null) {
+                debugger.resumeAll();
+            }
+            if (context != null) {
+                context.stop();
+            }
+        } finally {
+            if (jarClassLoader != null) {
+                // close the class loader, as JUnit cannot delete its jar on Windows while it is open
+                jarClassLoader.close();
+            }
         }
     }
 
@@ -183,7 +192,8 @@ class BacklogDebuggerTemplatesTest {
             throws Exception {
         context = new DefaultCamelContext();
         if (jar != null) {
-            context.setApplicationContextClassLoader(new URLClassLoader(new URL[] { jar }, getClass().getClassLoader()));
+            jarClassLoader = new URLClassLoader(new URL[] { jar }, getClass().getClassLoader());
+            context.setApplicationContextClassLoader(jarClassLoader);
         }
         context.setDebugging(true);
         debugger = DefaultBacklogDebugger.createDebugger(context);

@@ -125,6 +125,32 @@ public final class DynamicRouterControlConstants {
     public static final String ERROR_NO_PREDICATE_BEAN_FOUND = "Predicate bean could not be found";
 
     /**
+     * Error when a subscription is updated or removed without a subscription ID.
+     */
+    public static final String ERROR_NO_SUBSCRIPTION_ID
+            = "The subscription ID is required to %s a subscription: set the 'subscriptionId' option or the "
+              + "CamelDynamicRouterSubscriptionId header";
+
+    /**
+     * Error when a subscription is added or updated without a subscribe channel.
+     */
+    public static final String ERROR_NO_SUBSCRIBE_CHANNEL
+            = "The subscribe channel is required to %s a subscription: set the 'subscribeChannel' option or the "
+              + "CamelDynamicRouterSubscribeChannel header";
+
+    /**
+     * Error when a subscription is added or updated without a priority.
+     */
+    public static final String ERROR_NO_PRIORITY
+            = "The priority is required to subscribe or update a subscription: set the 'priority' option or the "
+              + "CamelDynamicRouterPriority header";
+
+    /**
+     * Error when the priority of a subscription is not an integer.
+     */
+    public static final String ERROR_INVALID_PRIORITY = "The priority of the subscription must be an integer, but was: '%s'";
+
+    /**
      * Error when a control message supplies a predicate expression, or the language to compile it with, but the control
      * endpoint does not allow those to be taken from a control message.
      */

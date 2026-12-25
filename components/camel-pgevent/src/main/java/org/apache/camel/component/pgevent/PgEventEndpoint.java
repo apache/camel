@@ -19,6 +19,8 @@ package org.apache.camel.component.pgevent;
 import java.sql.DriverManager;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.sql.DataSource;
 
@@ -38,6 +40,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -62,10 +65,15 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     private static final Logger LOG = LoggerFactory.getLogger(PgEventEndpoint.class);
 
-    private static final String FORMAT1 = "^pgevent://([^:]*):(\\d+)/(.+)/(\\w+).*$";
-    private static final String FORMAT2 = "^pgevent://([^:]+)/(.+)/(\\w+).*$";
-    private static final String FORMAT3 = "^pgevent:///(.+)/(\\w+).*$";
-    private static final String FORMAT4 = "^pgevent:(.+)/(\\w+)/(\\w+).*$";
+    // the channel is the last path segment, as a whole
+    // pgevent://host:port/database/channel
+    private static final Pattern FORMAT1 = Pattern.compile("^pgevent://([^:/]*):(\\d+)/(.+)/([^/]+)$");
+    // pgevent://host/database/channel
+    private static final Pattern FORMAT2 = Pattern.compile("^pgevent://([^:/]+)/(.+)/([^/]+)$");
+    // pgevent:///database/channel
+    private static final Pattern FORMAT3 = Pattern.compile("^pgevent:///(.+)/([^/]+)$");
+    // pgevent:database/channel, which Camel hands over as pgevent://database/channel
+    private static final Pattern FORMAT4 = Pattern.compile("^pgevent://([^:/]+)/([^/]+)$");
 
     @UriPath(defaultValue = "localhost",
              description = "The host name or IP address of the PostgreSQL server. Not used when datasource is set.")
@@ -76,9 +84,10 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
     @Metadata(required = true)
     private String database;
     @UriPath(description = "The name of the channel that the consumer listens on (LISTEN) and that the producer sends the"
-                           + " notifications to (pg_notify). The consumer accepts only letters, digits and underscores, not"
-                           + " starting with a digit, and PostgreSQL folds the name to lower case when it listens; the"
-                           + " producer sends to the name as it is given, so use a lower case name.")
+                           + " notifications to (pg_notify). The name is case-sensitive: the consumer and the producer"
+                           + " both use it as it is given (a NOTIFY with an unquoted name from another client is folded to"
+                           + " lower case by PostgreSQL). The consumer accepts only letters, digits and underscores, not"
+                           + " starting with a digit.")
     @Metadata(required = true)
     private String channel;
     @UriParam(defaultValue = "postgres", label = "security", security = "secret",
@@ -173,35 +182,40 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
      */
     protected final void parseUri() throws IllegalArgumentException {
         LOG.debug("URI: {}", uri);
-        if (uri.matches(FORMAT1)) {
+        // only the path: a query value may hold a slash or a colon (a password, for example)
+        String path = StringHelper.before(uri, "?", uri);
+        Matcher matcher = FORMAT1.matcher(path);
+        if (matcher.matches()) {
             LOG.trace("FORMAT1");
-            String[] parts = uri.replaceFirst(FORMAT1, "$1:$2:$3:$4").split(":");
-            host = parts[0];
-            port = Integer.parseInt(parts[1]);
-            database = parts[2];
-            channel = parts[3];
-        } else if (uri.matches(FORMAT2)) {
-            LOG.trace("FORMAT2");
-            String[] parts = uri.replaceFirst(FORMAT2, "$1:$2:$3").split(":");
-            host = parts[0];
-            port = 5432;
-            database = parts[1];
-            channel = parts[2];
-        } else if (uri.matches(FORMAT3)) {
-            LOG.trace("FORMAT3");
-            String[] parts = uri.replaceFirst(FORMAT3, "$1:$2").split(":");
-            host = "localhost";
-            port = 5432;
-            database = parts[0];
-            channel = parts[1];
-        } else if (uri.matches(FORMAT4)) {
-            LOG.trace("FORMAT4");
-            String[] parts = uri.replaceFirst(FORMAT4, "$1:$2").split(":");
-            database = parts[0];
-            channel = parts[1];
-        } else {
-            throw new IllegalArgumentException("The provided URL does not match the acceptable patterns.");
+            setLocation(matcher.group(1), Integer.parseInt(matcher.group(2)), matcher.group(3), matcher.group(4));
+            return;
         }
+        matcher = FORMAT2.matcher(path);
+        if (matcher.matches()) {
+            LOG.trace("FORMAT2");
+            setLocation(matcher.group(1), 5432, matcher.group(2), matcher.group(3));
+            return;
+        }
+        matcher = FORMAT3.matcher(path);
+        if (matcher.matches()) {
+            LOG.trace("FORMAT3");
+            setLocation("localhost", 5432, matcher.group(1), matcher.group(2));
+            return;
+        }
+        matcher = FORMAT4.matcher(path);
+        if (matcher.matches()) {
+            LOG.trace("FORMAT4");
+            setLocation("localhost", 5432, matcher.group(1), matcher.group(2));
+            return;
+        }
+        throw new IllegalArgumentException("The provided URL does not match the acceptable patterns.");
+    }
+
+    private void setLocation(String host, int port, String database, String channel) {
+        this.host = host;
+        this.port = port;
+        this.database = database;
+        this.channel = channel;
     }
 
     @Override
@@ -274,9 +288,9 @@ public class PgEventEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     /**
      * The name of the channel that the consumer listens on (LISTEN) and that the producer sends the notifications to
-     * (pg_notify). The consumer accepts only letters, digits and underscores, not starting with a digit, and PostgreSQL
-     * folds the name to lower case when it listens; the producer sends to the name as it is given, so use a lower case
-     * name.
+     * (pg_notify). The name is case-sensitive: the consumer and the producer both use it as it is given (a NOTIFY with
+     * an unquoted name from another client is folded to lower case by PostgreSQL). The consumer accepts only letters,
+     * digits and underscores, not starting with a digit.
      */
     public void setChannel(String channel) {
         this.channel = channel;

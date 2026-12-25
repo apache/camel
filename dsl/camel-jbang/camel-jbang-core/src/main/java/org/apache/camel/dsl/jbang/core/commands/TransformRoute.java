@@ -20,6 +20,7 @@ import java.awt.*;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -134,7 +135,13 @@ public class TransformRoute extends CamelCommand {
         if (output == null || "clipboard".equals(output)) {
             dump = workDir.resolve("transform-output." + format).toString();
         }
-        Files.deleteIfExists(Path.of(dump));
+        // the files of the output before the routes are written to it, to say which files are written (CAMEL-20858)
+        TransformedFiles transformed = toFiles() ? TransformedFiles.before(Path.of(output)) : null;
+        // a file of a previous transform: a directory keeps its files, which are overwritten when written again
+        // (deleting the directory failed when it had files)
+        if (!Files.isDirectory(Path.of(dump))) {
+            Files.deleteIfExists(Path.of(dump));
+        }
         final String target = dump;
 
         try {
@@ -142,7 +149,7 @@ public class TransformRoute extends CamelCommand {
                 // Java routes read without compiling them: in milliseconds, and no code of the project runs
                 TransformJavaRoutes.Result result = TransformJavaRoutes.transform(files, format, target, uriAsParameters);
                 if (result.transformed()) {
-                    return printDump(target);
+                    return printDump(target, transformed);
                 }
                 // a route the parser cannot read completely (a lambda, a value known only at runtime): compile them all
             }
@@ -185,7 +192,7 @@ public class TransformRoute extends CamelCommand {
                 return exit;
             }
 
-            return printDump(target);
+            return printDump(target, transformed);
         } finally {
             PathUtils.deleteDirectory(workDir);
         }
@@ -215,7 +222,7 @@ public class TransformRoute extends CamelCommand {
      */
     private Integer transformToJava() throws Exception {
         StringBuilder all = new StringBuilder();
-        Path out = output != null && !"clipboard".equals(output) ? Path.of(output) : null;
+        Path out = toFiles() ? Path.of(output) : null;
         boolean toDirectory = out != null && (Files.isDirectory(out) || files.size() > 1);
         for (String f : files) {
             RouteDslConverter.Result r = RouteDslConverter.convert(Path.of(f), "java");
@@ -227,11 +234,16 @@ public class TransformRoute extends CamelCommand {
             String java = RouteDslConverter.withNotes(r.content(), r.notes(), "java");
             if (out == null) {
                 all.append(java).append('\n');
-            } else if (toDirectory) {
-                Files.createDirectories(out);
-                Files.writeString(out.resolve(r.fileName()), java);
             } else {
-                Files.writeString(out, withClassName(java, r.fileName(), out));
+                Path target = toDirectory ? out.resolve(r.fileName()) : out;
+                boolean overwritten = Files.exists(target);
+                if (toDirectory) {
+                    Files.createDirectories(out);
+                    Files.writeString(target, java);
+                } else {
+                    Files.writeString(target, withClassName(java, r.fileName(), out));
+                }
+                printer().println(TransformedFiles.transformed(f, target, overwritten));
             }
         }
         if (out == null) {
@@ -244,7 +256,17 @@ public class TransformRoute extends CamelCommand {
         return 0;
     }
 
-    private Integer printDump(String target) {
+    /** Whether the routes are written to the file or directory of --output, rather than printed. */
+    private boolean toFiles() {
+        return output != null && !"clipboard".equals(output);
+    }
+
+    private Integer printDump(String target, TransformedFiles transformed) throws IOException {
+        if (transformed != null) {
+            for (TransformedFiles.Written written : transformed.written()) {
+                printer().println(transformed.message(files, written));
+            }
+        }
         if (output == null || "clipboard".equals(output)) {
             // load target file and print to console
             String dump = waitForDumpFile(Path.of(target));

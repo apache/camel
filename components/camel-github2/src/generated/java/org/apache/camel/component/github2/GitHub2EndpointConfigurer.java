@@ -66,6 +66,8 @@ public class GitHub2EndpointConfigurer extends PropertyConfigurerSupport impleme
         case "schedulerProperties": target.setSchedulerProperties(property(camelContext, java.util.Map.class, value)); return true;
         case "sendemptymessagewhenidle":
         case "sendEmptyMessageWhenIdle": target.setSendEmptyMessageWhenIdle(property(camelContext, boolean.class, value)); return true;
+        case "startfrombeginning":
+        case "startFromBeginning": target.setStartFromBeginning(property(camelContext, boolean.class, value)); return true;
         case "startscheduler":
         case "startScheduler": target.setStartScheduler(property(camelContext, boolean.class, value)); return true;
         case "startingsha":
@@ -130,6 +132,8 @@ public class GitHub2EndpointConfigurer extends PropertyConfigurerSupport impleme
         case "schedulerProperties": return java.util.Map.class;
         case "sendemptymessagewhenidle":
         case "sendEmptyMessageWhenIdle": return boolean.class;
+        case "startfrombeginning":
+        case "startFromBeginning": return boolean.class;
         case "startscheduler":
         case "startScheduler": return boolean.class;
         case "startingsha":
@@ -195,6 +199,8 @@ public class GitHub2EndpointConfigurer extends PropertyConfigurerSupport impleme
         case "schedulerProperties": return target.getSchedulerProperties();
         case "sendemptymessagewhenidle":
         case "sendEmptyMessageWhenIdle": return target.isSendEmptyMessageWhenIdle();
+        case "startfrombeginning":
+        case "startFromBeginning": return target.isStartFromBeginning();
         case "startscheduler":
         case "startScheduler": return target.isStartScheduler();
         case "startingsha":

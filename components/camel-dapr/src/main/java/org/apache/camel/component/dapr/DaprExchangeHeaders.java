@@ -177,8 +177,9 @@ public class DaprExchangeHeaders {
         return getObjectFromHeaders(exchange, DaprConstants.REASON, String.class);
     }
 
-    public static boolean getWorkflowIOFromHeaders(final Exchange exchange) {
-        return getObjectFromHeaders(exchange, DaprConstants.GET_WORKFLOW_IO, boolean.class);
+    public static Boolean getWorkflowIOFromHeaders(final Exchange exchange) {
+        // Boolean and not boolean: a missing header must be null (and not false), so the getWorkflowIO option applies
+        return getObjectFromHeaders(exchange, DaprConstants.GET_WORKFLOW_IO, Boolean.class);
     }
 
     public static Duration getTimeoutFromHeaders(final Exchange exchange) {

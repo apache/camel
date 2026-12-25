@@ -18,6 +18,7 @@ package org.apache.camel.component.quartz;
 
 import java.util.Collection;
 import java.util.Date;
+import java.util.Map;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -129,10 +130,33 @@ public class CamelJob implements Job, InterruptableJob {
         String camelContextName = context.getMergedJobDataMap().getString(QuartzConstants.QUARTZ_CAMEL_CONTEXT_NAME);
         CamelContext result
                 = (CamelContext) schedulerContext.get(QuartzConstants.QUARTZ_CAMEL_CONTEXT + "-" + camelContextName);
+        if (result == null && camelContextName != null) {
+            // the component registers the CamelContext by its management name, while the job of an endpoint with
+            // usingFixedCamelContextName=true holds the name of the CamelContext, which can differ
+            result = findCamelContextByName(schedulerContext, camelContextName);
+        }
         if (result == null) {
             throw new JobExecutionException("No CamelContext could be found with name: " + camelContextName);
         }
         return result;
+    }
+
+    private static CamelContext findCamelContextByName(SchedulerContext schedulerContext, String camelContextName) {
+        CamelContext answer = null;
+        for (Map.Entry<String, Object> entry : schedulerContext.entrySet()) {
+            if (entry.getKey().startsWith(QuartzConstants.QUARTZ_CAMEL_CONTEXT + "-")
+                    && entry.getValue() instanceof CamelContext camelContext
+                    && camelContextName.equals(camelContext.getName())) {
+                if (!camelContext.isStopped()) {
+                    // prefer a CamelContext that is not stopped
+                    return camelContext;
+                }
+                if (answer == null) {
+                    answer = camelContext;
+                }
+            }
+        }
+        return answer;
     }
 
     protected SchedulerContext getSchedulerContext(JobExecutionContext context) throws JobExecutionException {
