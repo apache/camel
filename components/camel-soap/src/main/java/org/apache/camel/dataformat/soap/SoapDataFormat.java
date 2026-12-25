@@ -17,7 +17,6 @@
 package org.apache.camel.dataformat.soap;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -202,8 +201,8 @@ public class SoapDataFormat extends JaxbDataFormat {
         Object unmarshalledObject = super.unmarshal(exchange, body);
         Object rootObject = JAXBIntrospector.getValue(unmarshalledObject);
 
-        InputStream stream = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
-        return adapter.doUnmarshal(exchange, stream, rootObject);
+        // the adapters work on the unmarshalled object and do not read the body again, so they get no stream of it
+        return adapter.doUnmarshal(exchange, null, rootObject);
     }
 
     private String getSoapActionFromExchange(Exchange exchange) {
