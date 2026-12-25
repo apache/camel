@@ -1016,6 +1016,17 @@ abstract class Exporter {
     }
 
     /**
+     * Whether an entry of camel.main.routesIncludePattern is a local route that the export copies to camel/: a file: or
+     * classpath: route, but not a Java route (compiled in src/main/java) nor a Kamelet (copied to kamelets/).
+     */
+    static boolean copiesRoutesToCamelDir(String... entries) {
+        return Arrays.stream(entries)
+                .map(String::trim)
+                .anyMatch(n -> (n.startsWith("file:") || n.startsWith("classpath:"))
+                        && !n.endsWith(".java") && !n.endsWith(".kamelet.yaml"));
+    }
+
+    /**
      * Records where a dev run loads the routes of the files copied to camel/ from (see
      * {@link ExportRequest#routesFromSourceFiles}): these are the routes that Camel Main loads from camel/ by default
      * (classpath:camel/*), which an explicit camel.main.routesIncludePattern replaces. A local file is loaded from
@@ -1147,7 +1158,8 @@ abstract class Exporter {
                 // camel.main.routesIncludePattern should remove all .java as we use move them to regular src/main/java
                 // camel.main.routesIncludePattern should remove all file: classpath: as we copy
                 // them to src/main/resources/camel where camel autoload from
-                v = Arrays.stream(v.split(","))
+                String[] parts = v.split(",");
+                v = Arrays.stream(parts)
                         .filter(n -> !n.endsWith(".java") && !n.startsWith("file:") && !n.startsWith("classpath:"))
                         .collect(Collectors.joining(","));
                 if (request.routesFromSourceFiles && !routeLocations.isEmpty()) {
@@ -1156,6 +1168,10 @@ abstract class Exporter {
                     // routes clash on their ids (CAMEL-28398); the other routes, such as those from GitHub, stay
                     v = Stream.concat(routeLocations.stream(), Arrays.stream(v.split(",")).filter(n -> !n.isBlank()))
                             .collect(Collectors.joining(","));
+                } else if (!v.isBlank() && copiesRoutesToCamelDir(parts)) {
+                    // the routes that stay (such as those from GitHub) replace the default pattern of the runtime
+                    // (classpath:camel/*), which loads the copies of the local routes: keep it (CAMEL-28578)
+                    v = "classpath:camel/*," + v;
                 }
             }
             if (!v.isBlank()) {
