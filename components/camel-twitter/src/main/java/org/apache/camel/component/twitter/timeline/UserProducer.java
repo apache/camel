@@ -28,6 +28,7 @@ import twitter4j.v1.StatusUpdate;
 /**
  * Produces text as a status update.
  */
+@Deprecated(since = "4.25")
 public class UserProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(UserProducer.class);
