@@ -441,6 +441,46 @@ public class SecretsManagerProducerTest extends CamelTestSupport {
     }
 
     @Test
+    public void replicateSecretToRegionsAcceptsAListOfRegions() {
+        when(client.replicateSecretToRegions(any(ReplicateSecretToRegionsRequest.class)))
+                .thenReturn(ReplicateSecretToRegionsResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.replicateSecretToRegions);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_ID, "test");
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_REPLICATION_REGIONS,
+                    List.of("eu-west-1", "us-east-1"));
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<ReplicateSecretToRegionsRequest> captor
+                = ArgumentCaptor.forClass(ReplicateSecretToRegionsRequest.class);
+        verify(client).replicateSecretToRegions(captor.capture());
+        assertEquals(List.of("eu-west-1", "us-east-1"),
+                captor.getValue().addReplicaRegions().stream().map(ReplicaRegionType::region).toList());
+    }
+
+    @Test
+    public void replicateSecretToRegionsAcceptsTheRegionsAsBytes() {
+        when(client.replicateSecretToRegions(any(ReplicateSecretToRegionsRequest.class)))
+                .thenReturn(ReplicateSecretToRegionsResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.replicateSecretToRegions);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_ID, "test");
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_REPLICATION_REGIONS,
+                    "eu-west-1, us-east-1".getBytes());
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<ReplicateSecretToRegionsRequest> captor
+                = ArgumentCaptor.forClass(ReplicateSecretToRegionsRequest.class);
+        verify(client).replicateSecretToRegions(captor.capture());
+        assertEquals(List.of("eu-west-1", "us-east-1"),
+                captor.getValue().addReplicaRegions().stream().map(ReplicaRegionType::region).toList());
+    }
+
+    @Test
     public void listSecretsReadsAndSetsTheNextToken() {
         when(client.listSecrets(any(ListSecretsRequest.class)))
                 .thenReturn(ListSecretsResponse.builder().nextToken("page-3").build())
