@@ -62,6 +62,74 @@ public interface ChatScriptEndpointBuilderFactory {
             return this;
         }
         /**
+         * How long to wait for the connection to the ChatScript server, in
+         * milliseconds or as a duration such as 5s. It must be greater than
+         * zero.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default ChatScriptEndpointBuilder connectTimeout(long connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
+         * How long to wait for the connection to the ChatScript server, in
+         * milliseconds or as a duration such as 5s. It must be greater than
+         * zero.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default ChatScriptEndpointBuilder connectTimeout(String connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
+         * How long to wait for the reply of the ChatScript server, in
+         * milliseconds or as a duration such as 5s. It must be greater than
+         * zero.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param readTimeout the value to set
+         * @return the dsl builder
+         */
+        default ChatScriptEndpointBuilder readTimeout(long readTimeout) {
+            doSetProperty("readTimeout", readTimeout);
+            return this;
+        }
+        /**
+         * How long to wait for the reply of the ChatScript server, in
+         * milliseconds or as a duration such as 5s. It must be greater than
+         * zero.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param readTimeout the value to set
+         * @return the dsl builder
+         */
+        default ChatScriptEndpointBuilder readTimeout(String readTimeout) {
+            doSetProperty("readTimeout", readTimeout);
+            return this;
+        }
+        /**
          * Whether to reset the conversation of the user of the message with the
          * ChatScript :reset command before every message, so each message
          * starts a new conversation with the bot.
@@ -172,8 +240,8 @@ public interface ChatScriptEndpointBuilderFactory {
          * 
          * Path parameter: port
          * The TCP port of the ChatScript server. The component opens a new
-         * connection for every message and waits up to 30 seconds to connect
-         * and 30 seconds for the reply.
+         * connection for every message and waits up to connectTimeout to
+         * connect and up to readTimeout for the reply.
          * Default value: 1024
          * 
          * Path parameter: botName (required)
@@ -202,8 +270,8 @@ public interface ChatScriptEndpointBuilderFactory {
          * 
          * Path parameter: port
          * The TCP port of the ChatScript server. The component opens a new
-         * connection for every message and waits up to 30 seconds to connect
-         * and 30 seconds for the reply.
+         * connection for every message and waits up to connectTimeout to
+         * connect and up to readTimeout for the reply.
          * Default value: 1024
          * 
          * Path parameter: botName (required)

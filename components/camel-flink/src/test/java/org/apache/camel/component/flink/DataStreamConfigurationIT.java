@@ -23,7 +23,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.flink.api.common.RuntimeExecutionMode;
 import org.apache.flink.configuration.ExecutionOptions;
-import org.apache.flink.streaming.api.CheckpointingMode;
+import org.apache.flink.core.execution.CheckpointingMode;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.DataStreamSource;
 import org.apache.flink.streaming.api.environment.CheckpointConfig;
@@ -146,7 +146,7 @@ public class DataStreamConfigurationIT extends CamelTestSupport {
         Assertions.assertThat(config.getCheckpointInterval()).isEqualTo(5000L);
 
         // Verify checkpointing mode
-        Assertions.assertThat(config.getCheckpointingMode()).isEqualTo(CheckpointingMode.EXACTLY_ONCE);
+        Assertions.assertThat(config.getCheckpointingConsistencyMode()).isEqualTo(CheckpointingMode.EXACTLY_ONCE);
 
         // Verify checkpoint timeout
         Assertions.assertThat(config.getCheckpointTimeout()).isEqualTo(30000L);
@@ -214,7 +214,8 @@ public class DataStreamConfigurationIT extends CamelTestSupport {
 
         // Verify checkpointing
         Assertions.assertThat(checkpointConfig.getCheckpointInterval()).isEqualTo(10000L);
-        Assertions.assertThat(checkpointConfig.getCheckpointingMode()).isEqualTo(CheckpointingMode.AT_LEAST_ONCE);
+        Assertions.assertThat(checkpointConfig.getCheckpointingConsistencyMode())
+                .isEqualTo(CheckpointingMode.AT_LEAST_ONCE);
         Assertions.assertThat(checkpointConfig.getCheckpointTimeout()).isEqualTo(60000L);
         Assertions.assertThat(checkpointConfig.getMinPauseBetweenCheckpoints()).isEqualTo(5000L);
     }
