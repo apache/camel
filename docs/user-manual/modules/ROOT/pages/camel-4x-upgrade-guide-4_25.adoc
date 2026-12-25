@@ -5041,3 +5041,16 @@ the changes of the database.
 The `CREATE_VECTOR` operation now merges the node on its `id` only, and sets the text and the embedding on it. Before,
 it merged on the `id` and the text together, so the same id with another text created a second node with the same id.
 Now the existing node is updated with the new text and embedding.
+
+=== camel-zookeeper - an unknown create mode fails
+
+An unknown `createMode` option (a name that is not one of `PERSISTENT`, `PERSISTENT_SEQUENTIAL`, `EPHEMERAL` or
+`EPHEMERAL_SEQUENTIAL`) now fails the start of the endpoint, and an unknown value of the `CamelZookeeperCreateMode`
+header fails the exchange. Before, both silently created an `EPHEMERAL` znode.
+
+=== camel-zookeeper - an unreachable server fails after connectTimeout
+
+The wait for the connection to the ZooKeeper servers is now bounded by the new `connectTimeout` option (default 10000
+ms). When no server can be reached, the start of the route now fails after `connectTimeout`, and so does an exchange of
+the producer that needs a new session after the previous one expired. Before, both waited forever. A `connectTimeout`
+of 0 or less fails the start of the endpoint.

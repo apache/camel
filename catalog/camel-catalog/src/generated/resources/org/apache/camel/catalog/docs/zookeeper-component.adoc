@@ -265,6 +265,9 @@ simply the names from the `CreateMode` enumeration:
 * `EPHEMERAL`
 * `EPHEMERAL_SEQUENTIAL`
 
+An unknown create mode in the `createMode` option fails the start of the endpoint, and an unknown create mode in the
+`CamelZookeeperCreateMode` header fails the exchange (no _znode_ is created).
+
 For example, to create a persistent _znode_ via the URI config:
 
 [tabs]
