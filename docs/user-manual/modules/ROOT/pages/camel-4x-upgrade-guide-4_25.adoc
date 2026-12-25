@@ -3984,6 +3984,19 @@ such as `XMLStreamReader2`, now fails. An `instanceof` check for such a type is 
 these delegates, call its `getParent()` to get the reader of the implementation. Still close the reader itself, as
 closing its parent does not close the file.
 
+=== camel-jaxb - unmarshal closes what it gets from the type converter
+
+To unmarshal, the JAXB data format asks the type converter for an `XMLStreamReader`, a `Reader` or an `InputStream`.
+It did not close any of them. For a `File` body, the file could stay open, at least until a garbage collection.
+
+A body that is an `InputStream`, a `Reader`, an `XMLStreamReader` or a `Source` belongs to the caller. Nothing changes
+for such a body. For every other body, the data format now closes what the type converter gives it, also after a
+failed unmarshal. The JAXB fallback type converter closes the `XMLStreamReader` that it gets by conversion, by the
+same rule.
+
+Some other bodies can hold the reader or the stream that the type converter returns. The data format now closes it, so a
+later read of such a body can fail. Before, such a read could return only what the unmarshal had not read.
+
 === camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
 
 The `XmlStringHelper` class, added in Camel 4.24 for the XML functions of the Simple language, is moved from
