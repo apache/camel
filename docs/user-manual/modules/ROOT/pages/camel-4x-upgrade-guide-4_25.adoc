@@ -5009,6 +5009,14 @@ https://docs.x.com/x-api/fundamentals/versioning[version 2]; since August 2023 m
 search, timeline and direct message endpoints are not expected to work for most users. To use the X API, call
 version 2 with the xref:components::http-component.adoc[HTTP] component and an OAuth 2.0 token.
 
+=== camel-aws-parameter-store - the names in the CamelAwsParameterStoreNames header are trimmed
+
+The `getParameters` and `deleteParameters` operations now trim the comma-separated names of the
+`CamelAwsParameterStoreNames` header, and skip the empty ones. Before, `/a, /b` asked Parameter Store for a name that
+starts with a space, which it listed in `invalidParameters`: `getParameters` did not return `/b`, and `deleteParameters`
+did not delete it. Such a header now returns or deletes both parameters. A header with only empty names now fails with
+an `IllegalArgumentException`.
+
 === camel-grpc - message headers are sent and received as gRPC metadata
 
 The `grpc` producer now sends the headers of the message as the metadata of the call, and the `grpc` consumer sets the
