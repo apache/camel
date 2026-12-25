@@ -4582,6 +4582,18 @@ as is.
 When the `CamelHwCloudSmnSubject` exchange property is not set, the message is published without a subject. Before,
 the producer sent the text `DEFAULT_SUBJECT` as the subject. Set the property to keep a subject on your messages.
 
+=== camel-fastjson, camel-grok, camel-gson and camel-snakeyaml - unmarshal closes the InputStream converted from the body
+
+For a body such as a `File`, these data formats ask the type converter for an `InputStream`. They did not close this
+stream. For a `File` body, the file could stay open, at least until a garbage collection.
+
+These data formats now close the stream, also after a failed unmarshal, unless it is the body itself. A body that is
+itself an `InputStream` belongs to the caller, and nothing changes for it.
+
+Some bodies can hold the stream that the type converter returns, such as a `StreamSource` when stream caching is off. A
+later read of such a body can now fail, as the stream is closed. Before, it could return only what the data format had
+not read.
+
 === camel-dataformat - a DataFormat bean of the same name configures the endpoint
 
 A `dataformat:` endpoint for a built-in data format, such as `dataformat:csv:marshal`, now always copies the options
