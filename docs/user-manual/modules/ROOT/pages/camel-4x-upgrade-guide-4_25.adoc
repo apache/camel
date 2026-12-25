@@ -4663,6 +4663,13 @@ When the component builds its own OpenFGA client (no `openFgaClient` set), a `re
 or less now fails the endpoint, and the `OpenFgaSecurityPolicy`, at startup with an `IllegalArgumentException` that
 names the option. Before, a zero `readTimeout` let the route start, and then every request to OpenFGA failed.
 
+=== camel-jte - a resourceUri with a scheme fails with preCompile=true
+
+With `preCompile=true` on the jte component, an endpoint whose `resourceUri` has a scheme, such as `jte:ref:myTemplate`
+or `jte:classpath:pages/welcome.jte`, now fails to start with an `IllegalArgumentException`. With precompiled templates
+the `resourceUri` is the name of a precompiled template, such as `pages/welcome.jte`. Before, the endpoint started, and
+each message failed with a `NullPointerException`.
+
 === camel-pg-replication-slot - a negative statusInterval fails at startup
 
 The endpoint now fails to start with an `IllegalArgumentException` when the `statusInterval` option is negative, such
