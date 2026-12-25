@@ -5538,6 +5538,7 @@ or the same on every endpoint of the domain when you reload routes.
 Stopping the CamelContext (or the component) no longer shuts down a `FeatureProvider` bean from the registry (set with
 the `provider` option, or the bean named `flags`), as it belongs to the application. Camel still shuts down the flagd
 providers that it creates from `flags`, `flagsResource` or `host`.
+
 === camel-atom - no longer registers a global String to Date converter
 
 The `camel-atom` component no longer registers a global `String` to `java.util.Date` type converter.
