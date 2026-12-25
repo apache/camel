@@ -1898,6 +1898,21 @@ or a drive such as `C:`, which Windows does not consider absolute but which leav
 For example, `--artifacts-path ..` is now rejected: put the models in a directory below the working directory of the
 docling CLI.
 
+=== camel-docling - the JSON operations of the docling CLI read its output, and unused headers are deprecated
+
+With the docling CLI, `CONVERT_TO_JSON`, `EXTRACT_STRUCTURED_DATA` and `EXTRACT_METADATA` now always read the JSON
+output and delete the file, whatever `contentInBody` says. With `contentInBody=false`, the default, they parsed the path
+of the output file as JSON: the first two failed with `Failed to parse DoclingDocument from JSON output`, and
+`EXTRACT_METADATA` logged a WARN and returned metadata with only the file path. These three operations now also accept a
+`String`, `byte[]` or `InputStream` body with `contentInBody=false`. `EXTRACT_METADATA` now fails with an `IOException`
+when the output of the CLI cannot be parsed, as it does with docling-serve.
+
+The `includeLayoutInfo` option is deprecated, as it has no effect: the docling CLI draws the layout only for the
+`html_split_page` output, which the component does not request. The headers `CamelDoclingProcessingOptions`,
+`CamelDoclingAsyncPollInterval` and `CamelDoclingAsyncTimeout`, which the component never read, and
+`CamelDoclingMetadataLanguage`, which it never set, are deprecated too. The `asyncPollInterval` and `asyncTimeout`
+options apply to every message.
+
 === camel-oauth - client profiles read grant-type and refuse a property that cannot be resolved
 
 A client profile (`camel.oauth.<profile>.*`) now reads `grant-type`, which was ignored before. The values are
