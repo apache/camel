@@ -16,6 +16,10 @@
  */
 package org.apache.camel.component.chatscript;
 
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.SocketTimeoutException;
+import java.time.Duration;
 import java.util.List;
 
 import org.apache.camel.CamelContext;
@@ -28,6 +32,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -77,6 +84,58 @@ class ChatScriptConversationTest {
         assertEquals(List.of("bob", "Harry", "How are you"), server.nextMessage());
         assertTrue(server.hasNoMoreMessages());
         assertEquals("You said How are you", exchange.getMessage().getBody(ChatScriptMessage.class).getReply());
+    }
+
+    @Test
+    void eachUserStartsItsOwnConversation() throws Exception {
+        Producer producer = producer("");
+
+        process(producer, new ChatScriptMessage("bob", null, "Hello"));
+        Exchange exchange = process(producer, new ChatScriptMessage("alice", null, "Hi"));
+        process(producer, new ChatScriptMessage("bob", null, "Bye"));
+
+        assertEquals(List.of("bob", "Harry", ""), server.nextMessage());
+        assertEquals(List.of("bob", "Harry", "Hello"), server.nextMessage());
+        assertEquals(List.of("alice", "Harry", ""), server.nextMessage(),
+                "the conversation of another user must start with an empty message too");
+        assertEquals(List.of("alice", "Harry", "Hi"), server.nextMessage());
+        assertEquals(List.of("bob", "Harry", "Bye"), server.nextMessage());
+        assertTrue(server.hasNoMoreMessages());
+        assertEquals("You said Hi", exchange.getMessage().getBody(ChatScriptMessage.class).getReply());
+    }
+
+    @Test
+    void emptyFirstMessageOfAnotherUserReturnsItsGreeting() throws Exception {
+        Producer producer = producer("");
+
+        process(producer, new ChatScriptMessage("bob", null, "Hello"));
+        Exchange exchange = process(producer, new ChatScriptMessage("alice", null, ""));
+
+        assertEquals(List.of("bob", "Harry", ""), server.nextMessage());
+        assertEquals(List.of("bob", "Harry", "Hello"), server.nextMessage());
+        assertEquals(List.of("alice", "Harry", ""), server.nextMessage());
+        assertTrue(server.hasNoMoreMessages());
+        assertEquals("Welcome alice", exchange.getMessage().getBody(ChatScriptMessage.class).getReply());
+    }
+
+    @Test
+    void replyWithSeveralLinesIsKept() throws Exception {
+        Producer producer = producer("");
+
+        Exchange exchange = process(producer, new ChatScriptMessage("bob", null, "lines"));
+
+        assertEquals("First line\nSecond line", exchange.getMessage().getBody(ChatScriptMessage.class).getReply());
+    }
+
+    @Test
+    void textIsSentAndReadAsUtf8() throws Exception {
+        Producer producer = producer("");
+
+        Exchange exchange = process(producer, new ChatScriptMessage("S\u00f8ren", null, "Gr\u00fc\u00dfe \u2603"));
+
+        assertEquals(List.of("S\u00f8ren", "Harry", ""), server.nextMessage());
+        assertEquals(List.of("S\u00f8ren", "Harry", "Gr\u00fc\u00dfe \u2603"), server.nextMessage());
+        assertEquals("You said Gr\u00fc\u00dfe \u2603", exchange.getMessage().getBody(ChatScriptMessage.class).getReply());
     }
 
     @Test
@@ -147,6 +206,22 @@ class ChatScriptConversationTest {
         assertEquals(List.of("bob", "Harry", "Hello"), server.nextMessage());
         assertEquals(List.of("bob", "Harry", "Bye"), server.nextMessage());
         assertTrue(server.hasNoMoreMessages());
+    }
+
+    @Test
+    void readTimeoutAppliesToTheReply() throws Exception {
+        // a server that accepts the connection (in its backlog) but never answers
+        try (ServerSocket silent = new ServerSocket(0, 50, InetAddress.getByName(FakeChatScriptServer.HOST))) {
+            ChatScriptEndpoint endpoint = context.getEndpoint(
+                    "chatscript:" + FakeChatScriptServer.HOST + ":" + silent.getLocalPort() + "/Harry?readTimeout=200",
+                    ChatScriptEndpoint.class);
+            Producer producer = endpoint.createProducer();
+
+            // the default read timeout is 30 seconds, so failing well before that shows the option is used
+            Exception e = assertTimeoutPreemptively(Duration.ofSeconds(20),
+                    () -> assertThrows(Exception.class, () -> process(producer, new ChatScriptMessage("bob", null, "Hello"))));
+            assertInstanceOf(SocketTimeoutException.class, e.getCause());
+        }
     }
 
     @Test

@@ -62,8 +62,9 @@ public class ExecComponent extends DefaultComponent {
     private ExecBinding binding = new DefaultExecBinding();
     @Metadata(description = "The timeout, in milliseconds, for the command to finish. When the timeout is reached, the "
                             + "process is destroyed (Process.destroy()) and the message continues with the exit value of the "
-                            + "destroyed process: no exception is raised unless exitValues is set and does not contain that "
-                            + "value. The value must be positive. When not set, there is no timeout.")
+                            + "destroyed process and the CamelExecTimedOut header set to true: no exception is raised unless "
+                            + "exitValues is set and does not contain that value. The value must be positive. When not set, "
+                            + "there is no timeout.")
     private long timeout = NO_TIMEOUT;
 
     public ExecComponent() {
@@ -143,9 +144,9 @@ public class ExecComponent extends DefaultComponent {
 
     /**
      * The timeout, in milliseconds, for the command to finish. When the timeout is reached, the process is destroyed
-     * (Process.destroy()) and the message continues with the exit value of the destroyed process: no exception is
-     * raised unless exitValues is set and does not contain that value. The value must be positive. When not set, there
-     * is no timeout.
+     * (Process.destroy()) and the message continues with the exit value of the destroyed process and the
+     * CamelExecTimedOut header set to true: no exception is raised unless exitValues is set and does not contain that
+     * value. The value must be positive. When not set, there is no timeout.
      */
     public void setTimeout(long timeout) {
         if (timeout <= 0) {

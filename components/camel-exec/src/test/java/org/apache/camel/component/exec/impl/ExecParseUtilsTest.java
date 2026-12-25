@@ -20,8 +20,11 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import static org.apache.camel.component.exec.impl.ExecParseUtils.splitCommaSeparatedToListOfInts;
 import static org.apache.camel.component.exec.impl.ExecParseUtils.splitToWhiteSpaceSeparatedTokens;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for {@link ExecParseUtils}
@@ -87,4 +90,17 @@ public class ExecParseUtilsTest {
         assertEquals("puts \"Hello, world!\"", args.get(2));
     }
 
+    @Test
+    public void testCommaSeparatedIntsWithSpaces() {
+        assertEquals(List.of(0, 1), splitCommaSeparatedToListOfInts("0,1"));
+        assertEquals(List.of(0, 1), splitCommaSeparatedToListOfInts("0, 1"));
+        assertEquals(List.of(0, 1, 143), splitCommaSeparatedToListOfInts(" 0 , 1 ,143, "));
+    }
+
+    @Test
+    public void testCommaSeparatedIntsInvalid() {
+        IllegalArgumentException e
+                = assertThrows(IllegalArgumentException.class, () -> splitCommaSeparatedToListOfInts("0, one"));
+        assertTrue(e.getMessage().contains("one is not an integer"), e.getMessage());
+    }
 }

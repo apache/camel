@@ -113,8 +113,10 @@ public interface Aws2EventbridgeComponentBuilderFactory {
         /**
          * Whether the EventBridge client sends the requests to the URI of the
          * uriEndpointOverride option instead of the EventBridge endpoint of the
-         * region. The SQS client of the consumer then sends its requests to
-         * that URI too. It has no effect when uriEndpointOverride is not set.
+         * region. The SQS client of the consumer then sends its requests to the
+         * URI of the sqsUriEndpointOverride option, or to the URI of
+         * uriEndpointOverride when sqsUriEndpointOverride is not set. It has no
+         * effect when neither URI is set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -173,8 +175,9 @@ public interface Aws2EventbridgeComponentBuilderFactory {
         /**
          * The URI that the EventBridge client sends the requests to, for
          * example http://localhost:4566 for a local emulator. The SQS client of
-         * the consumer uses it too, so it must serve SQS as well. It is used
-         * only when overrideEndpoint is true.
+         * the consumer uses it too, so it must serve SQS as well, unless the
+         * sqsUriEndpointOverride option is set. It is used only when
+         * overrideEndpoint is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -356,6 +359,27 @@ public interface Aws2EventbridgeComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The URI that the SQS client of the consumer sends the requests to,
+         * instead of the URI of the uriEndpointOverride option. Set it when the
+         * EventBridge endpoint does not serve SQS, for example with a private
+         * endpoint (VPC endpoint) of EventBridge, which needs the private
+         * endpoint of SQS for the SQS client. It is used only when
+         * overrideEndpoint is true. If not set, the SQS client uses the URI of
+         * uriEndpointOverride.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: consumer (advanced)
+         * 
+         * &#64;param sqsUriEndpointOverride the value to set
+         * &#64;return the dsl builder
+         */
+        default Aws2EventbridgeComponentBuilder sqsUriEndpointOverride(java.lang.String sqsUriEndpointOverride) {
+            doSetProperty("sqsUriEndpointOverride", sqsUriEndpointOverride);
+            return this;
+        }
+    
         
         /**
          * Whether the producer should be started lazy (on the first message).
@@ -409,8 +433,10 @@ public interface Aws2EventbridgeComponentBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option is a:
          * &lt;code&gt;software.amazon.awssdk.services.eventbridge.EventBridgeClient&lt;/code&gt; type.
@@ -707,6 +733,7 @@ public interface Aws2EventbridgeComponentBuilderFactory {
             case "ruleName": getOrCreateConfiguration((EventbridgeComponent) component).setRuleName((java.lang.String) value); return true;
             case "visibilityTimeout": getOrCreateConfiguration((EventbridgeComponent) component).setVisibilityTimeout((int) value); return true;
             case "waitTimeSeconds": getOrCreateConfiguration((EventbridgeComponent) component).setWaitTimeSeconds((int) value); return true;
+            case "sqsUriEndpointOverride": getOrCreateConfiguration((EventbridgeComponent) component).setSqsUriEndpointOverride((java.lang.String) value); return true;
             case "lazyStartProducer": ((EventbridgeComponent) component).setLazyStartProducer((boolean) value); return true;
             case "autowiredEnabled": ((EventbridgeComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "eventbridgeClient": getOrCreateConfiguration((EventbridgeComponent) component).setEventbridgeClient((software.amazon.awssdk.services.eventbridge.EventBridgeClient) value); return true;

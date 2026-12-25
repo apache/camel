@@ -104,10 +104,12 @@ import static org.eclipse.californium.scandium.config.DtlsConfig.DTLS_RECOMMENDE
 public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLocation, HeaderFilterStrategyAware {
     final static Logger LOGGER = LoggerFactory.getLogger(CoAPEndpoint.class);
     @UriPath(description = "The CoAP URI, such as coap://localhost:5683/sensors/temperature. A consumer listens on the port"
-                           + " of the URI on all network interfaces (5684 when the URI has no port, whatever the scheme) and"
+                           + " of the URI on all network interfaces (when the URI has no port, the default port of the scheme:"
+                           + " 5683 for coap and coap+tcp, 5684 for coaps and coaps+tcp) and"
                            + " serves the resource at its path, where a path segment in braces, such as {id}, matches any"
                            + " segment and sets a header of that name. A producer and an observe consumer send their"
-                           + " requests to this URI.")
+                           + " requests to this URI, without its query: the options of the endpoint are not sent to the"
+                           + " server.")
     private URI uri;
     @UriParam(label = "consumer", enums = "DELETE,GET,POST,PUT", multiEnum = true,
               description = "Comma-separated list of the request methods that the consumer answers; a request with another"
@@ -270,9 +272,10 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
 
     /**
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A consumer listens on the port of the URI on all
-     * network interfaces (5684 when the URI has no port, whatever the scheme) and serves the resource at its path,
-     * where a path segment in braces, such as {id}, matches any segment and sets a header of that name. A producer and
-     * an observe consumer send their requests to this URI.
+     * network interfaces (when the URI has no port, the default port of the scheme: 5683 for coap and coap+tcp, 5684
+     * for coaps and coaps+tcp) and serves the resource at its path, where a path segment in braces, such as {id},
+     * matches any segment and sets a header of that name. A producer and an observe consumer send their requests to
+     * this URI, without its query: the options of the endpoint are not sent to the server.
      */
     public void setUri(URI u) {
         uri = u;
@@ -701,7 +704,9 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
     }
 
     public CoapClient createCoapClient(URI uri) throws IOException, GeneralSecurityException {
-        CoapClient client = new CoapClient(uri);
+        // the query of the endpoint URI holds the Camel options of the endpoint (an unknown option fails the creation of
+        // the endpoint), which must not be sent to the server as Uri-Query options
+        CoapClient client = new CoapClient(withoutQuery(uri));
 
         CoapEndpoint.Builder builder = new CoapEndpoint.Builder();
         Configuration config = component.loadConfiguration();
@@ -711,10 +716,10 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         if (CoAPEndpoint.enableDTLS(uri)) {
             DTLSConnector connector = createDTLSConnector(null, true, config);
             builder.setConnector(connector);
-        } else if (CoAPEndpoint.enableTCP(getUri())) {
+        } else if (CoAPEndpoint.enableTCP(uri)) {
             TcpClientConnector tcpConnector;
             // TLS + TCP
-            if (getUri().getScheme().startsWith("coaps")) {
+            if (uri.getScheme().startsWith("coaps")) {
                 SSLContextParameters params = getSslContextParameters();
                 if (params == null) {
                     params = new SSLContextParameters();
@@ -728,5 +733,19 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
         }
         client.setEndpoint(builder.build());
         return client;
+    }
+
+    /**
+     * The URI without its query and fragment (a #bean reference in the query of an endpoint URI is parsed as a
+     * fragment).
+     */
+    static String withoutQuery(URI uri) {
+        String answer = uri.toString();
+        int idx = answer.indexOf('?');
+        int fragment = answer.indexOf('#');
+        if (fragment != -1 && (idx == -1 || fragment < idx)) {
+            idx = fragment;
+        }
+        return idx == -1 ? answer : answer.substring(0, idx);
     }
 }

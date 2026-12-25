@@ -2573,6 +2573,7 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("ignoreFirstRecord", def.getIgnoreFirstRecord(), "true");
         doWriteAttribute("allowShortLines", def.getAllowShortLines(), null);
         doWriteAttribute("ignoreExtraColumns", def.getIgnoreExtraColumns(), null);
+        doWriteAttribute("failOnError", def.getFailOnError(), null);
         doWriteAttribute("textQualifier", def.getTextQualifier(), null);
         doWriteAttribute("parserFactory", def.getParserFactory(), null);
         endElement(name);
