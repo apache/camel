@@ -16,11 +16,17 @@
  */
 package org.apache.camel.component.thymeleaf;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public class ThymeleafResourceUriTest extends ThymeleafAbstractBaseTest {
+
+    private static final String DIR = "org/apache/camel/component/thymeleaf/";
 
     @Test
     public void testThymeleaf() throws Exception {
@@ -36,6 +42,17 @@ public class ThymeleafResourceUriTest extends ThymeleafAbstractBaseTest {
         mock.assertIsSatisfied();
     }
 
+    @Test
+    public void testResourceUriHeaderKeepsThePrefix() {
+        Exchange exchange = template.request("direct:prefix", e -> {
+            basicHeaderProcessor.process(e);
+            e.getIn().setBody(SPAZZ_TESTING_SERVICE);
+            e.getIn().setHeader(ThymeleafConstants.THYMELEAF_RESOURCE_URI, "letter.html");
+        });
+        assertNull(exchange.getException());
+        assertTrue(exchange.getMessage().getBody(String.class).contains(THANK_YOU_FOR_YOUR_ORDER));
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -45,6 +62,9 @@ public class ThymeleafResourceUriTest extends ThymeleafAbstractBaseTest {
                         .setBody(simple(SPAZZ_TESTING_SERVICE))
                         .to("thymeleaf:dontcare?allowTemplateFromHeader=true&allowContextMapAll=true&resolver=CLASS_LOADER")
                         .to(MOCK_RESULT);
+
+                from("direct:prefix").to(
+                        "thymeleaf:" + DIR + "?allowTemplateFromHeader=true&allowContextMapAll=true&prefix=" + DIR);
             }
         };
     }
