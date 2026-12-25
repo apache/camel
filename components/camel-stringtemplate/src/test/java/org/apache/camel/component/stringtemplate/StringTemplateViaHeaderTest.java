@@ -87,6 +87,27 @@ public class StringTemplateViaHeaderTest extends CamelTestSupport {
         assertEquals("Dear Willem. You ordered item 8 on Tuesday.", response.getMessage().getBody());
     }
 
+    @Test
+    public void testByHeaderUriKeepsTheOptions() {
+        Exchange response = template.request("direct:d", exchange -> {
+            exchange.getIn().setBody("Monday");
+            exchange.getIn().setHeader("name", "Christian");
+            exchange.getIn().setHeader(StringTemplateConstants.STRINGTEMPLATE_RESOURCE_URI,
+                    "org/apache/camel/component/stringtemplate/template.tm");
+            exchange.setProperty("item", "7");
+        });
+        assertEquals("Dear Christian. You ordered item 7 on Monday.", response.getMessage().getBody());
+
+        StringTemplateEndpoint endpoint = context.getEndpoint(
+                "string-template:true?allowTemplateFromHeader=true&allowContextMapAll=true",
+                StringTemplateEndpoint.class);
+        StringTemplateEndpoint other = endpoint.findOrCreateEndpoint(endpoint.getEndpointUri(),
+                "org/apache/camel/component/stringtemplate/template.tm");
+        assertEquals("org/apache/camel/component/stringtemplate/template.tm", other.getResourceUri());
+        assertTrue(other.isAllowTemplateFromHeader());
+        assertTrue(other.isAllowContextMapAll());
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -96,6 +117,7 @@ public class StringTemplateViaHeaderTest extends CamelTestSupport {
                 from("direct:b").to(
                         "string-template:dummy?allowTemplateFromHeader=true");
                 from("direct:c").to(TEMPLATE_URI);
+                from("direct:d").to("string-template:true?allowTemplateFromHeader=true&allowContextMapAll=true");
             }
         };
     }

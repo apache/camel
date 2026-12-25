@@ -34,6 +34,7 @@ import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
@@ -415,7 +416,11 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
     }
 
     public ThymeleafEndpoint findOrCreateEndpoint(String uri, String newResourceUri) {
-        String newUri = uri.replace(getResourceUri(), newResourceUri);
+        // build the new uri from the scheme, the new resource uri and the query, so that options
+        // that contain the resource uri as text (such as prefix=templates/) are not changed as well
+        String scheme = StringHelper.before(uri, ":");
+        String query = StringHelper.after(uri, "?");
+        String newUri = scheme + ":" + newResourceUri + (query != null ? "?" + query : "");
         log.debug("Getting endpoint with URI: {}", newUri);
         return getCamelContext().getEndpoint(newUri, ThymeleafEndpoint.class);
     }

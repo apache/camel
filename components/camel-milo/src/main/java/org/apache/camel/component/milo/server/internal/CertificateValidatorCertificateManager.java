@@ -19,10 +19,11 @@ package org.apache.camel.component.milo.server.internal;
 import java.security.KeyPair;
 import java.security.cert.X509Certificate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
-import org.eclipse.milo.opcua.stack.core.security.CertificateFactory;
 import org.eclipse.milo.opcua.stack.core.security.CertificateGroup;
 import org.eclipse.milo.opcua.stack.core.security.CertificateManager;
 import org.eclipse.milo.opcua.stack.core.security.CertificateQuarantine;
@@ -38,14 +39,17 @@ import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
  * With Eclipse Milo 1.x, the server validates the certificate of a client with the validator of the certificate group
  * of the server certificate, see {@link CertificateGroup#getCertificateValidator()}.
  * <p>
- * The default methods {@code getDefaultApplicationGroup}, {@code getDefaultUserTokenGroup} and
- * {@code getDefaultHttpsGroup} of {@link CertificateManager} are not overridden: they call
- * {@link #getCertificateGroup(NodeId)}, which wraps the group.
+ * The default methods {@code getDefaultApplicationGroup}, {@code getDefaultUserTokenGroup},
+ * {@code getDefaultHttpsGroup}, {@code getCertificateIdentities} and {@code getRejectedCertificates} of
+ * {@link CertificateManager} are not overridden: they call {@link #getCertificateGroup(NodeId)} or
+ * {@link #getCertificateGroups()}, which wrap the groups. A group is always wrapped by the same instance, so the server
+ * can compare the groups it gets.
  */
 public final class CertificateValidatorCertificateManager implements CertificateManager {
 
     private final CertificateManager delegate;
     private final CertificateValidator certificateValidator;
+    private final Map<CertificateGroup, ValidatorCertificateGroup> groups = new ConcurrentHashMap<>();
 
     public CertificateValidatorCertificateManager(final CertificateManager delegate,
                                                   final CertificateValidator certificateValidator) {
@@ -87,19 +91,27 @@ public final class CertificateValidatorCertificateManager implements Certificate
     }
 
     @Override
+    public Optional<NodeId> getCertificateGroupId(final CertificateGroup certificateGroup) {
+        return delegate.getCertificateGroupId(unwrap(certificateGroup));
+    }
+
+    @Override
     public List<CertificateGroup> getCertificateGroups() {
         return delegate.getCertificateGroups().stream().map(this::wrap).toList();
     }
 
-    @Override
-    public CertificateQuarantine getCertificateQuarantine() {
-        return delegate.getCertificateQuarantine();
-    }
-
     private CertificateGroup wrap(final CertificateGroup group) {
-        return new ValidatorCertificateGroup(group, certificateValidator);
+        return groups.computeIfAbsent(group, g -> new ValidatorCertificateGroup(g, certificateValidator));
     }
 
+    private static CertificateGroup unwrap(final CertificateGroup group) {
+        return group instanceof ValidatorCertificateGroup validatorGroup ? validatorGroup.delegate : group;
+    }
+
+    /**
+     * The default method {@code getCertificateIdentities} is not overridden: the identities it builds refer to this
+     * group, so the server validates with {@link #getCertificateValidator()}.
+     */
     private static final class ValidatorCertificateGroup implements CertificateGroup {
 
         private final CertificateGroup delegate;
@@ -108,11 +120,6 @@ public final class CertificateValidatorCertificateManager implements Certificate
         private ValidatorCertificateGroup(final CertificateGroup delegate, final CertificateValidator certificateValidator) {
             this.delegate = delegate;
             this.certificateValidator = certificateValidator;
-        }
-
-        @Override
-        public NodeId getCertificateGroupId() {
-            return delegate.getCertificateGroupId();
         }
 
         @Override
@@ -126,8 +133,18 @@ public final class CertificateValidatorCertificateManager implements Certificate
         }
 
         @Override
+        public CertificateQuarantine getCertificateQuarantine() {
+            return delegate.getCertificateQuarantine();
+        }
+
+        @Override
         public List<Entry> getCertificateEntries() {
             return delegate.getCertificateEntries();
+        }
+
+        @Override
+        public boolean hasCertificate(final NodeId certificateTypeId) throws Exception {
+            return delegate.hasCertificate(certificateTypeId);
         }
 
         @Override
@@ -145,11 +162,6 @@ public final class CertificateValidatorCertificateManager implements Certificate
                 final NodeId certificateTypeId, final KeyPair keyPair, final X509Certificate[] certificateChain)
                 throws Exception {
             delegate.updateCertificate(certificateTypeId, keyPair, certificateChain);
-        }
-
-        @Override
-        public CertificateFactory getCertificateFactory() {
-            return delegate.getCertificateFactory();
         }
 
         @Override

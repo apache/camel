@@ -33,11 +33,8 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.eclipse.milo.opcua.stack.core.StatusCodes;
 import org.eclipse.milo.opcua.stack.core.UaException;
 import org.eclipse.milo.opcua.stack.core.security.CertificateValidator;
-import org.eclipse.milo.opcua.stack.core.security.DefaultApplicationGroup;
+import org.eclipse.milo.opcua.stack.core.security.DefaultCertificateGroup;
 import org.eclipse.milo.opcua.stack.core.security.DefaultCertificateManager;
-import org.eclipse.milo.opcua.stack.core.security.MemoryCertificateQuarantine;
-import org.eclipse.milo.opcua.stack.core.security.MemoryCertificateStore;
-import org.eclipse.milo.opcua.stack.core.security.MemoryTrustListManager;
 import org.eclipse.milo.opcua.stack.core.security.SecurityPolicy;
 import org.junit.jupiter.api.Test;
 
@@ -78,13 +75,12 @@ class ServerClientCertificateValidatorTest extends AbstractMiloServerTest {
         super.configureMiloServer(server);
 
         // the certificate group of the server accepts any client, so only the custom validator can reject one
-        final DefaultApplicationGroup certificateGroup = DefaultApplicationGroup.createAndInitialize(
-                new MemoryTrustListManager(), new MemoryCertificateStore(), new TestCertificateFactory(),
-                new CertificateValidator.InsecureCertificateValidator());
+        final DefaultCertificateGroup certificateGroup
+                = TestCertificateFactory.createCertificateGroup(new CertificateValidator.InsecureCertificateValidator());
 
         server.setApplicationUri("urn:eclipse:milo:test");
-        server.setCertificateManager(new DefaultCertificateManager(new MemoryCertificateQuarantine(), certificateGroup));
-        server.setCertificate(certificateGroup.getCertificateEntries().get(0).certificateChain[0]);
+        server.setCertificateManager(new DefaultCertificateManager(certificateGroup));
+        server.setCertificate(certificateGroup.getCertificateEntries().get(0).certificateChain()[0]);
         server.setCertificateValidator(this.certificateValidator);
         server.setSecurityPolicies(EnumSet.of(SecurityPolicy.Basic256Sha256));
         server.setUsernameSecurityPolicyUri(SecurityPolicy.Basic256Sha256);

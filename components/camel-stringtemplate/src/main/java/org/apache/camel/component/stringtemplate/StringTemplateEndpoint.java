@@ -31,6 +31,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 import org.stringtemplate.v4.NoIndentWriter;
 import org.stringtemplate.v4.ST;
 import org.stringtemplate.v4.STGroup;
@@ -127,7 +128,11 @@ public class StringTemplateEndpoint extends ResourceEndpoint {
     }
 
     public StringTemplateEndpoint findOrCreateEndpoint(String uri, String newResourceUri) {
-        String newUri = uri.replace(getResourceUri(), newResourceUri);
+        // only replace the resource URI (the path) and keep the scheme and the options of this endpoint, as the
+        // resource URI can also be part of the scheme or an option, such as string-template:true?allowContextMapAll=true
+        String scheme = StringHelper.before(uri, ":");
+        String query = StringHelper.after(uri, "?");
+        String newUri = scheme + ":" + newResourceUri + (query != null ? "?" + query : "");
         log.debug("Getting endpoint with URI: {}", newUri);
         return getCamelContext().getEndpoint(newUri, StringTemplateEndpoint.class);
     }

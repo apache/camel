@@ -16,11 +16,22 @@
  */
 package org.apache.camel.component.openfeature;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 
 @UriParams
 public class OpenFeatureConfiguration implements Cloneable {
+
+    /**
+     * The options that set up the provider of a domain, which all the endpoints of the domain share.
+     */
+    static final List<String> PROVIDER_OPTIONS
+            = List.of("provider", "host", "port", "tls", "certPath", "deadline", "flags", "flagsResource");
 
     @UriParam(label = "common",
               description = "The flag key of the feature flag to evaluate. The CamelOpenFeatureFlagKey header (or an exchange"
@@ -97,7 +108,10 @@ public class OpenFeatureConfiguration implements Cloneable {
               description = "The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is"
                             + " optional). When not set, a FeatureProvider bean named flags is used when there is one, and"
                             + " otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd"
-                            + " options do not apply to a provider bean.")
+                            + " options do not apply to a provider bean. A provider bean, also the bean named flags, belongs to"
+                            + " the application: Camel does not shut it down when the component stops. Because of a limitation"
+                            + " of the OpenFeature SDK, the events of a provider bean (such as configuration changed or stale)"
+                            + " are not forwarded to the OpenFeature API.")
     private String provider;
 
     @UriParam(label = "common", defaultValue = "false",
@@ -257,7 +271,10 @@ public class OpenFeatureConfiguration implements Cloneable {
     /**
      * The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not
      * set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd
-     * provider from flags, flagsResource or host. The flagd options do not apply to a provider bean.
+     * provider from flags, flagsResource or host. The flagd options do not apply to a provider bean. A provider bean,
+     * also the bean named flags, belongs to the application: Camel does not shut it down when the component stops.
+     * Because of a limitation of the OpenFeature SDK, the events of a provider bean (such as configuration changed or
+     * stale) are not forwarded to the OpenFeature API.
      */
     public void setProvider(String provider) {
         this.provider = provider;
@@ -282,6 +299,56 @@ public class OpenFeatureConfiguration implements Cloneable {
             return (OpenFeatureConfiguration) clone();
         } catch (CloneNotSupportedException e) {
             throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * The name of the provider option for an endpoint parameter name (ignoring case), or null when the parameter is not
+     * a provider option.
+     */
+    static String providerOptionName(String parameter) {
+        for (String name : PROVIDER_OPTIONS) {
+            if (name.toLowerCase(Locale.ROOT).equals(parameter.toLowerCase(Locale.ROOT))) {
+                return name;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The values of the provider options, in the order of {@link #PROVIDER_OPTIONS}. A value that is not set is null,
+     * and the provider bean name has no leading #.
+     */
+    Map<String, String> providerOptions() {
+        Map<String, String> answer = new LinkedHashMap<>();
+        answer.put("provider", provider != null && provider.startsWith("#") ? provider.substring(1) : provider);
+        answer.put("host", host);
+        answer.put("port", String.valueOf(port));
+        answer.put("tls", String.valueOf(tls));
+        answer.put("certPath", certPath);
+        answer.put("deadline", String.valueOf(deadline));
+        answer.put("flags", flags);
+        answer.put("flagsResource", flagsResource);
+        return answer;
+    }
+
+    /**
+     * Sets the provider options, given with the names and values of {@link #providerOptions()}.
+     */
+    void applyProviderOptions(Map<String, String> options) {
+        for (Map.Entry<String, String> option : options.entrySet()) {
+            String value = option.getValue();
+            switch (option.getKey()) {
+                case "provider" -> provider = value;
+                case "host" -> host = value;
+                case "port" -> port = Integer.parseInt(value);
+                case "tls" -> tls = Boolean.parseBoolean(value);
+                case "certPath" -> certPath = value;
+                case "deadline" -> deadline = Integer.parseInt(value);
+                case "flags" -> flags = value;
+                case "flagsResource" -> flagsResource = value;
+                default -> throw new IllegalArgumentException("Not a provider option: " + option.getKey());
+            }
         }
     }
 
