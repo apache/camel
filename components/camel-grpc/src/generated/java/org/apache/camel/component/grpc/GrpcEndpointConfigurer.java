@@ -40,6 +40,8 @@ public class GrpcEndpointConfigurer extends PropertyConfigurerSupport implements
         case "forwardOnCompleted": target.getConfiguration().setForwardOnCompleted(property(camelContext, boolean.class, value)); return true;
         case "forwardonerror":
         case "forwardOnError": target.getConfiguration().setForwardOnError(property(camelContext, boolean.class, value)); return true;
+        case "headerfilterstrategy":
+        case "headerFilterStrategy": target.getConfiguration().setHeaderFilterStrategy(property(camelContext, org.apache.camel.spi.HeaderFilterStrategy.class, value)); return true;
         case "inheritexchangepropertiesforreplies":
         case "inheritExchangePropertiesForReplies": target.getConfiguration().setInheritExchangePropertiesForReplies(property(camelContext, boolean.class, value)); return true;
         case "initialflowcontrolwindow":
@@ -135,6 +137,8 @@ public class GrpcEndpointConfigurer extends PropertyConfigurerSupport implements
         case "forwardOnCompleted": return boolean.class;
         case "forwardonerror":
         case "forwardOnError": return boolean.class;
+        case "headerfilterstrategy":
+        case "headerFilterStrategy": return org.apache.camel.spi.HeaderFilterStrategy.class;
         case "inheritexchangepropertiesforreplies":
         case "inheritExchangePropertiesForReplies": return boolean.class;
         case "initialflowcontrolwindow":
@@ -231,6 +235,8 @@ public class GrpcEndpointConfigurer extends PropertyConfigurerSupport implements
         case "forwardOnCompleted": return target.getConfiguration().isForwardOnCompleted();
         case "forwardonerror":
         case "forwardOnError": return target.getConfiguration().isForwardOnError();
+        case "headerfilterstrategy":
+        case "headerFilterStrategy": return target.getConfiguration().getHeaderFilterStrategy();
         case "inheritexchangepropertiesforreplies":
         case "inheritExchangePropertiesForReplies": return target.getConfiguration().isInheritExchangePropertiesForReplies();
         case "initialflowcontrolwindow":

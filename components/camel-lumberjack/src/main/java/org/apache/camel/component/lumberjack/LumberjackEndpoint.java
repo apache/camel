@@ -24,6 +24,7 @@ import javax.net.ssl.SSLContext;
 import org.apache.camel.Category;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
+import org.apache.camel.component.lumberjack.io.LumberjackServer;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -48,8 +49,8 @@ public class LumberjackEndpoint extends DefaultEndpoint {
     static final long DEFAULT_MAX_DECOMPRESSED_SIZE = 134217728L;
 
     @UriPath(description = "The host name or IP address of the network interface to listen on for the connections of"
-                           + " the Lumberjack clients, such as 0.0.0.0 to listen on all the interfaces. An IPv6 address literal"
-                           + " is not supported, as the first colon ends the host.")
+                           + " the Lumberjack clients, such as 0.0.0.0 to listen on all the interfaces. Enclose an IPv6"
+                           + " address literal in brackets, such as [::1] or [::].")
     @Metadata(required = true)
     private final String host;
     @UriPath(description = "The TCP port to listen on for the connections of the Lumberjack clients. 0 lets the"
@@ -77,6 +78,19 @@ public class LumberjackEndpoint extends DefaultEndpoint {
                             + " closed. This bounds how much memory a single compressed frame can expand into. Use 0 or a"
                             + " negative value for no limit.")
     private long maxDecompressedSize = DEFAULT_MAX_DECOMPRESSED_SIZE;
+    @UriParam(label = "consumer,advanced", defaultValue = "" + LumberjackServer.DEFAULT_WORKER_COUNT,
+              description = "The number of threads of the worker EventLoopGroup, which does the I/O of the connections"
+                            + " and decodes their frames. Must be at least 1.")
+    private int workerCount = LumberjackServer.DEFAULT_WORKER_COUNT;
+    @UriParam(label = "consumer,advanced", defaultValue = "" + LumberjackServer.DEFAULT_MAXIMUM_POOL_SIZE,
+              description = "The number of threads of the EventExecutorGroup that the consumer uses to route the messages,"
+                            + " which keeps the messages of a connection in order and keeps the Netty event loop free when"
+                            + " the route blocks. Must be at least 1.")
+    private int maximumPoolSize = LumberjackServer.DEFAULT_MAXIMUM_POOL_SIZE;
+    @UriParam(label = "consumer,advanced", defaultValue = "" + LumberjackServer.DEFAULT_BACKLOG,
+              description = "The maximum number of incoming connections that wait to be accepted by the TCP server"
+                            + " (SO_BACKLOG). The operating system may limit it. Must be at least 1.")
+    private int backlog = LumberjackServer.DEFAULT_BACKLOG;
 
     public LumberjackEndpoint(String endpointUri, LumberjackComponent component, String host, int port) {
         super(endpointUri, component);
@@ -96,7 +110,18 @@ public class LumberjackEndpoint extends DefaultEndpoint {
 
     @Override
     public LumberjackConsumer createConsumer(Processor processor) throws Exception {
-        return new LumberjackConsumer(this, processor, host, port, provideSSLContext(), maxFrameSize, maxDecompressedSize);
+        LumberjackConsumer consumer
+                = new LumberjackConsumer(this, processor, host, port, provideSSLContext(), maxFrameSize, maxDecompressedSize);
+        configureConsumer(consumer);
+        return consumer;
+    }
+
+    public String getHost() {
+        return host;
+    }
+
+    public int getPort() {
+        return port;
     }
 
     public SSLContextParameters getSslContextParameters() {
@@ -140,6 +165,42 @@ public class LumberjackEndpoint extends DefaultEndpoint {
      */
     public void setMaxDecompressedSize(long maxDecompressedSize) {
         this.maxDecompressedSize = maxDecompressedSize;
+    }
+
+    public int getWorkerCount() {
+        return workerCount;
+    }
+
+    /**
+     * The number of threads of the worker EventLoopGroup, which does the I/O of the connections and decodes their
+     * frames. Must be at least 1.
+     */
+    public void setWorkerCount(int workerCount) {
+        this.workerCount = workerCount;
+    }
+
+    public int getMaximumPoolSize() {
+        return maximumPoolSize;
+    }
+
+    /**
+     * The number of threads of the EventExecutorGroup that the consumer uses to route the messages, which keeps the
+     * messages of a connection in order and keeps the Netty event loop free when the route blocks. Must be at least 1.
+     */
+    public void setMaximumPoolSize(int maximumPoolSize) {
+        this.maximumPoolSize = maximumPoolSize;
+    }
+
+    public int getBacklog() {
+        return backlog;
+    }
+
+    /**
+     * The maximum number of incoming connections that wait to be accepted by the TCP server (SO_BACKLOG). The operating
+     * system may limit it. Must be at least 1.
+     */
+    public void setBacklog(int backlog) {
+        this.backlog = backlog;
     }
 
     private SSLContext provideSSLContext() throws GeneralSecurityException, IOException {
