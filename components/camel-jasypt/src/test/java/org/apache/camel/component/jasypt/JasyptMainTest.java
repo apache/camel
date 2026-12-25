@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * CAMEL-22347: camel-jasypt configured with the camel.component.jasypt options (as with Spring Boot) in Camel Main.
+ * CAMEL-22347: camel-jasypt configured with the camel.security.jasypt options (as with Spring Boot) in Camel Main.
  */
 class JasyptMainTest {
 
@@ -73,7 +73,7 @@ class JasyptMainTest {
     @Test
     public void testEarlyDecryptionDisabled() {
         main = newMain("secret");
-        main.addInitialProperty("camel.component.jasypt.early-decryption-enabled", "false");
+        main.addInitialProperty("camel.security.jasypt.early-decryption-enabled", "false");
         main.addInitialProperty("my.secret", encrypted("secret", null, "tiger"));
         String lion = encrypted("secret", null, "lion");
         main.addInitialProperty("camel.beans.myBean.secret", lion);
@@ -90,8 +90,8 @@ class JasyptMainTest {
     @Test
     public void testDisabled() {
         main = new Main();
-        main.addInitialProperty("camel.component.jasypt.enabled", "false");
-        main.addInitialProperty("camel.component.jasypt.password", "secret");
+        main.addInitialProperty("camel.security.jasypt.enabled", "false");
+        main.addInitialProperty("camel.security.jasypt.password", "secret");
         String tiger = encrypted("secret", null, "tiger");
         main.addInitialProperty("my.secret", tiger);
         main.start();
@@ -106,8 +106,8 @@ class JasyptMainTest {
         // the default algorithm of camel-jasypt-starter, which needs an initialization vector
         String algorithm = "PBEWITHHMACSHA256ANDAES_256";
         main = newMain("secret");
-        main.addInitialProperty("camel.component.jasypt.algorithm", algorithm);
-        main.addInitialProperty("camel.component.jasypt.random-salt-generator-algorithm", "SHA1PRNG");
+        main.addInitialProperty("camel.security.jasypt.algorithm", algorithm);
+        main.addInitialProperty("camel.security.jasypt.random-salt-generator-algorithm", "SHA1PRNG");
         main.addInitialProperty("my.secret", encrypted("secret", algorithm, "tiger"));
         main.addInitialProperty("camel.beans.myBean.secret", encrypted("secret", algorithm, "lion"));
         main.start();
@@ -119,10 +119,38 @@ class JasyptMainTest {
     }
 
     @Test
+    public void testConfiguredInJava() {
+        main = newMain(null);
+        main.configure().securityConfig().jasypt().withPassword("secret");
+        main.addInitialProperty("my.secret", encrypted("secret", null, "tiger"));
+        main.addInitialProperty("camel.beans.myBean.secret", encrypted("secret", null, "lion"));
+        main.start();
+
+        CamelContext context = main.getCamelContext();
+        assertInstanceOf(JasyptPropertiesParser.class, parser(context));
+        assertEquals("tiger", context.resolvePropertyPlaceholders("{{my.secret}}"));
+        JasyptMainBean bean = context.getRegistry().lookupByNameAndType("myBean", JasyptMainBean.class);
+        assertEquals("lion", bean.getSecret());
+    }
+
+    @Test
+    public void testWithOtherSecurityOptions() {
+        // the camel.security.jasypt options are a group of their own in camel.security, so the other options of
+        // camel.security still apply: the plain-text master password is allowed (see testProdProfilePlainTextPassword)
+        main = newMain("secret");
+        main.addInitialProperty("camel.main.profile", "prod");
+        main.addInitialProperty("camel.security.secretPolicy", "allow");
+        main.addInitialProperty("my.secret", encrypted("secret", null, "tiger"));
+        main.start();
+
+        assertEquals("tiger", main.getCamelContext().resolvePropertyPlaceholders("{{my.secret}}"));
+    }
+
+    @Test
     public void testPlainValuesNeedNoPassword() {
         // the password is only needed to decrypt
         main = new Main();
-        main.addInitialProperty("camel.component.jasypt.algorithm", "PBEWithMD5AndDES");
+        main.addInitialProperty("camel.security.jasypt.algorithm", "PBEWithMD5AndDES");
         main.addInitialProperty("camel.beans.myBean", "#class:" + JasyptMainBean.class.getName());
         main.addInitialProperty("camel.beans.myBean.secret", "lion");
         main.start();
@@ -144,16 +172,16 @@ class JasyptMainTest {
     @Test
     public void testUnknownOption() {
         main = newMain("secret");
-        main.addInitialProperty("camel.component.jasypt.unknown", "foo");
+        main.addInitialProperty("camel.security.jasypt.unknown", "foo");
 
         Exception e = assertThrows(Exception.class, main::start);
-        assertTrue(hasMessage(e, "camel.component.jasypt.unknown"), "Unexpected error: " + e);
+        assertTrue(hasMessage(e, "camel.security.jasypt.unknown"), "Unexpected error: " + e);
     }
 
     @Test
     public void testPasswordFromFileConfigurations(@TempDir Path dir) throws Exception {
         // a mounted file, such as a Kubernetes secret
-        Files.writeString(dir.resolve("jasypt.properties"), "camel.component.jasypt.password = secret\n");
+        Files.writeString(dir.resolve("jasypt.properties"), "camel.security.jasypt.password = secret\n");
         main = newMain(null);
         main.addInitialProperty("camel.main.fileConfigurations", dir + "/*.properties");
         main.addInitialProperty("my.secret", encrypted("secret", null, "tiger"));
@@ -193,13 +221,13 @@ class JasyptMainTest {
         main.addInitialProperty("camel.main.profile", "prod");
 
         Exception e = assertThrows(Exception.class, main::start);
-        assertTrue(hasMessage(e, "[camel.component.jasypt.password]"), "Unexpected error: " + e);
+        assertTrue(hasMessage(e, "[camel.security.jasypt.password]"), "Unexpected error: " + e);
     }
 
     private static Main newMain(String password) {
         Main main = new Main();
         if (password != null) {
-            main.addInitialProperty("camel.component.jasypt.password", password);
+            main.addInitialProperty("camel.security.jasypt.password", password);
         }
         main.addInitialProperty("camel.beans.myBean", "#class:" + JasyptMainBean.class.getName());
         main.addInitialProperty("camel.beans.myBean.placeholder", "{{?my.secret}}");

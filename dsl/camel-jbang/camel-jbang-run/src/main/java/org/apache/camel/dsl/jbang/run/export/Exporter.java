@@ -556,7 +556,7 @@ abstract class Exporter {
                 answer.add("camel:lra");
             }
             // automatic add needed dependencies when jasypt is configured
-            if (prop.stringPropertyNames().stream().anyMatch(k -> k.startsWith("camel.component.jasypt."))) {
+            if (prop.stringPropertyNames().stream().anyMatch(k -> k.startsWith("camel.security.jasypt."))) {
                 answer.add("camel:jasypt");
             }
         }

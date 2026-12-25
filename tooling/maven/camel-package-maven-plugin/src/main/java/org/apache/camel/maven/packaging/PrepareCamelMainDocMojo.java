@@ -112,9 +112,8 @@ public class PrepareCamelMainDocMojo extends AbstractGeneratorMojo {
             for (MainModel.MainGroupModel group : model.getGroups()) {
                 Map<String, Object> root = new HashMap<>();
                 root.put("group", group);
-                root.put("options", model.getOptions().stream()
-                        .filter(o -> o.getName().startsWith(group.getName()))
-                        .toList());
+                // the options of a nested group (such as camel.security.jasypt) are in a table of their own
+                root.put("options", model.getGroupOptions(group));
                 String eval
                         = (String) TemplateRuntime.eval(template, root, Collections.singletonMap("util", MvelHelper.INSTANCE));
                 sb.append(eval);

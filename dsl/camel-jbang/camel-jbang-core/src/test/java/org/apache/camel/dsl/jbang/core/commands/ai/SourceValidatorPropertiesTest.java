@@ -65,6 +65,21 @@ public class SourceValidatorPropertiesTest {
                 .contains("the options are");
     }
 
+    /**
+     * CAMEL-28871: the camel-jasypt options are a group nested in camel.security, known to the catalog.
+     */
+    @Test
+    void jasyptOptionsAreKnown() {
+        List<String> msgs = SourceValidator.validateProperties("""
+                camel.security.jasypt.password=sysenv:CAMEL_ENCRYPTION_PASSWORD
+                camel.security.jasypt.random-iv-generator-algorithm=SHA1PRNG
+                camel.security.policy=warn
+                camel.security.jasypt.algoritm=PBEWITHHMACSHA256ANDAES_256
+                """, catalog, null);
+        assertThat(msgs).hasSize(1);
+        assertThat(msgs.get(0)).startsWith("Line 4:").contains("algoritm");
+    }
+
     @Test
     void wrongMainKeyGetsTheClosestOption() {
         List<String> msgs = SourceValidator.validateProperties("""
