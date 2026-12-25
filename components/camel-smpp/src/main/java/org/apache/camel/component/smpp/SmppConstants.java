@@ -40,7 +40,8 @@ public interface SmppConstants {
      * The command to send: SubmitSm (the default when the header is missing), ReplaceSm, QuerySm, SubmitMulti, CancelSm
      * or DataSm. The names are case-sensitive, and any other value fails.
      */
-    @Metadata(description = "The command to send: SubmitSm (the default when the header is missing), ReplaceSm, QuerySm,\n" +
+    @Metadata(label = "producer",
+              description = "The command to send: SubmitSm (the default when the header is missing), ReplaceSm, QuerySm,\n" +
                             "SubmitMulti, CancelSm or DataSm. The names are case-sensitive, and any other value fails.",
               javaType = "String")
     String COMMAND = "CamelSmppCommand";
@@ -65,8 +66,7 @@ public interface SmppConstants {
      * option; with an 8-bit value, the body is sent as bytes, for ReplaceSm too. The consumer sets it to the
      * data_coding of a received DeliverSm or DataSm.
      */
-    @Metadata(label = "producer",
-              description = "For the producer, the data_coding to send with SubmitSm, SubmitMulti and DataSm, which replaces"
+    @Metadata(description = "For the producer, the data_coding to send with SubmitSm, SubmitMulti and DataSm, which replaces"
                             + " the dataCoding option; with an 8-bit value, the body is sent as bytes, for ReplaceSm too. The"
                             + " consumer sets it to the data_coding of a received DeliverSm or DataSm.",
               javaType = "Byte")
@@ -93,12 +93,13 @@ public interface SmppConstants {
     String DELIVERED = "CamelSmppDelivered";
     /**
      * For the producer, the destination address for SubmitSm, CancelSm and DataSm, or a list of destination addresses
-     * for SubmitMulti, which replaces the destAddr option. The consumer sets it to the destination address of a
-     * received DeliverSm or DataSm.
+     * for SubmitMulti (a List, or a String with the addresses separated by comma), which replaces the destAddr option.
+     * The consumer sets it to the destination address of a received DeliverSm or DataSm.
      */
     @Metadata(description = "For the producer, the destination address for SubmitSm, CancelSm and DataSm, or a list of"
-                            + " destination addresses for SubmitMulti, which replaces the destAddr option. The consumer sets it"
-                            + " to the destination address of a received DeliverSm or DataSm.",
+                            + " destination addresses for SubmitMulti (a List, or a String with the addresses separated by"
+                            + " comma), which replaces the destAddr option. The consumer sets it to the destination address of a"
+                            + " received DeliverSm or DataSm.",
               javaType = "List or String")
     String DEST_ADDR = "CamelSmppDestAddr";
     /**
@@ -153,7 +154,7 @@ public interface SmppConstants {
                             + " code (CamelSmppError key); for QuerySm, it sets it to the error_code of the response. The"
                             + " consumer sets it to the err field of a delivery receipt, a network or SMSC specific error code,"
                             + " when it is not 000.",
-              javaType = "String or Map<String, List<Map<String, Object>>>")
+              javaType = "String, Byte or Map<String, List<Map<String, Object>>>")
     String ERROR = "CamelSmppError";
     /**
      * The esm_class to send with SubmitSm and SubmitMulti. Without it, the producer sends the default esm_class, or the
@@ -274,24 +275,26 @@ public interface SmppConstants {
     /**
      * The replace_if_present_flag to send with SubmitSm and SubmitMulti, which replaces the replaceIfPresentFlag
      * option: 1 asks the SMSC to replace a message that is still pending delivery and has the same source address,
-     * destination address and service type, 0 does not.
+     * destination address and service type, 0 does not. A Boolean is sent as 1 (true) or 0 (false).
      */
     @Metadata(label = "producer",
               description = "The replace_if_present_flag to send with SubmitSm and SubmitMulti, which replaces the"
                             + " replaceIfPresentFlag option: 1 asks the SMSC to replace a message that is still pending"
-                            + " delivery and has the same source address, destination address and service type, 0 does not.",
-              javaType = "Boolean")
+                            + " delivery and has the same source address, destination address and service type, 0 does not."
+                            + " A Boolean is sent as 1 (true) or 0 (false).",
+              javaType = "Byte")
     String REPLACE_IF_PRESENT_FLAG = "CamelSmppReplaceIfPresentFlag";
     /**
      * For the producer, the time at which the SMSC first tries to deliver the message, for SubmitSm, SubmitMulti and
-     * ReplaceSm, as a java.util.Date that is sent in the absolute time format of the SMPP 3.4 specification, section
-     * 7.1.1. The consumer sets it to the schedule_delivery_time of a received DeliverSm, as the String in that format.
+     * ReplaceSm: a java.util.Date is sent in the absolute time format, and a String as it is, so it can hold a relative
+     * time (SMPP 3.4 specification, section 7.1.1). The consumer sets it to the schedule_delivery_time of a received
+     * DeliverSm, as a String.
      */
     @Metadata(description = "For the producer, the time at which the SMSC first tries to deliver the message, for SubmitSm,"
-                            + " SubmitMulti and ReplaceSm, as a java.util.Date that is sent in the absolute time format of the"
-                            + " SMPP 3.4 specification, section 7.1.1. The consumer sets it to the schedule_delivery_time of a"
-                            + " received DeliverSm, as the String in that format.",
-              javaType = "Date")
+                            + " SubmitMulti and ReplaceSm: a java.util.Date is sent in the absolute time format, and a String"
+                            + " as it is, so it can hold a relative time (SMPP 3.4 specification, section 7.1.1). The consumer"
+                            + " sets it to the schedule_delivery_time of a received DeliverSm, as a String.",
+              javaType = "String or Date")
     String SCHEDULE_DELIVERY_TIME = "CamelSmppScheduleDeliveryTime";
     /**
      * The number of short messages that the producer sent for SubmitSm and SubmitMulti, which is more than one when the
@@ -407,8 +410,7 @@ public interface SmppConstants {
      * them, with String values, with SubmitSm, SubmitMulti and DataSm when the CamelSmppOptionalParameter header is not
      * set. The consumer sets it for a received DeliverSm, and the producer for the response to DataSm.
      */
-    @Metadata(label = "consumer",
-              description = "The optional parameters (TLVs) by the name of their org.jsmpp.bean.OptionalParameter.Tag. The"
+    @Metadata(description = "The optional parameters (TLVs) by the name of their org.jsmpp.bean.OptionalParameter.Tag. The"
                             + " producer sends them, with String values, with SubmitSm, SubmitMulti and DataSm when the"
                             + " CamelSmppOptionalParameter header is not set. The consumer sets it for a received DeliverSm,"
                             + " and the producer for the response to DataSm.",

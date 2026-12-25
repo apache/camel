@@ -4798,3 +4798,9 @@ With a least-privilege policy that grants only the sending or writing actions, t
 `AccessDenied` error. Either grant the permission, or disable the check with the component option
 `camel.component.aws2-sqs.healthCheckProducerEnabled=false` or
 `camel.component.aws2-kinesis.healthCheckProducerEnabled=false`.
+
+=== camel-smpp - the splittingPolicy option is a producer option
+
+The `splittingPolicy` option is now labelled as a producer option, as only the producer splits a message. In the
+Endpoint DSL the `splittingPolicy` method moved to the producer builder, so a consumer endpoint built with it no
+longer compiles: remove it from the consumer, where it had no effect.
