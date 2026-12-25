@@ -53,17 +53,9 @@ public class Plc4XPollingConsumer extends EventDrivenPollingConsumer {
 
     @Override
     protected void doStart() throws Exception {
+        // without autoReconnect a connection that cannot be set up fails the start, as every read would fail
+        plc4XEndpoint.setupConnection();
         super.doStart();
-        try {
-            plc4XEndpoint.setupConnection();
-        } catch (PlcConnectionException e) {
-            if (LOGGER.isTraceEnabled()) {
-                LOGGER.error("Connection setup failed, stopping PollingConsumer", e);
-            } else {
-                LOGGER.error("Connection setup failed, stopping PollingConsumer");
-            }
-            doStop();
-        }
     }
 
     @Override

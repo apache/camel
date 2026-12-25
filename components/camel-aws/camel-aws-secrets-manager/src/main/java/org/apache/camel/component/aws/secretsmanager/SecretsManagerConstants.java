@@ -32,13 +32,30 @@ public interface SecretsManagerConstants {
     String OPERATION = "CamelAwsSecretsManagerOperation";
     /**
      * The maximum number of secrets that listSecrets returns, from 1 to 100. The producer returns one page only: when
-     * there are more secrets, the ListSecretsResponse in the body has a next token, which the producer does not follow.
+     * there are more secrets, the CamelAwsSecretsManagerNextToken header has the token of the next page.
      */
     @Metadata(description = "The maximum number of secrets that listSecrets returns, from 1 to 100. The producer returns"
-                            + " one page only: when there are more secrets, the ListSecretsResponse in the body has a next"
-                            + " token, which the producer does not follow.",
+                            + " one page only: when there are more secrets, the CamelAwsSecretsManagerNextToken header has"
+                            + " the token of the next page.",
               javaType = "Integer")
     String MAX_RESULTS = "CamelAwsSecretsManagerMaxResults";
+    /**
+     * The token of a page of listSecrets. listSecrets reads it to return that page instead of the first one, and sets
+     * it to the token of the next page, which has no value on the last page.
+     */
+    @Metadata(description = "The token of a page of listSecrets. listSecrets reads it to return that page instead of the"
+                            + " first one, and sets it to the token of the next page, which has no value on the last page.",
+              javaType = "String")
+    String NEXT_TOKEN = "CamelAwsSecretsManagerNextToken";
+    /**
+     * Whether listSecrets has more secrets after the returned page, that is whether the CamelAwsSecretsManagerNextToken
+     * header has a value. The producer sets this header and does not read it.
+     */
+    @Metadata(description = "Whether listSecrets has more secrets after the returned page, that is whether the"
+                            + " CamelAwsSecretsManagerNextToken header has a value. The producer sets this header and does"
+                            + " not read it.",
+              javaType = "Boolean")
+    String IS_TRUNCATED = "CamelAwsSecretsManagerIsTruncated";
     /**
      * The name of the secret to create, required by createSecret. Secrets Manager accepts up to 512 characters in a
      * name: ASCII letters, digits, the characters /_+=.- and the at sign.
@@ -48,9 +65,12 @@ public interface SecretsManagerConstants {
               javaType = "String")
     String SECRET_NAME = "CamelAwsSecretsManagerSecretName";
     /**
-     * The description of the secret, for createSecret and updateSecret.
+     * The description of the secret, for createSecret and updateSecret. updateSecret without a message body updates
+     * only the description.
      */
-    @Metadata(description = "The description of the secret, for createSecret and updateSecret.", javaType = "String")
+    @Metadata(description = "The description of the secret, for createSecret and updateSecret. updateSecret without a"
+                            + " message body updates only the description.",
+              javaType = "String")
     String SECRET_DESCRIPTION = "CamelAwsSecretsManagerSecretDescription";
     /**
      * The name or the ARN of the secret to work on, required by every operation but listSecrets, createSecret and
@@ -61,11 +81,11 @@ public interface SecretsManagerConstants {
               javaType = "String")
     String SECRET_ID = "CamelAwsSecretsManagerSecretId";
     /**
-     * The names or ARNs of the secrets that batchGetSecret gets, separated by commas without spaces, up to 20 secrets.
-     * Required by batchGetSecret.
+     * The names or ARNs of the secrets that batchGetSecret gets, separated by commas, up to 20 secrets. Spaces around
+     * the names are removed. Required by batchGetSecret.
      */
-    @Metadata(description = "The names or ARNs of the secrets that batchGetSecret gets, separated by commas without spaces,"
-                            + " up to 20 secrets. Required by batchGetSecret.",
+    @Metadata(description = "The names or ARNs of the secrets that batchGetSecret gets, separated by commas, up to 20"
+                            + " secrets. Spaces around the names are removed. Required by batchGetSecret.",
               javaType = "String")
     String SECRET_IDS = "CamelAwsSecretsManagerSecretIds";
     /**
@@ -95,23 +115,24 @@ public interface SecretsManagerConstants {
               javaType = "List<String>")
     String SECRET_VERSION_IDS = "CamelAwsSecretsManagerSecretVersionIds";
     /**
-     * The AWS regions to replicate the secret to, as region IDs such as eu-west-1 separated by commas without spaces.
-     * Required by replicateSecretToRegions. Each replica is encrypted with the AWS managed key aws/secretsmanager of
-     * its region.
+     * The AWS regions to replicate the secret to, as region IDs such as eu-west-1 separated by commas. Spaces around
+     * the region IDs are removed. Required by replicateSecretToRegions. Each replica is encrypted with the AWS managed
+     * key aws/secretsmanager of its region.
      */
-    @Metadata(description = "The AWS regions to replicate the secret to, as region IDs such as eu-west-1 separated by commas"
-                            + " without spaces. Required by replicateSecretToRegions. Each replica is encrypted with the AWS"
-                            + " managed key aws/secretsmanager of its region.",
+    @Metadata(description = "The AWS regions to replicate the secret to, as region IDs such as eu-west-1 separated by commas."
+                            + " Spaces around the region IDs are removed. Required by replicateSecretToRegions. Each replica"
+                            + " is encrypted with the AWS managed key aws/secretsmanager of its region.",
               javaType = "String")
     String SECRET_REPLICATION_REGIONS = "CamelAwsSecretsManagerSecretReplicationRegions";
     /**
      * Whether deleteSecret deletes the secret at once, without a recovery window, so that it cannot be restored. If not
      * true, Secrets Manager schedules the deletion after a recovery window of 30 days, during which restoreSecret can
-     * cancel it.
+     * cancel it. A value other than true or false fails the exchange.
      */
     @Metadata(description = "Whether deleteSecret deletes the secret at once, without a recovery window, so that it cannot"
                             + " be restored. If not true, Secrets Manager schedules the deletion after a recovery window of"
-                            + " 30 days, during which restoreSecret can cancel it.",
+                            + " 30 days, during which restoreSecret can cancel it. A value other than true or false fails"
+                            + " the exchange.",
               javaType = "Boolean")
     String SECRET_FORCE_DELETION = "CamelAwsSecretsManagerSecretForceDeletion";
 }

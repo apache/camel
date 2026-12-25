@@ -23,7 +23,7 @@ public class CouchDbEndpointUriFactory extends org.apache.camel.support.componen
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(16);
+        Set<String> props = new HashSet<>(17);
         props.add("bridgeErrorHandler");
         props.add("createDatabase");
         props.add("database");
@@ -37,6 +37,7 @@ public class CouchDbEndpointUriFactory extends org.apache.camel.support.componen
         props.add("password");
         props.add("port");
         props.add("protocol");
+        props.add("since");
         props.add("style");
         props.add("updates");
         props.add("username");

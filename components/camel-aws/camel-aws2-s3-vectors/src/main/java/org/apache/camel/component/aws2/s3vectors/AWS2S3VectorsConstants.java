@@ -182,11 +182,15 @@ public interface AWS2S3VectorsConstants {
 
     // Bucket/Index Status
     /**
-     * Never set: the component does not set this header, and an S3 Vectors index has no status.
+     * (deprecated) Never set: an S3 Vectors index has no status.
+     *
+     * @deprecated An S3 Vectors index has no status, and the component never set this header.
      */
     @Metadata(label = "consumer",
-              description = "Never set: the component does not set this header, and an S3 Vectors index has no status.",
-              javaType = "String")
+              description = "(deprecated) Never set: an S3 Vectors index has no status.",
+              javaType = "String",
+              deprecationNote = "An S3 Vectors index has no status, and the component never set this header.")
+    @Deprecated
     String INDEX_STATUS = "CamelAwsS3VectorsIndexStatus";
     /**
      * The ARN of the vector bucket that createVectorBucket created.

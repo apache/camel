@@ -28,6 +28,7 @@ import javax.cache.integration.CacheLoader;
 import javax.cache.integration.CacheWriter;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 import org.apache.camel.support.EndpointHelper;
@@ -128,6 +129,8 @@ public class JCacheConfiguration {
     @UriParam(label = "advanced",
               description = "Not used: the component does not read this option, so it has no effect. The caching "
                             + "provider is chosen by cachingProvider.")
+    @Metadata(deprecationNote = "The option has no effect: the caching provider is chosen by cachingProvider.")
+    @Deprecated(since = "4.25")
     private boolean lookupProviders;
 
     private CamelContext camelContext;
@@ -413,6 +416,7 @@ public class JCacheConfiguration {
         this.createCacheIfNotExists = createCacheIfNotExists;
     }
 
+    @Deprecated(since = "4.25")
     public boolean isLookupProviders() {
         return lookupProviders;
     }
@@ -421,6 +425,7 @@ public class JCacheConfiguration {
      * Not used: the component does not read this option, so it has no effect. The caching provider is chosen by
      * cachingProvider.
      */
+    @Deprecated(since = "4.25")
     public void setLookupProviders(boolean lookupProviders) {
         this.lookupProviders = lookupProviders;
     }

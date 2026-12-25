@@ -88,6 +88,16 @@ over the endpoint configured resource. This allows you to provide a dynamic temp
 Each distinct template text from the `CamelJteTemplate` header is compiled once, and the compiled template is kept
 until the component stops. So the templates in this header should come from a small, known set.
 
+=== Reloading templates
+
+The component compiles a template the first time an endpoint renders it, and keeps the compiled template. With
+`contentCache=false` on the endpoint, the endpoint loads its template again for each message, and the template is
+compiled again when it has changed. Templates that the template includes (such as `@template.layout.page()`) are not
+loaded again.
+
+With `preCompile=true`, the templates are precompiled, so `contentCache` has no effect, and the `resourceUri` must be
+the name of a precompiled template, without a scheme such as `classpath:` or `ref:`.
+
 == Examples
 
 For example, you could use something like:

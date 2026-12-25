@@ -119,7 +119,10 @@ public interface CouchDbEndpointBuilderFactory {
          * CouchDB sends a newline to keep the connection of a longpoll or
          * continuous feed open. Not used: the consumer reads the normal feed,
          * which returns at once, and does not send a heartbeat in its _changes
-         * request.
+         * request. Deprecation note: Not used: the consumer polls the normal
+         * _changes feed, which returns at once, and a heartbeat applies only to
+         * a longpoll or continuous feed. Use the delay option to set how often
+         * the consumer polls.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -129,6 +132,7 @@ public interface CouchDbEndpointBuilderFactory {
          * @param heartbeat the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CouchDbEndpointConsumerBuilder heartbeat(long heartbeat) {
             doSetProperty("heartbeat", heartbeat);
             return this;
@@ -138,7 +142,10 @@ public interface CouchDbEndpointBuilderFactory {
          * CouchDB sends a newline to keep the connection of a longpoll or
          * continuous feed open. Not used: the consumer reads the normal feed,
          * which returns at once, and does not send a heartbeat in its _changes
-         * request.
+         * request. Deprecation note: Not used: the consumer polls the normal
+         * _changes feed, which returns at once, and a heartbeat applies only to
+         * a longpoll or continuous feed. Use the delay option to set how often
+         * the consumer polls.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -148,6 +155,7 @@ public interface CouchDbEndpointBuilderFactory {
          * @param heartbeat the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CouchDbEndpointConsumerBuilder heartbeat(String heartbeat) {
             doSetProperty("heartbeat", heartbeat);
             return this;
@@ -189,11 +197,31 @@ public interface CouchDbEndpointBuilderFactory {
             return this;
         }
         /**
+         * The sequence of the _changes feed after which the consumer starts to
+         * read: 0 reads all the changes of the database from the beginning, and
+         * a sequence that a previous consumer saw (the CamelCouchDbSeq header)
+         * reads the changes after it. When not set, or set to now, the consumer
+         * reads the update_seq of the database when it starts, and receives
+         * only the changes made after that. Used only for the first start of
+         * the consumer: when it is stopped and started again, it goes on after
+         * the last change it read.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: consumer
+         * 
+         * @param since the value to set
+         * @return the dsl builder
+         */
+        default CouchDbEndpointConsumerBuilder since(String since) {
+            doSetProperty("since", since);
+            return this;
+        }
+        /**
          * The style of the _changes feed: main_only lists only the winning
          * revision of the document in the changes of each change, all_docs all
-         * its leaf revisions, conflicts and deleted conflicts included. Not
-         * used: the consumer does not send a style in its _changes request, so
-         * CouchDB always uses main_only.
+         * its leaf revisions, conflicts and deleted conflicts included. Any
+         * other value fails the start of the consumer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

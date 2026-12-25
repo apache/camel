@@ -392,6 +392,48 @@ public class SmppSubmitSmCommandTest {
     }
 
     @Test
+    public void executeWithBooleanReplaceIfPresentFlagAndScheduleDeliveryTimeAsString() throws Exception {
+        Exchange exchange = new DefaultExchange(new DefaultCamelContext(), ExchangePattern.InOut);
+        exchange.getIn().setHeader(SmppConstants.COMMAND, "SubmitSm");
+        exchange.getIn().setHeader(SmppConstants.ID, "1");
+        exchange.getIn().setHeader(SmppConstants.SCHEDULE_DELIVERY_TIME, "000000010000000R"); // in one hour
+        exchange.getIn().setHeader(SmppConstants.REPLACE_IF_PRESENT_FLAG, Boolean.TRUE);
+        exchange.getIn().setBody("short message body");
+        when(session.submitShortMessage(eq("CMT"), eq(TypeOfNumber.UNKNOWN), eq(NumberingPlanIndicator.UNKNOWN), eq("1616"),
+                eq(TypeOfNumber.UNKNOWN), eq(NumberingPlanIndicator.UNKNOWN), eq("1717"),
+                eq(new ESMClass()), eq((byte) 0), eq((byte) 1), eq("000000010000000R"), (String) isNull(),
+                eq(new RegisteredDelivery(SMSCDeliveryReceipt.SUCCESS_FAILURE)),
+                eq(ReplaceIfPresentFlag.REPLACE.value()), eq(DataCodings.newInstance((byte) 0)), eq((byte) 0),
+                eq("short message body".getBytes())))
+                .thenReturn(new SubmitSmResult(new MessageId("1"), null));
+
+        command.execute(exchange);
+
+        assertEquals(Arrays.asList("1"), exchange.getMessage().getHeader(SmppConstants.ID));
+    }
+
+    @Test
+    public void executeWithBooleanFalseReplaceIfPresentFlag() throws Exception {
+        config.setReplaceIfPresentFlag(ReplaceIfPresentFlag.REPLACE.value());
+        Exchange exchange = new DefaultExchange(new DefaultCamelContext(), ExchangePattern.InOut);
+        exchange.getIn().setHeader(SmppConstants.COMMAND, "SubmitSm");
+        exchange.getIn().setHeader(SmppConstants.ID, "1");
+        exchange.getIn().setHeader(SmppConstants.REPLACE_IF_PRESENT_FLAG, Boolean.FALSE);
+        exchange.getIn().setBody("short message body");
+        when(session.submitShortMessage(eq("CMT"), eq(TypeOfNumber.UNKNOWN), eq(NumberingPlanIndicator.UNKNOWN), eq("1616"),
+                eq(TypeOfNumber.UNKNOWN), eq(NumberingPlanIndicator.UNKNOWN), eq("1717"),
+                eq(new ESMClass()), eq((byte) 0), eq((byte) 1), (String) isNull(), (String) isNull(),
+                eq(new RegisteredDelivery(SMSCDeliveryReceipt.SUCCESS_FAILURE)),
+                eq(ReplaceIfPresentFlag.DEFAULT.value()), eq(DataCodings.newInstance((byte) 0)), eq((byte) 0),
+                eq("short message body".getBytes())))
+                .thenReturn(new SubmitSmResult(new MessageId("1"), null));
+
+        command.execute(exchange);
+
+        assertEquals(Arrays.asList("1"), exchange.getMessage().getHeader(SmppConstants.ID));
+    }
+
+    @Test
     public void alphabetUpdatesDataCoding() throws Exception {
         final byte incorrectDataCoding = (byte) 0x00;
         byte[] body = { 'A', 'B', 'C' };
