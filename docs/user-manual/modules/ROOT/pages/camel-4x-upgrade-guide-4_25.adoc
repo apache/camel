@@ -2703,6 +2703,15 @@ that the default of `topicNamingStrategy` changed from `io.debezium.schema.Schem
 `io.debezium.schema.DefaultTopicNamingStrategy`, the default of the Debezium MongoDB connector. To keep the old value, set
 `topicNamingStrategy=io.debezium.schema.SchemaTopicNamingStrategy`.
 
+`debezium-mongodb` now also has options for settings that Debezium already had but Camel did not offer, such as
+`filtersMatchMode`, `cursorPipelineOrder`, `cursorOversizeHandlingMode`, `cursorOversizeSkipThreshold`,
+`captureStartOpTime`, `mongodbAuthenticationClass`, `mongodbSslKeystoreType` and `mongodbSslTruststoreType`. Before,
+they could only be set as `+additionalProperties.<key>+` (for example `+additionalProperties.filters.match.mode=literal+`).
+An option of the endpoint wins over `additionalProperties`, and these options always have a value (their default), so
+such an `additionalProperties` entry is now ignored. Move it to the option of the endpoint, such as
+`filtersMatchMode=literal`. In the same way, `+additionalProperties.capture.mode+` is ignored, as Camel now always sets
+`captureModePreImage` and `captureModePostImage`.
+
 Debezium 3.8 changes how some columns are represented in change events. The ones most likely to affect a route are:
 
 * `debezium-mysql`: a `REAL` column whose DDL is captured while streaming is now a `Double` (FLOAT64), as in the
