@@ -61,6 +61,19 @@ on the endpoint, when control messages arrive from outside the application.
 Subscription parameters that the control message does not carry fall back to the values configured on the control
 endpoint, so a participant can send only the parameters that identify it and let the endpoint supply the rest.
 
+== Results and failures
+
+A successful `subscribe` or `update` sets the subscription ID as the message body, and a successful `unsubscribe` sets
+`true`. A control message that cannot be applied fails the exchange with an `IllegalArgumentException` that names the
+channel and the subscription ID:
+
+* `subscribe` with the ID of a subscription that already exists on the channel. To change a subscription, use `update`.
+* `update` of a subscription ID that does not exist on the channel.
+* `unsubscribe` of a subscription ID that does not exist on the channel, or on a channel without subscriptions.
+* `subscribe` or `update` without a subscribe channel.
+
+A `list` or `statistics` of a channel without subscriptions returns an empty list (`[]`).
+
 == Subscribing
 
 Subscribing can be achieved by using query parameters in the control endpoint URI, or by sending a
@@ -292,8 +305,8 @@ String subscribeWithPredicateExpression(String, String, String, int, String, Str
 This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are
 as follows:
 
- - subscription ID
  - channel name
+ - subscription ID
  - destination URI
  - priority
  - predicate expression
@@ -310,8 +323,8 @@ String subscribeWithPredicateBean(String, String, String, int, String, boolean)
 This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the
 registry. The parameters, in order, are as follows:
 
- - subscription ID
  - channel name
+ - subscription ID
  - destination URI
  - priority
  - predicate bean name
@@ -327,8 +340,8 @@ String subscribeWithPredicateInstance(String, String, String, int, Object, boole
 This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order,
 are as follows:
 
- - subscription ID
  - channel name
+ - subscription ID
  - destination URI
  - priority
  - predicate instance
@@ -343,8 +356,12 @@ boolean removeSubscription(String, String)
 ----
 This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
 
- - subscription ID
  - channel name
+ - subscription ID
+
+The subscribe operations fail with an `IllegalArgumentException` when a subscription with the same ID already exists
+on the channel (use `update=true` to change it), or when `update` is `true` and no subscription with the ID exists.
+`removeSubscription` fails with an `IllegalArgumentException` when no subscription with the ID exists on the channel.
 
 ._Java-only: JMX operation_
 

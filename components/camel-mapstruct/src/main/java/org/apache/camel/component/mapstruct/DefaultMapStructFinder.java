@@ -17,6 +17,7 @@
 package org.apache.camel.component.mapstruct;
 
 import java.lang.reflect.Modifier;
+import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.CamelContext;
@@ -101,7 +102,11 @@ public class DefaultMapStructFinder extends ServiceSupport implements MapStructM
     @Override
     protected void doInit() throws Exception {
         if (mapperPackageName != null) {
-            String[] names = mapperPackageName.split(",");
+            // the names may have spaces around the comma, which are not part of the package name
+            String[] names = Arrays.stream(mapperPackageName.split(","))
+                    .map(String::trim)
+                    .filter(n -> !n.isEmpty())
+                    .toArray(String[]::new);
             ExtendedCamelContext ecc = camelContext.getCamelContextExtension();
             var set = PluginHelper.getPackageScanClassResolver(ecc)
                     .findByFilter(f -> f.getName().endsWith("Mapper"), names);

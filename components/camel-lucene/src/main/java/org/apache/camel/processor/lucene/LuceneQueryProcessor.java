@@ -59,7 +59,8 @@ public class LuceneQueryProcessor implements Processor {
                 searcher.close();
             }
         } else {
-            throw new IllegalArgumentException("SearchPhrase for LuceneQueryProcessor not set. Set the Header value: QUERY");
+            throw new IllegalArgumentException(
+                    "SearchPhrase for LuceneQueryProcessor not set. Set the header: " + LuceneConstants.HEADER_QUERY);
         }
 
         exchange.getIn().setBody(hits);

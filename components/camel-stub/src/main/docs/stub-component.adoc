@@ -46,6 +46,25 @@ Stub won't, though, as it basically ignores all query
 parameters to let you quickly stub out one or more endpoints in your
 route temporarily.
 
+=== Which options apply to a stub endpoint
+
+The query parameters of a stub URI belong to the stubbed endpoint, so the stub endpoint ignores them, except
+for these options, which it reads from the URI: `size`, `concurrentConsumers`, `limitConcurrentConsumers`,
+`queue`, `queueFactory`, `blockWhenFull`, `discardWhenFull`, `offerTimeout`, `pollTimeout`, `bridgeErrorHandler`,
+`lazyStartProducer` and `autowiredEnabled`.
+The other endpoint options, such as `waitForTaskToComplete`, `timeout`, `failIfNoConsumers`,
+`discardIfNoConsumers`, `multipleConsumers`, `purgeWhenStopping`, `virtualThreadPerTask`, `browseLimit`,
+`exceptionHandler` and `exchangePattern`, have no effect when set in a stub URI.
+They can only be set on the `StubEndpoint` from Java.
+
+=== Shadow endpoints
+
+When the `shadow` option of the component is enabled, each stub endpoint is also registered in the endpoint registry
+under its URI without the `stub:` prefix, so that looking up `kafka:cheese` returns the endpoint of `stub:kafka:cheese`.
+The `shadowPattern` option selects the stub endpoints that are shadowed. It holds one or more patterns separated by
+comma. Each pattern is matched against the whole stub URI (`stub:kafka:cheese`, `stub:kafka*` or a regular
+expression), or against the name of the stubbed component (`kafka`, `component:kafka` or `jms*`).
+
 === Stub endpoints without a consumer
 
 A stub endpoint that no route consumes from keeps the latest messages sent to it, so you can browse them,

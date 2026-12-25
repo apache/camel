@@ -50,7 +50,8 @@ public class LuceneSearcher {
         if (indexDirectory != null) {
             indexReader = DirectoryReader.open(new NIOFSDirectory(indexDirectory.toPath()));
         } else {
-            indexReader = DirectoryReader.open(new NIOFSDirectory(new File("./indexDirectory").toPath()));
+            indexReader
+                    = DirectoryReader.open(new NIOFSDirectory(new File(LuceneConfiguration.DEFAULT_INDEX_DIRECTORY).toPath()));
         }
         indexSearcher = new IndexSearcher(indexReader);
         this.analyzer = analyzer;

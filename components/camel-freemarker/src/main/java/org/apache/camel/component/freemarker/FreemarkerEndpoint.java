@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.freemarker;
 
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
@@ -68,18 +69,20 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
     private boolean allowTemplateFromHeader;
     @UriParam(description = "The name of the character encoding (charset) that FreeMarker uses to read the template of"
                             + " resourceUri, for example UTF-8. If not set, FreeMarker uses the default encoding of the"
-                            + " Configuration, which is the default charset of the JVM unless set otherwise. Only used for a"
-                            + " resourceUri without a scheme: the producer reads a resourceUri with a scheme, such as classpath:"
-                            + " or file:, with the default charset of the JVM. Not used for the CamelFreemarkerTemplate header,"
-                            + " which is already text.")
+                            + " Configuration, which is the default charset of the JVM unless set otherwise. A resourceUri"
+                            + " with a scheme, such as classpath: or file:, is read by the producer, with this encoding, or the"
+                            + " default charset of the JVM if not set. Also used for the template that the"
+                            + " CamelFreemarkerResourceUri header names, but not for the CamelFreemarkerTemplate header, which is"
+                            + " already text.")
     private String encoding;
     @UriParam(description = "The number of seconds after which FreeMarker checks again whether a cached template changed, and"
-                            + " reloads it if so (the template update delay of the Configuration). 0 or less keeps the delay of"
-                            + " the Configuration, which is 5 seconds unless set otherwise. Only used when contentCache is true,"
+                            + " reloads it if so (the template update delay of the Configuration). 0 checks the template for"
+                            + " changes on every use. If not set, or negative, the delay of the Configuration is kept, which is"
+                            + " 5 seconds unless set otherwise. Only used when contentCache is true,"
                             + " and only for a resourceUri without a scheme: the producer reads a resourceUri with a scheme,"
                             + " such as classpath: or file:, once and does not check it for changes. Not applied to a"
                             + " Configuration that the configuration option of the endpoint sets.")
-    private int templateUpdateDelay;
+    private Integer templateUpdateDelay;
     @UriParam(description = "The freemarker.template.Configuration that the endpoint uses, in place of the copy of the"
                             + " Configuration of the component. FreeMarker uses it as it is: the templateUpdateDelay and"
                             + " localizedLookup options, and the template cache that contentCache=false turns off, are not"
@@ -128,9 +131,9 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
     /**
      * The name of the character encoding (charset) that FreeMarker uses to read the template of resourceUri, for
      * example UTF-8. If not set, FreeMarker uses the default encoding of the Configuration, which is the default
-     * charset of the JVM unless set otherwise. Only used for a resourceUri without a scheme: the producer reads a
-     * resourceUri with a scheme, such as classpath: or file:, with the default charset of the JVM. Not used for the
-     * CamelFreemarkerTemplate header, which is already text.
+     * charset of the JVM unless set otherwise. A resourceUri with a scheme, such as classpath: or file:, is read by the
+     * producer, with this encoding, or the default charset of the JVM if not set. Also used for the template that the
+     * CamelFreemarkerResourceUri header names, but not for the CamelFreemarkerTemplate header, which is already text.
      */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
@@ -140,18 +143,19 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         return encoding;
     }
 
-    public int getTemplateUpdateDelay() {
+    public Integer getTemplateUpdateDelay() {
         return templateUpdateDelay;
     }
 
     /**
      * The number of seconds after which FreeMarker checks again whether a cached template changed, and reloads it if so
-     * (the template update delay of the Configuration). 0 or less keeps the delay of the Configuration, which is 5
-     * seconds unless set otherwise. Only used when contentCache is true, and only for a resourceUri without a scheme:
-     * the producer reads a resourceUri with a scheme, such as classpath: or file:, once and does not check it for
-     * changes. Not applied to a Configuration that the configuration option of the endpoint sets.
+     * (the template update delay of the Configuration). 0 checks the template for changes on every use. If not set, or
+     * negative, the delay of the Configuration is kept, which is 5 seconds unless set otherwise. Only used when
+     * contentCache is true, and only for a resourceUri without a scheme: the producer reads a resourceUri with a
+     * scheme, such as classpath: or file:, once and does not check it for changes. Not applied to a Configuration that
+     * the configuration option of the endpoint sets.
      */
-    public void setTemplateUpdateDelay(int templateUpdateDelay) {
+    public void setTemplateUpdateDelay(Integer templateUpdateDelay) {
         this.templateUpdateDelay = templateUpdateDelay;
     }
 
@@ -170,7 +174,11 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
 
     @Override
     public void clearContentCache() {
-        configuration.clearTemplateCache();
+        // the content of a resourceUri with a scheme is cached by the endpoint, the other templates by FreeMarker
+        super.clearContentCache();
+        if (configuration != null) {
+            configuration.clearTemplateCache();
+        }
     }
 
     @Override
@@ -216,11 +224,13 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         Template template;
         if (reader == null && ResourceHelper.hasScheme(path)) {
             // favour to use Camel to load via resource loader
+            InputStream is;
             if (templateFromHeader) {
-                reader = new InputStreamReader(ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), path));
+                is = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), path);
             } else {
-                reader = new InputStreamReader(getResourceAsInputStream());
+                is = getResourceAsInputStream();
             }
+            reader = createReader(is);
         }
 
         if (reader != null) {
@@ -248,5 +258,12 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
 
         // now lets store the result
         ExchangeHelper.setInOutBodyPatternAware(exchange, buffer.toString());
+    }
+
+    private Reader createReader(InputStream is) throws Exception {
+        if (ObjectHelper.isNotEmpty(getEncoding())) {
+            return new InputStreamReader(is, getEncoding());
+        }
+        return new InputStreamReader(is);
     }
 }

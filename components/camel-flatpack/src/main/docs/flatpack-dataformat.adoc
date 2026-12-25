@@ -69,6 +69,10 @@ unmarshal the input using the Flatpack configuration file
 `INVENTORY-Delimited.pzmap.xml` that configures the structure of the
 files. The result is a `DataSetList` object we store on the SEDA queue.
 
+By default, a line that FlatPack cannot parse (such as a delimited line with an odd number of text qualifiers)
+is left out of the `DataSetList`. Set `failOnError` to `true` to fail the unmarshal instead, with a
+`FlatpackException` that lists the errors and their line numbers.
+
 [tabs]
 ====
 Java::

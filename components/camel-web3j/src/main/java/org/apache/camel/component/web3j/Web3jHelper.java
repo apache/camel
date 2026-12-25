@@ -17,6 +17,7 @@
 package org.apache.camel.component.web3j;
 
 import java.math.BigInteger;
+import java.util.List;
 
 import org.web3j.protocol.core.DefaultBlockParameter;
 import org.web3j.protocol.core.DefaultBlockParameterName;
@@ -36,11 +37,34 @@ public final class Web3jHelper {
             }
 
             if (defaultBlockParameter == null) {
-                defaultBlockParameter = DefaultBlockParameter.valueOf(new BigInteger(block));
+                defaultBlockParameter = DefaultBlockParameter.valueOf(toBigInteger(block));
             }
         }
 
         return defaultBlockParameter;
+    }
+
+    /**
+     * Converts a number in decimal, or in hex with the 0x prefix, to a BigInteger.
+     */
+    public static BigInteger toBigInteger(String value) {
+        if (value == null) {
+            return null;
+        }
+        if (value.startsWith("0x") || value.startsWith("0X")) {
+            return new BigInteger(value.substring(2), 16);
+        }
+        return new BigInteger(value);
+    }
+
+    /**
+     * Splits a comma separated list, like the addresses, topics and privateFor options.
+     */
+    public static List<String> toList(String value) {
+        if (value == null) {
+            return null;
+        }
+        return List.of(value.split(","));
     }
 
 }

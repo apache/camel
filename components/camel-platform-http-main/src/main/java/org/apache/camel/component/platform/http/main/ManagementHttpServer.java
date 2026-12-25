@@ -543,7 +543,7 @@ public class ManagementHttpServer extends ServiceSupport implements CamelContext
             setupSendConsole();
         }
         if (openapiUiEnabled) {
-            OpenApiUiSupport.setup(router, platformHttpComponent, openapiUiSpecPath);
+            OpenApiUiSupport.setup(router, platformHttpComponent, camelContext, openapiUiSpecPath);
         }
         // metrics will be setup in camel-micrometer-prometheus
     }

@@ -102,7 +102,10 @@ public class DynamicRouterRemoveRouteTest {
                 context.removeRoute(id);
             }
         }
-        template.sendBody("direct:subscribe", "");
+        // the subscriptions stay when the router routes are removed, and a second subscribe with the same ID fails
+        if (component().getFilterService().getFiltersForChannel("orders").isEmpty()) {
+            template.sendBody("direct:subscribe", "");
+        }
         context.addRoutes(routerRoutes());
     }
 

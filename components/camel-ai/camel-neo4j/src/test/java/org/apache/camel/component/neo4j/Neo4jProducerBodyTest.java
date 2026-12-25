@@ -181,6 +181,40 @@ class Neo4jProducerBodyTest extends CamelTestSupport {
     }
 
     @Test
+    void similaritySearchAsksForMaxResultsAsAnInteger() {
+        Exchange result = fluentTemplate.to(SEARCH + "&maxResults=5").withBody(List.of(0.75d, 0.65d))
+                .request(Exchange.class);
+
+        assertNull(result.getException());
+        assertEquals(5, parameters.get(0).get("maxResults"), "k of db.index.vector.queryNodes is an INTEGER");
+    }
+
+    @Test
+    void createVectorMergesOnTheIdOnly() {
+        Exchange result = fluentTemplate.to(URI + "&operation=CREATE_VECTOR&alias=m&label=Movie")
+                .withBody(new Neo4jEmbedding("15", "Hello World", new float[] { 0.75f, 0.65f }))
+                .request(Exchange.class);
+
+        assertNull(result.getException());
+        String query = queries.get(0);
+        // the same id with another text updates the node instead of creating a second node with the same id
+        assertTrue(query.contains("MERGE (m:Movie {id: $id})"), query);
+        assertTrue(query.contains("SET m.text = $text"), query);
+        assertEquals("15", parameters.get(0).get("id"));
+        assertEquals("Hello World", parameters.get(0).get("text"));
+    }
+
+    @Test
+    void createVectorIndexWithoutDimensionFails() {
+        Exchange result = fluentTemplate.to(URI + "&operation=CREATE_VECTOR_INDEX&vectorIndexName=idx&alias=m&label=Movie")
+                .request(Exchange.class);
+
+        IllegalArgumentException e = assertInstanceOf(IllegalArgumentException.class, result.getException());
+        assertEquals("dimension must be specified", e.getMessage());
+        assertEquals(List.of(), queries, "nothing must be sent to Neo4j");
+    }
+
+    @Test
     void cypherQueryWhoseFirstColumnIsANodeGivesItsProperties() {
         records = List.of(record(List.of("u"), node(Map.of("name", "Ethan", "age", 41))));
 

@@ -18,7 +18,9 @@ package org.apache.camel.component.huaweicloud.obs.models;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class OBSRegionTest {
     @Test
@@ -37,5 +39,25 @@ public class OBSRegionTest {
         assertEquals("obs.la-south-2.myhuaweicloud.com", OBSRegion.valueOf("la-south-2"));
         assertEquals("obs.sa-chile-1.myhuaweicloud.com", OBSRegion.valueOf("sa-chile-1"));
         assertEquals("obs.sa-brazil-1.myhuaweicloud.com", OBSRegion.valueOf("sa-brazil-1"));
+    }
+
+    @Test
+    public void testAnyRegion() {
+        // regions that are not in a fixed list, such as cn-north-4 (Beijing4), also have an endpoint
+        assertEquals("obs.cn-north-4.myhuaweicloud.com", OBSRegion.valueOf("cn-north-4"));
+        assertEquals("obs.ap-southeast-4.myhuaweicloud.com", OBSRegion.valueOf("ap-southeast-4"));
+        assertEquals("obs.cn-north-4.myhuaweicloud.com", OBSRegion.valueOf("CN-North-4"));
+        assertDoesNotThrow(() -> OBSRegion.checkValidRegion("cn-north-4"));
+        assertDoesNotThrow(() -> OBSRegion.checkValidRegion("eu-west-101"));
+    }
+
+    @Test
+    public void testInvalidRegion() {
+        assertThrows(IllegalArgumentException.class, () -> OBSRegion.valueOf(null));
+        assertThrows(IllegalArgumentException.class, () -> OBSRegion.valueOf(""));
+        assertThrows(IllegalArgumentException.class, () -> OBSRegion.valueOf("cn-north-4.example.com/"));
+        assertThrows(IllegalArgumentException.class, () -> OBSRegion.valueOf("-cn-north-4"));
+        assertThrows(IllegalArgumentException.class, () -> OBSRegion.checkValidRegion("cn north 4"));
+        assertThrows(IllegalArgumentException.class, () -> OBSRegion.checkValidRegion(""));
     }
 }
