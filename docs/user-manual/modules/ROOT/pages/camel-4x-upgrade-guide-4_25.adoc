@@ -425,6 +425,18 @@ route input: the `Failed delivery ... at` log, and the `CamelFailureNodeId` and 
 properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did
 not run.
 
+=== camel-core - the startup error of a second consumer can name both routes and their source locations
+
+A route fails to start when another route already consumes from its endpoint, and the endpoint allows one consumer.
+The `Multiple consumers for the same endpoint` error can now name the route that already consumes. It can also name
+the source location of each of the two routes, when Camel knows it. An example is
+`Failed to start route: route2 (source: MyRoutes:25) because: Multiple consumers for the same endpoint is not allowed:
+direct://orders, already consumed by route: route1 (source: MyRoutes:20)`.
+
+`getLocation()` of the `FailedToStartRouteException` can now return the source location of the route that fails to
+start. Routes from YAML or XML files can have a source location by default. A test or a log alert that checks the
+whole message can need an update.
+
 === camel-core - duplicate node ids inside transacted and saga are detected
 
 The check for duplicate node ids now also looks at the steps inside a `transacted` and a `saga`. Before, these steps
@@ -4582,6 +4594,14 @@ The endpoint now fails to start with an `IllegalArgumentException` when the `sta
 as `statusInterval=-1`. Before, the consumer started, and then every poll failed after reading the first message, so
 nothing was routed. Use `statusInterval=0` to turn the status updates off, or a positive number of seconds.
 
+=== camel-thrift - the consumer uses the exchangeProtocol option
+
+A `thrift` consumer now reads the calls and writes the replies with the protocol of the `exchangeProtocol` option, as
+the producer does. Before, the consumer ignored the option and always used `BINARY`. A consumer with
+`exchangeProtocol=JSON` or `exchangeProtocol=COMPACT` now needs clients that use the same protocol; set
+`exchangeProtocol=BINARY` (the default) to keep serving binary clients. With `negotiationType=SSL`, `compressionType=ZLIB`
+or `exchangeProtocol=SJSON` the consumer still uses `BINARY`.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
@@ -4643,6 +4663,70 @@ components. In the Java Endpoint DSL, set it after `advanced()`, for example
 The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
 because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
 `secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
+
+=== camel-spring - properties of DSL beans are set before the Spring init callbacks
+
+On Spring and Spring Boot, a bean declared in the YAML or XML DSL with `properties` now gets these properties before
+Spring calls its init callbacks (`@PostConstruct`, `afterPropertiesSet()` and the bean post processors). Before, the
+callbacks ran first and saw the properties unset. A property of the DSL still wins over a value injected by
+`@PropertyInject`.
+
+If the class of such a bean has several constructors, Spring now uses the one with the most arguments it can autowire,
+also when another constructor has `@Autowired`.
+
+A custom `org.apache.camel.spi.Injector` can support this by implementing the new
+`newInstance(Class<T> type, Consumer<T> configurer)` method. By default, the bean is configured after it is created.
+
+=== camel-flink - upgraded to Apache Flink 2.3.1
+
+The `camel-flink` component now uses Apache Flink 2.3.1, which no longer includes the DataSet API. The `flink:dataset`
+endpoint, DataSet callback types, and `dataSet`, `dataSetCallback`, and `collect` options have been removed. The
+`CamelFlinkDataSet` and `CamelFlinkDataSetCallback` headers are also removed, as is the
+`Flinks.createExecutionEnvironment()` helper. Applications using these APIs must migrate to the DataStream API and
+update their code for the Flink 2.0 API changes described below.
+
+DataStream callback code may also need changes for Flink 2.0. Follow the
+https://flink.apache.org/2025/03/24/apache-flink-2.0.0-a-new-era-of-real-time-data-processing[Flink 2.0 release notes],
+including migrating from the legacy `SinkFunction` API to Sink V2 and updating time-window calls to use
+`java.time.Duration`. Ensure the Flink cluster uses a compatible Flink 2.x version.
+
+`StreamExecutionEnvironment.readTextFile()` is no longer available. Replace it with a `FileSource` and
+`StreamExecutionEnvironment.fromSource()`, and add `org.apache.flink:flink-connector-files` to your application
+dependencies, using Flink 2.3.1; Camel Flink does not include this connector at runtime.
+
+Remove `collect=false` from `flink:datastream` URIs. The `collect` option is no longer supported, so leaving it in the
+URI causes an unknown-parameter error.
+
+=== camel-twitter - deprecated
+
+The `camel-twitter` component (`twitter-directmessage`, `twitter-search` and `twitter-timeline`) is deprecated, and
+will be removed in a future release. It uses the twitter4j library, which has had no release since October 2022 and
+supports only version 1.1 of the X API. X lists v1.1 as legacy and recommends
+https://docs.x.com/x-api/fundamentals/versioning[version 2]; since August 2023 many v1.1 endpoints are retired, so the
+search, timeline and direct message endpoints are not expected to work for most users. To use the X API, call
+version 2 with the xref:components::http-component.adoc[HTTP] component and an OAuth 2.0 token.
+
+=== camel-grpc - message headers are sent and received as gRPC metadata
+
+The `grpc` producer now sends the headers of the message as the metadata of the call, and the `grpc` consumer sets the
+metadata of the call as headers, through the new `headerFilterStrategy` option. Before, the producer sent no headers
+and the consumer only set `CamelGrpcMethodName`, `CamelGrpcUserAgent`, `Content-Type` and `CamelGrpcEventType`. The
+default `GrpcHeaderFilterStrategy` filters the headers whose names start with `Camel` or `camel` and the `jwt` and
+`authorization` credentials in both directions, and the `host` and HTTP/1 connection headers on the producer.
+
+A proxy route from a `grpc` consumer to a `grpc` producer now sends the metadata of the client call to the remote
+server. A route that sends large headers can fail the call, as a gRPC server limits the size of the metadata it accepts
+(8 KiB by default for gRPC Java). To keep the previous behaviour, set a strategy that filters all headers:
+
+[source,java]
+----
+DefaultHeaderFilterStrategy noHeaders = new DefaultHeaderFilterStrategy();
+noHeaders.setOutFilterPattern(".*");
+noHeaders.setInFilterPattern(".*");
+context.getRegistry().bind("noHeaders", noHeaders);
+----
+
+and add `headerFilterStrategy=#noHeaders` to the `grpc` endpoints.
 
 === camel-aws2-sqs, camel-aws2-kinesis - producer health checks
 

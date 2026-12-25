@@ -136,8 +136,8 @@ abstract class ChoicePopup<C> {
             if (selected != null && selected < choices.size()) {
                 choose(selected);
             }
-        } else if (pickByNumber() && Character.isDigit(ke.character())) {
-            int idx = ke.character() - '1';
+        } else if (pickByNumber() && Character.isDigit(ke.codePoint())) {
+            int idx = ke.codePoint() - '1';
             if (idx >= 0 && idx < choices.size()) {
                 choose(idx);
             }

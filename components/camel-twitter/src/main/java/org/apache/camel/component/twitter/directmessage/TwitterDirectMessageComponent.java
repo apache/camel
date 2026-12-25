@@ -30,6 +30,7 @@ import org.apache.camel.spi.annotations.Component;
  */
 @Metadata(label = "verifiers", enums = "parameters,connectivity")
 @Component("twitter-directmessage")
+@Deprecated(since = "4.25")
 public class TwitterDirectMessageComponent extends AbstractTwitterComponent {
 
     public TwitterDirectMessageComponent() {

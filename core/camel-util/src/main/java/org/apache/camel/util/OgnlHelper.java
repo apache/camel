@@ -188,6 +188,7 @@ public final class OgnlHelper {
         int j = 0; // j is used as counter per method
         int squareBracketCnt = 0; // special to keep track if and how deep we are inside a square bracket block, eg: [foo]
         int parenthesisBracketCnt = 0; // special to keep track if and how deep we are inside a parenthesis block, eg: bar(${body}, ${header.foo})
+        int curlyBracketCnt = 0; // special to keep track if and how deep we are inside a nested function block, eg: ${header.x}
         boolean singleQuoted = false;
         boolean doubleQuoted = false;
 
@@ -211,16 +212,20 @@ public final class OgnlHelper {
                 sb.append(ch);
 
                 // special if we are doing square bracket
-                if (ch == '[' && parenthesisBracketCnt == 0) {
+                if (ch == '[' && parenthesisBracketCnt == 0 && curlyBracketCnt == 0) {
                     squareBracketCnt++;
-                } else if (ch == '(') {
+                } else if (ch == '(' && curlyBracketCnt == 0) {
                     parenthesisBracketCnt++;
-                } else if (ch == ')') {
+                } else if (ch == ')' && curlyBracketCnt == 0) {
                     parenthesisBracketCnt--;
+                } else if (ch == '{') {
+                    curlyBracketCnt++;
+                } else if (ch == '}' && curlyBracketCnt > 0) {
+                    curlyBracketCnt--;
                 }
                 j++; // advance
             } else {
-                if (ch == '.' && squareBracketCnt == 0 && parenthesisBracketCnt == 0) {
+                if (ch == '.' && squareBracketCnt == 0 && parenthesisBracketCnt == 0 && curlyBracketCnt == 0) {
                     // only treat dot as a method separator if not inside a square bracket block
                     // as dots can be used in key names when accessing maps
 
@@ -241,7 +246,7 @@ public final class OgnlHelper {
 
                     // reset j to begin a new method
                     j = 0;
-                } else if (ch == ']' && parenthesisBracketCnt == 0) {
+                } else if (ch == ']' && parenthesisBracketCnt == 0 && curlyBracketCnt == 0) {
                     // append ending ] to method name
                     sb.append(ch);
                     String s = sb.toString();
@@ -260,7 +265,7 @@ public final class OgnlHelper {
                 }
 
                 // and don't lose the char if its not an ] end marker (as we already added that)
-                if (ch != ']' || parenthesisBracketCnt > 0) {
+                if (ch != ']' || parenthesisBracketCnt > 0 || curlyBracketCnt > 0) {
                     sb.append(ch);
                 }
 

@@ -311,6 +311,19 @@ public class CamelExceptionsTest extends ContextTestSupport {
     }
 
     @Test
+    public void testFailedToStartRouteExceptionWithLocationAndNoCause() {
+        FailedToStartRouteException e = new FailedToStartRouteException("myRoute", "MyRoutes:12", "Forced error");
+        assertEquals("Failed to start route: myRoute (source: MyRoutes:12) because: Forced error", e.getMessage());
+        assertEquals("myRoute", e.getRouteId());
+        assertEquals("MyRoutes:12", e.getLocation());
+        assertNull(e.getCause());
+
+        FailedToStartRouteException noLocation = new FailedToStartRouteException("myRoute", null, "Forced error");
+        assertEquals("Failed to start route: myRoute because: Forced error", noLocation.getMessage());
+        assertNull(noLocation.getLocation());
+    }
+
+    @Test
     public void testNoTypeConversionAvailableException() {
         NoTypeConversionAvailableException e = new NoTypeConversionAvailableException("foo", Date.class);
         assertEquals("foo", e.getValue());
