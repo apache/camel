@@ -65,10 +65,10 @@ import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutEdge;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutNode;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutResult;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyNodeInfo;
+import org.apache.camel.diagram.TopologyZoom;
 import org.apache.camel.dsl.jbang.core.commands.ai.IntegrationSummary;
 import org.apache.camel.dsl.jbang.core.commands.tui.diagram.RouteDiagramWidget;
 import org.apache.camel.dsl.jbang.core.commands.tui.diagram.TopologyDiagramWidget;
-import org.apache.camel.dsl.jbang.core.commands.tui.diagram.TopologyZoom;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 
@@ -937,9 +937,8 @@ class DiagramSupport {
 
     /** A layout engine whose boxes the widget draws the given number of columns wide. */
     static TopologyLayoutEngine engineFor(int columns) {
-        // the engine scales the width it is given; the widget draws its node width / 15 columns
-        int scale = Math.max(1, new TopologyLayoutEngine().getNodeWidth() / TopologyLayoutEngine.DEFAULT_NODE_WIDTH);
-        return new TopologyLayoutEngine((columns * 15 + scale - 1) / scale);
+        // the widget draws its node width / 15 columns, as the text renderer of camel-diagram does
+        return TopologyZoom.engine(columns);
     }
 
     /** The groups of the topology with their colours, shown at the bottom of its frame; null for none. */

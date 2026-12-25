@@ -30,8 +30,8 @@ import org.apache.camel.diagram.TopologyLayoutEngine.TopologyEdgeInfo;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutNode;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutResult;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyNodeInfo;
+import org.apache.camel.diagram.TopologyZoom;
 import org.apache.camel.dsl.jbang.core.commands.tui.diagram.TopologyDiagramWidget;
-import org.apache.camel.dsl.jbang.core.commands.tui.diagram.TopologyZoom;
 
 /**
  * What {@link DiagramSupport} does to a layout before it draws it: the diagram moved up to the top, the steps a

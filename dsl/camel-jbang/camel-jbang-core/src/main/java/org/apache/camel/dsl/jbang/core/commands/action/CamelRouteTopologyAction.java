@@ -29,8 +29,8 @@ import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Arguments;
 import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
+import org.apache.camel.diagram.RouteDensity;
 import org.apache.camel.diagram.RouteDiagramRenderer.DiagramColors;
-import org.apache.camel.diagram.TopologyAsciiRenderer;
 import org.apache.camel.diagram.TopologyErrorFrame;
 import org.apache.camel.diagram.TopologyHelper;
 import org.apache.camel.diagram.TopologyImageRenderer;
@@ -38,7 +38,9 @@ import org.apache.camel.diagram.TopologyLayoutEngine;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyEdgeInfo;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutResult;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyNodeInfo;
+import org.apache.camel.diagram.TopologyText;
 import org.apache.camel.dsl.jbang.core.common.CliException;
+import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder.CamelProcess;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
@@ -56,6 +58,7 @@ import org.jline.terminal.impl.TerminalGraphicsManager;
                            "  camel cmd route-topology",
                            "  camel cmd route-topology --json",
                            "  camel cmd route-topology --theme=unicode",
+                           "  camel cmd route-topology --theme=unicode --zoom=fit",
                            "  camel cmd route-topology --theme=dark",
                            "  camel cmd route-topology --theme=dark --output=topology.png",
                            "  camel cmd route-topology hello.yaml bye.yaml" })
@@ -76,6 +79,19 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
 
     @Option(name = "output", description = "Save diagram to a file (PNG for image themes, text for ascii theme)")
     String output;
+
+    @Option(name = "zoom",
+            description = "How much room a route of a text topology (ascii or unicode theme) takes, as in the topology"
+                          + " of camel tui: detailed (a box per route), compact (a box with one line of text), bare (no"
+                          + " boxes, a route is a mark and its name; overview is drawn as bare) or fit (the most detailed"
+                          + " level in which the topology fits the rows of --rows)",
+            defaultValue = "detailed")
+    String zoom = "detailed";
+
+    @Option(name = "rows",
+            description = "The rows the topology should fit in with --zoom=fit. Default: the height of the terminal,"
+                          + " or " + TopologyText.DEFAULT_FIT_ROWS + " when writing to a file")
+    int rows;
 
     @Option(name = "box-width", description = "Width of diagram node boxes", defaultValue = "180")
     int boxWidth = 180;
@@ -122,6 +138,11 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
 
     @Override
     public Integer doCall() throws Exception {
+        String zoomError = checkZoom();
+        if (zoomError != null) {
+            printer().printErr(zoomError);
+            return CliExitCode.USAGE;
+        }
         // only attempt to resolve a running integration when a single token is given (or none, defaulting to "*"):
         // multiple tokens can only be a set of source files
         String nameOrPid = files.isEmpty() ? "*" : files.get(0);
@@ -192,6 +213,35 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
         return 0;
     }
 
+    /** What is wrong with the zoom: not one of the levels, or a level other than detailed when not text; else null. */
+    String checkZoom() {
+        if (zoom == null || zoom.isBlank()) {
+            return null;
+        }
+        if (!RouteDensity.FIT.equalsIgnoreCase(zoom.trim())) {
+            try {
+                if (RouteDensity.of(zoom.trim()) == RouteDensity.DETAILED) {
+                    return null;
+                }
+            } catch (IllegalArgumentException e) {
+                return e.getMessage();
+            }
+        }
+        return isTextTheme() && !jsonOutput
+                ? null : "--zoom=" + zoom + " is only for a text topology: use --theme=ascii or --theme=unicode";
+    }
+
+    /** The rows the topology should fit in with fit: the height of the terminal it is printed in, unless given. */
+    private int fitRows() throws Exception {
+        if (rows > 0 || output != null || !RouteDensity.FIT.equalsIgnoreCase(zoom)) {
+            return rows;
+        }
+        try (Terminal terminal = TerminalBuilder.builder().system(true).build()) {
+            // a row left for the prompt
+            return terminal.getHeight() > 1 ? terminal.getHeight() - 1 : 0;
+        }
+    }
+
     /** The error paths of the topology: sent to only when a route handles a failure (Camel 4.23 or newer). */
     private static List<TopologyEdgeInfo> errorPaths(JsonObject jo) {
         return TopologyHelper.parseEdges(jo, true).stream().filter(TopologyEdgeInfo::isErrorPath).toList();
@@ -256,17 +306,13 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
         List<TopologyEdgeInfo> edges = TopologyHelper.parseEdges(jo);
         TopologyHelper.addExternalEndpoints(nodes, edges, jo);
 
-        TopologyLayoutEngine engine = new TopologyLayoutEngine(boxWidth);
-        TopologyAsciiRenderer renderer = new TopologyAsciiRenderer(
-                engine.getNodeWidth(), isUnicodeTheme(), pid > 0 && metric, description);
-        String text;
-        if (errors) {
-            TopologyErrorFrame.Placed placed = TopologyErrorFrame.layout(
-                    engine, nodes, edges, errorPaths(jo), TopologyAsciiRenderer.ROW_HEIGHT);
-            text = renderer.renderDiagram(placed.layout(), placed.frame());
-        } else {
-            text = renderer.renderDiagram(engine.layout(nodes, edges));
-        }
+        String text = new TopologyText(boxWidth)
+                .unicode(isUnicodeTheme())
+                .metrics(pid > 0 && metric)
+                .description(description)
+                .errors(errors, errors ? errorPaths(jo) : List.of())
+                .zoom(zoom, fitRows())
+                .render(nodes, edges, true);
 
         if (output != null) {
             String fileName = output.endsWith(".png")

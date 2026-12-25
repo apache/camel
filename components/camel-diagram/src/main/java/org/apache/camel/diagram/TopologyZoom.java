@@ -14,12 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui.diagram;
+package org.apache.camel.diagram;
 
 import java.util.TreeSet;
 
-import org.apache.camel.diagram.RouteDensity;
-import org.apache.camel.diagram.TopologyErrorFrame;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutNode;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutResult;
 
@@ -89,6 +87,21 @@ public final class TopologyZoom {
                 ? new TopologyErrorFrame(place(frame.topY(), top, ratio), frame.routeIds(), frame.paths()) : null;
         return new Zoomed(
                 new TopologyLayoutResult(layout.nodes, layout.edges, layout.totalWidth, bottom + padding), moved);
+    }
+
+    /**
+     * The engine that lays the boxes out the given columns wide, as {@link TopologyAsciiRenderer} draws them: a box is
+     * its node width / 15 columns.
+     */
+    public static TopologyLayoutEngine engine(int columns) {
+        // the engine scales the width it is given
+        int scale = Math.max(1, new TopologyLayoutEngine().getNodeWidth() / TopologyLayoutEngine.DEFAULT_NODE_WIDTH);
+        return new TopologyLayoutEngine((columns * 15 + scale - 1) / scale);
+    }
+
+    /** Whether a topology is not taller than the given rows, so fit need not zoom out further. */
+    public static boolean fits(TopologyLayoutResult layout, int rows) {
+        return layout == null || rows <= 0 || layout.totalHeight / RouteDensity.ROW <= rows;
     }
 
     /** Whether a topology fits the rows and columns of the screen, so fit need not zoom out further. */

@@ -30,8 +30,10 @@ camel cmd route-topology [options]
 | `--kamelets` | Include routes created by Kamelets (hidden by default, only for a running Camel application) |  | boolean
 | `--metric` | Whether to include live metrics (only possible for a running Camel application) | true | boolean
 | `--output` | Save diagram to a file (PNG for image themes, text for ascii theme) |  | String
+| `--rows` | The rows the topology should fit in with --zoom=fit. Default: the height of the terminal, or 40 when writing to a file |  | int
 | `--theme` | Color theme preset (dark, light, transparent, ascii, unicode) or custom colors (e.g. bg=#1e1e1e:from=#2e7d32:to=#1565c0). Use ascii/unicode for plain text output. |  | String
 | `--timeout` | How long to wait for the integration to answer, in millis or as a duration such as 30s | 10000 | long
+| `--zoom` | How much room a route of a text topology (ascii or unicode theme) takes, as in the topology of camel tui: detailed (a box per route), compact (a box with one line of text), bare (no boxes, a route is a mark and its name; overview is drawn as bare) or fit (the most detailed level in which the topology fits the rows of --rows) | detailed | String
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 

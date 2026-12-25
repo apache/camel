@@ -248,6 +248,12 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
 
     @Override
     public String dumpTopologyAsAsciiArt(int nodeWidth, boolean unicode, boolean external, boolean errors) {
+        return dumpTopologyAsAsciiArt(nodeWidth, unicode, external, errors, Zoom.DETAILED, 0);
+    }
+
+    @Override
+    public String dumpTopologyAsAsciiArt(
+            int nodeWidth, boolean unicode, boolean external, boolean errors, Zoom zoom, int rows) {
         JsonObject root = routeTopology(external);
         if (root == null) {
             return "";
@@ -260,15 +266,11 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
             TopologyHelper.expandExternalEdges(nodes, edges);
         }
 
-        TopologyLayoutEngine engine = new TopologyLayoutEngine(nodeWidth);
-        TopologyAsciiRenderer renderer = new TopologyAsciiRenderer(
-                nodeWidth * RouteDiagramLayoutEngine.SCALE, unicode);
-        if (errors) {
-            TopologyErrorFrame.Placed placed = TopologyErrorFrame.layout(
-                    engine, nodes, edges, errorEdges(root), TopologyAsciiRenderer.ROW_HEIGHT);
-            return renderer.renderDiagram(placed.layout(), placed.frame());
-        }
-        return renderer.renderDiagram(engine.layout(nodes, edges));
+        return new TopologyText(nodeWidth)
+                .unicode(unicode)
+                .errors(errors, errors ? errorEdges(root) : List.of())
+                .zoom(zoom != null ? zoom.name() : null, rows)
+                .render(nodes, edges, true);
     }
 
     @Override
