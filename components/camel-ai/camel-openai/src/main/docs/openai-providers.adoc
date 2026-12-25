@@ -3,7 +3,7 @@
 
 xref:ROOT:openai-component.adoc[Back to OpenAI Component]
 
-[summary="baseUrl and apiKey for OpenAI, OpenRouter, Ollama, LM Studio, vLLM; use 127.0.0.1 not localhost for local servers (IPv6 fallback)",summary-hash=843eceea]
+[summary="baseUrl and apiKey for OpenAI, OpenRouter, Imagera, Ollama, LM Studio, vLLM; use 127.0.0.1 not localhost for local servers (IPv6 fallback)",summary-hash=87374f24]
 == OpenAI-Compatible Providers
 
 Because the component speaks the OpenAI API, you do not need a separate component to use third-party
@@ -19,6 +19,7 @@ Authentication requirements and minor API variations differ between providers.
 
 | OpenAI | `https://api.openai.com/v1` | Default; `baseUrl` can be omitted
 | OpenRouter | `https://openrouter.ai/api/v1` | Multi-model gateway with provider routing and fallbacks
+| Imagera | `https://api.imagera.ai/llm/v1` | Multi-model gateway with an option for hosts that keep no data
 | Ollama | `http://127.0.0.1:11434/v1` | Local LLM server
 | LM Studio | `http://127.0.0.1:1234/v1` | Local model runner
 | vLLM | `http://127.0.0.1:8000/v1` | High-throughput, self-hosted serving engine
@@ -253,6 +254,56 @@ steps:
         additionalHeader.HTTP-Referer: https://myapp.example.com
         additionalHeader.X-OpenRouter-Title: My App
 ----
+
+[summary="baseUrl https://api.imagera.ai/llm/v1 and apiKey; model list needs no key; 4,096 tokens by default, maxTokens to 32,000; privacy=private",summary-hash=f44c9c97]
+=== Imagera
+
+https://imagera.ai/llm-api[Imagera] is an OpenAI-compatible gateway to more than 300 chat models, billed per token
+from a prepaid balance. Model names look like `openai/gpt-6-luna`. The list of models at
+https://api.imagera.ai/llm/v1/models[`/llm/v1/models`] needs no key:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:chat")
+    .to("openai:chat-completion?baseUrl=https://api.imagera.ai/llm/v1"
+        + "&apiKey={{imagera.api.key}}"
+        + "&model=openai/gpt-6-luna");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:chat"/>
+  <to uri="openai:chat-completion?baseUrl=https://api.imagera.ai/llm/v1&amp;apiKey={{imagera.api.key}}&amp;model=openai/gpt-6-luna"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:chat
+      steps:
+        - to:
+            uri: openai:chat-completion
+            parameters:
+              baseUrl: https://api.imagera.ai/llm/v1
+              apiKey: "{{imagera.api.key}}"
+              model: openai/gpt-6-luna
+----
+====
+
+An answer stops at 4,096 tokens unless you set `maxTokens`, which can go up to 32,000. To run a request only on
+hosts that keep no data, add `additionalBodyProperty.privacy=private`; the models that support it are listed at
+https://api.imagera.ai/llm/v1/models?privacy=private[`/llm/v1/models?privacy=private`].
 
 [summary="maxTokens sent as max_completion_tokens; older Ollama reads only max_tokens, so add additionalBodyProperty.max_tokens; CamelOpenAIMaxTokens",summary-hash=61a4819a]
 === Limiting the Answer Length
