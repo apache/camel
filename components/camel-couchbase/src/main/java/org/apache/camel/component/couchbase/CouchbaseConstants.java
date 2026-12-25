@@ -54,7 +54,7 @@ public interface CouchbaseConstants {
     @Metadata(label = "producer",
               description = "The expiry of the document that CCB_PUT stores, in seconds. 0, the default, means"
                             + " the document does not expire",
-              javaType = "String")
+              javaType = "Integer")
     String HEADER_TTL = "CamelCouchbaseTtl";
     /**
      * The name of the design document of the view query. Only with useView=true

@@ -156,7 +156,7 @@ public class JpaPollingConsumer extends PollingConsumerSupport {
     }
 
     private void executeQuery(Exchange exchange, EntityManager entityManager, boolean useLocking) {
-        transactionStrategy.executeInTransaction(new Runnable() {
+        JpaHelper.executeInTransaction(getEndpoint(), transactionStrategy, new Runnable() {
             @Override
             public void run() {
                 if (getEndpoint().isJoinTransaction()) {

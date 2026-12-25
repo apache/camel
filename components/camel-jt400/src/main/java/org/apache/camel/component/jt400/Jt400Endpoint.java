@@ -44,7 +44,8 @@ import org.apache.camel.util.URISupport;
  * system (formerly AS/400 and iSeries).
  */
 @UriEndpoint(firstVersion = "1.5.0", scheme = "jt400", title = "JT400",
-             syntax = "jt400:userID:password@systemName/objectPath", category = { Category.MESSAGING },
+             syntax = "jt400:systemName/objectPath", alternativeSyntax = "jt400:userID:password@systemName/objectPath",
+             category = { Category.MESSAGING },
              headersClass = Jt400Constants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.TEXT, dependsOn = "objectPath",
                                    byOption = {
