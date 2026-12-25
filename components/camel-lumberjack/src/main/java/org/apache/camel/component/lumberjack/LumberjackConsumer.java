@@ -34,7 +34,11 @@ public class LumberjackConsumer extends DefaultConsumer {
                               int maxFrameSize, long maxDecompressedSize) {
         super(endpoint, processor);
         lumberjackServer = new LumberjackServer(
-                host, port, sslContext, getThreadFactory(), this::onMessageReceived, maxFrameSize, maxDecompressedSize);
+                host, port, sslContext, getThreadFactory(), this::onMessageReceived, maxFrameSize, maxDecompressedSize,
+                this::getExceptionHandler);
+        lumberjackServer.setWorkerCount(endpoint.getWorkerCount());
+        lumberjackServer.setMaximumPoolSize(endpoint.getMaximumPoolSize());
+        lumberjackServer.setBacklog(endpoint.getBacklog());
     }
 
     @Override
@@ -63,6 +67,10 @@ public class LumberjackConsumer extends DefaultConsumer {
 
     public int getLocalPort() {
         return lumberjackServer.getLocalPort();
+    }
+
+    LumberjackServer getLumberjackServer() {
+        return lumberjackServer;
     }
 
     private ThreadFactory getThreadFactory() {

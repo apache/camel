@@ -23,7 +23,7 @@ public class GrpcEndpointUriFactory extends org.apache.camel.support.component.E
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(48);
+        Set<String> props = new HashSet<>(49);
         props.add("authenticationType");
         props.add("autoDiscoverClientInterceptors");
         props.add("autoDiscoverServerInterceptors");
@@ -34,6 +34,7 @@ public class GrpcEndpointUriFactory extends org.apache.camel.support.component.E
         props.add("flowControlWindow");
         props.add("forwardOnCompleted");
         props.add("forwardOnError");
+        props.add("headerFilterStrategy");
         props.add("host");
         props.add("inheritExchangePropertiesForReplies");
         props.add("initialFlowControlWindow");
