@@ -5195,3 +5195,9 @@ set `indexDir` to a `java.io.File` bean of the old directory.
 
 A `query` endpoint with `maxHits` of `0` or less now fails to start with an `IllegalArgumentException`. Before, the
 endpoint started, and then every query failed.
+
+=== camel-quickfix - a consumer with a session qualifier receives only the events of that session
+
+A consumer whose `sessionID` ends with a session qualifier, such as `FIX.4.4:MARKET->TRADER:q1`, now receives only the
+events of the sessions with that qualifier. Before, the qualifier was not compared, and the consumer also received the
+events of the sessions with another qualifier or none. A `sessionID` without a qualifier still matches every qualifier.
