@@ -4651,6 +4651,12 @@ Templates that `#parse` or `#include` loads from the classpath are now decoded t
 file system: as UTF-8 by default, or with the encoding of a byte order mark (BOM). Before, they were decoded with the
 default charset of the JVM, which differs only when the JVM runs with a `file.encoding` other than UTF-8.
 
+=== camel-google-vision - an unknown operation fails at startup
+
+An endpoint with an unknown operation, such as `google-vision:LabelDetection` (the names are case-sensitive), now
+fails when the route starts, with an `IllegalArgumentException` that lists the supported operations. Before, the
+route started and every message failed. With `pojoRequest=true` the operation is not used, and is not checked.
+
 === camel-pg-replication-slot - a negative statusInterval fails at startup
 
 The endpoint now fails to start with an `IllegalArgumentException` when the `statusInterval` option is negative, such
