@@ -5298,6 +5298,7 @@ HEAD of an object stored with SSE-C without the key, and a HEAD of an object not
 
 The presigner of `createDownloadLink` and `createUploadLink` now uses `uriEndpointOverride` only when
 `overrideEndpoint=true`, as the S3 client does.
+
 === camel-paho-mqtt5 - willMqttProperties are sent, executorServiceTimeout is deprecated
 
 The `willMqttProperties` option of `camel-paho-mqtt5` is now sent to the broker with the will message when the client
