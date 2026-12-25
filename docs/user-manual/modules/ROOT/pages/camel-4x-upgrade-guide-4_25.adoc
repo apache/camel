@@ -5082,3 +5082,12 @@ underscores.
 
 The short form `pgevent:mydb/mychannel` now connects to the database `mydb` on localhost and uses the channel
 `mychannel`. Before, it used the channel `mydb`.
+
+=== camel-drill - directory or clusterId alone gets the default of the other one
+
+In ZK mode, a `drill` endpoint that sets only `directory` or only `clusterId` now completes the JDBC URL with the
+default of Drill for the other one: `directory=foo` gives `jdbc:drill:zk=host:port/foo/drillbits1`, and
+`clusterId=bar` gives `jdbc:drill:zk=host:port/drill/bar`. Before, the single value went in the URL as
+`zk=host:port/foo`, which the Drill JDBC driver takes as a ZooKeeper chroot path, under which it looks for its own
+default root and cluster id. To keep a ZooKeeper chroot, set both options to the full path, for example
+`directory=foo/drill&clusterId=drillbits1`.

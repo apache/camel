@@ -6256,7 +6256,10 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: host (required)
      * The host name or IP address of the ZooKeeper server of the Drill cluster
-     * in ZK mode, or of the Drillbit in DRILLBIT mode.
+     * in ZK mode, or of the Drillbit in DRILLBIT mode. In ZK mode, local (JDBC
+     * URL jdbc:drill:zk=local) makes the Drill JDBC driver start an embedded
+     * Drillbit, which needs the Drill server libraries on the classpath; port,
+     * directory and clusterId are then not used.
      * 
      * @param path host
      * @return the dsl builder
@@ -6276,7 +6279,10 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: host (required)
      * The host name or IP address of the ZooKeeper server of the Drill cluster
-     * in ZK mode, or of the Drillbit in DRILLBIT mode.
+     * in ZK mode, or of the Drillbit in DRILLBIT mode. In ZK mode, local (JDBC
+     * URL jdbc:drill:zk=local) makes the Drill JDBC driver start an embedded
+     * Drillbit, which needs the Drill server libraries on the classpath; port,
+     * directory and clusterId are then not used.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
