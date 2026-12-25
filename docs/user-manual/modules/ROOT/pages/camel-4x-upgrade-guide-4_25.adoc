@@ -5035,3 +5035,9 @@ the consumer polls.
 The consumer now reads the `update_seq` of the database when it starts, not when it is created, so the changes made in
 between are no longer skipped. The new `since` option sets the start point instead, for example `since=0` to read all
 the changes of the database.
+
+=== camel-neo4j - CREATE_VECTOR updates the node with the same id
+
+The `CREATE_VECTOR` operation now merges the node on its `id` only, and sets the text and the embedding on it. Before,
+it merged on the `id` and the text together, so the same id with another text created a second node with the same id.
+Now the existing node is updated with the new text and embedding.
