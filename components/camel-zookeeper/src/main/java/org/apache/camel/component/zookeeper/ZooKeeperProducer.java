@@ -151,17 +151,16 @@ public class ZooKeeperProducer extends DefaultProducer {
         CreateOperation create = new CreateOperation(ctx.connection, ctx.node);
         create.setPermissions(getAclListFromMessage(ctx.exchange.getIn()));
 
-        CreateMode mode = null;
+        // the createMode option was checked when the endpoint was initialized; an unknown mode in the header fails
+        // the exchange rather than creating an EPHEMERAL znode
+        CreateMode mode;
         String modeString = configuration.getCreateMode();
         if (modeString != null) {
-            try {
-                mode = getCreateModeFromString(modeString, CreateMode.EPHEMERAL);
-            } catch (Exception e) {
-            }
+            mode = getCreateModeFromString(modeString, CreateMode.EPHEMERAL);
         } else {
             mode = getCreateMode(ctx.exchange.getIn(), CreateMode.EPHEMERAL);
         }
-        create.setCreateMode(mode == null ? CreateMode.EPHEMERAL : mode);
+        create.setCreateMode(mode);
         create.setData(ctx.payload);
         return create.get();
     }

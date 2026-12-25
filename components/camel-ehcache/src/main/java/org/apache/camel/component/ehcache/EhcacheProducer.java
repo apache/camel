@@ -17,11 +17,14 @@
 package org.apache.camel.component.ehcache;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Message;
+import org.apache.camel.NoTypeConversionAvailableException;
 import org.apache.camel.spi.InvokeOnHeader;
 import org.apache.camel.support.HeaderSelectorProducer;
 import org.ehcache.Cache;
@@ -90,23 +93,33 @@ public class EhcacheProducer extends HeaderSelectorProducer {
 
     @InvokeOnHeader(EhcacheConstants.ACTION_PUT)
     public void onPut(Message message) throws Exception {
-        cache.put(getKey(message), getValue(message, cache.getRuntimeConfiguration().getValueType()));
+        cache.put(getKey(message), getValue(message, valueType()));
 
         setResult(message, true, null, null);
     }
 
     @InvokeOnHeader(EhcacheConstants.ACTION_PUT_ALL)
     public void onPutAll(Message message) throws Exception {
-        cache.putAll((Map) getValue(message, Map.class));
+        Map<?, ?> map = (Map<?, ?>) getValue(message, Map.class);
+        if (keyType() != Object.class || valueType() != Object.class) {
+            // the entries are converted to the types of the cache, like the key and value of PUT
+            Map<Object, Object> converted = new LinkedHashMap<>(map.size());
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                converted.put(convert(message, keyType(), entry.getKey()), convert(message, valueType(), entry.getValue()));
+            }
+            map = converted;
+        }
+        cache.putAll(map);
 
         setResult(message, true, null, null);
     }
 
     @InvokeOnHeader(EhcacheConstants.ACTION_PUT_IF_ABSENT)
     public void onPutIfAbsent(Message message) throws Exception {
-        Object oldValue = cache.putIfAbsent(getKey(message), getValue(message, cache.getRuntimeConfiguration().getValueType()));
+        Object oldValue = cache.putIfAbsent(getKey(message), getValue(message, valueType()));
 
-        setResult(message, true, null, oldValue);
+        // the value is stored only when the key had no value
+        setResult(message, oldValue == null, null, oldValue);
     }
 
     @InvokeOnHeader(EhcacheConstants.ACTION_GET)
@@ -118,8 +131,7 @@ public class EhcacheProducer extends HeaderSelectorProducer {
 
     @InvokeOnHeader(EhcacheConstants.ACTION_GET_ALL)
     public void onGetAll(Message message) throws Exception {
-        Object result = cache.getAll(
-                message.getHeader(EhcacheConstants.KEYS, Collections::emptySet, Set.class));
+        Object result = cache.getAll(getKeys(message));
 
         setResult(message, true, result, null);
     }
@@ -127,7 +139,7 @@ public class EhcacheProducer extends HeaderSelectorProducer {
     @InvokeOnHeader(EhcacheConstants.ACTION_REMOVE)
     public void onRemove(Message message) throws Exception {
         boolean success = true;
-        Object valueToReplace = message.getHeader(EhcacheConstants.OLD_VALUE);
+        Object valueToReplace = getOldValue(message);
         if (valueToReplace == null) {
             cache.remove(getKey(message));
         } else {
@@ -139,21 +151,22 @@ public class EhcacheProducer extends HeaderSelectorProducer {
 
     @InvokeOnHeader(EhcacheConstants.ACTION_REMOVE_ALL)
     public void onRemoveAll(Message message) throws Exception {
-        cache.removeAll(
-                message.getHeader(EhcacheConstants.KEYS, Collections::emptySet, Set.class));
+        cache.removeAll(getKeys(message));
 
         setResult(message, true, null, null);
     }
 
     @InvokeOnHeader(EhcacheConstants.ACTION_REPLACE)
     public void onReplace(Message message) throws Exception {
-        boolean success = true;
+        boolean success;
         Object oldValue = null;
-        Object value = getValue(message, cache.getRuntimeConfiguration().getValueType());
-        Object valueToReplace = message.getHeader(EhcacheConstants.OLD_VALUE);
+        Object value = getValue(message, valueType());
+        Object valueToReplace = getOldValue(message);
 
         if (valueToReplace == null) {
             oldValue = cache.replace(getKey(message), value);
+            // the value is replaced only when the key had a value
+            success = oldValue != null;
         } else {
             success = cache.replace(getKey(message), valueToReplace, value);
         }
@@ -165,14 +178,28 @@ public class EhcacheProducer extends HeaderSelectorProducer {
     // Helpers
     // ****************************
 
-    private Object getKey(final Message message) throws Exception {
-        Object value;
-        if (configuration.getKeyType() != null) {
-            Class<?> clazz = getEndpoint().getCamelContext().getClassResolver().resolveClass(configuration.getKeyType());
-            value = message.getHeader(EhcacheConstants.KEY, clazz);
-        } else {
-            value = message.getHeader(EhcacheConstants.KEY);
+    private Class<?> keyType() {
+        return cache.getRuntimeConfiguration().getKeyType();
+    }
+
+    private Class<?> valueType() {
+        return cache.getRuntimeConfiguration().getValueType();
+    }
+
+    /**
+     * Converts the value to the given type of the cache, so that a typed cache accepts it. A value of an untyped
+     * (Object) cache, or a value that already has the type, is used as it is.
+     */
+    private static Object convert(final Message message, final Class<?> type, final Object value)
+            throws NoTypeConversionAvailableException {
+        if (value == null || type == null || type == Object.class || type.isInstance(value)) {
+            return value;
         }
+        return message.getExchange().getContext().getTypeConverter().mandatoryConvertTo(type, message.getExchange(), value);
+    }
+
+    private Object getKey(final Message message) throws Exception {
+        Object value = message.getHeader(EhcacheConstants.KEY);
         if (value == null) {
             value = configuration.getKey();
         }
@@ -183,21 +210,33 @@ public class EhcacheProducer extends HeaderSelectorProducer {
                     message.getExchange());
         }
 
-        return value;
+        return convert(message, keyType(), value);
     }
 
-    @SuppressWarnings("unchecked")
-    private Object getValue(final Message message, final Object type) throws Exception {
+    private Set<?> getKeys(final Message message) throws Exception {
+        Set<?> keys = message.getHeader(EhcacheConstants.KEYS, Collections::emptySet, Set.class);
+        if (keyType() == Object.class) {
+            return keys;
+        }
+        Set<Object> converted = new LinkedHashSet<>(keys.size());
+        for (Object key : keys) {
+            converted.add(convert(message, keyType(), key));
+        }
+        return converted;
+    }
+
+    private Object getOldValue(final Message message) throws Exception {
+        return convert(message, valueType(), message.getHeader(EhcacheConstants.OLD_VALUE));
+    }
+
+    private Object getValue(final Message message, final Class<?> type) throws Exception {
         Object value = message.getHeader(EhcacheConstants.VALUE);
-        if (value == null) {
-            if (type instanceof String) {
-                Class<?> clazz = getEndpoint().getCamelContext().getClassResolver().resolveClass((String) type);
-                value = message.getBody(clazz);
-            } else if (type instanceof Class && type != Object.class) {
-                value = message.getBody((Class) type);
-            } else {
-                value = message.getBody();
-            }
+        if (value != null) {
+            value = convert(message, type, value);
+        } else if (type != Object.class) {
+            value = message.getBody(type);
+        } else {
+            value = message.getBody();
         }
 
         if (value == null) {

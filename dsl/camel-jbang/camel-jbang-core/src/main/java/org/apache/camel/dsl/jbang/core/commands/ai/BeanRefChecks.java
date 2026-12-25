@@ -552,7 +552,7 @@ final class BeanRefChecks {
         String[] lines = content.split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
             // the uri as YAML reads it, in single quotes too (CAMEL-28477)
-            String uri = YamlLines.endpointUri(lines[i]);
+            String uri = YamlLines.endpointUri(lines, i);
             if (uri == null) {
                 continue;
             }

@@ -25,6 +25,7 @@ import java.util.Map;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
+import org.apache.camel.support.ObjectHelper;
 import org.jsmpp.bean.Address;
 import org.jsmpp.bean.DataCodings;
 import org.jsmpp.bean.ESMClass;
@@ -191,7 +192,7 @@ public class SmppSubmitMultiCommand extends SmppSmCommand {
 
         List<String> destAddresses;
         if (in.getHeaders().containsKey(SmppConstants.DEST_ADDR)) {
-            destAddresses = in.getHeader(SmppConstants.DEST_ADDR, List.class);
+            destAddresses = getDestAddresses(in);
         } else {
             destAddresses = Arrays.asList(config.getDestAddr());
         }
@@ -240,10 +241,7 @@ public class SmppSubmitMultiCommand extends SmppSmCommand {
             submitMulti.setPriorityFlag(config.getPriorityFlag());
         }
 
-        if (in.getHeaders().containsKey(SmppConstants.SCHEDULE_DELIVERY_TIME)) {
-            submitMulti.setScheduleDeliveryTime(
-                    SmppUtils.formatTime(in.getHeader(SmppConstants.SCHEDULE_DELIVERY_TIME, Date.class)));
-        }
+        submitMulti.setScheduleDeliveryTime(getScheduleDeliveryTime(in));
 
         if (in.getHeaders().containsKey(SmppConstants.VALIDITY_PERIOD)) {
             Object validityPeriod = in.getHeader(SmppConstants.VALIDITY_PERIOD);
@@ -254,11 +252,7 @@ public class SmppSubmitMultiCommand extends SmppSmCommand {
             }
         }
 
-        if (in.getHeaders().containsKey(SmppConstants.REPLACE_IF_PRESENT_FLAG)) {
-            submitMulti.setReplaceIfPresentFlag(in.getHeader(SmppConstants.REPLACE_IF_PRESENT_FLAG, Byte.class));
-        } else {
-            submitMulti.setReplaceIfPresentFlag(config.getReplaceIfPresentFlag());
-        }
+        submitMulti.setReplaceIfPresentFlag(getReplaceIfPresentFlag(in));
 
         Map<java.lang.Short, Object> optinalParamater = in.getHeader(SmppConstants.OPTIONAL_PARAMETER, Map.class);
         if (optinalParamater != null) {
@@ -275,5 +269,26 @@ public class SmppSubmitMultiCommand extends SmppSmCommand {
         }
 
         return submitMulti;
+    }
+
+    /**
+     * The destination addresses of the CamelSmppDestAddr header: a collection or an array of addresses, or a String
+     * with one address or several separated by comma.
+     */
+    private static List<String> getDestAddresses(Message in) {
+        List<String> answer = new ArrayList<>();
+        for (Object value : ObjectHelper.createIterable(in.getHeader(SmppConstants.DEST_ADDR))) {
+            if (value != null) {
+                String address = value.toString().trim();
+                if (!address.isEmpty()) {
+                    answer.add(address);
+                }
+            }
+        }
+        if (answer.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "The " + SmppConstants.DEST_ADDR + " header has no destination address for SubmitMulti");
+        }
+        return answer;
     }
 }

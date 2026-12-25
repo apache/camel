@@ -21,12 +21,15 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.ResolveEndpointFailedException;
+import org.apache.camel.component.sjms.jms.DefaultJmsKeyFormatStrategy;
+import org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -153,6 +156,28 @@ public class SjmsEndpointTest extends CamelTestSupport {
         assertTrue(endpoint instanceof SjmsEndpoint);
         SjmsEndpoint qe = (SjmsEndpoint) endpoint;
         assertTrue(qe.isSynchronous());
+    }
+
+    @Test
+    public void testJmsKeyFormatStrategyOfTheComponent() {
+        SjmsComponent component = context.getComponent("sjms", SjmsComponent.class);
+        JmsKeyFormatStrategy strategy = new DefaultJmsKeyFormatStrategy();
+        component.setJmsKeyFormatStrategy(strategy);
+
+        SjmsEndpoint sjms = context.getEndpoint("sjms:queue:test.keyformat.SjmsEndpointTest", SjmsEndpoint.class);
+        assertSame(strategy, sjms.getJmsKeyFormatStrategy());
+    }
+
+    @Test
+    public void testJmsKeyFormatStrategyOfTheEndpointWinsOverTheComponent() {
+        SjmsComponent component = context.getComponent("sjms", SjmsComponent.class);
+        component.setJmsKeyFormatStrategy(new DefaultJmsKeyFormatStrategy());
+        JmsKeyFormatStrategy strategy = new DefaultJmsKeyFormatStrategy();
+        context.getRegistry().bind("myKeyFormat", strategy);
+
+        SjmsEndpoint sjms = context.getEndpoint("sjms:queue:test.keyformat2.SjmsEndpointTest?jmsKeyFormatStrategy=#myKeyFormat",
+                SjmsEndpoint.class);
+        assertSame(strategy, sjms.getJmsKeyFormatStrategy());
     }
 
     @Override

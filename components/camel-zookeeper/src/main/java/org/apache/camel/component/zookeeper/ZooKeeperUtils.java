@@ -34,6 +34,9 @@ import org.apache.zookeeper.data.ACL;
  */
 public final class ZooKeeperUtils {
 
+    private static final String VALID_MODES
+            = ": use PERSISTENT, PERSISTENT_SEQUENTIAL, EPHEMERAL or EPHEMERAL_SEQUENTIAL";
+
     private ZooKeeperUtils() {
     }
 
@@ -41,34 +44,44 @@ public final class ZooKeeperUtils {
      * Pulls a createMode flag from the header keyed by {@link ZooKeeperMessage#ZOOKEEPER_CREATE_MODE} in the given
      * message and attempts to parse a {@link CreateMode} from it.
      *
-     * @param  message the message that may contain a ZOOKEEPER_CREATE_MODE header.
-     * @return         the parsed {@link CreateMode} or null if the header was null or not a valid mode flag.
+     * @param  message                  the message that may contain a ZOOKEEPER_CREATE_MODE header.
+     * @return                          the parsed {@link CreateMode}, or the default mode if there is no header.
+     * @throws IllegalArgumentException if the header is not a {@link CreateMode} or the name of one
      */
     public static CreateMode getCreateMode(Message message, CreateMode defaultMode) {
+        Object value = message.getHeader(ZooKeeperMessage.ZOOKEEPER_CREATE_MODE);
+        if (value == null) {
+            return defaultMode;
+        }
         CreateMode mode = null;
-
         try {
             mode = message.getHeader(ZooKeeperMessage.ZOOKEEPER_CREATE_MODE, CreateMode.class);
         } catch (Exception e) {
+            // not the name of a create mode, reported below
         }
-
         if (mode == null) {
-            String modeHeader = message.getHeader(ZooKeeperMessage.ZOOKEEPER_CREATE_MODE, String.class);
-            mode = getCreateModeFromString(modeHeader, defaultMode);
+            throw new IllegalArgumentException(
+                    "Unknown create mode '" + value + "' in header " + ZooKeeperMessage.ZOOKEEPER_CREATE_MODE + VALID_MODES);
         }
-        return mode == null ? defaultMode : mode;
+        return mode;
     }
 
+    /**
+     * Parses the name of a {@link CreateMode}.
+     *
+     * @param  modeHeader               the name of the mode, such as PERSISTENT
+     * @return                          the parsed {@link CreateMode}, or the default mode if the name is null.
+     * @throws IllegalArgumentException if the name is not the name of a {@link CreateMode}
+     */
     public static CreateMode getCreateModeFromString(String modeHeader, CreateMode defaultMode) {
-
-        CreateMode mode = null;
-        if (modeHeader != null) {
-            try {
-                mode = CreateMode.valueOf(modeHeader);
-            } catch (Exception e) {
-            }
+        if (modeHeader == null) {
+            return defaultMode;
         }
-        return mode == null ? defaultMode : mode;
+        try {
+            return CreateMode.valueOf(modeHeader);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Unknown create mode '" + modeHeader + "'" + VALID_MODES, e);
+        }
     }
 
     /**

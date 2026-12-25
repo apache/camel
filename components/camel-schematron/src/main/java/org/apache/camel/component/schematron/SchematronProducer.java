@@ -18,10 +18,15 @@ package org.apache.camel.component.schematron;
 
 import java.io.File;
 import java.io.InputStream;
+import java.io.StringReader;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamConstants;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 import javax.xml.transform.Source;
 
 import org.apache.camel.Exchange;
@@ -43,7 +48,8 @@ import org.slf4j.LoggerFactory;
 public class SchematronProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(SchematronProducer.class);
-    private SchematronEndpoint endpoint;
+    private final SchematronEndpoint endpoint;
+    private final XMLInputFactory reportInputFactory;
 
     /**
      * @param endpoint the schematron endpoint.
@@ -51,6 +57,10 @@ public class SchematronProducer extends DefaultProducer {
     public SchematronProducer(final SchematronEndpoint endpoint) {
         super(endpoint);
         this.endpoint = endpoint;
+        // the report is the SVRL output of the rules: read it without DTDs or external entities
+        this.reportInputFactory = XMLInputFactory.newFactory();
+        this.reportInputFactory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        this.reportInputFactory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
     }
 
     /**
@@ -93,6 +103,9 @@ public class SchematronProducer extends DefaultProducer {
         String status = getValidationStatus(report);
         LOG.info("Schematron validation status : {}", status);
         setValidationReport(exchange, report, status);
+        if (endpoint.isAbort() && Constants.FAILED.equals(status)) {
+            throw new SchematronValidationException("Schematron validation failure \n" + report);
+        }
     }
 
     /**
@@ -120,14 +133,35 @@ public class SchematronProducer extends DefaultProducer {
     }
 
     /**
-     * Get validation status, SUCCESS or FAILURE
+     * Get validation status: FAILED when the SVRL report has a svrl:failed-assert element, otherwise SUCCESS
      */
     private String getValidationStatus(final String report) {
-        String status = report.contains(Constants.FAILED_ASSERT) ? Constants.FAILED : Constants.SUCCESS;
-        if (this.endpoint.isAbort() && Constants.FAILED.equals(status)) {
-            throw new SchematronValidationException("Schematron validation failure \n" + report);
+        return hasFailedAssert(report) ? Constants.FAILED : Constants.SUCCESS;
+    }
+
+    private boolean hasFailedAssert(final String report) {
+        XMLStreamReader reader = null;
+        try {
+            reader = reportInputFactory.createXMLStreamReader(new StringReader(report));
+            while (reader.hasNext()) {
+                if (reader.next() == XMLStreamConstants.START_ELEMENT
+                        && Constants.FAILED_ASSERT.equals(reader.getLocalName())
+                        && Constants.HTTP_PURL_OCLC_ORG_DSDL_SVRL.equals(reader.getNamespaceURI())) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (XMLStreamException e) {
+            throw new SchematronValidationException("Failed to read the Schematron validation report", e);
+        } finally {
+            if (reader != null) {
+                try {
+                    reader.close();
+                } catch (XMLStreamException e) {
+                    // ignore
+                }
+            }
         }
-        return status;
     }
 
 }

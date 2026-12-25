@@ -189,7 +189,7 @@ public class CouchbaseEndpointTest {
         endpoint.setConsumerProcessedStrategy("delete");
         assertEquals("delete", endpoint.getConsumerProcessedStrategy());
 
-        endpoint.setQueryTimeout(1L);
+        endpoint.setQueryTimeout(1);
         assertEquals(1L, endpoint.getQueryTimeout());
 
         endpoint.setDescending(false);
@@ -291,6 +291,23 @@ public class CouchbaseEndpointTest {
     }
 
     /**
+     * The range keys are document ids put into the query as string literals: a single quote or a backslash in one used
+     * to end the literal early and make the query invalid.
+     */
+    @Test
+    public void testBuildSqlQueryEscapesQuotesAndBackslashesInRangeKeys() {
+        CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
+        endpoint.setBucket("myBucket");
+        endpoint.setCollection("people");
+        endpoint.setRangeStartKey("O'Brien");
+        endpoint.setRangeEndKey("dir\\name");
+        String query = endpoint.buildSqlQuery();
+        assertEquals(
+                "SELECT META().id AS __id, * FROM `people` WHERE META().id >= 'O\\'Brien' AND META().id <= 'dir\\\\name'",
+                query);
+    }
+
+    /**
      * Verifies that the ClusterEnvironment is configured with DefaultJsonSerializer to prevent the Couchbase SDK from
      * auto-detecting non-shaded Jackson on the classpath (CAMEL-22090). When non-shaded Jackson is present (e.g., via
      * camel-jackson, Spring Boot, or Quarkus), auto-detection would cause the SDK to use JacksonJsonSerializer, leading
@@ -351,6 +368,45 @@ public class CouchbaseEndpointTest {
         } finally {
             env.shutdown();
         }
+    }
+
+    /** 2500 used to mean "not set", so an explicit 2500 was ignored and the SQL++ queries kept the SDK's 75s. */
+    @Test
+    void anExplicitQueryTimeoutOf2500IsApplied() {
+        CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
+        endpoint.setQueryTimeout(2500);
+        ClusterEnvironment env = endpoint.createClusterEnvironment();
+        try {
+            assertEquals(Duration.ofMillis(2500), env.timeoutConfig().queryTimeout());
+        } finally {
+            env.shutdown();
+        }
+    }
+
+    @Test
+    void theSdkQueryTimeoutAppliesWhenQueryTimeoutIs0() {
+        CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
+        assertEquals(0L, endpoint.getQueryTimeout());
+        ClusterEnvironment env = endpoint.createClusterEnvironment();
+        try {
+            assertEquals(Duration.ofSeconds(75), env.timeoutConfig().queryTimeout());
+        } finally {
+            env.shutdown();
+        }
+    }
+
+    /** CCB_GET, the read of the consumer and the shortest write timeout keep 2500 when queryTimeout is 0. */
+    @Test
+    void theKeyValueTimeoutsKeep2500WhenQueryTimeoutIs0() {
+        CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
+        endpoint.setProducerRetryAttempts(1);
+        endpoint.setProducerRetryPause(100);
+        assertEquals(2500, endpoint.getKeyValueReadTimeout());
+        assertEquals(2500, endpoint.getWriteQueryTimeout());
+
+        endpoint.setQueryTimeout(4000);
+        assertEquals(4000, endpoint.getKeyValueReadTimeout());
+        assertEquals(4000, endpoint.getWriteQueryTimeout());
     }
 
     /**

@@ -58,7 +58,7 @@ public class LuceneQueryProducer extends DefaultProducer {
             }
         } else {
             throw new IllegalArgumentException(
-                    "SearchPhrase for LucenePhraseQuerySearcher not set. Set the Header value: QUERY");
+                    "SearchPhrase for LucenePhraseQuerySearcher not set. Set the header: " + LuceneConstants.HEADER_QUERY);
         }
 
         exchange.getIn().setBody(hits);

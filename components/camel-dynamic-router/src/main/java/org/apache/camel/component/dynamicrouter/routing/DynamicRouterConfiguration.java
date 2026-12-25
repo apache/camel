@@ -118,8 +118,7 @@ public class DynamicRouterConfiguration {
 
     @UriParam(label = "common",
               description = "A Processor to call with the copy of the exchange for each recipient before it is sent."
-                            + " The Dynamic Router currently ignores this option: set onPrepare to the name of a"
-                            + " Processor bean instead.")
+                            + " It takes precedence over onPrepare.")
     private Processor onPrepareProcessor;
 
     @UriParam(label = "common", defaultValue = "false",
@@ -402,8 +401,8 @@ public class DynamicRouterConfiguration {
     }
 
     /**
-     * A Processor to call with the copy of the exchange for each recipient before it is sent. The Dynamic Router
-     * currently ignores this option: set onPrepare to the name of a Processor bean instead.
+     * A Processor to call with the copy of the exchange for each recipient before it is sent. It takes precedence over
+     * onPrepare.
      *
      * @param onPrepare the on prepare processor
      */

@@ -17,7 +17,6 @@
 package org.apache.camel.component.pgevent;
 
 import java.sql.CallableStatement;
-import java.sql.PreparedStatement;
 
 import com.impossibl.postgres.api.jdbc.PGConnection;
 import org.apache.camel.Exchange;
@@ -46,18 +45,11 @@ public class PgEventProducer extends DefaultProducer {
         }
 
         String payload = exchange.getIn().getBody(String.class);
-        if (dbConnection.isServerMinimumVersion(9, 0)) {
-            try (CallableStatement statement = dbConnection.prepareCall("{call pg_notify(?, ?)}")) {
-                statement.setString(1, endpoint.getChannel());
-                statement.setString(2, payload);
-                statement.execute();
-            }
-        } else {
-            try (PreparedStatement stmt = dbConnection.prepareStatement("SELECT pg_notify(?, ?)")) {
-                stmt.setString(1, endpoint.getChannel());
-                stmt.setString(2, payload);
-                stmt.execute();
-            }
+        // pg_notify exists from PostgreSQL 9.0
+        try (CallableStatement statement = dbConnection.prepareCall("{call pg_notify(?, ?)}")) {
+            statement.setString(1, endpoint.getChannel());
+            statement.setString(2, payload);
+            statement.execute();
         }
     }
 

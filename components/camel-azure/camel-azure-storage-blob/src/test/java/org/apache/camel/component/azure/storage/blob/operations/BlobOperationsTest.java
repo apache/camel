@@ -28,17 +28,27 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
+import com.azure.core.http.HttpHeaderName;
 import com.azure.core.http.HttpHeaders;
+import com.azure.core.http.HttpResponse;
 import com.azure.core.http.rest.ResponseBase;
 import com.azure.storage.blob.models.AccessTier;
 import com.azure.storage.blob.models.BlobDownloadHeaders;
+import com.azure.storage.blob.models.BlobErrorCode;
 import com.azure.storage.blob.models.BlobImmutabilityPolicy;
 import com.azure.storage.blob.models.BlobImmutabilityPolicyMode;
 import com.azure.storage.blob.models.BlobLegalHoldResult;
 import com.azure.storage.blob.models.BlobProperties;
+import com.azure.storage.blob.models.BlobRequestConditions;
+import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.models.BlockBlobItem;
+import com.azure.storage.blob.models.PageBlobItem;
+import com.azure.storage.blob.models.PageBlobRequestConditions;
+import com.azure.storage.blob.models.PageRange;
 import com.azure.storage.blob.models.RehydratePriority;
 import com.azure.storage.blob.specialized.BlobClientBase;
 import com.azure.storage.blob.specialized.BlobLeaseClient;
@@ -56,12 +66,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -70,6 +82,8 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -713,6 +727,186 @@ class BlobOperationsTest extends CamelTestSupport {
         exchange.getMessage().setHeader(BlobConstants.SOURCE_BLOB_ACCOUNT_NAME, accountName);
         exchange.getMessage().setHeader(BlobConstants.SOURCE_BLOB_CONTAINER_NAME, containerName);
         return exchange;
+    }
+
+    @Test
+    void testCreatePageBlobSizeReachesTheEndOfTheRange() {
+        when(client.createPageBlob(anyLong(), any(), any(), any(), any(), any()))
+                .thenReturn(new ResponseBase<>(null, 201, new HttpHeaders(), pageBlobItem(), null));
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(BlobConstants.PAGE_BLOB_RANGE, new PageRange().setStart(512).setEnd(1023));
+
+        new BlobOperations(configuration, client).createPageBlob(exchange);
+
+        verify(client).createPageBlob(eq(1024L), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void testUploadPageBlobCreatingTheBlobDoesNotReuseTheReleasedLease() throws Exception {
+        when(client.pageBlobExists()).thenReturn(false);
+        when(client.createPageBlob(anyLong(), any(), any(), any(), any(), any()))
+                .thenReturn(new ResponseBase<>(null, 201, new HttpHeaders(), pageBlobItem(), null));
+        when(client.uploadPageBlob(any(), any(), any(), any(), any()))
+                .thenReturn(new ResponseBase<>(null, 201, new HttpHeaders(), pageBlobItem(), null));
+        final BlobLeaseClient leaseClient = mock(BlobLeaseClient.class);
+        when(leaseClient.acquireLease(anyInt())).thenReturn("lease1", "lease2");
+        when(client.getLeaseClient()).thenReturn(leaseClient);
+        configuration.setLeaseBlob(true);
+
+        final BlobRequestConditions conditions = new BlobRequestConditions().setIfNoneMatch("*");
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody(new byte[512]);
+        exchange.getIn().setHeader(BlobConstants.CREATE_PAGE_BLOB, true);
+        exchange.getIn().setHeader(BlobConstants.PAGE_BLOB_RANGE, new PageRange().setStart(0).setEnd(511));
+        exchange.getIn().setHeader(BlobConstants.BLOB_REQUEST_CONDITION, conditions);
+
+        new BlobOperations(configuration, client).uploadPageBlob(exchange);
+
+        final ArgumentCaptor<PageBlobRequestConditions> captor = ArgumentCaptor.forClass(PageBlobRequestConditions.class);
+        verify(client).uploadPageBlob(any(), any(), any(), captor.capture(), any());
+        assertEquals("lease2", captor.getValue().getLeaseId());
+        assertEquals("*", captor.getValue().getIfNoneMatch());
+        verify(leaseClient, times(2)).acquireLease(anyInt());
+        verify(leaseClient, times(2)).releaseLease();
+        // the header does not keep the released lease
+        assertNull(conditions.getLeaseId());
+    }
+
+    @Test
+    void testUploadBlockBlobWithLeaseOfABlobThatDoesNotExist() throws Exception {
+        final BlockBlobItem blockBlobItem = new BlockBlobItem("testTag", OffsetDateTime.now(), null, false, null);
+        when(client.uploadBlockBlob(any(), anyLong(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new ResponseBase<>(null, 201, new HttpHeaders(), blockBlobItem, null));
+        final BlobStorageException notFound = blobStorageException(BlobErrorCode.BLOB_NOT_FOUND);
+        final BlobLeaseClient leaseClient = mock(BlobLeaseClient.class);
+        when(leaseClient.acquireLease(anyInt())).thenThrow(notFound);
+        when(client.getLeaseClient()).thenReturn(leaseClient);
+        configuration.setLeaseBlob(true);
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody("test");
+
+        final BlobOperationResponse response = new BlobOperations(configuration, client).uploadBlockBlob(exchange);
+
+        assertTrue((boolean) response.getBody());
+        final ArgumentCaptor<BlobRequestConditions> captor = ArgumentCaptor.forClass(BlobRequestConditions.class);
+        verify(client).uploadBlockBlob(any(), anyLong(), any(), any(), any(), any(), captor.capture(), any());
+        assertNull(captor.getValue().getLeaseId());
+        verify(leaseClient, never()).releaseLease();
+    }
+
+    @Test
+    void testUploadBlockBlobWithLeaseFailsForOtherErrors() {
+        final BlobStorageException conflict = blobStorageException(BlobErrorCode.LEASE_ALREADY_PRESENT);
+        final BlobLeaseClient leaseClient = mock(BlobLeaseClient.class);
+        when(leaseClient.acquireLease(anyInt())).thenThrow(conflict);
+        when(client.getLeaseClient()).thenReturn(leaseClient);
+        configuration.setLeaseBlob(true);
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody("test");
+
+        final BlobOperations operations = new BlobOperations(configuration, client);
+        assertThrows(BlobStorageException.class, () -> operations.uploadBlockBlob(exchange));
+        verify(client, never()).uploadBlockBlob(any(), anyLong(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void testUploadBlockBlobClosesTheStreamOfAFileBody(@TempDir Path dir) throws Exception {
+        final BlockBlobItem blockBlobItem = new BlockBlobItem("testTag", OffsetDateTime.now(), null, false, null);
+        when(client.uploadBlockBlob(any(), anyLong(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new ResponseBase<>(null, 201, new HttpHeaders(), blockBlobItem, null));
+        configuration.setCloseStreamAfterWrite(false);
+
+        final Path file = Files.writeString(dir.resolve("data.txt"), "test");
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody(file.toFile());
+
+        new BlobOperations(configuration, client).uploadBlockBlob(exchange);
+
+        final ArgumentCaptor<InputStream> captor = ArgumentCaptor.forClass(InputStream.class);
+        verify(client).uploadBlockBlob(captor.capture(), anyLong(), any(), any(), any(), any(), any(), any());
+        // the stream that the component opened for the file is closed
+        assertThrows(IOException.class, () -> captor.getValue().read());
+    }
+
+    @Test
+    void testUploadBlockBlobKeepsAStreamBodyOpen() throws Exception {
+        final BlockBlobItem blockBlobItem = new BlockBlobItem("testTag", OffsetDateTime.now(), null, false, null);
+        when(client.uploadBlockBlob(any(), anyLong(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new ResponseBase<>(null, 201, new HttpHeaders(), blockBlobItem, null));
+        configuration.setCloseStreamAfterWrite(false);
+
+        final AtomicBoolean closed = new AtomicBoolean();
+        final InputStream body = new ByteArrayInputStream("test".getBytes(StandardCharsets.UTF_8)) {
+            @Override
+            public void close() throws IOException {
+                closed.set(true);
+                super.close();
+            }
+        };
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody(body);
+
+        new BlobOperations(configuration, client).uploadBlockBlob(exchange);
+
+        assertFalse(closed.get());
+    }
+
+    @Test
+    void testUploadPageBlobClosesTheStreamOfAFileBody(@TempDir Path dir) throws Exception {
+        when(client.pageBlobExists()).thenReturn(true);
+        when(client.uploadPageBlob(any(), any(), any(), any(), any()))
+                .thenReturn(new ResponseBase<>(null, 201, new HttpHeaders(), pageBlobItem(), null));
+        configuration.setCloseStreamAfterWrite(false);
+
+        final Path file = Files.write(dir.resolve("data.bin"), new byte[512]);
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setBody(file.toFile());
+        exchange.getIn().setHeader(BlobConstants.PAGE_BLOB_RANGE, new PageRange().setStart(0).setEnd(511));
+
+        new BlobOperations(configuration, client).uploadPageBlob(exchange);
+
+        final ArgumentCaptor<InputStream> captor = ArgumentCaptor.forClass(InputStream.class);
+        verify(client).uploadPageBlob(any(), captor.capture(), any(), any(), any());
+        assertThrows(IOException.class, () -> captor.getValue().read());
+    }
+
+    @Test
+    void testStageBlockBlobListSendsTheContentMd5OnlyForOneBlock() throws Exception {
+        when(client.stageBlockBlob(anyString(), any(), anyLong(), any(), any(), any())).thenReturn(new HttpHeaders());
+        final byte[] md5 = new byte[] { 1, 2, 3 };
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(BlobConstants.COMMIT_BLOCK_LIST_LATER, true);
+        exchange.getIn().setHeader(BlobConstants.CONTENT_MD5, md5);
+        exchange.getIn().setBody(List.of(
+                BlobBlock.createBlobBlock("1", new ByteArrayInputStream("one".getBytes())),
+                BlobBlock.createBlobBlock("2", new ByteArrayInputStream("two".getBytes()))));
+
+        final BlobOperations operations = new BlobOperations(configuration, client);
+        operations.stageBlockBlobList(exchange);
+
+        verify(client).stageBlockBlob(eq("1"), any(), anyLong(), isNull(), any(), any());
+        verify(client).stageBlockBlob(eq("2"), any(), anyLong(), isNull(), any(), any());
+
+        // a single block is the whole content
+        exchange.getIn().setBody(BlobBlock.createBlobBlock("3", new ByteArrayInputStream("three".getBytes())));
+        operations.stageBlockBlobList(exchange);
+
+        verify(client).stageBlockBlob(eq("3"), any(), anyLong(), eq(md5), any(), any());
+    }
+
+    private static BlobStorageException blobStorageException(BlobErrorCode errorCode) {
+        final HttpResponse response = mock(HttpResponse.class);
+        lenient().when(response.getHeaders())
+                .thenReturn(new HttpHeaders().set(HttpHeaderName.fromString("x-ms-error-code"), errorCode.toString()));
+        return new BlobStorageException(errorCode.toString(), response, null);
+    }
+
+    private static PageBlobItem pageBlobItem() {
+        return new PageBlobItem("etag", OffsetDateTime.now(), null, false, null, 0L);
     }
 
     private BlobProperties createBlobProperties() {

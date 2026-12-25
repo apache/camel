@@ -886,14 +886,14 @@ public interface Rekognition2EndpointBuilderFactory {
             return "CamelAwsRekognitionMinConfidence";
         }
         /**
-         * The types of analysis that detectLabels performs, as a collection of
-         * DetectLabelsFeatureName values of the AWS SDK: GENERAL_LABELS for the
-         * labels of the objects, scenes and concepts, and IMAGE_PROPERTIES for
-         * the quality and the colors of the image. If not set, Amazon
+         * The types of analysis that detectLabels performs: a collection or
+         * array of feature names, GENERAL_LABELS for the labels of the objects,
+         * scenes and concepts, and IMAGE_PROPERTIES for the quality and the
+         * colors of the image, or of DetectLabelsFeatureName values of the AWS
+         * SDK, or a comma separated String of names. If not set, Amazon
          * Rekognition uses GENERAL_LABELS.
          * 
-         * The option is a: {@code
-         * Collection<software.amazon.awssdk.services.rekognition.model.DetectLabelsFeatureName>} type.
+         * The option is a: {@code Collection<String>} type.
          * 
          * Group: producer
          * 

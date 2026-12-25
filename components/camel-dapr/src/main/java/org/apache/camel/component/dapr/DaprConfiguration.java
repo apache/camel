@@ -71,15 +71,15 @@ public class DaprConfiguration implements Cloneable {
                             + " follows /method/ in the Dapr invocation URL, such as orders or api/orders.")
     private String methodToInvoke;
     @UriParam(label = "producer", defaultValue = "POST",
-              description = "The HTTP method of the invokeService operation, in upper case: GET, POST, PUT, DELETE,"
-                            + " PATCH, HEAD, CONNECT, OPTIONS or TRACE. Not used when an HttpExtension is set with"
+              description = "The HTTP method of the invokeService operation: GET, POST, PUT, DELETE, PATCH, HEAD,"
+                            + " CONNECT, OPTIONS or TRACE (any case). Not used when an HttpExtension is set with"
                             + " the httpExtension option or the CamelDaprHttpExtension header.")
     private String verb = "POST";
     @UriParam(label = "producer",
               description = "The HttpExtension (HTTP method, query parameters and HTTP headers) of the invokeService"
                             + " operation. A text value is converted to the HttpExtension constant of that HTTP"
-                            + " method, without query parameters or HTTP headers: GET, POST, PUT, DELETE, HEAD,"
-                            + " CONNECT, OPTIONS or TRACE (any case), and NONE for any other value. When set, the"
+                            + " method, without query parameters or HTTP headers: GET, POST, PUT, DELETE, PATCH,"
+                            + " HEAD, CONNECT, OPTIONS, TRACE or NONE (any case); any other value fails. When set, the"
                             + " verb option and the CamelDaprVerb, CamelDaprQueryParameters and CamelDaprHttpHeaders"
                             + " headers are not used.")
     @Metadata(autowired = true)
@@ -308,9 +308,9 @@ public class DaprConfiguration implements Cloneable {
     }
 
     /**
-     * The HTTP method of the invokeService operation, in upper case: GET, POST, PUT, DELETE, PATCH, HEAD, CONNECT,
-     * OPTIONS or TRACE. Not used when an HttpExtension is set with the httpExtension option or the
-     * CamelDaprHttpExtension header.
+     * The HTTP method of the invokeService operation: GET, POST, PUT, DELETE, PATCH, HEAD, CONNECT, OPTIONS or TRACE
+     * (any case). Not used when an HttpExtension is set with the httpExtension option or the CamelDaprHttpExtension
+     * header.
      */
     public void setVerb(String verb) {
         this.verb = verb;
@@ -323,8 +323,8 @@ public class DaprConfiguration implements Cloneable {
     /**
      * The HttpExtension (HTTP method, query parameters and HTTP headers) of the invokeService operation. A text value
      * is converted to the HttpExtension constant of that HTTP method, without query parameters or HTTP headers: GET,
-     * POST, PUT, DELETE, HEAD, CONNECT, OPTIONS or TRACE (any case), and NONE for any other value. When set, the verb
-     * option and the CamelDaprVerb, CamelDaprQueryParameters and CamelDaprHttpHeaders headers are not used.
+     * POST, PUT, DELETE, PATCH, HEAD, CONNECT, OPTIONS, TRACE or NONE (any case); any other value fails. When set, the
+     * verb option and the CamelDaprVerb, CamelDaprQueryParameters and CamelDaprHttpHeaders headers are not used.
      */
     public void setHttpExtension(HttpExtension httpExtension) {
         this.httpExtension = httpExtension;

@@ -60,8 +60,7 @@ public class AtomGoodBlogsTest {
         return new RouteBuilder() {
             public void configure() {
                 // We pool the atom feeds from the source for further processing in the seda queue
-                // we set the delay to 1 second for each pool as this is a unit test also, and we can
-                // not wait the default poll interval of 60 seconds.
+                // we set the delay to 1 second for each poll.
                 // Using splitEntries=true will during polling only fetch one Atom Entry at any given time.
                 // As the feed.atom file contains 7 entries, using this will require 7 polls to fetch the entire
                 // content. When Camel have reach the end of entries it will refresh the atom feed from URI source
