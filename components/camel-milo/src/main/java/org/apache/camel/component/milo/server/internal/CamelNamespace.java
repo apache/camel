@@ -17,7 +17,6 @@
 package org.apache.camel.component.milo.server.internal;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -26,21 +25,14 @@ import org.eclipse.milo.opcua.sdk.core.Reference;
 import org.eclipse.milo.opcua.sdk.server.ManagedNamespaceWithLifecycle;
 import org.eclipse.milo.opcua.sdk.server.OpcUaServer;
 import org.eclipse.milo.opcua.sdk.server.dtd.BinaryDataTypeDictionaryManager;
-import org.eclipse.milo.opcua.sdk.server.items.DataItem;
-import org.eclipse.milo.opcua.sdk.server.items.MonitoredItem;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaFolderNode;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaObjectNode;
-import org.eclipse.milo.opcua.sdk.server.util.SubscriptionModel;
 import org.eclipse.milo.opcua.stack.core.NodeIds;
 import org.eclipse.milo.opcua.stack.core.types.builtin.LocalizedText;
 import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
 import org.eclipse.milo.opcua.stack.core.types.builtin.QualifiedName;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class CamelNamespace extends ManagedNamespaceWithLifecycle {
-
-    private final SubscriptionModel subscriptionModel;
 
     private UaObjectNode itemsObject;
     private UaFolderNode folder;
@@ -50,16 +42,12 @@ public class CamelNamespace extends ManagedNamespaceWithLifecycle {
 
     private final BinaryDataTypeDictionaryManager dictionaryManager;
 
-    private final Logger log = LoggerFactory.getLogger(CamelNamespace.class);
-
     public CamelNamespace(final String namespaceUri, final OpcUaServer server) {
         super(server, namespaceUri);
 
-        this.subscriptionModel = new SubscriptionModel(server, this);
         this.dictionaryManager = new BinaryDataTypeDictionaryManager(getNodeContext(), namespaceUri);
 
         getLifecycleManager().addLifecycle(dictionaryManager);
-        getLifecycleManager().addLifecycle(subscriptionModel);
 
         getLifecycleManager().addStartupTask(this::createNodes);
     }
@@ -100,30 +88,6 @@ public class CamelNamespace extends ManagedNamespaceWithLifecycle {
                 NodeIds.HasComponent,
                 NodeIds.ObjectNode.expanded(),
                 Reference.Direction.INVERSE));
-    }
-
-    @Override
-    public void onDataItemsCreated(final List<DataItem> dataItems) {
-        log.trace("onDataItemsCreated");
-        this.subscriptionModel.onDataItemsCreated(dataItems);
-    }
-
-    @Override
-    public void onDataItemsModified(final List<DataItem> dataItems) {
-        log.trace("onDataItemsModified");
-        this.subscriptionModel.onDataItemsModified(dataItems);
-    }
-
-    @Override
-    public void onDataItemsDeleted(final List<DataItem> dataItems) {
-        log.trace("onDataItemsDeleted");
-        this.subscriptionModel.onDataItemsDeleted(dataItems);
-    }
-
-    @Override
-    public void onMonitoringModeChanged(final List<MonitoredItem> monitoredItems) {
-        log.trace("onMonitoringModeChanged");
-        this.subscriptionModel.onMonitoringModeChanged(monitoredItems);
     }
 
     public CamelServerItem getOrAddItem(final String itemId) {

@@ -31,11 +31,8 @@ import org.eclipse.milo.opcua.stack.core.UaException;
 import org.eclipse.milo.opcua.stack.core.security.CertificateGroup;
 import org.eclipse.milo.opcua.stack.core.security.CertificateManager;
 import org.eclipse.milo.opcua.stack.core.security.CertificateValidator;
-import org.eclipse.milo.opcua.stack.core.security.DefaultApplicationGroup;
+import org.eclipse.milo.opcua.stack.core.security.DefaultCertificateGroup;
 import org.eclipse.milo.opcua.stack.core.security.DefaultCertificateManager;
-import org.eclipse.milo.opcua.stack.core.security.MemoryCertificateQuarantine;
-import org.eclipse.milo.opcua.stack.core.security.MemoryCertificateStore;
-import org.eclipse.milo.opcua.stack.core.security.MemoryTrustListManager;
 import org.eclipse.milo.opcua.stack.core.security.SecurityPolicy;
 import org.eclipse.milo.opcua.stack.core.util.CertificateUtil;
 import org.junit.jupiter.api.AfterEach;
@@ -85,11 +82,11 @@ class MiloServerCertificateValidatorTest {
 
     @Test
     void serverStartsWithCustomValidator() throws Exception {
-        final DefaultApplicationGroup certificateGroup = createCertificateGroup();
-        final X509Certificate serverCertificate = certificateGroup.getCertificateEntries().get(0).certificateChain[0];
+        final DefaultCertificateGroup certificateGroup = createCertificateGroup();
+        final X509Certificate serverCertificate = certificateGroup.getCertificateEntries().get(0).certificateChain()[0];
 
         final MiloServerComponent server = createServer();
-        server.setCertificateManager(new DefaultCertificateManager(new MemoryCertificateQuarantine(), certificateGroup));
+        server.setCertificateManager(new DefaultCertificateManager(certificateGroup));
         server.setCertificate(serverCertificate);
         server.setCertificateValidator(denyAll);
 
@@ -154,10 +151,10 @@ class MiloServerCertificateValidatorTest {
     }
 
     private MiloServerComponent createServerWithCertificate() throws Exception {
-        final DefaultApplicationGroup certificateGroup = createCertificateGroup();
+        final DefaultCertificateGroup certificateGroup = createCertificateGroup();
         final MiloServerComponent server = createServer();
-        server.setCertificateManager(new DefaultCertificateManager(new MemoryCertificateQuarantine(), certificateGroup));
-        server.setCertificate(certificateGroup.getCertificateEntries().get(0).certificateChain[0]);
+        server.setCertificateManager(new DefaultCertificateManager(certificateGroup));
+        server.setCertificate(certificateGroup.getCertificateEntries().get(0).certificateChain()[0]);
         return server;
     }
 
@@ -179,9 +176,7 @@ class MiloServerCertificateValidatorTest {
         fail("Expected an IllegalArgumentException with: " + expectedMessage, e);
     }
 
-    private static DefaultApplicationGroup createCertificateGroup() throws Exception {
-        return DefaultApplicationGroup.createAndInitialize(
-                new MemoryTrustListManager(), new MemoryCertificateStore(), new TestCertificateFactory(),
-                new CertificateValidator.InsecureCertificateValidator());
+    private static DefaultCertificateGroup createCertificateGroup() throws Exception {
+        return TestCertificateFactory.createCertificateGroup(new CertificateValidator.InsecureCertificateValidator());
     }
 }

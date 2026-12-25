@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.milo.call;
 
-import java.util.List;
 import java.util.function.Function;
 
 import org.apache.camel.component.milo.client.MiloClientConsumer;
@@ -24,12 +23,9 @@ import org.eclipse.milo.opcua.sdk.core.Reference;
 import org.eclipse.milo.opcua.sdk.server.Lifecycle;
 import org.eclipse.milo.opcua.sdk.server.ManagedNamespaceWithLifecycle;
 import org.eclipse.milo.opcua.sdk.server.OpcUaServer;
-import org.eclipse.milo.opcua.sdk.server.items.DataItem;
-import org.eclipse.milo.opcua.sdk.server.items.MonitoredItem;
 import org.eclipse.milo.opcua.sdk.server.methods.AbstractMethodInvocationHandler;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaFolderNode;
 import org.eclipse.milo.opcua.sdk.server.nodes.UaMethodNode;
-import org.eclipse.milo.opcua.sdk.server.util.SubscriptionModel;
 import org.eclipse.milo.opcua.stack.core.NodeIds;
 import org.eclipse.milo.opcua.stack.core.types.builtin.LocalizedText;
 import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
@@ -45,8 +41,6 @@ public class MockCamelNamespace extends ManagedNamespaceWithLifecycle {
 
     private static final Logger LOG = LoggerFactory.getLogger(MiloClientConsumer.class);
 
-    private final SubscriptionModel subscriptionModel;
-
     private final Function<UaMethodNode, AbstractMethodInvocationHandler> callMethodCreator;
 
     private UaFolderNode folder;
@@ -55,7 +49,6 @@ public class MockCamelNamespace extends ManagedNamespaceWithLifecycle {
                               Function<UaMethodNode, AbstractMethodInvocationHandler> callMethodCreator) {
         super(server, URI);
 
-        this.subscriptionModel = new SubscriptionModel(server, this);
         this.callMethodCreator = callMethodCreator;
 
         super.getLifecycleManager().addLifecycle(new Lifecycle() {
@@ -122,25 +115,5 @@ public class MockCamelNamespace extends ManagedNamespaceWithLifecycle {
                 NodeIds.HasComponent,
                 folderNode.getNodeId().expanded(),
                 false));
-    }
-
-    @Override
-    public void onDataItemsCreated(final List<DataItem> dataItems) {
-        this.subscriptionModel.onDataItemsCreated(dataItems);
-    }
-
-    @Override
-    public void onDataItemsModified(final List<DataItem> dataItems) {
-        this.subscriptionModel.onDataItemsModified(dataItems);
-    }
-
-    @Override
-    public void onDataItemsDeleted(final List<DataItem> dataItems) {
-        this.subscriptionModel.onDataItemsDeleted(dataItems);
-    }
-
-    @Override
-    public void onMonitoringModeChanged(final List<MonitoredItem> monitoredItems) {
-        this.subscriptionModel.onMonitoringModeChanged(monitoredItems);
     }
 }

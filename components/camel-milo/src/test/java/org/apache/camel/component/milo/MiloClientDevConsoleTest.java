@@ -34,6 +34,7 @@ import org.apache.camel.support.PluginHelper;
 import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
+import org.eclipse.milo.opcua.sdk.server.DataItemListener;
 import org.eclipse.milo.opcua.sdk.server.items.DataItem;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -424,10 +425,21 @@ public class MiloClientDevConsoleTest extends AbstractMiloServerTest {
         timeoutMonitoredEndpoint.assertIsSatisfied();
 
         // the server holds the CreateMonitoredItems call of the next consumer until it times out, which closes the
-        // connection, and then the CloseSession call, which deletes the monitored items
+        // connection, and then the CloseSession call, which deletes the monitored items. Milo tells the namespace of a
+        // deletion only once its create callback returned, so the server wide listener of the data items holds it
         final CountDownLatch deleting = new CountDownLatch(1);
         final CountDownLatch release = new CountDownLatch(1);
-        final CamelNamespace namespace = holdingNamespace(new CountDownLatch(1), deleting, release);
+        final CamelNamespace namespace = holdingNamespace(new CountDownLatch(1), new CountDownLatch(1), release);
+        final DataItemListener deletionListener = new DataItemListener() {
+            @Override
+            public void onDataItemsDeleted(final List<DataItem> dataItems) {
+                if (dataItems.stream().anyMatch(item -> namespace.getNamespaceIndex()
+                        .equals(item.getReadValueId().getNodeId().getNamespaceIndex()))) {
+                    hold(deleting, release);
+                }
+            }
+        };
+        getServer().getServer().addDataItemListener(deletionListener);
         CompletableFuture<Void> start = null;
         try {
             namespace.startup();
@@ -457,6 +469,7 @@ public class MiloClientDevConsoleTest extends AbstractMiloServerTest {
                 // the start ends once the client stops waiting for the server, its failure fails the test above
                 start.handle((result, e) -> null).get(30, TimeUnit.SECONDS);
             }
+            getServer().getServer().removeDataItemListener(deletionListener);
             namespace.shutdown();
         }
     }

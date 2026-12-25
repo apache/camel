@@ -38,11 +38,10 @@ import org.apache.camel.component.milo.server.MiloServerComponent;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.eclipse.milo.opcua.stack.core.UaException;
 import org.eclipse.milo.opcua.stack.core.security.CertificateValidator;
-import org.eclipse.milo.opcua.stack.core.security.DefaultApplicationGroup;
+import org.eclipse.milo.opcua.stack.core.security.DefaultCertificateGroup;
 import org.eclipse.milo.opcua.stack.core.security.DefaultCertificateManager;
 import org.eclipse.milo.opcua.stack.core.security.DefaultClientCertificateValidator;
 import org.eclipse.milo.opcua.stack.core.security.MemoryCertificateQuarantine;
-import org.eclipse.milo.opcua.stack.core.security.MemoryCertificateStore;
 import org.eclipse.milo.opcua.stack.core.security.MemoryTrustListManager;
 import org.eclipse.milo.opcua.stack.core.security.SecurityPolicy;
 import org.junit.jupiter.api.Test;
@@ -102,13 +101,12 @@ class ServerCertificateValidationTest extends AbstractMiloServerTest {
         super.configureMiloServer(server);
 
         // the server uses a self-signed certificate, and accepts any client: the client is under test here
-        final DefaultApplicationGroup certificateGroup = DefaultApplicationGroup.createAndInitialize(
-                new MemoryTrustListManager(), new MemoryCertificateStore(), new TestCertificateFactory(),
-                new CertificateValidator.InsecureCertificateValidator());
-        final X509Certificate serverCertificate = certificateGroup.getCertificateEntries().get(0).certificateChain[0];
+        final DefaultCertificateGroup certificateGroup
+                = TestCertificateFactory.createCertificateGroup(new CertificateValidator.InsecureCertificateValidator());
+        final X509Certificate serverCertificate = certificateGroup.getCertificateEntries().get(0).certificateChain()[0];
 
         server.setApplicationUri(SERVER_APPLICATION_URI);
-        server.setCertificateManager(new DefaultCertificateManager(new MemoryCertificateQuarantine(), certificateGroup));
+        server.setCertificateManager(new DefaultCertificateManager(certificateGroup));
         server.setCertificate(serverCertificate);
         server.setSecurityPolicies(EnumSet.of(SecurityPolicy.Basic256Sha256));
         server.setUsernameSecurityPolicyUri(SecurityPolicy.Basic256Sha256);
@@ -166,7 +164,7 @@ class ServerCertificateValidationTest extends AbstractMiloServerTest {
 
         // a producer of a client that cannot connect gets the reason of the last connection attempt
         assertConnectionFailure(MILO_CLIENT, "The certificate of the OPC UA server cannot be validated");
-        assertConnectionFailure(trustListClient("empty"), "Bad_SecurityChecksFailed");
+        assertConnectionFailure(trustListClient("empty"), "Bad_CertificateUntrusted");
     }
 
     private void assertConnectionFailure(final String clientUri, final String expectedReason) {

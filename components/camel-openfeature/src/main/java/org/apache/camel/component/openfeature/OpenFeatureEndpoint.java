@@ -24,8 +24,10 @@ import java.nio.file.Files;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import dev.openfeature.contrib.providers.flagd.Config;
 import dev.openfeature.contrib.providers.flagd.FlagdOptions;
@@ -84,8 +86,14 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
     @UriPath
     @Metadata(required = true,
               description = "The OpenFeature domain that the provider is bound to, and whose client evaluates the flags."
-                            + " Endpoints with the same domain share one provider: the first endpoint that starts sets it up,"
-                            + " and the provider options of the other endpoints are ignored.")
+                            + " The endpoints with the same domain share one provider. The provider options (provider, host,"
+                            + " port, tls, certPath, deadline, flags and flagsResource) that any endpoint of the domain sets on"
+                            + " its URI apply to that provider, whichever endpoint starts first (when the CamelContext starts;"
+                            + " when routes are reloaded while it runs, the first endpoint that starts creates the provider),"
+                            + " and an endpoint that sets no provider options uses it too. Endpoints of a domain that set the"
+                            + " same provider option to different values fail, and so does an endpoint created after the"
+                            + " CamelContext started that sets a provider option to another value than the provider of the"
+                            + " domain was created from. Use another domain for a different provider.")
     private String domain;
 
     @UriPath(enums = "boolean,variant,isEnabled",
@@ -100,6 +108,8 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
     private OpenFeatureConfiguration configuration;
 
     private volatile Client client;
+    // the provider options set on this endpoint, and not inherited from the component configuration
+    private Set<String> explicitProviderOptions = Set.of();
 
     public OpenFeatureEndpoint(String uri, OpenFeatureComponent component, String domain, String evaluationType,
                                OpenFeatureConfiguration configuration) {
@@ -147,7 +157,7 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
             throw new IllegalArgumentException("domain must not be blank");
         }
 
-        client = getComponent().acquireOrRegister(domain, this::resolveProvider);
+        client = getComponent().acquireOrRegister(domain, explicitProviderOptionValues(), this::resolveProvider);
     }
 
     @Override
@@ -382,8 +392,26 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         }
     }
 
-    private OpenFeatureComponent.ProviderRegistration resolveProvider() throws IOException {
-        String providerRef = configuration.getProvider();
+    /**
+     * Creates or looks up the provider of the domain, from the configuration of this endpoint with the provider options
+     * that the endpoints of the domain set on their URIs applied over it, so the provider does not depend on which
+     * endpoint of the domain starts first.
+     */
+    private OpenFeatureComponent.ProviderRegistration resolveProvider(Map<String, String> domainProviderOptions)
+            throws IOException {
+        OpenFeatureConfiguration cfg = configuration.copy();
+        cfg.applyProviderOptions(domainProviderOptions);
+        cfg.validate();
+        OpenFeatureComponent.ProviderRegistration reg = doResolveProvider(cfg);
+        Map<String, String> options = cfg.providerOptions();
+        // the bean name of the provider that is used, also when it is the default bean
+        options.put("provider", reg.beanName);
+        reg.providerOptions = options;
+        return reg;
+    }
+
+    private OpenFeatureComponent.ProviderRegistration doResolveProvider(OpenFeatureConfiguration cfg) throws IOException {
+        String providerRef = cfg.getProvider();
         if (providerRef != null) {
             String beanName = providerRef.startsWith("#") ? providerRef.substring(1) : providerRef;
             FeatureProvider provider = getCamelContext().getRegistry()
@@ -392,64 +420,80 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
                 throw new IllegalArgumentException(
                         "No FeatureProvider bean found in the registry with name: " + beanName);
             }
-            return new OpenFeatureComponent.ProviderRegistration(provider, false);
+            OpenFeatureComponent.ProviderRegistration reg = new OpenFeatureComponent.ProviderRegistration(provider, false);
+            reg.beanName = beanName;
+            return reg;
         }
 
         FeatureProvider defaultProvider = getCamelContext().getRegistry()
                 .lookupByNameAndType(DEFAULT_PROVIDER_BEAN, FeatureProvider.class);
         if (defaultProvider != null) {
             LOG.debug("Using FeatureProvider bean '{}' from registry", DEFAULT_PROVIDER_BEAN);
-            return new OpenFeatureComponent.ProviderRegistration(defaultProvider, false);
+            OpenFeatureComponent.ProviderRegistration reg
+                    = new OpenFeatureComponent.ProviderRegistration(defaultProvider, false);
+            reg.beanName = DEFAULT_PROVIDER_BEAN;
+            return reg;
         }
 
-        return createFlagdProvider();
+        return createFlagdProvider(cfg);
     }
 
-    private OpenFeatureComponent.ProviderRegistration createFlagdProvider() throws IOException {
-        if (configuration.getCertPath() != null && !configuration.isTls()) {
+    private OpenFeatureComponent.ProviderRegistration createFlagdProvider(OpenFeatureConfiguration cfg) throws IOException {
+        if (cfg.getCertPath() != null && !cfg.isTls()) {
             LOG.warn("certPath is set but tls=false — certPath will be ignored");
         }
 
-        if (configuration.getFlags() != null) {
-            return createFileProviderFromContent(configuration.getFlags());
+        if (cfg.getFlags() != null) {
+            return createFileProviderFromContent(cfg, cfg.getFlags());
         }
-        if (configuration.getFlagsResource() != null) {
-            String resource = configuration.getFlagsResource();
+        if (cfg.getFlagsResource() != null) {
+            String resource = cfg.getFlagsResource();
             if (resource.startsWith("file:")) {
                 return new OpenFeatureComponent.ProviderRegistration(
-                        createFileProviderFromPath(resource.substring(5)), true);
+                        createFileProviderFromPath(cfg, resource.substring(5)), true);
             }
             String content = loadResource(resource);
-            return createFileProviderFromContent(content);
+            return createFileProviderFromContent(cfg, content);
         }
-        if (configuration.getHost() != null) {
+        if (cfg.getHost() != null) {
             FlagdOptions.FlagdOptionsBuilder builder = FlagdOptions.builder()
-                    .host(configuration.getHost())
-                    .port(configuration.getPort())
-                    .deadline(configuration.getDeadline());
-            if (configuration.isTls()) {
+                    .host(cfg.getHost())
+                    .port(cfg.getPort())
+                    .deadline(flagdDeadline(cfg));
+            if (cfg.isTls()) {
                 builder.tls(true);
-                if (configuration.getCertPath() != null) {
-                    builder.certPath(configuration.getCertPath());
+                if (cfg.getCertPath() != null) {
+                    builder.certPath(cfg.getCertPath());
                 }
             }
             return new OpenFeatureComponent.ProviderRegistration(new FlagdProvider(builder.build()), true);
         }
         throw new IllegalArgumentException(
-                "No provider found. Set a provider bean reference, register a '" + DEFAULT_PROVIDER_BEAN
+                "No provider found for domain " + domain + ". Set a provider bean reference, register a '"
+                                           + DEFAULT_PROVIDER_BEAN
                                            + "' bean of type FeatureProvider, or configure flags, flagsResource, or host for the default flagd provider.");
     }
 
-    private FlagdProvider createFileProviderFromPath(String path) {
+    private static int flagdDeadline(OpenFeatureConfiguration cfg) {
+        int deadline = cfg.getDeadline();
+        if (deadline <= 0) {
+            throw new IllegalArgumentException(
+                    "deadline must be greater than 0 for the flagd provider, was: " + deadline);
+        }
+        return deadline;
+    }
+
+    private static FlagdProvider createFileProviderFromPath(OpenFeatureConfiguration cfg, String path) {
         FlagdOptions options = FlagdOptions.builder()
                 .resolverType(Config.Resolver.FILE)
                 .offlineFlagSourcePath(path)
-                .deadline(configuration.getDeadline())
+                .deadline(flagdDeadline(cfg))
                 .build();
         return new FlagdProvider(options);
     }
 
-    private OpenFeatureComponent.ProviderRegistration createFileProviderFromContent(String flagContent)
+    private OpenFeatureComponent.ProviderRegistration createFileProviderFromContent(
+            OpenFeatureConfiguration cfg, String flagContent)
             throws IOException {
         File tmp = Files.createTempFile("camel-openfeature-", ".json").toFile();
         try {
@@ -458,7 +502,7 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
             FlagdOptions options = FlagdOptions.builder()
                     .resolverType(Config.Resolver.FILE)
                     .offlineFlagSourcePath(tmp.getAbsolutePath())
-                    .deadline(configuration.getDeadline())
+                    .deadline(flagdDeadline(cfg))
                     .build();
             FlagdProvider provider = new FlagdProvider(options);
             OpenFeatureComponent.ProviderRegistration reg
@@ -481,10 +525,29 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         return domain;
     }
 
+    void setExplicitProviderOptions(Set<String> explicitProviderOptions) {
+        this.explicitProviderOptions = Set.copyOf(explicitProviderOptions);
+    }
+
     /**
-     * The OpenFeature domain that the provider is bound to, and whose client evaluates the flags. Endpoints with the
-     * same domain share one provider: the first endpoint that starts sets it up, and the provider options of the other
-     * endpoints are ignored.
+     * The values of the provider options that are set on this endpoint, and not inherited from the component
+     * configuration.
+     */
+    Map<String, String> explicitProviderOptionValues() {
+        Map<String, String> answer = new LinkedHashMap<>(configuration.providerOptions());
+        answer.keySet().retainAll(explicitProviderOptions);
+        return answer;
+    }
+
+    /**
+     * The OpenFeature domain that the provider is bound to, and whose client evaluates the flags. The endpoints with
+     * the same domain share one provider. The provider options (provider, host, port, tls, certPath, deadline, flags
+     * and flagsResource) that any endpoint of the domain sets on its URI apply to that provider, whichever endpoint
+     * starts first (when the CamelContext starts; when routes are reloaded while it runs, the first endpoint that
+     * starts creates the provider), and an endpoint that sets no provider options uses it too. Endpoints of a domain
+     * that set the same provider option to different values fail, and so does an endpoint created after the
+     * CamelContext started that sets a provider option to another value than the provider of the domain was created
+     * from. Use another domain for a different provider.
      */
     public void setDomain(String domain) {
         this.domain = domain;

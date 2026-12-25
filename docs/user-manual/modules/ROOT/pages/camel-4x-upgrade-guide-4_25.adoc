@@ -5009,6 +5009,14 @@ https://docs.x.com/x-api/fundamentals/versioning[version 2]; since August 2023 m
 search, timeline and direct message endpoints are not expected to work for most users. To use the X API, call
 version 2 with the xref:components::http-component.adoc[HTTP] component and an OAuth 2.0 token.
 
+=== camel-aws-parameter-store - the names in the CamelAwsParameterStoreNames header are trimmed
+
+The `getParameters` and `deleteParameters` operations now trim the comma-separated names of the
+`CamelAwsParameterStoreNames` header, and skip the empty ones. Before, `/a, /b` asked Parameter Store for a name that
+starts with a space, which it listed in `invalidParameters`: `getParameters` did not return `/b`, and `deleteParameters`
+did not delete it. Such a header now returns or deletes both parameters. A header with only empty names now fails with
+an `IllegalArgumentException`.
+
 === camel-grpc - message headers are sent and received as gRPC metadata
 
 The `grpc` producer now sends the headers of the message as the metadata of the call, and the `grpc` consumer sets the
@@ -5381,6 +5389,52 @@ HEAD of an object stored with SSE-C without the key, and a HEAD of an object not
 The presigner of `createDownloadLink` and `createUploadLink` now uses `uriEndpointOverride` only when
 `overrideEndpoint=true`, as the S3 client does.
 
+=== camel-milo - upgraded Eclipse Milo from 1.1.8 to 1.2.0
+
+Eclipse Milo 1.2.0 breaks source and binary compatibility in its certificate API, and its certificate validation is
+stricter. See the https://github.com/eclipse-milo/milo/blob/main/docs/releases/1.2.0.md[Milo 1.2.0 migration guide].
+
+Milo objects that you configure on the components must use the Milo 1.2.0 API:
+
+* A `certificateManager` of `milo-server` holds `DefaultCertificateGroup` instead of the removed
+  `DefaultApplicationGroup`: build it with `new DefaultCertificateGroup(trustListManager, certificateStore,
+  certificateQuarantine, certificateValidator)` and `new DefaultCertificateManager(certificateGroup)`. The group no
+  longer creates its certificate: call `createMissingCertificates(certificateGroup)` of a `CertificateFactory` for that.
+* A custom `CertificateGroup` or `CertificateManager` implements the reworked interfaces: the id of a group comes from
+  `CertificateManager.getCertificateGroupId(group)`, and the quarantine belongs to the group.
+
+Certificate validation, by the `milo-client` (`trustListDirectory`) as well as by the `milo-server`
+(`defaultCertificateValidator`), changes as follows:
+
+* A certificate can only issue other certificates when its BasicConstraints extension asserts cA. A certificate signed
+  with the key of a self-signed application certificate now fails with `Bad_SecurityChecksFailed`. Issue such
+  certificates from a dedicated CA.
+* The `pathLenConstraint` of a root CA is enforced.
+* Revocation is checked with the JDK. The JVM option
+  `--add-opens java.base/sun.security.provider.certpath=ALL-UNNAMED` is no longer needed. When the trust list has no
+  CRL of the CA that issued a certificate, the JDK first tries to download one from the CRL distribution point of the
+  certificate, and this cannot be turned off. The trust list of `milo-client` refuses such a certificate, as before,
+  only when its revocation status cannot be established: when the download works, the certificate is accepted unless
+  that CRL revokes it. When the host cannot be reached, the validation waits up to `com.sun.security.crl.timeout` plus
+  `com.sun.security.crl.readtimeout` (15 seconds each by default) per distribution point, on the event loop of the
+  channel. Put a CRL of each CA in the trust list to avoid the download (an empty CRL signed by the CA is enough).
+* The client reports a server certificate that it does not trust with `Bad_CertificateUntrusted`,
+  `Bad_CertificateChainIncomplete` or `Bad_CertificateTimeInvalid` instead of `Bad_SecurityChecksFailed`.
+
+The `milo-server` component also changes:
+
+* The server samples the monitored items of its Camel namespace itself, and revises a requested sampling interval up
+  to the next multiple of 25 ms. A client that asks for an interval of 0 gets 25 ms.
+* With `defaultCertificateValidator`, the server certificate is the one of `loadServerCertificate`, whether that is
+  called before or after `setDefaultCertificateValidator`. When `loadServerCertificate` is not called, the secure
+  endpoints have no certificate. Before, Milo created a key pair that did not match the server certificate. The
+  certificate can have an RSA or an ECC key. A certificate whose key Milo has no application certificate type for, such
+  as an EC key of the curve P-521, is refused with an `IllegalArgumentException`.
+* `usernameSecurityPolicyUri` also accepts the ECC and `RSA_DH` security policies of Milo 1.2.0. Milo refuses a user
+  name token whose security policy uses another public key algorithm (RSA or ECC) than the secure channel, and an ECC
+  or `RSA_DH` one on an endpoint with the security policy `None`. An ECC policy therefore needs an ECC server
+  certificate and ECC `securityPolicies`, and the default `Basic256Sha256` does not work on ECC endpoints.
+
 === camel-spring-rabbitmq - retryDelay 0 retries without a delay, a negative retryDelay fails at startup
 
 The consumer now retries a failed message without a delay when `retryDelay` is `0`. Before, a `retryDelay` of `0` or
@@ -5433,3 +5487,20 @@ that routes read or remove.
 === camel-google-mail - the service URL of google-mail-stream has no application name
 
 The service URL of a `google-mail-stream` endpoint, as shown for example by the endpoint service registry, is now `mail-stream:<index>`. Before, it was `mail-stream:<applicationName>:<index>`, with the text `null` when the optional `applicationName` was not set.
+
+=== camel-openfeature - different provider options for one domain fail, a provider bean is not shut down
+
+The endpoints of a domain share one provider. Before, when two endpoints of the same domain set a provider option
+(`provider`, `host`, `port`, `tls`, `certPath`, `deadline`, `flags` or `flagsResource`) to different values, the
+options of the endpoint that started second were silently ignored. Now this fails: when the endpoint is created, or,
+for an endpoint created after the CamelContext started (such as a dynamic endpoint of `toD`), when it starts. Use
+another domain for a different provider. When the CamelContext starts, the provider options that the endpoints of a
+domain set now apply to the provider whichever endpoint starts first. When routes are reloaded, or removed and added
+again, while the CamelContext runs, the first endpoint of the domain that starts still creates the provider from its own
+options, as before, but an endpoint that starts after it and sets a provider option to another value now fails instead
+of being ignored: set the provider options of a domain in the component configuration (`camel.component.openfeature.*`)
+or the same on every endpoint of the domain when you reload routes.
+
+Stopping the CamelContext (or the component) no longer shuts down a `FeatureProvider` bean from the registry (set with
+the `provider` option, or the bean named `flags`), as it belongs to the application. Camel still shuts down the flagd
+providers that it creates from `flags`, `flagsResource` or `host`.

@@ -69,6 +69,70 @@ The component resolves the feature flag provider in this order:
    provider automatically. Use `flags` or `flagsResource` for local file-based
    evaluation, or `host` for a remote flagd gRPC service.
 
+=== Provider lifecycle
+
+Camel shuts down only the providers that it creates itself: the flagd provider
+of `flags`, `flagsResource` or `host` is shut down when the component stops.
+A provider bean that you supply (with `provider`, or the bean named `flags`)
+belongs to your application, and Camel does not shut it down, so you can use
+it elsewhere or start the CamelContext again.
+
+NOTE: Because of a limitation of the OpenFeature SDK, the events of a provider
+bean (such as configuration changed or stale) are not forwarded to the
+OpenFeature API.
+
+=== One provider per domain
+
+OpenFeature binds one provider to a domain, so the endpoints with the same
+domain share one provider. The provider options (`provider`, `host`, `port`,
+`tls`, `certPath`, `deadline`, `flags` and `flagsResource`) that any endpoint
+of the domain sets on its own URI apply to that provider, whichever endpoint
+starts first (for routes that are reloaded while the CamelContext runs, see
+below). An endpoint that sets no provider options, such as the
+`openfeature:flags` endpoint of the xref:languages:openfeature-language.adoc[OpenFeature]
+language, uses the provider of the domain, with the options that the other
+endpoints of the domain set.
+
+Endpoints of a domain that set the same provider option to different values
+fail, with a message that names the domain, the option and both values. An
+endpoint that is created after the CamelContext started (for example a
+dynamic endpoint of `toD`) fails to start when it sets a provider option to
+another value than the provider of the domain was created from. Use another
+domain for a different provider.
+
+The provider options of the endpoints of a domain are merged when the
+CamelContext starts. When the routes of a domain are reloaded, or removed and
+added again, while the CamelContext runs, the domain releases its provider when
+its last endpoint is removed. The routes are then added one at a time, and the
+first endpoint of the domain that starts creates the provider from its own
+provider options and the component configuration. The endpoints that start
+after it are checked against that provider, and fail when they set a provider
+option to another value. So when you reload routes, set the provider options
+of a domain in the component configuration (`camel.component.openfeature.*`),
+or set the same provider options on every endpoint of the domain.
+
+For example, the provider of the `checkout` domain below is a flagd provider
+for the host `flagd`, with a deadline of 1000 milliseconds, for both endpoints:
+
+[source,java]
+----
+from("direct:a")
+    .to("openfeature:checkout?flagKey=new-checkout&host=flagd&deadline=1000");
+
+from("direct:b")
+    .to("openfeature:checkout?flagKey=express-shipping");
+----
+
+NOTE: When these routes are reloaded and `direct:b` is added first, its
+endpoint has to create the provider of the domain from its own options. It sets
+none, and there is no component configuration or `flags` bean, so it fails
+with "No provider found for domain checkout". (With some provider options in
+the component configuration, it would create the provider without the `host`
+and `deadline` of `direct:a`, and the endpoint of `direct:a` would fail.) To
+reload these routes, set `host` and `deadline` on both endpoints, or in the
+component configuration (`camel.component.openfeature.host` and
+`camel.component.openfeature.deadline`).
+
 == Evaluation type
 
 The evaluation type (boolean or string) can be set as a path parameter in

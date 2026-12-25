@@ -32,6 +32,7 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 import org.mvel2.ParserContext;
 import org.mvel2.templates.CompiledTemplate;
 import org.mvel2.templates.TemplateCompiler;
@@ -178,7 +179,11 @@ public class MvelEndpoint extends ResourceEndpoint {
     }
 
     public MvelEndpoint findOrCreateEndpoint(String uri, String newResourceUri) {
-        String newUri = uri.replace(getResourceUri(), newResourceUri);
+        // only replace the resource URI (the path) and keep the scheme and the options of this endpoint, as the
+        // resource URI can also be part of an option, such as mvel:UTF-8?allowTemplateFromHeader=true&encoding=UTF-8
+        String scheme = StringHelper.before(uri, ":");
+        String query = StringHelper.after(uri, "?");
+        String newUri = scheme + ":" + newResourceUri + (query != null ? "?" + query : "");
         log.debug("Getting endpoint with URI: {}", newUri);
         return getCamelContext().getEndpoint(newUri, MvelEndpoint.class);
     }

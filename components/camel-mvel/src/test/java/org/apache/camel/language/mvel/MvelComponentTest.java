@@ -23,6 +23,7 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  *
@@ -69,6 +70,16 @@ public class MvelComponentTest extends CamelTestSupport {
         assertEquals("\n{ \"text\": \"The result is 28\" }", exchange.getMessage().getBody());
     }
 
+    @Test
+    public void testMvelUriKeepsTheEncoding() {
+        Exchange exchange = template.request("direct:c", e -> {
+            e.getIn().setBody(7);
+            e.getIn().setHeader(MvelConstants.MVEL_RESOURCE_URI, "template2.mvel");
+        });
+        assertNull(exchange.getException());
+        assertEquals("\n{ \"text\": \"The result is 28\" }", exchange.getMessage().getBody());
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -78,6 +89,8 @@ public class MvelComponentTest extends CamelTestSupport {
 
                 from("direct:b").to("mvel:template.mvel?allowTemplateFromHeader=true&allowContextMapAll=true");
                 // END SNIPPET: example
+
+                from("direct:c").to("mvel:UTF-8?allowTemplateFromHeader=true&encoding=UTF-8");
             }
         };
     }
