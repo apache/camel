@@ -4950,3 +4950,9 @@ the proxy was not used, and IAM was called directly.
 The `queryFile` option of `camel-graphql` is now read when the endpoint starts, not on the first message, and a resource
 that does not exist makes the route fail to start. Before, such a route started, and then every exchange failed with a
 `NullPointerException`. A `queryFile` with a remote prefix, such as `http:`, must now be reachable at startup.
+
+=== camel-pdf - an unknown font fails at startup
+
+A `pdf:create` or `pdf:append` endpoint with a `font` value that is not one of the 14 standard fonts (the value is
+case-sensitive) now fails when the endpoint is created, instead of failing each message. The `font` option is not
+checked when `fontFile` is set, or for the `extractText` and `merge` operations, which do not use it.
