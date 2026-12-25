@@ -102,6 +102,14 @@ public interface ManagedBacklogTracerMBean {
     @ManagedAttribute(description = "Whether to include exchange variables in the trace message.")
     void setIncludeExchangeVariables(boolean includeExchangeVariables);
 
+    @ManagedAttribute(description = "Whether to include the metadata of the attachments (name, content type, file name"
+                                    + " and headers, but not their data) in the trace message.")
+    boolean isIncludeAttachments();
+
+    @ManagedAttribute(description = "Whether to include the metadata of the attachments (name, content type, file name"
+                                    + " and headers, but not their data) in the trace message.")
+    void setIncludeAttachments(boolean includeAttachments);
+
     @ManagedAttribute(description = "Whether tracing routes created from Rest DSL.")
     boolean isTraceRests();
 

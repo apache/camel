@@ -96,6 +96,7 @@ public final class DefaultBacklogDebugger extends ServiceSupport implements Back
     private volatile boolean bodyIncludeFiles = true;
     private volatile boolean includeExchangeProperties = true;
     private volatile boolean includeExchangeVariables = true;
+    private volatile boolean includeAttachments = true;
     private volatile boolean includeException = true;
 
     /**
@@ -832,6 +833,16 @@ public final class DefaultBacklogDebugger extends ServiceSupport implements Back
     }
 
     @Override
+    public boolean isIncludeAttachments() {
+        return includeAttachments;
+    }
+
+    @Override
+    public void setIncludeAttachments(boolean includeAttachments) {
+        this.includeAttachments = includeAttachments;
+    }
+
+    @Override
     public boolean isIncludeException() {
         return includeException;
     }
@@ -953,7 +964,8 @@ public final class DefaultBacklogDebugger extends ServiceSupport implements Back
     }
 
     private JsonObject dumpAsJSonObject(Exchange exchange) {
-        return MessageHelper.dumpAsJSonObject(exchange.getIn(), includeExchangeProperties, includeExchangeVariables, true, true,
+        return MessageHelper.dumpAsJSonObject(exchange.getIn(), includeExchangeProperties, includeExchangeVariables,
+                includeAttachments, true, true,
                 isBodyIncludeStreams(), isBodyIncludeFiles(), getBodyMaxChars());
     }
 

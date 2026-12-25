@@ -171,6 +171,11 @@ public class CamelTraceAction extends ActionBaseCommand {
             defaultValue = "true")
     boolean showExchangeVariables = true;
 
+    @Option(name = "show-attachments", hasValue = false,
+            description = "Show the metadata of the attachments (name, content type, file name and headers) in traced messages",
+            defaultValue = "true")
+    boolean showAttachments = true;
+
     @Option(name = "show-headers", hasValue = false, description = "Show message headers in traced messages",
             defaultValue = "true")
     boolean showHeaders = true;
@@ -309,6 +314,7 @@ public class CamelTraceAction extends ActionBaseCommand {
         tableHelper.setLoggingColor(loggingColor);
         tableHelper.setShowExchangeProperties(showExchangeProperties);
         tableHelper.setShowExchangeVariables(showExchangeVariables);
+        tableHelper.setShowAttachments(showAttachments);
         tableHelper.setExchangeIdColorChooser(value -> {
             Ansi.Color color = exchangeIdColors.get(value);
             if (color == null) {
@@ -615,6 +621,9 @@ public class CamelTraceAction extends ActionBaseCommand {
                     row.message.remove("exchangePattern");
                     if (!showExchangeVariables) {
                         row.message.remove("exchangeVariables");
+                    }
+                    if (!showAttachments) {
+                        row.message.remove("attachments");
                     }
                     if (!showExchangeProperties) {
                         row.message.remove("exchangeProperties");

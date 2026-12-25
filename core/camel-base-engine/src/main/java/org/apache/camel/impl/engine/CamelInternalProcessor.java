@@ -867,8 +867,9 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
 
                 boolean includeExchangeProperties = backlogTracer.isIncludeExchangeProperties();
                 boolean includeExchangeVariables = backlogTracer.isIncludeExchangeVariables();
+                boolean includeAttachments = backlogTracer.isIncludeAttachments();
                 JsonObject data = MessageHelper.dumpAsJSonObject(exchange.getIn(), includeExchangeProperties,
-                        includeExchangeVariables, true,
+                        includeExchangeVariables, includeAttachments, true,
                         true, backlogTracer.isBodyIncludeStreams(), backlogTracer.isBodyIncludeFiles(),
                         backlogTracer.getBodyMaxChars());
 
@@ -914,8 +915,9 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
 
                 boolean includeExchangeProperties = backlogTracer.isIncludeExchangeProperties();
                 boolean includeExchangeVariables = backlogTracer.isIncludeExchangeVariables();
+                boolean includeAttachments = backlogTracer.isIncludeAttachments();
                 JsonObject data = MessageHelper.dumpAsJSonObject(exchange.getIn(), includeExchangeProperties,
-                        includeExchangeVariables, true,
+                        includeExchangeVariables, includeAttachments, true,
                         true, backlogTracer.isBodyIncludeStreams(), backlogTracer.isBodyIncludeFiles(),
                         backlogTracer.getBodyMaxChars());
 
@@ -1016,8 +1018,9 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
 
             boolean includeExchangeProperties = backlogTracer.isIncludeExchangeProperties();
             boolean includeExchangeVariables = backlogTracer.isIncludeExchangeVariables();
+            boolean includeAttachments = backlogTracer.isIncludeAttachments();
             JsonObject data = MessageHelper.dumpAsJSonObject(exchange.getIn(), includeExchangeProperties,
-                    includeExchangeVariables, true,
+                    includeExchangeVariables, includeAttachments, true,
                     true, backlogTracer.isBodyIncludeStreams(), backlogTracer.isBodyIncludeFiles(),
                     backlogTracer.getBodyMaxChars());
 
@@ -1046,8 +1049,9 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
 
                 boolean includeExchangeProperties = backlogTracer.isIncludeExchangeProperties();
                 boolean includeExchangeVariables = backlogTracer.isIncludeExchangeVariables();
+                boolean includeAttachments = backlogTracer.isIncludeAttachments();
                 JsonObject data = MessageHelper.dumpAsJSonObject(exchange.getIn(), includeExchangeProperties,
-                        includeExchangeVariables, true,
+                        includeExchangeVariables, includeAttachments, true,
                         true, backlogTracer.isBodyIncludeStreams(), backlogTracer.isBodyIncludeFiles(),
                         backlogTracer.getBodyMaxChars());
 
@@ -1173,8 +1177,9 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
 
                 boolean includeExchangeProperties = backlogTracer.isIncludeExchangeProperties();
                 boolean includeExchangeVariables = backlogTracer.isIncludeExchangeVariables();
+                boolean includeAttachments = backlogTracer.isIncludeAttachments();
                 JsonObject data = MessageHelper.dumpAsJSonObject(exchange.getIn(), includeExchangeProperties,
-                        includeExchangeVariables, true,
+                        includeExchangeVariables, includeAttachments, true,
                         true, backlogTracer.isBodyIncludeStreams(), backlogTracer.isBodyIncludeFiles(),
                         backlogTracer.getBodyMaxChars());
 

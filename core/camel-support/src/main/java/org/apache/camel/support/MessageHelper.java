@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
@@ -41,6 +42,7 @@ import org.apache.camel.spi.DataTypeAware;
 import org.apache.camel.spi.ExchangeFormatter;
 import org.apache.camel.spi.HeaderFilterStrategy;
 import org.apache.camel.spi.MessageSizeStrategy;
+import org.apache.camel.trait.message.AttachmentDetails;
 import org.apache.camel.trait.message.MessageTrait;
 import org.apache.camel.util.ImportantHeaderUtils;
 import org.apache.camel.util.ObjectHelper;
@@ -966,6 +968,30 @@ public final class MessageHelper {
     public static JsonObject dumpAsJSonObject(
             Message message, boolean includeExchangeProperties, boolean includeExchangeVariables, boolean includeBody,
             boolean allowCachedStreams, boolean allowStreams, boolean allowFiles, int maxChars) {
+        return dumpAsJSonObject(message, includeExchangeProperties, includeExchangeVariables, false, includeBody,
+                allowCachedStreams, allowStreams, allowFiles, maxChars);
+    }
+
+    /**
+     * Dumps the message as a generic JSon Object.
+     *
+     * @param  message                   the message
+     * @param  includeExchangeProperties whether or not to include exchange properties
+     * @param  includeExchangeVariables  whether or not to include exchange variables
+     * @param  includeAttachments        whether or not to include the metadata of the attachments (name, content type,
+     *                                   file name and headers, but not their data)
+     * @param  includeBody               whether or not to include the message body
+     * @param  allowCachedStreams        whether to include message body if they are stream cached based
+     * @param  allowStreams              whether to include message body if they are stream based
+     * @param  allowFiles                whether to include message body if they are file based
+     * @param  maxChars                  clip body after maximum chars (to avoid very big messages). Use 0 to not limit
+     *                                   at all, and a negative value to not include the body.
+     * @return                           the JSon Object
+     */
+    public static JsonObject dumpAsJSonObject(
+            Message message, boolean includeExchangeProperties, boolean includeExchangeVariables,
+            boolean includeAttachments, boolean includeBody,
+            boolean allowCachedStreams, boolean allowStreams, boolean allowFiles, int maxChars) {
 
         JsonObject root = new JsonObject();
         JsonObject jo = new JsonObject();
@@ -1000,6 +1026,13 @@ public final class MessageHelper {
                     = serializeMapSection(headers, message, allowCachedStreams, allowStreams, allowFiles, maxChars, true, null);
             if (!arr.isEmpty()) {
                 jo.put("headers", arr);
+            }
+        }
+        // attachments
+        if (includeAttachments) {
+            JsonArray arr = dumpAttachments(message);
+            if (!arr.isEmpty()) {
+                jo.put("attachments", arr);
             }
         }
         if (includeBody) {
@@ -1090,6 +1123,59 @@ public final class MessageHelper {
             // data that JSON cannot hold: the text of the body says it
             return null;
         }
+    }
+
+    /**
+     * The metadata of the attachments of the message (name, content type, file name and headers), sorted by name. The
+     * data of the attachments is not read.
+     */
+    private static JsonArray dumpAttachments(Message message) {
+        JsonArray arr = new JsonArray();
+        if (!message.hasTrait(MessageTrait.ATTACHMENTS)
+                || !(message.getPayloadForTrait(MessageTrait.ATTACHMENTS) instanceof Map<?, ?> attachments)) {
+            return arr;
+        }
+        Map<String, Object> sorted = new TreeMap<>();
+        attachments.forEach((k, v) -> sorted.put(String.valueOf(k), v));
+        for (Map.Entry<String, Object> entry : sorted.entrySet()) {
+            Object value = entry.getValue();
+            JsonObject ja = new JsonObject();
+            ja.put("name", entry.getKey());
+            String type = ObjectHelper.classCanonicalName(value);
+            if (type != null) {
+                ja.put("type", type);
+            }
+            if (value instanceof AttachmentDetails details) {
+                // the metadata is for troubleshooting, so a failure to get it must not fail the message
+                try {
+                    String contentType = details.getContentType();
+                    if (contentType != null) {
+                        ja.put("contentType", contentType);
+                    }
+                    String fileName = details.getFileName();
+                    if (fileName != null) {
+                        ja.put("fileName", fileName);
+                    }
+                    JsonArray headers = new JsonArray();
+                    for (String name : new TreeSet<>(details.getHeaderNames())) {
+                        List<String> values = details.getHeaderAsList(name);
+                        JsonObject jh = new JsonObject();
+                        jh.put("key", name);
+                        if (values != null) {
+                            jh.put("value", String.join(", ", values));
+                        }
+                        headers.add(jh);
+                    }
+                    if (!headers.isEmpty()) {
+                        ja.put("headers", headers);
+                    }
+                } catch (Exception e) {
+                    // ignore
+                }
+            }
+            arr.add(ja);
+        }
+        return arr;
     }
 
     /**

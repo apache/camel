@@ -54,6 +54,7 @@ public class TraceDevConsole extends AbstractDevConsole {
             @Metadata(description = "Whether streaming message bodies are included (only present when not dumping)") Boolean bodyIncludeStreams,
             @Metadata(description = "Whether exchange properties are included (only present when not dumping)") Boolean includeExchangeProperties,
             @Metadata(description = "Whether exchange variables are included (only present when not dumping)") Boolean includeExchangeVariables,
+            @Metadata(description = "Whether the metadata of the attachments is included (only present when not dumping)") Boolean includeAttachments,
             @Metadata(description = "Whether exceptions are included (only present when not dumping)") Boolean includeException) {
     }
 
@@ -147,6 +148,7 @@ public class TraceDevConsole extends AbstractDevConsole {
                 sb.append("Body Include Streams: ").append(tracer.isBodyIncludeStreams()).append("\n");
                 sb.append("Include Exchange Properties: ").append(tracer.isIncludeExchangeProperties()).append("\n");
                 sb.append("Include Exchange Variables: ").append(tracer.isIncludeExchangeVariables()).append("\n");
+                sb.append("Include Attachments: ").append(tracer.isIncludeAttachments()).append("\n");
                 sb.append("Include Exception: ").append(tracer.isIncludeException()).append("\n");
             }
         }
@@ -159,7 +161,7 @@ public class TraceDevConsole extends AbstractDevConsole {
         String dump = optionString(options, DUMP);
 
         Response response = new Response(
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
 
         BacklogTracer tracer = getCamelContext().getCamelContextExtension().getContextPlugin(BacklogTracer.class);
         if (tracer != null) {
@@ -174,7 +176,7 @@ public class TraceDevConsole extends AbstractDevConsole {
                 }
                 response = new Response(
                         tracer.isEnabled(), traces, null, null, null, null, null, null, null, null, null, null, null,
-                        null, null, null, null);
+                        null, null, null, null, null);
             } else {
                 if ("true".equalsIgnoreCase(enabled)) {
                     tracer.setEnabled(true);
@@ -187,7 +189,7 @@ public class TraceDevConsole extends AbstractDevConsole {
                         tracer.getTraceFilter(), tracer.getTracePattern(), tracer.isTraceRests(),
                         tracer.isTraceTemplates(), tracer.getBodyMaxChars(), tracer.isBodyIncludeFiles(),
                         tracer.isBodyIncludeStreams(), tracer.isIncludeExchangeProperties(),
-                        tracer.isIncludeExchangeVariables(), tracer.isIncludeException());
+                        tracer.isIncludeExchangeVariables(), tracer.isIncludeAttachments(), tracer.isIncludeException());
             }
         }
 

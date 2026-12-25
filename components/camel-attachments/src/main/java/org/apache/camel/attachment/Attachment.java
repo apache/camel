@@ -16,17 +16,23 @@
  */
 package org.apache.camel.attachment;
 
+import java.net.URL;
 import java.util.Collection;
 import java.util.List;
 
 import jakarta.activation.DataHandler;
+import jakarta.activation.URLDataSource;
 
 import org.apache.camel.Message;
+import org.apache.camel.trait.message.AttachmentDetails;
 
 /**
  * Represents an attachment as part of a {@link Message}.
+ * <p/>
+ * The tracer and the debugger of Camel show its metadata ({@link AttachmentDetails}), which never opens the data source
+ * of the attachment.
  */
-public interface Attachment {
+public interface Attachment extends AttachmentDetails {
 
     /**
      * Return a DataHandler for the content within this attachment.
@@ -34,6 +40,45 @@ public interface Attachment {
      * @return DataHandler for the content
      */
     DataHandler getDataHandler();
+
+    /**
+     * The content type of the content within this attachment, from its {@link DataHandler}.
+     * <p/>
+     * This never opens the data source of the attachment: for a {@link URLDataSource} (whose content type comes from
+     * opening the URL) it is <tt>null</tt>.
+     */
+    @Override
+    default String getContentType() {
+        DataHandler dh = getDataHandler();
+        if (dh == null || dh.getDataSource() instanceof URLDataSource) {
+            return null;
+        }
+        return dh.getContentType();
+    }
+
+    /**
+     * The name of the file of the content within this attachment (its data source), from its {@link DataHandler}.
+     * <p/>
+     * For a {@link URLDataSource} it is the last segment of the path of the URL, without the query of the URL (which
+     * can hold a secret, such as the signature of a pre-signed URL).
+     */
+    @Override
+    default String getFileName() {
+        DataHandler dh = getDataHandler();
+        if (dh == null) {
+            return null;
+        }
+        if (dh.getDataSource() instanceof URLDataSource uds) {
+            URL url = uds.getURL();
+            String urlPath = url != null ? url.getPath() : null;
+            if (urlPath == null) {
+                return null;
+            }
+            String answer = urlPath.substring(urlPath.lastIndexOf('/') + 1);
+            return answer.isEmpty() ? null : answer;
+        }
+        return dh.getName();
+    }
 
     /**
      * Get all the headers for this header name. Returns null if no headers for this header name are available.
@@ -49,6 +94,7 @@ public interface Attachment {
      * @param  name the name of this header
      * @return      a list of all header values
      */
+    @Override
     List<String> getHeaderAsList(String name);
 
     /**
@@ -56,6 +102,7 @@ public interface Attachment {
      *
      * @return a collection of all header names
      */
+    @Override
     Collection<String> getHeaderNames();
 
     /**

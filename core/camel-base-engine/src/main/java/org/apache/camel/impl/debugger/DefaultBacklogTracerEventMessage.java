@@ -431,6 +431,12 @@ public final class DefaultBacklogTracerEventMessage implements BacklogTracerEven
         return sb.toString();
     }
 
+    private static void appendXmlAttribute(StringBuilder sb, String name, String value) {
+        if (value != null) {
+            sb.append(' ').append(name).append("=\"").append(StringHelper.xmlEncode(value)).append('"');
+        }
+    }
+
     private String toXML(JsonObject data, int indent) {
         StringBuilder sb = new StringBuilder(1024);
 
@@ -531,6 +537,40 @@ public final class DefaultBacklogTracerEventMessage implements BacklogTracerEven
             }
             sb.append(prefix);
             sb.append("  </headers>\n");
+        }
+        // attachments (only their metadata)
+        arr = root.getCollection("attachments");
+        if (arr != null && !arr.isEmpty()) {
+            sb.append(prefix);
+            sb.append("  <attachments>\n");
+            for (var entry : arr) {
+                JsonObject ja = (JsonObject) entry;
+                sb.append(prefix);
+                sb.append("    <attachment name=\"").append(StringHelper.xmlEncode(ja.getString("name"))).append("\"");
+                appendXmlAttribute(sb, "type", ja.getString("type"));
+                appendXmlAttribute(sb, "contentType", ja.getString("contentType"));
+                appendXmlAttribute(sb, "fileName", ja.getString("fileName"));
+                JsonArray headers = ja.getCollection("headers");
+                if (headers == null || headers.isEmpty()) {
+                    sb.append("/>\n");
+                    continue;
+                }
+                sb.append(">\n");
+                for (var h : headers) {
+                    JsonObject jh = (JsonObject) h;
+                    sb.append(prefix);
+                    sb.append("      <header key=\"").append(StringHelper.xmlEncode(jh.getString("key"))).append("\">");
+                    String value = jh.getString("value");
+                    if (value != null) {
+                        sb.append(StringHelper.xmlEncode(value));
+                    }
+                    sb.append("</header>\n");
+                }
+                sb.append(prefix);
+                sb.append("    </attachment>\n");
+            }
+            sb.append(prefix);
+            sb.append("  </attachments>\n");
         }
         JsonObject jo = root.getMap("body");
         if (jo != null) {

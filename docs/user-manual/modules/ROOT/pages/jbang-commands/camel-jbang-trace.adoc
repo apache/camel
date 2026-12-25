@@ -33,6 +33,7 @@ camel trace [options]
 | `--mask` | Whether to mask endpoint URIs to avoid printing sensitive information such as password or access keys |  | boolean
 | `--prefix` | Print prefix with running Camel integration name. auto=only prefix when running multiple integrations. true=always prefix. false=prefix off. | auto | String
 | `--pretty` | Pretty print message body when using JSon or XML format |  | boolean
+| `--show-attachments` | Show the metadata of the attachments (name, content type, file name and headers) in traced messages | true | boolean
 | `--show-body` | Show message body in traced messages | true | boolean
 | `--show-exception` | Show exception and stacktrace for failed messages | true | boolean
 | `--show-exchange-properties` | Show exchange properties in traced messages | false | boolean
