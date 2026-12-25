@@ -54,11 +54,18 @@ public class DataLakeComponent extends HealthCheckComponent {
             configuration = new DataLakeConfiguration();
         }
 
-        final String[] details = remaining.split("/");
+        // accountName/fileSystemName, a trailing slash is ignored but extra path segments are not supported
+        final String[] details = remaining.split("/", 3);
+        if (details.length > 2 && !stripSlashes(details[2]).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "The URI path must be accountName/fileSystemName; extra path segments [" + stripSlashes(details[2])
+                                               + "] are not supported, set the directory and file name with the"
+                                               + " directoryName and fileName options");
+        }
 
         configuration.setAccountName(details[0]);
 
-        if (details.length > 1) {
+        if (details.length > 1 && !details[1].isEmpty()) {
             configuration.setFileSystemName(details[1]);
         }
 
@@ -86,6 +93,14 @@ public class DataLakeComponent extends HealthCheckComponent {
         }
 
         return endpoint;
+    }
+
+    private static String stripSlashes(String segments) {
+        int end = segments.length();
+        while (end > 0 && segments.charAt(end - 1) == '/') {
+            end--;
+        }
+        return segments.substring(0, end);
     }
 
     public DataLakeConfiguration getConfiguration() {

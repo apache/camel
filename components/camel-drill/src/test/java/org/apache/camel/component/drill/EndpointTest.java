@@ -49,4 +49,40 @@ public class EndpointTest extends CamelTestSupport {
         assertEquals(uri, ((DrillEndpoint) endpoint).toJDBCUri());
     }
 
+    @Test
+    void testZKJdbcURLWithoutDirectoryAndClusterId() {
+        assertEquals("jdbc:drill:zk=" + HOST + ":" + PORT, jdbcUri("drill://" + HOST + "?port=" + PORT));
+    }
+
+    @Test
+    void testZKJdbcURLWithDirectoryOnly() {
+        // a single path segment would be a ZooKeeper chroot for the Drill JDBC driver
+        assertEquals("jdbc:drill:zk=" + HOST + ":" + PORT + "/" + DIRECTORY + "/drillbits1",
+                jdbcUri("drill://" + HOST + "?port=" + PORT + "&directory=" + DIRECTORY));
+    }
+
+    @Test
+    void testZKJdbcURLWithClusterIdOnly() {
+        assertEquals("jdbc:drill:zk=" + HOST + ":" + PORT + "/drill/" + CLUSTERID,
+                jdbcUri("drill://" + HOST + "?port=" + PORT + "&clusterId=" + CLUSTERID));
+    }
+
+    @Test
+    void testZKJdbcURLLocal() {
+        assertEquals("jdbc:drill:zk=local", jdbcUri("drill://local"));
+        assertEquals("jdbc:drill:zk=local",
+                jdbcUri("drill://local?port=" + PORT + "&directory=" + DIRECTORY + "&clusterId=" + CLUSTERID));
+    }
+
+    @Test
+    void testDrillbitJdbcURL() {
+        assertEquals("jdbc:drill:drillbit=" + HOST + ":31010",
+                jdbcUri("drill://" + HOST + "?port=31010&mode=DRILLBIT&directory=" + DIRECTORY + "&clusterId=" + CLUSTERID));
+        assertEquals("jdbc:drill:drillbit=local:31010", jdbcUri("drill://local?port=31010&mode=DRILLBIT"));
+    }
+
+    private String jdbcUri(String uri) {
+        return context.getEndpoint(uri, DrillEndpoint.class).toJDBCUri();
+    }
+
 }

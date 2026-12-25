@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -180,6 +181,43 @@ class BlobComponentTest extends CamelTestSupport {
     }
 
     @Test
+    void testExtraPathSegmentsAfterContainerFail() {
+        context.getRegistry().bind("creds", storageSharedKeyCredential());
+
+        // the path after the container used to be dropped, and the producer then worked on another blob
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint(
+                        "azure-storage-blob://camelazure/container/folder/file.txt?credentials=#creds&credentialType=SHARED_KEY_CREDENTIAL"));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("extra path segments [folder/file.txt] are not supported"),
+                e.getCause().getMessage());
+        assertTrue(e.getCause().getMessage().contains("blobName option"), e.getCause().getMessage());
+    }
+
+    @Test
+    void testContainerWithBlobNameOptionAndTrailingSlash() {
+        context.getRegistry().bind("creds", storageSharedKeyCredential());
+
+        BlobEndpoint endpoint = (BlobEndpoint) context.getEndpoint(
+                "azure-storage-blob://camelazure/container?blobName=folder/file.txt&credentials=#creds&credentialType=SHARED_KEY_CREDENTIAL");
+        assertEquals("camelazure", endpoint.getConfiguration().getAccountName());
+        assertEquals("container", endpoint.getConfiguration().getContainerName());
+        assertEquals("folder/file.txt", endpoint.getConfiguration().getBlobName());
+
+        // a trailing slash after the container is not an extra path segment
+        BlobEndpoint trailing = (BlobEndpoint) context.getEndpoint(
+                "azure-storage-blob://camelazure/other/?credentials=#creds&credentialType=SHARED_KEY_CREDENTIAL");
+        assertEquals("camelazure", trailing.getConfiguration().getAccountName());
+        assertEquals("other", trailing.getConfiguration().getContainerName());
+
+        // nor after the account name only
+        BlobEndpoint accountOnly = (BlobEndpoint) context.getEndpoint(
+                "azure-storage-blob://camelazure/?credentials=#creds&credentialType=SHARED_KEY_CREDENTIAL");
+        assertEquals("camelazure", accountOnly.getConfiguration().getAccountName());
+        assertNull(accountOnly.getConfiguration().getContainerName());
+    }
+
+    @Test
     void testCreateEndpointWithChangeFeedConfig() {
         context.getRegistry().bind("creds", storageSharedKeyCredential());
         context.getRegistry().bind("metadata", Collections.emptyMap());
@@ -290,6 +328,36 @@ class BlobComponentTest extends CamelTestSupport {
         assertNull(endpoint.getConfiguration().getDestinationBlobPrefix());
         assertNull(endpoint.getConfiguration().getDestinationBlobSuffix());
         assertFalse(endpoint.getConfiguration().isRemovePrefixOnMove());
+    }
+
+    @Test
+    void testBlobServiceClientEndpointOptionIsUsed() {
+        final BlobConfiguration configuration = new BlobConfiguration();
+        configuration.setCredentials(storageSharedKeyCredential());
+        configuration.setCredentialType(SHARED_KEY_CREDENTIAL);
+        final BlobServiceClient endpointClient = BlobClientFactory.createBlobServiceClient(configuration);
+        final BlobServiceClient serviceClient = BlobClientFactory.createBlobServiceClient(configuration);
+        context.getRegistry().bind("endpointClient", endpointClient);
+        context.getRegistry().bind("serviceClient", serviceClient);
+
+        final BlobEndpoint endpoint = (BlobEndpoint) context.getEndpoint(
+                "azure-storage-blob://camelazure/container?blobServiceClient=#endpointClient&serviceClient=#serviceClient");
+        endpoint.start();
+        try {
+            assertSame(endpointClient, endpoint.getBlobServiceClient());
+        } finally {
+            endpoint.stop();
+        }
+
+        // without the endpoint option, the serviceClient option is used
+        final BlobEndpoint other = (BlobEndpoint) context.getEndpoint(
+                "azure-storage-blob://camelazure/other?serviceClient=#serviceClient");
+        other.start();
+        try {
+            assertSame(serviceClient, other.getBlobServiceClient());
+        } finally {
+            other.stop();
+        }
     }
 
     private StorageSharedKeyCredential storageSharedKeyCredential() {

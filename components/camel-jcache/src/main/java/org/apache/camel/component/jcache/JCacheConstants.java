@@ -78,11 +78,12 @@ public interface JCacheConstants {
     String ENTRY_PROCESSOR = "CamelJCacheEntryProcessor";
     /**
      * The arguments for the EntryProcessor of the INVOKE operation, as a Collection. The EntryProcessor gets the
-     * Collection itself as its only argument, not its elements.
+     * elements of the Collection as its arguments, in their order. Without it, the EntryProcessor gets no arguments.
      */
     @Metadata(label = "producer",
               description = "The arguments for the EntryProcessor of the INVOKE operation, as a Collection. The "
-                            + "EntryProcessor gets the Collection itself as its only argument, not its elements.",
+                            + "EntryProcessor gets the elements of the Collection as its arguments, in their order. "
+                            + "Without it, the EntryProcessor gets no arguments.",
               javaType = "Collection<Object>")
     String ARGUMENTS = "CamelJCacheEntryArgs";
 }

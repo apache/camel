@@ -274,6 +274,11 @@ of the message as a kind of _publish/subscriber_ style messaging.
 The message is completed once all consumers are done with it (as with SEDA): if a consumer fails, its failure is
 copied back to the message (the results of the consumers are not aggregated), so a producer waiting for the reply
 gets the failure, and the on completions of the caller run, only when all consumers are done.
+All the endpoints of the same name share one ring buffer, also when their URIs differ (for example
+`disruptor:foo` and `disruptor:foo?concurrentConsumers=5`), and with `disruptor-vm` also between CamelContexts.
+So the consumers of all these endpoints receive every message: set `multipleConsumers=true` on every endpoint of the
+name that has a consumer. A consumer on another endpoint of the name fails to start when `multipleConsumers` is not
+true on both endpoints. A suspended route still counts as a consumer, a stopped route does not.
 As the beans are part of a unit test, they simply send the message to a mock endpoint,
 but notice how we can use _@Consume_ to consume from the Disruptor.
 

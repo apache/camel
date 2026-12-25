@@ -81,15 +81,21 @@ public abstract class AbstractTwitterConsumerHandler {
         return lastId;
     }
 
+    /**
+     * The paging of a timeline request: the page (numberOfPages), the count, and the since id of the newest tweet seen.
+     * The since id is left out while no tweet has been seen (a direct consumer starts without a since id), as the
+     * Twitter API accepts only a positive since id.
+     */
     protected Paging getLastIdPaging() {
         Integer pages = endpoint.getProperties().getNumberOfPages();
         Integer count = endpoint.getProperties().getCount();
-        if (pages != null && count != null) {
-            return Paging.ofPage(pages).count(count).sinceId(lastId);
-        } else if (pages != null) {
-            return Paging.ofPage(pages).sinceId(lastId);
-        } else {
-            return Paging.ofSinceId(lastId);
+        Paging paging = Paging.ofPage(pages != null ? pages : 1);
+        if (count != null) {
+            paging = paging.count(count);
         }
+        if (lastId > 0) {
+            paging = paging.sinceId(lastId);
+        }
+        return paging;
     }
 }

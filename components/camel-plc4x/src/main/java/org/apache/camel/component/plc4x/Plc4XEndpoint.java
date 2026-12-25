@@ -103,8 +103,8 @@ public class Plc4XEndpoint extends DefaultEndpoint implements EndpointServiceLoc
     @UriParam
     @Metadata(description = "Whether to open a new connection to the PLC before a read or write request, when the connection"
                             + " is lost or could not be opened when starting. When false, a lost connection stops the endpoint"
-                            + " and the later requests fail, and a connection that could not be opened when starting is not"
-                            + " tried again.")
+                            + " and the later requests fail, and a connection that cannot be opened when starting fails the"
+                            + " start of the consumer or producer.")
     private boolean autoReconnect;
 
     private String uri;
@@ -159,7 +159,7 @@ public class Plc4XEndpoint extends DefaultEndpoint implements EndpointServiceLoc
     /**
      * Whether to open a new connection to the PLC before a read or write request, when the connection is lost or could
      * not be opened when starting. When false, a lost connection stops the endpoint and the later requests fail, and a
-     * connection that could not be opened when starting is not tried again.
+     * connection that cannot be opened when starting fails the start of the consumer or producer.
      */
     public void setAutoReconnect(boolean autoReconnect) {
         this.autoReconnect = autoReconnect;

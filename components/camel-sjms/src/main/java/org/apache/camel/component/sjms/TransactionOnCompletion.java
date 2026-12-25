@@ -18,6 +18,7 @@ package org.apache.camel.component.sjms;
 
 import java.util.Objects;
 
+import jakarta.jms.Connection;
 import jakarta.jms.Message;
 import jakarta.jms.Session;
 
@@ -28,16 +29,26 @@ import static org.apache.camel.component.sjms.SjmsHelper.*;
 
 /**
  * Completion {@link org.apache.camel.spi.Synchronization} work when processing the message is complete to either commit
- * or rollback the session.
+ * or rollback the session, and then close the session and the connection it was created from (if any).
  */
 class TransactionOnCompletion extends SynchronizationAdapter {
 
-    // TODO: close session, connection
-
+    private final Connection connection;
     private final Session session;
     private final Message message;
 
     public TransactionOnCompletion(Session session, Message message) {
+        this(null, session, message);
+    }
+
+    /**
+     * @param connection the connection the session was created from, closed after the session; null when the session is
+     *                   not owned (it is closed by its owner)
+     * @param session    the session to commit or rollback, and close
+     * @param message    the message
+     */
+    public TransactionOnCompletion(Connection connection, Session session, Message message) {
+        this.connection = connection;
         this.session = session;
         this.message = message;
     }
@@ -54,6 +65,7 @@ class TransactionOnCompletion extends SynchronizationAdapter {
             // ignore
         } finally {
             closeSession(session);
+            closeConnection(connection);
         }
     }
 

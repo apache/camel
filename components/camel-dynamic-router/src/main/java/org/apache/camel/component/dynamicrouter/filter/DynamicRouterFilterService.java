@@ -95,10 +95,12 @@ public class DynamicRouterFilterService {
      * Get a copy of the {@link PrioritizedFilter}s for the specified channel.
      *
      * @param  channel channel to obtain {@link PrioritizedFilter}s for
-     * @return         {@link PrioritizedFilter}s for the specified channel
+     * @return         {@link PrioritizedFilter}s for the specified channel, or an empty list if the channel has no
+     *                 filters
      */
     public Collection<PrioritizedFilter> getFiltersForChannel(final String channel) {
-        return List.copyOf(filterMap.get(channel));
+        Set<PrioritizedFilter> filters = channel != null ? filterMap.get(channel) : null;
+        return filters != null ? List.copyOf(filters) : List.of();
     }
 
     /**
@@ -114,10 +116,18 @@ public class DynamicRouterFilterService {
      * Get a copy of the {@link PrioritizedFilterStatistics} for the specified channel.
      *
      * @param  channel channel to obtain {@link PrioritizedFilterStatistics} for
-     * @return         {@link PrioritizedFilterStatistics} for the specified channel
+     * @return         {@link PrioritizedFilterStatistics} for the specified channel, or an empty list if the channel
+     *                 has no statistics
      */
     public List<PrioritizedFilterStatistics> getStatisticsForChannel(final String channel) {
-        return List.copyOf(filterStatisticsMap.get(channel));
+        List<PrioritizedFilterStatistics> statistics = channel != null ? filterStatisticsMap.get(channel) : null;
+        if (statistics == null) {
+            return List.of();
+        }
+        // the list is a synchronized list: copying it iterates, so hold its lock
+        synchronized (statistics) {
+            return List.copyOf(statistics);
+        }
     }
 
     /**
@@ -148,13 +158,15 @@ public class DynamicRouterFilterService {
      * Creates a {@link PrioritizedFilter} from the supplied parameters, and adds it to the filters for the specified
      * channel.
      *
-     * @param  id        the filter identifier
-     * @param  priority  the filter priority
-     * @param  predicate the filter predicate
-     * @param  endpoint  the filter endpoint
-     * @param  channel   the channel that contains the filter
-     * @param  update    flag if this is an update to the filter
-     * @return           the ID of the added filter
+     * @param  id                       the filter identifier
+     * @param  priority                 the filter priority
+     * @param  predicate                the filter predicate
+     * @param  endpoint                 the filter endpoint
+     * @param  channel                  the channel that contains the filter
+     * @param  update                   flag if this is an update to the filter
+     * @return                          the ID of the added filter
+     * @throws IllegalArgumentException if a filter with the same ID already exists in the channel when adding, or no
+     *                                  filter with the ID exists in the channel when updating
      */
     public String addFilterForChannel(
             final String id, final int priority, final Predicate predicate, final String endpoint,
@@ -166,8 +178,12 @@ public class DynamicRouterFilterService {
     /**
      * Adds the filter to the list of filters, and ensure that the filters are sorted by priority after the insertion.
      *
-     * @param  filter the filter to add
-     * @return        the ID of the added filter
+     * @param  filter                   the filter to add
+     * @param  channel                  the channel that contains the filter
+     * @param  update                   flag if this is an update to the filter
+     * @return                          the ID of the added filter
+     * @throws IllegalArgumentException if a filter with the same ID already exists in the channel when adding, or no
+     *                                  filter with the ID exists in the channel when updating
      */
     public String addFilterForChannel(final PrioritizedFilter filter, final String channel, final boolean update) {
         Set<PrioritizedFilter> filters = filterMap.computeIfAbsent(channel,
@@ -197,23 +213,34 @@ public class DynamicRouterFilterService {
             LOG.debug("{} subscription: {}", filterExists ? "Updated" : "Added", filter);
             return filter.id();
         }
-        return String.format("Error: Filter could not be %s -- existing filter found with matching ID: %b",
-                update ? "updated" : "added", filterExists);
+        if (update) {
+            throw new IllegalArgumentException(
+                    String.format(
+                            "Cannot update the subscription with ID '%s' on channel '%s': no subscription with this ID exists. "
+                                  + "Use subscribe to add a new subscription.",
+                            filter.id(), channel));
+        }
+        throw new IllegalArgumentException(
+                String.format(
+                        "Cannot subscribe with ID '%s' on channel '%s': a subscription with this ID already exists. "
+                              + "Use update to change the subscription.",
+                        filter.id(), channel));
     }
 
     /**
-     * Return the filter with the supplied filter identifier. If there is no such filter, then return null.
+     * Return the filter with the supplied filter identifier.
      *
-     * @param  filterId the filter identifier
-     * @param  channel  the channel that contains the filter
-     * @return          the filter with the supplied ID, or null
+     * @param  filterId                 the filter identifier
+     * @param  channel                  the channel that contains the filter, or null or empty to search all channels
+     * @return                          the filter with the supplied ID
+     * @throws IllegalArgumentException if there is no such filter, or no such channel
      */
     public PrioritizedFilter getFilterById(final String filterId, final String channel) {
         return (ObjectHelper.isEmpty(channel)
-                ? filterMap.values().stream().flatMap(Collection::stream) : filterMap.get(channel).stream())
+                ? filterMap.values().stream().flatMap(Collection::stream) : filtersOfChannel(filterId, channel).stream())
                 .filter(f -> filterId.equals(f.id()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No filter exists with ID: " + filterId));
+                .orElseThrow(() -> new IllegalArgumentException(noSubscriptionMessage(filterId, channel)));
     }
 
     /**
@@ -221,22 +248,48 @@ public class DynamicRouterFilterService {
      * {@link PrioritizedFilterStatistics} instance, because the statistics still represent actions that happened, so
      * they should remain for statistics reporting.
      *
-     * @param filterId the ID of the filter to remove
+     * @param  filterId                 the ID of the filter to remove
+     * @param  channel                  the channel that contains the filter, or null or empty to search all channels
+     * @return                          true when the filter was removed
+     * @throws IllegalArgumentException if there is no such filter, or no such channel
      */
     public boolean removeFilterById(final String filterId, final String channel) {
         String routerChannel = (ObjectHelper.isEmpty(channel))
-                ? filterMap.keySet().stream()
-                        .filter(ch -> filterMap.get(ch).stream().anyMatch(f -> filterId.equals(f.id())))
+                ? filterMap.entrySet().stream()
+                        .filter(e -> e.getValue().stream().anyMatch(f -> filterId.equals(f.id())))
+                        .map(Map.Entry::getKey)
                         .findFirst()
-                        .orElseThrow(() -> new IllegalArgumentException("No filter exists with ID: " + filterId))
+                        .orElseThrow(() -> new IllegalArgumentException(noSubscriptionMessage(filterId, channel)))
                 : channel;
-        if (filterMap.get(routerChannel).removeIf(f -> filterId.equals(f.id()))) {
+        if (filtersOfChannel(filterId, routerChannel).removeIf(f -> filterId.equals(f.id()))) {
             LOG.debug("Removed subscription: {}", filterId);
             return true;
-        } else {
-            LOG.debug("No subscription exists with ID: {}", filterId);
-            return false;
         }
+        throw new IllegalArgumentException(noSubscriptionMessage(filterId, routerChannel));
+    }
+
+    /**
+     * Returns the filters of the channel, for an operation on the subscription with the supplied ID.
+     *
+     * @param  filterId                 the ID of the subscription, for the error message
+     * @param  channel                  the channel
+     * @return                          the filters of the channel
+     * @throws IllegalArgumentException if the channel has no filters
+     */
+    private Set<PrioritizedFilter> filtersOfChannel(final String filterId, final String channel) {
+        Set<PrioritizedFilter> filters = filterMap.get(channel);
+        if (filters == null) {
+            throw new IllegalArgumentException(
+                    String.format(
+                            "No subscription with ID '%s' exists: channel '%s' has no subscriptions", filterId, channel));
+        }
+        return filters;
+    }
+
+    private static String noSubscriptionMessage(final String filterId, final String channel) {
+        return ObjectHelper.isEmpty(channel)
+                ? String.format("No subscription with ID '%s' exists in any channel", filterId)
+                : String.format("No subscription with ID '%s' exists on channel '%s'", filterId, channel);
     }
 
     /**

@@ -27,6 +27,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.service.ServiceHelper;
+import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import quickfix.LogFactory;
@@ -89,6 +90,10 @@ public class QuickfixjComponent extends DefaultComponent implements StartupListe
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
         // Look up the engine instance based on the settings file ("remaining")
         QuickfixjEngine engine;
+        // the option applies to the engine of the configuration, and only when this endpoint creates it,
+        // so it is always removed (the endpoint reports the lazy flag of the engine that it uses)
+        Boolean lazyCreateEngineForEndpoint
+                = super.getAndRemoveParameter(parameters, PARAMETER_LAZY_CREATE_ENGINE, Boolean.class);
         lock.lock();
         try {
             QuickfixjEndpoint endpoint = endpoints.get(uri);
@@ -106,14 +111,9 @@ public class QuickfixjComponent extends DefaultComponent implements StartupListe
                     } else {
                         settings = QuickfixjEngine.loadSettings(getCamelContext(), remaining);
                     }
-                    Boolean lazyCreateEngineForEndpoint
-                            = super.getAndRemoveParameter(parameters, PARAMETER_LAZY_CREATE_ENGINE, Boolean.TYPE);
-                    if (lazyCreateEngineForEndpoint == null) {
-                        lazyCreateEngineForEndpoint = isLazyCreateEngines();
-                    }
+                    boolean lazy = lazyCreateEngineForEndpoint != null ? lazyCreateEngineForEndpoint : isLazyCreateEngines();
                     engine = new QuickfixjEngine(
-                            uri, settings, messageStoreFactory, logFactory, messageFactory,
-                            lazyCreateEngineForEndpoint);
+                            uri, settings, messageStoreFactory, logFactory, messageFactory, lazy);
 
                     // only start engine if CamelContext is already started, otherwise the engines gets started
                     // automatic later when CamelContext has been started using the StartupListener
@@ -124,6 +124,10 @@ public class QuickfixjComponent extends DefaultComponent implements StartupListe
                         // engines to be started later
                         provisionalEngines.put(remaining, engine);
                     }
+                } else if (lazyCreateEngineForEndpoint != null && lazyCreateEngineForEndpoint != engine.isLazy()) {
+                    LOG.warn("The lazyCreateEngine={} option of endpoint: {} is ignored, as the QuickFIX/J engine of the"
+                             + " configuration: {} already exists with lazyCreateEngine={}",
+                            lazyCreateEngineForEndpoint, URISupport.sanitizeUri(uri), remaining, engine.isLazy());
                 }
 
                 endpoint = new QuickfixjEndpoint(engine, uri, this);

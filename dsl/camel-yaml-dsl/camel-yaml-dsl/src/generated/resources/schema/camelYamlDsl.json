@@ -9899,6 +9899,12 @@
             "description" : "The delimiter char (could be ; , or similar).",
             "default" : ","
           },
+          "failOnError" : {
+            "type" : "boolean",
+            "title" : "Fail On Error",
+            "description" : "Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the result. The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors.",
+            "default" : false
+          },
           "fixed" : {
             "type" : "boolean",
             "title" : "Fixed",

@@ -34,6 +34,7 @@ import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PersistenceException;
 import jakarta.persistence.PessimisticLockException;
 import jakarta.persistence.Query;
+import jakarta.persistence.TransactionRequiredException;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.CriteriaSelect;
@@ -78,6 +79,7 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
     private boolean skipLockedEntity;
     private long lockTimeout;
     private Boolean skipLockedSupported;
+    private Exception routeException;
     private final AtomicBoolean notEntityWarned = new AtomicBoolean();
 
     static {
@@ -118,6 +120,7 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
         // must reset for each poll
         shutdownRunningTask = null;
         pendingExchanges = 0;
+        routeException = null;
 
         recreateEntityManagerIfNeeded();
 
@@ -180,6 +183,11 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
             LOG.debug("Disposing EntityManager {} on {} due to coming transaction rollback", entityManager, this);
             entityManager.close();
             entityManager = null;
+            if (e instanceof TransactionRequiredException required && e != routeException) {
+                // not for an exception of the route, which says nothing about the EntityManager of this consumer
+                throw new PersistenceException(
+                        JpaHelper.explainTransactionRequired(getEndpoint(), transactionStrategy, required));
+            }
             throw new PersistenceException(e);
         }
 
@@ -226,7 +234,8 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
                 try {
                     if (exchange.getException() != null) {
                         // if we failed then throw exception
-                        throw exchange.getException();
+                        routeException = exchange.getException();
+                        throw routeException;
                     } else if (exchange.isRollbackOnly() || exchange.isRollbackOnlyLast()) {
                         // the route marked the exchange rollback only (there is no exception): the entity is not
                         // consumed, so the next poll consumes it again

@@ -690,7 +690,7 @@ public class Lambda2Producer extends DefaultProducer {
         try {
             result = lambdaClient.tagResource(request);
         } catch (AwsServiceException ase) {
-            LOG.trace("listTags command returned the error code {}", AwsExceptionUtil.errorCode(ase));
+            LOG.trace("tagResource command returned the error code {}", AwsExceptionUtil.errorCode(ase));
             throw ase;
         }
         Message message = getMessageForResponse(exchange);
@@ -916,7 +916,7 @@ public class Lambda2Producer extends DefaultProducer {
             if (ObjectHelper.isEmpty(authType)) {
                 throw new IllegalArgumentException("Auth type must be specified (AWS_IAM or NONE)");
             }
-            builder.authType(FunctionUrlAuthType.fromValue(authType));
+            builder.authType(toFunctionUrlAuthType(authType));
 
             String qualifier = getOptionalHeader(exchange, Lambda2Constants.FUNCTION_URL_QUALIFIER, String.class);
             if (ObjectHelper.isNotEmpty(qualifier)) {
@@ -940,6 +940,16 @@ public class Lambda2Producer extends DefaultProducer {
         message.setBody(result);
         message.setHeader(Lambda2Constants.FUNCTION_URL, result.functionUrl());
         message.setHeader(Lambda2Constants.FUNCTION_ARN, result.functionArn());
+    }
+
+    private static FunctionUrlAuthType toFunctionUrlAuthType(String authType) {
+        FunctionUrlAuthType answer = FunctionUrlAuthType.fromValue(authType);
+        if (answer == null || answer == FunctionUrlAuthType.UNKNOWN_TO_SDK_VERSION) {
+            throw new IllegalArgumentException(
+                    "Unknown function URL auth type: " + authType + ". Supported values: "
+                                               + FunctionUrlAuthType.knownValues());
+        }
+        return answer;
     }
 
     private void getFunctionUrlConfig(LambdaClient lambdaClient, Exchange exchange) throws InvalidPayloadException {
@@ -981,7 +991,7 @@ public class Lambda2Producer extends DefaultProducer {
 
             String authType = getOptionalHeader(exchange, Lambda2Constants.FUNCTION_URL_AUTH_TYPE, String.class);
             if (ObjectHelper.isNotEmpty(authType)) {
-                builder.authType(FunctionUrlAuthType.fromValue(authType));
+                builder.authType(toFunctionUrlAuthType(authType));
             }
 
             String qualifier = getOptionalHeader(exchange, Lambda2Constants.FUNCTION_URL_QUALIFIER, String.class);

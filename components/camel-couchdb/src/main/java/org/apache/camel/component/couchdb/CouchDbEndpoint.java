@@ -82,8 +82,7 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
     @UriParam(label = "consumer", enums = "all_docs,main_only", defaultValue = DEFAULT_STYLE,
               description = "The style of the _changes feed: main_only lists only the winning revision of the document in"
                             + " the changes of each change, all_docs all its leaf revisions, conflicts and deleted"
-                            + " conflicts included. Not used: the consumer does not send a style in its _changes request,"
-                            + " so CouchDB always uses main_only.")
+                            + " conflicts included. Any other value fails the start of the consumer.")
     private String style = DEFAULT_STYLE;
     @UriParam(label = "security", security = "secret",
               description = "The user name for HTTP basic authentication with the CouchDB server, together with the"
@@ -98,7 +97,19 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
                             + " keep the connection of a longpoll or continuous feed open. Not used: the consumer reads"
                             + " the normal feed, which returns at once, and does not send a heartbeat in its _changes"
                             + " request.")
+    @Metadata(deprecationNote = "Not used: the consumer polls the normal _changes feed, which returns at once, and a"
+                                + " heartbeat applies only to a longpoll or continuous feed. Use the delay option to"
+                                + " set how often the consumer polls.")
+    @Deprecated(since = "4.25")
     private long heartbeat = DEFAULT_HEARTBEAT;
+    @UriParam(label = "consumer",
+              description = "The sequence of the _changes feed after which the consumer starts to read: 0 reads all the"
+                            + " changes of the database from the beginning, and a sequence that a previous consumer saw"
+                            + " (the CamelCouchDbSeq header) reads the changes after it. When not set, or set to now,"
+                            + " the consumer reads the update_seq of the database when it starts, and receives only the"
+                            + " changes made after that. Used only for the first start of the consumer: when it is"
+                            + " stopped and started again, it goes on after the last change it read.")
+    private String since;
     @UriParam(description = "Whether to create the database when it does not exist, when the consumer or producer is"
                             + " created. The database is looked for in _all_dbs and created with a PUT request, which"
                             + " CouchDB allows only to a server admin user.")
@@ -216,8 +227,8 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     /**
      * The style of the _changes feed: main_only lists only the winning revision of the document in the changes of each
-     * change, all_docs all its leaf revisions, conflicts and deleted conflicts included. Not used: the consumer does
-     * not send a style in its _changes request, so CouchDB always uses main_only.
+     * change, all_docs all its leaf revisions, conflicts and deleted conflicts included. Any other value fails the
+     * start of the consumer.
      */
     public void setStyle(String style) {
         this.style = style;
@@ -268,6 +279,7 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
         this.port = port;
     }
 
+    @Deprecated(since = "4.25")
     public long getHeartbeat() {
         return heartbeat;
     }
@@ -277,8 +289,24 @@ public class CouchDbEndpoint extends DefaultEndpoint implements EndpointServiceL
      * a longpoll or continuous feed open. Not used: the consumer reads the normal feed, which returns at once, and does
      * not send a heartbeat in its _changes request.
      */
+    @Deprecated(since = "4.25")
     public void setHeartbeat(long heartbeat) {
         this.heartbeat = heartbeat;
+    }
+
+    public String getSince() {
+        return since;
+    }
+
+    /**
+     * The sequence of the _changes feed after which the consumer starts to read: 0 reads all the changes of the
+     * database from the beginning, and a sequence that a previous consumer saw (the CamelCouchDbSeq header) reads the
+     * changes after it. When not set, or set to now, the consumer reads the update_seq of the database when it starts,
+     * and receives only the changes made after that. Used only for the first start of the consumer: when it is stopped
+     * and started again, it goes on after the last change it read.
+     */
+    public void setSince(String since) {
+        this.since = since;
     }
 
     public boolean isCreateDatabase() {

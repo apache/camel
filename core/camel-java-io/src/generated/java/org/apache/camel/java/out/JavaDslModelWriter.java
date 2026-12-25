@@ -3253,6 +3253,7 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteAttribute(sb, "ignoreFirstRecord", def.getIgnoreFirstRecord(), "true");
         doWriteAttribute(sb, "allowShortLines", def.getAllowShortLines(), null);
         doWriteAttribute(sb, "ignoreExtraColumns", def.getIgnoreExtraColumns(), null);
+        doWriteAttribute(sb, "failOnError", def.getFailOnError(), null);
         doWriteAttribute(sb, "textQualifier", def.getTextQualifier(), null);
         doWriteAttribute(sb, "parserFactory", def.getParserFactory(), null);
     }

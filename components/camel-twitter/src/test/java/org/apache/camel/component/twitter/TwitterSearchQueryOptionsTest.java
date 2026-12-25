@@ -110,6 +110,22 @@ class TwitterSearchQueryOptionsTest extends CamelTestSupport {
     }
 
     @Test
+    void consumerSendsGeolocationInKilometersWithoutDistanceMetric() throws Exception {
+        Consumer consumer = endpoint("&startScheduler=false&latitude=1.5&longitude=2.5&radius=3")
+                .createConsumer(exchange -> {
+                });
+        consumer.start();
+        try {
+            poll(consumer);
+        } finally {
+            consumer.stop();
+        }
+
+        assertEquals(1, queries.size());
+        assertEquals("1.5,2.5,3.0km", queries.get(0).geocode);
+    }
+
+    @Test
     void directConsumerSearchesTheKeywordsAtStartup() throws Exception {
         tweets.addAll(List.of(10L, 11L));
         List<Long> routed = new ArrayList<>();

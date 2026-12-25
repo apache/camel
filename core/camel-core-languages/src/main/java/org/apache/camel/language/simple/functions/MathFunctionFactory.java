@@ -65,7 +65,14 @@ public final class MathFunctionFactory implements SimpleLanguageFunctionFactory 
             // a comma inside quotes or a nested function is part of the expression
             String[] args = splitArguments(values);
             if (args.length > 2) {
-                throw new IllegalArgumentException("Function round takes at most two arguments: round(exp,digits)");
+                // ${round(sum(1,2),2)}: a function inside an argument without ${...} is split at its commas
+                boolean nested = values.contains("(") && !values.contains("${");
+                throw new IllegalArgumentException(
+                        "Function round takes at most two arguments: round(exp,digits)"
+                                                   + (nested
+                                                           ? "; a function inside an argument needs ${...}, such as"
+                                                             + " ${round(${sum(1,2)},2)}"
+                                                           : ""));
             }
             // an empty first argument, such as ${round(,2)}, is the message body
             String exp = ObjectHelper.isEmpty(args[0]) || args[0].isBlank()

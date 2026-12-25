@@ -73,7 +73,7 @@ public class DefaultExecCommandExecutor implements ExecCommandExecutor {
             // with null (required by ExecResult)
             InputStream stdout = out.size() == 0 ? null : new ByteArrayInputStream(out.toByteArray());
             InputStream stderr = err.size() == 0 ? null : new ByteArrayInputStream(err.toByteArray());
-            return new ExecResult(command, stdout, stderr, exitValue);
+            return new ExecResult(command, stdout, stderr, exitValue, isTimedOut(executor));
 
         } catch (ExecuteException ee) {
             LOG.error("ExecException while executing command: {} - {}", command, ee.getMessage());
@@ -81,7 +81,12 @@ public class DefaultExecCommandExecutor implements ExecCommandExecutor {
             InputStream stdout = out.size() == 0 ? null : new ByteArrayInputStream(out.toByteArray());
             InputStream stderr = err.size() == 0 ? null : new ByteArrayInputStream(err.toByteArray());
 
-            throw new ExecException("Failed to execute command " + command, stdout, stderr, ee.getExitValue(), ee);
+            String msg = "Failed to execute command " + command;
+            if (isTimedOut(executor)) {
+                msg += " (the command did not finish within the timeout of " + command.getTimeout()
+                       + " millis and was destroyed)";
+            }
+            throw new ExecException(msg, stdout, stderr, ee.getExitValue(), ee);
 
         } catch (IOException ioe) {
 
@@ -99,7 +104,7 @@ public class DefaultExecCommandExecutor implements ExecCommandExecutor {
             if (msg != null && "stream closed".equals(msg.toLowerCase(Locale.ENGLISH))) {
                 LOG.debug("Ignoring Stream closed IOException", ioe);
 
-                return new ExecResult(command, stdout, stderr, exitValue);
+                return new ExecResult(command, stdout, stderr, exitValue, isTimedOut(executor));
             }
             // invalid working dir
             LOG.error("IOException while executing command: {} - {}", command, ioe.getMessage());
@@ -108,6 +113,14 @@ public class DefaultExecCommandExecutor implements ExecCommandExecutor {
             // the inputStream must be closed after the execution
             IOUtils.closeQuietly(command.getInput());
         }
+    }
+
+    /**
+     * Whether the watchdog of the executor destroyed the process because the timeout was reached.
+     */
+    protected boolean isTimedOut(DefaultExecutor executor) {
+        ExecuteWatchdog watchdog = executor.getWatchdog();
+        return watchdog != null && watchdog.killedProcess();
     }
 
     protected DefaultExecutor prepareDefaultExecutor(ExecCommand execCommand) {

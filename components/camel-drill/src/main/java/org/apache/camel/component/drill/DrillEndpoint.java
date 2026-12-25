@@ -19,6 +19,7 @@ package org.apache.camel.component.drill;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.camel.Category;
@@ -54,8 +55,14 @@ import org.springframework.jdbc.core.RowMapperResultSetExtractor;
                                                  + " answers with, such as ok and summary"))
 public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointServiceLocation {
 
+    private static final String LOCAL = "local";
+    private static final String DEFAULT_ZK_ROOT = "drill";
+    private static final String DEFAULT_CLUSTER_ID = "drillbits1";
+
     @UriPath(description = "The host name or IP address of the ZooKeeper server of the Drill cluster in ZK mode, or of"
-                           + " the Drillbit in DRILLBIT mode.")
+                           + " the Drillbit in DRILLBIT mode. In ZK mode, local (JDBC URL jdbc:drill:zk=local) makes the"
+                           + " Drill JDBC driver start an embedded Drillbit, which needs the Drill server libraries on"
+                           + " the classpath; port, directory and clusterId are then not used.")
     @Metadata(required = true)
     private String host;
     @UriParam(description = "The port of the ZooKeeper server in ZK mode, or of the Drillbit in DRILLBIT mode. The default"
@@ -64,15 +71,15 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
     @Metadata(required = false, defaultValue = "2181")
     private Integer port = 2181;
     @UriParam(description = "The root directory of Drill in ZooKeeper (drill.exec.zk.root in Drill, drill by default),"
-                            + " which goes in the JDBC URL as zk=host:port/directory/clusterId. Set it together with"
-                            + " clusterId: when only one of the two is set, the Drill JDBC driver takes it as a ZooKeeper"
-                            + " chroot path and uses its own default root and cluster id. Only used in ZK mode.",
+                            + " which goes in the JDBC URL as zk=host:port/directory/clusterId. When only clusterId is"
+                            + " set, directory is drill. When neither is set, the Drill JDBC driver uses its own"
+                            + " configuration. Only used in ZK mode.",
               defaultValue = "")
     private String directory = "";
     @UriParam(description = "The cluster id of the Drillbits in ZooKeeper (drill.exec.cluster-id in Drill, drillbits1 by"
-                            + " default), which goes in the JDBC URL after directory. Set it together with directory:"
-                            + " when only one of the two is set, the Drill JDBC driver takes it as a ZooKeeper chroot path"
-                            + " and uses its own default root and cluster id. Only used in ZK mode.",
+                            + " default), which goes in the JDBC URL after directory. When only directory is set,"
+                            + " clusterId is drillbits1. When neither is set, the Drill JDBC driver uses its own"
+                            + " configuration. Only used in ZK mode.",
               defaultValue = "")
     private String clusterId = "";
     @UriParam(description = "How the Drill JDBC driver reaches the cluster. ZK looks up the Drillbits registered in"
@@ -113,13 +120,19 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
     }
 
     public String toJDBCUri() {
-        String url = "jdbc:drill:" + mode.name().toLowerCase() + "=" + host + ":" + port;
-        if (mode.equals(DrillConnectionMode.ZK)) {
-            if (StringUtils.isNotBlank(directory)) {
-                url += "/" + directory;
-            }
-            if (StringUtils.isNotBlank(clusterId)) {
-                url += "/" + clusterId;
+        if (mode == DrillConnectionMode.ZK && LOCAL.equals(host)) {
+            // the Drill JDBC driver starts an embedded Drillbit only for exactly zk=local
+            return "jdbc:drill:zk=" + LOCAL;
+        }
+        String url = "jdbc:drill:" + mode.name().toLowerCase(Locale.ROOT) + "=" + host + ":" + port;
+        if (mode == DrillConnectionMode.ZK) {
+            boolean hasDirectory = StringUtils.isNotBlank(directory);
+            boolean hasClusterId = StringUtils.isNotBlank(clusterId);
+            if (hasDirectory || hasClusterId) {
+                // the Drill JDBC driver reads zk=host:port/root/clusterId only when both are present, and takes a
+                // single path segment as a ZooKeeper chroot, so default the missing one to the default of Drill
+                url += "/" + (hasDirectory ? directory : DEFAULT_ZK_ROOT)
+                       + "/" + (hasClusterId ? clusterId : DEFAULT_CLUSTER_ID);
             }
         }
 
@@ -138,7 +151,9 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
 
     /**
      * The host name or IP address of the ZooKeeper server of the Drill cluster in ZK mode, or of the Drillbit in
-     * DRILLBIT mode.
+     * DRILLBIT mode. In ZK mode, local (JDBC URL jdbc:drill:zk=local) makes the Drill JDBC driver start an embedded
+     * Drillbit, which needs the Drill server libraries on the classpath; port, directory and clusterId are then not
+     * used.
      */
     public void setHost(String host) {
         this.host = host;
@@ -162,9 +177,8 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
 
     /**
      * The root directory of Drill in ZooKeeper (drill.exec.zk.root in Drill, drill by default), which goes in the JDBC
-     * URL as zk=host:port/directory/clusterId. Set it together with clusterId: when only one of the two is set, the
-     * Drill JDBC driver takes it as a ZooKeeper chroot path and uses its own default root and cluster id. Only used in
-     * ZK mode.
+     * URL as zk=host:port/directory/clusterId. When only clusterId is set, directory is drill. When neither is set, the
+     * Drill JDBC driver uses its own configuration. Only used in ZK mode.
      */
     public void setDirectory(String directory) {
         this.directory = directory;
@@ -176,8 +190,8 @@ public class DrillEndpoint extends DefaultPollingEndpoint implements EndpointSer
 
     /**
      * The cluster id of the Drillbits in ZooKeeper (drill.exec.cluster-id in Drill, drillbits1 by default), which goes
-     * in the JDBC URL after directory. Set it together with directory: when only one of the two is set, the Drill JDBC
-     * driver takes it as a ZooKeeper chroot path and uses its own default root and cluster id. Only used in ZK mode.
+     * in the JDBC URL after directory. When only directory is set, clusterId is drillbits1. When neither is set, the
+     * Drill JDBC driver uses its own configuration. Only used in ZK mode.
      */
     public void setClusterId(String clusterId) {
         this.clusterId = clusterId;

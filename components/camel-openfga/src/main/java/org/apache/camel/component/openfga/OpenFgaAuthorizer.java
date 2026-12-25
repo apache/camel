@@ -596,7 +596,10 @@ public class OpenFgaAuthorizer {
         return null;
     }
 
-    private void setDecision(Exchange exchange, boolean allowed) {
+    /**
+     * Sets the verdict header, and the store that gave it, so every operation that decides reports both.
+     */
+    void setDecision(Exchange exchange, boolean allowed) {
         Message message = exchange.getMessage();
         // set unconditionally, so a verdict claimed by an inbound message is always replaced
         message.setHeader(OpenFgaConstants.ALLOWED, allowed);

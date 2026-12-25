@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.flatpack;
 
+import java.util.List;
+
+import net.sf.flatpack.DataError;
 import net.sf.flatpack.DataSet;
 import net.sf.flatpack.Parser;
 import org.apache.camel.Exchange;
@@ -34,10 +37,10 @@ class FlatpackProducer extends DefaultProducer {
         Parser parser = endpoint.createParser(exchange);
         DataSet dataSet = parser.parse();
 
-        if (dataSet.getErrorCount() > 0) {
-            StringBuilder sb = new StringBuilder();
-            sb.append(String.format("Flatpack has found %s errors while parsing", dataSet.getErrorCount()));
-            throw new FlatpackException(sb.toString(), exchange, dataSet.getErrors());
+        List<DataError> errors = FlatpackHelper.failingErrors(dataSet);
+        if (!errors.isEmpty()) {
+            throw new FlatpackException(
+                    String.format("Flatpack has found %s errors while parsing", errors.size()), exchange, errors);
         }
 
         if (endpoint.isSplitRows()) {
