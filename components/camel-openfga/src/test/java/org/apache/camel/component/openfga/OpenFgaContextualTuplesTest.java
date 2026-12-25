@@ -198,6 +198,9 @@ class OpenFgaContextualTuplesTest extends CamelTestSupport {
 
         assertThat(out.getException()).isNull();
         assertThat(out.getMessage().getBody(List.class)).containsExactly("document:budget");
+        // the verdict carries the store that gave it, as a check does
+        assertThat(out.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(true);
+        assertThat(out.getMessage().getHeader(OpenFgaConstants.STORE_ID)).isEqualTo(STORE);
 
         // the batch fans out into one check per object, so the context has to be on EVERY item - putting it on the
         // first alone would silently judge the rest against a different set of facts

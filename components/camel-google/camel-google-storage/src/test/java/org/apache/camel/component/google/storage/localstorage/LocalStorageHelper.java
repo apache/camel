@@ -92,6 +92,14 @@ public final class LocalStorageHelper {
     }
 
     /**
+     * Every rewrite (copy) of the static FakeStorageRpc instance needs a second call to finish, until the next
+     * {@link #getOptions()}.
+     */
+    public static void rewriteInTwoCalls() {
+        INSTANCE.rewriteInTwoCalls = true;
+    }
+
+    /**
      * Returns a {@link StorageOptions} that creates a new FakeStorageRpc instance with the given option.
      */
     public static StorageOptions customOptions(final boolean throwIfOptions) {

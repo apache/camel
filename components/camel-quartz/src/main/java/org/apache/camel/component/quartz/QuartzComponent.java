@@ -528,7 +528,7 @@ public class QuartzComponent extends DefaultComponent implements ExtendedStartup
         } else {
             String camelContextName = QuartzHelper.getQuartzContextName(getCamelContext());
             group = camelContextName == null ? "Camel" : "Camel_" + camelContextName;
-            name = host;
+            name = ObjectHelper.isNotEmpty(path) ? path : host;
         }
 
         if (prefixJobNameWithEndpointId) {

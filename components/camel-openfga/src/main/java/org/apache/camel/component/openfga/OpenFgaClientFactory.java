@@ -57,6 +57,15 @@ public final class OpenFgaClientFactory {
     }
 
     private static ClientConfiguration createConfiguration(OpenFgaConfiguration configuration) {
+        // the SDK accepts a zero or negative timeout here and only fails when it builds a request (readTimeout), or the
+        // JDK fails inside its HttpClient builder (connectTimeout) - name the option instead
+        if (configuration.getReadTimeout() <= 0) {
+            throw new IllegalArgumentException("readTimeout must be positive, was " + configuration.getReadTimeout());
+        }
+        if (configuration.getConnectTimeout() <= 0) {
+            throw new IllegalArgumentException(
+                    "connectTimeout must be positive, was " + configuration.getConnectTimeout());
+        }
         ClientConfiguration clientConfiguration = new ClientConfiguration()
                 .apiUrl(configuration.getApiUrl())
                 .storeId(configuration.getStoreId())

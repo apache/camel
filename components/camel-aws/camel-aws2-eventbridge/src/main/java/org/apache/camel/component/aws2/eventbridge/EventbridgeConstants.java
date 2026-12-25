@@ -76,10 +76,11 @@ public interface EventbridgeConstants {
               javaType = "String")
     String TARGET_ARN = "CamelAwsEventbridgeTargetArn";
     /**
-     * For putEvent: the ARNs of the AWS resources that the event concerns, as a comma-separated list. Required.
+     * For putEvent: the ARNs of the AWS resources that the event concerns, as a comma-separated list. Optional: without
+     * it the event has no resources.
      */
     @Metadata(description = "For putEvent: the ARNs of the AWS resources that the event concerns, as a comma-separated"
-                            + " list. Required.",
+                            + " list. Optional: without it the event has no resources.",
               javaType = "String")
     String EVENT_RESOURCES_ARN = "CamelAwsEventbridgeResourcesArn";
     /**

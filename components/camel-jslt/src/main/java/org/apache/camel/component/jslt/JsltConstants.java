@@ -22,11 +22,12 @@ public final class JsltConstants {
 
     /**
      * The text of a JSLT expression that the producer applies in place of the one of resourceUri. Only used when
-     * allowTemplateFromHeader is true. The producer compiles the expression for each message and does not cache it.
+     * allowTemplateFromHeader is true. The producer compiles the expression for each message and does not cache it, and
+     * removes the header.
      */
     @Metadata(description = "The text of a JSLT expression that the producer applies in place of the one of resourceUri."
                             + " Only used when allowTemplateFromHeader is true. The producer compiles the expression for"
-                            + " each message and does not cache it.",
+                            + " each message and does not cache it, and removes the header.",
               javaType = "String")
     public static final String HEADER_JSLT_STRING = "CamelJsltString";
     /**
