@@ -5268,3 +5268,21 @@ A negative `reportGroup` on a `dataset` or `dataset-test` endpoint now fails at 
 The `sortAttributeName` option of the consumer now compares whole numbers, such as `ApproximateReceiveCount` or
 `SequenceNumber`, by their value, so `2` comes before `10`. Before, the values were compared as text. A message without
 the attribute still comes first.
+
+=== camel-aws2-s3 - removePrefixOnMove, useAwsKMS without awsKMSKeyId, headObject with SSE-C
+
+A consumer with `moveAfterRead=true` and `removePrefixOnMove=true` now removes the `prefix` from the key of the object
+before it adds `destinationBucketPrefix` and `destinationBucketSuffix`. With the prefix `demo/notify/` and the
+destination prefix `demo/archive/`, the object `demo/notify/example.txt` is now copied as `demo/archive/example.txt`.
+Before, the prefix was removed from the whole destination key, so with a `destinationBucketPrefix` it was not removed
+(the object was copied as `demo/archive/demo/notify/example.txt`). Without `destinationBucketPrefix` nothing changes.
+
+With `useAwsKMS=true` and no `awsKMSKeyId`, the `putObject` and `copyObject` operations now ask for SSE-KMS, and S3
+encrypts the object with the AWS managed key `aws/s3`, as a multipart upload already did. Before, they did not ask for
+any encryption, and the default encryption of the bucket applied. The uploads now need the KMS permissions of SSE-KMS.
+
+With `useCustomerKey=true`, the `headObject` operation now sends the customer key, as `getObject` does: S3 rejects a
+HEAD of an object stored with SSE-C without the key, and a HEAD of an object not stored with SSE-C with the key.
+
+The presigner of `createDownloadLink` and `createUploadLink` now uses `uriEndpointOverride` only when
+`overrideEndpoint=true`, as the S3 client does.

@@ -37,6 +37,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
 import org.apache.camel.WrappedFile;
+import org.apache.camel.component.aws.common.AwsClientBuilderUtil;
 import org.apache.camel.component.aws2.s3.utils.AWS2S3Utils;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.support.PayloadHelper;
@@ -46,11 +47,7 @@ import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
-import software.amazon.awssdk.auth.credentials.AwsSessionCredentials;
-import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
-import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
-import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.awscore.AwsResponse;
 import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -753,9 +750,10 @@ public class AWS2S3Producer extends DefaultProducer {
         }
 
         if (getConfiguration().isUseAwsKMS()) {
+            // without a key id, S3 uses the AWS managed key aws/s3, as for a multipart upload
+            putObjectRequest.serverSideEncryption(ServerSideEncryption.AWS_KMS);
             if (ObjectHelper.isNotEmpty(getConfiguration().getAwsKMSKeyId())) {
                 putObjectRequest.ssekmsKeyId(getConfiguration().getAwsKMSKeyId());
-                putObjectRequest.serverSideEncryption(ServerSideEncryption.AWS_KMS);
             }
         }
 
@@ -829,9 +827,10 @@ public class AWS2S3Producer extends DefaultProducer {
                     .destinationKey(destinationKey).sourceBucket(bucketName).sourceKey(keyName);
 
             if (getConfiguration().isUseAwsKMS()) {
+                // without a key id, S3 uses the AWS managed key aws/s3, as for a multipart upload
+                copyObjectRequest.serverSideEncryption(ServerSideEncryption.AWS_KMS);
                 if (ObjectHelper.isNotEmpty(getConfiguration().getAwsKMSKeyId())) {
                     copyObjectRequest.ssekmsKeyId(getConfiguration().getAwsKMSKeyId());
-                    copyObjectRequest.serverSideEncryption(ServerSideEncryption.AWS_KMS);
                 }
             }
 
@@ -1200,8 +1199,20 @@ public class AWS2S3Producer extends DefaultProducer {
     private void headObject(S3Client s3Client, Exchange exchange) {
         final String bucketName = AWS2S3Utils.determineBucketName(exchange, getConfiguration());
         final String keyName = AWS2S3Utils.determineKey(exchange, getConfiguration());
-        HeadObjectResponse headObjectResponse = s3Client.headObject(HeadObjectRequest.builder()
-                .bucket(bucketName).key(keyName).build());
+        HeadObjectRequest.Builder req = HeadObjectRequest.builder().bucket(bucketName).key(keyName);
+        if (getConfiguration().isUseCustomerKey()) {
+            // S3 answers 400 to a HEAD of an object stored with SSE-C, unless the same customer key is sent
+            if (ObjectHelper.isNotEmpty(getConfiguration().getCustomerKeyId())) {
+                req.sseCustomerKey(getConfiguration().getCustomerKeyId());
+            }
+            if (ObjectHelper.isNotEmpty(getConfiguration().getCustomerKeyMD5())) {
+                req.sseCustomerKeyMD5(getConfiguration().getCustomerKeyMD5());
+            }
+            if (ObjectHelper.isNotEmpty(getConfiguration().getCustomerAlgorithm())) {
+                req.sseCustomerAlgorithm(getConfiguration().getCustomerAlgorithm());
+            }
+        }
+        HeadObjectResponse headObjectResponse = s3Client.headObject(req.build());
 
         Message message = getMessageForResponse(exchange);
         message.setBody(headObjectResponse);
@@ -1521,21 +1532,10 @@ public class AWS2S3Producer extends DefaultProducer {
         }
 
         S3Presigner.Builder builder = S3Presigner.builder();
-        if (getConfiguration().isUseDefaultCredentialsProvider()) {
-            // a new instance for each presigner: closing the presigner closes its credentials provider, and
-            // DefaultCredentialsProvider.create() returns a singleton shared by every client in the JVM
-            builder.credentialsProvider(DefaultCredentialsProvider.builder().build());
-        } else if (getConfiguration().isUseProfileCredentialsProvider()) {
-            builder.credentialsProvider(
-                    ProfileCredentialsProvider.create(getConfiguration().getProfileCredentialsName()));
-        } else if (getConfiguration().isUseSessionCredentials()) {
-            builder.credentialsProvider(StaticCredentialsProvider.create(
-                    AwsSessionCredentials.create(getConfiguration().getAccessKey(),
-                            getConfiguration().getSecretKey(), getConfiguration().getSessionToken())));
-        } else {
-            builder.credentialsProvider(StaticCredentialsProvider.create(
-                    AwsBasicCredentials.create(getConfiguration().getAccessKey(),
-                            getConfiguration().getSecretKey())));
+        // the same credentials as the S3 client that Camel creates: without credentials options, the default chain
+        AwsCredentialsProvider credentialsProvider = AwsClientBuilderUtil.resolveCredentialsProvider(getConfiguration());
+        if (credentialsProvider != null) {
+            builder.credentialsProvider(credentialsProvider);
         }
         if (ObjectHelper.isNotEmpty(getConfiguration().getRegion())) {
             builder.region(Region.of(getConfiguration().getRegion()));
@@ -1546,7 +1546,7 @@ public class AWS2S3Producer extends DefaultProducer {
         }
 
         String uriEndpointOverride = getConfiguration().getUriEndpointOverride();
-        if (ObjectHelper.isNotEmpty(uriEndpointOverride)) {
+        if (getConfiguration().isOverrideEndpoint() && ObjectHelper.isNotEmpty(uriEndpointOverride)) {
             builder.endpointOverride(URI.create(uriEndpointOverride));
         }
 

@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.mock;
@@ -92,6 +93,54 @@ class AWS2S3ProducerPresignerCredentialsTest {
         assertNotSame(providers.get(0), providers.get(1));
         // each presigner is closed after use, and its credentials provider with it
         verify(presigner, times(2)).close();
+    }
+
+    @Test
+    void withoutCredentialsOptionsThePresignerUsesTheDefaultChain() throws Exception {
+        // as the S3 client: no static credentials made of null keys
+        when(configuration.isUseDefaultCredentialsProvider()).thenReturn(false);
+        createDownloadLink();
+
+        verify(presignerBuilder, never()).credentialsProvider(any(AwsCredentialsProvider.class));
+    }
+
+    @Test
+    void onlyOneOfTheKeysFailsAsForTheS3Client() {
+        when(configuration.isUseDefaultCredentialsProvider()).thenReturn(false);
+        when(configuration.getAccessKey()).thenReturn("xxx");
+        AWS2S3Producer producer = createProducer(AWS2S3Operations.createDownloadLink);
+        Exchange exchange = new DefaultExchange(camelContext);
+        try (MockedStatic<S3Presigner> presigners = mockStatic(S3Presigner.class)) {
+            presigners.when(S3Presigner::builder).thenReturn(presignerBuilder);
+
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> producer.process(exchange));
+            assertTrue(e.getMessage().contains("secretKey"), e.getMessage());
+        }
+    }
+
+    @Test
+    void uriEndpointOverrideIsUsedOnlyWithOverrideEndpoint() throws Exception {
+        when(configuration.getUriEndpointOverride()).thenReturn("http://localhost:9000");
+        createDownloadLink();
+        verify(presignerBuilder, never()).endpointOverride(any(URI.class));
+
+        when(configuration.isOverrideEndpoint()).thenReturn(true);
+        createDownloadLink();
+        verify(presignerBuilder).endpointOverride(URI.create("http://localhost:9000"));
+    }
+
+    private void createDownloadLink() throws Exception {
+        PresignedGetObjectRequest presignedRequest = mock(PresignedGetObjectRequest.class);
+        when(presignedRequest.url()).thenReturn(URI.create("https://test-bucket.s3.eu-west-1.amazonaws.com/a.txt").toURL());
+        when(presignedRequest.isBrowserExecutable()).thenReturn(true);
+        when(presigner.presignGetObject(any(GetObjectPresignRequest.class))).thenReturn(presignedRequest);
+
+        AWS2S3Producer producer = createProducer(AWS2S3Operations.createDownloadLink);
+        try (MockedStatic<S3Presigner> presigners = mockStatic(S3Presigner.class)) {
+            presigners.when(S3Presigner::builder).thenReturn(presignerBuilder);
+
+            producer.process(new DefaultExchange(camelContext));
+        }
     }
 
     @Test

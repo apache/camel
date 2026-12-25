@@ -80,12 +80,12 @@ public class S3PresignerForcePathStyleIT extends Aws2S3Base {
                 from("direct:createDownloadLinkPathStyle")
                         .to(awsEndpoint
                             + "&accessKey=xxx&secretKey=yyy&region=eu-west-1"
-                            + "&forcePathStyle=true&uriEndpointOverride=http://localhost:8080");
+                            + "&forcePathStyle=true&overrideEndpoint=true&uriEndpointOverride=http://localhost:8080");
 
                 from("direct:createDownloadLinkVirtualHosted")
                         .to(awsEndpoint
                             + "&accessKey=xxx&secretKey=yyy&region=eu-west-1"
-                            + "&uriEndpointOverride=http://localhost:8080");
+                            + "&overrideEndpoint=true&uriEndpointOverride=http://localhost:8080");
             }
         };
     }
