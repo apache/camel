@@ -68,6 +68,10 @@ public class RouteDiagramRenderer {
     private final int fontSizeNode;
     private final int fontSizeLabel;
     private final boolean metrics;
+    private RouteDensity density = RouteDensity.DETAILED;
+    // of the route being drawn: the space between two steps, and whether a step has a mark for its body types
+    private int gap = V_GAP;
+    private boolean bodyMarks;
 
     // the steps are cards (card, cardBorder, cardText for the kind, cardDetail for the detail) with an icon in a
     // circle of the color of the kind of step (from, to, eip, ...); text is the text in the nodes of the topology;
@@ -111,6 +115,21 @@ public class RouteDiagramRenderer {
         this.fontSizeNode = fontSizeScaled;
         this.fontSizeLabel = fontSizeScaled + SCALE;
         this.metrics = metrics;
+    }
+
+    /**
+     * How much room a step takes, as in the diagram of the Camel CLI: the routes must have been laid out by an engine
+     * with the same density ({@link RouteDiagramLayoutEngine#setDensity}), and its node width.
+     * <ul>
+     * <li>detailed: a card with the title and the detail below it</li>
+     * <li>compact: a card of one line, with a smaller icon</li>
+     * <li>bare: no card, a mark of the color of the kind of step and the text on one row</li>
+     * <li>overview: a cell of the color of the kind of step, to see the shape of a large route</li>
+     * </ul>
+     */
+    public RouteDiagramRenderer withDensity(RouteDensity density) {
+        this.density = density != null ? density : RouteDensity.DETAILED;
+        return this;
     }
 
     /**
@@ -303,14 +322,14 @@ public class RouteDiagramRenderer {
     public BufferedImage renderDiagram(
             List<LayoutRoute> layoutRoutes, int totalHeight, DiagramColors colors,
             Set<String> highlightedNodeIds, RouteDiagramHelper.HighlightStyle highlightStyle) {
-        int imgWidth = Math.max(
-                layoutRoutes.stream().mapToInt(lr -> lr.maxX).max().orElse(400) + PADDING, errorLinesWidth(layoutRoutes));
+        int imgWidth = imageWidth(layoutRoutes);
         int imgHeight = totalHeight + PADDING;
 
         if (imgWidth > MAX_IMAGE_DIMENSION || imgHeight > MAX_IMAGE_DIMENSION) {
             throw new IllegalStateException(
                     "Diagram too large (" + imgWidth / SCALE + "x" + imgHeight / SCALE
-                                            + " logical pixels). Use --filter to narrow the routes displayed.");
+                                            + " logical pixels). Use --filter to narrow the routes displayed,"
+                                            + " or --zoom=fit to draw the steps smaller.");
         }
 
         int imageType = colors.getBg() == null ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB;
@@ -338,14 +357,14 @@ public class RouteDiagramRenderer {
     }
 
     public BufferedImage renderDiagram(List<LayoutRoute> layoutRoutes, int totalHeight, DiagramColors colors) {
-        int imgWidth = Math.max(
-                layoutRoutes.stream().mapToInt(lr -> lr.maxX).max().orElse(400) + PADDING, errorLinesWidth(layoutRoutes));
+        int imgWidth = imageWidth(layoutRoutes);
         int imgHeight = totalHeight + PADDING;
 
         if (imgWidth > MAX_IMAGE_DIMENSION || imgHeight > MAX_IMAGE_DIMENSION) {
             throw new IllegalStateException(
                     "Diagram too large (" + imgWidth / SCALE + "x" + imgHeight / SCALE
-                                            + " logical pixels). Use --filter to narrow the routes displayed.");
+                                            + " logical pixels). Use --filter to narrow the routes displayed,"
+                                            + " or --zoom=fit to draw the steps smaller.");
         }
 
         int imageType = colors.getBg() == null ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB;
@@ -381,9 +400,12 @@ public class RouteDiagramRenderer {
         return (fontSize * SCALE + SCALE) * 3 / 2;
     }
 
-    /** How wide the image must be for the lines of the error frames. */
-    private int errorLinesWidth(List<LayoutRoute> layoutRoutes) {
-        int width = 0;
+    /**
+     * The width of the image of the routes: as wide as the widest route, and the lines of the error frames and the
+     * labels of the routes (wider than the cells of an overview).
+     */
+    public int imageWidth(List<LayoutRoute> layoutRoutes) {
+        int width = layoutRoutes.stream().mapToInt(lr -> lr.maxX).max().orElse(400) + PADDING;
         Graphics2D measure = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
         try {
             measure.setFont(new Font("SansSerif", Font.PLAIN, fontSizeLabel));
@@ -394,10 +416,22 @@ public class RouteDiagramRenderer {
                     }
                 }
             }
+            measure.setFont(new Font("SansSerif", Font.BOLD, fontSizeLabel));
+            for (LayoutRoute lr : layoutRoutes) {
+                width = Math.max(width, 2 * PADDING + measure.getFontMetrics().stringWidth(label(lr)));
+            }
         } finally {
             measure.dispose();
         }
         return width;
+    }
+
+    private static String label(LayoutRoute lr) {
+        String label = lr.routeId;
+        if (lr.source != null && !lr.source.isEmpty()) {
+            label += " (" + lr.source + ")";
+        }
+        return label;
     }
 
     /** The frame of the error handling of a route, dashed, below its steps, with its title and lines. */
@@ -432,18 +466,17 @@ public class RouteDiagramRenderer {
     private void drawRoute(
             Graphics2D g, LayoutRoute lr, DiagramColors colors,
             Set<String> highlightedNodeIds, RouteDiagramHelper.HighlightStyle highlightStyle) {
+        gap = lr.gap;
+        bodyMarks = lr.bodyMarks;
         g.setColor(colors.getRouteLabel());
         g.setFont(new Font("SansSerif", Font.BOLD, fontSizeLabel));
-        String label = lr.routeId;
-        if (lr.source != null && !lr.source.isEmpty()) {
-            label += " (" + lr.source + ")";
-        }
-        g.drawString(label, PADDING, lr.labelY + LABEL_TEXT_BASELINE);
+        g.drawString(label(lr), PADDING, lr.labelY + LABEL_TEXT_BASELINE);
 
         g.setStroke(new BasicStroke(STROKE_WIDTH));
 
         for (LayoutNode ln : lr.nodes) {
-            if (ln.treeNode != null && RouteDiagramLayoutEngine.hasScope(ln.treeNode)) {
+            // the blocks of bare steps and cells have no frame
+            if (density.boxed() && ln.treeNode != null && RouteDiagramLayoutEngine.hasScope(ln.treeNode)) {
                 drawScopeBox(g, ln, colors);
             }
         }
@@ -495,13 +528,21 @@ public class RouteDiagramRenderer {
             Graphics2D g, RouteDiagramLayoutEngine.Callout c, DiagramColors colors, boolean list,
             boolean highlightFail) {
         LayoutNode node = c.node;
-        if (!highlightFail) {
-            g.setColor(colors.getWarning());
-            g.setStroke(new BasicStroke(HIGHLIGHT_STROKE_WIDTH));
-            g.drawRoundRect(node.x, node.y, nodeWidth, node.height, ARC, ARC);
-        }
         String mark = list ? Integer.toString(c.number) : "!";
-        drawBadge(g, node.x + nodeWidth - 2 * SCALE, node.y + 2 * SCALE, mark, colors);
+        if (!density.boxed()) {
+            // a ring around the mark or the cell, and the badge before it
+            if (!highlightFail) {
+                drawRing(g, node, colors.getWarning());
+            }
+            drawBadge(g, node.x - 11 * SCALE, markY(node) + markSize() / 2, mark, colors);
+        } else {
+            if (!highlightFail) {
+                g.setColor(colors.getWarning());
+                g.setStroke(new BasicStroke(HIGHLIGHT_STROKE_WIDTH));
+                g.drawRoundRect(node.x, node.y, nodeWidth, node.height, ARC, ARC);
+            }
+            drawBadge(g, node.x + nodeWidth - 2 * SCALE, node.y + 2 * SCALE, mark, colors);
+        }
 
         Font font = new Font("SansSerif", Font.PLAIN, fontSizeNode);
         FontMetrics fm = g.getFontMetrics(font);
@@ -607,8 +648,48 @@ public class RouteDiagramRenderer {
     }
 
     private int getTopY(LayoutNode node) {
+        if (!density.boxed()) {
+            return markY(node);
+        }
         return node.treeNode != null && RouteDiagramLayoutEngine.hasScope(node.treeNode)
                 ? node.y - SCOPE_BOX_PAD : node.y;
+    }
+
+    /** Where the arrows meet a step: the middle of its card, the middle of the mark of a bare step. */
+    private int centerX(LayoutNode node) {
+        return density == RouteDensity.BARE ? node.x + markSize() / 2 : node.x + nodeWidth / 2;
+    }
+
+    /** The bottom of a step, where its arrows start. */
+    private int bottomY(LayoutNode node) {
+        return density.boxed() ? node.y + node.height : markY(node) + markSize();
+    }
+
+    /** The size of the mark of a bare step, or of the cell of a step at the overview. */
+    private int markSize() {
+        return density == RouteDensity.OVERVIEW ? nodeWidth : RouteDiagramLayoutEngine.BARE_MARK_SIZE;
+    }
+
+    /** The top of the mark of a bare step, or of a cell: in the middle of the row of its text. */
+    private int markY(LayoutNode node) {
+        return node.y + (node.height - markSize()) / 2;
+    }
+
+    /** The end of an arrow at the top of a step: its head at a card, the line up to the mark of a bare step. */
+    private void drawArrowEnd(Graphics2D g, int x, int y) {
+        if (density.boxed()) {
+            drawArrowHead(g, x, y);
+        }
+    }
+
+    /** Where the line of an arrow ends: above its head at a card, at the mark of a bare step or a cell. */
+    private int lineEndY(int toTy) {
+        return density.boxed() ? toTy - ARROW_SIZE / 2 : toTy - SCALE;
+    }
+
+    /** The baseline of the counts at the head of an arrow; none at the overview, where the steps are close. */
+    private int counterBaseline(int toTy) {
+        return density == RouteDensity.BARE ? toTy - 3 * SCALE : toTy - 2 - fontSizeNode;
     }
 
     private void drawArrowFromMerge(
@@ -631,29 +712,69 @@ public class RouteDiagramRenderer {
             }
         }
 
-        int toCx = to.x + nodeWidth / 2;
+        int toCx = centerX(to);
         int toTy = getTopY(to);
         int mergeCx = to.mergeCx;
         int mergeY = to.mergeY;
+        if (!density.boxed() && to.parentNode != null && to.parentNode.treeNode != null) {
+            // a block without a frame: the last step of each of its branches joins the arrow to the next step
+            int joinY = mergeY + gap / 2;
+            int minX = toCx;
+            int maxX = toCx;
+            for (LayoutNode end : blockEnds(to.parentNode.treeNode, new ArrayList<>())) {
+                int cx = centerX(end);
+                g.drawLine(cx, bottomY(end), cx, joinY);
+                minX = Math.min(minX, cx);
+                maxX = Math.max(maxX, cx);
+            }
+            g.drawLine(minX, joinY, maxX, joinY);
+            g.drawLine(toCx, joinY, toCx, lineEndY(toTy));
+            drawArrowEnd(g, toCx, toTy);
+            drawCounters(g, colors, toCx, toTy, ok, failed);
+            return;
+        }
 
         if (mergeCx == toCx) {
-            g.drawLine(mergeCx, mergeY, toCx, toTy - ARROW_SIZE / 2);
+            g.drawLine(mergeCx, mergeY, toCx, lineEndY(toTy));
         } else {
-            int midY = mergeY + V_GAP / 2;
+            int midY = mergeY + gap / 2;
             g.drawLine(mergeCx, mergeY, mergeCx, midY);
             g.drawLine(mergeCx, midY, toCx, midY);
-            g.drawLine(toCx, midY, toCx, toTy - ARROW_SIZE / 2);
+            g.drawLine(toCx, midY, toCx, lineEndY(toTy));
         }
-        drawArrowHead(g, toCx, toTy);
+        drawArrowEnd(g, toCx, toTy);
+        drawCounters(g, colors, toCx, toTy, ok, failed);
+    }
 
+    /** The last steps of a block: of each of its branches, or the last step in it. */
+    private static List<LayoutNode> blockEnds(TreeNode node, List<LayoutNode> ends) {
+        if (node.children.isEmpty() || node.table) {
+            if (node.layoutNode != null) {
+                ends.add(node.layoutNode);
+            }
+        } else if (RouteDiagramLayoutEngine.isBranchingEip(node.info.type)) {
+            for (TreeNode child : node.children) {
+                blockEnds(child, ends);
+            }
+        } else {
+            blockEnds(node.children.get(node.children.size() - 1), ends);
+        }
+        return ends;
+    }
+
+    /** The counts at the head of an arrow, ok right of it and failed left of it; none at the overview. */
+    private void drawCounters(Graphics2D g, DiagramColors colors, int toCx, int toTy, long ok, long failed) {
+        if (density == RouteDensity.OVERVIEW) {
+            return;
+        }
         if (ok > 0) {
             g.setColor(colors.getCounter());
-            g.drawString("" + ok, toCx + 2 + fontSizeNode, toTy - 2 - fontSizeNode);
+            g.drawString("" + ok, toCx + 2 + fontSizeNode, counterBaseline(toTy));
         }
         if (failed > 0) {
             g.setColor(colors.getCounterFail());
             int width = g.getFontMetrics().stringWidth("" + failed);
-            g.drawString("" + failed, toCx - 2 - fontSizeNode - width, toTy - 2 - fontSizeNode);
+            g.drawString("" + failed, toCx - 2 - fontSizeNode - width, counterBaseline(toTy));
         }
     }
 
@@ -662,40 +783,23 @@ public class RouteDiagramRenderer {
      * in bold and its detail below (laid out by {@link RouteDiagramLayoutEngine#setCardStyle}).
      */
     private void drawNode(Graphics2D g, LayoutNode node, DiagramColors colors, boolean highlightFail) {
+        switch (density) {
+            case COMPACT -> drawCompactCard(g, node, colors, highlightFail);
+            case BARE -> drawBareStep(g, node, colors, highlightFail);
+            case OVERVIEW -> drawCell(g, node, colors, highlightFail);
+            default -> drawCard(g, node, colors, highlightFail);
+        }
+    }
+
+    private void drawCard(Graphics2D g, LayoutNode node, DiagramColors colors, boolean highlightFail) {
         int x = node.x;
         int y = node.y;
         int h = node.height;
-
-        g.setColor(CARD_SHADOW_SOFT);
-        g.fillRoundRect(x - SCALE, y + SCALE, nodeWidth + 2 * SCALE, h + 2 * SCALE, ARC + 2 * SCALE, ARC + 2 * SCALE);
-        g.setColor(CARD_SHADOW);
-        g.fillRoundRect(x, y + SCALE, nodeWidth, h, ARC, ARC);
-
-        g.setColor(colors.getCardBg());
-        g.fillRoundRect(x, y, nodeWidth, h, ARC, ARC);
-        if (highlightFail) {
-            g.setColor(HIGHLIGHT_FAIL_COLOR);
-            g.setStroke(new BasicStroke(HIGHLIGHT_STROKE_WIDTH));
-        } else {
-            g.setColor(colors.getCardBorder());
-            g.setStroke(new BasicStroke(BORDER_STROKE_WIDTH));
-        }
-        g.drawRoundRect(x, y, nodeWidth, h, ARC, ARC);
+        drawCardFrame(g, node, colors, highlightFail);
 
         // the icon of the kind of step, in a circle of its color
         int d = RouteDiagramLayoutEngine.CARD_ICON_SIZE;
-        int circleX = x + RouteDiagramLayoutEngine.CARD_PAD;
-        int circleY = y + (h - d) / 2;
-        g.setColor(getNodeColor(node.type, colors));
-        g.fillOval(circleX, circleY, d, d);
-        double scale = (double) CARD_ICON_GLYPH / RouteDiagramIcons.GRID;
-        AffineTransform at = new AffineTransform();
-        at.translate(circleX + (d - CARD_ICON_GLYPH) / 2.0, circleY + (d - CARD_ICON_GLYPH) / 2.0);
-        at.scale(scale, scale);
-        g.setColor(Color.WHITE);
-        g.setStroke(new BasicStroke(CARD_ICON_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.draw(at.createTransformedShape(RouteDiagramIcons.iconFor(node.type)));
-        g.setStroke(new BasicStroke(STROKE_WIDTH));
+        drawIcon(g, node, colors, x + RouteDiagramLayoutEngine.CARD_PAD, y + (h - d) / 2, d);
 
         // the title, and the detail below it, centered in the height of the card
         List<String> lines = node.wrappedLines;
@@ -716,6 +820,176 @@ public class RouteDiagramRenderer {
             g.drawString(fit(detailFm, lines.get(i), maxWidth), textX, baseline);
             baseline += detailFm.getHeight();
         }
+    }
+
+    /** The card of a step and its shadow, with a red border when the step is where a highlighted path failed. */
+    private void drawCardFrame(Graphics2D g, LayoutNode node, DiagramColors colors, boolean highlightFail) {
+        int x = node.x;
+        int y = node.y;
+        int h = node.height;
+        g.setColor(CARD_SHADOW_SOFT);
+        g.fillRoundRect(x - SCALE, y + SCALE, nodeWidth + 2 * SCALE, h + 2 * SCALE, ARC + 2 * SCALE, ARC + 2 * SCALE);
+        g.setColor(CARD_SHADOW);
+        g.fillRoundRect(x, y + SCALE, nodeWidth, h, ARC, ARC);
+        g.setColor(colors.getCardBg());
+        g.fillRoundRect(x, y, nodeWidth, h, ARC, ARC);
+        if (highlightFail) {
+            g.setColor(HIGHLIGHT_FAIL_COLOR);
+            g.setStroke(new BasicStroke(HIGHLIGHT_STROKE_WIDTH));
+        } else {
+            g.setColor(colors.getCardBorder());
+            g.setStroke(new BasicStroke(BORDER_STROKE_WIDTH));
+        }
+        g.drawRoundRect(x, y, nodeWidth, h, ARC, ARC);
+    }
+
+    /** The icon of the kind of step in a circle of the color of the kind, of the given diameter. */
+    private void drawIcon(Graphics2D g, LayoutNode node, DiagramColors colors, int circleX, int circleY, int d) {
+        g.setColor(getNodeColor(node.type, colors));
+        g.fillOval(circleX, circleY, d, d);
+        int glyph = CARD_ICON_GLYPH * d / RouteDiagramLayoutEngine.CARD_ICON_SIZE;
+        double scale = (double) glyph / RouteDiagramIcons.GRID;
+        AffineTransform at = new AffineTransform();
+        at.translate(circleX + (d - glyph) / 2.0, circleY + (d - glyph) / 2.0);
+        at.scale(scale, scale);
+        g.setColor(Color.WHITE);
+        float stroke = d == RouteDiagramLayoutEngine.CARD_ICON_SIZE
+                ? CARD_ICON_STROKE_WIDTH : CARD_ICON_STROKE_WIDTH * d / RouteDiagramLayoutEngine.CARD_ICON_SIZE;
+        g.setStroke(new BasicStroke(stroke, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(at.createTransformedShape(RouteDiagramIcons.iconFor(node.type)));
+        g.setStroke(new BasicStroke(STROKE_WIDTH));
+    }
+
+    /**
+     * The title of a step (the kind, in bold) and its detail after it on one line, cut to the width.
+     *
+     * @return where the text ends
+     */
+    private int drawOneLine(
+            Graphics2D g, LayoutNode node, int x, int centerY, int maxWidth, Color titleColor, Color detailColor) {
+        List<String> lines = node.wrappedLines;
+        Font titleFont = RouteDiagramLayoutEngine.cardTitleFont(fontSizeNode);
+        FontMetrics titleFm = g.getFontMetrics(titleFont);
+        Font detailFont = new Font("SansSerif", Font.PLAIN, fontSizeNode);
+        FontMetrics detailFm = g.getFontMetrics(detailFont);
+        int baseline = centerY - titleFm.getHeight() / 2 + titleFm.getAscent();
+        String title = fit(titleFm, lines.get(0), maxWidth);
+        g.setFont(titleFont);
+        g.setColor(titleColor);
+        g.drawString(title, x, baseline);
+        int end = x + titleFm.stringWidth(title);
+        if (lines.size() > 1) {
+            String detail = String.join(" \u00b7 ", lines.subList(1, lines.size()));
+            int detailX = end + detailFm.stringWidth("  ");
+            int room = x + maxWidth - detailX;
+            if (room > detailFm.stringWidth("\u2026") * 2) {
+                detail = fit(detailFm, detail, room);
+                g.setFont(detailFont);
+                g.setColor(detailColor);
+                g.drawString(detail, detailX, baseline);
+                end = detailX + detailFm.stringWidth(detail);
+            }
+        }
+        return end;
+    }
+
+    /** A step at the compact density: a card of one line, the icon smaller, the title and the detail after it. */
+    private void drawCompactCard(Graphics2D g, LayoutNode node, DiagramColors colors, boolean highlightFail) {
+        drawCardFrame(g, node, colors, highlightFail);
+        int d = RouteDiagramLayoutEngine.COMPACT_ICON_SIZE;
+        int circleX = node.x + RouteDiagramLayoutEngine.CARD_PAD;
+        drawIcon(g, node, colors, circleX, node.y + (node.height - d) / 2, d);
+        int textX = circleX + d + RouteDiagramLayoutEngine.CARD_PAD;
+        int maxWidth = node.x + nodeWidth - RouteDiagramLayoutEngine.CARD_PAD - textX;
+        drawOneLine(g, node, textX, node.y + node.height / 2, maxWidth, colors.getCardText(), colors.getCardDetail());
+    }
+
+    /**
+     * A step at the bare density: a mark of the color of its kind (a triangle for the from, a diamond for a step with
+     * steps in it, an open diamond for a branch, a dot for a step), and its title and detail on one row after it, up to
+     * half way to the next branch.
+     */
+    private void drawBareStep(Graphics2D g, LayoutNode node, DiagramColors colors, boolean highlightFail) {
+        int m = markSize();
+        drawMark(g, node, colors, node.x, markY(node), m, true);
+        if (highlightFail) {
+            drawRing(g, node, HIGHLIGHT_FAIL_COLOR);
+        }
+        int textX = node.x + m + RouteDiagramLayoutEngine.BARE_TEXT_GAP;
+        if (bodyMarks && bodyKindsMarked(node)) {
+            drawBodyMark(g, colors, textX, node.y + node.height / 2);
+            textX += fontSizeNode + RouteDiagramLayoutEngine.BARE_TEXT_GAP;
+        }
+        int maxWidth = node.x + nodeWidth + nodeWidth / 4 - textX;
+        drawOneLine(g, node, textX, node.y + node.height / 2, maxWidth, colors.getRouteLabel(), colors.getRouteLabel());
+    }
+
+    /** A step at the overview: a cell of the color of its kind, the shape of the route without its text. */
+    private void drawCell(Graphics2D g, LayoutNode node, DiagramColors colors, boolean highlightFail) {
+        drawMark(g, node, colors, node.x, node.y, nodeWidth, false);
+        if (highlightFail) {
+            drawRing(g, node, HIGHLIGHT_FAIL_COLOR);
+        }
+        if (bodyMarks && bodyKindsMarked(node)) {
+            // no room for the warning mark between the cells: a dot of its color at the corner of the cell
+            int d = nodeWidth / 2;
+            g.setColor(colors.getWarning());
+            g.fillOval(node.x + nodeWidth - d / 2, node.y - d / 2, d, d);
+        }
+    }
+
+    /** The mark of a step: a triangle for the from, a diamond for a step with steps in it, else a dot or a cell. */
+    private void drawMark(Graphics2D g, LayoutNode node, DiagramColors colors, int x, int y, int size, boolean bare) {
+        g.setColor(getNodeColor(node.type, colors));
+        boolean block = node.treeNode != null && !node.treeNode.children.isEmpty();
+        boolean branch = BRANCH_CHILD_TYPES.contains(node.type);
+        if ("from".equals(node.type)) {
+            g.fillPolygon(new int[] { x, x + size, x }, new int[] { y, y + size / 2, y + size }, 3);
+        } else if (block || branch) {
+            Polygon diamond = new Polygon(
+                    new int[] { x + size / 2, x + size, x + size / 2, x },
+                    new int[] { y, y + size / 2, y + size, y + size / 2 }, 4);
+            if (branch && bare) {
+                // a branch: an open diamond
+                g.setStroke(new BasicStroke(STROKE_WIDTH));
+                g.drawPolygon(diamond);
+            } else {
+                g.fillPolygon(diamond);
+            }
+        } else if (bare) {
+            g.fillOval(x, y, size, size);
+        } else {
+            g.fillRoundRect(x, y, size, size, size / 3, size / 3);
+        }
+    }
+
+    /** A ring around the mark of a bare step or a cell: where a highlighted path failed, or a step has a problem. */
+    private void drawRing(Graphics2D g, LayoutNode node, Color color) {
+        int m = markSize();
+        int pad = 4 * SCALE;
+        g.setColor(color);
+        g.setStroke(new BasicStroke(HIGHLIGHT_STROKE_WIDTH * 2 / 3));
+        g.drawOval(node.x - pad, markY(node) - pad, m + 2 * pad, m + 2 * pad);
+        g.setStroke(new BasicStroke(STROKE_WIDTH));
+    }
+
+    /** Whether the step is reached with bodies of more than one kind, or payloads of more than one format. */
+    private static boolean bodyKindsMarked(LayoutNode node) {
+        return node.treeNode != null
+                && RouteDiagramBodyTypes.marked(node.treeNode.info.bodyKinds, node.treeNode.info.bodyFormats);
+    }
+
+    /** The warning mark of a step reached with bodies of more than one kind: the body types are not shown. */
+    private void drawBodyMark(Graphics2D g, DiagramColors colors, int x, int centerY) {
+        int icon = fontSizeNode;
+        double scale = (double) icon / RouteDiagramIcons.GRID;
+        AffineTransform at = new AffineTransform();
+        at.translate(x, centerY - icon / 2.0);
+        at.scale(scale, scale);
+        g.setColor(colors.getWarning());
+        g.setStroke(new BasicStroke(CARD_ICON_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(at.createTransformedShape(RouteDiagramIcons.icon("alert-triangle")));
+        g.setStroke(new BasicStroke(STROKE_WIDTH));
     }
 
     /**
@@ -745,8 +1019,8 @@ public class RouteDiagramRenderer {
         int w = 2 * padX + icon + iconGap + fm.stringWidth(text);
         int h = RouteDiagramLayoutEngine.bodyTypesLabelHeight(fm);
         int startY = node.connectFromMerge ? node.mergeY : node.parentNode.y + node.parentNode.height;
-        int x = node.x + nodeWidth / 2 - w / 2;
-        int y = startY + RouteDiagramLayoutEngine.bodyTypesLabelOffset();
+        int x = centerX(node) - w / 2;
+        int y = startY + RouteDiagramLayoutEngine.bodyTypesLabelOffset(gap);
 
         g.setColor(mixed ? colors.getWarningBg() : colors.getCardBg());
         g.fillRoundRect(x, y, w, h, h, h);
@@ -803,30 +1077,21 @@ public class RouteDiagramRenderer {
             }
         }
 
-        int fromCx = from.x + nodeWidth / 2;
-        int fromBy = from.y + from.height;
-        int toCx = to.x + nodeWidth / 2;
+        int fromCx = centerX(from);
+        int fromBy = bottomY(from);
+        int toCx = centerX(to);
         int toTy = getTopY(to);
 
         if (fromCx == toCx) {
-            g.drawLine(fromCx, fromBy, toCx, toTy - ARROW_SIZE / 2);
+            g.drawLine(fromCx, fromBy, toCx, lineEndY(toTy));
         } else {
-            int midY = fromBy + V_GAP / 2;
+            int midY = (density.boxed() ? from.y + from.height : fromBy) + gap / 2;
             g.drawLine(fromCx, fromBy, fromCx, midY);
             g.drawLine(fromCx, midY, toCx, midY);
-            g.drawLine(toCx, midY, toCx, toTy - ARROW_SIZE / 2);
+            g.drawLine(toCx, midY, toCx, lineEndY(toTy));
         }
-        drawArrowHead(g, toCx, toTy);
-
-        if (ok > 0) {
-            g.setColor(colors.getCounter());
-            g.drawString("" + ok, toCx + 2 + fontSizeNode, toTy - 2 - fontSizeNode);
-        }
-        if (failed > 0) {
-            g.setColor(colors.getCounterFail());
-            int width = g.getFontMetrics().stringWidth("" + failed);
-            g.drawString("" + failed, toCx - 2 - fontSizeNode - width, toTy - 2 - fontSizeNode);
-        }
+        drawArrowEnd(g, toCx, toTy);
+        drawCounters(g, colors, toCx, toTy, ok, failed);
     }
 
     private void drawArrowHead(Graphics2D g, int x, int y) {

@@ -119,14 +119,14 @@ class CamelRouteDiagramActionTest {
         action.zoom = "tiny";
         assertEquals("Unknown zoom: tiny (use detailed, compact, bare, overview or fit)", action.checkZoom());
 
-        // an image is drawn detailed: the other levels are for a text diagram
+        // an image has the same levels
         action.theme = "light";
-        action.zoom = "detailed";
-        assertNull(action.checkZoom());
-        action.zoom = "fit";
-        assertEquals("--zoom=fit is only for a text diagram: use --theme=ascii or --theme=unicode", action.checkZoom());
-        action.zoom = "bare";
-        assertEquals("--zoom=bare is only for a text diagram: use --theme=ascii or --theme=unicode", action.checkZoom());
+        for (String zoom : List.of("detailed", "compact", "bare", "overview", "fit")) {
+            action.zoom = zoom;
+            assertNull(action.checkZoom(), zoom);
+        }
+        action.zoom = "tiny";
+        assertEquals("Unknown zoom: tiny (use detailed, compact, bare, overview or fit)", action.checkZoom());
     }
 
     @Test

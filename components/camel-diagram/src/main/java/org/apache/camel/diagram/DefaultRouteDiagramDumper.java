@@ -20,7 +20,6 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -34,7 +33,6 @@ import org.apache.camel.CamelContextAware;
 import org.apache.camel.console.DevConsole;
 import org.apache.camel.console.DevConsoleRegistry;
 import org.apache.camel.diagram.TopologyErrorFrame.ErrorPath;
-import org.apache.camel.diagram.TopologyErrorFrame.LineStyle;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyEdgeInfo;
 import org.apache.camel.spi.RouteDiagramDumper;
 import org.apache.camel.spi.annotations.JdkService;
@@ -110,7 +108,7 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
             root = (JsonObject) dc.call(DevConsole.MediaType.JSON, Map.of("filter", filter));
             var routes = RouteDiagramHelper.parseRoutes(root);
 
-            BufferedImage image = renderImage(routes, theme.name(), 12, 180, "CODE", false, null, null, errors, paths);
+            BufferedImage image = renderImage(routes, theme.name(), 12, 180, "CODE", false, errors, paths, Zoom.DETAILED, 0);
             folder.mkdirs();
             String name = RouteDiagramHelper.extractSourceName(group);
             File f = new File(folder, name + ".png");
@@ -128,14 +126,21 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
     public BufferedImage dumpRoutesAsImage(
             String filter, Theme theme, boolean metrics, NodeLabelMode nodeLabel, int nodeWidth, int fontSize,
             boolean errors) {
+        return dumpRoutesAsImage(filter, theme, metrics, nodeLabel, nodeWidth, fontSize, errors, Zoom.DETAILED, 0);
+    }
+
+    @Override
+    public BufferedImage dumpRoutesAsImage(
+            String filter, Theme theme, boolean metrics, NodeLabelMode nodeLabel, int nodeWidth, int fontSize,
+            boolean errors, Zoom zoom, int height) {
         // use dev-console to render the route structure in json format which the diagram render expects
         DevConsole dc = getCamelContext().getCamelContextExtension().getContextPlugin(DevConsoleRegistry.class)
                 .resolveById("route-structure");
         JsonObject root
                 = (JsonObject) dc.call(DevConsole.MediaType.JSON, Map.of("filter", filter, "metric", String.valueOf(metrics)));
         var routes = RouteDiagramHelper.parseRoutes(root);
-        return renderImage(routes, theme.name(), fontSize, nodeWidth, nodeLabel.name(), metrics, null, null,
-                errors, errors ? errorPaths() : List.of());
+        return renderImage(routes, theme.name(), fontSize, nodeWidth, nodeLabel.name(), metrics, errors,
+                errors ? errorPaths() : List.of(), zoom, height);
     }
 
     @Override
@@ -204,29 +209,17 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
 
     private static BufferedImage renderImage(
             List<RouteDiagramLayoutEngine.RouteInfo> routes, String theme, int fontSize, int nodeWidth,
-            String nodeLabel, boolean metrics,
-            Set<String> highlightedNodeIds, RouteDiagramHelper.HighlightStyle highlightStyle,
-            boolean errors, List<ErrorPath> paths) {
-        RouteDiagramRenderer renderer = new RouteDiagramRenderer(
-                nodeWidth * RouteDiagramLayoutEngine.SCALE, fontSize * RouteDiagramLayoutEngine.SCALE, metrics);
+            String nodeLabel, boolean metrics, boolean errors, List<ErrorPath> paths, Zoom zoom, int height) {
         if (theme == null) {
             theme = "transparent";
         }
-        theme = theme.toLowerCase();
-        RouteDiagramRenderer.DiagramColors colors = RouteDiagramRenderer.DiagramColors.parse(theme);
-        RouteDiagramLayoutEngine engine = new RouteDiagramLayoutEngine(
-                nodeWidth, fontSize, RouteDiagramLayoutEngine.NodeLabelMode.valueOf(nodeLabel.toUpperCase()));
-        engine.setCardStyle(true);
-
-        List<RouteDiagramLayoutEngine.LayoutRoute> layoutRoutes = new ArrayList<>();
-        int currentY = RouteDiagramLayoutEngine.PADDING;
-        for (RouteDiagramLayoutEngine.RouteInfo route : routes) {
-            RouteDiagramLayoutEngine.LayoutRoute lr = RouteErrorFrame.layout(engine, route, currentY, errors,
-                    highlightedNodeIds, paths, LineStyle.TEXT, RouteDiagramRenderer.rowHeight(fontSize));
-            layoutRoutes.add(lr);
-            currentY = lr.maxY + RouteDiagramLayoutEngine.V_GAP;
-        }
-        return renderer.renderDiagram(layoutRoutes, currentY, colors, highlightedNodeIds, highlightStyle);
+        RouteDiagramRenderer.DiagramColors colors = RouteDiagramRenderer.DiagramColors.parse(theme.toLowerCase());
+        return new RouteDiagramImage(
+                nodeWidth, fontSize, RouteDiagramLayoutEngine.NodeLabelMode.valueOf(nodeLabel.toUpperCase()))
+                .metrics(metrics)
+                .errors(errors, paths)
+                .zoom(zoom != null ? zoom.name() : null, height)
+                .render(routes, colors);
     }
 
     @Override

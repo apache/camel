@@ -57,6 +57,23 @@ public class RouteDiagramLayoutEngine {
      * label above the counters of the metrics. More with a larger font ({@link #getBodyTypesGap()}).
      */
     public static final int BODY_TYPES_GAP = 30 * SCALE;
+    /** The diameter of the circle of the icon of a compact card: a card of one line. */
+    public static final int COMPACT_ICON_SIZE = 18 * SCALE;
+    /** The space above and below the text of a compact card. */
+    public static final int COMPACT_PAD_Y = 6 * SCALE;
+    /** The space between a compact card and the next one, before the room for body types. */
+    public static final int COMPACT_GAP = 24 * SCALE;
+    /** The size of the mark of a bare step, before its text. */
+    public static final int BARE_MARK_SIZE = 11 * SCALE;
+    /** The space between the mark of a bare step and its text. */
+    public static final int BARE_TEXT_GAP = 6 * SCALE;
+    /** The space between the rows of two bare steps. */
+    public static final int BARE_GAP = 16 * SCALE;
+    /** The size of the cell of a step at the overview. */
+    public static final int OVERVIEW_CELL = 12 * SCALE;
+    /** The space between the cells of two steps at the overview. */
+    public static final int OVERVIEW_GAP = 8 * SCALE;
+
     /** The space between a route and the callouts of its problems. */
     public static final int CALLOUT_GAP = 16 * SCALE;
     /** The space around the text of a callout. */
@@ -73,8 +90,12 @@ public class RouteDiagramLayoutEngine {
         BOTH
     }
 
-    private final int nodeWidth;
-    private final int hGap;
+    private int nodeWidth;
+    private int hGap;
+    // the width of a step as given, also at the overview: the list of problems is at least two of them wide
+    private final int givenNodeWidth;
+    // how much room a step of a card style layout takes
+    private RouteDensity density = RouteDensity.DETAILED;
     private final int nodeTextPadding;
     private final int baseNodeHeight;
     private final FontMetrics fontMetrics;
@@ -144,6 +165,7 @@ public class RouteDiagramLayoutEngine {
     public RouteDiagramLayoutEngine(int boxWidth, int fontSize, NodeLabelMode nodeLabelMode) {
         int clampedWidth = Math.max(boxWidth, MIN_BOX_WIDTH);
         this.nodeWidth = clampedWidth * SCALE;
+        this.givenNodeWidth = nodeWidth;
         this.hGap = nodeWidth / 2;
         this.nodeTextPadding = Math.max(nodeWidth * 16 / (DEFAULT_BOX_WIDTH * SCALE), 8 * SCALE);
         this.baseNodeHeight = Math.max(DEFAULT_NODE_HEIGHT, fontSize * DEFAULT_NODE_HEIGHT / DEFAULT_FONT_SIZE) * SCALE;
@@ -171,7 +193,15 @@ public class RouteDiagramLayoutEngine {
      * Where the label of the body types starts on an arrow, below its start: below the bend of an arrow to a branch.
      */
     public static int bodyTypesLabelOffset() {
-        return V_GAP / 2 + 4 * SCALE;
+        return bodyTypesLabelOffset(V_GAP);
+    }
+
+    /**
+     * Where the label of the body types starts on an arrow, below its start, when the steps are the given gap apart
+     * ({@link #gap(RouteDensity)}).
+     */
+    public static int bodyTypesLabelOffset(int gap) {
+        return gap / 2 + 4 * SCALE;
     }
 
     /**
@@ -214,6 +244,46 @@ public class RouteDiagramLayoutEngine {
 
     public boolean isCardStyle() {
         return cardStyle;
+    }
+
+    /**
+     * How much room a step of an image takes ({@link #setCardStyle}), as in the diagram of the Camel CLI: detailed (a
+     * card with its title and detail below it, the default), compact (a card of one line, a smaller icon), bare (no
+     * card, a mark and the text on one row) or overview (a cell, the shape of a large route). At bare and overview the
+     * body types are a warning mark on a step reached with more than one kind, and the problems a numbered list below
+     * the route. A text diagram places its steps on the rows of a density instead ({@link RouteDensity#apply}).
+     */
+    public void setDensity(RouteDensity density) {
+        this.density = density != null ? density : RouteDensity.DETAILED;
+        if (this.density == RouteDensity.OVERVIEW) {
+            nodeWidth = OVERVIEW_CELL;
+            hGap = OVERVIEW_GAP;
+        } else {
+            nodeWidth = givenNodeWidth;
+            hGap = nodeWidth / 2;
+        }
+    }
+
+    public RouteDensity getDensity() {
+        return density;
+    }
+
+    /**
+     * The room around the steps of a block, for its frame: none for an image at bare or overview, where the blocks have
+     * no frame.
+     */
+    int scopePad() {
+        return cardStyle && !density.boxed() ? 0 : SCOPE_BOX_PAD;
+    }
+
+    /** The space between a step and the next one at the density, before the room for body types. */
+    public static int gap(RouteDensity density) {
+        return switch (density) {
+            case COMPACT -> COMPACT_GAP;
+            case BARE -> BARE_GAP;
+            case OVERVIEW -> OVERVIEW_GAP;
+            default -> V_GAP;
+        };
     }
 
     /**
@@ -413,6 +483,16 @@ public class RouteDiagramLayoutEngine {
         public RouteErrorFrame errorFrame;
         /** Whether the arrows have room for the body types of the steps ({@link #setBodyTypes}). */
         public boolean bodyTypes;
+        /**
+         * Whether a step reached with bodies of more than one kind has a warning mark, instead of the body types on the
+         * arrow into it: at bare and overview ({@link #setDensity}).
+         */
+        public boolean bodyMarks;
+        /**
+         * The space between a step and the next one before the room for body types: an arrow to a branch bends half way
+         * ({@link #gap(RouteDensity)}).
+         */
+        public int gap = V_GAP;
         /** The problems of the steps, in callouts beside the route or in a list below it ({@link #setProblems}). */
         public final List<Callout> callouts = new ArrayList<>();
         /**
@@ -646,10 +726,16 @@ public class RouteDiagramLayoutEngine {
         lr.source = route.source;
         lr.labelY = startY;
 
-        stepGap = V_GAP;
+        lr.gap = cardStyle ? gap(density) : V_GAP;
+        stepGap = lr.gap;
         if (bodyTypes && route.nodes.stream().anyMatch(n -> !n.bodyTypes.isEmpty())) {
-            stepGap = V_GAP + bodyTypesGap;
-            lr.bodyTypes = true;
+            if (!cardStyle || density.boxed()) {
+                // the label below the bend, which is half way down a shorter arrow too
+                stepGap = lr.gap + bodyTypesGap + (V_GAP - lr.gap) / 2;
+                lr.bodyTypes = true;
+            } else {
+                lr.bodyMarks = true;
+            }
         }
 
         TreeNode tree = buildTree(route.nodes);
@@ -669,7 +755,7 @@ public class RouteDiagramLayoutEngine {
                 tree.layoutNode.x, tree.layoutNode.y,
                 tree.layoutNode.x + nodeWidth, tree.layoutNode.y + tree.layoutNode.height);
         for (TreeNode child : tree.children) {
-            expandBoundsForBox(child, extent, nodeWidth);
+            expandBoundsForBox(child, extent, nodeWidth, scopePad());
         }
 
         // a label of body types can be wider than a step: room for it on both sides
@@ -685,7 +771,9 @@ public class RouteDiagramLayoutEngine {
             extent.maxX += shift;
         }
 
-        lr.maxX = extent.maxX + overhang;
+        // the text of a bare step goes on up to half way to the next branch
+        int text = cardStyle && density == RouteDensity.BARE ? nodeWidth / 4 : 0;
+        lr.maxX = extent.maxX + Math.max(overhang, text);
         lr.maxY = Math.max(lr.maxY, extent.maxY);
 
         if (problems) {
@@ -703,7 +791,8 @@ public class RouteDiagramLayoutEngine {
             return;
         }
         int lineHeight = fontMetrics.getHeight();
-        lr.problemList = lr.nodes.stream().anyMatch(ln -> isBranchingEip(ln.type));
+        // a bare step or a cell has no room beside it for a callout
+        lr.problemList = cardStyle && !density.boxed() || lr.nodes.stream().anyMatch(ln -> isBranchingEip(ln.type));
         if (!lr.problemList) {
             // a column of callouts beside the route, each at the height of its step, below the one above it
             int x = lr.maxX + CALLOUT_GAP;
@@ -725,7 +814,7 @@ public class RouteDiagramLayoutEngine {
             lr.maxX = x + width;
         } else {
             // a numbered list below the steps, as wide as the route
-            int width = Math.max(lr.maxX - PADDING, nodeWidth * 2);
+            int width = Math.max(lr.maxX - PADDING, givenNodeWidth * 2);
             int y = lr.maxY + V_GAP / 2;
             int number = 0;
             for (LayoutNode ln : withProblems) {
@@ -812,7 +901,15 @@ public class RouteDiagramLayoutEngine {
         ln.id = node.info.id;
         ln.x = nodeX;
         ln.y = y;
-        if (cardStyle) {
+        if (cardStyle && density != RouteDensity.DETAILED) {
+            // the title and the detail on one line, or no text at the overview
+            ln.wrappedLines = cardLabel(node.info, nodeLabelMode);
+            ln.height = switch (density) {
+                case COMPACT -> Math.max(titleMetrics.getHeight(), COMPACT_ICON_SIZE) + 2 * COMPACT_PAD_Y;
+                case BARE -> Math.max(titleMetrics.getHeight(), BARE_MARK_SIZE);
+                default -> OVERVIEW_CELL;
+            };
+        } else if (cardStyle) {
             ln.wrappedLines = cardLines(node.info);
             ln.height = computeCardHeight(ln.wrappedLines);
         } else {
@@ -837,9 +934,9 @@ public class RouteDiagramLayoutEngine {
                                 prevSibling.layoutNode.x + nodeWidth,
                                 prevSibling.layoutNode.y + prevSibling.layoutNode.height);
                         for (TreeNode c : prevSibling.children) {
-                            expandBoundsForBox(c, boxBounds, nodeWidth);
+                            expandBoundsForBox(c, boxBounds, nodeWidth, scopePad());
                         }
-                        ln.mergeY = boxBounds.maxY + SCOPE_BOX_PAD;
+                        ln.mergeY = boxBounds.maxY + scopePad();
                         ln.mergeCx = prevSibling.layoutNode.x + nodeWidth / 2;
                         ln.parentNode = prevSibling.layoutNode;
                     } else {
@@ -887,7 +984,7 @@ public class RouteDiagramLayoutEngine {
             for (TreeNode child : node.children) {
                 int adjustedY = childY;
                 if (!child.children.isEmpty() && !BRANCH_CHILD_TYPES.contains(child.info.type)) {
-                    adjustedY += SCOPE_BOX_PAD;
+                    adjustedY += scopePad();
                 }
                 assignPositions(child, childX, adjustedY, child.subtreeWidth, lr);
                 childX += child.subtreeWidth + hGap;
@@ -896,16 +993,16 @@ public class RouteDiagramLayoutEngine {
             int curY = childY;
             for (int i = 0; i < node.children.size(); i++) {
                 TreeNode child = node.children.get(i);
-                int adjustedY = hasScope(child) ? curY + SCOPE_BOX_PAD : curY;
+                int adjustedY = hasScope(child) ? curY + scopePad() : curY;
                 assignPositions(child, x, adjustedY, availableWidth, lr);
                 if (hasScope(child)) {
                     Bounds cb = new Bounds(
                             child.layoutNode.x, child.layoutNode.y,
                             child.layoutNode.x + nodeWidth, child.layoutNode.y + child.layoutNode.height);
                     for (TreeNode c : child.children) {
-                        expandBoundsForBox(c, cb, nodeWidth);
+                        expandBoundsForBox(c, cb, nodeWidth, scopePad());
                     }
-                    curY = cb.maxY + SCOPE_BOX_PAD + stepGap;
+                    curY = cb.maxY + scopePad() + stepGap;
                 } else {
                     curY = findMaxY(child) + stepGap;
                 }
@@ -947,6 +1044,14 @@ public class RouteDiagramLayoutEngine {
     }
 
     public static void expandBoundsForBox(TreeNode node, Bounds bounds, int nodeWidth) {
+        expandBoundsForBox(node, bounds, nodeWidth, SCOPE_BOX_PAD);
+    }
+
+    /**
+     * Grows the bounds by the node and its children, with the given room around the steps of each block: none where the
+     * blocks have no frame ({@link #scopePad()}).
+     */
+    public static void expandBoundsForBox(TreeNode node, Bounds bounds, int nodeWidth, int pad) {
         boolean hasOwnBox = hasScope(node);
 
         if (hasOwnBox) {
@@ -954,12 +1059,12 @@ public class RouteDiagramLayoutEngine {
                     node.layoutNode.x, node.layoutNode.y,
                     node.layoutNode.x + nodeWidth, node.layoutNode.y + node.layoutNode.height);
             for (TreeNode child : node.children) {
-                expandBoundsForBox(child, inner, nodeWidth);
+                expandBoundsForBox(child, inner, nodeWidth, pad);
             }
-            bounds.minX = Math.min(bounds.minX, inner.minX - SCOPE_BOX_PAD);
-            bounds.minY = Math.min(bounds.minY, inner.minY - SCOPE_BOX_PAD);
-            bounds.maxX = Math.max(bounds.maxX, inner.maxX + SCOPE_BOX_PAD);
-            bounds.maxY = Math.max(bounds.maxY, inner.maxY + SCOPE_BOX_PAD);
+            bounds.minX = Math.min(bounds.minX, inner.minX - pad);
+            bounds.minY = Math.min(bounds.minY, inner.minY - pad);
+            bounds.maxX = Math.max(bounds.maxX, inner.maxX + pad);
+            bounds.maxY = Math.max(bounds.maxY, inner.maxY + pad);
         } else {
             if (node.layoutNode != null) {
                 int w = node.layoutNode.width > 0 ? node.layoutNode.width : nodeWidth;
@@ -973,7 +1078,7 @@ public class RouteDiagramLayoutEngine {
                 return;
             }
             for (TreeNode child : node.children) {
-                expandBoundsForBox(child, bounds, nodeWidth);
+                expandBoundsForBox(child, bounds, nodeWidth, pad);
             }
         }
     }

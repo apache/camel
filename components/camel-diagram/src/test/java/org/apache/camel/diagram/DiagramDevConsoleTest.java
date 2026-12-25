@@ -16,8 +16,11 @@
  */
 package org.apache.camel.diagram;
 
+import java.io.ByteArrayInputStream;
 import java.util.Base64;
 import java.util.Map;
+
+import javax.imageio.ImageIO;
 
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.console.DevConsole;
@@ -113,6 +116,26 @@ class DiagramDevConsoleTest extends CamelTestSupport {
 
         // no level fits three rows: the overview, each step a cell
         assertThat(json.getString("text")).contains("myRoute", "\u25b6").doesNotContain("from[direct:start]");
+    }
+
+    @Test
+    void testJsonImageZoom() throws Exception {
+        System.setProperty("java.awt.headless", "true");
+        int detailed = imageHeight(Map.of(DiagramDevConsole.THEME, "light", DiagramDevConsole.FILTER, "myRoute"));
+        int overview = imageHeight(Map.of(DiagramDevConsole.THEME, "light", DiagramDevConsole.FILTER, "myRoute",
+                DiagramDevConsole.ZOOM, "overview"));
+        // the most detailed level in which the image is not taller than the height: the overview here
+        int fit = imageHeight(Map.of(DiagramDevConsole.THEME, "light", DiagramDevConsole.FILTER, "myRoute",
+                DiagramDevConsole.ZOOM, "fit", DiagramDevConsole.HEIGHT, "10"));
+
+        assertThat(overview).isLessThan(detailed);
+        assertThat(fit).isEqualTo(overview);
+    }
+
+    private int imageHeight(Map<String, Object> options) throws Exception {
+        JsonObject json = (JsonObject) resolveConsole().call(DevConsole.MediaType.JSON, options);
+        byte[] png = Base64.getDecoder().decode(json.getString("image"));
+        return ImageIO.read(new ByteArrayInputStream(png)).getHeight();
     }
 
     @Test
