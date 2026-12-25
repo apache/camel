@@ -4642,6 +4642,15 @@ The `amazonEc2Client` option is now in the advanced group, as it was meant to be
 `advanced().amazonEc2Client(...)` instead. The option is still autowired from the registry, so most routes do not set
 it at all.
 
+=== camel-velocity - logger name of the Velocity engine, encoding of included classpath templates
+
+The Velocity engine now logs to the logger `org.apache.camel.component.velocity.Velocity` instead of
+`org.apache.camel.maven.Velocity`. Rename the logger in your logging configuration if you configured the old name.
+
+Templates that `#parse` or `#include` loads from the classpath are now decoded the same way as the ones from the
+file system: as UTF-8 by default, or with the encoding of a byte order mark (BOM). Before, they were decoded with the
+default charset of the JVM, which differs only when the JVM runs with a `file.encoding` other than UTF-8.
+
 === camel-pg-replication-slot - a negative statusInterval fails at startup
 
 The endpoint now fails to start with an `IllegalArgumentException` when the `statusInterval` option is negative, such
