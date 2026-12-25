@@ -4728,6 +4728,18 @@ a `PUT_IF_ABSENT` when the key already had a value, and a `REPLACE` without the 
 the key had no value. Before, the header was `true` in both cases. A `REMOVE` or `REPLACE` with the
 `CamelEhcacheOldValue` header already worked this way.
 
+=== camel-aws2-s3-vectors - the consumer fails on a query vector that is not numbers, CamelAwsS3VectorsIndexStatus deprecated
+
+The consumer now fails to start when a value of the `consumerQueryVector` option is not a number. Before, it skipped
+the value with a warning, so the query vector had fewer values than the dimension of the index.
+
+The path of the endpoint accepts the ARN of a vector bucket (`arn:aws:s3vectors:<region>:<account>:bucket/<name>`).
+An ARN with more than the bucket, such as the ARN of an index, now fails when the endpoint is created: give the bucket
+in the path and the index with the `vectorIndexName` option.
+
+The `CamelAwsS3VectorsIndexStatus` header is deprecated. The component never set it, and an S3 Vectors index has no
+status.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the

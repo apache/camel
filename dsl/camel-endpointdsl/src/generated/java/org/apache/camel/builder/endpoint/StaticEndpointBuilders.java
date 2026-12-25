@@ -2476,8 +2476,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-s3-vectors://vectorBucketName</code>
      * 
      * Path parameter: vectorBucketName (required)
-     * The name of the vector bucket that the consumer and the producer
-     * operations use, except listVectorBuckets. The
+     * The name or the ARN of the vector bucket that the consumer and the
+     * producer operations use, except listVectorBuckets. The
      * CamelAwsS3VectorsVectorBucketName header replaces it for one message of
      * the producer.
      * 
@@ -2499,8 +2499,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-s3-vectors://vectorBucketName</code>
      * 
      * Path parameter: vectorBucketName (required)
-     * The name of the vector bucket that the consumer and the producer
-     * operations use, except listVectorBuckets. The
+     * The name or the ARN of the vector bucket that the consumer and the
+     * producer operations use, except listVectorBuckets. The
      * CamelAwsS3VectorsVectorBucketName header replaces it for one message of
      * the producer.
      * 
