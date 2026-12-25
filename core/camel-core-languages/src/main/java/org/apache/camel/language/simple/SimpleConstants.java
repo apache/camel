@@ -22,10 +22,10 @@ import org.apache.camel.spi.Metadata;
 public final class SimpleConstants {
 
     /**
-     * Converts the message body (or expression) to a long number and return the absolute value.
+     * Converts the message body (or expression) to a number and return the absolute value.
      */
-    @Metadata(description = "Converts the message body (or expression) to a long number and return the absolute value.",
-              label = "number", javaType = "Long", displayName = "Absolute Number",
+    @Metadata(description = "Converts the message body (or expression) to a number and return the absolute value.",
+              label = "number", javaType = "Number", displayName = "Absolute Number",
               examples = { "${abs(-5)} -> 5", "${abs(${header.price})} -> 42 // when header price is -42" },
               annotations = { "param=exp:Object:optional:body:The expression. When omitted uses the message body" })
     public static final String ABS = "abs(exp)";
@@ -296,13 +296,15 @@ public final class SimpleConstants {
     public static final String ATTACHMENTS_SIZE = "attachmentsSize";
 
     /**
-     * Returns the average number from all the values (integral numbers only).
+     * Returns the average (mean) number from all the values.
      */
-    @Metadata(description = "Returns the average number from all the values (integral numbers only).", label = "number",
-              javaType = "long", displayName = "Average Number",
-              examples = { "${average(10,20,30)} -> 20", "${average()} -> 20 // when body is list [10,20,30]" },
+    @Metadata(description = "Returns the average (mean) number from all the values.", label = "number",
+              javaType = "Number", displayName = "Average Number",
+              examples = {
+                      "${average(10,20,30)} -> 20", "${average(1,2)} -> 1.5",
+                      "${average()} -> 20 // when body is list [10,20,30]" },
               annotations = {
-                      "param=val:long:optional:body:Values to average. When omitted uses the message body (list or array)" })
+                      "param=val:Number:optional:body:Values to average. When omitted uses the message body (list or array)" })
     public static final String AVERAGE = "average(val...)";
 
     /**
@@ -411,10 +413,9 @@ public final class SimpleConstants {
     public static final String CAPITALIZE = "capitalize(exp)";
 
     /**
-     * Converts the message body (or expression) to a floating number and return the ceil value (rounded up to nearest
-     * integer).
+     * Converts the message body (or expression) to a number and return the ceil value (rounded up to nearest integer).
      */
-    @Metadata(description = "Converts the message body (or expression) to a floating number and return the ceil value (rounded up to nearest integer).",
+    @Metadata(description = "Converts the message body (or expression) to a number and return the ceil value (rounded up to nearest integer).",
               label = "number", javaType = "Long", displayName = "Ceil Number",
               examples = { "${ceil(2.3)} -> 3", "${ceil(5.0)} -> 5" },
               annotations = { "param=exp:Object:optional:body:The expression. When omitted uses the message body" })
@@ -648,10 +649,10 @@ public final class SimpleConstants {
     public static final String FOR_EACH = "forEach(exp,fun)";
 
     /**
-     * Converts the message body (or expression) to a floating number and return the floor value (rounded down to
-     * nearest integer).
+     * Converts the message body (or expression) to a number and return the floor value (rounded down to nearest
+     * integer).
      */
-    @Metadata(description = "Converts the message body (or expression) to a floating number and return the floor value (rounded down to nearest integer).",
+    @Metadata(description = "Converts the message body (or expression) to a number and return the floor value (rounded down to nearest integer).",
               label = "number", javaType = "Long", displayName = "Floor Number",
               examples = { "${floor(2.7)} -> 2", "${floor(5.0)} -> 5" },
               annotations = { "param=exp:Object:optional:body:The expression. When omitted uses the message body" })
@@ -1016,13 +1017,13 @@ public final class SimpleConstants {
     public static final String MAP_REMOVE = "mapRemove(source,key)";
 
     /**
-     * Returns the maximum number from all the values (integral numbers only).
+     * Returns the maximum number from all the values.
      */
-    @Metadata(description = "Returns the maximum number from all the values (integral numbers only).", label = "number",
-              javaType = "long", displayName = "Maximum Number",
+    @Metadata(description = "Returns the maximum number from all the values.", label = "number",
+              javaType = "Number", displayName = "Maximum Number",
               examples = { "${max(5,10,3)} -> 10", "${max()} -> 10 // when body is list [5,10,3]" },
               annotations = {
-                      "param=val:long:optional:body:Values to compare. When omitted uses the message body (list or array)" })
+                      "param=val:Number:optional:body:Values to compare. When omitted uses the message body (list or array)" })
     public static final String MAX = "max(val...)";
 
     /**
@@ -1058,13 +1059,13 @@ public final class SimpleConstants {
     public static final String MESSAGE_TIMESTAMP = "messageTimestamp";
 
     /**
-     * Returns the minimum number from all the values (integral numbers only).
+     * Returns the minimum number from all the values.
      */
-    @Metadata(description = "Returns the minimum number from all the values (integral numbers only).", label = "number",
-              javaType = "long", displayName = "Minimum Number",
+    @Metadata(description = "Returns the minimum number from all the values.", label = "number",
+              javaType = "Number", displayName = "Minimum Number",
               examples = { "${min(5,10,3)} -> 3", "${min()} -> 3 // when body is list [5,10,3]" },
               annotations = {
-                      "param=val:long:optional:body:Values to compare. When omitted uses the message body (list or array)" })
+                      "param=val:Number:optional:body:Values to compare. When omitted uses the message body (list or array)" })
     public static final String MIN = "min(val...)";
 
     /**
@@ -1497,14 +1498,14 @@ public final class SimpleConstants {
     public static final String SUBSTRING_BETWEEN = "substringBetween(exp,after,before)";
 
     /**
-     * Sums together all the values as integral numbers. This function can also be used to subtract by using negative
-     * numbers.
+     * Sums together all the values. This function can also be used to subtract by using negative numbers.
      */
-    @Metadata(description = "Sums together all the values as integral numbers. This function can also be used to subtract by using negative numbers.",
-              label = "number", javaType = "long", displayName = "Calculate Sum Number",
-              examples = { "${sum(10,20,30)} -> 60", "${sum()} -> 60 // when body is list [10,20,30]" },
+    @Metadata(description = "Sums together all the values. This function can also be used to subtract by using negative numbers.",
+              label = "number", javaType = "Number", displayName = "Calculate Sum Number",
+              examples = {
+                      "${sum(10,20,30)} -> 60", "${sum(12.5,20.0)} -> 32.5", "${sum()} -> 60 // when body is list [10,20,30]" },
               annotations = {
-                      "param=val:long:optional:body:Values to sum. When omitted uses the message body (list or array)" })
+                      "param=val:Number:optional:body:Values to sum. When omitted uses the message body (list or array)" })
     public static final String SUM = "sum(val...)";
 
     /**
