@@ -20,6 +20,8 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import com.hivemq.client.mqtt.MqttVersion;
+import com.hivemq.client.mqtt.mqtt5.message.connect.Mqtt5Connect;
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
 import org.apache.camel.Processor;
@@ -34,6 +36,8 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Send messages to and receive messages from an MQTT broker with the HiveMQ MQTT Client.
@@ -49,6 +53,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                                 + " number does not convert and fails the exchange: marshal it first"),
            producerOut = @BodyType(Carrier.UNCHANGED))
 public class HiveMQEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
+
+    private static final Logger LOG = LoggerFactory.getLogger(HiveMQEndpoint.class);
 
     @UriPath(description = "The MQTT topic. The consumer subscribes to it as a topic filter, which can contain the"
                            + " wildcards + and #. The producer publishes to it as a topic name without wildcards, and the"
@@ -76,6 +82,21 @@ public class HiveMQEndpoint extends DefaultEndpoint implements EndpointServiceLo
         HiveMQConsumer consumer = new HiveMQConsumer(this, processor);
         configureConsumer(consumer);
         return consumer;
+    }
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        long sessionExpiryInterval = configuration.getSessionExpiryInterval();
+        if (sessionExpiryInterval < 0 || sessionExpiryInterval > Mqtt5Connect.NO_SESSION_EXPIRY) {
+            throw new IllegalArgumentException(
+                    "The sessionExpiryInterval must be between 0 and " + Mqtt5Connect.NO_SESSION_EXPIRY
+                                               + " seconds, was: " + sessionExpiryInterval);
+        }
+        if (sessionExpiryInterval > 0 && configuration.getMqttVersion() == MqttVersion.MQTT_3_1_1) {
+            LOG.warn("The sessionExpiryInterval option only applies to MQTT 5, and is ignored with MQTT 3.1.1 on endpoint: {}",
+                    getEndpointBaseUri());
+        }
     }
 
     HiveMQClientAdapter createClient() {

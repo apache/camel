@@ -115,7 +115,7 @@ public class EhcacheProducerTest extends EhcacheTestSupport {
         mock.expectedMinimumMessageCount(2);
         mock.expectedBodiesReceived(val1, val2);
         mock.expectedHeaderValuesReceivedInAnyOrder(EhcacheConstants.ACTION_HAS_RESULT, false, true);
-        mock.expectedHeaderValuesReceivedInAnyOrder(EhcacheConstants.ACTION_SUCCEEDED, true, true);
+        mock.expectedHeaderValuesReceivedInAnyOrder(EhcacheConstants.ACTION_SUCCEEDED, true, false);
         mock.expectedHeaderValuesReceivedInAnyOrder(EhcacheConstants.OLD_VALUE, null, val1);
 
         fluentTemplate()

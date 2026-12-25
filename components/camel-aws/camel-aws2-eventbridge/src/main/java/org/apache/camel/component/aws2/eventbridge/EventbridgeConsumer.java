@@ -50,7 +50,6 @@ import software.amazon.awssdk.services.sqs.model.DeleteMessageRequest;
 import software.amazon.awssdk.services.sqs.model.DeleteQueueRequest;
 import software.amazon.awssdk.services.sqs.model.GetQueueAttributesRequest;
 import software.amazon.awssdk.services.sqs.model.GetQueueAttributesResponse;
-import software.amazon.awssdk.services.sqs.model.MessageSystemAttributeName;
 import software.amazon.awssdk.services.sqs.model.QueueAttributeName;
 import software.amazon.awssdk.services.sqs.model.ReceiveMessageRequest;
 import software.amazon.awssdk.services.sqs.model.ReceiveMessageResponse;
@@ -112,7 +111,6 @@ public class EventbridgeConsumer extends ScheduledBatchPollingConsumer {
                         .maxNumberOfMessages(getEndpoint().getConfiguration().getMaxMessagesPerPoll())
                         .waitTimeSeconds(getEndpoint().getConfiguration().getWaitTimeSeconds())
                         .visibilityTimeout(getEndpoint().getConfiguration().getVisibilityTimeout())
-                        .messageSystemAttributeNames(MessageSystemAttributeName.ALL)
                         .build());
 
         if (response.messages().isEmpty()) {

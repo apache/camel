@@ -123,14 +123,16 @@ public class PahoEndpoint extends DefaultEndpoint implements EndpointServiceLoca
 
     protected static MqttConnectOptions createMqttConnectOptions(PahoConfiguration config) {
         MqttConnectOptions mq = new MqttConnectOptions();
-        if (ObjectHelper.isNotEmpty(config.getUserName()) && ObjectHelper.isNotEmpty(config.getPassword())) {
+        // MQTT allows a user name without a password, but not a password without a user name
+        if (ObjectHelper.isNotEmpty(config.getUserName())) {
             mq.setUserName(config.getUserName());
-            mq.setPassword(config.getPassword().toCharArray());
+            if (ObjectHelper.isNotEmpty(config.getPassword())) {
+                mq.setPassword(config.getPassword().toCharArray());
+            }
         }
         mq.setAutomaticReconnect(config.isAutomaticReconnect());
         mq.setCleanSession(config.isCleanSession());
         mq.setConnectionTimeout(config.getConnectionTimeout());
-        mq.setExecutorServiceTimeout(config.getExecutorServiceTimeout());
         mq.setCustomWebSocketHeaders(config.getCustomWebSocketHeaders());
         mq.setHttpsHostnameVerificationEnabled(config.isHttpsHostnameVerificationEnabled());
         mq.setKeepAliveInterval(config.getKeepAliveInterval());

@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.dapr;
 
+import java.util.Locale;
+
 import io.dapr.client.domain.HttpExtension;
 import org.apache.camel.Converter;
 
@@ -27,7 +29,10 @@ public class DaprTypeConverter {
 
     @Converter(allowNull = true)
     public static HttpExtension toHttpExtension(String verb) {
-        switch (verb.toUpperCase()) {
+        if (verb == null) {
+            return null;
+        }
+        switch (verb.trim().toUpperCase(Locale.ENGLISH)) {
             case "GET":
                 return HttpExtension.GET;
             case "POST":
@@ -36,6 +41,8 @@ public class DaprTypeConverter {
                 return HttpExtension.PUT;
             case "DELETE":
                 return HttpExtension.DELETE;
+            case "PATCH":
+                return HttpExtension.PATCH;
             case "CONNECT":
                 return HttpExtension.CONNECT;
             case "HEAD":
@@ -44,8 +51,12 @@ public class DaprTypeConverter {
                 return HttpExtension.OPTIONS;
             case "TRACE":
                 return HttpExtension.TRACE;
-            default:
+            case "NONE":
                 return HttpExtension.NONE;
+            default:
+                throw new IllegalArgumentException(
+                        "Unknown HttpExtension: " + verb
+                                                   + ". Use one of GET, POST, PUT, DELETE, PATCH, HEAD, CONNECT, OPTIONS, TRACE or NONE.");
         }
     }
 }

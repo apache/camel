@@ -71,7 +71,9 @@ public interface OptaPlannerEndpointBuilderFactory {
          * only one problem per problem id at a time: solving a problem while
          * another one with the same problem id is still being solved fails, and
          * a ProblemChange fails when no problem with this problem id is being
-         * solved.
+         * solved. The CamelOptaPlannerProblemId header overrides it per
+         * exchange, so one endpoint can solve several problems at the same
+         * time.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -92,7 +94,9 @@ public interface OptaPlannerEndpointBuilderFactory {
          * only one problem per problem id at a time: solving a problem while
          * another one with the same problem id is still being solved fails, and
          * a ProblemChange fails when no problem with this problem id is being
-         * solved.
+         * solved. The CamelOptaPlannerProblemId header overrides it per
+         * exchange, so one endpoint can solve several problems at the same
+         * time.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -108,7 +112,8 @@ public interface OptaPlannerEndpointBuilderFactory {
         }
         /**
          * Not in use: the producer solves with a SolverManager, which builds a
-         * new Solver for each problem.
+         * new Solver for each problem. Deprecation note: It has no effect, and
+         * will be removed in a future release.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -118,6 +123,7 @@ public interface OptaPlannerEndpointBuilderFactory {
          * @param solverId the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default OptaPlannerEndpointConsumerBuilder solverId(String solverId) {
             doSetProperty("solverId", solverId);
             return this;
@@ -324,7 +330,9 @@ public interface OptaPlannerEndpointBuilderFactory {
          * only one problem per problem id at a time: solving a problem while
          * another one with the same problem id is still being solved fails, and
          * a ProblemChange fails when no problem with this problem id is being
-         * solved.
+         * solved. The CamelOptaPlannerProblemId header overrides it per
+         * exchange, so one endpoint can solve several problems at the same
+         * time.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -345,7 +353,9 @@ public interface OptaPlannerEndpointBuilderFactory {
          * only one problem per problem id at a time: solving a problem while
          * another one with the same problem id is still being solved fails, and
          * a ProblemChange fails when no problem with this problem id is being
-         * solved.
+         * solved. The CamelOptaPlannerProblemId header overrides it per
+         * exchange, so one endpoint can solve several problems at the same
+         * time.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -361,7 +371,8 @@ public interface OptaPlannerEndpointBuilderFactory {
         }
         /**
          * Not in use: the producer solves with a SolverManager, which builds a
-         * new Solver for each problem.
+         * new Solver for each problem. Deprecation note: It has no effect, and
+         * will be removed in a future release.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -371,6 +382,7 @@ public interface OptaPlannerEndpointBuilderFactory {
          * @param solverId the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default OptaPlannerEndpointProducerBuilder solverId(String solverId) {
             doSetProperty("solverId", solverId);
             return this;
@@ -415,8 +427,9 @@ public interface OptaPlannerEndpointBuilderFactory {
         }
         /**
          * The number of threads of the thread pool that the producer creates
-         * when async is true. Each async exchange holds a thread until its
-         * problem is solved.
+         * when async is true, or on the first exchange with the
+         * CamelOptaPlannerIsAsync header true. Each async exchange holds a
+         * thread until its problem is solved.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -432,8 +445,9 @@ public interface OptaPlannerEndpointBuilderFactory {
         }
         /**
          * The number of threads of the thread pool that the producer creates
-         * when async is true. Each async exchange holds a thread until its
-         * problem is solved.
+         * when async is true, or on the first exchange with the
+         * CamelOptaPlannerIsAsync header true. Each async exchange holds a
+         * thread until its problem is solved.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -578,7 +592,9 @@ public interface OptaPlannerEndpointBuilderFactory {
          * only one problem per problem id at a time: solving a problem while
          * another one with the same problem id is still being solved fails, and
          * a ProblemChange fails when no problem with this problem id is being
-         * solved.
+         * solved. The CamelOptaPlannerProblemId header overrides it per
+         * exchange, so one endpoint can solve several problems at the same
+         * time.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -599,7 +615,9 @@ public interface OptaPlannerEndpointBuilderFactory {
          * only one problem per problem id at a time: solving a problem while
          * another one with the same problem id is still being solved fails, and
          * a ProblemChange fails when no problem with this problem id is being
-         * solved.
+         * solved. The CamelOptaPlannerProblemId header overrides it per
+         * exchange, so one endpoint can solve several problems at the same
+         * time.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -615,7 +633,8 @@ public interface OptaPlannerEndpointBuilderFactory {
         }
         /**
          * Not in use: the producer solves with a SolverManager, which builds a
-         * new Solver for each problem.
+         * new Solver for each problem. Deprecation note: It has no effect, and
+         * will be removed in a future release.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -625,6 +644,7 @@ public interface OptaPlannerEndpointBuilderFactory {
          * @param solverId the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default OptaPlannerEndpointBuilder solverId(String solverId) {
             doSetProperty("solverId", solverId);
             return this;
@@ -750,7 +770,8 @@ public interface OptaPlannerEndpointBuilderFactory {
 
         /**
          * Not in use: the producer solves with a SolverManager, which builds a
-         * new Solver for each problem.
+         * new Solver for each problem. Deprecation note: It has no effect, and
+         * will be removed in a future release.
          * 
          * The option is a: {@code String} type.
          * 
@@ -758,14 +779,16 @@ public interface OptaPlannerEndpointBuilderFactory {
          * 
          * @return the name of the header {@code OptaPlannerSolverId}.
          */
+        @Deprecated
         public String optaPlannerSolverId() {
             return "CamelOptaPlannerSolverId";
         }
         /**
          * Whether to wait for the final best solution on a thread of the
          * producer's thread pool instead of the calling thread, overriding the
-         * async option for this exchange. The thread pool exists only when the
-         * async option is true.
+         * async option for this exchange. When the async option is false, the
+         * producer creates its thread pool on the first exchange with this
+         * header true.
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -815,6 +838,21 @@ public interface OptaPlannerEndpointBuilderFactory {
          */
         public String optaPlannerSolverManager() {
             return "CamelOptaPlannerSolverManager";
+        }
+        /**
+         * The problem id to solve the problem with, or to add the ProblemChange
+         * to, overriding the problemId option for this exchange. The consumers
+         * of the endpoint receive the best solutions of the problem id of their
+         * own problemId option.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code OptaPlannerProblemId}.
+         */
+        public String optaPlannerProblemId() {
+            return "CamelOptaPlannerProblemId";
         }
     }
     static OptaPlannerEndpointBuilder endpointBuilder(String componentName, String path) {

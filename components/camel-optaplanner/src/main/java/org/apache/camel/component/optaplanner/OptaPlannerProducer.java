@@ -18,6 +18,8 @@ package org.apache.camel.component.optaplanner;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
@@ -32,7 +34,8 @@ public class OptaPlannerProducer extends DefaultAsyncProducer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OptaPlannerProducer.class);
 
-    private ExecutorService executor;
+    private final Lock executorLock = new ReentrantLock();
+    private volatile ExecutorService executor;
     private final OptaPlannerEndpoint endpoint;
     private final OptaPlannerConfiguration configuration;
 
@@ -45,19 +48,45 @@ public class OptaPlannerProducer extends DefaultAsyncProducer {
     @Override
     protected void doStart() throws Exception {
         if (configuration.isAsync()) {
-            executor = endpoint.getCamelContext().getExecutorServiceManager().newFixedThreadPool(this,
-                    endpoint.getEndpointUri(), configuration.getThreadPoolSize());
+            getOrCreateExecutor();
         }
         super.doStart();
     }
 
     @Override
     protected void doStop() throws Exception {
-        if (executor != null) {
-            endpoint.getCamelContext().getExecutorServiceManager().shutdown(executor);
-            executor = null;
+        executorLock.lock();
+        try {
+            if (executor != null) {
+                endpoint.getCamelContext().getExecutorServiceManager().shutdown(executor);
+                executor = null;
+            }
+        } finally {
+            executorLock.unlock();
         }
         super.doStop();
+    }
+
+    /**
+     * Gets the thread pool of the async exchanges, creating it on first use: with the async option false, an exchange
+     * with the CamelOptaPlannerIsAsync header true needs it too.
+     */
+    private ExecutorService getOrCreateExecutor() {
+        ExecutorService answer = executor;
+        if (answer == null) {
+            executorLock.lock();
+            try {
+                answer = executor;
+                if (answer == null) {
+                    answer = endpoint.getCamelContext().getExecutorServiceManager().newFixedThreadPool(this,
+                            endpoint.getEndpointUri(), configuration.getThreadPoolSize());
+                    executor = answer;
+                }
+            } finally {
+                executorLock.unlock();
+            }
+        }
+        return answer;
     }
 
     @Override
@@ -67,13 +96,13 @@ public class OptaPlannerProducer extends DefaultAsyncProducer {
             // using Solver Manager :: Optaplanner creates the Solver under the hood
             final SolverManager solverManager = getSolverManager(exchange);
 
-            Long problemId = endpoint.getConfiguration().getProblemId();
-            LOGGER.debug("Asynchronously solving problem: [{}] with id [{}]", body, problemId);
+            final Long problemId = getProblemId(exchange);
+            LOGGER.debug("Solving problem: [{}] with id [{}]", body, problemId);
 
             if (body instanceof ProblemChange<?>) {
                 solverManager.addProblemChange(problemId, (ProblemChange) body);
             } else if (isAsync(exchange)) {
-                executor.submit(() -> {
+                getOrCreateExecutor().submit(() -> {
                     try {
                         // create a consumer for best solution
                         OptaplannerEventSupport eventSupport = new OptaplannerEventSupport(endpoint, problemId);
@@ -120,6 +149,11 @@ public class OptaPlannerProducer extends DefaultAsyncProducer {
         exchange.getIn().setHeader(OptaPlannerConstants.IS_SOLVING, false);
     }
 
+    private Long getProblemId(Exchange exchange) {
+        Long problemId = exchange.getIn().getHeader(OptaPlannerConstants.PROBLEM_ID, Long.class);
+        return problemId != null ? problemId : configuration.getProblemId();
+    }
+
     private boolean isAsync(Exchange exchange) {
         Boolean isAsync = exchange.getIn().getHeader(OptaPlannerConstants.IS_ASYNC, Boolean.class);
         return isAsync != null ? isAsync : configuration.isAsync();
@@ -134,8 +168,11 @@ public class OptaPlannerProducer extends DefaultAsyncProducer {
         var solverManager = exchange.getIn().getHeader(OptaPlannerConstants.SOLVER_MANAGER, SolverManager.class);
         // if no SolverManager, check if configFile exists and create one based on it
         if (solverManager == null) {
-            if (configuration.getConfigFile() == null) {
-                return null;
+            if (configuration.getConfigFile() == null || configuration.getConfigFile().isBlank()) {
+                throw new IllegalArgumentException(
+                        "A SolverManager or the configFile option is required: set the solverManager option, the "
+                                                   + OptaPlannerConstants.SOLVER_MANAGER
+                                                   + " header, or the configFile option");
             }
             // created once per endpoint, which closes it when it stops
             solverManager = endpoint.getOrCreateSolverManager();

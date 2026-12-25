@@ -24,6 +24,10 @@ import org.apache.camel.support.ScheduledPollConsumer;
  * Base class for consuming feeds.
  */
 public abstract class FeedPollingConsumer extends ScheduledPollConsumer {
+    /**
+     * Not in use: the delay option of the endpoint (default 500 millis) sets the delay of the consumer.
+     */
+    @Deprecated
     public static final long DEFAULT_CONSUMER_DELAY = 60 * 1000L;
     protected final FeedEndpoint endpoint;
 

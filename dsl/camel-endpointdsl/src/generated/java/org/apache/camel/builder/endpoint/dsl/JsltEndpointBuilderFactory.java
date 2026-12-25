@@ -159,8 +159,9 @@ public interface JsltEndpointBuilderFactory {
          * BigDecimal instead of Double (the Jackson DeserializationFeature
          * USE_BIG_DECIMAL_FOR_FLOATS), so that the numbers the JSLT expression
          * copies unchanged keep their exact decimal value. The arithmetic
-         * operators of JSLT still compute with double. If an objectMapper is
-         * configured, the feature is enabled on that ObjectMapper.
+         * operators of JSLT still compute with double. The feature applies only
+         * to reading the message body; a configured objectMapper is not
+         * changed.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -179,8 +180,9 @@ public interface JsltEndpointBuilderFactory {
          * BigDecimal instead of Double (the Jackson DeserializationFeature
          * USE_BIG_DECIMAL_FOR_FLOATS), so that the numbers the JSLT expression
          * copies unchanged keep their exact decimal value. The arithmetic
-         * operators of JSLT still compute with double. If an objectMapper is
-         * configured, the feature is enabled on that ObjectMapper.
+         * operators of JSLT still compute with double. The feature applies only
+         * to reading the message body; a configured objectMapper is not
+         * changed.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -197,8 +199,8 @@ public interface JsltEndpointBuilderFactory {
         /**
          * The Jackson ObjectMapper that parses the message body into the input
          * JSON of the JSLT expression. It is not used for the headers,
-         * variables or the result. If not set, a new ObjectMapper with the
-         * default settings is used for each message.
+         * variables or the result. If not set, an ObjectMapper with the default
+         * settings is used.
          * 
          * The option is a:
          * <code>com.fasterxml.jackson.databind.ObjectMapper</code> type.
@@ -215,8 +217,8 @@ public interface JsltEndpointBuilderFactory {
         /**
          * The Jackson ObjectMapper that parses the message body into the input
          * JSON of the JSLT expression. It is not used for the headers,
-         * variables or the result. If not set, a new ObjectMapper with the
-         * default settings is used for each message.
+         * variables or the result. If not set, an ObjectMapper with the default
+         * settings is used.
          * 
          * The option will be converted to a
          * <code>com.fasterxml.jackson.databind.ObjectMapper</code> type.
@@ -404,7 +406,7 @@ public interface JsltEndpointBuilderFactory {
          * The text of a JSLT expression that the producer applies in place of
          * the one of resourceUri. Only used when allowTemplateFromHeader is
          * true. The producer compiles the expression for each message and does
-         * not cache it.
+         * not cache it, and removes the header.
          * 
          * The option is a: {@code String} type.
          * 

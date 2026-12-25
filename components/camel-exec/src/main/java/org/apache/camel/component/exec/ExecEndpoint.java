@@ -21,6 +21,7 @@ import org.apache.camel.Consumer;
 import org.apache.camel.LoggingLevel;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
+import org.apache.camel.component.exec.impl.ExecParseUtils;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -69,8 +70,9 @@ public class ExecEndpoint extends DefaultEndpoint {
     private String workingDir;
     @UriParam(description = "The timeout, in milliseconds, for the command to finish. When the timeout is reached, the "
                             + "process is destroyed (Process.destroy()) and the message continues with the exit value of the "
-                            + "destroyed process: no exception is raised unless exitValues is set and does not contain that "
-                            + "value. The value must be positive. When not set, there is no timeout.")
+                            + "destroyed process and the CamelExecTimedOut header set to true: no exception is raised unless "
+                            + "exitValues is set and does not contain that value. The value must be positive. When not set, "
+                            + "there is no timeout.")
     private long timeout;
     @UriParam(description = "Comma-separated list of the exit values that count as success, for example 0,1. When the "
                             + "process exits with another value, the exchange fails with an ExecException that holds the "
@@ -101,7 +103,8 @@ public class ExecEndpoint extends DefaultEndpoint {
     private boolean useStderrOnEmptyStdout;
     @UriParam(defaultValue = "DEBUG",
               description = "The logging level of the log lines that show the command before it runs and its exit value "
-                            + "after it ran. A non-zero exit value is also logged at ERROR level, whatever this level is.")
+                            + "after it ran. A non-zero exit value that exitValues does not list, and a timeout, are also "
+                            + "logged at ERROR level, whatever this level is.")
     private LoggingLevel commandLogLevel = LoggingLevel.DEBUG;
     @UriParam(label = "advanced", security = "insecure:dev",
               description = "Whether the CamelExecCommandExecutable, CamelExecCommandArgs, CamelExecCommandOutFile, "
@@ -120,6 +123,15 @@ public class ExecEndpoint extends DefaultEndpoint {
     @Override
     public boolean isRemote() {
         return false;
+    }
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        if (exitValues != null && !exitValues.isEmpty()) {
+            // fail at startup instead of on every message
+            ExecParseUtils.splitCommaSeparatedToListOfInts(exitValues);
+        }
     }
 
     @Override
@@ -178,9 +190,9 @@ public class ExecEndpoint extends DefaultEndpoint {
 
     /**
      * The timeout, in milliseconds, for the command to finish. When the timeout is reached, the process is destroyed
-     * (Process.destroy()) and the message continues with the exit value of the destroyed process: no exception is
-     * raised unless exitValues is set and does not contain that value. The value must be positive. When not set, there
-     * is no timeout.
+     * (Process.destroy()) and the message continues with the exit value of the destroyed process and the
+     * CamelExecTimedOut header set to true: no exception is raised unless exitValues is set and does not contain that
+     * value. The value must be positive. When not set, there is no timeout.
      */
     public void setTimeout(long timeout) {
         if (timeout <= 0) {
@@ -262,7 +274,8 @@ public class ExecEndpoint extends DefaultEndpoint {
 
     /**
      * The logging level of the log lines that show the command before it runs and its exit value after it ran. A
-     * non-zero exit value is also logged at ERROR level, whatever this level is.
+     * non-zero exit value that exitValues does not list, and a timeout, are also logged at ERROR level, whatever this
+     * level is.
      */
     public void setCommandLogLevel(LoggingLevel commandLogLevel) {
         this.commandLogLevel = commandLogLevel;

@@ -16,11 +16,12 @@
  */
 package org.apache.camel.component.velocity;
 
+import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
 
 import org.apache.camel.spi.ClassResolver;
+import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.velocity.exception.ResourceNotFoundException;
 import org.apache.velocity.runtime.resource.loader.ClasspathResourceLoader;
@@ -47,7 +48,14 @@ public class CamelVelocityClasspathResourceLoader extends ClasspathResourceLoade
         if (is == null) {
             return super.getResourceReader(name, encoding);
         } else {
-            return new InputStreamReader(is);
+            // decode with the encoding that Velocity asks for, or the one of a byte order mark, as the classpath
+            // loader of Velocity does
+            try {
+                return buildReader(is, encoding);
+            } catch (IOException e) {
+                IOHelper.close(is);
+                throw new ResourceNotFoundException("Cannot read resource " + name + " with encoding " + encoding, e);
+            }
         }
     }
 
