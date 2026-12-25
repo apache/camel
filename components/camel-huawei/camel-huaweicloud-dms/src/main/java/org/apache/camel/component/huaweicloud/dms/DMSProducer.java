@@ -16,8 +16,11 @@
  */
 package org.apache.camel.component.huaweicloud.dms;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
@@ -381,7 +384,7 @@ public class DMSProducer extends DefaultProducer {
         } else {
             clientConfigurations.setOperation(
                     ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.OPERATION))
-                            ? (String) exchange.getProperty(DMSProperties.OPERATION)
+                            ? exchange.getProperty(DMSProperties.OPERATION, String.class)
                             : endpoint.getOperation());
         }
 
@@ -390,31 +393,31 @@ public class DMSProducer extends DefaultProducer {
         // checking for engine
         clientConfigurations.setEngine(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.ENGINE))
-                        ? (String) exchange.getProperty(DMSProperties.ENGINE)
+                        ? exchange.getProperty(DMSProperties.ENGINE, String.class)
                         : endpoint.getEngine());
 
         // checking for instance id
         clientConfigurations.setInstanceId(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.INSTANCE_ID))
-                        ? (String) exchange.getProperty(DMSProperties.INSTANCE_ID)
+                        ? exchange.getProperty(DMSProperties.INSTANCE_ID, String.class)
                         : endpoint.getInstanceId());
 
         // checking for name
         clientConfigurations.setName(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.NAME))
-                        ? (String) exchange.getProperty(DMSProperties.NAME)
+                        ? exchange.getProperty(DMSProperties.NAME, String.class)
                         : endpoint.getName());
 
         // checking for engine version
         clientConfigurations.setEngineVersion(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.ENGINE_VERSION))
-                        ? (String) exchange.getProperty(DMSProperties.ENGINE_VERSION)
+                        ? exchange.getProperty(DMSProperties.ENGINE_VERSION, String.class)
                         : endpoint.getEngineVersion());
 
         // checking for specification
         clientConfigurations.setSpecification(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.SPECIFICATION))
-                        ? (String) exchange.getProperty(DMSProperties.SPECIFICATION)
+                        ? exchange.getProperty(DMSProperties.SPECIFICATION, String.class)
                         : endpoint.getSpecification());
 
         // checking for storage space
@@ -432,61 +435,76 @@ public class DMSProducer extends DefaultProducer {
         // checking for access user
         clientConfigurations.setAccessUser(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.ACCESS_USER))
-                        ? (String) exchange.getProperty(DMSProperties.ACCESS_USER)
+                        ? exchange.getProperty(DMSProperties.ACCESS_USER, String.class)
                         : endpoint.getAccessUser());
 
         // checking for password
         clientConfigurations.setPassword(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.PASSWORD))
-                        ? (String) exchange.getProperty(DMSProperties.PASSWORD)
+                        ? exchange.getProperty(DMSProperties.PASSWORD, String.class)
                         : endpoint.getPassword());
 
         // checking for vpc id
         clientConfigurations.setVpcId(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.VPC_ID))
-                        ? (String) exchange.getProperty(DMSProperties.VPC_ID)
+                        ? exchange.getProperty(DMSProperties.VPC_ID, String.class)
                         : endpoint.getVpcId());
 
         // checking for security group id
         clientConfigurations.setSecurityGroupId(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.SECURITY_GROUP_ID))
-                        ? (String) exchange.getProperty(DMSProperties.SECURITY_GROUP_ID)
+                        ? exchange.getProperty(DMSProperties.SECURITY_GROUP_ID, String.class)
                         : endpoint.getSecurityGroupId());
 
         // checking for subnet id
         clientConfigurations.setSubnetId(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.SUBNET_ID))
-                        ? (String) exchange.getProperty(DMSProperties.SUBNET_ID)
+                        ? exchange.getProperty(DMSProperties.SUBNET_ID, String.class)
                         : endpoint.getSubnetId());
 
         // checking for available zones
         clientConfigurations.setAvailableZones(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.AVAILABLE_ZONES))
-                        ? exchange.getProperty(DMSProperties.AVAILABLE_ZONES, String.class)
+                        ? availableZonesProperty(exchange)
                         : endpoint.getAvailableZones());
 
         // checking for product id
         clientConfigurations.setProductId(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.PRODUCT_ID))
-                        ? (String) exchange.getProperty(DMSProperties.PRODUCT_ID)
+                        ? exchange.getProperty(DMSProperties.PRODUCT_ID, String.class)
                         : endpoint.getProductId());
 
         // checking for kafka manager username
         clientConfigurations.setKafkaManagerUser(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.KAFKA_MANAGER_USER))
-                        ? (String) exchange.getProperty(DMSProperties.KAFKA_MANAGER_USER)
+                        ? exchange.getProperty(DMSProperties.KAFKA_MANAGER_USER, String.class)
                         : endpoint.getKafkaManagerUser());
 
         // checking for kafka manager password
         clientConfigurations.setKafkaManagerPassword(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.KAFKA_MANAGER_PASSWORD))
-                        ? (String) exchange.getProperty(DMSProperties.KAFKA_MANAGER_PASSWORD)
+                        ? exchange.getProperty(DMSProperties.KAFKA_MANAGER_PASSWORD, String.class)
                         : endpoint.getKafkaManagerPassword());
 
         // checking for storage spec code
         clientConfigurations.setStorageSpecCode(
                 ObjectHelper.isNotEmpty(exchange.getProperty(DMSProperties.STORAGE_SPEC_CODE))
-                        ? (String) exchange.getProperty(DMSProperties.STORAGE_SPEC_CODE)
+                        ? exchange.getProperty(DMSProperties.STORAGE_SPEC_CODE, String.class)
                         : endpoint.getStorageSpecCode());
+    }
+
+    /**
+     * The CamelHwCloudDmsAvailableZones exchange property as text with the zones separated by commas. The property can
+     * be a collection of zones or a text.
+     */
+    private static String availableZonesProperty(Exchange exchange) {
+        Object zones = exchange.getProperty(DMSProperties.AVAILABLE_ZONES);
+        if (zones instanceof Collection<?> collection) {
+            return collection.stream()
+                    .filter(Objects::nonNull)
+                    .map(Object::toString)
+                    .collect(Collectors.joining(","));
+        }
+        return exchange.getProperty(DMSProperties.AVAILABLE_ZONES, String.class);
     }
 }

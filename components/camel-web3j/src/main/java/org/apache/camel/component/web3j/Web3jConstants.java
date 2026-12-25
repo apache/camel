@@ -24,10 +24,15 @@ public interface Web3jConstants {
     String NET_VERSION = "NET_VERSION";
     String NET_LISTENING = "NET_LISTENING";
     String NET_PEER_COUNT = "NET_PEER_COUNT";
-    String ETH_PROTOCOL_VERSION = "ethProtocolVersion";
+    String ETH_PROTOCOL_VERSION = "ETH_PROTOCOL_VERSION";
     String ETH_COINBASE = "ETH_COINBASE";
     String ETH_SYNCING = "ETH_SYNCING";
     String ETH_MINING = "ETH_MINING";
+    /**
+     * The ETH_HASHRATE operation. The ETH_HASHRATE constant is the name of the hashrate header of ETH_SUBMIT_HASHRATE,
+     * whose value CamelWeb3jEthHashrate also selects this operation.
+     */
+    String ETH_HASHRATE_OPERATION = "ETH_HASHRATE";
     /**
      * The hash rate that ETH_SUBMIT_HASHRATE reports, as a hex string of 32 bytes. Overrides the hashrate option.
      */
@@ -116,13 +121,13 @@ public interface Web3jConstants {
     String OPERATION = "CamelWeb3jOperation";
     String TRANSACTION = "TRANSACTION";
     /**
-     * The block that the operation reads the state at: a block number in decimal, or a block tag: earliest, latest,
-     * pending, safe, finalized or accepted. Overrides the atBlock option.
+     * The block that the operation reads the state at: a block number in decimal or in hex with the 0x prefix, or a
+     * block tag: earliest, latest, pending, safe, finalized or accepted. Overrides the atBlock option.
      */
     @Metadata(label = "producer",
-              description = "The block that the operation reads the state at: a block number in decimal, or a "
-                            + "block tag: earliest, latest, pending, safe, finalized or accepted. Overrides the "
-                            + "atBlock option.",
+              description = "The block that the operation reads the state at: a block number in decimal or in hex "
+                            + "with the 0x prefix, or a block tag: earliest, latest, pending, safe, finalized or "
+                            + "accepted. Overrides the atBlock option.",
               javaType = "String")
     String AT_BLOCK = "CamelWeb3jAtBlock";
     /**
@@ -135,12 +140,12 @@ public interface Web3jConstants {
               javaType = "String")
     String ADDRESS = "CamelWeb3jAddress";
     /**
-     * The contract addresses whose logs ETH_NEW_FILTER and ETH_GET_LOGS filter on, as a List of String. The producer
-     * ignores a String value.
+     * The contract addresses whose logs ETH_NEW_FILTER and ETH_GET_LOGS filter on, as a List of String or a comma
+     * separated String. Overrides the addresses option.
      */
     @Metadata(label = "producer",
               description = "The contract addresses whose logs ETH_NEW_FILTER and ETH_GET_LOGS filter on, as a "
-                            + "List of String. The producer ignores a String value.",
+                            + "List of String or a comma separated String. Overrides the addresses option.",
               javaType = "List<String>")
     String ADDRESSES = "CamelWeb3jAddresses";
     /**
@@ -153,12 +158,12 @@ public interface Web3jConstants {
               javaType = "String")
     String FROM_ADDRESS = "CamelWeb3jFromAddress";
     /**
-     * The address that the transaction is sent to, or the Whisper identity of the receiver for SHH_POST. Overrides the
-     * toAddress option.
+     * The address that the transaction is sent to, or the Whisper identity of the receiver for SHH_POST and
+     * SHH_NEW_FILTER. Overrides the toAddress option.
      */
     @Metadata(label = "producer",
               description = "The address that the transaction is sent to, or the Whisper identity of the receiver "
-                            + "for SHH_POST. Overrides the toAddress option.",
+                            + "for SHH_POST and SHH_NEW_FILTER. Overrides the toAddress option.",
               javaType = "String")
     String TO_ADDRESS = "CamelWeb3jToAddress";
     /**
@@ -248,12 +253,14 @@ public interface Web3jConstants {
               javaType = "String")
     String KEY_NAME = "CamelWeb3jKeyName";
     /**
-     * The nonce of the transaction as a number, or for ETH_SUBMIT_WORK the proof-of-work nonce found as a hex string.
-     * Overrides the nonce option.
+     * The nonce of the transaction, as a number or a String in decimal or in hex with the 0x prefix, or for
+     * ETH_SUBMIT_WORK the proof-of-work nonce found, as a hex string or a number (sent in hex). Overrides the nonce
+     * option.
      */
     @Metadata(label = "producer",
-              description = "The nonce of the transaction as a number, or for ETH_SUBMIT_WORK the proof-of-work "
-                            + "nonce found as a hex string. Overrides the nonce option.",
+              description = "The nonce of the transaction, as a number or a String in decimal or in hex with the 0x "
+                            + "prefix, or for ETH_SUBMIT_WORK the proof-of-work nonce found, as a hex string or a "
+                            + "number (sent in hex). Overrides the nonce option.",
               javaType = "java.math.BigInteger")
     String NONCE = "CamelWeb3jNonce";
     /**
@@ -301,41 +308,45 @@ public interface Web3jConstants {
               javaType = "java.math.BigInteger")
     String VALUE = "CamelWeb3jValue";
     /**
-     * The data of the transaction, the payload of the Whisper message for SHH_POST, or the Whisper identity for
-     * SHH_NEW_FILTER, as a hex string. Overrides the data option.
+     * The data of the transaction, or the payload of the Whisper message for SHH_POST, as a hex string. SHH_NEW_FILTER
+     * reads it as the Whisper identity when toAddress is not set, for compatibility. Overrides the data option.
      */
     @Metadata(label = "producer",
-              description = "The data of the transaction, the payload of the Whisper message for SHH_POST, or the "
-                            + "Whisper identity for SHH_NEW_FILTER, as a hex string. Overrides the data option.",
+              description = "The data of the transaction, or the payload of the Whisper message for SHH_POST, as a "
+                            + "hex string. SHH_NEW_FILTER reads it as the Whisper identity when toAddress is not set, "
+                            + "for compatibility. Overrides the data option.",
               javaType = "String")
     String DATA = "CamelWeb3jData";
     /**
-     * The first block of the range: a block number in decimal, or a block tag: earliest, latest, pending, safe,
-     * finalized or accepted. Overrides the fromBlock option.
+     * The first block of the range: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest,
+     * latest, pending, safe, finalized or accepted. Overrides the fromBlock option.
      */
     @Metadata(label = "producer",
-              description = "The first block of the range: a block number in decimal, or a block tag: earliest, "
-                            + "latest, pending, safe, finalized or accepted. Overrides the fromBlock option.",
+              description = "The first block of the range: a block number in decimal or in hex with the 0x prefix, "
+                            + "or a block tag: earliest, latest, pending, safe, finalized or accepted. Overrides the "
+                            + "fromBlock option.",
               javaType = "String")
     String FROM_BLOCK = "CamelWeb3jFromBlock";
     /**
-     * The last block of the range: a block number in decimal, or a block tag: earliest, latest, pending, safe,
-     * finalized or accepted. Overrides the toBlock option.
+     * The last block of the range: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest,
+     * latest, pending, safe, finalized or accepted. Overrides the toBlock option.
      */
     @Metadata(label = "producer",
-              description = "The last block of the range: a block number in decimal, or a block tag: earliest, "
-                            + "latest, pending, safe, finalized or accepted. Overrides the toBlock option.",
+              description = "The last block of the range: a block number in decimal or in hex with the 0x prefix, "
+                            + "or a block tag: earliest, latest, pending, safe, finalized or accepted. Overrides the "
+                            + "toBlock option.",
               javaType = "String")
     String TO_BLOCK = "CamelWeb3jToBlock";
     /**
      * The topics, as a List of String: for ETH_NEW_FILTER, ETH_GET_LOGS and SHH_NEW_FILTER matched by position, where
-     * an empty entry matches any topic, and for SHH_POST the topics of the Whisper message. The producer ignores a
-     * String value.
+     * an empty entry matches any topic, and for SHH_POST the topics of the Whisper message. A comma separated String is
+     * accepted too. Overrides the topics option.
      */
     @Metadata(label = "producer",
               description = "The topics, as a List of String: for ETH_NEW_FILTER, ETH_GET_LOGS and SHH_NEW_FILTER "
                             + "matched by position, where an empty entry matches any topic, and for SHH_POST the "
-                            + "topics of the Whisper message. The producer ignores a String value.",
+                            + "topics of the Whisper message. A comma separated String is accepted too. Overrides "
+                            + "the topics option.",
               javaType = "List<String>")
     String TOPICS = "CamelWeb3jTopics";
     /**
@@ -356,11 +367,11 @@ public interface Web3jConstants {
     String TTL = "CamelWeb3jTtl";
     /**
      * The public keys of the Quorum nodes that receive the private transaction that QUORUM_ETH_SEND_TRANSACTION sends,
-     * as a List of String. Overrides the privateFor option.
+     * as a List of String or a comma separated String. Overrides the privateFor option.
      */
     @Metadata(label = "producer", description = "The public keys of the Quorum nodes that receive the private transaction that "
-                                                + "QUORUM_ETH_SEND_TRANSACTION sends, as a List of String. Overrides the privateFor "
-                                                + "option.",
+                                                + "QUORUM_ETH_SEND_TRANSACTION sends, as a List of String or a comma separated "
+                                                + "String. Overrides the privateFor option.",
               javaType = "List<String>")
     String PRIVATE_FOR = "CamelWeb3jPrivateFor";
     /**

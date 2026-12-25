@@ -111,30 +111,6 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
-        
-        /**
-         * What the producer does with a SubmitSm or SubmitMulti whose body does
-         * not fit in one short message: ALLOW sends it in several segments,
-         * TRUNCATE sends only its first part, and REJECT fails the exchange
-         * with an SmppException caused by a NegativeResponseException with
-         * status 1. Some carriers drop the segments after the first, which
-         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
-         * it.
-         * 
-         * The option is a:
-         * &lt;code&gt;org.apache.camel.component.smpp.SmppSplittingPolicy&lt;/code&gt; type.
-         * 
-         * Default: ALLOW
-         * Group: common
-         * 
-         * &#64;param splittingPolicy the value to set
-         * &#64;return the dsl builder
-         */
-        default SmppComponentBuilder splittingPolicy(org.apache.camel.component.smpp.SmppSplittingPolicy splittingPolicy) {
-            doSetProperty("splittingPolicy", splittingPolicy);
-            return this;
-        }
-    
         /**
          * The system_type of the bind request, which tells the SMSC the type of
          * ESME (External Short Message Entity) that binds. SMPP 3.4 allows at
@@ -218,6 +194,7 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The numbering plan indicator (NPI) of the destination address that
          * the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm,
@@ -226,6 +203,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * &#64;param destAddrNpi the value to set
@@ -236,6 +214,7 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The type of number (TON) of the destination address that the producer
          * sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the
@@ -244,6 +223,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * &#64;param destAddrTon the value to set
@@ -320,6 +300,7 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The numbering plan indicator (NPI) that the producer sends in the
          * addr_npi field of its bind request, with the values of the
@@ -328,6 +309,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * &#64;param numberingPlanIndicator the value to set
@@ -338,6 +320,7 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The priority_flag that the producer sends with SubmitSm and
          * SubmitMulti, from 0 (lowest) to 3 (highest). The
@@ -345,6 +328,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 1
          * Group: producer
          * 
          * &#64;param priorityFlag the value to set
@@ -372,6 +356,7 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The registered_delivery that the producer sends with SubmitSm,
          * SubmitMulti, ReplaceSm and DataSm: 0 requests no delivery receipt, 1
@@ -381,6 +366,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 1
          * Group: producer
          * 
          * &#64;param registeredDelivery the value to set
@@ -391,6 +377,7 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The replace_if_present_flag that the producer sends with SubmitSm and
          * SubmitMulti: 1 asks the SMSC to replace a message that is still
@@ -400,6 +387,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * &#64;param replaceIfPresentFlag the value to set
@@ -450,6 +438,7 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The numbering plan indicator (NPI) of the source address that the
          * producer sends with every command: 0 unknown, 1 ISDN (E.163/E.164), 2
@@ -459,6 +448,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * &#64;param sourceAddrNpi the value to set
@@ -469,6 +459,7 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The type of number (TON) of the source address that the producer
          * sends with every command: 0 unknown, 1 international, 2 national, 3
@@ -478,6 +469,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * &#64;param sourceAddrTon the value to set
@@ -488,6 +480,31 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * What the producer does with a SubmitSm or SubmitMulti whose body does
+         * not fit in one short message: ALLOW sends it in several segments,
+         * TRUNCATE sends only its first part, and REJECT fails the exchange
+         * with an SmppException caused by a NegativeResponseException with
+         * status 1. Some carriers drop the segments after the first, which
+         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
+         * it.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.component.smpp.SmppSplittingPolicy&lt;/code&gt; type.
+         * 
+         * Default: ALLOW
+         * Group: producer
+         * 
+         * &#64;param splittingPolicy the value to set
+         * &#64;return the dsl builder
+         */
+        default SmppComponentBuilder splittingPolicy(org.apache.camel.component.smpp.SmppSplittingPolicy splittingPolicy) {
+            doSetProperty("splittingPolicy", splittingPolicy);
+            return this;
+        }
+    
+        
         /**
          * The type of number (TON) that the producer sends in the addr_ton
          * field of its bind request, with the values of the sourceAddrTon
@@ -495,6 +512,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * &#64;param typeOfNumber the value to set
@@ -680,6 +698,7 @@ public interface SmppComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The alphabet in which the producer encodes and splits the text of the
          * short message for SubmitSm, SubmitMulti and ReplaceSm: 0 (the SMSC
@@ -691,6 +710,7 @@ public interface SmppComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;byte&lt;/code&gt; type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * &#64;param alphabet the value to set
@@ -983,7 +1003,6 @@ public interface SmppComponentBuilderFactory {
             case "initialReconnectDelay": getOrCreateConfiguration((SmppComponent) component).setInitialReconnectDelay((long) value); return true;
             case "maxReconnect": getOrCreateConfiguration((SmppComponent) component).setMaxReconnect((int) value); return true;
             case "reconnectDelay": getOrCreateConfiguration((SmppComponent) component).setReconnectDelay((long) value); return true;
-            case "splittingPolicy": getOrCreateConfiguration((SmppComponent) component).setSplittingPolicy((org.apache.camel.component.smpp.SmppSplittingPolicy) value); return true;
             case "systemType": getOrCreateConfiguration((SmppComponent) component).setSystemType((java.lang.String) value); return true;
             case "addressRange": getOrCreateConfiguration((SmppComponent) component).setAddressRange((java.lang.String) value); return true;
             case "bridgeErrorHandler": ((SmppComponent) component).setBridgeErrorHandler((boolean) value); return true;
@@ -1002,6 +1021,7 @@ public interface SmppComponentBuilderFactory {
             case "sourceAddr": getOrCreateConfiguration((SmppComponent) component).setSourceAddr((java.lang.String) value); return true;
             case "sourceAddrNpi": getOrCreateConfiguration((SmppComponent) component).setSourceAddrNpi((byte) value); return true;
             case "sourceAddrTon": getOrCreateConfiguration((SmppComponent) component).setSourceAddrTon((byte) value); return true;
+            case "splittingPolicy": getOrCreateConfiguration((SmppComponent) component).setSplittingPolicy((org.apache.camel.component.smpp.SmppSplittingPolicy) value); return true;
             case "typeOfNumber": getOrCreateConfiguration((SmppComponent) component).setTypeOfNumber((byte) value); return true;
             case "autowiredEnabled": ((SmppComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "configuration": ((SmppComponent) component).setConfiguration((org.apache.camel.component.smpp.SmppConfiguration) value); return true;

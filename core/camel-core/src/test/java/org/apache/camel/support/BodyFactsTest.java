@@ -37,6 +37,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
@@ -414,5 +418,31 @@ public class BodyFactsTest extends ContextTestSupport {
         assertNull(BodyFacts.shape("[{sku=CAMEL-MUG}]"));
         assertNull(BodyFacts.shape(42));
         assertNull(BodyFacts.shape("bytes".getBytes()));
+    }
+
+    /** CAMEL-28827: the XML nodes of an XPath as a List show their XML, not the toString() of each node. */
+    @Test
+    public void testElementsText() throws Exception {
+        Exchange exchange = new DefaultExchange(context);
+        Document doc = context.getTypeConverter().convertTo(Document.class,
+                "<stock xmlns=\"urn:acme:stock\"><item sku=\"MUG\"/><item sku=\"CAP\"/></stock>");
+        NodeList items = doc.getDocumentElement().getChildNodes();
+        List<Node> nodes = List.of(items.item(0), items.item(1));
+        assertEquals("[item: null]", nodes.get(0).toString());
+
+        String text = BodyFacts.elementsText(exchange, nodes);
+        assertTrue(text.startsWith("[<item"), text);
+        assertTrue(text.contains("sku=\"MUG\""), text);
+        assertTrue(text.contains(", <item"), text);
+        assertTrue(text.contains("sku=\"CAP\""), text);
+        assertEquals(text, BodyFacts.elementsText(exchange, nodes.toArray(new Node[0])));
+
+        // elements whose text is their toString() keep the text of the collection
+        assertNull(BodyFacts.elementsText(exchange, List.of(1, 2)));
+        assertNull(BodyFacts.elementsText(exchange, List.of(Map.of("sku", "MUG"))));
+        assertNull(BodyFacts.elementsText(exchange, new int[] { 1, 2 }));
+        assertNull(BodyFacts.elementsText(exchange, List.of()));
+        assertNull(BodyFacts.elementsText(exchange, "text"));
+        assertNull(BodyFacts.elementsText(exchange, null));
     }
 }

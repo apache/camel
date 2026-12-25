@@ -42,7 +42,7 @@ public class DropboxScheduledPollGetConsumer extends DropboxScheduledPollConsume
         Exchange exchange = createExchange(false);
         try {
             DropboxFileDownloadResult result = new DropboxAPIFacade(configuration.getClient(), exchange)
-                    .get(configuration.getRemotePath());
+                    .get(configuration.getRemotePath(), configuration.isRecursive());
 
             Map<String, Object> map = result.getEntries();
             if (map.size() == 1) {

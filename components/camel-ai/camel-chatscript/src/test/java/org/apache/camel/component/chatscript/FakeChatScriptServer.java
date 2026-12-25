@@ -19,10 +19,12 @@ package org.apache.camel.component.chatscript;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -30,8 +32,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * A ChatScript server that records every message (user, bot and text, the three null terminated strings of the
- * ChatScript protocol) and answers one line per connection: the greeting for an empty text, an empty line for
- * {@code :reset}, and {@code You said <text>} otherwise.
+ * ChatScript protocol) and answers once per connection: the greeting for an empty text, an empty line for
+ * {@code :reset}, two lines for {@code lines}, and {@code You said <text>} otherwise. The text is UTF-8.
  */
 final class FakeChatScriptServer implements AutoCloseable {
 
@@ -65,8 +67,9 @@ final class FakeChatScriptServer implements AutoCloseable {
     private void serve() {
         while (!serverSocket.isClosed()) {
             try (Socket socket = serverSocket.accept();
-                 BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                 PrintWriter out = new PrintWriter(socket.getOutputStream(), true)) {
+                 BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+                 PrintWriter out
+                         = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true)) {
                 String line = in.readLine();
                 if (line == null) {
                     continue;
@@ -88,6 +91,9 @@ final class FakeChatScriptServer implements AutoCloseable {
         }
         if (":reset".equals(text)) {
             return "";
+        }
+        if ("lines".equals(text)) {
+            return "First line\nSecond line";
         }
         return "You said " + text;
     }

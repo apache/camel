@@ -206,7 +206,8 @@ public interface IbmCosComponentBuilderFactory {
         }
     
         /**
-         * The bucket that moveAfterRead moves the objects to.
+         * The bucket that moveAfterRead moves the objects to. Required when
+         * moveAfterRead is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -256,7 +257,8 @@ public interface IbmCosComponentBuilderFactory {
          * The key of a single object to consume. The consumer then gets only
          * this object on every poll (prefix, delimiter and maxMessagesPerPoll
          * are not used), and the endpoint does not check or create the bucket
-         * when it starts.
+         * when it starts. While the object does not exist, such as after
+         * deleteAfterRead or moveAfterRead removed it, a poll consumes nothing.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

@@ -24,6 +24,7 @@ import java.util.Map;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.TransactionRequiredException;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -117,6 +118,39 @@ public final class JpaHelper {
             }
         }
         return createDefaultTransactionStrategy(camelContext, entityManagerFactory);
+    }
+
+    /**
+     * Runs the work of a JPA endpoint with the transaction strategy. A {@link TransactionRequiredException} of the work
+     * is thrown again as {@link #explainTransactionRequired}.
+     */
+    static void executeInTransaction(JpaEndpoint endpoint, TransactionStrategy transactionStrategy, Runnable runnable) {
+        try {
+            transactionStrategy.executeInTransaction(runnable);
+        } catch (TransactionRequiredException e) {
+            throw explainTransactionRequired(endpoint, transactionStrategy, e);
+        }
+    }
+
+    /**
+     * Creates an exception that says which transaction strategy the endpoint used and how to fix the setup, with the
+     * original exception as its cause. The JPA provider only says that there is no transaction.
+     */
+    static TransactionRequiredException explainTransactionRequired(
+            JpaEndpoint endpoint, TransactionStrategy transactionStrategy, TransactionRequiredException cause) {
+        String message = String.format(
+                "The EntityManager of %s is not in a transaction of %s (joinTransaction=%s, sharedEntityManager=%s)."
+                                       + " With Spring, let Spring build the EntityManagerFactory (such as with"
+                                       + " LocalContainerEntityManagerFactoryBean) and use joinTransaction=true."
+                                       + " Or, but not for an update or delete query, use sharedEntityManager=true and"
+                                       + " joinTransaction=false with a JpaTransactionManager for this EntityManagerFactory."
+                                       + " To use another transaction manager, set the transactionStrategy option of the"
+                                       + " JPA component. Reported by the JPA provider: %s",
+                endpoint, transactionStrategy, endpoint.isJoinTransaction(), endpoint.isSharedEntityManager(),
+                cause.getMessage());
+        TransactionRequiredException answer = new TransactionRequiredException(message);
+        answer.initCause(cause);
+        return answer;
     }
 
     /**
