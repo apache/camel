@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.lumberjack.io;
 
+import java.util.function.Supplier;
+
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLEngine;
 
@@ -25,6 +27,7 @@ import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelPipeline;
 import io.netty.handler.ssl.SslHandler;
 import io.netty.util.concurrent.EventExecutorGroup;
+import org.apache.camel.spi.ExceptionHandler;
 
 final class LumberjackChannelInitializer extends ChannelInitializer<Channel> {
     private final SSLContext sslContext;
@@ -32,14 +35,17 @@ final class LumberjackChannelInitializer extends ChannelInitializer<Channel> {
     private final LumberjackMessageProcessor messageProcessor;
     private final int maxFrameSize;
     private final long maxDecompressedSize;
+    private final Supplier<ExceptionHandler> exceptionHandler;
 
     LumberjackChannelInitializer(SSLContext sslContext, EventExecutorGroup messageExecutorService,
-                                 LumberjackMessageProcessor messageProcessor, int maxFrameSize, long maxDecompressedSize) {
+                                 LumberjackMessageProcessor messageProcessor, int maxFrameSize, long maxDecompressedSize,
+                                 Supplier<ExceptionHandler> exceptionHandler) {
         this.sslContext = sslContext;
         this.messageExecutorService = messageExecutorService;
         this.messageProcessor = messageProcessor;
         this.maxFrameSize = maxFrameSize;
         this.maxDecompressedSize = maxDecompressedSize;
+        this.exceptionHandler = exceptionHandler;
     }
 
     @Override
@@ -58,7 +64,7 @@ final class LumberjackChannelInitializer extends ChannelInitializer<Channel> {
 
         // Add the lumberjack frame decoder and bridge to Camel
         addToPipeline(pipeline, new LumberjackFrameDecoder(maxFrameSize, maxDecompressedSize),
-                new LumberjackMessageHandler(messageProcessor));
+                new LumberjackMessageHandler(messageProcessor, exceptionHandler));
     }
 
     // addLast(EventExecutorGroup, ...) is deprecated in Netty 4.2 (Netty points to addLast(String, ChannelHandler)), but
