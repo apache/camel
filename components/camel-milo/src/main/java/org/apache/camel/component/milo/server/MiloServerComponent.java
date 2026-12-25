@@ -169,6 +169,10 @@ public class MiloServerComponent extends DefaultComponent {
     private CertificateGroup certificateGroup;
     // the validator of the file based trust list of defaultCertificateValidator
     private CertificateValidator trustListCertificateValidator;
+    // the key pair and certificate chain of loadServerCertificate, for the certificate group of
+    // defaultCertificateValidator, which can be set before or after it
+    private KeyPair serverKeyPair;
+    private X509Certificate[] serverCertificateChain;
 
     public MiloServerComponent() {
         this.opcServerConfig = null;
@@ -264,7 +268,7 @@ public class MiloServerComponent extends DefaultComponent {
             LOG.debug("Using validator: {}", trustListCertificateValidator);
             closeOnStop(trustListCertificateValidator);
             serverConfig.setCertificateManager(
-                    new DefaultCertificateManager(this.certificateQuarantine, this.certificateGroup));
+                    new DefaultCertificateManager(this.certificateGroup));
         }
 
         // build final configuration
@@ -544,17 +548,18 @@ public class MiloServerComponent extends DefaultComponent {
     public void loadServerCertificate(
             final KeyPair keyPair, final X509Certificate certificate, final X509Certificate[] certificateChain) {
         this.certificate = certificate;
-        // TODO evaluate migration to CertificateGroup
-        //        setCertificateManager(new DefaultCertificateManager(keyPair, certificate));
+        this.serverKeyPair = keyPair;
+        this.serverCertificateChain = certificateChain;
         if (this.certificateGroup != null) {
-            try {
-                this.certificateGroup.updateCertificate(
-                        NodeIds.ServerConfiguration_CertificateGroups_DefaultApplicationGroup,
-                        keyPair,
-                        certificateChain);
-            } catch (Exception e) {
-                throw new RuntimeCamelException(e);
-            }
+            updateServerCertificate(this.certificateGroup);
+        }
+    }
+
+    private void updateServerCertificate(final CertificateGroup group) {
+        try {
+            group.updateCertificate(NodeIds.RsaSha256ApplicationCertificateType, serverKeyPair, serverCertificateChain);
+        } catch (Exception e) {
+            throw new RuntimeCamelException(e);
         }
     }
 
@@ -727,7 +732,7 @@ public class MiloServerComponent extends DefaultComponent {
      */
     public void setCertificateManager(final CertificateManager certificateManager) {
         this.certificateManager
-                = certificateManager != null ? certificateManager : new DefaultCertificateManager(this.certificateQuarantine);
+                = certificateManager != null ? certificateManager : new DefaultCertificateManager();
     }
 
     /**
@@ -757,16 +762,15 @@ public class MiloServerComponent extends DefaultComponent {
             this.trustListCertificateValidator
                     = new DefaultServerCertificateValidator(trustListManager, certificateQuarantine);
 
-            this.certificateGroup = DefaultApplicationGroup.createAndInitialize(
+            // the group holds the key pair and certificate chain of loadServerCertificate, it does not create one
+            this.certificateGroup = new DefaultCertificateGroup(
                     trustListManager,
                     new MemoryCertificateStore(), // alternative is KeyStoreCertificateStore
-                    new RsaSha256CertificateFactory() {
-                        @Override
-                        protected X509Certificate[] createRsaSha256CertificateChain(KeyPair keyPair) {
-                            return new X509Certificate[] { certificate };
-                        }
-                    },
+                    certificateQuarantine,
                     trustListCertificateValidator);
+            if (serverKeyPair != null) {
+                updateServerCertificate(this.certificateGroup);
+            }
 
         } catch (Exception e) {
             throw new RuntimeCamelException(e);

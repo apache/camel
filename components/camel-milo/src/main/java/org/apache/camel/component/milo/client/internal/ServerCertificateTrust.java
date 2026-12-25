@@ -50,7 +50,7 @@ final class ServerCertificateTrust implements Closeable {
      * list is not checked for revocation.
      */
     static final Set<ValidationCheck> TRUST_LIST_CHECKS
-            = Set.of(ValidationCheck.APPLICATION_URI, ValidationCheck.VALIDITY, ValidationCheck.REVOCATION);
+            = Set.of(ValidationCheck.APPLICATION_URI, ValidationCheck.VALIDITY, ValidationCheck.REVOCATION_LISTS);
 
     private static final Set<Long> CERTIFICATE_STATUS_CODES = Set.of(
             StatusCodes.Bad_SecurityChecksFailed,

@@ -5298,3 +5298,40 @@ HEAD of an object stored with SSE-C without the key, and a HEAD of an object not
 
 The presigner of `createDownloadLink` and `createUploadLink` now uses `uriEndpointOverride` only when
 `overrideEndpoint=true`, as the S3 client does.
+
+=== camel-milo - upgraded Eclipse Milo from 1.1.8 to 1.2.0
+
+Eclipse Milo 1.2.0 breaks source and binary compatibility in its certificate API, and its certificate validation is
+stricter. See the https://github.com/eclipse-milo/milo/blob/main/docs/releases/1.2.0.md[Milo 1.2.0 migration guide].
+
+Milo objects that you configure on the components must use the Milo 1.2.0 API:
+
+* A `certificateManager` of `milo-server` holds `DefaultCertificateGroup` instead of the removed
+  `DefaultApplicationGroup`: build it with `new DefaultCertificateGroup(trustListManager, certificateStore,
+  certificateQuarantine, certificateValidator)` and `new DefaultCertificateManager(certificateGroup)`. The group no
+  longer creates its certificate: call `createMissingCertificates(certificateGroup)` of a `CertificateFactory` for that.
+* A custom `CertificateGroup` or `CertificateManager` implements the reworked interfaces: the id of a group comes from
+  `CertificateManager.getCertificateGroupId(group)`, and the quarantine belongs to the group.
+
+Certificate validation, by the `milo-client` (`trustListDirectory`) as well as by the `milo-server`
+(`defaultCertificateValidator`), changes as follows:
+
+* A certificate can only issue other certificates when its BasicConstraints extension asserts cA. A certificate signed
+  with the key of a self-signed application certificate now fails with `Bad_SecurityChecksFailed`. Issue such
+  certificates from a dedicated CA.
+* The `pathLenConstraint` of a root CA is enforced.
+* Revocation is checked with the JDK. The JVM option
+  `--add-opens java.base/sun.security.provider.certpath=ALL-UNNAMED` is no longer needed. When the trust list has no
+  CRL for an issuer, the JDK may fetch one from the distribution point of the certificate. As before, the trust list
+  of `milo-client` refuses a certificate issued by a CA when it holds no CRL of that CA.
+* The client reports a server certificate that it does not trust with `Bad_CertificateUntrusted`,
+  `Bad_CertificateChainIncomplete` or `Bad_CertificateTimeInvalid` instead of `Bad_SecurityChecksFailed`.
+
+The `milo-server` component also changes:
+
+* The server samples the monitored items of its Camel namespace itself, and revises a requested sampling interval up
+  to the next multiple of 25 ms. A client that asks for an interval of 0 gets 25 ms.
+* With `defaultCertificateValidator`, the server certificate is the one of `loadServerCertificate`, whether that is
+  called before or after `setDefaultCertificateValidator`. When `loadServerCertificate` is not called, the secure
+  endpoints have no certificate. Before, Milo created a key pair that did not match the server certificate.
+* `usernameSecurityPolicyUri` also accepts the ECC and `RSA_DH` security policies of Milo 1.2.0.

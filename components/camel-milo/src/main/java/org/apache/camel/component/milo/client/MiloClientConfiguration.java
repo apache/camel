@@ -713,9 +713,8 @@ public class MiloClientConfiguration implements Cloneable {
             throw new IllegalStateException("Key not found in keystore");
         }
 
-        builder.setCertificate(result.getCertificate());
-        builder.setCertificateChain(result.getCertificateChain());
-        builder.setKeyPair(result.getKeyPair());
+        // the chain starts with the certificate of the client, followed by its issuers
+        builder.setCertificateIdentity(result.getKeyPair(), result.getCertificateChain());
     }
 
     private static void whenHasText(final Supplier<String> valueSupplier, final Consumer<String> valueConsumer) {

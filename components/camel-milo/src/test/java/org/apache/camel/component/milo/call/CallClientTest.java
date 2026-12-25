@@ -116,14 +116,12 @@ public class CallClientTest extends AbstractMiloServerTest {
         var certificateQuarantine = new MemoryCertificateQuarantine();
         var trustListManager = new MemoryTrustListManager();
         var certificateStore = new MemoryCertificateStore();
-        var certificateFactory = new TestCertificateFactory();
-        var certificateGroup = new DefaultApplicationGroup(
+        var certificateGroup = new DefaultCertificateGroup(
                 trustListManager,
                 certificateStore,
-                certificateFactory,
+                certificateQuarantine,
                 new CertificateValidator.InsecureCertificateValidator());
-        cfg.setCertificateManager(
-                new DefaultCertificateManager(certificateQuarantine, certificateGroup));
+        cfg.setCertificateManager(new DefaultCertificateManager(certificateGroup));
 
         // https://github.com/eclipse-milo/milo/blob/1.0/milo-examples/server-examples/src/main/java/org/eclipse/milo/examples/server/ExampleServer.java
         //        this.server = new OpcUaServer(cfg.build());
