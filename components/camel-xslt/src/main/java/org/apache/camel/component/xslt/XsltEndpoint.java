@@ -208,17 +208,19 @@ public class XsltEndpoint extends ProcessorEndpoint {
     @Override
     protected void onExchange(Exchange exchange) throws Exception {
         if (allowTemplateFromHeader) {
+            String template = exchange.getIn().getHeader(XsltConstants.XSLT_STYLESHEET, String.class);
             String newResourceUri = exchange.getIn().getHeader(XsltConstants.XSLT_RESOURCE_URI, String.class);
             if (newResourceUri != null) {
                 exchange.getIn().removeHeader(XsltConstants.XSLT_RESOURCE_URI);
-
+            }
+            if (newResourceUri != null && template == null) {
                 LOG.trace("{} set to {} creating new endpoint to handle exchange", XsltConstants.XSLT_RESOURCE_URI,
                         newResourceUri);
                 XsltEndpoint newEndpoint = findOrCreateEndpoint(getEndpointUri(), newResourceUri);
                 newEndpoint.onExchange(exchange);
                 return;
             }
-            String template = exchange.getIn().getHeader(XsltConstants.XSLT_STYLESHEET, String.class);
+            // the stylesheet header wins over the resource URI header
             if (template != null) {
                 // need to create a new builder that uses this template as source
                 LOG.trace("Using XSLT stylesheet from header: {}", XsltConstants.XSLT_STYLESHEET);
