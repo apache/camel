@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import org.apache.camel.CamelExecutionException;
+import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.cos.COSName;
@@ -41,7 +42,9 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -62,6 +65,45 @@ public class PdfFontFileTest extends CamelTestSupport {
         IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, e.getCause());
         assertThat(cause.getMessage(), containsString("is not available in the font Helvetica"));
         assertThat(cause.getMessage(), containsString("fontFile"));
+    }
+
+    @Test
+    public void testUnknownFontFailsWhenEndpointIsCreated() {
+        Exception e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("pdf:create?font=ARIAL"));
+        assertThat(messages(e), containsString("Unknown font ARIAL: use one of TIMES_ROMAN,"));
+        e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("pdf:append?font=helvetica"));
+        assertThat(messages(e), containsString("Unknown font helvetica"));
+    }
+
+    @Test
+    public void testFontIsNotCheckedWhenNotUsed() {
+        // the font option is not used with a font file, or by the extractText and merge operations
+        assertNotNull(context.getEndpoint("pdf:create?font=ARIAL&fontFile=" + FONT_FILE));
+        assertNotNull(context.getEndpoint("pdf:extractText?font=ARIAL"));
+        assertNotNull(context.getEndpoint("pdf:merge?font=ARIAL"));
+    }
+
+    @Test
+    public void testNoFontFileHintWhenTheCauseIsNotACharacter() {
+        PdfEndpoint endpoint = context.getEndpoint("pdf:create?font=COURIER", PdfEndpoint.class);
+        // an error of PDFBox that is not about a character of the text, such as a font name that is no longer valid
+        endpoint.getPdfConfiguration().setFont("ARIAL");
+        Exception e = assertThrows(CamelExecutionException.class,
+                () -> template.requestBody(endpoint, "Hello"));
+        assertThat(e.getCause().getMessage(), containsString("Unknown font ARIAL"));
+        assertThat(e.getCause().getMessage(), not(containsString("standard fonts of the font option")));
+    }
+
+    @Test
+    public void testIsCharacterNotInFont() {
+        assertTrue(PdfProducer.isCharacterNotInFont(new IllegalArgumentException(
+                "U+0416 ('afii10024') is not available in the font Helvetica, encoding: WinAnsiEncoding")));
+        assertTrue(PdfProducer.isCharacterNotInFont(
+                new IllegalArgumentException("No glyph for U+0041 in the font Symbol")));
+        assertFalse(PdfProducer.isCharacterNotInFont(new IllegalArgumentException("Some other problem")));
+        assertFalse(PdfProducer.isCharacterNotInFont(new IllegalArgumentException()));
     }
 
     @Test

@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.run.export;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.camel.dsl.jbang.run.common.CamelHome;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
@@ -116,6 +117,29 @@ class ProjectDependenciesTest {
         ProjectDependencies.Result result = dependencies.resolve(baseDir, request);
         assertThat(result.getExitCode()).as(printer.getOutput()).isZero();
         assertThat(result.getDependencies()).map(MavenGav::toString).contains("org.apache.camel:camel-main:4.10.0");
+    }
+
+    @Test
+    void commandLineVersionsWinOverApplicationProperties() throws Exception {
+        // the versions of the file won although they were given on the command line (CAMEL-28004)
+        Path project = Files.createDirectories(dir.resolve("project"));
+        writeRoute(project);
+        Files.writeString(project.resolve("application.properties"), """
+                camel.jbang.camel-version=4.10.0
+                camel.jbang.javaVersion=17
+                camel.jbang.kameletsVersion=4.10.1
+                """);
+        ExportRequest request = request(project);
+        request.camelVersion = "4.18.0";
+        request.javaVersion = "25";
+        request.givenOptions = Set.of("camel-version", "java-version");
+
+        dependencies().prepare(request);
+
+        assertThat(request.camelVersion).isEqualTo("4.18.0");
+        assertThat(request.javaVersion).isEqualTo("25");
+        // not given, so the file sets it
+        assertThat(request.kameletsVersion).isEqualTo("4.10.1");
     }
 
     @Test

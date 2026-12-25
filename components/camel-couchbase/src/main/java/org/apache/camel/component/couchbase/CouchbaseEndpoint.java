@@ -99,6 +99,10 @@ import static org.apache.camel.component.couchbase.CouchbaseConstants.DEFAULT_VI
                                                  + " header stays on the message"))
 public class CouchbaseEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
+    private static final String CONSUME_PROCESSED_STRATEGY_DELETE = "delete";
+    private static final List<String> CONSUME_PROCESSED_STRATEGIES
+            = List.of(DEFAULT_CONSUME_PROCESSED_STRATEGY, CONSUME_PROCESSED_STRATEGY_DELETE, "filter");
+
     @UriPath(description = "The scheme of the endpoint address, needed to parse it. A secure scheme (couchbases or"
                            + " https) makes the SDK connect to the cluster with TLS; a plain scheme (couchbase or http)"
                            + " connects without TLS. The hostname and the additionalHosts are used with the SDK default"
@@ -125,9 +129,9 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
     private String collection;
 
     @UriParam(description = "The name of the scope of the collection option. When not set, the default scope. The"
-                            + " consumer also runs its SQL++ queries on this scope. Without the collection option the"
-                            + " documents are read from and written to the default collection of the bucket, whatever"
-                            + " the scope")
+                            + " consumer also runs its SQL++ queries on this scope. When scope is set, collection must"
+                            + " be set too for the producer, and for the consumer when it reads (fullDocument=true) or"
+                            + " removes (consumerProcessedStrategy=delete) documents: it fails to start otherwise")
     private String scope;
 
     @UriParam(description = "The id of the document the producer puts, gets or deletes, when the message has no"
@@ -266,20 +270,22 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
     private int consumerRetryPause = DEFAULT_PAUSE_BETWEEN_RETRIES;
 
     // Consumer strategy
-    @UriParam(label = "consumer", defaultValue = DEFAULT_CONSUME_PROCESSED_STRATEGY,
+    @UriParam(label = "consumer", defaultValue = DEFAULT_CONSUME_PROCESSED_STRATEGY, enums = "none,delete,filter",
               description = "What the consumer does with a document after its message is processed: delete removes it"
                             + " from the collection when the exchange completes (a failed exchange keeps it for the next"
-                            + " poll); none and filter leave it in place, so the next poll reads it again")
+                            + " poll); none leaves it in place, so the next poll reads it again. filter does not filter"
+                            + " anything: it behaves as none. The value is not case sensitive; another value fails when"
+                            + " the consumer is created")
     private String consumerProcessedStrategy = DEFAULT_CONSUME_PROCESSED_STRATEGY;
 
     // Connection fine tuning parameters
-    @UriParam(label = "advanced", defaultValue = "2500", javaType = "java.time.Duration",
-              description = "The timeout in milliseconds of CCB_GET and of the read of a document by the consumer. It is"
-                            + " also the shortest timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see"
-                            + " producerRetryAttempts). A value other than 2500 also sets the SQL++ query timeout of the"
-                            + " SDK; with 2500 the SDK default of 75 seconds applies. View queries always use the SDK"
-                            + " default")
-    private long queryTimeout = DEFAULT_QUERY_TIMEOUT;
+    @UriParam(label = "advanced", defaultValue = "0", javaType = "java.time.Duration",
+              description = "The timeout in milliseconds of the SQL++ queries and the view queries of the consumer. 0 or"
+                            + " not set means the SDK default (75 seconds); a negative value fails at startup. It is also"
+                            + " the timeout of CCB_GET and of the read of a document by the consumer, 2500 milliseconds"
+                            + " when 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see"
+                            + " producerRetryAttempts)")
+    private long queryTimeout;
 
     // Connection fine tuning parameters
     @UriParam(label = "advanced", defaultValue = "30000", javaType = "java.time.Duration",
@@ -339,15 +345,64 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
 
     @Override
     public Producer createProducer() throws Exception {
+        checkQueryTimeout();
+        // the producer only does key-value operations, which need the collection of the scope
+        checkCollectionWithScope("the producer");
         return new CouchbaseProducer(this, createClient(), persistTo, replicateTo);
     }
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        checkQueryTimeout();
+        checkConsumerProcessedStrategy();
+        // the consumer reads (fullDocument) and removes (delete) documents by id in the collection. A consumer that
+        // does neither only runs its query on the scope, which works without a collection
+        if (fullDocument || CONSUME_PROCESSED_STRATEGY_DELETE.equalsIgnoreCase(consumerProcessedStrategy)) {
+            checkCollectionWithScope("the consumer with fullDocument=true or consumerProcessedStrategy=delete");
+        }
         CouchbaseConsumer consumer = new CouchbaseConsumer(this, createClient(), processor);
         setPollStrategy(consumer.getPollStrategy());
         configureConsumer(consumer);
         return consumer;
+    }
+
+    /**
+     * Fails when queryTimeout is negative: 0 means the SDK default, and a negative timeout is not valid.
+     */
+    void checkQueryTimeout() {
+        if (queryTimeout < 0) {
+            throw new IllegalArgumentException(
+                    "queryTimeout must not be negative (queryTimeout=" + queryTimeout + "): use 0 for the SDK default");
+        }
+    }
+
+    /**
+     * Fails when consumerProcessedStrategy is not one of none, delete and filter (in any case): an unknown value used
+     * to behave as none without a word.
+     */
+    void checkConsumerProcessedStrategy() {
+        for (String allowed : CONSUME_PROCESSED_STRATEGIES) {
+            if (allowed.equalsIgnoreCase(consumerProcessedStrategy)) {
+                return;
+            }
+        }
+        throw new IllegalArgumentException(
+                "Unknown consumerProcessedStrategy " + consumerProcessedStrategy + ": use one of "
+                                           + String.join(", ", CONSUME_PROCESSED_STRATEGIES));
+    }
+
+    /**
+     * Fails when the scope option is set without the collection option: the key-value operations would then use the
+     * default collection of the bucket, which is not in that scope.
+     */
+    void checkCollectionWithScope(String user) {
+        if (scope != null && !scope.isEmpty() && (collection == null || collection.isEmpty())) {
+            throw new IllegalArgumentException(
+                    "collection must be set when scope is set (scope=" + scope + "): " + user
+                                               + " reads and writes documents in a collection, and without the collection"
+                                               + " option it would use the default collection of the bucket, which is not"
+                                               + " in that scope");
+        }
     }
 
     public String getProtocol() {
@@ -417,8 +472,8 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
 
     /**
      * The name of the scope of the collection option. When not set, the default scope. The consumer also runs its SQL++
-     * queries on this scope. Without the collection option the documents are read from and written to the default
-     * collection of the bucket, whatever the scope
+     * queries on this scope. When scope is set, collection must be set too for the producer, and for the consumer when
+     * it reads (fullDocument=true) or removes (consumerProcessedStrategy=delete) documents: it fails to start otherwise
      */
     public void setScope(String scope) {
         this.scope = scope;
@@ -637,11 +692,12 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         if (hasStart || hasEnd) {
             sb.append(" WHERE ");
             if (hasStart && hasEnd) {
-                sb.append("META().id >= '").append(startKey).append("' AND META().id <= '").append(endKey).append('\'');
+                sb.append("META().id >= ").append(stringLiteral(startKey)).append(" AND META().id <= ")
+                        .append(stringLiteral(endKey));
             } else if (hasStart) {
-                sb.append("META().id >= '").append(startKey).append('\'');
+                sb.append("META().id >= ").append(stringLiteral(startKey));
             } else {
-                sb.append("META().id <= '").append(endKey).append('\'');
+                sb.append("META().id <= ").append(stringLiteral(endKey));
             }
         }
 
@@ -661,6 +717,22 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         }
 
         return sb.toString();
+    }
+
+    /**
+     * The value as a SQL++ string literal in single quotes, with a backslash before each backslash and single quote in
+     * it, so that a document id such as {@code O'Brien} keeps the query valid.
+     */
+    static String stringLiteral(String value) {
+        StringBuilder sb = new StringBuilder(value.length() + 2).append('\'');
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\' || c == '\'') {
+                sb.append('\\');
+            }
+            sb.append(c);
+        }
+        return sb.append('\'').toString();
     }
 
     @Deprecated
@@ -775,8 +847,9 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
 
     /**
      * What the consumer does with a document after its message is processed: delete removes it from the collection when
-     * the exchange completes (a failed exchange keeps it for the next poll); none and filter leave it in place, so the
-     * next poll reads it again
+     * the exchange completes (a failed exchange keeps it for the next poll); none leaves it in place, so the next poll
+     * reads it again. filter does not filter anything: it behaves as none. The value is not case sensitive; another
+     * value fails when the consumer is created
      */
     public void setConsumerProcessedStrategy(String consumerProcessedStrategy) {
         this.consumerProcessedStrategy = consumerProcessedStrategy;
@@ -787,13 +860,21 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
     }
 
     /**
-     * The timeout in milliseconds of CCB_GET and of the read of a document by the consumer. It is also the shortest
-     * timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see producerRetryAttempts). A value other than 2500
-     * also sets the SQL++ query timeout of the SDK; with 2500 the SDK default of 75 seconds applies. View queries
-     * always use the SDK default
+     * The timeout in milliseconds of the SQL++ queries and the view queries of the consumer. 0 or not set means the SDK
+     * default (75 seconds); a negative value fails at startup. It is also the timeout of CCB_GET and of the read of a
+     * document by the consumer, 2500 milliseconds when 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove
+     * of the consumer (see producerRetryAttempts)
      */
     public void setQueryTimeout(long queryTimeout) {
         this.queryTimeout = queryTimeout;
+    }
+
+    /**
+     * The timeout in milliseconds of a read of a document by id (CCB_GET and the read of the consumer): queryTimeout,
+     * or 2500 when it is 0 (not set).
+     */
+    long getKeyValueReadTimeout() {
+        return queryTimeout > 0 ? queryTimeout : DEFAULT_QUERY_TIMEOUT;
     }
 
     public long getConnectTimeout() {
@@ -953,10 +1034,10 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         ClusterEnvironment.Builder cfb = ClusterEnvironment.builder();
         cfb.jsonSerializer(DefaultJsonSerializer.create());
         // connectTimeout is always applied, so that the documented default of 30s holds rather than the SDK's
-        // own 10s. queryTimeout keeps its guard on purpose: the documented 2500ms default is far shorter than
-        // the SDK's 75s, and applying it unconditionally would cut short every query that is slower than that
+        // own 10s. queryTimeout is applied only when it is set (> 0), any value (2500 included); when it is 0 the
+        // SDK default of 75s applies to the SQL++ queries
         cfb.timeoutConfig().connectTimeout(Duration.ofMillis(connectTimeout));
-        if (queryTimeout != DEFAULT_QUERY_TIMEOUT) {
+        if (queryTimeout > 0) {
             cfb.timeoutConfig().queryTimeout(Duration.ofMillis(queryTimeout));
         }
         // A secure scheme (couchbases/https) must turn on TLS on the environment itself. The SDK derives TLS from the
@@ -977,6 +1058,6 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
      */
     public long getWriteQueryTimeout() {
         long retryTimeout = producerRetryAttempts * (long) producerRetryPause;
-        return retryTimeout > queryTimeout ? retryTimeout : queryTimeout;
+        return Math.max(retryTimeout, getKeyValueReadTimeout());
     }
 }

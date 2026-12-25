@@ -720,6 +720,40 @@ public final class BodyFacts {
     }
 
     /**
+     * The text of a collection or an array whose elements the type converter gives as other text than their toString(),
+     * such as the XML nodes of an XPath with java.util.List as its resultType: the text of the List is the toString()
+     * of each node, [item: null], which reads as if the elements were empty.
+     *
+     * @param  exchange the exchange, whose type converter gives the text of each element
+     * @param  value    the value, may be null
+     * @return          the text of the elements, as [first, second], or null when the value is not such a collection
+     */
+    public static String elementsText(Exchange exchange, Object value) {
+        List<Object> elements;
+        if (value instanceof Collection<?> c) {
+            elements = new ArrayList<>(c);
+        } else if (value != null && value.getClass().isArray() && !value.getClass().getComponentType().isPrimitive()) {
+            elements = List.of((Object[]) value);
+        } else {
+            return null;
+        }
+        if (elements.isEmpty()) {
+            return null;
+        }
+        StringJoiner sj = new StringJoiner(", ", "[", "]");
+        boolean converted = false;
+        for (Object e : elements) {
+            String text = e != null ? exchange.getContext().getTypeConverter().tryConvertTo(String.class, exchange, e) : null;
+            if (text == null) {
+                return null;
+            }
+            converted |= !text.equals(e.toString());
+            sj.add(text);
+        }
+        return converted ? sj.toString() : null;
+    }
+
+    /**
      * Whether the text a type converter gave for a value is no more than the toString() of the value, which is what
      * ToStringTypeConverter, the fallback that is never promoted, gives for an object no other converter reads as text,
      * such as a Map or a POJO. Asking the type converter for its converter does not tell them apart, as the registry

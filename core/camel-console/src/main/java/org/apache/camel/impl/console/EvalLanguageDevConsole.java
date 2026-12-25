@@ -237,6 +237,11 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
         if (value == null) {
             return null;
         }
+        // the nodes of an XPath as a List show their XML, not [item: null] (CAMEL-28827)
+        String elements = BodyFacts.elementsText(exchange, value);
+        if (elements != null) {
+            return elements;
+        }
         String text = exchange.getContext().getTypeConverter().tryConvertTo(String.class, exchange, value);
         if (text == null || BodyFacts.shape(value) == null && BodyFacts.isOnlyToString(value, text)) {
             try {

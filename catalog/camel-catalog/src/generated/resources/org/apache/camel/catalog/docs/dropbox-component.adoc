@@ -213,6 +213,9 @@ Below are listed the options for this operation:
 |Property |Mandatory |Description
 
 |`remotePath` |`true` |Folder or file to download from Dropbox
+
+|`recursive` |`false` |Whether the files in all subfolders of the folder are downloaded as well (default `false`: only the
+files directly in the folder, its subfolders are skipped). The files are keyed by their full path on Dropbox.
 |===
 
 .Downloading a single file
@@ -659,7 +662,8 @@ Below are listed the options for this operation:
 |===
 |Property |Mandatory |Description
 
-|`remotePath` |`true` |Folder on Dropbox where to search in.
+|`remotePath` |`false` |Folder on Dropbox where to search in, with its subfolders. Required by the producer; when not set,
+a search consumer searches the whole Dropbox.
 
 |`query` |`true` |The text to search for, as the query of the Dropbox search (at most 1000
 characters). The query is required to be provided in either the endpoint configuration
