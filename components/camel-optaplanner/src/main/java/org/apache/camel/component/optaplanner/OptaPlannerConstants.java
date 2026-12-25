@@ -25,16 +25,20 @@ public interface OptaPlannerConstants {
      */
     @Metadata(label = "producer",
               description = "Not in use: the producer solves with a SolverManager, which builds a new Solver for each problem.",
-              javaType = "String")
+              javaType = "String",
+              deprecationNote = "It has no effect, and will be removed in a future release")
+    @Deprecated(since = "4.25")
     String SOLVER_ID = "CamelOptaPlannerSolverId";
     /**
      * Whether to wait for the final best solution on a thread of the producer's thread pool instead of the calling
-     * thread, overriding the async option for this exchange. The thread pool exists only when the async option is true.
+     * thread, overriding the async option for this exchange. When the async option is false, the producer creates its
+     * thread pool on the first exchange with this header true.
      */
     @Metadata(label = "producer",
               description = "Whether to wait for the final best solution on a thread of the producer's thread pool"
                             + " instead of the calling thread, overriding the async option for this exchange."
-                            + " The thread pool exists only when the async option is true.",
+                            + " When the async option is false, the producer creates its thread pool on the first"
+                            + " exchange with this header true.",
               javaType = "Boolean")
     String IS_ASYNC = "CamelOptaPlannerIsAsync";
     /**
@@ -58,4 +62,15 @@ public interface OptaPlannerConstants {
               description = "The SolverManager to solve the problem with, used when the solverManager option is not set.",
               javaType = "org.optaplanner.core.api.solver.SolverManager")
     String SOLVER_MANAGER = "CamelOptaPlannerSolverManager";
+    /**
+     * The problem id to solve the problem with, or to add the ProblemChange to, overriding the problemId option for
+     * this exchange. The consumers of the endpoint receive the best solutions of the problem id of their own problemId
+     * option.
+     */
+    @Metadata(label = "producer",
+              description = "The problem id to solve the problem with, or to add the ProblemChange to, overriding the"
+                            + " problemId option for this exchange. The consumers of the endpoint receive the best"
+                            + " solutions of the problem id of their own problemId option.",
+              javaType = "Long")
+    String PROBLEM_ID = "CamelOptaPlannerProblemId";
 }

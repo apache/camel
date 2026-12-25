@@ -17,8 +17,10 @@
 package org.apache.camel.component.azure.storage.datalake.component;
 
 import com.azure.storage.common.StorageSharedKeyCredential;
+import com.azure.storage.file.datalake.DataLakeServiceClient;
 import com.azure.storage.file.datalake.DataLakeServiceClientBuilder;
 import org.apache.camel.Producer;
+import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.component.azure.common.CredentialType;
 import org.apache.camel.component.azure.storage.datalake.DataLakeConfiguration;
 import org.apache.camel.component.azure.storage.datalake.DataLakeEndpoint;
@@ -28,9 +30,12 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DataLakeComponentTest extends CamelTestSupport {
 
@@ -48,6 +53,35 @@ class DataLakeComponentTest extends CamelTestSupport {
         assertNotNull(endpoint.getConfiguration().getServiceClient());
         assertEquals(DataLakeOperationsDefinition.listPaths, endpoint.getConfiguration().getOperation());
         assertNull(endpoint.getConfiguration().getDirectoryName());
+    }
+
+    @Test
+    public void testDataLakeServiceClientEndpointOptionIsUsed() {
+        final DataLakeServiceClient endpointClient = new DataLakeServiceClientBuilder()
+                .credential(storageSharedKeyCredentials()).endpoint("https://cameltesting.dfs.core.windows.net").buildClient();
+        final DataLakeServiceClient serviceClient = new DataLakeServiceClientBuilder()
+                .credential(storageSharedKeyCredentials()).endpoint("https://cameltesting.dfs.core.windows.net").buildClient();
+        context.getRegistry().bind("endpointClient", endpointClient);
+        context.getRegistry().bind("serviceClient", serviceClient);
+
+        final DataLakeEndpoint endpoint = (DataLakeEndpoint) context.getEndpoint(
+                "azure-storage-datalake:cameltesting/abc?dataLakeServiceClient=#endpointClient&serviceClient=#serviceClient");
+        endpoint.start();
+        try {
+            assertSame(endpointClient, endpoint.getDataLakeServiceClient());
+        } finally {
+            endpoint.stop();
+        }
+
+        // without the endpoint option, the serviceClient option is used
+        final DataLakeEndpoint other = (DataLakeEndpoint) context.getEndpoint(
+                "azure-storage-datalake:cameltesting/other?serviceClient=#serviceClient");
+        other.start();
+        try {
+            assertSame(serviceClient, other.getDataLakeServiceClient());
+        } finally {
+            other.stop();
+        }
     }
 
     @Test
@@ -95,6 +129,33 @@ class DataLakeComponentTest extends CamelTestSupport {
         assertEquals(DataLakeOperationsDefinition.upload, endpoint.getConfiguration().getOperation());
         assertEquals("test.txt", endpoint.getConfiguration().getFileName());
         assertEquals(CredentialType.AZURE_SAS, endpoint.getConfiguration().getCredentialType());
+    }
+
+    @Test
+    public void testExtraPathSegmentsAfterFileSystemFail() {
+        // the path after the file system used to be dropped
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint(
+                        "azure-storage-datalake:cameltesting/abc/folder/test.txt?operation=upload&credentialType=AZURE_IDENTITY"));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("extra path segments [folder/test.txt] are not supported"),
+                e.getCause().getMessage());
+    }
+
+    @Test
+    public void testFileSystemWithFileNameOptionAndTrailingSlash() {
+        final DataLakeEndpoint endpoint = (DataLakeEndpoint) context
+                .getEndpoint(
+                        "azure-storage-datalake:cameltesting/abc?operation=upload&directoryName=folder&fileName=test.txt&credentialType=AZURE_IDENTITY");
+        assertEquals("abc", endpoint.getConfiguration().getFileSystemName());
+        assertEquals("folder", endpoint.getConfiguration().getDirectoryName());
+        assertEquals("test.txt", endpoint.getConfiguration().getFileName());
+
+        // a trailing slash after the file system is not an extra path segment
+        final DataLakeEndpoint trailing = (DataLakeEndpoint) context
+                .getEndpoint("azure-storage-datalake:cameltesting/other/?operation=upload&credentialType=AZURE_IDENTITY");
+        assertEquals("cameltesting", trailing.getConfiguration().getAccountName());
+        assertEquals("other", trailing.getConfiguration().getFileSystemName());
     }
 
     @Test

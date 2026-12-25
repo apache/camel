@@ -221,9 +221,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.file.datalake.DataLakeServiceClient that this
+         * endpoint uses. It takes precedence over the serviceClient option. If
+         * neither is set, the endpoint creates a client from the other options
+         * when it starts.
          * 
          * The option is a:
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -239,9 +240,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.file.datalake.DataLakeServiceClient that this
+         * endpoint uses. It takes precedence over the serviceClient option. If
+         * neither is set, the endpoint creates a client from the other options
+         * when it starts.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -1957,9 +1959,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.file.datalake.DataLakeServiceClient that this
+         * endpoint uses. It takes precedence over the serviceClient option. If
+         * neither is set, the endpoint creates a client from the other options
+         * when it starts.
          * 
          * The option is a:
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -1975,9 +1978,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.file.datalake.DataLakeServiceClient that this
+         * endpoint uses. It takes precedence over the serviceClient option. If
+         * neither is set, the endpoint creates a client from the other options
+         * when it starts.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -3033,9 +3037,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.file.datalake.DataLakeServiceClient that this
+         * endpoint uses. It takes precedence over the serviceClient option. If
+         * neither is set, the endpoint creates a client from the other options
+         * when it starts.
          * 
          * The option is a:
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>
@@ -3051,9 +3056,10 @@ public interface DataLakeEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.file.datalake.DataLakeServiceClient that this
+         * endpoint uses. It takes precedence over the serviceClient option. If
+         * neither is set, the endpoint creates a client from the other options
+         * when it starts.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.file.datalake.DataLakeServiceClient</code>

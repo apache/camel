@@ -54,8 +54,8 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
               description = "The strategy that encodes the names of Camel headers into names that JMS allows for message"
                             + " properties when sending, and decodes them when receiving. The default replaces a dot with _DOT_ and"
                             + " a hyphen with _HYPHEN_, and back. Refer to a custom"
-                            + " org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the # notation. The endpoints do not"
-                            + " use the value set on the component: set it on the endpoint.")
+                            + " org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the # notation. It is the default of"
+                            + " the endpoints, which can set their own.")
     private JmsKeyFormatStrategy jmsKeyFormatStrategy = new DefaultJmsKeyFormatStrategy();
     @Metadata(label = "advanced",
               description = "A custom DestinationCreationStrategy that creates the jakarta.jms.Destination for a destination"
@@ -123,6 +123,9 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
         endpoint.setExceptionListener(exceptionListener);
         endpoint.setDeserializationFilter(deserializationFilter);
         endpoint.setObjectMessageEnabled(objectMessageEnabled);
+        if (jmsKeyFormatStrategy != null) {
+            endpoint.setJmsKeyFormatStrategy(jmsKeyFormatStrategy);
+        }
         if (getHeaderFilterStrategy() != null) {
             endpoint.setHeaderFilterStrategy(getHeaderFilterStrategy());
         }
@@ -208,8 +211,8 @@ public class SjmsComponent extends HeaderFilterStrategyComponent {
     /**
      * The strategy that encodes the names of Camel headers into names that JMS allows for message properties when
      * sending, and decodes them when receiving. The default replaces a dot with _DOT_ and a hyphen with _HYPHEN_, and
-     * back. Refer to a custom org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the # notation. The
-     * endpoints do not use the value set on the component: set it on the endpoint.
+     * back. Refer to a custom org.apache.camel.component.sjms.jms.JmsKeyFormatStrategy with the # notation. It is the
+     * default of the endpoints, which can set their own.
      */
     public void setJmsKeyFormatStrategy(JmsKeyFormatStrategy jmsKeyFormatStrategy) {
         this.jmsKeyFormatStrategy = jmsKeyFormatStrategy;

@@ -104,9 +104,9 @@ import org.apache.camel.util.ObjectHelper;
                                                  + " operations that upload, append or delete, with their results in headers"))
 public class DataLakeEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
-    @UriParam(description = "Not used: when the endpoint starts, it replaces this client with the serviceClient option,"
-                            + " or with a client that it creates from the other options. Use serviceClient to set the"
-                            + " client.")
+    @UriParam(description = "The com.azure.storage.file.datalake.DataLakeServiceClient that this endpoint uses. It takes precedence"
+                            + " over the serviceClient option. If neither is set, the endpoint creates a client from the"
+                            + " other options when it starts.")
     private DataLakeServiceClient dataLakeServiceClient;
 
     @UriParam(description = "configuration object of azure data lake")
@@ -148,8 +148,8 @@ public class DataLakeEndpoint extends ScheduledPollEndpoint implements EndpointS
     }
 
     /**
-     * Not used: when the endpoint starts, it replaces this client with the serviceClient option, or with a client that
-     * it creates from the other options. Use serviceClient to set the client.
+     * The com.azure.storage.file.datalake.DataLakeServiceClient that this endpoint uses. It takes precedence over the
+     * serviceClient option. If neither is set, the endpoint creates a client from the other options when it starts.
      */
     public void setDataLakeServiceClient(DataLakeServiceClient dataLakeServiceClient) {
         this.dataLakeServiceClient = dataLakeServiceClient;
@@ -165,10 +165,13 @@ public class DataLakeEndpoint extends ScheduledPollEndpoint implements EndpointS
     protected void doStart() throws Exception {
         super.doStart();
 
-        if (configuration.getServiceClient() != null) {
-            dataLakeServiceClient = configuration.getServiceClient();
-        } else {
-            dataLakeServiceClient = DataLakeClientFactory.createDataLakeServiceClient(configuration);
+        // a client set on the endpoint is kept, otherwise the serviceClient option, or a client created from the options
+        if (dataLakeServiceClient == null) {
+            if (configuration.getServiceClient() != null) {
+                dataLakeServiceClient = configuration.getServiceClient();
+            } else {
+                dataLakeServiceClient = DataLakeClientFactory.createDataLakeServiceClient(configuration);
+            }
         }
     }
 

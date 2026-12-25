@@ -20,6 +20,7 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 import jakarta.jms.Connection;
+import jakarta.jms.DeliveryMode;
 import jakarta.jms.Destination;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
@@ -82,7 +83,13 @@ public class EndpointMessageListener implements SessionMessageListener {
         lock.lock();
         try {
             if (template == null) {
-                template = endpoint.createInOnlyTemplate();
+                SjmsTemplate answer = endpoint.createInOnlyTemplate();
+                if (!endpoint.isReplyToDeliveryPersistent()) {
+                    // the replies are sent with this template, and use the delivery mode of the template when it sends
+                    // with explicit QoS
+                    answer.setDeliveryMode(DeliveryMode.NON_PERSISTENT);
+                }
+                template = answer;
             }
             return template;
         } finally {
@@ -333,6 +340,10 @@ public class EndpointMessageListener implements SessionMessageListener {
                     }
 
                     producer = messageProducerCreator.create(session, endpoint, replyDestination);
+                    if (!endpoint.isReplyToDeliveryPersistent()) {
+                        // the delivery mode of the producer is used when the template sends without explicit QoS
+                        producer.setDeliveryMode(DeliveryMode.NON_PERSISTENT);
+                    }
 
                     // an exception reply has no Camel message: it has no QoS headers, so it gets the QoS of the endpoint
                     template.send(producer, reply, out != null ? out : new DefaultMessage(exchange));

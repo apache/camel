@@ -303,6 +303,47 @@ class OpenApiToolsTest {
     }
 
     @Test
+    void scaffoldFallsBackToTheDefaultResponse() {
+        String spec = """
+                {
+                  "openapi": "3.0.3",
+                  "info": { "title": "Test", "version": "1.0.0" },
+                  "paths": {
+                    "/items": {
+                      "get": {
+                        "operationId": "listItems",
+                        "responses": {
+                          "404": { "description": "Not found" },
+                          "default": {
+                            "description": "Anything else",
+                            "content": { "application/xml": { "schema": { "type": "string" } } }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                """;
+        OpenApiTools.ScaffoldResult result = tools.camel_openapi_scaffold(spec, null, null);
+
+        // no 2xx response: the default response is answered as 200, with its content type
+        assertThat(result.yaml()).contains("""
+                        - setHeader:
+                            name: CamelHttpResponseCode
+                            expression:
+                              constant:
+                                expression: 200
+                """);
+        assertThat(result.yaml()).contains("""
+                        - setHeader:
+                            name: Content-Type
+                            expression:
+                              constant:
+                                expression: application/xml
+                """);
+    }
+
+    @Test
     void scaffoldContentTypeHeaders() {
         OpenApiTools.ScaffoldResult result = tools.camel_openapi_scaffold(MINIMAL_SPEC, null, null);
 

@@ -58,6 +58,7 @@ import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -455,6 +456,38 @@ class RunExportGoldenTest {
             }
             Path route = runDir.resolve("src/main/resources/camel/hello.camel.yaml");
             assertThat(Files.isSymbolicLink(route)).as("%s should be a symbolic link", route).isTrue();
+        } finally {
+            PathUtils.deleteDirectory(runDir);
+        }
+    }
+
+    /**
+     * CAMEL-28408: camel run demo with Quarkus or Spring Boot exports the application.properties of demo, so a route
+     * that uses a property of demo finds it. The run of the Java API (ProjectRunner) exported the one of the current
+     * directory.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = { "--runtime=quarkus", "--runtime=spring-boot" })
+    void runOfADirectoryExportsItsApplicationProperties(String runtime, @TempDir Path dir) throws Exception {
+        Path demo = Files.createDirectories(dir.resolve("demo"));
+        Files.copy(GOLDEN.resolve("yaml/hello.camel.yaml"), demo.resolve("hello.camel.yaml"));
+        Files.writeString(demo.resolve("application.properties"), "greeting=hey\n");
+
+        MavenRun run = new MavenRun();
+        List<String> args = new ArrayList<>(List.of(CamelCommandBaseTestSupport.quarkusExtRegistry(), runtime));
+        if (runtime.endsWith("spring-boot")) {
+            // a released Camel, as the catalog of camel-spring-boot is not built with this one
+            args.add("--camel-version=4.13.0");
+        }
+        CommandLineTestHelper.parse(run, args.toArray(new String[0]));
+        run.files = new ArrayList<>(List.of(demo.toString()));
+        run.workDir = dir.resolve("work");
+
+        assertThat(run.doCall()).isZero();
+
+        Path runDir = run.started.stream().map(MavenRun::exportedProject).filter(Objects::nonNull).findFirst().orElseThrow();
+        try {
+            assertThat(runDir.resolve("src/main/resources/application.properties")).content().contains("greeting=hey");
         } finally {
             PathUtils.deleteDirectory(runDir);
         }

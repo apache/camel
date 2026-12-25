@@ -214,8 +214,6 @@ class DoclingServeProducerIT extends DoclingITestSupport {
                     {
                         put(DoclingHeaders.INPUT_FILE_PATH, testFile.toString());
                         put(DoclingHeaders.USE_ASYNC_MODE, true);
-                        put(DoclingHeaders.ASYNC_POLL_INTERVAL, 1000L);
-                        put(DoclingHeaders.ASYNC_TIMEOUT, 120000L);
                     }
                 }, String.class);
 

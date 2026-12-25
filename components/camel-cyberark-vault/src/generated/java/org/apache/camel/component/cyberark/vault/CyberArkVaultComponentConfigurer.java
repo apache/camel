@@ -44,7 +44,7 @@ public class CyberArkVaultComponentConfigurer extends PropertyConfigurerSupport 
         case "operation": getOrCreateConfiguration(target).setOperation(property(camelContext, org.apache.camel.component.cyberark.vault.CyberArkVaultOperations.class, value)); return true;
         case "password": getOrCreateConfiguration(target).setPassword(property(camelContext, java.lang.String.class, value)); return true;
         case "secretid":
-        case "secretId": getOrCreateConfiguration(target).setSecretId(property(camelContext, java.lang.String.class, value)); return true;
+        case "secretId": target.setSecretId(property(camelContext, java.lang.String.class, value)); return true;
         case "url": getOrCreateConfiguration(target).setUrl(property(camelContext, java.lang.String.class, value)); return true;
         case "username": getOrCreateConfiguration(target).setUsername(property(camelContext, java.lang.String.class, value)); return true;
         case "verifyssl":
@@ -103,7 +103,7 @@ public class CyberArkVaultComponentConfigurer extends PropertyConfigurerSupport 
         case "operation": return getOrCreateConfiguration(target).getOperation();
         case "password": return getOrCreateConfiguration(target).getPassword();
         case "secretid":
-        case "secretId": return getOrCreateConfiguration(target).getSecretId();
+        case "secretId": return target.getSecretId();
         case "url": return getOrCreateConfiguration(target).getUrl();
         case "username": return getOrCreateConfiguration(target).getUsername();
         case "verifyssl":

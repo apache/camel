@@ -449,8 +449,9 @@ public class OpenApiTools {
             }
         }
         // Fall back to "default"
-        if (responses.getDefault() != null) {
-            return Map.entry("200", responses.getDefault());
+        ApiResponse defaultResponse = responses.get(ApiResponses.DEFAULT);
+        if (defaultResponse != null) {
+            return Map.entry("200", defaultResponse);
         }
         return null;
     }

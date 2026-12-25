@@ -30,6 +30,8 @@ public class VertxEndpointConfigurer extends PropertyConfigurerSupport implement
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "pubsub":
         case "pubSub": target.setPubSub(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "requesttimeout":
+        case "requestTimeout": target.setRequestTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         default: return false;
         }
     }
@@ -47,6 +49,8 @@ public class VertxEndpointConfigurer extends PropertyConfigurerSupport implement
         case "lazyStartProducer": return boolean.class;
         case "pubsub":
         case "pubSub": return java.lang.Boolean.class;
+        case "requesttimeout":
+        case "requestTimeout": return long.class;
         default: return null;
         }
     }
@@ -65,6 +69,8 @@ public class VertxEndpointConfigurer extends PropertyConfigurerSupport implement
         case "lazyStartProducer": return target.isLazyStartProducer();
         case "pubsub":
         case "pubSub": return target.getPubSub();
+        case "requesttimeout":
+        case "requestTimeout": return target.getRequestTimeout();
         default: return null;
         }
     }

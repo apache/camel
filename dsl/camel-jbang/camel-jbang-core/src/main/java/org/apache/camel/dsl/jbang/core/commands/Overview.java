@@ -170,6 +170,10 @@ public class Overview extends CamelCommand {
                 .withStream(false)
                 .withPrinter(printer());
         if (!client.detectEndpoint()) {
+            String rejected = client.keyRejectedMessage();
+            if (rejected != null) {
+                throw CliException.failure(rejected);
+            }
             throw CliException.failure("LLM service is not running or not reachable. Start one with: camel infra run"
                                        + " ollama, or pass --url, --api-type and --api-key");
         }

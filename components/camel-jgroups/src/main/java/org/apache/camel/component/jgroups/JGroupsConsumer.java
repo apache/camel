@@ -18,7 +18,6 @@ package org.apache.camel.component.jgroups;
 
 import org.apache.camel.Processor;
 import org.apache.camel.support.DefaultConsumer;
-import org.jgroups.JChannel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -53,7 +52,8 @@ public class JGroupsConsumer extends DefaultConsumer {
         super.doStart();
         endpoint.verifyConsumerDeserializationGuard();
         LOG.debug("Connecting receiver: {} to the cluster: {}.", receiver, clusterName);
-        endpoint.getResolvedChannel().setReceiver(receiver);
+        // the channel can be used by the consumers of other endpoints or routes, which all receive its messages
+        endpoint.addReceiver(receiver);
         endpoint.connect();
         connected = true;
     }
@@ -61,11 +61,8 @@ public class JGroupsConsumer extends DefaultConsumer {
     @Override
     protected void doStop() throws Exception {
         LOG.debug("Closing connection to cluster: {} from receiver: {}.", clusterName, receiver);
-        JChannel channel = endpoint.getResolvedChannel();
-        if (channel != null && channel.getReceiver() == receiver) {
-            // only remove the receiver of this consumer, not the one of another consumer of the channel
-            channel.setReceiver(null);
-        }
+        // only remove the receiver of this consumer, not the ones of the other consumers of the channel
+        endpoint.removeReceiver(receiver);
         if (connected) {
             connected = false;
             endpoint.disconnect();

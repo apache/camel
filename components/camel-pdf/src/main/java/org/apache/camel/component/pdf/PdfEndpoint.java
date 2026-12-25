@@ -25,6 +25,7 @@ import org.apache.camel.Component;
 import org.apache.camel.Consumer;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
+import org.apache.camel.component.pdf.text.PdfUtils;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -96,6 +97,10 @@ public class PdfEndpoint extends DefaultEndpoint {
                 throw new IOException(String.format("Cannot use the fontFile %s: %s", fontFile, e.getMessage()), e);
             }
             pdfConfiguration.setFontFileContent(content);
+        } else if (fontFile == null && (pdfConfiguration.getOperation() == PdfOperation.create
+                || pdfConfiguration.getOperation() == PdfOperation.append)) {
+            // fail on an unknown font when the endpoint is created rather than with the first message
+            PdfUtils.toStandardFont(pdfConfiguration.getFont());
         }
     }
 

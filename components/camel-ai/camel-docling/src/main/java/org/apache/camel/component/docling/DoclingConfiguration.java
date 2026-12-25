@@ -77,7 +77,10 @@ public class DoclingConfiguration implements Cloneable {
     @Metadata(description = "Whether to pass --show-layout to the docling CLI, which draws the bounding boxes of the"
                             + " items on the page images. The docling CLI applies it only to the html_split_page output,"
                             + " which this component does not request. Not used with useDoclingServe.",
-              defaultValue = "false")
+              defaultValue = "false",
+              deprecationNote = "No effect: the docling CLI draws the layout only for the html_split_page output, which"
+                                + " this component does not request")
+    @Deprecated
     private boolean includeLayoutInfo = false;
 
     @UriParam(label = "security")
@@ -123,7 +126,8 @@ public class DoclingConfiguration implements Cloneable {
                             + " moved next to the input file. When the body is a String, byte[] or InputStream (temp input),"
                             + " the conversion fails because the output would be placed in the temp input directory, which"
                             + " is deleted when the exchange completes. Use contentInBody=true or set the"
-                            + " CamelDoclingOutputFilePath header instead."
+                            + " CamelDoclingOutputFilePath header instead. CONVERT_TO_JSON, EXTRACT_STRUCTURED_DATA and"
+                            + " EXTRACT_METADATA do not use it: they always read the JSON output and delete the file."
                             + " With the chunking operations, whether the body is the List of"
                             + " chunks instead of the ChunkDocumentResponse. The other docling-serve operations always"
                             + " return the content.",
@@ -569,6 +573,7 @@ public class DoclingConfiguration implements Cloneable {
         this.processTimeout = processTimeout;
     }
 
+    @Deprecated
     public boolean isIncludeLayoutInfo() {
         return includeLayoutInfo;
     }
@@ -578,6 +583,7 @@ public class DoclingConfiguration implements Cloneable {
      * The docling CLI applies it only to the html_split_page output, which this component does not request. Not used
      * with useDoclingServe.
      */
+    @Deprecated
     public void setIncludeLayoutInfo(boolean includeLayoutInfo) {
         this.includeLayoutInfo = includeLayoutInfo;
     }
@@ -656,8 +662,9 @@ public class DoclingConfiguration implements Cloneable {
      * in that directory, otherwise it is moved next to the input file. When the body is a String, byte[] or InputStream
      * (temp input), the conversion fails because the output would be placed in the temp input directory, which is
      * deleted when the exchange completes. Use contentInBody=true or set the CamelDoclingOutputFilePath header instead.
-     * With the chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The
-     * other docling-serve operations always return the content.
+     * CONVERT_TO_JSON, EXTRACT_STRUCTURED_DATA and EXTRACT_METADATA do not use it: they always read the JSON output and
+     * delete the file. With the chunking operations, whether the body is the List of chunks instead of the
+     * ChunkDocumentResponse. The other docling-serve operations always return the content.
      */
     public void setContentInBody(boolean contentInBody) {
         this.contentInBody = contentInBody;

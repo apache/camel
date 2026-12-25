@@ -149,9 +149,8 @@ public interface DfdlEndpointBuilderFactory {
         }
         /**
          * The name of the global element of the DFDL schema to use as the root
-         * of the infoset. It takes effect only when rootNamespace is set as
-         * well; otherwise Apache Daffodil uses the first global element
-         * declaration of the schema.
+         * of the infoset. When not set, Apache Daffodil uses the first global
+         * element declaration of the schema.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -165,9 +164,10 @@ public interface DfdlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The namespace of the root element set by rootElement. It takes effect
-         * only when rootElement is set as well, so a root element in no
-         * namespace cannot be selected.
+         * The namespace of the root element set by rootElement. When not set,
+         * Apache Daffodil infers the namespace from the schema, which works
+         * when only one global element has that name (in a namespace or in no
+         * namespace). It is used only when rootElement is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

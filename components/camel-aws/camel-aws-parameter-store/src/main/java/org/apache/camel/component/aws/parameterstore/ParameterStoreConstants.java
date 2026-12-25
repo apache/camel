@@ -78,12 +78,12 @@ public interface ParameterStoreConstants {
               javaType = "String")
     String PARAMETER_VALUE = "CamelAwsParameterStoreValue";
     /**
-     * The type of the parameter that putParameter creates: String, StringList or SecureString, in this exact case.
-     * Parameter Store requires it when it creates a parameter, and not when it updates one.
+     * The type of the parameter that putParameter creates: String, StringList or SecureString, in any case. Another
+     * value fails the exchange. Parameter Store requires it when it creates a parameter, and not when it updates one.
      */
     @Metadata(description = "The type of the parameter that putParameter creates: String, StringList or SecureString,"
-                            + " in this exact case. Parameter Store requires it when it creates a parameter, and not when it"
-                            + " updates one.",
+                            + " in any case. Another value fails the exchange. Parameter Store requires it when it creates a"
+                            + " parameter, and not when it updates one.",
               javaType = "String")
     String PARAMETER_TYPE = "CamelAwsParameterStoreType";
     /**
@@ -140,14 +140,14 @@ public interface ParameterStoreConstants {
               javaType = "String")
     String KMS_KEY_ID = "CamelAwsParameterStoreKmsKeyId";
     /**
-     * The tier of the parameter that putParameter creates or updates: Standard, Advanced or Intelligent-Tiering, in
-     * this exact case. If not set, Parameter Store uses the default tier of the account, which is Standard unless it
-     * was changed. An Advanced parameter cannot be changed back to Standard.
+     * The tier of the parameter that putParameter creates or updates: Standard, Advanced or Intelligent-Tiering, in any
+     * case. Another value fails the exchange. If not set, Parameter Store uses the default tier of the account, which
+     * is Standard unless it was changed. An Advanced parameter cannot be changed back to Standard.
      */
     @Metadata(description = "The tier of the parameter that putParameter creates or updates: Standard, Advanced or"
-                            + " Intelligent-Tiering, in this exact case. If not set, Parameter Store uses the default tier of"
-                            + " the account, which is Standard unless it was changed. An Advanced parameter cannot be"
-                            + " changed back to Standard.",
+                            + " Intelligent-Tiering, in any case. Another value fails the exchange. If not set, Parameter"
+                            + " Store uses the default tier of the account, which is Standard unless it was changed. An"
+                            + " Advanced parameter cannot be changed back to Standard.",
               javaType = "String")
     String PARAMETER_TIER = "CamelAwsParameterStoreTier";
 }

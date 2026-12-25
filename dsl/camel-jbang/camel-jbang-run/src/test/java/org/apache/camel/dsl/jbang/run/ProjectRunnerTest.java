@@ -608,6 +608,37 @@ class ProjectRunnerTest {
         return request;
     }
 
+    /**
+     * CAMEL-28408: a run of a directory with Spring Boot (or Quarkus) exported the application.properties of the
+     * current directory, so the properties of the directory were missing from the project.
+     */
+    @Test
+    void aSpringBootRunOfADirectoryExportsTheApplicationPropertiesOfTheDirectory() throws Exception {
+        Path demo = Files.createDirectories(dir.resolve("demo"));
+        Files.writeString(demo.resolve("hello.camel.yaml"), """
+                - from:
+                    uri: timer:hello
+                    steps:
+                      - log: "{{greeting}}"
+                """);
+        Files.writeString(demo.resolve("application.properties"), "greeting=hey\n");
+        RunRequest request = new RunRequest();
+        request.files.add(demo.toString());
+        request.runtime = RuntimeType.springBoot;
+        request.workDir = dir.resolve("work");
+
+        RunningIntegration integration = new ProjectRunner(context).start(request);
+        try {
+            List<String> cmd = started.get(0).command();
+            Path project = Path.of(cmd.get(cmd.indexOf("--file") + 1)).getParent();
+            assertThat(project.resolve("src/main/resources/application.properties")).content()
+                    .contains("greeting=hey");
+            assertThat(request.baseDir).isEqualTo(demo);
+        } finally {
+            integration.stop();
+        }
+    }
+
     private RunRequest request() {
         RunRequest request = new RunRequest();
         Path route = dir.resolve("hello.camel.yaml");

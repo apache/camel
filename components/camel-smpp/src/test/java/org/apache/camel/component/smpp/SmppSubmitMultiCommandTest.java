@@ -183,6 +183,62 @@ public class SmppSubmitMultiCommandTest {
     }
 
     @Test
+    public void executeWithDestAddrAsStringBooleanReplaceIfPresentFlagAndScheduleDeliveryTimeAsString() throws Exception {
+        Exchange exchange = new DefaultExchange(new DefaultCamelContext(), ExchangePattern.InOut);
+        exchange.getIn().setHeader(SmppConstants.COMMAND, "SubmitMulti");
+        exchange.getIn().setHeader(SmppConstants.ID, "1");
+        exchange.getIn().setHeader(SmppConstants.DEST_ADDR, "1919, 2020");
+        exchange.getIn().setHeader(SmppConstants.SCHEDULE_DELIVERY_TIME, "000000010000000R"); // in one hour
+        exchange.getIn().setHeader(SmppConstants.REPLACE_IF_PRESENT_FLAG, Boolean.TRUE);
+        exchange.getIn().setBody("short message body");
+        when(session.submitMultiple(eq("CMT"), eq(TypeOfNumber.UNKNOWN), eq(NumberingPlanIndicator.UNKNOWN), eq("1616"),
+                eq(new Address[] {
+                        new Address(TypeOfNumber.UNKNOWN, NumberingPlanIndicator.UNKNOWN, "1919"),
+                        new Address(TypeOfNumber.UNKNOWN, NumberingPlanIndicator.UNKNOWN, "2020") }),
+                eq(new ESMClass()), eq((byte) 0), eq((byte) 1), eq("000000010000000R"), (String) isNull(),
+                eq(new RegisteredDelivery(SMSCDeliveryReceipt.SUCCESS_FAILURE)),
+                eq(ReplaceIfPresentFlag.REPLACE), eq(DataCodings.newInstance((byte) 0)), eq((byte) 0),
+                eq("short message body".getBytes())))
+                .thenReturn(new SubmitMultiResult("1", null, null));
+
+        command.execute(exchange);
+
+        assertEquals(Collections.singletonList("1"), exchange.getMessage().getHeader(SmppConstants.ID));
+    }
+
+    @Test
+    public void executeWithSingleDestAddrAsString() throws Exception {
+        Exchange exchange = new DefaultExchange(new DefaultCamelContext(), ExchangePattern.InOut);
+        exchange.getIn().setHeader(SmppConstants.COMMAND, "SubmitMulti");
+        exchange.getIn().setHeader(SmppConstants.ID, "1");
+        exchange.getIn().setHeader(SmppConstants.DEST_ADDR, "1919");
+        exchange.getIn().setBody("short message body");
+        when(session.submitMultiple(eq("CMT"), eq(TypeOfNumber.UNKNOWN), eq(NumberingPlanIndicator.UNKNOWN), eq("1616"),
+                eq(new Address[] { new Address(TypeOfNumber.UNKNOWN, NumberingPlanIndicator.UNKNOWN, "1919") }),
+                eq(new ESMClass()), eq((byte) 0), eq((byte) 1), (String) isNull(), (String) isNull(),
+                eq(new RegisteredDelivery(SMSCDeliveryReceipt.SUCCESS_FAILURE)),
+                eq(ReplaceIfPresentFlag.DEFAULT), eq(DataCodings.newInstance((byte) 0)), eq((byte) 0),
+                eq("short message body".getBytes())))
+                .thenReturn(new SubmitMultiResult("1", null, null));
+
+        command.execute(exchange);
+
+        assertEquals(Collections.singletonList("1"), exchange.getMessage().getHeader(SmppConstants.ID));
+    }
+
+    @Test
+    public void executeWithoutDestAddrInTheHeaderFails() {
+        Exchange exchange = new DefaultExchange(new DefaultCamelContext(), ExchangePattern.InOut);
+        exchange.getIn().setHeader(SmppConstants.COMMAND, "SubmitMulti");
+        exchange.getIn().setHeader(SmppConstants.ID, "1");
+        exchange.getIn().setHeader(SmppConstants.DEST_ADDR, null);
+        exchange.getIn().setBody("short message body");
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> command.execute(exchange));
+        assertEquals("The CamelSmppDestAddr header has no destination address for SubmitMulti", e.getMessage());
+    }
+
+    @Test
     public void bodyWithSmscDefaultDataCodingNarrowedToCharset() throws Exception {
         final byte dataCoding = (byte) 0x00; /* SMSC-default */
         byte[] body = { (byte) 0xFF, 'A', 'B', (byte) 0x00, (byte) 0xFF, (byte) 0x7F, 'C', (byte) 0xFF };

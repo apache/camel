@@ -19,6 +19,7 @@ package org.apache.camel.component.web3j;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Message;
@@ -87,6 +88,7 @@ import org.web3j.protocol.core.methods.response.admin.AdminNodeInfo;
 import org.web3j.quorum.Quorum;
 import org.web3j.quorum.methods.request.PrivateTransaction;
 import org.web3j.quorum.methods.response.PrivatePayload;
+import org.web3j.utils.Numeric;
 
 import static org.apache.camel.component.web3j.Web3jHelper.toDefaultBlockParameter;
 
@@ -190,6 +192,14 @@ public class Web3jProducer extends HeaderSelectorProducer {
         }
     }
 
+    /**
+     * The operation name that ETH_PROTOCOL_VERSION had before, kept so that routes that use it keep working.
+     */
+    @InvokeOnHeader("ethProtocolVersion")
+    void ethProtocolVersionAlias(Message message) throws IOException {
+        ethProtocolVersion(message);
+    }
+
     @InvokeOnHeader(Web3jConstants.ETH_SYNCING)
     void ethSyncing(Message message) throws IOException {
         Request<?, EthSyncing> request = web3j.ethSyncing();
@@ -223,7 +233,7 @@ public class Web3jProducer extends HeaderSelectorProducer {
         }
     }
 
-    @InvokeOnHeader(Web3jConstants.ETH_HASHRATE)
+    @InvokeOnHeader(Web3jConstants.ETH_HASHRATE_OPERATION)
     void ethHashrate(Message message) throws IOException {
         Request<?, EthHashrate> request = web3j.ethHashrate();
         setRequestId(message, request);
@@ -232,6 +242,15 @@ public class Web3jProducer extends HeaderSelectorProducer {
         if (!hasError) {
             message.setBody(response.getHashrate());
         }
+    }
+
+    /**
+     * The ETH_HASHRATE constant is also the name of the hashrate header of ETH_SUBMIT_HASHRATE. Its value,
+     * CamelWeb3jEthHashrate, selects the ETH_HASHRATE operation too, so that routes that use it keep working.
+     */
+    @InvokeOnHeader(Web3jConstants.ETH_HASHRATE)
+    void ethHashrateAlias(Message message) throws IOException {
+        ethHashrate(message);
     }
 
     @InvokeOnHeader(Web3jConstants.ETH_GAS_PRICE)
@@ -250,7 +269,6 @@ public class Web3jProducer extends HeaderSelectorProducer {
         Request<?, EthAccounts> request = web3j.ethAccounts();
         setRequestId(message, request);
         EthAccounts response = request.send();
-        message.setBody(response.getAccounts());
         boolean hasError = checkForError(message, response);
         if (!hasError) {
             message.setBody(response.getAccounts());
@@ -394,7 +412,7 @@ public class Web3jProducer extends HeaderSelectorProducer {
     void ethSendTransaction(Message message) throws IOException {
         String fromAddress = message.getHeader(Web3jConstants.FROM_ADDRESS, configuration::getFromAddress, String.class);
         String toAddress = message.getHeader(Web3jConstants.TO_ADDRESS, configuration::getToAddress, String.class);
-        BigInteger nonce = message.getHeader(Web3jConstants.NONCE, configuration::getNonce, BigInteger.class);
+        BigInteger nonce = getNonce(message);
         BigInteger gasPrice = message.getHeader(Web3jConstants.GAS_PRICE, configuration::getGasPrice, BigInteger.class);
         BigInteger gasLimit = message.getHeader(Web3jConstants.GAS_LIMIT, configuration::getGasLimit, BigInteger.class);
         BigInteger value = message.getHeader(Web3jConstants.VALUE, configuration::getValue, BigInteger.class);
@@ -430,7 +448,7 @@ public class Web3jProducer extends HeaderSelectorProducer {
     void ethCall(Message message) throws IOException {
         String fromAddress = message.getHeader(Web3jConstants.FROM_ADDRESS, configuration::getFromAddress, String.class);
         String toAddress = message.getHeader(Web3jConstants.TO_ADDRESS, configuration::getToAddress, String.class);
-        BigInteger nonce = message.getHeader(Web3jConstants.NONCE, configuration::getNonce, BigInteger.class);
+        BigInteger nonce = getNonce(message);
         BigInteger gasPrice = message.getHeader(Web3jConstants.GAS_PRICE, configuration::getGasPrice, BigInteger.class);
         BigInteger gasLimit = message.getHeader(Web3jConstants.GAS_LIMIT, configuration::getGasLimit, BigInteger.class);
         BigInteger value = message.getHeader(Web3jConstants.VALUE, configuration::getValue, BigInteger.class);
@@ -632,8 +650,8 @@ public class Web3jProducer extends HeaderSelectorProducer {
                 message.getHeader(Web3jConstants.FROM_BLOCK, configuration::getFromBlock, String.class));
         DefaultBlockParameter toBlock
                 = toDefaultBlockParameter(message.getHeader(Web3jConstants.TO_BLOCK, configuration::getToBlock, String.class));
-        List<String> addresses = message.getHeader(Web3jConstants.ADDRESSES, configuration::getAddresses, List.class);
-        List<String> topics = message.getHeader(Web3jConstants.TOPICS, configuration::getTopics, List.class);
+        List<String> addresses = getList(message, Web3jConstants.ADDRESSES, configuration::getAddressesAsList);
+        List<String> topics = getList(message, Web3jConstants.TOPICS, configuration::getTopicsAsList);
 
         org.web3j.protocol.core.methods.request.EthFilter ethFilter
                 = Web3jEndpoint.buildEthFilter(fromBlock, toBlock, addresses, topics);
@@ -711,8 +729,8 @@ public class Web3jProducer extends HeaderSelectorProducer {
                 message.getHeader(Web3jConstants.FROM_BLOCK, configuration::getFromBlock, String.class));
         DefaultBlockParameter toBlock
                 = toDefaultBlockParameter(message.getHeader(Web3jConstants.TO_BLOCK, configuration::getToBlock, String.class));
-        List<String> addresses = message.getHeader(Web3jConstants.ADDRESSES, configuration::getAddresses, List.class);
-        List<String> topics = message.getHeader(Web3jConstants.TOPICS, configuration::getTopics, List.class);
+        List<String> addresses = getList(message, Web3jConstants.ADDRESSES, configuration::getAddressesAsList);
+        List<String> topics = getList(message, Web3jConstants.TOPICS, configuration::getTopicsAsList);
         org.web3j.protocol.core.methods.request.EthFilter ethFilter
                 = Web3jEndpoint.buildEthFilter(fromBlock, toBlock, addresses, topics);
 
@@ -738,7 +756,7 @@ public class Web3jProducer extends HeaderSelectorProducer {
 
     @InvokeOnHeader(Web3jConstants.ETH_SUBMIT_WORK)
     void ethSubmitWork(Message message) throws IOException {
-        String nonce = message.getHeader(Web3jConstants.NONCE, configuration::getNonce, String.class);
+        String nonce = getProofOfWorkNonce(message);
         String headerPowHash = message.getHeader(Web3jConstants.HEADER_POW_HASH, configuration::getHeaderPowHash, String.class);
         String mixDigest = message.getHeader(Web3jConstants.MIX_DIGEST, configuration::getMixDigest, String.class);
         Request<?, EthSubmitWork> request = web3j.ethSubmitWork(nonce, headerPowHash, mixDigest);
@@ -831,7 +849,7 @@ public class Web3jProducer extends HeaderSelectorProducer {
     void shhPost(Message message) throws IOException {
         String fromAddress = message.getHeader(Web3jConstants.FROM_ADDRESS, configuration::getFromAddress, String.class);
         String toAddress = message.getHeader(Web3jConstants.TO_ADDRESS, configuration::getToAddress, String.class);
-        List<String> topics = message.getHeader(Web3jConstants.TOPICS, configuration::getTopics, List.class);
+        List<String> topics = getList(message, Web3jConstants.TOPICS, configuration::getTopicsAsList);
         String data = message.getHeader(Web3jConstants.DATA, configuration::getData, String.class);
         BigInteger priority = message.getHeader(Web3jConstants.PRIORITY, configuration::getPriority, BigInteger.class);
         BigInteger ttl = message.getHeader(Web3jConstants.TTL, configuration::getTtl, BigInteger.class);
@@ -895,9 +913,14 @@ public class Web3jProducer extends HeaderSelectorProducer {
 
     @InvokeOnHeader(Web3jConstants.SHH_NEW_FILTER)
     void shhNewFilter(Message message) throws IOException {
-        String data = message.getHeader(Web3jConstants.DATA, configuration::getData, String.class);
-        List<String> topics = message.getHeader(Web3jConstants.TOPICS, configuration::getTopics, List.class);
-        ShhFilter shhFilter = Web3jEndpoint.buildShhFilter(data, topics);
+        // the identity that the messages are sent to; the data option was used before, and is still read when the
+        // toAddress option is not set
+        String toAddress = message.getHeader(Web3jConstants.TO_ADDRESS, configuration::getToAddress, String.class);
+        if (toAddress == null) {
+            toAddress = message.getHeader(Web3jConstants.DATA, configuration::getData, String.class);
+        }
+        List<String> topics = getList(message, Web3jConstants.TOPICS, configuration::getTopicsAsList);
+        ShhFilter shhFilter = Web3jEndpoint.buildShhFilter(toAddress, topics);
 
         Request<?, ShhNewFilter> request = web3j.shhNewFilter(shhFilter);
         setRequestId(message, request);
@@ -987,11 +1010,11 @@ public class Web3jProducer extends HeaderSelectorProducer {
         //the same as a regular transaction, but there is no gasPrice, instead there is optional privateFor
         String fromAddress = message.getHeader(Web3jConstants.FROM_ADDRESS, configuration::getFromAddress, String.class);
         String toAddress = message.getHeader(Web3jConstants.TO_ADDRESS, configuration::getToAddress, String.class);
-        BigInteger nonce = message.getHeader(Web3jConstants.NONCE, configuration::getNonce, BigInteger.class);
+        BigInteger nonce = getNonce(message);
         BigInteger gasLimit = message.getHeader(Web3jConstants.GAS_LIMIT, configuration::getGasLimit, BigInteger.class);
         BigInteger value = message.getHeader(Web3jConstants.VALUE, configuration::getValue, BigInteger.class);
         String data = message.getHeader(Web3jConstants.DATA, configuration::getData, String.class);
-        List<String> privateFor = message.getHeader(Web3jConstants.PRIVATE_FOR, configuration::getPrivateForAsList, List.class);
+        List<String> privateFor = getList(message, Web3jConstants.PRIVATE_FOR, configuration::getPrivateForAsList);
         String privateFrom = message.getHeader(Web3jConstants.PRIVATE_FROM, String.class);
         PrivateTransaction transaction
                 = new PrivateTransaction(fromAddress, nonce, gasLimit, toAddress, value, data, privateFrom, privateFor);
@@ -1003,6 +1026,45 @@ public class Web3jProducer extends HeaderSelectorProducer {
         if (!hasError) {
             message.setBody(response.getTransactionHash());
         }
+    }
+
+    /**
+     * A list from a header, which can be a List or a comma separated String, or else from the option.
+     */
+    @SuppressWarnings("unchecked")
+    private static List<String> getList(Message message, String header, Supplier<List<String>> option) {
+        Object value = message.getHeader(header);
+        if (value == null) {
+            return option.get();
+        }
+        if (value instanceof String str) {
+            return Web3jHelper.toList(str);
+        }
+        return message.getHeader(header, List.class);
+    }
+
+    /**
+     * The nonce of a transaction, in decimal or in hex with the 0x prefix.
+     */
+    private BigInteger getNonce(Message message) {
+        Object value = message.getHeader(Web3jConstants.NONCE, configuration::getNonce);
+        if (value instanceof String str) {
+            return Web3jHelper.toBigInteger(str);
+        }
+        return message.getHeader(Web3jConstants.NONCE, configuration::getNonce, BigInteger.class);
+    }
+
+    /**
+     * The proof-of-work nonce of ETH_SUBMIT_WORK, which eth_submitWork takes as 8 bytes in hex. A number is converted
+     * to hex.
+     */
+    private String getProofOfWorkNonce(Message message) {
+        Object value = message.getHeader(Web3jConstants.NONCE, configuration::getNonce);
+        if (value instanceof Number) {
+            BigInteger number = message.getHeader(Web3jConstants.NONCE, BigInteger.class);
+            return Numeric.toHexStringWithPrefixZeroPadded(number, 16);
+        }
+        return message.getHeader(Web3jConstants.NONCE, configuration::getNonce, String.class);
     }
 
     private void setRequestId(Message message, Request<?, ?> request) {
