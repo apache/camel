@@ -46,6 +46,7 @@ public class DropboxEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "newremotepath":
         case "newRemotePath": target.getConfiguration().setNewRemotePath(property(camelContext, java.lang.String.class, value)); return true;
         case "query": target.getConfiguration().setQuery(property(camelContext, java.lang.String.class, value)); return true;
+        case "recursive": target.getConfiguration().setRecursive(property(camelContext, boolean.class, value)); return true;
         case "refreshtoken":
         case "refreshToken": target.getConfiguration().setRefreshToken(property(camelContext, java.lang.String.class, value)); return true;
         case "remotepath":
@@ -85,6 +86,7 @@ public class DropboxEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "newremotepath":
         case "newRemotePath": return java.lang.String.class;
         case "query": return java.lang.String.class;
+        case "recursive": return boolean.class;
         case "refreshtoken":
         case "refreshToken": return java.lang.String.class;
         case "remotepath":
@@ -125,6 +127,7 @@ public class DropboxEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "newremotepath":
         case "newRemotePath": return target.getConfiguration().getNewRemotePath();
         case "query": return target.getConfiguration().getQuery();
+        case "recursive": return target.getConfiguration().isRecursive();
         case "refreshtoken":
         case "refreshToken": return target.getConfiguration().getRefreshToken();
         case "remotepath":

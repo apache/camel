@@ -35,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class Rekognition2ProducerTest extends CamelTestSupport {
@@ -147,6 +148,52 @@ public class Rekognition2ProducerTest extends CamelTestSupport {
 
         IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, exchange.getException());
         assertTrue(cause.getMessage().startsWith("The CamelAwsRekognitionDetectionAttributes header must hold String or"),
+                cause.getMessage());
+    }
+
+    @Test
+    public void detectLabelsWithStringFeaturesTest() {
+        Exchange exchange = template.send("direct:detectLabels", e -> {
+            e.getIn().setHeader(Rekognition2Constants.IMAGE, Image.builder().build());
+            e.getIn().setHeader(Rekognition2Constants.FEATURES, List.of("GENERAL_LABELS", "IMAGE_PROPERTIES"));
+        });
+
+        assertNull(exchange.getException());
+        assertEquals(List.of(DetectLabelsFeatureName.GENERAL_LABELS, DetectLabelsFeatureName.IMAGE_PROPERTIES),
+                clientMock.lastDetectLabelsRequest.features());
+    }
+
+    @Test
+    public void detectLabelsWithFeatureValuesTest() {
+        Exchange exchange = template.send("direct:detectLabels", e -> {
+            e.getIn().setHeader(Rekognition2Constants.IMAGE, Image.builder().build());
+            e.getIn().setHeader(Rekognition2Constants.FEATURES, List.of(DetectLabelsFeatureName.IMAGE_PROPERTIES));
+        });
+
+        assertNull(exchange.getException());
+        assertEquals(List.of(DetectLabelsFeatureName.IMAGE_PROPERTIES), clientMock.lastDetectLabelsRequest.features());
+    }
+
+    @Test
+    public void detectLabelsWithCommaSeparatedFeaturesTest() {
+        Exchange exchange = template.send("direct:detectLabels", e -> {
+            e.getIn().setHeader(Rekognition2Constants.IMAGE, Image.builder().build());
+            e.getIn().setHeader(Rekognition2Constants.FEATURES, "GENERAL_LABELS, IMAGE_PROPERTIES");
+        });
+
+        assertNull(exchange.getException());
+        assertEquals(List.of("GENERAL_LABELS", "IMAGE_PROPERTIES"), clientMock.lastDetectLabelsRequest.featuresAsStrings());
+    }
+
+    @Test
+    public void detectLabelsWithWrongFeaturesTypeTest() {
+        Exchange exchange = template.send("direct:detectLabels", e -> {
+            e.getIn().setHeader(Rekognition2Constants.IMAGE, Image.builder().build());
+            e.getIn().setHeader(Rekognition2Constants.FEATURES, List.of(Attribute.ALL));
+        });
+
+        IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(cause.getMessage().startsWith("The CamelAwsRekognitionFeatures header must hold String or"),
                 cause.getMessage());
     }
 

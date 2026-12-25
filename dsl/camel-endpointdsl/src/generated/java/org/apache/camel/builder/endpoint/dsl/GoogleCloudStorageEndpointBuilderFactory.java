@@ -2053,14 +2053,12 @@ public interface GoogleCloudStorageEndpointBuilderFactory {
             return "CamelGoogleCloudStorageDownloadLinkExpirationTime";
         }
         /**
-         * The size of the object in bytes, set by the consumer and getObject.
-         * On upload, the value, or the length of the body when it is not set,
-         * is stored in the custom metadata of the object under the key
-         * Content-Length.
+         * The size of the object in bytes, set by the consumer (and the
+         * getObject operation).
          * 
          * The option is a: {@code Long} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code
          * GoogleCloudStorageContentLength}.

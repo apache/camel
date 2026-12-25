@@ -219,9 +219,14 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             isXml = contentType.toLowerCase(Locale.ENGLISH).contains("xml");
             isJson = contentType.toLowerCase(Locale.ENGLISH).contains("json");
         }
+        boolean form = isForm(contentType);
+        if (form) {
+            isXml = false;
+            isJson = false;
+        }
         // if content type could not tell us if it was json or xml, then fallback to if the binding was configured with
         // that information in the consumes
-        if (!isXml && !isJson) {
+        if (!form && !isXml && !isJson) {
             isXml = consumes != null && consumes.toLowerCase(Locale.ENGLISH).contains("xml");
             isJson = consumes != null && consumes.toLowerCase(Locale.ENGLISH).contains("json");
         }
@@ -261,6 +266,12 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, error.statusCode());
             exchange.getMessage().setBody(error.body());
             exchange.setRouteStop(true);
+            return;
+        }
+
+        if (form) {
+            // a form is not json or xml, so keep the body as the consumer set it, and only bind the answer
+            state.put(STATE_KEY_DO_MARSHAL, jsonUnmarshal == null && xmlUnmarshal != null ? STATE_XML : STATE_JSON);
             return;
         }
 
@@ -356,6 +367,14 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             }
         }
 
+    }
+
+    private static boolean isForm(String contentType) {
+        if (contentType == null) {
+            return false;
+        }
+        String type = contentType.trim().toLowerCase(Locale.ENGLISH);
+        return type.startsWith("multipart/") || type.startsWith("application/x-www-form-urlencoded");
     }
 
     private void marshal(Exchange exchange, Map<String, Object> state) {

@@ -21,6 +21,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 
+import com.ibm.cloud.objectstorage.AmazonServiceException;
 import com.ibm.cloud.objectstorage.services.s3.AmazonS3;
 import com.ibm.cloud.objectstorage.services.s3.model.CopyObjectRequest;
 import com.ibm.cloud.objectstorage.services.s3.model.DeleteObjectRequest;
@@ -57,6 +58,14 @@ public class IBMCOSConsumer extends ScheduledBatchPollingConsumer {
     }
 
     @Override
+    protected void doStart() throws Exception {
+        if (getConfiguration().isMoveAfterRead() && ObjectHelper.isEmpty(getConfiguration().getDestinationBucket())) {
+            throw new IllegalArgumentException("moveAfterRead requires the destinationBucket option to be set");
+        }
+        super.doStart();
+    }
+
+    @Override
     protected int poll() throws Exception {
         // must reset for each poll
         shutdownRunningTask = null;
@@ -77,6 +86,16 @@ public class IBMCOSConsumer extends ScheduledBatchPollingConsumer {
 
                     S3Object s3Object = getCosClient().getObject(new GetObjectRequest(bucketName, fileName));
                     exchanges = createExchanges(s3Object, fileName);
+                } catch (AmazonServiceException e) {
+                    // the object is not consumed by this poll
+                    removeInProgress(fileName);
+                    if (!isNoSuchKey(e)) {
+                        throw e;
+                    }
+                    // the object does not exist (yet, or any more as it was deleted or moved after it was read)
+                    LOG.trace("Object {} does not exist in bucket [{}], so there is nothing to consume", fileName,
+                            bucketName);
+                    exchanges = new LinkedList<>();
                 } catch (Exception e) {
                     // the object is not consumed by this poll
                     removeInProgress(fileName);
@@ -328,6 +347,10 @@ public class IBMCOSConsumer extends ScheduledBatchPollingConsumer {
             destinationKey = destinationKey + getConfiguration().getDestinationBucketSuffix();
         }
         return destinationKey;
+    }
+
+    private static boolean isNoSuchKey(AmazonServiceException e) {
+        return e.getStatusCode() == 404 && "NoSuchKey".equals(e.getErrorCode());
     }
 
     private boolean isFolder(S3ObjectSummary s3ObjectSummary) {
