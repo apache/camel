@@ -34,8 +34,6 @@ public class VertxHttpComponentConfigurer extends PropertyConfigurerSupport impl
         case "headerFilterStrategy": target.setHeaderFilterStrategy(property(camelContext, org.apache.camel.spi.HeaderFilterStrategy.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
-        case "pooloptions":
-        case "poolOptions": target.setPoolOptions(property(camelContext, io.vertx.core.http.PoolOptions.class, value)); return true;
         case "proxyhost":
         case "proxyHost": target.setProxyHost(property(camelContext, java.lang.String.class, value)); return true;
         case "proxypassword":
@@ -82,8 +80,6 @@ public class VertxHttpComponentConfigurer extends PropertyConfigurerSupport impl
         case "headerFilterStrategy": return org.apache.camel.spi.HeaderFilterStrategy.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
-        case "pooloptions":
-        case "poolOptions": return io.vertx.core.http.PoolOptions.class;
         case "proxyhost":
         case "proxyHost": return java.lang.String.class;
         case "proxypassword":
@@ -131,8 +127,6 @@ public class VertxHttpComponentConfigurer extends PropertyConfigurerSupport impl
         case "headerFilterStrategy": return target.getHeaderFilterStrategy();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
-        case "pooloptions":
-        case "poolOptions": return target.getPoolOptions();
         case "proxyhost":
         case "proxyHost": return target.getProxyHost();
         case "proxypassword":

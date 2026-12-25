@@ -24,7 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpServer;
-import io.vertx.core.http.PoolOptions;
+import io.vertx.ext.web.client.WebClientOptions;
+import org.apache.camel.ProducerTemplate;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.Test;
 
@@ -34,40 +35,39 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class VertxHttpPoolOptionsTest {
 
     @Test
-    public void testComponentPoolOptionsAreInherited() throws Exception {
+    public void testDefaultPoolOptions() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
-            PoolOptions componentPoolOptions = new PoolOptions().setHttp1MaxSize(17);
-            VertxHttpComponent component = new VertxHttpComponent();
-            component.setPoolOptions(componentPoolOptions);
-            context.addComponent("vertx-http", component);
+            context.addComponent("vertx-http", new VertxHttpComponent());
             context.start();
 
             VertxHttpEndpoint endpoint = context.getEndpoint(
-                    "vertx-http:http://localhost:8080/component-pool",
+                    "vertx-http:http://localhost:8080/default-pool",
                     VertxHttpEndpoint.class);
             endpoint.start();
 
-            assertEquals(17, endpoint.getConfiguration().getPoolOptions().getHttp1MaxSize());
+            VertxHttpConfiguration configuration = endpoint.getConfiguration();
+            assertEquals(5, configuration.getMaxPoolSize());
+            assertEquals(-1, configuration.getMaxWaitQueueSize());
+            assertEquals(0L, configuration.getMaxPoolLifetime());
         }
     }
 
     @Test
-    public void testEndpointPoolOptionsOverrideComponentPoolOptions() throws Exception {
+    public void testEndpointPoolOptions() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
-            PoolOptions componentPoolOptions = new PoolOptions().setHttp1MaxSize(17);
-            PoolOptions endpointPoolOptions = new PoolOptions().setHttp1MaxSize(23);
-            VertxHttpComponent component = new VertxHttpComponent();
-            component.setPoolOptions(componentPoolOptions);
-            context.addComponent("vertx-http", component);
-            context.getRegistry().bind("endpointPoolOptions", endpointPoolOptions);
+            context.addComponent("vertx-http", new VertxHttpComponent());
             context.start();
 
             VertxHttpEndpoint endpoint = context.getEndpoint(
-                    "vertx-http:http://localhost:8080/endpoint-pool?poolOptions=#endpointPoolOptions",
+                    "vertx-http:http://localhost:8080/custom-pool"
+                                                             + "?maxPoolSize=17&maxWaitQueueSize=23&maxPoolLifetime=30000",
                     VertxHttpEndpoint.class);
             endpoint.start();
 
-            assertEquals(23, endpoint.getConfiguration().getPoolOptions().getHttp1MaxSize());
+            VertxHttpConfiguration configuration = endpoint.getConfiguration();
+            assertEquals(17, configuration.getMaxPoolSize());
+            assertEquals(23, configuration.getMaxWaitQueueSize());
+            assertEquals(30000L, configuration.getMaxPoolLifetime());
         }
     }
 
@@ -98,26 +98,26 @@ public class VertxHttpPoolOptionsTest {
             try (DefaultCamelContext context = new DefaultCamelContext()) {
                 VertxHttpComponent component = new VertxHttpComponent();
                 component.setVertx(vertx);
-                component.setPoolOptions(new PoolOptions().setHttp1MaxSize(20));
+                // PoolOptions are separate from WebClientOptions in Vert.x 5 and must
+                // still be applied when a custom WebClientOptions instance is supplied.
+                component.setWebClientOptions(new WebClientOptions());
                 context.addComponent("vertx-http", component);
                 context.start();
 
-                VertxHttpEndpoint endpoint = context.getEndpoint(
-                        "vertx-http:http://127.0.0.1:" + port + "/pool-test",
-                        VertxHttpEndpoint.class);
-                endpoint.start();
-
-                List<CompletableFuture<?>> requests = new ArrayList<>();
-                for (int i = 0; i < 20; i++) {
-                    requests.add(endpoint.getWebClient()
-                            .get(port, "127.0.0.1", "/pool-test")
-                            .send()
-                            .toCompletionStage()
-                            .toCompletableFuture());
+                ProducerTemplate template = context.createProducerTemplate();
+                try {
+                    template.start();
+                    String endpointUri = "vertx-http:http://127.0.0.1:" + port
+                                         + "/pool-test?maxPoolSize=20";
+                    List<CompletableFuture<Object>> requests = new ArrayList<>();
+                    for (int i = 0; i < 20; i++) {
+                        requests.add(template.asyncRequestBody(endpointUri, null));
+                    }
+                    CompletableFuture.allOf(requests.toArray(new CompletableFuture<?>[0]))
+                            .get(15, TimeUnit.SECONDS);
+                } finally {
+                    template.stop();
                 }
-
-                CompletableFuture.allOf(requests.toArray(new CompletableFuture<?>[0]))
-                        .get(15, TimeUnit.SECONDS);
             }
 
             assertTrue(maximumInFlight.get() > 5,

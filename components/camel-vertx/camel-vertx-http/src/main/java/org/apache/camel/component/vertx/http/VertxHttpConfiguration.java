@@ -137,9 +137,18 @@ public class VertxHttpConfiguration {
                             + " tracingPolicy and proxy options are not applied: set them on these options instead. When"
                             + " not set, the options of the component are used.")
     private WebClientOptions webClientOptions;
-    @UriParam(label = "producer",
-              description = "Custom options for configuring the Vert.x HTTP connection pool.")
-    private PoolOptions poolOptions;
+    @UriParam(label = "producer,advanced", defaultValue = "5",
+              description = "The maximum number of HTTP/1.x connections per host in the connection pool of the endpoint."
+                            + " More requests wait for a free connection. Applied also when webClientOptions is set.")
+    private int maxPoolSize = PoolOptions.DEFAULT_MAX_POOL_SIZE;
+    @UriParam(label = "producer,advanced", defaultValue = "-1",
+              description = "The maximum number of requests that wait for a free connection of the pool, -1 for no limit."
+                            + " Applied also when webClientOptions is set.")
+    private int maxWaitQueueSize = PoolOptions.DEFAULT_MAX_WAIT_QUEUE_SIZE;
+    @UriParam(label = "producer,advanced", defaultValue = "0", javaType = "java.time.Duration",
+              description = "The maximum lifetime of a connection in the pool, in milliseconds; 0 disables the maximum lifetime."
+                            + " Applied also when webClientOptions is set.")
+    private long maxPoolLifetime = PoolOptions.DEFAULT_MAXIMUM_LIFETIME;
     @UriParam(label = "producer",
               description = "Whether to send a file body (a java.io.File, a java.nio.file.Path or the file of a file based"
                             + " component) as a multipart/form-data upload with one part, named by multipartUploadName."
@@ -447,14 +456,39 @@ public class VertxHttpConfiguration {
     }
 
     /**
-     * Custom options for configuring the Vert.x HTTP connection pool.
+     * The maximum number of HTTP/1.x connections per host in the connection pool of the endpoint. More requests wait
+     * for a free connection. Applied also when webClientOptions is set.
      */
-    public void setPoolOptions(PoolOptions poolOptions) {
-        this.poolOptions = poolOptions;
+    public void setMaxPoolSize(int maxPoolSize) {
+        this.maxPoolSize = maxPoolSize;
     }
 
-    public PoolOptions getPoolOptions() {
-        return poolOptions;
+    public int getMaxPoolSize() {
+        return maxPoolSize;
+    }
+
+    /**
+     * The maximum number of requests that wait for a free connection of the pool, -1 for no limit. Applied also when
+     * webClientOptions is set.
+     */
+    public void setMaxWaitQueueSize(int maxWaitQueueSize) {
+        this.maxWaitQueueSize = maxWaitQueueSize;
+    }
+
+    public int getMaxWaitQueueSize() {
+        return maxWaitQueueSize;
+    }
+
+    /**
+     * The maximum lifetime of a connection in the pool, in milliseconds; 0 disables the maximum lifetime. Applied also
+     * when webClientOptions is set.
+     */
+    public void setMaxPoolLifetime(long maxPoolLifetime) {
+        this.maxPoolLifetime = maxPoolLifetime;
+    }
+
+    public long getMaxPoolLifetime() {
+        return maxPoolLifetime;
     }
 
     public SSLContextParameters getSslContextParameters() {

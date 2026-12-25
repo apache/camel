@@ -40,14 +40,18 @@ public class VertxHttpEndpointConfigurer extends PropertyConfigurerSupport imple
         case "httpMethod": target.getConfiguration().setHttpMethod(property(camelContext, io.vertx.core.http.HttpMethod.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
+        case "maxpoollifetime":
+        case "maxPoolLifetime": target.getConfiguration().setMaxPoolLifetime(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "maxpoolsize":
+        case "maxPoolSize": target.getConfiguration().setMaxPoolSize(property(camelContext, int.class, value)); return true;
+        case "maxwaitqueuesize":
+        case "maxWaitQueueSize": target.getConfiguration().setMaxWaitQueueSize(property(camelContext, int.class, value)); return true;
         case "multipartupload":
         case "multipartUpload": target.getConfiguration().setMultipartUpload(property(camelContext, boolean.class, value)); return true;
         case "multipartuploadname":
         case "multipartUploadName": target.getConfiguration().setMultipartUploadName(property(camelContext, java.lang.String.class, value)); return true;
         case "okstatuscoderange":
         case "okStatusCodeRange": target.getConfiguration().setOkStatusCodeRange(property(camelContext, java.lang.String.class, value)); return true;
-        case "pooloptions":
-        case "poolOptions": target.getConfiguration().setPoolOptions(property(camelContext, io.vertx.core.http.PoolOptions.class, value)); return true;
         case "proxyhost":
         case "proxyHost": target.getConfiguration().setProxyHost(property(camelContext, java.lang.String.class, value)); return true;
         case "proxypassword":
@@ -104,14 +108,18 @@ public class VertxHttpEndpointConfigurer extends PropertyConfigurerSupport imple
         case "httpMethod": return io.vertx.core.http.HttpMethod.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
+        case "maxpoollifetime":
+        case "maxPoolLifetime": return long.class;
+        case "maxpoolsize":
+        case "maxPoolSize": return int.class;
+        case "maxwaitqueuesize":
+        case "maxWaitQueueSize": return int.class;
         case "multipartupload":
         case "multipartUpload": return boolean.class;
         case "multipartuploadname":
         case "multipartUploadName": return java.lang.String.class;
         case "okstatuscoderange":
         case "okStatusCodeRange": return java.lang.String.class;
-        case "pooloptions":
-        case "poolOptions": return io.vertx.core.http.PoolOptions.class;
         case "proxyhost":
         case "proxyHost": return java.lang.String.class;
         case "proxypassword":
@@ -169,14 +177,18 @@ public class VertxHttpEndpointConfigurer extends PropertyConfigurerSupport imple
         case "httpMethod": return target.getConfiguration().getHttpMethod();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
+        case "maxpoollifetime":
+        case "maxPoolLifetime": return target.getConfiguration().getMaxPoolLifetime();
+        case "maxpoolsize":
+        case "maxPoolSize": return target.getConfiguration().getMaxPoolSize();
+        case "maxwaitqueuesize":
+        case "maxWaitQueueSize": return target.getConfiguration().getMaxWaitQueueSize();
         case "multipartupload":
         case "multipartUpload": return target.getConfiguration().isMultipartUpload();
         case "multipartuploadname":
         case "multipartUploadName": return target.getConfiguration().getMultipartUploadName();
         case "okstatuscoderange":
         case "okStatusCodeRange": return target.getConfiguration().getOkStatusCodeRange();
-        case "pooloptions":
-        case "poolOptions": return target.getConfiguration().getPoolOptions();
         case "proxyhost":
         case "proxyHost": return target.getConfiguration().getProxyHost();
         case "proxypassword":

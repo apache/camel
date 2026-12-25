@@ -23,7 +23,7 @@ public class VertxHttpEndpointUriFactory extends org.apache.camel.support.compon
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(30);
+        Set<String> props = new HashSet<>(32);
         props.add("basicAuthPassword");
         props.add("basicAuthUsername");
         props.add("bearerToken");
@@ -35,10 +35,12 @@ public class VertxHttpEndpointUriFactory extends org.apache.camel.support.compon
         props.add("httpMethod");
         props.add("httpUri");
         props.add("lazyStartProducer");
+        props.add("maxPoolLifetime");
+        props.add("maxPoolSize");
+        props.add("maxWaitQueueSize");
         props.add("multipartUpload");
         props.add("multipartUploadName");
         props.add("okStatusCodeRange");
-        props.add("poolOptions");
         props.add("proxyHost");
         props.add("proxyPassword");
         props.add("proxyPort");

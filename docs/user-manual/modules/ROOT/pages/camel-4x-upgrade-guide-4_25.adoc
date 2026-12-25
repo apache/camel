@@ -223,6 +223,18 @@ To call another host with a login, put its URL in the endpoint URI, for example 
 credentials on that endpoint. Credentials set on the component apply to every vertx-http endpoint, including the
 endpoints that `toD` creates.
 
+=== camel-vertx-http - the size of the connection pool can be configured again
+
+Vert.x 5 moved HTTP connection pool settings out of `WebClientOptions`. The default maximum is 5 HTTP/1.x
+connections per host. The `vertx-http` producer now provides endpoint options to configure the pool:
+
+- `maxPoolSize` sets the maximum number of HTTP/1.x connections per host (5 by default).
+- `maxWaitQueueSize` sets the maximum number of requests waiting for a free connection (-1 means no limit).
+- `maxPoolLifetime` sets the maximum lifetime of a pooled connection in milliseconds (0 means no limit).
+
+These options are applied even when `webClientOptions` is configured. For example, set `maxPoolSize=100` on the
+endpoint URI to allow up to 100 HTTP/1.x connections per host.
+
 === camel-fhir
 
 The `camel-fhir` component has the following behavior changes in Camel 4.25:
