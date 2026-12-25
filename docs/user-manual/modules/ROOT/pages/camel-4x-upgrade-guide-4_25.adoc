@@ -5201,3 +5201,8 @@ endpoint started, and then every query failed.
 A consumer whose `sessionID` ends with a session qualifier, such as `FIX.4.4:MARKET->TRADER:q1`, now receives only the
 events of the sessions with that qualifier. Before, the qualifier was not compared, and the consumer also received the
 events of the sessions with another qualifier or none. A `sessionID` without a qualifier still matches every qualifier.
+
+=== camel-sjms - replyToType=Temporary with replyTo fails at startup
+
+On `camel-sjms` and `camel-sjms2`, a producer with `replyToType=Temporary` together with `replyTo` now fails when it
+starts, instead of at the first request-reply message. Remove `replyToType`, or set it to `Exclusive`.

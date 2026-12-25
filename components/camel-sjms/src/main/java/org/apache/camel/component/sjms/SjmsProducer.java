@@ -81,6 +81,8 @@ public class SjmsProducer extends DefaultAsyncProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        // fail fast on an invalid replyTo configuration, instead of at the first request/reply message
+        validateReplyToType();
         if (endpoint.isTestConnectionOnStartup()) {
             testConnectionOnStartup();
         }
@@ -116,16 +118,8 @@ public class SjmsProducer extends DefaultAsyncProducer {
                     if (ac != null) {
                         Thread.currentThread().setContextClassLoader(ac);
                     }
-                    // validate that replyToType and replyTo is configured accordingly
-                    if (endpoint.getReplyToType() != null) {
-                        // setting temporary with a fixed replyTo is not supported
-                        if (endpoint.getReplyTo() != null && endpoint.getReplyToType().equals(ReplyToType.Temporary)) {
-                            throw new IllegalArgumentException(
-                                    "ReplyToType " + ReplyToType.Temporary
-                                                               + " is not supported when replyTo " + endpoint.getReplyTo()
-                                                               + " is also configured.");
-                        }
-                    }
+                    // validate that replyToType and replyTo is configured accordingly (also checked on start)
+                    validateReplyToType();
 
                     if (endpoint.getReplyTo() != null) {
                         replyManager = createReplyManager(endpoint.getReplyTo());
@@ -146,6 +140,16 @@ public class SjmsProducer extends DefaultAsyncProducer {
             } finally {
                 lock.unlock();
             }
+        }
+    }
+
+    private void validateReplyToType() {
+        // setting temporary with a fixed replyTo is not supported
+        if (endpoint.getReplyTo() != null && endpoint.getReplyToType() == ReplyToType.Temporary) {
+            throw new IllegalArgumentException(
+                    "ReplyToType " + ReplyToType.Temporary + " is not supported when replyTo " + endpoint.getReplyTo()
+                                               + " is also configured. Remove replyToType, or set it to "
+                                               + ReplyToType.Exclusive + ".");
         }
     }
 

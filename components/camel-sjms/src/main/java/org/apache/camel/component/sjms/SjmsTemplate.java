@@ -86,6 +86,14 @@ public class SjmsTemplate {
         }
     }
 
+    /**
+     * Sets the delivery mode used when sending with explicit QoS, or with preserveMessageQos for a message without the
+     * JMSDeliveryMode header. Unlike {@link #setQoSSettings(int, int, long)}, it does not turn explicit QoS on.
+     */
+    public void setDeliveryMode(int deliveryMode) {
+        this.deliveryMode = deliveryMode;
+    }
+
     public void setExplicitQosEnabled(boolean explicitQosEnabled) {
         this.explicitQosEnabled = explicitQosEnabled;
     }
@@ -154,8 +162,8 @@ public class SjmsTemplate {
             public void onClose(Connection connection, Session session) {
                 try {
                     if (transacted) {
-                        // defer closing till end of UoW
-                        TransactionOnCompletion toc = new TransactionOnCompletion(session, this.message);
+                        // defer closing till end of UoW, the connection was created for this send so close it too
+                        TransactionOnCompletion toc = new TransactionOnCompletion(connection, session, this.message);
                         if (!exchange.getExchangeExtension().containsOnCompletion(toc)) {
                             exchange.getExchangeExtension().addOnCompletion(toc);
                         }
