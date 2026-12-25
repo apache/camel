@@ -45,7 +45,9 @@ public final class YamlLines {
      * The endpoint uri of a YAML line (uri:, or the compact from:, to:, toD:, poll:...) as YAML reads it, or null when
      * the line has none. A value in quotes is read whole and unquoted, as YAML reads it: "file:in?include=.*\\.xml" is
      * the regex .*\.xml, and a value in single quotes is a uri like any other (CAMEL-28477). A value without quotes is
-     * read up to its first space, and so is a value whose quote closes on a later line (and a uri being typed).
+     * read to the end of the line, without the comment that may follow it, as YAML reads a plain scalar: sql:select *
+     * from t?outputType=SelectOne is one uri (CAMEL-28555). A value whose quote closes on a later line (and a uri being
+     * typed) is read up to its first space.
      */
     public static String endpointUri(String line) {
         if (line == null || line.isBlank() || line.trim().startsWith("#")) {
@@ -62,10 +64,56 @@ public final class YamlLines {
         } else if (value.startsWith("\"") || value.startsWith("'")) {
             uri = firstWord(value.substring(1), value.charAt(0));
         } else {
-            uri = firstWord(value, '"');
+            uri = stripComment(value);
         }
         Matcher scheme = URI_PREFIX.matcher(uri);
         return scheme.lookingAt() ? scheme.group() : null;
+    }
+
+    /**
+     * The endpoint uri of line {@code lineIdx}, as {@link #endpointUri(String)}, with the lines that continue a value
+     * without quotes: YAML reads the following lines indented deeper than its key as part of the value, joined by one
+     * space, up to a comment, a blank line or a line that is not indented deeper (CAMEL-28555).
+     */
+    public static String endpointUri(String[] lines, int lineIdx) {
+        String line = lines[lineIdx];
+        String uri = endpointUri(line);
+        if (uri == null) {
+            return null;
+        }
+        Matcher m = YAML_ENDPOINT_KEY.matcher(line);
+        String value = m.find() ? line.substring(m.end()).strip() : "";
+        if (value.startsWith("\"") || value.startsWith("'") || !stripComment(value).equals(value)) {
+            // a quoted value, or a value that a comment ends
+            return uri;
+        }
+        int keyColumn = keyColumn(line);
+        StringBuilder sb = new StringBuilder(uri);
+        for (int j = lineIdx + 1; j < lines.length; j++) {
+            String next = lines[j];
+            String trimmed = next.strip();
+            if (trimmed.isEmpty() || trimmed.startsWith("#") || countLeadingSpaces(next) <= keyColumn) {
+                break;
+            }
+            String part = stripComment(trimmed);
+            sb.append(' ').append(part);
+            if (!part.equals(trimmed)) {
+                break;
+            }
+        }
+        return sb.toString();
+    }
+
+    /** The column of the key of a line: after the indentation and the - of a sequence entry. */
+    private static int keyColumn(String line) {
+        int i = countLeadingSpaces(line);
+        if (line.startsWith("- ", i)) {
+            i += 2;
+            while (i < line.length() && line.charAt(i) == ' ') {
+                i++;
+            }
+        }
+        return i;
     }
 
     /** Whether the value is a quoted scalar that closes on the line: "..." or '...', with what may follow it. */
