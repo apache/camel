@@ -371,6 +371,24 @@ The camel.security supports 6 options, which are listed below.
 |===
 
 
+=== Camel Jasypt configurations
+The camel.security.jasypt supports 9 options, which are listed below.
+
+[width="100%",cols="2,5,^1,2",options="header"]
+|===
+| Name | Description | Default | Type
+| `camel.security.jasypt.algorithm` | The algorithm to decrypt with. The default with Spring Boot is PBEWITHHMACSHA256ANDAES_256; set this option when the same encrypted values are used on several runtimes. | PBEWithMD5AndDES | String
+| `camel.security.jasypt.earlyDecryptionEnabled` | Whether to decrypt the encrypted values of the Camel options too (such as camel.component.kafka.sasl-jaas-config=ENC(...)), and not only the values used with property placeholders. The default with Spring Boot is false. | true | boolean
+| `camel.security.jasypt.enabled` | Whether to use camel-jasypt to decrypt the encrypted values (ENC(...)), when a camel.security.jasypt option is set. | true | boolean
+| `camel.security.jasypt.ivGeneratorClassName` | The class name of a custom initialization vector generator (org.jasypt.iv.IvGenerator). |  | String
+| `camel.security.jasypt.password` | The master password to decrypt the encrypted values with. It can be looked up from an OS environment variable (sysenv:NAME) or a JVM system property (sys:NAME), which is recommended, so the password is not in the configuration. |  | String
+| `camel.security.jasypt.providerName` | The name of the security provider of the algorithm, when not the default provider of the JVM. |  | String
+| `camel.security.jasypt.randomIvGeneratorAlgorithm` | The algorithm of the random initialization vector generator, which is used for the algorithms with AES (such as PBEWITHHMACSHA256ANDAES_256). | SHA1PRNG | String
+| `camel.security.jasypt.randomSaltGeneratorAlgorithm` | The algorithm of the random salt generator. | SHA1PRNG | String
+| `camel.security.jasypt.saltGeneratorClassName` | The class name of a custom salt generator (org.jasypt.salt.SaltGenerator). |  | String
+|===
+
+
 === Camel SSL configurations
 The camel.ssl supports 29 options, which are listed below.
 
@@ -546,15 +564,13 @@ The camel.vault.azure supports 13 options, which are listed below.
 
 
 === Camel Kubernetes Vault configurations
-The camel.vault.kubernetes supports 4 options, which are listed below.
+The camel.vault.kubernetes supports 2 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
 | `camel.vault.kubernetes.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes secret is updated: one listed in secrets, or one that a secret or secret-binary property placeholder looked up through the Kubernetes API server. Camel watches the secrets of the namespace of its Kubernetes client. | false | boolean
 | `camel.vault.kubernetes.secrets` | The Kubernetes secrets to watch, separated by comma: a secret matches when its name contains the value, or matches it as a wildcard or regular expression pattern. These secrets trigger the reload in addition to the ones that secret and secret-binary property placeholders look up through the Kubernetes API server. |  | String
-| `camel.vault.kubernetescm.configmaps` | The Kubernetes config maps to watch, separated by comma: a config map matches when its name contains the value, or matches it as a wildcard or regular expression pattern. These config maps trigger the reload in addition to the ones that configmap and configmap-binary property placeholders look up through the Kubernetes API server. |  | String
-| `camel.vault.kubernetescm.refreshEnabled` | Whether to reload the CamelContext when a Kubernetes config map is updated: one listed in configmaps, or one that a configmap or configmap-binary property placeholder looked up through the Kubernetes API server. Camel watches the config maps of the namespace of its Kubernetes client. | false | boolean
 |===
 
 
@@ -666,7 +682,7 @@ The camel.vault.sql supports 8 options, which are listed below.
 
 
 === Camel OpenTelemetry configurations
-The camel.opentelemetry supports 11 options, which are listed below.
+The camel.opentelemetry supports 5 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -676,12 +692,6 @@ The camel.opentelemetry supports 11 options, which are listed below.
 | `camel.opentelemetry.excludePatterns` | Endpoint URIs to leave out of tracing, separated by commas; with traceProcessors also the ids of the processors. A pattern is an exact value, a wildcard such as direct:* or a regular expression. |  | String
 | `camel.opentelemetry.instrumentationName` | The name of the instrumentation scope of the OpenTelemetry tracer, used when no io.opentelemetry.api.trace.Tracer is in the registry. | camel | String
 | `camel.opentelemetry.traceProcessors` | Whether to create a span for each processor (step) of the routes, in addition to the spans of the endpoints. Use excludePatterns to leave processors out by id. | false | boolean
-| `camel.opentelemetry2.enabled` | Whether to enable tracing with OpenTelemetry, using camel-opentelemetry2. Setting any other camel.opentelemetry2 option also enables it, unless this option is false. Not used when camel.opentelemetry is enabled, as only one tracer is installed. | false | boolean
-| `camel.opentelemetry2.encoding` | Not used: camel-opentelemetry2 always encodes the dashes in the names of the trace context headers of JMS messages, and has no such option to set. | false | boolean
-| `camel.opentelemetry2.excludePatterns` | Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as direct:* or a regular expression. |  | String
-| `camel.opentelemetry2.includePatterns` | Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones are traced, and excludePatterns still applies. A processor is matched by its id and type, such as log1-log. All are traced when not set. |  | String
-| `camel.opentelemetry2.instrumentationName` | Not used: camel-opentelemetry2 always names the instrumentation scope camel, and has no such option to set. | camel | String
-| `camel.opentelemetry2.traceProcessors` | Whether to also create spans for the custom processors (the process steps) of the routes. The other processors get spans unless disableCoreProcessors is true. | false | boolean
 |===
 
 

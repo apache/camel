@@ -161,6 +161,7 @@ public final class SensitiveUtils {
             "camel.cluster.infinispan.password",
             "camel.lra.callbacksecret",
             "camel.management.jwtkeystorepassword",
+            "camel.security.jasypt.password",
             "camel.server.jwtkeystorepassword",
             "camel.ssl.keystorepassword",
             "camel.ssl.truststorepassword",

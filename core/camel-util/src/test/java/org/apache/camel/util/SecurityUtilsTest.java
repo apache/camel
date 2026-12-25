@@ -193,6 +193,31 @@ class SecurityUtilsTest {
     }
 
     @Test
+    void testDetectViolationsChecksJasyptPassword() {
+        // the master password of camel-jasypt is a secret, though its options are in camel.security
+        Map<String, Object> properties = new LinkedHashMap<>();
+        properties.put("camel.security.jasypt.password", "secret");
+
+        List<SecurityViolation> violations = SecurityUtils.detectViolations(
+                properties,
+                (k, v) -> k.endsWith("password"),
+                category -> "fail",
+                Set.of());
+
+        assertEquals(1, violations.size());
+        assertEquals("secret", violations.get(0).category());
+        assertEquals("camel.security.jasypt.password", violations.get(0).propertyKey());
+
+        // unless allowed explicitly
+        violations = SecurityUtils.detectViolations(
+                properties,
+                (k, v) -> k.endsWith("password"),
+                category -> "fail",
+                Set.of("camel.security.jasypt.password"));
+        assertEquals(0, violations.size());
+    }
+
+    @Test
     void testDetectViolationsAllowedKeys() {
         Map<String, Object> properties = new LinkedHashMap<>();
         properties.put("camel.ssl.trustAllCertificates", "true");

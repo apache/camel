@@ -31,18 +31,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * CAMEL-22347: camel.component.jasypt options in camel-main. camel-jasypt is not on the test classpath of camel-main,
- * so the decryption is tested with a fake parser (camel-jasypt has the tests with the real one).
+ * CAMEL-22347: camel.security.jasypt options in camel-main. camel-jasypt is not on the test classpath of camel-main, so
+ * the decryption is tested with a fake parser (camel-jasypt has the tests with the real one).
  */
 class MainJasyptTest {
 
     @Test
     void testWithoutJasyptOnClasspath() {
         Main main = new Main();
-        main.addInitialProperty("camel.component.jasypt.password", "secret");
+        main.addInitialProperty("camel.security.jasypt.password", "secret");
 
         Exception e = assertThrows(Exception.class, main::start);
-        assertTrue(hasMessage(e, "The options camel.component.jasypt.* need camel-jasypt on the classpath"),
+        assertTrue(hasMessage(e, "The options camel.security.jasypt.* need camel-jasypt on the classpath"),
                 "Unexpected error: " + e);
         main.stop();
     }
@@ -50,8 +50,8 @@ class MainJasyptTest {
     @Test
     void testDisabledWithoutJasyptOnClasspath() {
         Main main = new Main();
-        main.addInitialProperty("camel.component.jasypt.enabled", "false");
-        main.addInitialProperty("camel.component.jasypt.password", "secret");
+        main.addInitialProperty("camel.security.jasypt.enabled", "false");
+        main.addInitialProperty("camel.security.jasypt.password", "secret");
         main.start();
         try {
             // not a component, so camel-main does not try to configure a component named jasypt

@@ -42,7 +42,7 @@ import org.jasypt.salt.SaltGenerator;
  * <p/>
  * The parts of the values which should be decrypted must be enclosed in the prefix and suffix token.
  * <p/>
- * Camel Main (and the Camel CLI) configures this parser from the camel.component.jasypt options, the same options as
+ * Camel Main (and the Camel CLI) configures this parser from the camel.security.jasypt options, the same options as
  * with Spring Boot.
  */
 @JdkService(JasyptPropertiesParser.FACTORY)

@@ -184,7 +184,7 @@ The `dev` profile defaults `insecureDevPolicy` to `allow` and keeps the global d
 The plain-text check skips property placeholders (`{{...}}`), including vault references,
 and references to environment variables (`${env:...}`) or system properties (`${sys:...}`).
 A literal wrapped in `RAW()` still counts as plain text.
-When Camel Main configures camel-jasypt (the `camel.component.jasypt` options), it also skips the master password
+When Camel Main configures camel-jasypt (the `camel.security.jasypt` options), it also skips the master password
 looked up with `sysenv:` or `sys:`, and the encrypted values (`ENC(...)`) of the options it decrypts.
 
 === Startup Enforcement

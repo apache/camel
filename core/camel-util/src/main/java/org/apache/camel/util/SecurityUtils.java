@@ -583,7 +583,9 @@ public final class SecurityUtils {
     }
 
     private static boolean shouldSkip(String key, Set<String> allowedKeys) {
-        return key.startsWith("camel.security.")
+        // the options of the security policy itself are skipped, but not the options of camel-jasypt
+        // (camel.security.jasypt), whose master password is a secret
+        return key.startsWith("camel.security.") && !key.startsWith("camel.security.jasypt.")
                 || (allowedKeys != null && allowedKeys.contains(key));
     }
 

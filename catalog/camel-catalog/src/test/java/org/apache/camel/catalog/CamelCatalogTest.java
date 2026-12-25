@@ -2425,6 +2425,40 @@ public class CamelCatalogTest {
     }
 
     @Test
+    public void testValidateConfigurationPropertyNestedGroupInGroup() {
+        // camel.security.jasypt.* is a group nested in the group camel.security, so the most specific group is used
+        String text = "camel.security.jasypt.password=sysenv:CAMEL_ENCRYPTION_PASSWORD";
+        ConfigurationPropertiesValidationResult result = catalog.validateConfigurationProperty(text);
+        assertTrue(result.isSuccess());
+        assertTrue(result.isAccepted());
+
+        text = "camel.security.jasypt.random-iv-generator-algorithm=SHA1PRNG";
+        result = catalog.validateConfigurationProperty(text);
+        assertTrue(result.isSuccess());
+
+        text = "camel.security.jasypt.earlyDecryptionEnabled=abc";
+        result = catalog.validateConfigurationProperty(text);
+        assertFalse(result.isSuccess());
+        assertEquals("abc", result.getInvalidBoolean().get("camel.security.jasypt.earlyDecryptionEnabled"));
+
+        text = "camel.security.jasypt.pasword=secret";
+        result = catalog.validateConfigurationProperty(text);
+        assertFalse(result.isSuccess());
+        assertTrue(result.isAccepted());
+        assertTrue(result.getUnknown().contains("camel.security.jasypt.pasword"));
+
+        // the options of camel.security itself
+        text = "camel.security.policy=fail";
+        result = catalog.validateConfigurationProperty(text);
+        assertTrue(result.isSuccess());
+
+        text = "camel.security.inventedOption=foo";
+        result = catalog.validateConfigurationProperty(text);
+        assertFalse(result.isSuccess());
+        assertTrue(result.getUnknown().contains("camel.security.inventedOption"));
+    }
+
+    @Test
     public void testValidateConfigurationPropertyDashedGroupName() {
         // The metadata group is "camel.errorRegistry" — the dashed form
         // "camel.error-registry" must be accepted and validated.

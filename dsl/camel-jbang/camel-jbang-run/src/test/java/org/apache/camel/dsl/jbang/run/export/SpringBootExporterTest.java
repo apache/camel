@@ -91,6 +91,20 @@ class SpringBootExporterTest {
                 .doesNotContain("{{ .");
     }
 
+    @Test
+    public void shouldKeepJasyptOptions() {
+        // the camel-jasypt-starter reads the same camel.security.jasypt options as Camel Main
+        ExportRequest request = new ExportRequest();
+        request.baseDir = baseDir;
+        request.camelSpringBootVersion = "4.25.0";
+        SpringBootExporter exporter = new SpringBootExporter(request, new ExportContext());
+
+        assertThat(exporter.applicationPropertyLine("camel.security.jasypt.password", "sysenv:CAMEL_ENCRYPTION_PASSWORD"))
+                .startsWith("camel.security.jasypt.password=").endsWith("CAMEL_ENCRYPTION_PASSWORD");
+        assertThat(exporter.applicationPropertyLine("camel.security.jasypt.earlyDecryptionEnabled", "true"))
+                .isEqualTo("camel.security.jasypt.earlyDecryptionEnabled=true");
+    }
+
     private String processLegacyPomTemplate(String version, String repos, Set<String> deps) {
         ExportRequest request = new ExportRequest();
         request.baseDir = baseDir;
