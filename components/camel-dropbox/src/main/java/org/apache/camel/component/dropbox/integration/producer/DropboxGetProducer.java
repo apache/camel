@@ -42,7 +42,7 @@ public class DropboxGetProducer extends DropboxProducer {
         DropboxConfigurationValidator.validateGetOp(remotePath);
 
         DropboxFileDownloadResult result = new DropboxAPIFacade(configuration.getClient(), exchange)
-                .get(remotePath);
+                .get(remotePath, configuration.isRecursive());
 
         Map<String, Object> map = result.getEntries();
         if (map.size() == 1) {

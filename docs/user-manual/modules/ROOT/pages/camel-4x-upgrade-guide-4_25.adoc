@@ -4746,6 +4746,15 @@ An `sap-netweaver` endpoint without the `username` or `password` option now fail
 `IllegalArgumentException` that names the missing option. Before, the producer sent the text `null` as the missing
 username or password. Set both options on the endpoint.
 
+=== camel-dropbox - spaces in the CamelDropboxRemotePath header, consumers check their options
+
+The `CamelDropboxRemotePath` header is now used as is. Before, each whitespace character in it was replaced with
+`+`, so a header of `/my docs/a.txt` worked on the Dropbox path `/my+docs/a.txt`. If you relied on this, put the `+`
+in the header yourself.
+
+A `dropbox:search` consumer without the `query` option, and a `dropbox:get` consumer without the `remotePath` option,
+now fail to start with a `DropboxException`. Before, such a consumer started, and failed at each poll.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
