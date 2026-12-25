@@ -4969,3 +4969,14 @@ the message was sent to all the members of the cluster.
 
 When several endpoints share a channel, the consumers of all of them now receive its messages. Before, only the
 consumer that started last received them.
+
+=== camel-azure-eventhubs - prefetchCount applies to the consumer, CamelMessageTimestamp has milliseconds, numeric offset header deprecated
+
+The `prefetchCount` option is now passed to the `EventProcessorClient` of the consumer (before, it always used the
+Azure SDK default of 500). A value outside 1 to 8000 now makes the consumer fail to start.
+
+The `CamelMessageTimestamp` header of the consumer now keeps the milliseconds of the enqueued time of the event.
+Before, the time was cut to the second (the last three digits were always 0).
+
+The `CamelAzureEventHubsOffset` header (a `Long`) is deprecated, because the Azure SDK deprecated the numeric offset,
+which does not work for geo-replicated namespaces. Use the new `CamelAzureEventHubsOffsetString` header (a `String`).
