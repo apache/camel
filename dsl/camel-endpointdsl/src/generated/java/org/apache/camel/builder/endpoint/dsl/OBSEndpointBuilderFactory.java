@@ -97,13 +97,11 @@ public interface OBSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of OBS, for example cn-north-1. When the endpoint
-         * option is not set, the client connects to the endpoint of the region,
-         * such as obs.cn-north-1.myhuaweicloud.com. Only these regions are
-         * accepted: af-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3,
-         * cn-east-2, cn-east-3, cn-north-1, cn-south-1, la-south-2,
-         * na-mexico-1, sa-argentina-1, sa-brazil-1, sa-chile-1 and sa-peru-1.
-         * For another region, set the endpoint option.
+         * The region ID of OBS, for example cn-north-4. When the endpoint
+         * option is not set, the client connects to
+         * obs.REGION.myhuaweicloud.com, with the region ID as REGION, such as
+         * obs.cn-north-4.myhuaweicloud.com. For a region whose endpoint is on
+         * another domain, set the endpoint option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1291,13 +1289,11 @@ public interface OBSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of OBS, for example cn-north-1. When the endpoint
-         * option is not set, the client connects to the endpoint of the region,
-         * such as obs.cn-north-1.myhuaweicloud.com. Only these regions are
-         * accepted: af-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3,
-         * cn-east-2, cn-east-3, cn-north-1, cn-south-1, la-south-2,
-         * na-mexico-1, sa-argentina-1, sa-brazil-1, sa-chile-1 and sa-peru-1.
-         * For another region, set the endpoint option.
+         * The region ID of OBS, for example cn-north-4. When the endpoint
+         * option is not set, the client connects to
+         * obs.REGION.myhuaweicloud.com, with the region ID as REGION, such as
+         * obs.cn-north-4.myhuaweicloud.com. For a region whose endpoint is on
+         * another domain, set the endpoint option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1314,10 +1310,9 @@ public interface OBSEndpointBuilderFactory {
         /**
          * The location (region ID) of the bucket that the createBucket
          * operation creates, and that putObject creates when the bucket does
-         * not exist. It defaults to cn-north-1 and must be one of the regions
-         * that the region option accepts. The CamelHwCloudObsBucketLocation
-         * exchange property replaces this option. createBucket does not use it
-         * when the body holds the request.
+         * not exist, such as cn-north-4. It defaults to cn-north-1. The
+         * CamelHwCloudObsBucketLocation exchange property replaces this option.
+         * createBucket does not use it when the body holds the request.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1631,13 +1626,11 @@ public interface OBSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The region ID of OBS, for example cn-north-1. When the endpoint
-         * option is not set, the client connects to the endpoint of the region,
-         * such as obs.cn-north-1.myhuaweicloud.com. Only these regions are
-         * accepted: af-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3,
-         * cn-east-2, cn-east-3, cn-north-1, cn-south-1, la-south-2,
-         * na-mexico-1, sa-argentina-1, sa-brazil-1, sa-chile-1 and sa-peru-1.
-         * For another region, set the endpoint option.
+         * The region ID of OBS, for example cn-north-4. When the endpoint
+         * option is not set, the client connects to
+         * obs.REGION.myhuaweicloud.com, with the region ID as REGION, such as
+         * obs.cn-north-4.myhuaweicloud.com. For a region whose endpoint is on
+         * another domain, set the endpoint option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
