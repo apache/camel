@@ -1082,6 +1082,16 @@ when `produces` named only the other one or, with `auto`, the service had no dat
 that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format
 that the route sets, and a body that is already text, bytes or a stream, are kept.
 
+=== Rest DSL - the binding does not parse form requests
+
+With `bindingMode` `auto`, `json`, `xml` or `json_xml`, the body of a `multipart/*` or `application/x-www-form-urlencoded`
+request was parsed as JSON or XML, which usually failed with a 400 or a 500. The binding now leaves the body of such a
+request as the HTTP component set it, and still binds the answer.
+
+An uploaded JSON or XML file with `camel-platform-http-vertx` now reaches the route as the `File`, and no longer as the
+parsed object. JSON or XML that a client sends with the `Content-Type` `application/x-www-form-urlencoded`, as `curl -d`
+does by default, is no longer parsed either: send it with `application/json` or `application/xml`.
+
 === camel-servlet, camel-jetty, camel-platform-http-vertx - fileNameExtWhitelist rejects file names with no extension
 
 The `fileNameExtWhitelist` option of the HTTP consumers (`camel-servlet`, `camel-jetty` and
