@@ -26,6 +26,7 @@ import org.apache.camel.support.HealthCheckComponent;
 /**
  * Base Twitter component
  */
+@Deprecated(since = "4.25")
 public abstract class AbstractTwitterComponent extends HealthCheckComponent {
     @Metadata(label = "security", security = "secret",
               description = "The OAuth consumer key (API key) of the Twitter app, for all endpoints of the "

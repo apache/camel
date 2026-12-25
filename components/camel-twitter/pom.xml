@@ -29,7 +29,7 @@
 
     <artifactId>camel-twitter</artifactId>
     <packaging>jar</packaging>
-    <name>Camel :: Twitter</name>
+    <name>Camel :: Twitter (deprecated)</name>
     <description>Camel Twitter support</description>
 
     <dependencies>
