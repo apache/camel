@@ -5518,6 +5518,10 @@ put into a shared cache with a key of another type (such as an `Integer`) is no 
 actions, and the `CacheLoader` of `caffeine-loadcache` gets `String` keys on `GET_ALL`. Use `String` keys for entries
 that routes read or remove.
 
+=== camel-google-sheets - the service URL of google-sheets-stream has no application name
+
+The service URL of a `google-sheets-stream` endpoint, as shown for example by the endpoint service registry, is now `sheets-stream:<spreadsheetId>`. Before, it was `sheets-stream:<applicationName>:<spreadsheetId>`, with the text `null` when the optional `applicationName` was not set.
+
 === camel-openfeature - different provider options for one domain fail, a provider bean is not shut down
 
 The endpoints of a domain share one provider. Before, when two endpoints of the same domain set a provider option
