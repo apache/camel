@@ -2691,7 +2691,9 @@ fails to start with an unknown option:
 * `captureMode` (`capture.mode`) of `debezium-mongodb`. Use the new `captureModePreImage` (default `off`) and
 `captureModePostImage` (default `lookup`) instead. The defaults capture the same as the old default
 `change_streams_update_full`. The old `change_streams_update_full_with_pre_image` is
-`captureModePreImage=when_available`, and the old `change_streams` is `captureModePostImage=off`.
+`captureModePreImage=when_available`, and the old `change_streams` is `captureModePostImage=off`. The old
+`capture.mode.full.update.type=post_image`, which could only be set as `additionalProperties`, is
+`captureModePostImage=post_image`.
 * `logMiningBufferEhcacheTransactionsConfig`, `logMiningBufferEhcacheProcessedtransactionsConfig`,
 `logMiningBufferEhcacheSchemachangesConfig`, `logMiningBufferInfinispanCacheTransactions`,
 `logMiningBufferInfinispanCacheProcessedTransactions` and `logMiningBufferInfinispanCacheSchemaChanges` of
@@ -2709,8 +2711,11 @@ that the default of `topicNamingStrategy` changed from `io.debezium.schema.Schem
 they could only be set as `+additionalProperties.<key>+` (for example `+additionalProperties.filters.match.mode=literal+`).
 An option of the endpoint wins over `additionalProperties`, and these options always have a value (their default), so
 such an `additionalProperties` entry is now ignored. Move it to the option of the endpoint, such as
-`filtersMatchMode=literal`. In the same way, `+additionalProperties.capture.mode+` is ignored, as Camel now always sets
-`captureModePreImage` and `captureModePostImage`.
+`filtersMatchMode=literal`. In the same way, `+additionalProperties.capture.mode+` and
+`+additionalProperties.capture.mode.full.update.type+` are ignored, as Camel now always sets `captureModePreImage` and
+`captureModePostImage`. An endpoint that set `+additionalProperties.capture.mode.full.update.type=post_image+` now gets the
+full document with a separate lookup again, and no longer from the MongoDB post-image. Set
+`captureModePostImage=post_image` instead.
 
 Debezium 3.8 changes how some columns are represented in change events. The ones most likely to affect a route are:
 
