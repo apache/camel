@@ -4956,3 +4956,16 @@ that does not exist makes the route fail to start. Before, such a route started,
 A `pdf:create` or `pdf:append` endpoint with a `font` value that is not one of the 14 standard fonts (the value is
 case-sensitive) now fails when the endpoint is created, instead of failing each message. The `font` option is not
 checked when `fontFile` is set, or for the `extractText` and `merge` operations, which do not use it.
+
+=== camel-jgroups - a second cluster name on a shared channel fails at startup, a destination header that is not an Address fails
+
+An endpoint whose `JChannel` is already connected to another cluster (the `channel` option of the component, or a
+channel given to several endpoints) now fails to start. Before, it started and silently joined the cluster of the
+channel instead of the one in its URI. Use the same cluster name, or give the endpoint another channel.
+
+The producer now fails the exchange with a `NoSuchHeaderException` when the `CamelJGroupsDest` or `CamelJGroupsSrc`
+header is set but is not an `org.jgroups.Address` (for example a `String`). Before, such a destination was ignored and
+the message was sent to all the members of the cluster.
+
+When several endpoints share a channel, the consumers of all of them now receive its messages. Before, only the
+consumer that started last received them.
