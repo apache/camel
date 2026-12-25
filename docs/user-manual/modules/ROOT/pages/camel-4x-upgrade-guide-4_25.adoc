@@ -5251,3 +5251,9 @@ The `browseLimit` option of `mock` (and of `dataset`, `dataset-test` and `citrus
 use `retainFirst` and `retainLast` to limit the Exchanges that a mock endpoint keeps.
 
 A negative `reportGroup` on a `dataset` or `dataset-test` endpoint now fails at startup.
+
+=== camel-aws2-sqs - sortAttributeName compares numbers by their value
+
+The `sortAttributeName` option of the consumer now compares whole numbers, such as `ApproximateReceiveCount` or
+`SequenceNumber`, by their value, so `2` comes before `10`. Before, the values were compared as text. A message without
+the attribute still comes first.

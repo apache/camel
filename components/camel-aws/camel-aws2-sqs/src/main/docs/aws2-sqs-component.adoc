@@ -387,7 +387,7 @@ YAML::
 
 === Send Batch Message
 
-You can set a `SendMessageBatchRequest` or an `Iterable`
+You can set a `SendMessageBatchRequest`, an `Iterable`, or a `String` that the `batchSeparator` option splits into the messages. A body of bytes or a stream is read as a `String` and split in the same way.
 
 ._Java-only: requires constructing a `List` body programmatically for batch messages_
 [source,java]
@@ -408,6 +408,9 @@ from("direct:start")
 An element of the `Iterable` that is not a `String` is converted to a `String`.
 
 SQS accepts at most 10 entries in a request, so a batch of more than 10 entries (from an `Iterable` or a `String` split with the `batchSeparator` option) is sent in requests of 10.
+
+A `SendMessageBatchRequest` body is sent as it is, in one request: the producer only fills in the queue URL of the endpoint when the request has none. It does not split it into requests of 10, and it does not apply the delay and FIFO options of the endpoint to its entries.
+Any other body fails the exchange with an `InvalidPayloadException`.
 
 As result, you'll get an exchange containing one `SendMessageBatchResponse` instance with the successful and the failed entries of all the requests, that you can examine to check what messages were successful and what not.
 The `CamelAwsSqsSuccessfulMessageCount` and `CamelAwsSqsFailedMessageCount` headers hold the number of successful and failed entries.
