@@ -296,9 +296,8 @@ public interface AWS2S3VectorsEndpointBuilderFactory {
         /**
          * The query vector of the similarity search that the consumer runs at
          * each poll, as numbers separated by commas, such as 0.1,0.2,0.3, as
-         * many as the dimension of the index. The consumer skips a value that
-         * is not a number, with a warning. If not set, the polls consume
-         * nothing.
+         * many as the dimension of the index. The consumer fails to start if a
+         * value is not a number. If not set, the polls consume nothing.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2721,8 +2720,8 @@ public interface AWS2S3VectorsEndpointBuilderFactory {
          * Syntax: <code>aws2-s3-vectors://vectorBucketName</code>
          * 
          * Path parameter: vectorBucketName (required)
-         * The name of the vector bucket that the consumer and the producer
-         * operations use, except listVectorBuckets. The
+         * The name or the ARN of the vector bucket that the consumer and the
+         * producer operations use, except listVectorBuckets. The
          * CamelAwsS3VectorsVectorBucketName header replaces it for one message
          * of the producer.
          * 
@@ -2744,8 +2743,8 @@ public interface AWS2S3VectorsEndpointBuilderFactory {
          * Syntax: <code>aws2-s3-vectors://vectorBucketName</code>
          * 
          * Path parameter: vectorBucketName (required)
-         * The name of the vector bucket that the consumer and the producer
-         * operations use, except listVectorBuckets. The
+         * The name or the ARN of the vector bucket that the consumer and the
+         * producer operations use, except listVectorBuckets. The
          * CamelAwsS3VectorsVectorBucketName header replaces it for one message
          * of the producer.
          * 
@@ -2991,8 +2990,9 @@ public interface AWS2S3VectorsEndpointBuilderFactory {
             return "CamelAwsS3VectorsResultCount";
         }
         /**
-         * Never set: the component does not set this header, and an S3 Vectors
-         * index has no status.
+         * (deprecated) Never set: an S3 Vectors index has no status.
+         * Deprecation note: An S3 Vectors index has no status, and the
+         * component never set this header.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3000,6 +3000,7 @@ public interface AWS2S3VectorsEndpointBuilderFactory {
          * 
          * @return the name of the header {@code AwsS3VectorsIndexStatus}.
          */
+        @Deprecated
         public String awsS3VectorsIndexStatus() {
             return "CamelAwsS3VectorsIndexStatus";
         }

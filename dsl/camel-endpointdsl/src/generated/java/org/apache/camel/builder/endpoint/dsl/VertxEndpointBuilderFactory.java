@@ -48,8 +48,7 @@ public interface VertxEndpointBuilderFactory {
          * registered on the address (EventBus.publish), instead of sending it
          * to one of them (EventBus.send). Only applies to an InOnly exchange:
          * an InOut exchange is always sent as a request (EventBus.request) to
-         * one consumer, and waits for its reply for at most 30 seconds (the
-         * default timeout of the Vert.x DeliveryOptions).
+         * one consumer, and waits for its reply for at most the requestTimeout.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -68,8 +67,7 @@ public interface VertxEndpointBuilderFactory {
          * registered on the address (EventBus.publish), instead of sending it
          * to one of them (EventBus.send). Only applies to an InOnly exchange:
          * an InOut exchange is always sent as a request (EventBus.request) to
-         * one consumer, and waits for its reply for at most 30 seconds (the
-         * default timeout of the Vert.x DeliveryOptions).
+         * one consumer, and waits for its reply for at most the requestTimeout.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -229,8 +227,7 @@ public interface VertxEndpointBuilderFactory {
          * registered on the address (EventBus.publish), instead of sending it
          * to one of them (EventBus.send). Only applies to an InOnly exchange:
          * an InOut exchange is always sent as a request (EventBus.request) to
-         * one consumer, and waits for its reply for at most 30 seconds (the
-         * default timeout of the Vert.x DeliveryOptions).
+         * one consumer, and waits for its reply for at most the requestTimeout.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -249,8 +246,7 @@ public interface VertxEndpointBuilderFactory {
          * registered on the address (EventBus.publish), instead of sending it
          * to one of them (EventBus.send). Only applies to an InOnly exchange:
          * an InOut exchange is always sent as a request (EventBus.request) to
-         * one consumer, and waits for its reply for at most 30 seconds (the
-         * default timeout of the Vert.x DeliveryOptions).
+         * one consumer, and waits for its reply for at most the requestTimeout.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -263,6 +259,46 @@ public interface VertxEndpointBuilderFactory {
          */
         default VertxEndpointProducerBuilder pubSub(String pubSub) {
             doSetProperty("pubSub", pubSub);
+            return this;
+        }
+        /**
+         * The timeout in milliseconds that a request/reply (InOut) exchange
+         * waits for the reply of the consumer. If no reply arrives in time, the
+         * exchange fails with a Vert.x ReplyException of the failure type
+         * TIMEOUT. It is the send timeout of the Vert.x DeliveryOptions, and
+         * the default is the Vert.x default of 30 seconds. Must be a positive
+         * value.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param requestTimeout the value to set
+         * @return the dsl builder
+         */
+        default VertxEndpointProducerBuilder requestTimeout(long requestTimeout) {
+            doSetProperty("requestTimeout", requestTimeout);
+            return this;
+        }
+        /**
+         * The timeout in milliseconds that a request/reply (InOut) exchange
+         * waits for the reply of the consumer. If no reply arrives in time, the
+         * exchange fails with a Vert.x ReplyException of the failure type
+         * TIMEOUT. It is the send timeout of the Vert.x DeliveryOptions, and
+         * the default is the Vert.x default of 30 seconds. Must be a positive
+         * value.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 30000
+         * Group: producer
+         * 
+         * @param requestTimeout the value to set
+         * @return the dsl builder
+         */
+        default VertxEndpointProducerBuilder requestTimeout(String requestTimeout) {
+            doSetProperty("requestTimeout", requestTimeout);
             return this;
         }
     }
@@ -339,8 +375,7 @@ public interface VertxEndpointBuilderFactory {
          * registered on the address (EventBus.publish), instead of sending it
          * to one of them (EventBus.send). Only applies to an InOnly exchange:
          * an InOut exchange is always sent as a request (EventBus.request) to
-         * one consumer, and waits for its reply for at most 30 seconds (the
-         * default timeout of the Vert.x DeliveryOptions).
+         * one consumer, and waits for its reply for at most the requestTimeout.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -359,8 +394,7 @@ public interface VertxEndpointBuilderFactory {
          * registered on the address (EventBus.publish), instead of sending it
          * to one of them (EventBus.send). Only applies to an InOnly exchange:
          * an InOut exchange is always sent as a request (EventBus.request) to
-         * one consumer, and waits for its reply for at most 30 seconds (the
-         * default timeout of the Vert.x DeliveryOptions).
+         * one consumer, and waits for its reply for at most the requestTimeout.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.

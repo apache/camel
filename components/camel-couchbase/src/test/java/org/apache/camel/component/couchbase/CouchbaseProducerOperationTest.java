@@ -18,6 +18,8 @@ package org.apache.camel.component.couchbase;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 
 import com.couchbase.client.java.Bucket;
@@ -30,6 +32,7 @@ import com.couchbase.client.java.codec.RawJsonTranscoder;
 import com.couchbase.client.java.kv.GetOptions;
 import com.couchbase.client.java.kv.GetResult;
 import com.couchbase.client.java.kv.MutationResult;
+import com.couchbase.client.java.kv.RemoveOptions;
 import com.couchbase.client.java.kv.UpsertOptions;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.FailedToStartRouteException;
@@ -43,6 +46,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
 import static org.apache.camel.component.couchbase.CouchbaseConstants.HEADER_ID;
+import static org.apache.camel.component.couchbase.CouchbaseConstants.HEADER_TTL;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -268,5 +272,59 @@ class CouchbaseProducerOperationTest {
 
         assertEquals(Boolean.TRUE, result);
         assertNull(upsertOf("m1", map).transcoder());
+    }
+
+    /**
+     * Only CCB_PUT stores an expiry, but the TTL header used to be parsed for every operation: a header that was
+     * present but empty or not a number failed a CCB_GET.
+     */
+    @Test
+    void theTtlHeaderDoesNotFailAGet() throws Exception {
+        GetResult document = mock(GetResult.class);
+        when(collection.get(eq("doc-1"), any(GetOptions.class))).thenReturn(document);
+        ProducerTemplate template = startRoute(URI + "&key=doc-1&operation=CCB_GET");
+
+        assertSame(document, template.requestBodyAndHeader("direct:start", null, HEADER_TTL, "not-a-number"));
+        assertSame(document, template.requestBodyAndHeader("direct:start", null, HEADER_TTL, null));
+    }
+
+    @Test
+    void theTtlHeaderDoesNotFailADelete() throws Exception {
+        when(collection.remove(eq("doc-1"), any(RemoveOptions.class))).thenReturn(mock(MutationResult.class));
+        ProducerTemplate template = startRoute(URI + "&key=doc-1&operation=CCB_DEL");
+
+        template.sendBodyAndHeader("direct:start", null, HEADER_TTL, "not-a-number");
+
+        verify(collection).remove(eq("doc-1"), any(RemoveOptions.class));
+    }
+
+    @Test
+    void theTtlHeaderIsTheExpiryOfAPut() throws Exception {
+        ProducerTemplate template = startRoute(URI + "&key=p1");
+
+        template.sendBodyAndHeader("direct:start", "Expires", HEADER_TTL, 60);
+
+        assertEquals(Duration.ofSeconds(60), upsertOf("p1", "Expires").expiry().encode().relative());
+    }
+
+    @Test
+    void aTtlHeaderThatIsNotANumberFailsAPut() throws Exception {
+        ProducerTemplate template = startRoute(URI + "&key=p3");
+
+        assertThrows(CamelExecutionException.class,
+                () -> template.sendBodyAndHeader("direct:start", "Never stored", HEADER_TTL, "not-a-number"));
+
+        verify(collection, never()).upsert(anyString(), any(), any(UpsertOptions.class));
+    }
+
+    @Test
+    void aNullTtlHeaderStoresADocumentThatDoesNotExpire() throws Exception {
+        ProducerTemplate template = startRoute(URI + "&key=p2");
+        Map<String, Object> headers = new HashMap<>();
+        headers.put(HEADER_TTL, null);
+
+        template.sendBodyAndHeaders("direct:start", "Forever", headers);
+
+        assertTrue(upsertOf("p2", "Forever").expiry().encode().isNone());
     }
 }

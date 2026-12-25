@@ -51,9 +51,13 @@ public interface SpringBatchComponentBuilderFactory {
     interface SpringBatchComponentBuilder extends ComponentBuilder<SpringBatchComponent> {
     
         /**
-         * The JobLauncher that runs the jobs of all endpoints, unless an
-         * endpoint sets its own. When not set, the component uses the single
-         * JobLauncher of the registry, or else the bean named jobLauncher.
+         * The JobLauncher that runs the jobs of all endpoints with
+         * JobLauncher.run, unless an endpoint sets its own jobOperator or
+         * jobLauncher, or the component sets a jobOperator. When not set, the
+         * component uses the single JobLauncher of the registry, or else the
+         * bean named jobLauncher (a JobOperator bean is also a JobLauncher).
+         * Deprecation note: Use jobOperator, JobLauncher is deprecated for
+         * removal in Spring Batch 6.
          * 
          * The option is a:
          * &lt;code&gt;org.springframework.batch.core.launch.JobLauncher&lt;/code&gt; type.
@@ -63,8 +67,31 @@ public interface SpringBatchComponentBuilderFactory {
          * &#64;param jobLauncher the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default SpringBatchComponentBuilder jobLauncher(org.springframework.batch.core.launch.JobLauncher jobLauncher) {
             doSetProperty("jobLauncher", jobLauncher);
+            return this;
+        }
+    
+        /**
+         * The JobOperator that starts the jobs of all endpoints with
+         * JobOperator.start, unless an endpoint sets its own jobOperator or
+         * jobLauncher. Only used when it is set: it is not autowired, and it is
+         * used instead of the jobLauncher of the component. Note that
+         * JobOperator.start of Spring Batch ignores the job parameters (the
+         * message headers) of a job that has a JobParametersIncrementer, and
+         * starts the next instance of that job instead.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.springframework.batch.core.launch.JobOperator&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param jobOperator the value to set
+         * &#64;return the dsl builder
+         */
+        default SpringBatchComponentBuilder jobOperator(org.springframework.batch.core.launch.JobOperator jobOperator) {
+            doSetProperty("jobOperator", jobOperator);
             return this;
         }
     
@@ -149,6 +176,7 @@ public interface SpringBatchComponentBuilderFactory {
                 Object value) {
             switch (name) {
             case "jobLauncher": ((SpringBatchComponent) component).setJobLauncher((org.springframework.batch.core.launch.JobLauncher) value); return true;
+            case "jobOperator": ((SpringBatchComponent) component).setJobOperator((org.springframework.batch.core.launch.JobOperator) value); return true;
             case "jobRegistry": ((SpringBatchComponent) component).setJobRegistry((org.springframework.batch.core.configuration.JobRegistry) value); return true;
             case "lazyStartProducer": ((SpringBatchComponent) component).setLazyStartProducer((boolean) value); return true;
             case "autowiredEnabled": ((SpringBatchComponent) component).setAutowiredEnabled((boolean) value); return true;

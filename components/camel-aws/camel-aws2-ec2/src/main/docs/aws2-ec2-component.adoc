@@ -82,6 +82,43 @@ For more information about this you can look at https://docs.aws.amazon.com/sdk-
 - createTags
 - deleteTags
 
+=== JSON data type transformer
+
+The `aws2-ec2:application-json` data type transformer converts AWS EC2 response payloads to JSON strings. It accepts:
+
+* An AWS SDK v2 response or model object, such as `DescribeInstancesResponse`, `RunInstancesResponse`,
+  `TerminateInstancesResponse`, `StartInstancesResponse`, `StopInstancesResponse` or an `Instance` -- serializes it to
+  JSON with the AWS member names of its fields.
+* A `List` of AWS SDK v2 model objects -- serializes it to a JSON array.
+* A `String`, `byte[]` or `InputStream` body -- passes through unchanged.
+* Other body types pass through unchanged without setting a `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
+remove the header when the body passes through.
+
+The JSON keys are the AWS member names of the SDK model fields (`Reservations`, `Instances`, `InstanceId`, ...),
+the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the
+lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`.
+`Instant` fields are written as epoch milliseconds, `SdkBytes` fields as Base64 strings and enum members as their
+AWS string value (for example `running` or `STANDARD_IA`). The SDK transport metadata (`sdkHttpResponse`,
+`responseMetadata`) is not a modeled field and is left out.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:describeInstances
+      steps:
+        - to:
+            uri: aws2-ec2://TestDomain
+            parameters:
+              operation: describeInstances
+        - transformDataType:
+            toType: aws2-ec2:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
 == Examples
 
 === Producer Examples
