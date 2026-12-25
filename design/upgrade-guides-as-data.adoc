@@ -5,7 +5,7 @@ authors:
 reviewers: []
 approvers: []
 creation-date: 2026-11-21
-last-updated: 2026-11-22
+last-updated: 2026-12-25
 status: proposed
 see-also:
   - "CAMEL-27359"
@@ -47,6 +47,10 @@ The AsciiDoc stays the source. Guide authors write it as they do today. Checks i
 guides, which are fixed in the guides, so the JSON is as accurate as the guides can be made. The document also defines the rule for
 choosing the entries of an upgrade from one version to another, so every tool lists the same entries.
 
+Where an entry is a mechanical change (a renamed option, header, class or property, a changed default), a comment
+under its heading gives the change as a migration rule. A tool, or an AI, can then apply the change without reading
+the prose, and check afterwards that it is done (see <<Migration rules>>).
+
 The point is that the format is shared. The Camel CLI, the MCP server, an IDE plugin, Camel Kit or a tool nobody has
 written yet can each build their own upgrade help on the same data. None of them has to parse AsciiDoc.
 
@@ -65,6 +69,11 @@ Today a tool that wants the guides parses the AsciiDoc itself:
   would gain from knowing which guide entries a recipe covers, so a tool can say "this entry is done for you, these
   you do by hand".
 - An IDE plugin, Karavan or Camel Kit would each write a third, fourth and fifth parser.
+- An AI that does an upgrade, from a hosted model or from a local model that a company runs itself, needs to know
+  exactly what changed. "The header `CamelAzureCosmosDbRecourseId` is now `CamelAzureCosmosDbResourceId`" as data is
+  easy for a small model to apply. The same sentence somewhere in the megabytes of AsciiDoc of the guides is not.
+  The local-model benchmark of the Camel CLI showed that small models do much better with structured data, such as
+  the pattern recipes of CAMEL-23774.
 
 Each parser has its own idea of where an entry starts and ends, which version it belongs to, and which component it is
 about. The guides have more structure than a quick parser sees:
@@ -92,10 +101,13 @@ than one per tool.
 - Data as accurate as we can make it: checks in the build that find the mistakes of the guides (a section in the wrong
   guide, a missing patch release, a backport with no entry on the minor guide), a pass that fixes the ones there are
   today, and a strict build afterwards, so the guides stay correct for the website as well as for the JSON.
+- Migration rules for the mechanical changes, precise enough that a tool applies them and checks the result, and that
+  an AI only has to deal with the entries that need judgement.
 
 == Non-goals
 
-- Changing the code of a project. That is the job of the Camel Upgrade Recipes and `camel update run`.
+- Changing the code of a project. The migration rules say what to change. A tool applies them: `camel update` and the
+  upgrade view of CAMEL-27352, the Camel Upgrade Recipes, or an AI.
 - A new authoring format. The guides stay AsciiDoc, written as today. The conventions in
   <<Conventions for guide authors>> are the ones most entries follow already.
 - The upgrade view itself (CAMEL-27352). It is one user of the data, not part of this design.
@@ -209,6 +221,15 @@ is about 2 MB too, and about 600 KB as stored (compressed) in the JAR.
 | `true` when the heading or its group says it is a breaking change (`(Breaking change)`, `- potential breaking change`,
   `=== Breaking Changes`).
 
+| `rules`
+| array of objects, optional
+| The migration rules of the entry, when it is a mechanical change (see <<Migration rules>>).
+
+| `mechanical`
+| boolean
+| `true` when the `rules` describe everything a project must change for the entry, so a tool that applies the rules
+  is done with it. `false` (the default) when the entry also needs a person or an AI to read the text.
+
 | `summary`
 | string
 | The first sentence of the entry, as plain text: for a list, a table or a one-line view.
@@ -276,9 +297,127 @@ blocks inside a cell (lists, code), which Markdown tables cannot hold, becomes a
 `asciidoc`. So `text` is always Markdown, and the exception is marked the way Markdown marks any code: a tool that
 renders Markdown shows the table as source, and a tool that wants it can find it by the language.
 Today the 4.x guides have 294 source blocks, 121 tables, 51 admonitions and 88 `xref:` links.
+The AsciiDoc comments of an entry (`upgrade-guide-change`, `upgrade-guide-rule`, `upgrade-guide-mechanical`) are
+not part of `text`: they are in `change`, `rules` and `mechanical`.
 
 Markdown reads well in a terminal, in an IDE tooltip and in a prompt for an AI, and most tools can render it. The
 alternative, the raw AsciiDoc, is in <<Open questions>>.
+
+=== Migration rules
+
+Most entries need judgement: a changed behaviour, a removed feature that needs a replacement, a new way to configure
+something. Some are mechanical: an option, a header, a class or a property has a new name, or an option has a new
+default. In the 4.x guides "renamed" appears 129 times, and a changed default about 70 times. For those entries, the
+author writes the change as a rule, in an AsciiDoc comment under the heading, as for `upgrade-guide-change` (see
+<<Backports>>). A comment is not shown on the website, and the prose stays as it is:
+
+[source,asciidoc]
+----
+=== camel-azure-cosmosdb - the CamelAzureCosmosDbRecourseId header is renamed to CamelAzureCosmosDbResourceId
+// upgrade-guide-rule: rename-header scheme=azure-cosmosdb from=CamelAzureCosmosDbRecourseId to=CamelAzureCosmosDbResourceId
+
+The header that the producer sets to the resource id of a database or container is renamed from
+...
+----
+
+The entry then has:
+
+[source,json]
+----
+"rules": [
+  {
+    "type": "rename-header",
+    "scheme": "azure-cosmosdb",
+    "from": "CamelAzureCosmosDbRecourseId",
+    "to": "CamelAzureCosmosDbResourceId"
+  }
+],
+"mechanical": false
+----
+
+This entry stays `mechanical: false`, as its text has other changes too. An entry whose rules say all there is to do
+gets a second comment, `// upgrade-guide-mechanical`, and `mechanical: true`.
+
+A rule is one line: the type, then `key=value` pairs, with a value in double quotes when it has a space. Names are
+case-sensitive and written as in the catalog: `scheme` is the name of the component (`components/<scheme>.json`),
+`model` the name of the EIP or DSL model (`models/<model>.json`), as in the `eips` field. A removed component keeps
+its name as written, as in `components`.
+
+[cols="1,1,4"]
+|===
+| Type | Keys | What a tool changes
+
+| `rename-option`
+| `scheme`, `from`, `to`
+| An option of a component or of its endpoints: in endpoint URIs of all DSLs, in the Endpoint DSL, and in the
+  `camel.component.<scheme>.<option>` properties.
+
+| `rename-header`
+| `scheme` (optional), `from`, `to`
+| The name of a header used as text: in `setHeader`, `removeHeader`, `header(...)` and `${header.<name>}` in all DSLs,
+  and in properties.
+
+| `rename-model-option`
+| `model`, `from`, `to`
+| An option of an EIP or DSL model (such as `split`), in all DSLs.
+
+| `rename-property`
+| `from`, `to`
+| A configuration property outside a component: `camel.main.*`, `camel.server.*`, `camel.jbang.*`.
+
+| `rename-class`
+| `from`, `to`
+| A fully qualified class name: in Java imports and code, in beans of XML and YAML routes, in `#class:` and in
+  properties.
+
+| `rename-component`
+| `from`, `to`, `artifact` (optional)
+| The scheme in endpoint URIs, and the dependency when the artifact changes too.
+
+| `change-default`
+| `scheme` or `model`, `option`, `from`, `to`
+| Nothing by itself. The old default is in `from`, so a tool can offer to set the option to it, to keep the behaviour
+  of the version in use.
+
+| `remove-option`
+| `scheme` or `model`, `name`
+| Nothing by itself. A tool finds where the option is used and lists it. An option that is ignored now can be
+  deleted when the entry is `mechanical`.
+
+| `remove-component`
+| `scheme`, `use` (optional)
+| Nothing by itself. A tool finds where the component is used, and names the replacement when there is one.
+|===
+
+New types can be added later, as new fields can. A tool ignores a rule whose type it does not know, and treats the
+entry as not `mechanical`.
+
+==== What a tool does with the rules
+
+* *List*: in the entries of an upgrade (see <<Which entries apply to an upgrade>>), the rules find the places in the
+  integration that each entry touches: the route and the line. An entry with no match in the project can be shown
+  last, or hidden.
+* *Apply*: the rename rules are applied without an AI. What is left for the AI is the entries that are not
+  `mechanical`, each with its text and the places it touches. That keeps the prompt small enough for a local model.
+* *Check*: after an upgrade, made by a tool, an AI or a person, a tool checks that no `from` of a rename rule is left
+  in the project, that no removed component or option is used, and that the endpoint URIs pass the validation of the
+  target catalog. What is left is listed. This is what makes it safe to let a small model do the rest: the model makes the
+  changes, and Camel checks the result.
+
+==== What the catalog already says
+
+A tool that has the catalog of the version in use and the one of the target (see <<Which catalog to read>>) finds
+some facts without any rule: components and options that are gone, defaults that changed, options that became
+required. Comparing the two catalogs cannot tell a rename from a removal plus an addition, and it knows nothing of
+classes, properties outside the catalog, or behaviour. The rules add what the comparison cannot know, and when a rule
+explains a difference between the catalogs, the tool shows it once.
+
+==== Measure first
+
+Before rules are written for the older guides, a benchmark: a few examples on 4.18, upgraded to 4.24 by a local model,
+once with the entries, their rules and the check, and once with only the text of the guides. The score is whether the
+result passes the check and starts on 4.24. This shows which types and keys help, and which do not, while the format
+is still easy to change.
 
 === Which entries apply to an upgrade
 
@@ -364,6 +503,11 @@ the parser, so the website and the JSON say the same. The goal checks:
 * An `upgrade-guide-change` comment that names no entry.
 * Two entries with the same title in one section (5 today), which share an anchor on the website only by luck of
   order.
+* A migration rule of an unknown type, with a missing or an unknown key, or with a name the catalog does not know: a
+  `scheme` that is neither a component nor a removed one, a `model` that is not a model. Where the catalog of the build
+  can tell, the rule must also agree with it: the `to` of `rename-option` and `rename-model-option` is an option, the
+  `to` of `rename-header` is a header of the component when the component lists its headers, and the `to` of
+  `change-default` is the default of the option. A `rename-class` is not checked, as the catalog does not list classes.
 
 Some mistakes always fail the build, as they also break the page on the website: a delimited block that is not
 closed, and a guide that is not valid UTF-8. A heading with no text under it gives no entry, and a warning.
@@ -408,6 +552,9 @@ What most entries do already, written down:
   component, so it matches one entry.
 * Mark a deprecation or a removal in the heading: `(Deprecation)`, `(Removal)`, or group the entries under a
   `Deprecated` or `Removed` heading.
+* For a mechanical change, add the `upgrade-guide-rule` comments under the heading, and `upgrade-guide-mechanical`
+  when the rules are all there is to do. An AI can draft them from the change. The reviewer of the pull request checks
+  them, as they check the prose.
 
 These go in the upgrade guide section of `CLAUDE.md` and in the contributing docs.
 
@@ -435,7 +582,10 @@ language reads the JSON from the `camel-catalog` JAR and follows the rule as wri
 * `camel update check` and the upgrade view of CAMEL-27352: the entries between the version in use and the target,
   the ones about the components the integration uses first.
 * The Camel Upgrade Recipes could name the `change` of the entries a recipe covers, so a tool can say which entries are
-  automated.
+  automated. Some rule types match an OpenRewrite recipe one to one (`rename-class` is `ChangeType`, `rename-property`
+  is `ChangePropertyKey`), so those recipes could be generated from the rules, and a rename would be written once.
+* An AI that plans or makes an upgrade (Shift+F8 in the Camel TUI, the MCP server, Camel Kit) gets the entries that are
+  not `mechanical`, with their text, and lets Camel apply the rules and check the result.
 * An IDE plugin could show the entries of a component when the user changes its version.
 
 === Order of work
@@ -445,7 +595,9 @@ language reads the JSON from the `camel-catalog` JAR and follows the rule as wri
 3. The pass over the guides: fix the sections, align the titles of backported entries, add the missing entries,
    and fix the headings the goal cannot place. Then the checks become strict.
 4. The MCP server reads the entries from the catalog.
-5. The users: `camel update check` and the upgrade view (CAMEL-27352).
+5. The migration rules: the comment syntax, the checks, and rules for the mechanical entries of the newest guides,
+   drafted with AI and reviewed. Then the benchmark of <<Measure first>>, before rules are added to the older guides.
+6. The users: `camel update check` and the upgrade view (CAMEL-27352).
 
 == Alternatives considered
 
@@ -457,6 +609,16 @@ many contributors in pull requests. A second format, or two copies, would drift.
 
 A full AsciiDoc parser (AsciidoctorJ) in the build:: exact, but a JRuby dependency in the catalog build for a small part
 of AsciiDoc that a line reader handles.
+
+Migration rules found in the prose at build time, by patterns or by an AI:: no AI in the build, and a result that
+cannot be reproduced or reviewed. An AI may draft the comments, and a person reviews them in the pull request.
+
+The migration rules in a file next to the guide:: the rule and the prose of an entry would drift apart. In a comment
+under the heading, both change in the same pull request, and a reviewer sees them together.
+
+The Camel Upgrade Recipes as the migration rules:: they need Java, OpenRewrite and a Maven build to read and to run,
+so a plain `camel run` project, a tool in another language or an AI prompt cannot use them. The rules can feed the
+recipes instead (see <<Who uses it>>).
 
 The JSON published on the website only:: a tool without network access, or on an older version, could not read it,
 and the catalog is where Camel tools already look for release data.
@@ -477,6 +639,11 @@ The MCP server keeps its tool names and arguments when it moves to the catalog d
 * A `recipes` field, with the Camel Upgrade Recipes that cover an entry, filled from the recipes project.
 * A `runtime` field (`spring-boot`, `quarkus`) for the entries that apply to one runtime only, such as the Camel
   Spring Boot starters and the `== Camel Spring Boot` sections.
+* The list of rule types. The benchmark of <<Measure first>> may show that a type is missing, or that one is not
+  worth having.
+* Whether `mechanical` is worth the extra comment, or whether a tool can decide it from the rules and the AI from the
+  text.
+* How far back the rules go: the guides of the LTS lines still supported, or all of 4.x.
 
 == Related tickets
 
