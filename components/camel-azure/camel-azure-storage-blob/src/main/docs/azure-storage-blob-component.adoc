@@ -45,6 +45,9 @@ azure-storage-blob://accountName[/containerName][?options]
 
 In the case of a consumer, `accountName`, `containerName` are required.
 
+The path has no segments after `containerName`: set the blob with the `blobName` option. A URI such as
+`azure-storage-blob://account/container/folder/file.txt` fails at startup.
+
 In the case of a producer, it depends on the operation that is being requested, for example, if operation is on a container level, e.b: createContainer, accountName and containerName are only required, but in case of operation being requested in blob level, e.g: getBlob, accountName, containerName and blobName are required.
 
 The blob will be created if it does not already exist.

@@ -5206,3 +5206,9 @@ events of the sessions with another qualifier or none. A `sessionID` without a q
 
 On `camel-sjms` and `camel-sjms2`, a producer with `replyToType=Temporary` together with `replyTo` now fails when it
 starts, instead of at the first request-reply message. Remove `replyToType`, or set it to `Exclusive`.
+
+=== camel-azure-storage-blob - URIs with extra path segments fail at startup
+
+A URI with path segments after the container, such as `azure-storage-blob://account/container/folder/file.txt`, now
+fails at startup; before, the extra segments were silently ignored. Set the blob with the `blobName` option instead. The
+same applies to `azure-storage-datalake` after the file system name (use the `directoryName` and `fileName` options).

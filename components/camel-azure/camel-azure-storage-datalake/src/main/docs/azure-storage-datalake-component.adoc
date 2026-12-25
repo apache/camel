@@ -42,6 +42,9 @@ azure-storage-datalake:accountName[/fileSystemName][?options]
 In the case of the consumer, both `accountName` and `fileSystemName` are required. In the case of the producer, it depends on the operation
 being requested.
 
+The path has no segments after `fileSystemName`: set the directory and file with the `directoryName` and `fileName`
+options. A URI such as `azure-storage-datalake:account/filesystem/folder/file.txt` fails at startup.
+
 You can append query options to the URI in the following format: `?option1=value&option2=value&...`
 
 
