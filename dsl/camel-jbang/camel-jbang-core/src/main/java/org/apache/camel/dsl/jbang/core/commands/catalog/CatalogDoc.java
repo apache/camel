@@ -649,7 +649,8 @@ public class CatalogDoc extends CamelCommand {
                 "When running Camel via camel-main you can configure Camel in the application.properties file");
 
         for (MainModel.MainGroupModel g : mm.getGroups()) {
-            var go = filterMain(g.getName(), null, mm.getOptions());
+            // the options of a nested group (such as camel.security.jasypt) are listed in a table of their own
+            var go = filterMain(g.getName(), null, mm.getGroupOptions(g));
             var filtered = filter(filter, go);
             var total1 = go.size();
             var total2 = filtered.size();

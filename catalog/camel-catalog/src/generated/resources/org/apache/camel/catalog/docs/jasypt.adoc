@@ -136,7 +136,7 @@ In `application.properties` (see <<Configuring with properties>>), you can confi
 
 [source,properties]
 ----
-camel.component.jasypt.password = sysenv:CAMEL_ENCRYPTION_PASSWORD
+camel.security.jasypt.password = sysenv:CAMEL_ENCRYPTION_PASSWORD
 ----
 
 Or if configuring `JasyptPropertiesParser` manually, you can set the password like this.
@@ -149,14 +149,18 @@ jasyptPropertiesParser.setPassword("sysenv:CAMEL_ENCRYPTION_PASSWORD");
 
 == Configuring with properties
 
-With Camel Main, the Camel CLI and Spring Boot, Camel Jasypt is configured with the `camel.component.jasypt` options
-in `application.properties`, which are the same on these runtimes. Camel Quarkus has options of its own
+With Camel Main, the Camel CLI and Spring Boot, Camel Jasypt is configured with the `camel.security.jasypt` options
+in `application.properties`. Spring Boot (the `camel-jasypt-starter`) uses the same keys, so the same configuration
+works on these runtimes, and `camel export` to Spring Boot keeps them as they are. Camel Quarkus has options of its own
 (`quarkus.camel.jasypt`), see its documentation.
+
+With Camel Main, the `camel.security.jasypt` options are part of the security configuration (`camel.security`), and are
+listed in the xref:components:others:main.adoc[Camel Main] documentation.
 
 [source,properties]
 ----
-camel.component.jasypt.password = sysenv:CAMEL_ENCRYPTION_PASSWORD
-camel.component.jasypt.algorithm = PBEWITHHMACSHA256ANDAES_256
+camel.security.jasypt.password = sysenv:CAMEL_ENCRYPTION_PASSWORD
+camel.security.jasypt.algorithm = PBEWITHHMACSHA256ANDAES_256
 
 # a property used with a property placeholder, such as {{my.secret}}
 my.secret = ENC(the encrypted value)
@@ -190,19 +194,19 @@ above, but also `camel.main`, `camel.ssl`, `camel.vault` or `camel.beans` option
 and the summary of the configuration at startup shows the encrypted value. Set `earlyDecryptionEnabled` to `false` to
 only decrypt the values used with property placeholders, such as `camel.component.kafka.sasl-jaas-config = {{my.secret}}`.
 
-With Camel Main and the Camel CLI, the `camel.component.jasypt` options can also be set as OS environment variables
-(such as `CAMEL_COMPONENT_JASYPT_PASSWORD` and `CAMEL_COMPONENT_JASYPT_RANDOM_IV_GENERATOR_ALGORITHM`), as JVM system
+With Camel Main and the Camel CLI, the `camel.security.jasypt` options can also be set as OS environment variables
+(such as `CAMEL_SECURITY_JASYPT_PASSWORD` and `CAMEL_SECURITY_JASYPT_RANDOM_IV_GENERATOR_ALGORITHM`), as JVM system
 properties, and in the files of `camel.main.fileConfigurations` (such as a mounted Kubernetes secret).
 
 The security policy (see the `prod` profile) does not report the master password as a plain-text secret when it is
 looked up with `sysenv:` or `sys:`, nor the encrypted values of the Camel options when they are decrypted. A master
 password written as plain text is still reported.
 
-The Camel CLI downloads `camel-jasypt` when `camel run` finds a `camel.component.jasypt` option, and `camel export`
+The Camel CLI downloads `camel-jasypt` when `camel run` finds a `camel.security.jasypt` option, and `camel export`
 adds the dependency to the exported project.
 
 When the properties component already has a properties parser of its own (such as one set in Java), it is kept, and the
-`camel.component.jasypt` options are not used.
+`camel.security.jasypt` options are not used.
 
 == Example configuration
 

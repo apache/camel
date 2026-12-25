@@ -96,7 +96,7 @@ class ExporterTest {
         request.skipPlugins = true;
         Path settings = Files.writeString(dir.resolve("settings.properties"), "");
         Path profile = Files.writeString(dir.resolve("application.properties"),
-                "camel.component.jasypt.password=sysenv:CAMEL_ENCRYPTION_PASSWORD\n");
+                "camel.security.jasypt.password=sysenv:CAMEL_ENCRYPTION_PASSWORD\n");
 
         TestableExporter exporter = new TestableExporter(request);
         assertThat(exporter.resolveDependencies(settings, profile)).contains("camel:jasypt");

@@ -18,6 +18,7 @@ package org.apache.camel.tooling.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MainModel {
 
@@ -38,6 +39,50 @@ public class MainModel {
 
     public void addOption(MainOptionModel option) {
         options.add(option);
+    }
+
+    /**
+     * The group of a configuration key: the most specific group whose name the key starts with, ignoring case and
+     * dashes, such as camel.security.jasypt (and not camel.security) for camel.security.jasypt.password.
+     *
+     * @param  key the configuration key, such as camel.security.jasypt.password
+     * @return     the group, or null if the key is in no group
+     */
+    public MainGroupModel findGroup(String key) {
+        if (key == null) {
+            return null;
+        }
+        String normKey = normalizeKey(key);
+        MainGroupModel answer = null;
+        for (MainGroupModel group : groups) {
+            if (group.getName() == null) {
+                continue;
+            }
+            String normName = normalizeKey(group.getName());
+            if (normKey.startsWith(normName + ".")
+                    && (answer == null || normName.length() > normalizeKey(answer.getName()).length())) {
+                answer = group;
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * The options of the group, without the options of a more specific group (such as camel.security.jasypt in
+     * camel.security).
+     */
+    public List<MainOptionModel> getGroupOptions(MainGroupModel group) {
+        List<MainOptionModel> answer = new ArrayList<>();
+        for (MainOptionModel option : options) {
+            if (findGroup(option.getName()) == group) {
+                answer.add(option);
+            }
+        }
+        return answer;
+    }
+
+    private static String normalizeKey(String key) {
+        return key.replace("-", "").toLowerCase(Locale.ENGLISH);
     }
 
     public static class MainGroupModel {

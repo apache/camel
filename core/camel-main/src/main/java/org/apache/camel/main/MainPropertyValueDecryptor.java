@@ -31,7 +31,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Decrypts the encrypted values of the options that Camel Main binds (camel.component.kafka.password=ENC(...)), with
- * the properties parser of camel-jasypt, configured from the camel.component.jasypt options.
+ * the properties parser of camel-jasypt, configured from the camel.security.jasypt options.
  * <p>
  * The parser decrypts the values of property placeholders only, so without this an encrypted value has to be in a
  * property of its own, referred to with a property placeholder. Spring Boot (early decryption) and Quarkus decrypt the
@@ -92,7 +92,7 @@ final class MainPropertyValueDecryptor {
                 // the message of jasypt does not tell which option, and the wrong password is the common reason
                 throw new IllegalArgumentException(
                         "Cannot decrypt the value of the option " + fullKey(optionPrefix, key)
-                                                   + ". Check the password and algorithm of camel.component.jasypt.",
+                                                   + ". Check the password and algorithm of camel.security.jasypt.",
                         e);
             }
             if (decrypted != null && !decrypted.equals(value)) {

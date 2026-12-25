@@ -4105,16 +4105,22 @@ Since Hazelcast 5.5, the CP Subsystem (`IAtomicLong`, `FencedLock`, etc.) is an 
 so application code using CP structures on the same `HazelcastInstance` with Hazelcast Community Edition will now fail.
 Running cluster members of different minor versions during a rolling upgrade is also an Enterprise-only feature.
 
-=== camel-main - camel-jasypt is configured with the camel.component.jasypt options
+=== camel-main - camel-jasypt is configured with the camel.security.jasypt options
 
-Camel Main and the Camel CLI now configure camel-jasypt from the `camel.component.jasypt` options in
-`application.properties`, the same options as with Spring Boot. Before, such an option failed the startup, as there is
-no component named `jasypt`, and camel-jasypt could only be configured in Java.
+Camel Main and the Camel CLI now configure camel-jasypt from the `camel.security.jasypt` options in
+`application.properties` (such as `camel.security.jasypt.password = sysenv:CAMEL_ENCRYPTION_PASSWORD`), the same
+options as with Spring Boot. Before, camel-jasypt could only be configured in Java.
 
 When these options are set, the encrypted values (`ENC(...)`) of the Camel options (such as `camel.component.*`,
 `camel.main` or `camel.beans`) are decrypted too, as `earlyDecryptionEnabled` defaults to `true` (with Spring Boot it
 defaults to `false`). A properties parser that is set on the properties component in Java is kept, and the
-`camel.component.jasypt` options are not used then. See the xref:components:others:jasypt.adoc[Jasypt] documentation.
+`camel.security.jasypt` options are not used then. See the xref:components:others:jasypt.adoc[Jasypt] documentation.
+
+=== camel-jasypt-starter - options moved to camel.security.jasypt
+
+The Spring Boot starter now reads its options from `camel.security.jasypt.*`, the same keys as Camel Main. Rename
+`camel.component.jasypt.<option>` to `camel.security.jasypt.<option>` (for example
+`camel.security.jasypt.password=sysenv:JASYPT_PASSWORD`). The old keys are no longer read.
 
 === camel-direct, camel-kamelet - a producer waiting for a consumer stops waiting on a forced shutdown
 
@@ -4830,6 +4836,19 @@ Objects uploaded by the producer no longer carry a custom `Content-Length` metad
 `CamelGoogleCloudStorageContentLength` header is no longer used on upload. Use the size of the object instead (the
 consumer and the `getObject` operation set it in the `CamelGoogleCloudStorageContentLength` header).
 
+=== camel-chunk and camel-mustache - the template header wins over the resource URI header
+
+When a message sets both the template header (`CamelChunkTemplate`, `CamelMustacheTemplate`) and the resource URI header
+(`CamelChunkResourceUri`, `CamelMustacheResourceUri`), and `allowTemplateFromHeader` is enabled, the producer now renders
+the template of the template header and removes the resource URI header, as the other template components do (for example
+camel-velocity and camel-freemarker). Before, when `allowTemplateFromHeader` was an option of the endpoint (not of the
+component), the producer rendered the template of the resource URI header, and left the template header on the message.
+A route that sets both headers and relies on the resource URI header must remove the template header.
+
+camel-xslt, camel-xslt-saxon and camel-xj already used the stylesheet of the `CamelXsltStylesheet` header when both
+headers are set. They no longer load the stylesheet of the `CamelXsltResourceUri` header first, so a resource that does
+not exist or does not compile no longer fails the message.
+
 === camel-xj - allowStAX is not an option of xj
 
 The `allowStAX` option, inherited from `xslt-saxon`, is no longer an option of `xj`: it had no effect, as `xj` always
@@ -5308,3 +5327,18 @@ broker. Check that the properties you configure are the ones you want the broker
 
 The `executorServiceTimeout` option of `camel-paho-mqtt5` is deprecated. It never had an effect, because the Paho MQTT 5
 client does not read it. Remove it from your endpoints and from the component configuration.
+
+=== camel-caffeine - the CamelCaffeineKeys header is converted to a Set of keys
+
+The `GET_ALL` and `INVALIDATE_ALL` actions of `caffeine-cache` and `caffeine-loadcache` now take the
+`CamelCaffeineKeys` header as a `Set`, any other `Iterable` or array, or a comma separated `String` of keys. Before,
+a value that did not convert to a `Set` (such as a `String`) made `GET_ALL` fail and made `INVALIDATE_ALL` remove
+every entry of the cache. Now a header of any other type fails the exchange with an `IllegalArgumentException`,
+and `INVALIDATE_ALL` removes every entry only when the header is not set.
+
+The keys of `PUT_ALL`, `GET_ALL` and `INVALIDATE_ALL` are now converted to a `String`, the same way as the
+`CamelCaffeineKey` header of the single-key actions. `PUT_ALL` stores the keys of the `Map` as a `String`, and `GET_ALL`
+and `INVALIDATE_ALL` convert each key of the `CamelCaffeineKeys` header to a `String`. An entry that your application
+put into a shared cache with a key of another type (such as an `Integer`) is no longer found or removed by these
+actions, and the `CacheLoader` of `caffeine-loadcache` gets `String` keys on `GET_ALL`. Use `String` keys for entries
+that routes read or remove.

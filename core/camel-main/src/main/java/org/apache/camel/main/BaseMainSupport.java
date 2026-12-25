@@ -168,7 +168,7 @@ public abstract class BaseMainSupport extends BaseService {
     private static final String PREFIX_ERROR_REGISTRY = "camel.errorRegistry.";
     private static final String PREFIX_AI_OBSERVABILITY = "camel.aiObservability.";
     private static final String PREFIX_CHAOS = "camel.chaos.";
-    private static final String PREFIX_JASYPT = "camel.component.jasypt.";
+    private static final String PREFIX_JASYPT = "camel.security.jasypt.";
     private static final String OPTION_FILE_CONFIGURATIONS = "camel.main.fileConfigurations";
     // the plugin of camel-chaos, which reads the camel.chaos options (camel-main does not depend on camel-chaos)
     private static final String CHAOS_PLUGIN = "org.apache.camel.component.chaos.ChaosContextServicePlugin";
@@ -1456,7 +1456,7 @@ public abstract class BaseMainSupport extends BaseService {
     }
 
     /**
-     * Configures camel-jasypt from the camel.component.jasypt options (the same options as with Spring Boot), which
+     * Configures camel-jasypt from the camel.security.jasypt options (the same options as with Spring Boot), which
      * decrypts the encrypted values, written as ENC(...), of property placeholders and of the options that are bound.
      */
     protected void doConfigureJasypt(CamelContext camelContext, OrderedLocationProperties autoConfiguredProperties)
@@ -1467,8 +1467,10 @@ public abstract class BaseMainSupport extends BaseService {
         // options of camel-main are bound after jasypt, so their jasypt options are read here (override existing)
         overrideWithJasyptFileConfigurations(camelContext, prop);
         // load properties from ENV and JVM (override existing)
-        overrideWithJasyptEnvironmentAndSystemProperties(prop);
-        if (prop.isEmpty()) {
+        overrideWithEnvironmentAndSystemProperties(prop, PREFIX_JASYPT);
+        boolean configuredInJava = mainConfigurationProperties.hasSecurityConfiguration()
+                && mainConfigurationProperties.securityConfig().hasJasyptConfiguration();
+        if (prop.isEmpty() && !configuredInJava) {
             return;
         }
 
@@ -1479,11 +1481,10 @@ public abstract class BaseMainSupport extends BaseService {
             validateOptionAndValue(key, option, value);
             properties.put(prop.getLocation(key), optionKey(option), value);
         }
-
-        // these two are options of camel-main (as with Spring Boot), and not of the parser
-        boolean enabled = jasyptOption(camelContext, properties, "enabled", autoConfiguredProperties);
-        boolean decryptOptions = jasyptOption(camelContext, properties, "earlyDecryptionEnabled", autoConfiguredProperties);
-        if (!enabled) {
+        JasyptConfigurationProperties config = mainConfigurationProperties.securityConfig().jasypt();
+        setPropertiesOnTarget(camelContext, config, properties, PREFIX_JASYPT,
+                mainConfigurationProperties.isAutoConfigurationFailFast(), true, autoConfiguredProperties);
+        if (!config.isEnabled()) {
             LOG.debug("Jasypt is disabled with {}enabled=false", PREFIX_JASYPT);
             return;
         }
@@ -1496,20 +1497,36 @@ public abstract class BaseMainSupport extends BaseService {
             throw new IllegalArgumentException(
                     "The options " + PREFIX_JASYPT + "* need camel-jasypt on the classpath", e);
         }
-        setPropertiesOnTarget(camelContext, parser, properties, PREFIX_JASYPT,
-                mainConfigurationProperties.isAutoConfigurationFailFast(), true, autoConfiguredProperties);
+        // enabled and earlyDecryptionEnabled are options of camel-main (as with Spring Boot), and not of the parser
+        OrderedLocationProperties parserProperties = new OrderedLocationProperties();
+        addJasyptParserOption(parserProperties, "password", config.getPassword());
+        addJasyptParserOption(parserProperties, "algorithm", config.getAlgorithm());
+        addJasyptParserOption(parserProperties, "randomSaltGeneratorAlgorithm", config.getRandomSaltGeneratorAlgorithm());
+        addJasyptParserOption(parserProperties, "randomIvGeneratorAlgorithm", config.getRandomIvGeneratorAlgorithm());
+        addJasyptParserOption(parserProperties, "saltGeneratorClassName", config.getSaltGeneratorClassName());
+        addJasyptParserOption(parserProperties, "ivGeneratorClassName", config.getIvGeneratorClassName());
+        addJasyptParserOption(parserProperties, "providerName", config.getProviderName());
+        // the options are already in the summary of the configuration, as they were bound to the configuration above
+        setPropertiesOnTarget(camelContext, parser, parserProperties, PREFIX_JASYPT, true, true,
+                new OrderedLocationProperties());
 
         if (!MainPropertyValueDecryptor.installParser(camelContext, parser)) {
             return;
         }
-        if (decryptOptions) {
+        if (config.isEarlyDecryptionEnabled()) {
             camelContext.getCamelContextExtension().addContextPlugin(MainPropertyValueDecryptor.class,
                     new MainPropertyValueDecryptor(parser));
         }
     }
 
+    private static void addJasyptParserOption(OrderedLocationProperties properties, String name, String value) {
+        if (value != null) {
+            properties.put("camel-main", name, value);
+        }
+    }
+
     /**
-     * The camel.component.jasypt options in the files of camel.main.fileConfigurations, which override the existing.
+     * The camel.security.jasypt options in the files of camel.main.fileConfigurations, which override the existing.
      */
     private void overrideWithJasyptFileConfigurations(CamelContext camelContext, OrderedLocationProperties prop)
             throws IOException {
@@ -1545,29 +1562,6 @@ public abstract class BaseMainSupport extends BaseService {
     }
 
     /**
-     * The camel.component.jasypt options from the OS environment variables and the JVM system properties, which
-     * override the existing. The underscores between the words of an option in an OS environment variable are dashes,
-     * as with the options of the components (CAMEL_COMPONENT_JASYPT_RANDOM_IV_GENERATOR_ALGORITHM is
-     * camel.component.jasypt.random-iv-generator-algorithm).
-     */
-    private void overrideWithJasyptEnvironmentAndSystemProperties(OrderedLocationProperties prop) {
-        if (mainConfigurationProperties.isAutoConfigurationEnvironmentVariablesEnabled()) {
-            Map<String, String> env = MainHelper.filterEnvVariables(new String[] { "CAMEL_COMPONENT_JASYPT_" });
-            Properties propENV = new OrderedProperties();
-            helper.addComponentEnvVariables(env, propENV, true);
-            if (!propENV.isEmpty()) {
-                putAllOverride(prop, "ENV", propENV);
-            }
-        }
-        if (mainConfigurationProperties.isAutoConfigurationSystemPropertiesEnabled()) {
-            Properties propJVM = MainHelper.loadJvmSystemPropertiesAsProperties(new String[] { PREFIX_JASYPT });
-            if (!propJVM.isEmpty()) {
-                putAllOverride(prop, "SYS", propJVM);
-            }
-        }
-    }
-
-    /**
      * Whether the value of a secret option is protected by camel-jasypt, and therefore not a plain-text secret: the
      * master password looked up from an OS environment variable (sysenv:) or a JVM system property (sys:), and an
      * encrypted value (ENC(...)) when the options are decrypted.
@@ -1581,22 +1575,6 @@ public abstract class BaseMainSupport extends BaseService {
             return true;
         }
         return optionsDecrypted && v.startsWith("ENC(") && v.endsWith(")");
-    }
-
-    /**
-     * Removes the boolean option (true by default) of camel-main from the camel.component.jasypt options.
-     */
-    private static boolean jasyptOption(
-            CamelContext camelContext, OrderedLocationProperties properties, String name,
-            OrderedLocationProperties autoConfiguredProperties) {
-        String key = findKeyIgnoreCase(properties, name);
-        if (key == null) {
-            return true;
-        }
-        String loc = properties.getLocation(key);
-        Object value = properties.remove(key);
-        autoConfiguredProperties.put(loc, PREFIX_JASYPT + name, value);
-        return !Boolean.FALSE.equals(CamelContextHelper.parseBoolean(camelContext, value.toString()));
     }
 
     protected void doConfigureVaultFromMainConfiguration(
@@ -1871,6 +1849,9 @@ public abstract class BaseMainSupport extends BaseService {
                 String option = key.substring(10);
                 validateOptionAndValue(key, option, value);
                 sslProperties.put(loc, optionKey(option), value);
+            } else if (startsWithIgnoreCase(key, PREFIX_JASYPT)) {
+                // already configured first (see doConfigureJasypt), as the other options may have encrypted values
+                continue;
             } else if (startsWithIgnoreCase(key, PREFIX_SECURITY)) {
                 // grab the value
                 String value = prop.getProperty(key);
