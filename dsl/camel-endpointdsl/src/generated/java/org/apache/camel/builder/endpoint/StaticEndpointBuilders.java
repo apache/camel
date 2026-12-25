@@ -4431,11 +4431,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param path uri
      * @return the dsl builder
@@ -4456,11 +4458,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4483,11 +4487,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param path uri
      * @return the dsl builder
@@ -4508,11 +4514,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param path uri
      * @return the dsl builder
@@ -4533,11 +4541,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param path uri
      * @return the dsl builder
