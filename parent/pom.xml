@@ -60,7 +60,7 @@
         <!-- dependency versions -->
         <activemq-version>5.19.12</activemq-version>
         <activemq6-version>6.4.0</activemq6-version>
-        <activemq-artemis-version>2.57.0</activemq-artemis-version>
+        <activemq-artemis-version>2.58.0</activemq-artemis-version>
         <aesh-version>3.19.4</aesh-version>
         <agroal-version>3.3</agroal-version>
         <allegro-converter-version>0.3.0</allegro-converter-version>
