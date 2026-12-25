@@ -30,6 +30,7 @@ import org.apache.camel.spi.annotations.Component;
  */
 @Metadata(label = "verifiers", enums = "parameters,connectivity")
 @Component("twitter-search")
+@Deprecated(since = "4.25")
 public class TwitterSearchComponent extends AbstractTwitterComponent {
 
     public TwitterSearchComponent() {

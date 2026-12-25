@@ -47,6 +47,7 @@ import static org.apache.camel.component.twitter.TwitterConstants.SCHEME_DIRECT_
                                                 + " and a Map or a POJO is sent as its toString(). The CamelTwitterUser header"
                                                 + " overrides the user to send to. No body fails"),
            producerOut = @BodyType(value = Carrier.UNCHANGED, description = "Unchanged"))
+@Deprecated(since = "4.25")
 public class TwitterDirectMessageEndpoint extends AbstractTwitterEndpoint {
 
     @UriPath(description = "The screen name of the user that the producer sends the direct message to; the"

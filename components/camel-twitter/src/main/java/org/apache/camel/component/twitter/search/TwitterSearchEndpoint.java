@@ -46,6 +46,7 @@ import static org.apache.camel.component.twitter.TwitterConstants.SCHEME_SEARCH;
                                                 + " the CamelTwitterKeywords header"),
            producerOut = @BodyType(value = Carrier.LIST, javaType = "java.util.List<twitter4j.v1.Status>",
                                    description = "The tweets found, an empty List when there are none"))
+@Deprecated(since = "4.25")
 public class TwitterSearchEndpoint extends AbstractTwitterEndpoint {
 
     @UriPath(description = "The search query (the q of the Twitter search), which can use the search operators of"
