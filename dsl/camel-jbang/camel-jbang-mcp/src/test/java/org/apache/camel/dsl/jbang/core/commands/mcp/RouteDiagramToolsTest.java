@@ -48,7 +48,8 @@ class RouteDiagramToolsTest {
     void missingSourceFileThrows() {
         RouteDiagramTools tools = new RouteDiagramTools();
 
-        assertThatThrownBy(() -> tools.camel_render_route_diagram(null, null, null, null, null, null, null, null, null))
+        assertThatThrownBy(
+                () -> tools.camel_render_route_diagram(null, null, null, null, null, null, null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("sourceFile");
     }
@@ -57,7 +58,8 @@ class RouteDiagramToolsTest {
     void blankSourceFileThrows() {
         RouteDiagramTools tools = new RouteDiagramTools();
 
-        assertThatThrownBy(() -> tools.camel_render_route_diagram("   ", null, null, null, null, null, null, null, null))
+        assertThatThrownBy(
+                () -> tools.camel_render_route_diagram("   ", null, null, null, null, null, null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("sourceFile");
     }
@@ -67,7 +69,7 @@ class RouteDiagramToolsTest {
         RouteDiagramTools tools = new RouteDiagramTools();
 
         assertThatThrownBy(() -> tools.camel_render_route_diagram(
-                "/no/such/file.yaml", null, null, null, null, null, null, null, null))
+                "/no/such/file.yaml", null, null, null, null, null, null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("does not exist");
     }
@@ -77,7 +79,7 @@ class RouteDiagramToolsTest {
         RouteDiagramTools tools = new RouteDiagramTools();
 
         assertThatThrownBy(() -> tools.camel_render_route_diagram(
-                "/no/such/file.yaml", null, "ascii", null, null, null, null, null, null))
+                "/no/such/file.yaml", null, "ascii", null, null, null, null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("does not exist");
     }
@@ -87,7 +89,7 @@ class RouteDiagramToolsTest {
         RouteDiagramTools tools = new RouteDiagramTools();
 
         assertThatThrownBy(() -> tools.camel_render_route_diagram(
-                "/no/such/file.yaml", null, "unicode", null, null, null, null, null, null))
+                "/no/such/file.yaml", null, "unicode", null, null, null, null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("does not exist");
     }
@@ -110,7 +112,7 @@ class RouteDiagramToolsTest {
         RouteDiagramTools tools = new RouteDiagramTools();
 
         RouteDiagramTools.RouteDiagramResult result = tools.camel_render_route_diagram(
-                source.toString(), png.toString(), null, null, null, null, null, null, null);
+                source.toString(), png.toString(), null, null, null, null, null, null, null, null, null);
 
         assertThat(result.success()).isTrue();
         assertThat(result.outputFile()).isEqualTo(png.toAbsolutePath().toString());
@@ -124,7 +126,7 @@ class RouteDiagramToolsTest {
         Path png = dir.resolve("orders.png");
 
         RouteDiagramTools.RouteDiagramResult result = new RouteDiagramTools().camel_render_route_diagram(
-                route(dir, "orders").toString(), png.toString(), null, null, null, null, null, null, null);
+                route(dir, "orders").toString(), png.toString(), null, null, null, null, null, null, null, null, null);
 
         assertThat(result.success()).isTrue();
         assertThat(result.message()).isEqualTo("Diagram saved to: " + png.toAbsolutePath());
@@ -136,7 +138,7 @@ class RouteDiagramToolsTest {
         List<Path> before = tempDiagrams();
 
         RouteDiagramTools.RouteDiagramResult result = new RouteDiagramTools().camel_render_route_diagram(
-                source.toString(), null, "ascii", null, null, null, null, null, null);
+                source.toString(), null, "ascii", null, null, null, null, null, null, null, null);
 
         assertThat(result.success()).isTrue();
         assertThat(result.asciiDiagram()).contains("orders");
@@ -144,6 +146,33 @@ class RouteDiagramToolsTest {
         assertThat(result.message()).doesNotContain("saved to");
         // CAMEL-26932: a temporary file was left for each call
         assertThat(tempDiagrams()).isEqualTo(before);
+    }
+
+    @Test
+    void aTextDiagramAtAZoomLevel(@TempDir Path dir) throws Exception {
+        Path source = route(dir, "orders");
+        RouteDiagramTools tools = new RouteDiagramTools();
+
+        RouteDiagramTools.RouteDiagramResult detailed = tools.camel_render_route_diagram(
+                source.toString(), null, "ascii", null, null, null, null, null, null, null, null);
+        RouteDiagramTools.RouteDiagramResult bare = tools.camel_render_route_diagram(
+                source.toString(), null, "ascii", null, null, null, null, null, null, "bare", null);
+
+        assertThat(bare.success()).as(bare.message()).isTrue();
+        // no boxes: each step a mark and its text on one row
+        assertThat(bare.asciiDiagram()).contains("> from[timer:orders]").doesNotContain("+---");
+        assertThat(bare.asciiDiagram().lines().count()).isLessThan(detailed.asciiDiagram().lines().count());
+    }
+
+    @Test
+    void aZoomIsOnlyForATextDiagram(@TempDir Path dir) throws Exception {
+        Path png = dir.resolve("orders.png");
+
+        RouteDiagramTools.RouteDiagramResult result = new RouteDiagramTools().camel_render_route_diagram(
+                route(dir, "orders").toString(), png.toString(), null, null, null, null, null, null, null, "bare", null);
+
+        assertThat(result.success()).isFalse();
+        assertThat(result.message()).contains("--zoom=bare is only for a text diagram");
     }
 
     @Test
@@ -157,7 +186,7 @@ class RouteDiagramToolsTest {
             Path source = route(dir, "marker-route");
             RouteDiagramTools tools = new RouteDiagramTools();
             RouteDiagramTools.RouteDiagramResult result = tools.camel_render_route_diagram(
-                    source.toString(), null, "ascii", null, null, null, null, null, null);
+                    source.toString(), null, "ascii", null, null, null, null, null, null, null, null);
 
             assertThat(result.success()).as(result.message()).isTrue();
             assertThat(result.asciiDiagram()).contains("marker-route");
@@ -179,7 +208,7 @@ class RouteDiagramToolsTest {
             for (String id : routes) {
                 Path source = route(dir, id);
                 calls.add(executor.submit(() -> tools.camel_render_route_diagram(
-                        source.toString(), null, "ascii", null, null, null, null, null, null)));
+                        source.toString(), null, "ascii", null, null, null, null, null, null, null, null)));
             }
             for (int i = 0; i < routes.size(); i++) {
                 RouteDiagramTools.RouteDiagramResult result = calls.get(i).get(60, TimeUnit.SECONDS);
@@ -210,7 +239,7 @@ class RouteDiagramToolsTest {
         server.addNotificationListener(MBeanServerDelegate.DELEGATE_NAME, listener, null, null);
         try {
             RouteDiagramTools.RouteDiagramResult result = new RouteDiagramTools().camel_render_route_diagram(
-                    route(dir, "lonely").toString(), null, "ascii", null, null, null, null, null, null);
+                    route(dir, "lonely").toString(), null, "ascii", null, null, null, null, null, null, null, null);
 
             assertThat(result.success()).as(result.message()).isTrue();
             assertThat(result.asciiDiagram()).contains("lonely");

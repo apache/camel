@@ -55,9 +55,12 @@ public class RouteDiagramAsciiRenderer {
     private static final char UNI_ARROW = '▼'; // ▼
     private static final char UNI_DASH_H = '╌'; // ╌
     private static final char UNI_DASH_V = '╎'; // ╎
+    /** The columns of a step at the overview density: its cell, and the room to the next branch. */
+    private static final int OVERVIEW_COLUMNS = 2;
 
     private final int nodeWidth;
-    private final int boxWidth;
+    private int boxWidth;
+    private RouteDensity density = RouteDensity.DETAILED;
     private final boolean unicode;
     private final boolean metrics;
     private final List<CounterPos> counterPositions = new ArrayList<>();
@@ -90,6 +93,25 @@ public class RouteDiagramAsciiRenderer {
 
     public int getBoxWidth() {
         return boxWidth;
+    }
+
+    /**
+     * How much room a step takes, as in the diagram of the Camel CLI: the routes must have been laid out with the same
+     * density ({@link RouteDensity#apply}).
+     * <ul>
+     * <li>detailed: a box with up to three lines of text</li>
+     * <li>compact: a box with one line of text</li>
+     * <li>bare: no box, a step is a mark and its text on one row</li>
+     * <li>overview: a step is a cell, to see the shape of a large route</li>
+     * </ul>
+     */
+    public RouteDiagramAsciiRenderer withDensity(RouteDensity density) {
+        this.density = density != null ? density : RouteDensity.DETAILED;
+        if (this.density == RouteDensity.OVERVIEW) {
+            // a step is a cell: the branches a few columns apart
+            this.boxWidth = OVERVIEW_COLUMNS;
+        }
+        return this;
     }
 
     public List<CounterPos> getCounterPositions() {
@@ -138,7 +160,8 @@ public class RouteDiagramAsciiRenderer {
         counterPositions.clear();
         int maxPixelX = layoutRoutes.stream()
                 .mapToInt(lr -> lr.maxX).max().orElse(nodeWidth) + PADDING;
-        int gridWidth = Math.max(toCol(maxPixelX) + boxWidth + 4, errorLinesWidth(layoutRoutes));
+        int gridWidth = Math.max(toCol(maxPixelX) + textWidth() + 4,
+                Math.max(errorLinesWidth(layoutRoutes), labelsWidth(layoutRoutes)));
         int gridHeight = totalHeight / Y_SCALE + 20;
 
         char[][] grid = new char[gridHeight][gridWidth];
@@ -158,7 +181,8 @@ public class RouteDiagramAsciiRenderer {
         counterPositions.clear();
         int maxPixelX = layoutRoutes.stream()
                 .mapToInt(lr -> lr.maxX).max().orElse(nodeWidth) + PADDING;
-        int gridWidth = Math.max(toCol(maxPixelX) + boxWidth + 4, errorLinesWidth(layoutRoutes));
+        int gridWidth = Math.max(toCol(maxPixelX) + textWidth() + 4,
+                Math.max(errorLinesWidth(layoutRoutes), labelsWidth(layoutRoutes)));
         int gridHeight = totalHeight / Y_SCALE + 20;
 
         char[][] grid = new char[gridHeight][gridWidth];
@@ -172,6 +196,28 @@ public class RouteDiagramAsciiRenderer {
         }
 
         return gridToString(grid);
+    }
+
+    /** The columns the widest step takes: a bare step's text goes on up to half way to the next branch. */
+    private int textWidth() {
+        return density == RouteDensity.BARE ? boxWidth + boxWidth / 2 : boxWidth;
+    }
+
+    /** How wide the grid must be for the labels of the routes: wider than the cells of an overview. */
+    private int labelsWidth(List<LayoutRoute> layoutRoutes) {
+        int width = 0;
+        for (LayoutRoute lr : layoutRoutes) {
+            width = Math.max(width, toCol(PADDING) + label(lr).length() + 1);
+        }
+        return width;
+    }
+
+    private static String label(LayoutRoute lr) {
+        String label = lr.routeId;
+        if (lr.source != null && !lr.source.isEmpty()) {
+            label += " (" + lr.source + ")";
+        }
+        return label;
     }
 
     /** How wide the grid must be for the lines of the error frames. */
@@ -222,11 +268,7 @@ public class RouteDiagramAsciiRenderer {
             char[][] grid, LayoutRoute lr,
             Set<String> highlightedNodeIds, RouteDiagramHelper.HighlightStyle highlightStyle) {
         int labelRow = toRow(lr.labelY);
-        String label = lr.routeId;
-        if (lr.source != null && !lr.source.isEmpty()) {
-            label += " (" + lr.source + ")";
-        }
-        drawText(grid, labelRow, toCol(PADDING), label);
+        drawText(grid, labelRow, toCol(PADDING), label(lr));
 
         // find the last highlighted node (for FAIL mode box highlighting)
         LayoutNode lastHighlightedNode = null;
@@ -239,7 +281,8 @@ public class RouteDiagramAsciiRenderer {
         }
 
         for (LayoutNode ln : lr.nodes) {
-            if (ln.treeNode != null && RouteDiagramLayoutEngine.hasScope(ln.treeNode)) {
+            // the blocks of bare and overview steps have no frame
+            if (density.boxed() && ln.treeNode != null && RouteDiagramLayoutEngine.hasScope(ln.treeNode)) {
                 drawScopeBox(grid, ln);
             }
         }
@@ -266,9 +309,14 @@ public class RouteDiagramAsciiRenderer {
     }
 
     private void recordNodeHighlight(char[][] grid, LayoutNode node) {
-        int col = toCol(node.x);
         int row = toRow(node.y);
-        int height = 2 + rewrapText(node, boxWidth - 4).size();
+        if (!density.boxed()) {
+            // the mark of a bare step, the cell of an overview step
+            counterPositions.add(new CounterPos(row, centerCol(node), 1, CounterType.HIGHLIGHT_FAIL));
+            return;
+        }
+        int col = toCol(node.x);
+        int height = boxHeight(node);
         // highlight the entire box (top border, sides, bottom border)
         for (int r = row; r < row + height && r < grid.length; r++) {
             counterPositions.add(new CounterPos(r, col, boxWidth, CounterType.HIGHLIGHT_FAIL));
@@ -284,10 +332,18 @@ public class RouteDiagramAsciiRenderer {
     }
 
     private void drawNode(char[][] grid, LayoutNode node) {
+        if (density == RouteDensity.OVERVIEW) {
+            drawOverviewNode(grid, node);
+            return;
+        }
+        if (density == RouteDensity.BARE) {
+            drawBareNode(grid, node);
+            return;
+        }
         int col = toCol(node.x);
         int row = toRow(node.y);
         int innerWidth = boxWidth - 4;
-        List<String> lines = rewrapText(node, innerWidth);
+        List<String> lines = density == RouteDensity.COMPACT ? List.of(labelText(node)) : rewrapText(node, innerWidth);
         int height = 2 + lines.size();
 
         if (row + height >= grid.length) {
@@ -326,6 +382,58 @@ public class RouteDiagramAsciiRenderer {
         }
     }
 
+    /**
+     * A step at the bare density: a mark of its kind and its text on one row, with no box; the arrows meet at the mark.
+     * Its text goes on up to half way to the next branch.
+     */
+    private void drawBareNode(char[][] grid, LayoutNode node) {
+        int col = toCol(node.x);
+        int row = toRow(node.y);
+        if (row >= grid.length) {
+            return;
+        }
+        setChar(grid, row, col + 1, bareMark(node));
+        drawText(grid, row, col + 3, fit(labelText(node), boxWidth + boxWidth / 2 - 4));
+    }
+
+    /**
+     * A step at the overview density: a cell where the arrows meet, so the shape of a large route shows. A step with
+     * steps in it has a cell of its own.
+     */
+    private void drawOverviewNode(char[][] grid, LayoutNode node) {
+        char cell;
+        if ("from".equals(node.type)) {
+            cell = unicode ? '\u25b6' : '>';
+        } else if (node.treeNode != null && !node.treeNode.children.isEmpty()) {
+            cell = unicode ? '\u25c6' : '#';
+        } else {
+            cell = unicode ? '\u25a0' : '*';
+        }
+        setChar(grid, toRow(node.y), centerCol(node), cell);
+    }
+
+    /** The mark of a bare step: where the route starts, a branch, a step that has steps in it, a step. */
+    private char bareMark(LayoutNode node) {
+        if ("from".equals(node.type)) {
+            return unicode ? '\u25b6' : '>';
+        }
+        if (node.treeNode != null && BRANCH_CHILD_TYPES.contains(node.type)) {
+            return unicode ? '\u25c7' : '?';
+        }
+        if (node.treeNode != null && !node.treeNode.children.isEmpty()) {
+            return unicode ? '\u25c6' : '#';
+        }
+        return unicode ? '\u25cf' : '*';
+    }
+
+    /** The text cut with an ellipsis to the given width. */
+    private static String fit(String text, int width) {
+        if (text.length() <= width) {
+            return text;
+        }
+        return text.substring(0, Math.max(1, width - 3)) + "...";
+    }
+
     private void drawArrow(
             char[][] grid, LayoutNode from, LayoutNode to,
             boolean highlighted, RouteDiagramHelper.HighlightStyle highlightStyle) {
@@ -342,13 +450,17 @@ public class RouteDiagramAsciiRenderer {
         if (highlighted) {
             recordArrowHighlight(fromCx, fromBottom, toCx, toTop, highlightStyle);
         }
-        drawCounters(grid, toCx, toTop, stat);
+        if (density != RouteDensity.OVERVIEW) {
+            // the steps of the overview are next to each other: no room for a count
+            drawCounters(grid, toCx, toTop, stat);
+        }
     }
 
     private void drawMergeArrow(
             char[][] grid, LayoutNode to,
             boolean highlighted, RouteDiagramHelper.HighlightStyle highlightStyle) {
-        int fromCx = toCol(to.mergeCx);
+        // a block of bare steps has no frame: from the step it is in
+        int fromCx = !density.boxed() && to.parentNode != null ? centerCol(to.parentNode) : toCol(to.mergeCx);
         int fromRow = toRow(to.mergeY);
         int toCx = centerCol(to);
         int toTop = getTopRow(to);
@@ -361,7 +473,10 @@ public class RouteDiagramAsciiRenderer {
         if (highlighted) {
             recordArrowHighlight(fromCx, fromRow, toCx, toTop, highlightStyle);
         }
-        drawCounters(grid, toCx, toTop, stat);
+        if (density != RouteDensity.OVERVIEW) {
+            // the steps of the overview are next to each other: no room for a count
+            drawCounters(grid, toCx, toTop, stat);
+        }
     }
 
     private void recordArrowHighlight(
@@ -434,8 +549,13 @@ public class RouteDiagramAsciiRenderer {
             for (int r = fromRow; r < toRow - 1; r++) {
                 plotLine(grid, r, fromCx, v);
             }
-            setChar(grid, toRow - 1, toCx, arrow);
-        } else {
+            if (density.boxed()) {
+                setChar(grid, toRow - 1, toCx, arrow);
+            } else {
+                // a branch straight below: through the line to the other branches
+                joinChar(grid, toRow - 1, toCx, v);
+            }
+        } else if (density == RouteDensity.DETAILED) {
             int midRow = fromRow + (toRow - fromRow) / 2;
 
             for (int r = fromRow; r < midRow; r++) {
@@ -460,7 +580,59 @@ public class RouteDiagramAsciiRenderer {
                 plotLine(grid, r, toCx, v);
             }
             setChar(grid, toRow - 1, toCx, arrow);
+        } else {
+            int midRow = fromRow + (toRow - fromRow) / 2;
+            for (int r = fromRow; r < midRow; r++) {
+                plotLine(grid, r, fromCx, v);
+            }
+            // the heads of the branches are on this row too: an arrow joins the lines already there
+            int minC = Math.min(fromCx, toCx);
+            int maxC = Math.max(fromCx, toCx);
+            for (int c = minC; c <= maxC; c++) {
+                if (c != toCx) {
+                    joinChar(grid, midRow, c, h);
+                }
+            }
+            joinChar(grid, midRow, fromCx, unicode ? UNI_T_UP : '+');
+            joinChar(grid, midRow, toCx, unicode ? (toCx > fromCx ? UNI_TR : UNI_TL) : '+');
+            for (int r = midRow + 1; r < toRow - 1; r++) {
+                plotLine(grid, r, toCx, v);
+            }
+            if (density.boxed()) {
+                setChar(grid, toRow - 1, toCx, arrow);
+            } else if (toRow - 1 > midRow) {
+                plotLine(grid, toRow - 1, toCx, v);
+            }
         }
+    }
+
+    /**
+     * Draws a line character where the lines of other arrows may be: a junction, a corner turned into a junction, a
+     * head and a count stay.
+     */
+    private void joinChar(char[][] grid, int row, int col, char ch) {
+        char e = getChar(grid, row, col);
+        char joined = ch;
+        if (!unicode) {
+            if (Character.isDigit(e) || e == 'v') {
+                joined = e;
+            } else if ("-|.:+".indexOf(e) >= 0 && e != ch) {
+                joined = '+';
+            }
+        } else if (Character.isDigit(e) || e == UNI_ARROW || e == UNI_CROSS) {
+            joined = e;
+        } else if (ch == UNI_H || ch == UNI_DASH_H) {
+            joined = e == UNI_TL || e == UNI_TR ? UNI_T_DOWN : e == UNI_T_DOWN || e == UNI_T_UP ? e : ch;
+        } else if (ch == UNI_V || ch == UNI_DASH_V) {
+            joined = e == UNI_H || e == UNI_DASH_H || e == UNI_T_UP || e == UNI_T_DOWN ? UNI_CROSS : ch;
+        } else if (ch == UNI_T_UP) {
+            joined = e == UNI_T_DOWN || e == UNI_V || e == UNI_DASH_V ? UNI_CROSS : UNI_T_UP;
+        } else if (ch == UNI_TL || ch == UNI_TR) {
+            joined = e == UNI_H || e == UNI_DASH_H || e == UNI_T_DOWN || (e == UNI_TL || e == UNI_TR) && e != ch
+                    ? UNI_T_DOWN
+                    : e == UNI_T_UP ? UNI_CROSS : ch;
+        }
+        setChar(grid, row, col, joined);
     }
 
     private void drawScopeBox(char[][] grid, LayoutNode scopeNode) {
@@ -476,6 +648,11 @@ public class RouteDiagramAsciiRenderer {
         int row1 = toRow(bounds.minY - SCOPE_BOX_PAD);
         int col2 = toCol(bounds.maxX + SCOPE_BOX_PAD);
         int row2 = toRow(bounds.maxY + SCOPE_BOX_PAD);
+        if (density == RouteDensity.COMPACT) {
+            // a row above the block and a row below it
+            row1 = toRow(scopeNode.y) - 1;
+            row2 = toRow(density.blockBottom(tn));
+        }
 
         if (unicode) {
             for (int c = col1; c <= col2; c++) {
@@ -507,23 +684,35 @@ public class RouteDiagramAsciiRenderer {
     }
 
     private int getTopRow(LayoutNode node) {
-        if (node.treeNode != null && RouteDiagramLayoutEngine.hasScope(node.treeNode)) {
-            return toRow(node.y - SCOPE_BOX_PAD);
+        if (density.boxed() && node.treeNode != null && RouteDiagramLayoutEngine.hasScope(node.treeNode)) {
+            return density == RouteDensity.COMPACT ? toRow(node.y) - 1 : toRow(node.y - SCOPE_BOX_PAD);
         }
         return toRow(node.y);
     }
 
     private int centerCol(LayoutNode node) {
+        if (!density.boxed()) {
+            // a bare step: its mark, at the left; an overview step: its cell
+            return toCol(node.x) + 1;
+        }
         return toCol(node.x + nodeWidth / 2);
     }
 
     private int boxHeight(LayoutNode node) {
-        return 2 + rewrapText(node, boxWidth - 4).size();
+        return switch (density) {
+            case BARE, OVERVIEW -> 1;
+            case COMPACT -> 3;
+            default -> 2 + rewrapText(node, boxWidth - 4).size();
+        };
     }
 
     private List<String> rewrapText(LayoutNode node, int maxWidth) {
-        String label = String.join("", node.wrappedLines);
-        return RouteDiagramHelper.wrapText(label, maxWidth);
+        return RouteDiagramHelper.wrapText(labelText(node), maxWidth);
+    }
+
+    /** The text of a step on one line. */
+    private static String labelText(LayoutNode node) {
+        return String.join("", node.wrappedLines);
     }
 
     private int toCol(int pixelX) {
