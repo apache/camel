@@ -72,6 +72,26 @@ public final class DropboxConfigurationValidator {
         validateRemotePath(remotePath);
     }
 
+    /**
+     * The search operation needs a query: the Dropbox search rejects a search without one.
+     */
+    public static void validateSearchQuery(String query) throws DropboxException {
+        if (ObjectHelper.isEmpty(query)) {
+            throw new DropboxException(
+                    "option <query> is not present: the search operation needs a query (the query option or the "
+                                       + DropboxConstants.HEADER_QUERY + " header)");
+        }
+    }
+
+    /**
+     * The get consumer polls the file or folder of the remotePath option, which must be set.
+     */
+    public static void validateGetConsumer(String remotePath) throws DropboxException {
+        if (ObjectHelper.isEmpty(remotePath)) {
+            throw new DropboxException("option <remotePath> is not present: the get consumer needs the path to download");
+        }
+    }
+
     public static void validateDelOp(String remotePath) throws DropboxException {
         validateRemotePath(remotePath);
     }

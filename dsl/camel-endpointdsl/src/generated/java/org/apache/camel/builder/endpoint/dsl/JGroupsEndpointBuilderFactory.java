@@ -538,7 +538,8 @@ public interface JGroupsEndpointBuilderFactory {
          * cluster, the address of this member for a message sent to it only.
          * *Producer*: The org.jgroups.Address of the one member to send the
          * message to; if not set, the message is sent to all the members of the
-         * cluster. A value that is not an org.jgroups.Address is ignored.
+         * cluster. A value that is not an org.jgroups.Address fails the
+         * exchange.
          * 
          * The option is a: {@code org.jgroups.Address} type.
          * 
@@ -553,7 +554,8 @@ public interface JGroupsEndpointBuilderFactory {
          * Consumer*: The org.jgroups.Address of the member that sent the
          * received message (Message.getSrc()). *Producer*: The source
          * org.jgroups.Address to set on the message to send; if not set,
-         * JGroups sets the address of this member.
+         * JGroups sets the address of this member. A value that is not an
+         * org.jgroups.Address fails the exchange.
          * 
          * The option is a: {@code org.jgroups.Address} type.
          * 

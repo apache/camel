@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import net.sf.flatpack.DataError;
 import net.sf.flatpack.DataSet;
 import net.sf.flatpack.DefaultParserFactory;
 import net.sf.flatpack.Parser;
@@ -37,6 +38,8 @@ import net.sf.flatpack.writer.Writer;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.component.flatpack.DataSetList;
+import org.apache.camel.component.flatpack.FlatpackException;
+import org.apache.camel.component.flatpack.FlatpackHelper;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -83,6 +86,7 @@ public class FlatpackDataFormat extends ServiceSupport implements DataFormat, Da
     private boolean fixed;
     private boolean allowShortLines;
     private boolean ignoreExtraColumns;
+    private boolean failOnError;
     private String definition;
 
     @Override
@@ -162,6 +166,13 @@ public class FlatpackDataFormat extends ServiceSupport implements DataFormat, Da
         try {
             Parser parser = createParser(exchange, reader);
             DataSet dataSet = parser.parse();
+            if (failOnError) {
+                List<DataError> errors = FlatpackHelper.failingErrors(dataSet);
+                if (!errors.isEmpty()) {
+                    throw new FlatpackException(
+                            String.format("Flatpack has found %s errors while parsing", errors.size()), exchange, errors);
+                }
+            }
             return new DataSetList(dataSet);
         } finally {
             reader.close();
@@ -241,42 +252,47 @@ public class FlatpackDataFormat extends ServiceSupport implements DataFormat, Da
         return ignoreExtraColumns;
     }
 
+    public boolean isFailOnError() {
+        return failOnError;
+    }
+
+    /**
+     * Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited
+     * line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the result.
+     * The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors.
+     */
+    public void setFailOnError(boolean failOnError) {
+        this.failOnError = failOnError;
+    }
+
     // Implementation methods
     //-------------------------------------------------------------------------
 
     protected Parser createParser(Exchange exchange, Reader bodyReader) throws IOException {
+        Parser parser;
         if (isFixed()) {
             InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(exchange.getContext(), getDefinition());
             InputStreamReader reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
-            Parser parser = getParserFactory().newFixedLengthParser(reader, bodyReader);
-            if (allowShortLines) {
-                parser.setHandlingShortLines(true);
-                parser.setIgnoreParseWarnings(true);
-            }
-            if (ignoreExtraColumns) {
-                parser.setIgnoreExtraColumns(true);
-                parser.setIgnoreParseWarnings(true);
-            }
-            return parser;
+            parser = getParserFactory().newFixedLengthParser(reader, bodyReader);
+        } else if (ObjectHelper.isEmpty(getDefinition())) {
+            parser = getParserFactory().newDelimitedParser(bodyReader, delimiter, textQualifier);
         } else {
-            if (ObjectHelper.isEmpty(getDefinition())) {
-                return getParserFactory().newDelimitedParser(bodyReader, delimiter, textQualifier);
-            } else {
-                InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(exchange.getContext(), getDefinition());
-                InputStreamReader reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
-                Parser parser = getParserFactory().newDelimitedParser(reader, bodyReader, delimiter, textQualifier,
-                        ignoreFirstRecord);
-                if (allowShortLines) {
-                    parser.setHandlingShortLines(true);
-                    parser.setIgnoreParseWarnings(true);
-                }
-                if (ignoreExtraColumns) {
-                    parser.setIgnoreExtraColumns(true);
-                    parser.setIgnoreParseWarnings(true);
-                }
-                return parser;
-            }
+            InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(exchange.getContext(), getDefinition());
+            InputStreamReader reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
+            parser = getParserFactory().newDelimitedParser(reader, bodyReader, delimiter, textQualifier,
+                    ignoreFirstRecord);
         }
+        // also for delimited data without a definition, where the first line gives the columns
+        // with failOnError the parse warnings are kept, and only the warnings of padded and truncated lines are accepted
+        if (allowShortLines) {
+            parser.setHandlingShortLines(true);
+            parser.setIgnoreParseWarnings(!failOnError);
+        }
+        if (ignoreExtraColumns) {
+            parser.setIgnoreExtraColumns(true);
+            parser.setIgnoreParseWarnings(!failOnError);
+        }
+        return parser;
     }
 
     private Writer createWriter(Exchange exchange, Map<String, Object> firstRow, OutputStream stream) throws IOException {

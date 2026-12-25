@@ -114,6 +114,59 @@ class OpenFgaMutationOptionsTest extends CamelTestSupport {
     }
 
     @Test
+    void writesTuplesAgainstTheEndpointModel() throws Exception {
+        // the writeTuples options have no model field, so an injected client would otherwise write against the model
+        // of its own configuration instead of the endpoint's authorizationModelId
+        when(client.write(any(), any())).thenReturn(CompletableFuture.completedFuture(success()));
+
+        Exchange out = request("writeTuples", "&authorizationModelId=model-v1&onDuplicate=ignore",
+                tuple("user:anne", "reader", "document:budget"));
+
+        assertThat(out.getException()).isNull();
+        ArgumentCaptor<ClientWriteRequest> request = ArgumentCaptor.captor();
+        ArgumentCaptor<ClientWriteOptions> options = ArgumentCaptor.captor();
+        verify(client).write(request.capture(), options.capture());
+        assertThat(request.getValue().getWrites()).singleElement().satisfies(key -> {
+            assertThat(key.getUser()).isEqualTo("user:anne");
+            assertThat(key.getRelation()).isEqualTo("reader");
+            assertThat(key.getObject()).isEqualTo("document:budget");
+        });
+        assertThat(request.getValue().getDeletes()).isNullOrEmpty();
+        assertThat(options.getValue().isTransactionsEnabled()).isTrue();
+        assertThat(options.getValue().getAuthorizationModelId()).isEqualTo("model-v1");
+        assertThat(options.getValue().getOnDuplicate()).isEqualTo(WriteRequestWrites.OnDuplicateEnum.IGNORE);
+        assertThat(out.getMessage().getHeader(OpenFgaConstants.WRITTEN_TUPLES)).isEqualTo(1);
+        verify(client, never()).writeTuples(anyList());
+        verify(client, never()).writeTuples(anyList(), any());
+    }
+
+    @Test
+    void deletesTuplesAgainstTheEndpointModel() throws Exception {
+        when(client.write(any(), any())).thenReturn(CompletableFuture.completedFuture(success()));
+
+        Exchange out = request("deleteTuples", "&authorizationModelId=model-v1",
+                tuple("user:anne", "reader", "document:budget"));
+
+        assertThat(out.getException()).isNull();
+        ArgumentCaptor<ClientWriteRequest> request = ArgumentCaptor.captor();
+        ArgumentCaptor<ClientWriteOptions> options = ArgumentCaptor.captor();
+        verify(client).write(request.capture(), options.capture());
+        assertThat(request.getValue().getDeletes()).singleElement().satisfies(key -> {
+            assertThat(key.getUser()).isEqualTo("user:anne");
+            assertThat(key.getRelation()).isEqualTo("reader");
+            assertThat(key.getObject()).isEqualTo("document:budget");
+        });
+        assertThat(request.getValue().getWrites()).isNullOrEmpty();
+        assertThat(options.getValue().isTransactionsEnabled()).isTrue();
+        assertThat(options.getValue().getAuthorizationModelId()).isEqualTo("model-v1");
+        // onMissing=error is the server's default, so it is left unset as on the deleteTuples call
+        assertThat(options.getValue().getOnMissing()).isNull();
+        assertThat(out.getMessage().getHeader(OpenFgaConstants.DELETED_TUPLES)).isEqualTo(1);
+        verify(client, never()).deleteTuples(anyList());
+        verify(client, never()).deleteTuples(anyList(), any());
+    }
+
+    @Test
     void sendsCombinedMutationsAsOnePinnedTransactionAndPreservesTheBody() throws Exception {
         when(client.write(any(), any())).thenReturn(CompletableFuture.completedFuture(success()));
         Map<String, Object> body = Map.of(

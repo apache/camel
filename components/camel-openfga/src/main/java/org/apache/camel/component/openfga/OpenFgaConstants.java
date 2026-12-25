@@ -104,12 +104,13 @@ public final class OpenFgaConstants {
     public static final String RELATION = HEADER_PREFIX + "Relation";
 
     /**
-     * The storeId of the endpoint, set with the verdict of the check operation and whenever an operation denies the
-     * exchange, so an audit trail records which store decided.
+     * The storeId of the endpoint, set with the verdict of the check and batchCheck operations and whenever an
+     * operation denies the exchange, so an audit trail records which store decided.
      */
     @Metadata(label = "producer",
-              description = "The storeId of the endpoint, set with the verdict of the check operation and whenever an"
-                            + " operation denies the exchange, so an audit trail records which store decided.",
+              description = "The storeId of the endpoint, set with the verdict of the check and batchCheck operations"
+                            + " and whenever an operation denies the exchange, so an audit trail records which store"
+                            + " decided.",
               javaType = "String")
     public static final String STORE_ID = HEADER_PREFIX + "StoreId";
 

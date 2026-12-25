@@ -77,6 +77,7 @@ class EventHubsConsumerIT extends CamelTestSupport {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     public void testConsumerEvents() throws InterruptedException {
         // send test data
         final EventHubProducerAsyncClient producerAsyncClient
@@ -112,6 +113,7 @@ class EventHubsConsumerIT extends CamelTestSupport {
         assertNotNull(returnedMessage.getMessage().getHeader(EventHubsConstants.PARTITION_ID));
         assertNotNull(returnedMessage.getMessage().getHeader(EventHubsConstants.SEQUENCE_NUMBER));
         assertNotNull(returnedMessage.getMessage().getHeader(EventHubsConstants.OFFSET));
+        assertNotNull(returnedMessage.getMessage().getHeader(EventHubsConstants.OFFSET_STRING));
         assertNotNull(returnedMessage.getMessage().getHeader(EventHubsConstants.ENQUEUED_TIME));
     }
 

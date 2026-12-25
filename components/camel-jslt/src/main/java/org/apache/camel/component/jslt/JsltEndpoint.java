@@ -23,6 +23,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -34,6 +35,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.SerializationConfig;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
@@ -57,7 +59,6 @@ import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.ExchangeHelper;
-import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 
@@ -83,7 +84,9 @@ public class JsltEndpoint extends ResourceEndpoint {
                 new SafeTypesOnlySerializerModifier()));
     }
 
-    private Expression transform;
+    private static final ObjectMapper DEFAULT_INPUT_MAPPER = new ObjectMapper();
+
+    private volatile Expression transform;
 
     @UriParam(defaultValue = "false",
               description = "Whether the producer reads the CamelJsltString and CamelJsltResourceUri headers. If false, the"
@@ -99,12 +102,12 @@ public class JsltEndpoint extends ResourceEndpoint {
               description = "Whether to read the floating-point numbers of the input JSON as BigDecimal instead of Double"
                             + " (the Jackson DeserializationFeature USE_BIG_DECIMAL_FOR_FLOATS), so that the numbers the JSLT"
                             + " expression copies unchanged keep their exact decimal value. The arithmetic operators of JSLT"
-                            + " still compute with double. If an objectMapper is configured, the feature is enabled on that"
-                            + " ObjectMapper.")
+                            + " still compute with double. The feature applies only to reading the message body; a configured"
+                            + " objectMapper is not changed.")
     private boolean mapBigDecimalAsFloats;
     @UriParam(description = "The Jackson ObjectMapper that parses the message body into the input JSON of the JSLT"
-                            + " expression. It is not used for the headers, variables or the result. If not set, a new"
-                            + " ObjectMapper with the default settings is used for each message.")
+                            + " expression. It is not used for the headers, variables or the result. If not set, an"
+                            + " ObjectMapper with the default settings is used.")
     private ObjectMapper objectMapper;
 
     public JsltEndpoint() {
@@ -136,66 +139,64 @@ public class JsltEndpoint extends ResourceEndpoint {
     }
 
     private Expression getTransform(Message msg) throws Exception {
-        getInternalLock().lock();
-        try {
-
-            final String jsltStringFromHeader
-                    = allowTemplateFromHeader ? msg.getHeader(JsltConstants.HEADER_JSLT_STRING, String.class) : null;
-
-            final boolean useTemplateFromUri = jsltStringFromHeader == null;
-
-            if (useTemplateFromUri && transform != null) {
-                return transform;
+        if (allowTemplateFromHeader) {
+            final String jsltStringFromHeader = msg.getHeader(JsltConstants.HEADER_JSLT_STRING, String.class);
+            if (jsltStringFromHeader != null) {
+                msg.removeHeader(JsltConstants.HEADER_JSLT_STRING);
+                return compile(new ByteArrayInputStream(jsltStringFromHeader.getBytes(StandardCharsets.UTF_8)), "<inline>");
             }
+        }
 
-            final Collection<Function> functions = Objects.requireNonNullElse(
-                    ((JsltComponent) getComponent()).getFunctions(),
-                    Collections.emptyList());
+        if (!isContentCache()) {
+            return compileResource();
+        }
 
-            final JsonFilter objectFilter = Objects.requireNonNullElse(
-                    ((JsltComponent) getComponent()).getObjectFilter(),
-                    DEFAULT_JSON_FILTER);
-
-            final String transformSource;
-            final InputStream stream;
-
-            if (useTemplateFromUri) {
-                transformSource = getResourceUri();
-
-                if (log.isDebugEnabled()) {
-                    log.debug("Jslt content read from resource {} with resourceUri: {} for endpoint {}",
-                            transformSource,
-                            transformSource,
-                            getEndpointUri());
-                }
-
-                stream = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), transformSource);
-                if (stream == null) {
-                    throw new JsltException("Cannot load resource '" + transformSource + "': not found");
-                }
-            } else { // use template from header
-                stream = new ByteArrayInputStream(jsltStringFromHeader.getBytes(StandardCharsets.UTF_8));
-                transformSource = "<inline>";
-            }
-
-            final Expression transform;
+        Expression answer = transform;
+        if (answer == null) {
+            getInternalLock().lock();
             try {
-                transform = new Parser(new InputStreamReader(stream))
-                        .withFunctions(functions)
-                        .withObjectFilter(objectFilter)
-                        .withSource(transformSource)
-                        .compile();
+                answer = transform;
+                if (answer == null) {
+                    answer = compileResource();
+                    transform = answer;
+                }
             } finally {
-                // the stream is consumed only on .compile(), cannot be closed before
-                IOHelper.close(stream);
+                getInternalLock().unlock();
             }
+        }
+        return answer;
+    }
 
-            if (useTemplateFromUri) {
-                this.transform = transform;
-            }
-            return transform;
+    private Expression compileResource() throws Exception {
+        final String transformSource = getResourceUri();
+        if (log.isDebugEnabled()) {
+            log.debug("Jslt content read from resource {} for endpoint {}", transformSource, getEndpointUri());
+        }
+        final InputStream stream = getResourceAsInputStream();
+        if (stream == null) {
+            throw new JsltException("Cannot load resource '" + transformSource + "': not found");
+        }
+        return compile(stream, transformSource);
+    }
+
+    private Expression compile(InputStream stream, String transformSource) {
+        final Collection<Function> functions = Objects.requireNonNullElse(
+                ((JsltComponent) getComponent()).getFunctions(),
+                Collections.emptyList());
+
+        final JsonFilter objectFilter = Objects.requireNonNullElse(
+                ((JsltComponent) getComponent()).getObjectFilter(),
+                DEFAULT_JSON_FILTER);
+
+        try {
+            return new Parser(new InputStreamReader(stream, StandardCharsets.UTF_8))
+                    .withFunctions(functions)
+                    .withObjectFilter(objectFilter)
+                    .withSource(transformSource)
+                    .compile();
         } finally {
-            getInternalLock().unlock();
+            // the stream is consumed only on .compile(), cannot be closed before
+            IOHelper.close(stream);
         }
     }
 
@@ -226,14 +227,11 @@ public class JsltEndpoint extends ResourceEndpoint {
 
         JsonNode input;
 
-        ObjectMapper objectMapper;
-        if (ObjectHelper.isEmpty(getObjectMapper())) {
-            objectMapper = new ObjectMapper();
-        } else {
-            objectMapper = getObjectMapper();
-        }
+        // a reader with the feature enabled, so the configured (possibly shared) ObjectMapper is not changed
+        ObjectMapper objectMapper = Objects.requireNonNullElse(getObjectMapper(), DEFAULT_INPUT_MAPPER);
+        ObjectReader reader = objectMapper.reader();
         if (isMapBigDecimalAsFloats()) {
-            objectMapper.enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+            reader = reader.with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
         }
 
         Object body = exchange.getIn().getBody();
@@ -241,15 +239,17 @@ public class JsltEndpoint extends ResourceEndpoint {
             body = ((WrappedFile<?>) body).getFile();
         }
         if (body instanceof String string) {
-            input = objectMapper.readTree(string);
-        } else if (body instanceof Reader reader) {
-            input = objectMapper.readTree(reader);
+            input = reader.readTree(string);
+        } else if (body instanceof Reader bodyReader) {
+            input = reader.readTree(bodyReader);
         } else if (body instanceof File file) {
-            input = objectMapper.readTree(file);
+            try (InputStream is = Files.newInputStream(file.toPath())) {
+                input = reader.readTree(is);
+            }
         } else if (body instanceof byte[] byteArray) {
-            input = objectMapper.readTree(byteArray);
+            input = reader.readTree(byteArray);
         } else if (body instanceof InputStream inputstream) {
-            input = objectMapper.readTree(inputstream);
+            input = reader.readTree(inputstream);
         } else {
             throw new ValidationException(exchange, "Allowed body types are String, Reader, File, byte[] or InputStream.");
         }
@@ -332,8 +332,8 @@ public class JsltEndpoint extends ResourceEndpoint {
     /**
      * Whether to read the floating-point numbers of the input JSON as BigDecimal instead of Double (the Jackson
      * DeserializationFeature USE_BIG_DECIMAL_FOR_FLOATS), so that the numbers the JSLT expression copies unchanged keep
-     * their exact decimal value. The arithmetic operators of JSLT still compute with double. If an objectMapper is
-     * configured, the feature is enabled on that ObjectMapper.
+     * their exact decimal value. The arithmetic operators of JSLT still compute with double. The feature applies only
+     * to reading the message body; a configured objectMapper is not changed.
      */
     public void setMapBigDecimalAsFloats(boolean mapBigDecimalAsFloats) {
         this.mapBigDecimalAsFloats = mapBigDecimalAsFloats;
@@ -345,8 +345,7 @@ public class JsltEndpoint extends ResourceEndpoint {
 
     /**
      * The Jackson ObjectMapper that parses the message body into the input JSON of the JSLT expression. It is not used
-     * for the headers, variables or the result. If not set, a new ObjectMapper with the default settings is used for
-     * each message.
+     * for the headers, variables or the result. If not set, an ObjectMapper with the default settings is used.
      */
     public void setObjectMapper(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;

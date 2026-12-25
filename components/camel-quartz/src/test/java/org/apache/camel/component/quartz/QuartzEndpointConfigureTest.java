@@ -16,7 +16,10 @@
  */
 package org.apache.camel.component.quartz;
 
+import java.util.Map;
+
 import org.apache.camel.Endpoint;
+import org.apache.camel.spi.EndpointUriFactory;
 import org.junit.jupiter.api.Test;
 import org.quartz.CronTrigger;
 import org.quartz.JobDetail;
@@ -64,6 +67,55 @@ public class QuartzEndpointConfigureTest extends BaseQuartzTest {
         assertEquals("Camel_" + context.getManagementName(), triggerKey.getGroup(), "getGroup()");
         assertEquals("myName", jobDetail.getKey().getName(), "getJobName");
         assertEquals("Camel_" + context.getManagementName(), jobDetail.getKey().getGroup(), "getJobGroup");
+    }
+
+    @Test
+    public void testConfigureNameNoDoubleSlash() throws Exception {
+        QuartzEndpoint endpoint = checkEndpoint("quartz:myName");
+
+        Scheduler scheduler = endpoint.getComponent().getScheduler();
+        TriggerKey triggerKey = endpoint.getTriggerKey();
+        JobDetail jobDetail = scheduler.getJobDetail(JobKey.jobKey(triggerKey.getName(), triggerKey.getGroup()));
+
+        assertEquals("myName", triggerKey.getName(), "getName()");
+        assertEquals("Camel_" + context.getManagementName(), triggerKey.getGroup(), "getGroup()");
+        assertEquals("myName", jobDetail.getKey().getName(), "getJobName");
+        assertEquals("Camel_" + context.getManagementName(), jobDetail.getKey().getGroup(), "getJobGroup");
+    }
+
+    @Test
+    public void testConfigureNameLeadingSlash() throws Exception {
+        QuartzEndpoint endpoint = checkEndpoint("quartz:/myName");
+
+        Scheduler scheduler = endpoint.getComponent().getScheduler();
+        TriggerKey triggerKey = endpoint.getTriggerKey();
+        JobDetail jobDetail = scheduler.getJobDetail(JobKey.jobKey(triggerKey.getName(), triggerKey.getGroup()));
+
+        assertEquals("myName", triggerKey.getName(), "getName()");
+        assertEquals("Camel_" + context.getManagementName(), triggerKey.getGroup(), "getGroup()");
+        assertEquals("myName", jobDetail.getKey().getName(), "getJobName");
+        assertEquals("Camel_" + context.getManagementName(), jobDetail.getKey().getGroup(), "getJobGroup");
+    }
+
+    @Test
+    public void testConfigureNameLeadingSlashWithUnderscore() throws Exception {
+        QuartzEndpoint endpoint = checkEndpoint("quartz:/my_name");
+
+        TriggerKey triggerKey = endpoint.getTriggerKey();
+        assertEquals("my_name", triggerKey.getName(), "getName()");
+        assertEquals("Camel_" + context.getManagementName(), triggerKey.getGroup(), "getGroup()");
+    }
+
+    @Test
+    public void testEndpointUriFactoryWithoutGroup() throws Exception {
+        EndpointUriFactory factory = context.getCamelContextExtension().getEndpointUriFactory("quartz");
+        String uri = factory.buildUri("quartz", Map.of("triggerName", "myTrigger"), false);
+        assertEquals("quartz:/myTrigger", uri, "buildUri()");
+
+        QuartzEndpoint endpoint = checkEndpoint(uri);
+        TriggerKey triggerKey = endpoint.getTriggerKey();
+        assertEquals("myTrigger", triggerKey.getName(), "getName()");
+        assertEquals("Camel_" + context.getManagementName(), triggerKey.getGroup(), "getGroup()");
     }
 
     @Test

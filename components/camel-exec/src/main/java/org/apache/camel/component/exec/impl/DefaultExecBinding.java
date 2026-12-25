@@ -73,7 +73,7 @@ public class DefaultExecBinding implements ExecBinding {
                 String.class);
         String dir = getAndRemoveHeader(endpoint, exchange.getIn(), EXEC_COMMAND_WORKING_DIR, endpoint.getWorkingDir(),
                 String.class);
-        long timeout = getAndRemoveHeader(endpoint, exchange.getIn(), EXEC_COMMAND_TIMEOUT, endpoint.getTimeout(), Long.class);
+        long timeout = readTimeout(endpoint, exchange.getIn());
         String exitValuesString
                 = getAndRemoveHeader(endpoint, exchange.getIn(), EXEC_COMMAND_EXIT_VALUES, endpoint.getExitValues(),
                         String.class);
@@ -110,6 +110,20 @@ public class DefaultExecBinding implements ExecBinding {
         File outFile = outFilePath == null ? null : new File(outFilePath);
         return new ExecCommand(
                 cmd, argsList, dir, timeout, exitValues, input, outFile, useStderrOnEmptyStdout, commandLogLevel);
+    }
+
+    private long readTimeout(ExecEndpoint endpoint, Message message) {
+        long timeout = getAndRemoveHeader(endpoint, message, EXEC_COMMAND_TIMEOUT, endpoint.getTimeout(), Long.class);
+        if (timeout == -1) {
+            // -1 is the infinite timeout of Commons Exec, which the header has always accepted
+            return ExecEndpoint.NO_TIMEOUT;
+        }
+        if (timeout <= 0) {
+            throw new IllegalArgumentException(
+                    "The timeout must be a positive number of milliseconds, but the " + EXEC_COMMAND_TIMEOUT
+                                               + " header (or the timeout option) is " + timeout);
+        }
+        return timeout;
     }
 
     private boolean isListOfStrings(Object o) {
@@ -153,6 +167,7 @@ public class DefaultExecBinding implements ExecBinding {
     protected void writeOutputInMessage(Message message, ExecResult result) {
         message.setHeader(EXEC_STDERR, result.getStderr());
         message.setHeader(EXEC_EXIT_VALUE, result.getExitValue());
+        message.setHeader(EXEC_TIMED_OUT, result.isTimedOut());
         message.setBody(result);
     }
 

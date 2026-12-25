@@ -81,9 +81,10 @@ public interface JpaEndpointBuilderFactory {
         /**
          * Whether the EntityManager joins the current transaction
          * (EntityManager.joinTransaction()) before each operation. Turn it off
-         * if this does not work with your JPA provider, for example with a
-         * RESOURCE_LOCAL persistence unit. The component option sets the
-         * default of its endpoints.
+         * only together with sharedEntityManager=true, for example for a
+         * RESOURCE_LOCAL EntityManagerFactory that was not built by Spring:
+         * otherwise the EntityManager has no transaction. The component option
+         * sets the default of its endpoints.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -100,9 +101,10 @@ public interface JpaEndpointBuilderFactory {
         /**
          * Whether the EntityManager joins the current transaction
          * (EntityManager.joinTransaction()) before each operation. Turn it off
-         * if this does not work with your JPA provider, for example with a
-         * RESOURCE_LOCAL persistence unit. The component option sets the
-         * default of its endpoints.
+         * only together with sharedEntityManager=true, for example for a
+         * RESOURCE_LOCAL EntityManagerFactory that was not built by Spring:
+         * otherwise the EntityManager has no transaction. The component option
+         * sets the default of its endpoints.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1489,9 +1491,10 @@ public interface JpaEndpointBuilderFactory {
         /**
          * Whether the EntityManager joins the current transaction
          * (EntityManager.joinTransaction()) before each operation. Turn it off
-         * if this does not work with your JPA provider, for example with a
-         * RESOURCE_LOCAL persistence unit. The component option sets the
-         * default of its endpoints.
+         * only together with sharedEntityManager=true, for example for a
+         * RESOURCE_LOCAL EntityManagerFactory that was not built by Spring:
+         * otherwise the EntityManager has no transaction. The component option
+         * sets the default of its endpoints.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1508,9 +1511,10 @@ public interface JpaEndpointBuilderFactory {
         /**
          * Whether the EntityManager joins the current transaction
          * (EntityManager.joinTransaction()) before each operation. Turn it off
-         * if this does not work with your JPA provider, for example with a
-         * RESOURCE_LOCAL persistence unit. The component option sets the
-         * default of its endpoints.
+         * only together with sharedEntityManager=true, for example for a
+         * RESOURCE_LOCAL EntityManagerFactory that was not built by Spring:
+         * otherwise the EntityManager has no transaction. The component option
+         * sets the default of its endpoints.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2158,9 +2162,10 @@ public interface JpaEndpointBuilderFactory {
         /**
          * Whether the EntityManager joins the current transaction
          * (EntityManager.joinTransaction()) before each operation. Turn it off
-         * if this does not work with your JPA provider, for example with a
-         * RESOURCE_LOCAL persistence unit. The component option sets the
-         * default of its endpoints.
+         * only together with sharedEntityManager=true, for example for a
+         * RESOURCE_LOCAL EntityManagerFactory that was not built by Spring:
+         * otherwise the EntityManager has no transaction. The component option
+         * sets the default of its endpoints.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2177,9 +2182,10 @@ public interface JpaEndpointBuilderFactory {
         /**
          * Whether the EntityManager joins the current transaction
          * (EntityManager.joinTransaction()) before each operation. Turn it off
-         * if this does not work with your JPA provider, for example with a
-         * RESOURCE_LOCAL persistence unit. The component option sets the
-         * default of its endpoints.
+         * only together with sharedEntityManager=true, for example for a
+         * RESOURCE_LOCAL EntityManagerFactory that was not built by Spring:
+         * otherwise the EntityManager has no transaction. The component option
+         * sets the default of its endpoints.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

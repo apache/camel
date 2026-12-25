@@ -20,6 +20,7 @@ import java.net.URL;
 import java.util.Map;
 
 import freemarker.cache.NullCacheStorage;
+import freemarker.cache.SoftCacheStorage;
 import freemarker.cache.URLTemplateLoader;
 import freemarker.template.Configuration;
 import org.apache.camel.Endpoint;
@@ -80,10 +81,11 @@ public class FreemarkerComponent extends DefaultComponent {
         Configuration config;
         String encoding = getAndRemoveParameter(parameters, "encoding", String.class);
         boolean cache = getAndRemoveParameter(parameters, "contentCache", Boolean.class, contentCache);
-        int templateUpdateDelay = getAndRemoveParameter(parameters, "templateUpdateDelay", Integer.class, 0);
+        Integer templateUpdateDelay = getAndRemoveParameter(parameters, "templateUpdateDelay", Integer.class);
         if (cache) {
             config = getConfiguration();
-            if (templateUpdateDelay > 0) {
+            // 0 is valid: FreeMarker then checks the template for changes on every use
+            if (templateUpdateDelay != null && templateUpdateDelay >= 0) {
                 config.setTemplateUpdateDelayMilliseconds(1000L * templateUpdateDelay);
             }
         } else {
@@ -131,7 +133,13 @@ public class FreemarkerComponent extends DefaultComponent {
                     }
                 });
             }
-            return (Configuration) configuration.clone();
+            Configuration answer = (Configuration) configuration.clone();
+            if (!answer.isCacheStorageExplicitlySet()) {
+                // a clone shares the template cache storage of the original, and clears it, so give each copy its own
+                // storage, so an endpoint does not clear or share the cached templates of the other endpoints
+                answer.setCacheStorage(new SoftCacheStorage());
+            }
+            return answer;
         } finally {
             lock.unlock();
         }
