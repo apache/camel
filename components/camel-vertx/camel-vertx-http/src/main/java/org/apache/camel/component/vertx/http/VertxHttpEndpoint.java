@@ -163,7 +163,7 @@ public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServic
             PoolOptions poolOptions = new PoolOptions()
                     .setHttp1MaxSize(configuration.getMaxPoolSize())
                     .setMaxWaitQueueSize(configuration.getMaxWaitQueueSize())
-                    .setMaxLifetime(Math.toIntExact(configuration.getMaxPoolLifetime()))
+                    .setMaxLifetime((int) Math.min(configuration.getMaxPoolLifetime(), Integer.MAX_VALUE))
                     .setMaxLifetimeUnit(TimeUnit.MILLISECONDS);
             webClient = WebClient.create(getVertx(), options, poolOptions);
             if (configuration.isSessionManagement()) {
