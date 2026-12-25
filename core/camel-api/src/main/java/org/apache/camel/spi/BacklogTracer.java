@@ -140,6 +140,22 @@ public interface BacklogTracer {
     void setIncludeExchangeVariables(boolean includeExchangeVariables);
 
     /**
+     * Trace messages to include the metadata of the attachments (name, content type, file name and headers, but not
+     * their data)
+     *
+     * @since 4.25
+     */
+    boolean isIncludeAttachments();
+
+    /**
+     * Trace messages to include the metadata of the attachments (name, content type, file name and headers, but not
+     * their data)
+     *
+     * @since 4.25
+     */
+    void setIncludeAttachments(boolean includeAttachments);
+
+    /**
      * Trace messages to include exception if the message failed
      */
     boolean isIncludeException();

@@ -389,6 +389,12 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
             }
         }
         if (!attributes.isEmpty()) {
+            if (ObjectHelper.isEmpty(queueUrl)) {
+                throw new IllegalStateException(
+                        "Cannot set the queue attributes of the queue " + configuration.getQueueName()
+                                                + ": no queue with this name was found. Create the queue, set autoCreateQueue=true,"
+                                                + " or set queueUrl.");
+            }
             request.attributes(attributes);
             LOG.trace("Updating queue '{}' with the provided queue attributes...", configuration.getQueueName());
             client.setQueueAttributes(request.build());

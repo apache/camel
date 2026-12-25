@@ -2975,6 +2975,7 @@ public abstract class BaseMainSupport extends BaseService {
         tracer.setBodyIncludeFiles(config.isBodyIncludeFiles());
         tracer.setIncludeExchangeProperties(config.isIncludeExchangeProperties());
         tracer.setIncludeExchangeVariables(config.isIncludeExchangeVariables());
+        tracer.setIncludeAttachments(config.isIncludeAttachments());
         tracer.setIncludeException(config.isIncludeException());
         tracer.setTraceRests(config.isTraceRests());
         tracer.setTraceTemplates(config.isTraceTemplates());

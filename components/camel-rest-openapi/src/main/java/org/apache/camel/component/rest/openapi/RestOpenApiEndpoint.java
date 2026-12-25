@@ -295,9 +295,24 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint {
         OpenAPI doc = loadSpecificationFrom(getCamelContext(), specificationUri, externalReferences);
         String path = determineBasePath(doc);
 
+        RestOpenapiProcessorStrategy strategy = this.restOpenapiProcessorStrategy;
+        RestOpenApiComponent component = getComponent();
+        boolean sharedWithComponent = component != null && strategy != null
+                && strategy == component.getRestOpenapiProcessorStrategy();
+        if (sharedWithComponent) {
+            // started in component doStart, unless it was set after the component started
+            component.startProcessorStrategy();
+        } else if (strategy == null) {
+            DefaultRestOpenapiProcessorStrategy perEndpoint = new DefaultRestOpenapiProcessorStrategy();
+            CamelContextAware.trySetCamelContext(perEndpoint, getCamelContext());
+            strategy = perEndpoint;
+        }
+
         RestOpenApiProcessor openApiProcessor
-                = new RestOpenApiProcessor(this, doc, path, apiContextPath, restOpenapiProcessorStrategy);
+                = new RestOpenApiProcessor(this, doc, path, apiContextPath, strategy, !sharedWithComponent);
         CamelContextAware.trySetCamelContext(openApiProcessor, getCamelContext());
+        // the consumer is created again when the route is restarted, so release what the previous one started
+        ServiceHelper.stopService(this.openApiProcessor);
         this.openApiProcessor = openApiProcessor;
 
         // use an advice to call the processor that is responsible for routing to the route that matches the
@@ -477,6 +492,10 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint {
                 "The specified operation with ID: `" + operationId
                                            + "` cannot be found in the OpenApi specification loaded from `" + specificationUri
                                            + "`. Operations defined in the specification are: " + supportedOperations);
+    }
+
+    RestOpenApiProcessor getOpenApiProcessor() {
+        return openApiProcessor;
     }
 
     @Override

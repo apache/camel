@@ -27,6 +27,7 @@ public class DebuggerConfigurationPropertiesConfigurer extends org.apache.camel.
         map.put("DebugTemplates", java.lang.String.class);
         map.put("Enabled", boolean.class);
         map.put("FallbackTimeout", long.class);
+        map.put("IncludeAttachments", boolean.class);
         map.put("IncludeException", boolean.class);
         map.put("IncludeExchangeProperties", boolean.class);
         map.put("IncludeExchangeVariables", boolean.class);
@@ -55,6 +56,8 @@ public class DebuggerConfigurationPropertiesConfigurer extends org.apache.camel.
         case "enabled": target.setEnabled(property(camelContext, boolean.class, value)); return true;
         case "fallbacktimeout":
         case "fallbackTimeout": target.setFallbackTimeout(property(camelContext, long.class, value)); return true;
+        case "includeattachments":
+        case "includeAttachments": target.setIncludeAttachments(property(camelContext, boolean.class, value)); return true;
         case "includeexception":
         case "includeException": target.setIncludeException(property(camelContext, boolean.class, value)); return true;
         case "includeexchangeproperties":
@@ -96,6 +99,8 @@ public class DebuggerConfigurationPropertiesConfigurer extends org.apache.camel.
         case "enabled": return boolean.class;
         case "fallbacktimeout":
         case "fallbackTimeout": return long.class;
+        case "includeattachments":
+        case "includeAttachments": return boolean.class;
         case "includeexception":
         case "includeException": return boolean.class;
         case "includeexchangeproperties":
@@ -133,6 +138,8 @@ public class DebuggerConfigurationPropertiesConfigurer extends org.apache.camel.
         case "enabled": return target.isEnabled();
         case "fallbacktimeout":
         case "fallbackTimeout": return target.getFallbackTimeout();
+        case "includeattachments":
+        case "includeAttachments": return target.isIncludeAttachments();
         case "includeexception":
         case "includeException": return target.isIncludeException();
         case "includeexchangeproperties":

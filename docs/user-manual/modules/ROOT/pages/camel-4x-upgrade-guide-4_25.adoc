@@ -4253,6 +4253,17 @@ fixed-length and key-value pair), unmarshalling with a model that has an interfa
 `@Link` field now fails with an `IllegalArgumentException` that names the field, instead of a `RuntimeCamelException`
 caused by an `InstantiationException`. Such a model can still be marshalled.
 
+=== camel-core - the tracer and the debugger include the metadata of attachments
+
+The backlog tracer and the backlog debugger now include the metadata of the attachments of a message (name, content
+type, file name and headers, but not their data) in the traced messages, under `attachments`. Set
+`camel.trace.includeAttachments` or `camel.debug.includeAttachments` to `false` to leave them out.
+
+The SPI interfaces `org.apache.camel.spi.BacklogTracer` and `org.apache.camel.spi.BacklogDebugger` have the new methods
+`isIncludeAttachments` and `setIncludeAttachments`, which a custom implementation must implement.
+`org.apache.camel.attachment.Attachment` (camel-attachments) extends the new
+`org.apache.camel.trait.message.AttachmentDetails`, with default methods for `getContentType` and `getFileName`.
+
 === camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
 
 `camel-xml-io.xsd` (and `camel-spring.xsd`) now declares the data formats inside the `<dataFormats>` of a `<camel>`
@@ -5251,6 +5262,12 @@ The `browseLimit` option of `mock` (and of `dataset`, `dataset-test` and `citrus
 use `retainFirst` and `retainLast` to limit the Exchanges that a mock endpoint keeps.
 
 A negative `reportGroup` on a `dataset` or `dataset-test` endpoint now fails at startup.
+
+=== camel-aws2-sqs - sortAttributeName compares numbers by their value
+
+The `sortAttributeName` option of the consumer now compares whole numbers, such as `ApproximateReceiveCount` or
+`SequenceNumber`, by their value, so `2` comes before `10`. Before, the values were compared as text. A message without
+the attribute still comes first.
 
 === camel-aws2-s3 - removePrefixOnMove, useAwsKMS without awsKMSKeyId, headObject with SSE-C
 

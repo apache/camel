@@ -752,6 +752,7 @@ public final class DefaultConfigurationConfigurer {
         debugger.setBodyIncludeFiles(config.isBodyIncludeFiles());
         debugger.setIncludeExchangeProperties(config.isIncludeExchangeProperties());
         debugger.setIncludeExchangeVariables(config.isIncludeExchangeVariables());
+        debugger.setIncludeAttachments(config.isIncludeAttachments());
         debugger.setIncludeException(config.isIncludeException());
         debugger.setLoggingLevel(config.getLoggingLevel().name());
         if (config.isWaitForAttach()) {

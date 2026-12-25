@@ -51,6 +51,7 @@ public class MessageTableHelper {
     private boolean showHeaders = true;
     private boolean showExchangeProperties;
     private boolean showExchangeVariables;
+    private boolean showAttachments = true;
     private ColorChooser exchangeIdColorChooser;
 
     public boolean isLoggingColor() {
@@ -93,6 +94,14 @@ public class MessageTableHelper {
         this.showExchangeVariables = showExchangeVariables;
     }
 
+    public boolean isShowAttachments() {
+        return showAttachments;
+    }
+
+    public void setShowAttachments(boolean showAttachments) {
+        this.showAttachments = showAttachments;
+    }
+
     public ColorChooser getExchangeIdColorChooser() {
         return exchangeIdColorChooser;
     }
@@ -130,6 +139,7 @@ public class MessageTableHelper {
         String tab2 = null;
         String tab3 = null;
         String tab4 = null;
+        String tab4b = null;
         String tab5 = null;
         String tab6 = null;
 
@@ -282,6 +292,31 @@ public class MessageTableHelper {
             }
             rows.clear();
 
+            if (showAttachments) {
+                // attachments (only their metadata): the content type as type, and the file name and headers as value
+                arr = root.getCollection("attachments");
+                if (arr != null) {
+                    for (Object o : arr) {
+                        JsonObject ja = (JsonObject) o;
+                        rows.add(new TableRow(
+                                "Attachment", ja.getString("contentType"), ja.getString("name"), attachmentDetails(ja)));
+                    }
+                }
+            }
+            if (!rows.isEmpty()) {
+                tab4b = AsciiTable.getTable(AsciiTable.NO_BORDERS, rows, Arrays.asList(
+                        new Column().dataAlign(HorizontalAlign.LEFT)
+                                .minWidth(kindWidth)
+                                .with(TableRow::kindAsString),
+                        new Column().dataAlign(HorizontalAlign.LEFT)
+                                .minWidth(25).maxWidth(typeWidth, OverflowBehaviour.CLIP_LEFT).with(TableRow::typeAsString),
+                        new Column().dataAlign(HorizontalAlign.RIGHT)
+                                .minWidth(25).maxWidth(keyWidth, OverflowBehaviour.NEWLINE).with(TableRow::keyAsString),
+                        new Column().dataAlign(HorizontalAlign.LEFT)
+                                .maxWidth(valueWidth, OverflowBehaviour.NEWLINE).with(TableRow::valueAsString)));
+            }
+            rows.clear();
+
             // body and type
             JsonObject jo = root.getMap("body");
             if (jo != null) {
@@ -344,6 +379,9 @@ public class MessageTableHelper {
         if (tab4 != null && !tab4.isEmpty()) {
             answer = answer + tab4 + System.lineSeparator();
         }
+        if (tab4b != null && !tab4b.isEmpty()) {
+            answer = answer + tab4b + System.lineSeparator();
+        }
         if (tab5 != null && !tab5.isEmpty()) {
             answer = answer + tab5 + System.lineSeparator();
         }
@@ -357,6 +395,25 @@ public class MessageTableHelper {
             answer = answer + tab8 + System.lineSeparator();
         }
         return answer;
+    }
+
+    /**
+     * The file name and the headers of the attachment, such as: report.pdf (Content-ID=part1)
+     */
+    static String attachmentDetails(JsonObject attachment) {
+        StringJoiner sj = new StringJoiner(", ");
+        JsonArray headers = attachment.getCollection("headers");
+        if (headers != null) {
+            for (Object o : headers) {
+                JsonObject jh = (JsonObject) o;
+                sj.add(jh.getString("key") + "=" + jh.getString("value"));
+            }
+        }
+        String fileName = attachment.getString("fileName");
+        if (fileName == null) {
+            return sj.length() > 0 ? "(" + sj + ")" : null;
+        }
+        return sj.length() > 0 ? fileName + " (" + sj + ")" : fileName;
     }
 
     private class TableRow {

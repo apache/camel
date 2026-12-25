@@ -67,6 +67,11 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
     private boolean includeExchangeVariables = true;
 
     @Metadata(defaultValue = "true",
+              description = "Whether to include the metadata of the attachments (name, content type, file name and headers,"
+                            + " but not their data) in the traced message")
+    private boolean includeAttachments = true;
+
+    @Metadata(defaultValue = "true",
               description = "Whether to include the exception in the traced message, if the exchange failed.")
     private boolean includeException = true;
 
@@ -201,6 +206,18 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
      */
     public void setIncludeExchangeVariables(boolean includeExchangeVariables) {
         this.includeExchangeVariables = includeExchangeVariables;
+    }
+
+    public boolean isIncludeAttachments() {
+        return includeAttachments;
+    }
+
+    /**
+     * Whether to include the metadata of the attachments (name, content type, file name and headers, but not their
+     * data) in the traced message
+     */
+    public void setIncludeAttachments(boolean includeAttachments) {
+        this.includeAttachments = includeAttachments;
     }
 
     public boolean isIncludeException() {
@@ -351,6 +368,15 @@ public class TracerConfigurationProperties implements BootstrapCloseable {
      */
     public TracerConfigurationProperties withIncludeExchangeVariables(boolean includeExchangeVariables) {
         this.includeExchangeVariables = includeExchangeVariables;
+        return this;
+    }
+
+    /**
+     * Whether to include the metadata of the attachments (name, content type, file name and headers, but not their
+     * data) in the traced message
+     */
+    public TracerConfigurationProperties withIncludeAttachments(boolean includeAttachments) {
+        this.includeAttachments = includeAttachments;
         return this;
     }
 

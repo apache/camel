@@ -436,6 +436,22 @@ public interface BacklogDebugger extends StatefulService {
     void setIncludeExchangeVariables(boolean includeExchangeVariables);
 
     /**
+     * Whether to include the metadata of the attachments (name, content type, file name and headers, but not their
+     * data) in the traced message
+     *
+     * @since 4.25
+     */
+    boolean isIncludeAttachments();
+
+    /**
+     * Whether to include the metadata of the attachments (name, content type, file name and headers, but not their
+     * data) in the traced message
+     *
+     * @since 4.25
+     */
+    void setIncludeAttachments(boolean includeAttachments);
+
+    /**
      * Trace messages to include exception if the message failed
      */
     boolean isIncludeException();

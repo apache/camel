@@ -152,6 +152,14 @@ public interface ManagedBacklogDebuggerMBean {
     @ManagedAttribute(description = "Whether to include exchange variables in the trace message.")
     void setIncludeExchangeVariables(boolean includeExchangeVariables);
 
+    @ManagedAttribute(description = "Whether to include the metadata of the attachments (name, content type, file name"
+                                    + " and headers, but not their data) in the trace message.")
+    boolean isIncludeAttachments();
+
+    @ManagedAttribute(description = "Whether to include the metadata of the attachments (name, content type, file name"
+                                    + " and headers, but not their data) in the trace message.")
+    void setIncludeAttachments(boolean includeAttachments);
+
     @ManagedOperation(description = "Dumps the messages in XML format from the suspended breakpoint at the given node.")
     String dumpTracedMessagesAsXml(String nodeId);
 

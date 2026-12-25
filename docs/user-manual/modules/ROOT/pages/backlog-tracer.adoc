@@ -70,6 +70,9 @@ is that the file content has to be read from the file.
 
 |includeExchangeVariables |`true` |Trace messages to include exchange variables.
 
+|includeAttachments |`true` |Trace messages to include the metadata of the attachments (name, content type, file
+name and headers, but not their data), see xref:components:others:attachments.adoc[Attachments].
+
 |includeException |`true` |Trace messages to include exception if the message failed.
 
 |===

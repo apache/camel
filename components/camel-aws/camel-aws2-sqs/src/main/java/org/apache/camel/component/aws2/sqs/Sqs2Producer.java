@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.aws2.sqs;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,8 +26,10 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
 import org.apache.camel.NoTypeConversionAvailableException;
+import org.apache.camel.StreamCache;
 import org.apache.camel.health.HealthCheck;
 import org.apache.camel.health.HealthCheckHelper;
 import org.apache.camel.health.WritableHealthCheckRepository;
@@ -152,7 +155,8 @@ public class Sqs2Producer extends DefaultProducer {
         message.setHeader(Sqs2Constants.SEQUENCE_NUMBER, result.sequenceNumber());
     }
 
-    private void sendBatchMessage(SqsClient amazonSQS, Exchange exchange) throws NoTypeConversionAvailableException {
+    private void sendBatchMessage(SqsClient amazonSQS, Exchange exchange)
+            throws NoTypeConversionAvailableException, InvalidPayloadException {
         if (getEndpoint().getConfiguration().isFifoQueue()
                 && ObjectHelper.isEmpty(getEndpoint().getConfiguration().getMessageGroupIdStrategy())) {
             throw new IllegalArgumentException("messageGroupIdStrategy must be set for FIFO queues.");
@@ -172,8 +176,8 @@ public class Sqs2Producer extends DefaultProducer {
                 entries.add(entry.build());
             }
             sendBatchEntries(amazonSQS, exchange, entries);
-        } else if (exchange.getIn().getBody() instanceof String) {
-            String c = exchange.getIn().getBody(String.class);
+        } else if (isTextBody(exchange.getIn().getBody())) {
+            String c = exchange.getIn().getMandatoryBody(String.class);
             // the separator is a plain string, not a regular expression
             String[] elements = c.split(Pattern.quote(getConfiguration().getBatchSeparator()));
             List<SendMessageBatchRequestEntry> entries = new ArrayList<>();
@@ -189,7 +193,11 @@ public class Sqs2Producer extends DefaultProducer {
             }
             sendBatchEntries(amazonSQS, exchange, entries);
         } else {
-            SendMessageBatchRequest req = exchange.getIn().getBody(SendMessageBatchRequest.class);
+            // a request built by the user is sent as it is, only the queue URL of the endpoint is filled in when it has none
+            SendMessageBatchRequest req = exchange.getIn().getMandatoryBody(SendMessageBatchRequest.class);
+            if (ObjectHelper.isEmpty(req.queueUrl())) {
+                req = req.toBuilder().queueUrl(getQueueUrl()).build();
+            }
             SendMessageBatchResponse result = amazonSQS.sendMessageBatch(req);
             Message message = getMessageForResponse(exchange);
             message.setBody(result);
@@ -198,6 +206,12 @@ public class Sqs2Producer extends DefaultProducer {
             message.setHeader(Sqs2Constants.SUCCESSFUL_MESSAGE_COUNT,
                     ObjectHelper.isNotEmpty(result.successful()) ? result.successful().size() : 0);
         }
+    }
+
+    private static boolean isTextBody(Object body) {
+        // a String body, or a body that holds text (bytes or a stream), is split with the batchSeparator
+        return body instanceof String || body instanceof byte[] || body instanceof InputStream
+                || body instanceof StreamCache;
     }
 
     private void sendBatchEntries(SqsClient amazonSQS, Exchange exchange, List<SendMessageBatchRequestEntry> entries) {
@@ -391,12 +405,14 @@ public class Sqs2Producer extends DefaultProducer {
             // only put the message header which is not filtered into the
             // message attribute
             if (!headerFilterStrategy.applyFilterToCamelHeaders(entry.getKey(), entry.getValue(), exchange)) {
+                // a header whose value cannot be sent as a message attribute is dropped, and does not count
+                MessageAttributeValue mav = Sqs2MessageHelper.toMessageAttributeValue(entry.getValue());
+                if (ObjectHelper.isEmpty(mav)) {
+                    continue;
+                }
                 // We are going to put the first MAX_ATTRIBUTES headers, because this is the maximum Attributes an SQS Message could accept
                 if (result.size() < MAX_ATTRIBUTES) {
-                    MessageAttributeValue mav = Sqs2MessageHelper.toMessageAttributeValue(entry.getValue());
-                    if (ObjectHelper.isNotEmpty(mav)) {
-                        result.put(entry.getKey(), mav);
-                    }
+                    result.put(entry.getKey(), mav);
                 } else {
                     String action = getConfiguration().getMessageHeaderExceededLimit();
                     if ("WARN".equalsIgnoreCase(action) || "WARN_ONCE".equalsIgnoreCase(action)) {
