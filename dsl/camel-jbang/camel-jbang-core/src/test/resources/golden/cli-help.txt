@@ -1434,7 +1434,7 @@ Display Camel route diagram in the terminal
 Usage: camel cmd route-diagram [-h] [--filter=<filter>] [--width=<width>]
                                 [--output=<output>] [--theme=<theme>]
                                 [--zoom=<zoom>] [--rows=<rows>]
-                                [--font-size=<font-size>]
+                                [--height=<height>] [--font-size=<font-size>]
                                 [--box-width=<box-width>]
                                 [--node-label=<node-label>] [--metric]
                                 [--body-types] [--problems]
@@ -1460,19 +1460,22 @@ Options:
                             output. Can also be set via DIAGRAM_COLORS env var.
                             Default: unicode in the terminal, and light when
                             --output is a .png file.
-      --zoom=<zoom>         How much room a step of a text diagram (ascii or
-                            unicode theme) takes, as in the diagram of camel
-                            tui: detailed (a box per step, with up to three
-                            lines of text), compact (a box with one line of
-                            text), bare (no boxes, each step a mark and its text
-                            on one row), overview (each step a cell, to see the
-                            shape of a large route) or fit (for each route the
-                            most detailed level in which it fits the rows of
-                            --rows)
+      --zoom=<zoom>         How much room a step takes, as in the diagram of
+                            camel tui: detailed (a box or card per step, with
+                            the detail below the title), compact (a box or card
+                            with one line of text), bare (no boxes, each step a
+                            mark and its text on one row), overview (each step a
+                            cell, to see the shape of a large route) or fit (the
+                            most detailed level in which each route of a text
+                            diagram fits the rows of --rows, or the image fits
+                            the height of --height)
                             Default: detailed
-      --rows=<rows>         The rows each route should fit in with --zoom=fit.
-                            Default: the height of the terminal, or 40 when
-                            writing to a file
+      --rows=<rows>         The rows each route of a text diagram should fit in
+                            with --zoom=fit. Default: the height of the
+                            terminal, or 40 when writing to a file
+      --height=<height>     The tallest the image may be with --zoom=fit, in
+                            logical pixels. Default: the largest image that can
+                            be drawn (8192)
       --font-size=<font-size>
                             Font size in logical pixels for node text
                             Default: 12
