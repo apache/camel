@@ -41,7 +41,9 @@ import static org.apache.camel.component.dynamicrouter.control.DynamicRouterCont
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.CONTROL_PRIORITY;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.CONTROL_SUBSCRIBE_CHANNEL;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.CONTROL_SUBSCRIPTION_ID;
+import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_INVALID_PRIORITY;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_NO_PREDICATE_BEAN_FOUND;
+import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_NO_PRIORITY;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_PREDICATE_FROM_MESSAGE_NOT_ALLOWED;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.SIMPLE_LANGUAGE;
 
@@ -98,6 +100,39 @@ public class DynamicRouterControlProducer extends HeaderSelectorProducer {
     }
 
     /**
+     * Returns the priority of a subscription as an integer.
+     *
+     * @param  priority the priority from the message header or the endpoint configuration
+     * @return          the priority
+     */
+    static int priorityToUse(final Object priority) {
+        if (ObjectHelper.isEmpty(priority)) {
+            throw new IllegalArgumentException(ERROR_NO_PRIORITY);
+        }
+        try {
+            return Integer.parseInt(String.valueOf(priority).trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(String.format(ERROR_INVALID_PRIORITY, priority), e);
+        }
+    }
+
+    /**
+     * Whether to use the predicateBean configured on the endpoint. It is used unless the control message supplies a
+     * predicate expression that the endpoint allows, as a value in the message overrides the endpoint configuration.
+     *
+     * @param  configuration    the configuration for the Dynamic Router Control
+     * @param  allowFromMessage whether the endpoint allows the predicate to come from the control message
+     * @param  messagePredicate the predicate expression found in the control message, if any
+     * @return                  true to use the predicateBean of the endpoint
+     */
+    static boolean useConfiguredPredicateBean(
+            final DynamicRouterControlConfiguration configuration, final boolean allowFromMessage,
+            final String messagePredicate) {
+        return configuration.getPredicateBean() != null
+                && !(allowFromMessage && ObjectHelper.isNotEmpty(messagePredicate));
+    }
+
+    /**
      * Create a filter from parameters in the message body.
      *
      * @param  dynamicRouterControlService the {@link DynamicRouterControlService}
@@ -114,20 +149,24 @@ public class DynamicRouterControlProducer extends HeaderSelectorProducer {
         String subscriptionId = messageBody.getSubscriptionId();
         String subscribeChannel = messageBody.getSubscribeChannel();
         String destinationUri = messageBody.getDestinationUri();
-        String priority = String.valueOf(messageBody.getPriority());
+        int priority = messageBody.getPriority();
         String predicateBean = messageBody.getPredicateBean();
         if (ObjectHelper.isNotEmpty(predicateBean)) {
             return dynamicRouterControlService.subscribeWithPredicateBean(subscribeChannel, subscriptionId,
-                    destinationUri, Integer.parseInt(priority), predicateBean, update);
+                    destinationUri, priority, predicateBean, update);
         }
         boolean allowFromMessage = configuration.isAllowPredicateFromMessage();
         String predicate = predicateValueToUse(allowFromMessage, messageBody.getPredicate(),
                 configuration.getPredicate());
         String expressionLanguage = predicateValueToUse(allowFromMessage, messageBody.getExpressionLanguage(),
                 configuration.getExpressionLanguage());
+        if (useConfiguredPredicateBean(configuration, allowFromMessage, messageBody.getPredicate())) {
+            return dynamicRouterControlService.subscribeWithPredicateInstance(subscribeChannel, subscriptionId,
+                    destinationUri, priority, configuration.getPredicateBean(), update);
+        }
         if (ObjectHelper.isNotEmpty(predicate) && ObjectHelper.isNotEmpty(expressionLanguage)) {
             return dynamicRouterControlService.subscribeWithPredicateExpression(subscribeChannel, subscriptionId,
-                    destinationUri, Integer.parseInt(priority), predicate, expressionLanguage, update);
+                    destinationUri, priority, predicate, expressionLanguage, update);
         } else {
             throw new IllegalStateException(ERROR_NO_PREDICATE_BEAN_FOUND);
         }
@@ -152,25 +191,30 @@ public class DynamicRouterControlProducer extends HeaderSelectorProducer {
         String subscribeChannel
                 = (String) headers.getOrDefault(CONTROL_SUBSCRIBE_CHANNEL, configuration.getSubscribeChannel());
         String destinationUri = (String) headers.getOrDefault(CONTROL_DESTINATION_URI, configuration.getDestinationUri());
-        String priority = String.valueOf(headers.getOrDefault(CONTROL_PRIORITY, configuration.getPriority()));
+        Object priorityValue = headers.get(CONTROL_PRIORITY);
+        int priority = priorityToUse(priorityValue != null ? priorityValue : configuration.getPriority());
         String predicateBean = (String) headers.get(CONTROL_PREDICATE_BEAN);
         if (ObjectHelper.isNotEmpty(predicateBean)) {
             return dynamicRouterControlService.subscribeWithPredicateBean(subscribeChannel, subscriptionId,
-                    destinationUri, Integer.parseInt(priority), predicateBean, update);
+                    destinationUri, priority, predicateBean, update);
         }
         boolean allowFromMessage = configuration.isAllowPredicateFromMessage();
-        String predicate = predicateValueToUse(allowFromMessage, (String) headers.get(CONTROL_PREDICATE),
-                configuration.getPredicate());
+        String messagePredicate = (String) headers.get(CONTROL_PREDICATE);
+        String predicate = predicateValueToUse(allowFromMessage, messagePredicate, configuration.getPredicate());
         String expressionLanguage = Optional
                 .ofNullable(predicateValueToUse(allowFromMessage, (String) headers.get(CONTROL_EXPRESSION_LANGUAGE),
                         configuration.getExpressionLanguage()))
                 .orElse(SIMPLE_LANGUAGE);
+        if (useConfiguredPredicateBean(configuration, allowFromMessage, messagePredicate)) {
+            return dynamicRouterControlService.subscribeWithPredicateInstance(subscribeChannel, subscriptionId,
+                    destinationUri, priority, configuration.getPredicateBean(), update);
+        }
         if (ObjectHelper.isNotEmpty(predicate) && ObjectHelper.isNotEmpty(expressionLanguage)) {
             return dynamicRouterControlService.subscribeWithPredicateExpression(subscribeChannel, subscriptionId,
-                    destinationUri, Integer.parseInt(priority), predicate, expressionLanguage, update);
+                    destinationUri, priority, predicate, expressionLanguage, update);
         } else {
             return dynamicRouterControlService.subscribeWithPredicateInstance(subscribeChannel, subscriptionId,
-                    destinationUri, Integer.parseInt(priority), message.getBody(), update);
+                    destinationUri, priority, message.getBody(), update);
         }
     }
 

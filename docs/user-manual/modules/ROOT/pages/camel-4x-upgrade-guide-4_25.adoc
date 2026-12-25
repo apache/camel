@@ -5122,3 +5122,19 @@ converted to `HttpExtension.NONE` without a warning, and `PATCH` was converted t
 
 The `pubSub` consumer now fails to start without the `pubSubName` or the `topic` option also when the `previewClient`
 option is set. Before, it subscribed with a `null` name or topic.
+
+=== camel-dynamic-router - control messages that cannot be applied fail the exchange
+
+A control message to `dynamic-router-control` that cannot be applied now fails the exchange with an
+`IllegalArgumentException` that names the channel and the subscription ID. Before, the exchange succeeded with a
+message body such as `Error: Filter could not be added -- existing filter found with matching ID: true`. This applies to:
+
+* `subscribe` with the ID of a subscription that already exists on the channel. To change a subscription, use `update`.
+* `update` of a subscription ID that does not exist on the channel.
+* `unsubscribe` of a subscription ID that does not exist on the channel (before: the body was `false`), or on a
+channel without subscriptions.
+* `subscribe` or `update` without a subscribe channel.
+
+The JMX operations of the control service, and the `DynamicRouterFilterService` methods `addFilterForChannel` and
+`removeFilterById`, throw the same exception instead of returning the error text or `false`. A `list` or `statistics`
+of a channel without subscriptions now returns an empty list instead of failing.

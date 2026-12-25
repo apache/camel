@@ -46,6 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -188,6 +189,15 @@ class DynamicRouterRecipientListHelperTest {
         DynamicRouterRecipientListHelper.setPropertiesForRecipientList(recipientList, camelContext, mockConfig);
         // Verify results
         verify(recipientList, times(1)).setOnPrepare(mockProcessor);
+    }
+
+    @Test
+    void testSetPropertiesForRecipientListWithOnPrepareProcessor() {
+        when(mockConfig.getOnPrepareProcessor()).thenReturn(mockProcessor);
+        DynamicRouterRecipientListHelper.setPropertiesForRecipientList(recipientList, camelContext, mockConfig);
+        // the processor instance takes precedence over the bean name, which is not looked up
+        verify(recipientList, times(1)).setOnPrepare(mockProcessor);
+        verify(camelContext, never()).getRegistry();
     }
 
     @Test

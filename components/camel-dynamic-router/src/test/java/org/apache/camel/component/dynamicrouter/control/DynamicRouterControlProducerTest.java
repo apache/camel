@@ -447,6 +447,90 @@ class DynamicRouterControlProducerTest {
     }
 
     @Test
+    void performSubscribeActionUsesEndpointPredicateBean() {
+        Predicate endpointPredicate = e -> true;
+        when(configuration.getPredicateBean()).thenReturn(endpointPredicate);
+        Map<String, Object> headers = Map.of(
+                CONTROL_SUBSCRIBE_CHANNEL, "testChannel",
+                CONTROL_SUBSCRIPTION_ID, "testId",
+                CONTROL_DESTINATION_URI, "mock://test",
+                CONTROL_PRIORITY, 10);
+        when(message.getHeaders()).thenReturn(headers);
+        producer.performSubscribe(message, callback);
+        Mockito.verify(controlService, Mockito.times(1)).subscribeWithPredicateInstance(
+                "testChannel", "testId", "mock://test", 10, endpointPredicate, false);
+    }
+
+    @Test
+    void performSubscribeActionWithMessageInBodyUsesEndpointPredicateBean() {
+        Predicate endpointPredicate = e -> true;
+        when(configuration.getPredicateBean()).thenReturn(endpointPredicate);
+        DynamicRouterControlMessage subMsg = DynamicRouterControlMessage.Builder.newBuilder()
+                .subscribeChannel("testChannel")
+                .subscriptionId("testId")
+                .destinationUri("mock://test")
+                .priority(10)
+                .build();
+        when(message.getBody()).thenReturn(subMsg);
+        when(message.getBody(DynamicRouterControlMessage.class)).thenReturn(subMsg);
+        producer.performSubscribe(message, callback);
+        Mockito.verify(controlService, Mockito.times(1)).subscribeWithPredicateInstance(
+                "testChannel", "testId", "mock://test", 10, endpointPredicate, false);
+    }
+
+    @Test
+    void performSubscribeActionPredicateBeanHeaderOverridesEndpointPredicateBean() {
+        Map<String, Object> headers = Map.of(
+                CONTROL_SUBSCRIBE_CHANNEL, "testChannel",
+                CONTROL_SUBSCRIPTION_ID, "testId",
+                CONTROL_DESTINATION_URI, "mock://test",
+                CONTROL_PRIORITY, 10,
+                CONTROL_PREDICATE_BEAN, "testPredicate");
+        when(message.getHeaders()).thenReturn(headers);
+        producer.performSubscribe(message, callback);
+        Mockito.verify(controlService, Mockito.times(1)).subscribeWithPredicateBean(
+                "testChannel", "testId", "mock://test", 10, "testPredicate", false);
+    }
+
+    @Test
+    void performSubscribeActionAllowedMessagePredicateOverridesEndpointPredicateBean() {
+        when(configuration.isAllowPredicateFromMessage()).thenReturn(true);
+        when(configuration.getPredicateBean()).thenReturn(e -> true);
+        Map<String, Object> headers = Map.of(
+                CONTROL_SUBSCRIBE_CHANNEL, "testChannel",
+                CONTROL_SUBSCRIPTION_ID, "testId",
+                CONTROL_DESTINATION_URI, "mock://test",
+                CONTROL_PRIORITY, 10,
+                CONTROL_PREDICATE, "true");
+        when(message.getHeaders()).thenReturn(headers);
+        producer.performSubscribe(message, callback);
+        Mockito.verify(controlService, Mockito.times(1)).subscribeWithPredicateExpression(
+                "testChannel", "testId", "mock://test", 10, "true", "simple", false);
+    }
+
+    @Test
+    void performSubscribeActionRejectsMessagePredicateWithEndpointPredicateBean() {
+        Map<String, Object> headers = Map.of(
+                CONTROL_SUBSCRIBE_CHANNEL, "testChannel",
+                CONTROL_SUBSCRIPTION_ID, "testId",
+                CONTROL_DESTINATION_URI, "mock://test",
+                CONTROL_PRIORITY, 10,
+                CONTROL_PREDICATE, "true");
+        when(message.getHeaders()).thenReturn(headers);
+        Exception ex = assertThrows(IllegalArgumentException.class, () -> producer.performSubscribe(message, callback));
+        assertEquals(ERROR_PREDICATE_FROM_MESSAGE_NOT_ALLOWED, ex.getMessage());
+    }
+
+    @Test
+    void priorityToUse() {
+        assertEquals(5, DynamicRouterControlProducer.priorityToUse(5));
+        assertEquals(5, DynamicRouterControlProducer.priorityToUse(" 5 "));
+        assertThrows(IllegalArgumentException.class, () -> DynamicRouterControlProducer.priorityToUse(null));
+        assertThrows(IllegalArgumentException.class, () -> DynamicRouterControlProducer.priorityToUse(""));
+        assertThrows(IllegalArgumentException.class, () -> DynamicRouterControlProducer.priorityToUse("high"));
+    }
+
+    @Test
     void testPerformListAction() {
         String subscribeChannel = "testChannel";
         String filterString = "PrioritizedFilterProcessor [id: test, priority: 1, predicate: test, endpoint: test]";
