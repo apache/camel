@@ -21,7 +21,12 @@ import java.security.NoSuchAlgorithmException;
 import java.security.cert.X509Certificate;
 
 import org.eclipse.milo.opcua.stack.core.NodeIds;
-import org.eclipse.milo.opcua.stack.core.security.RsaSha256CertificateFactory;
+import org.eclipse.milo.opcua.stack.core.security.AbstractCertificateFactory;
+import org.eclipse.milo.opcua.stack.core.security.CertificateValidator;
+import org.eclipse.milo.opcua.stack.core.security.DefaultCertificateGroup;
+import org.eclipse.milo.opcua.stack.core.security.MemoryCertificateQuarantine;
+import org.eclipse.milo.opcua.stack.core.security.MemoryCertificateStore;
+import org.eclipse.milo.opcua.stack.core.security.MemoryTrustListManager;
 import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
 import org.eclipse.milo.opcua.stack.core.util.SelfSignedCertificateBuilder;
 import org.eclipse.milo.opcua.stack.core.util.SelfSignedCertificateGenerator;
@@ -29,7 +34,20 @@ import org.eclipse.milo.opcua.stack.core.util.SelfSignedCertificateGenerator;
 /**
  * copied from milo::TestCertificateFactory
  */
-public class TestCertificateFactory extends RsaSha256CertificateFactory {
+public class TestCertificateFactory extends AbstractCertificateFactory {
+
+    /**
+     * A certificate group in memory, with a self-signed certificate of this factory, whose validator validates the
+     * certificates of the peers
+     */
+    public static DefaultCertificateGroup createCertificateGroup(final CertificateValidator certificateValidator)
+            throws Exception {
+        final DefaultCertificateGroup certificateGroup = new DefaultCertificateGroup(
+                new MemoryTrustListManager(), new MemoryCertificateStore(), new MemoryCertificateQuarantine(),
+                certificateValidator);
+        new TestCertificateFactory().createMissingCertificates(certificateGroup);
+        return certificateGroup;
+    }
 
     @Override
     public KeyPair createKeyPair(NodeId nodeId) {

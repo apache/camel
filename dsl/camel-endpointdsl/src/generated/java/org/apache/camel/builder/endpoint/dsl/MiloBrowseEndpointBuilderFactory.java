@@ -880,10 +880,15 @@ public interface MiloBrowseEndpointBuilderFactory {
          * Besides the chain of trust, the validity period, the revocation by a
          * CRL of the trust list and the application URI of the server
          * certificate are checked. A certificate issued by a CA is refused when
-         * the trust list holds no CRL of that CA; an empty CRL is enough. A
-         * server certificate that does not chain up to a trusted certificate is
-         * written to rejected/certs, from where it can be moved to
-         * trusted/certs once it has been checked.
+         * its revocation status cannot be established. When the trust list
+         * holds no CRL of that CA (an empty CRL is enough), the JDK first tries
+         * to download one from the CRL distribution point of the certificate,
+         * which cannot be turned off: the certificate is accepted when that CRL
+         * does not revoke it, and an unreachable distribution point holds up
+         * the connection for up to 30 seconds per distribution point by
+         * default. A server certificate that does not chain up to a trusted
+         * certificate is written to rejected/certs, from where it can be moved
+         * to trusted/certs once it has been checked.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

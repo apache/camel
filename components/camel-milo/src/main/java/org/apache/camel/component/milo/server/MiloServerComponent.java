@@ -60,6 +60,7 @@ import org.eclipse.milo.opcua.stack.core.UaException;
 import org.eclipse.milo.opcua.stack.core.security.*;
 import org.eclipse.milo.opcua.stack.core.transport.TransportProfile;
 import org.eclipse.milo.opcua.stack.core.types.builtin.LocalizedText;
+import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.MessageSecurityMode;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.UserTokenType;
 import org.eclipse.milo.opcua.stack.core.types.structured.BuildInfo;
@@ -80,6 +81,18 @@ public class MiloServerComponent extends DefaultComponent {
     private static final Logger LOG = LoggerFactory.getLogger(MiloServerComponent.class);
 
     private static final String URL_CHARSET = "UTF-8";
+
+    // the certificate types that the certificate group of defaultCertificateValidator can hold: every application
+    // certificate type that Milo infers from the key of a certificate
+    private static final List<NodeId> SERVER_CERTIFICATE_TYPE_IDS = List.of(
+            NodeIds.RsaSha256ApplicationCertificateType,
+            NodeIds.RsaMinApplicationCertificateType,
+            NodeIds.EccNistP256ApplicationCertificateType,
+            NodeIds.EccNistP384ApplicationCertificateType,
+            NodeIds.EccBrainpoolP256r1ApplicationCertificateType,
+            NodeIds.EccBrainpoolP384r1ApplicationCertificateType,
+            NodeIds.EccCurve25519ApplicationCertificateType,
+            NodeIds.EccCurve448ApplicationCertificateType);
 
     private final List<Runnable> runOnStop = new LinkedList<>();
 
@@ -169,6 +182,10 @@ public class MiloServerComponent extends DefaultComponent {
     private CertificateGroup certificateGroup;
     // the validator of the file based trust list of defaultCertificateValidator
     private CertificateValidator trustListCertificateValidator;
+    // the key pair and certificate chain of loadServerCertificate, for the certificate group of
+    // defaultCertificateValidator, which can be set before or after it
+    private KeyPair serverKeyPair;
+    private X509Certificate[] serverCertificateChain;
 
     public MiloServerComponent() {
         this.opcServerConfig = null;
@@ -264,7 +281,7 @@ public class MiloServerComponent extends DefaultComponent {
             LOG.debug("Using validator: {}", trustListCertificateValidator);
             closeOnStop(trustListCertificateValidator);
             serverConfig.setCertificateManager(
-                    new DefaultCertificateManager(this.certificateQuarantine, this.certificateGroup));
+                    new DefaultCertificateManager(this.certificateGroup));
         }
 
         // build final configuration
@@ -544,18 +561,36 @@ public class MiloServerComponent extends DefaultComponent {
     public void loadServerCertificate(
             final KeyPair keyPair, final X509Certificate certificate, final X509Certificate[] certificateChain) {
         this.certificate = certificate;
-        // TODO evaluate migration to CertificateGroup
-        //        setCertificateManager(new DefaultCertificateManager(keyPair, certificate));
+        this.serverKeyPair = keyPair;
+        this.serverCertificateChain = certificateChain;
         if (this.certificateGroup != null) {
-            try {
-                this.certificateGroup.updateCertificate(
-                        NodeIds.ServerConfiguration_CertificateGroups_DefaultApplicationGroup,
-                        keyPair,
-                        certificateChain);
-            } catch (Exception e) {
-                throw new RuntimeCamelException(e);
-            }
+            updateServerCertificate(this.certificateGroup);
         }
+    }
+
+    private void updateServerCertificate(final CertificateGroup group) {
+        // the group holds the key pair with the certificate type of its key, an EC key pair is not an RSA one
+        final NodeId certificateTypeId = serverCertificateTypeId(serverCertificateChain[0]);
+        try {
+            group.updateCertificate(certificateTypeId, serverKeyPair, serverCertificateChain);
+        } catch (Exception e) {
+            throw new RuntimeCamelException(e);
+        }
+    }
+
+    private static NodeId serverCertificateTypeId(final X509Certificate certificate) {
+        final NodeId certificateTypeId = CertificateCompatibility.inferCertificateTypeId(certificate)
+                .filter(SERVER_CERTIFICATE_TYPE_IDS::contains)
+                .orElse(null);
+        if (certificateTypeId == null) {
+            final String message = "The option defaultCertificateValidator of the milo-server component cannot use the"
+                                   + " certificate of the server: Eclipse Milo has no application certificate type for its "
+                                   + certificate.getPublicKey().getAlgorithm()
+                                   + " key. Use an RSA key, an EC key of the curve P-256, P-384, brainpoolP256r1 or"
+                                   + " brainpoolP384r1, or an Ed25519 or Ed448 key.";
+            throw new IllegalArgumentException(message);
+        }
+        return certificateTypeId;
     }
 
     /**
@@ -727,7 +762,7 @@ public class MiloServerComponent extends DefaultComponent {
      */
     public void setCertificateManager(final CertificateManager certificateManager) {
         this.certificateManager
-                = certificateManager != null ? certificateManager : new DefaultCertificateManager(this.certificateQuarantine);
+                = certificateManager != null ? certificateManager : new DefaultCertificateManager();
     }
 
     /**
@@ -757,19 +792,18 @@ public class MiloServerComponent extends DefaultComponent {
             this.trustListCertificateValidator
                     = new DefaultServerCertificateValidator(trustListManager, certificateQuarantine);
 
-            this.certificateGroup = DefaultApplicationGroup.createAndInitialize(
+            // the group holds the key pair and certificate chain of loadServerCertificate, it does not create one
+            this.certificateGroup = new DefaultCertificateGroup(
                     trustListManager,
                     new MemoryCertificateStore(), // alternative is KeyStoreCertificateStore
-                    new RsaSha256CertificateFactory() {
-                        @Override
-                        protected X509Certificate[] createRsaSha256CertificateChain(KeyPair keyPair) {
-                            return new X509Certificate[] { certificate };
-                        }
-                    },
-                    trustListCertificateValidator);
-
+                    certificateQuarantine,
+                    trustListCertificateValidator,
+                    SERVER_CERTIFICATE_TYPE_IDS);
         } catch (Exception e) {
             throw new RuntimeCamelException(e);
+        }
+        if (serverKeyPair != null) {
+            updateServerCertificate(this.certificateGroup);
         }
     }
 

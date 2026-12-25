@@ -177,8 +177,13 @@ public class MiloClientConfiguration implements Cloneable {
                             + "issuer/certs and their CRLs in issuer/crl. The directories are created if they do not "
                             + "exist. Besides the chain of trust, the validity period, the revocation by a CRL of the "
                             + "trust list and the application URI of the server certificate are checked. A "
-                            + "certificate issued by a CA is refused when the trust list holds no CRL of that CA; an "
-                            + "empty CRL is enough. A server certificate that does not chain up to a trusted "
+                            + "certificate issued by a CA is refused when its revocation status cannot be established. "
+                            + "When the trust list holds no CRL of that CA (an empty CRL is enough), the JDK first "
+                            + "tries to download one from the CRL distribution point of the certificate, which cannot "
+                            + "be turned off: the certificate is accepted when that CRL does not revoke it, and an "
+                            + "unreachable distribution point holds up the connection for up to 30 seconds per "
+                            + "distribution point by default. "
+                            + "A server certificate that does not chain up to a trusted "
                             + "certificate is written to rejected/certs, from where it can be moved to trusted/certs "
                             + "once it has been checked.")
     private String trustListDirectory;
@@ -573,9 +578,12 @@ public class MiloClientConfiguration implements Cloneable {
      * Eclipse Milo: trusted certificates in trusted/certs, CRLs of trusted certificates in trusted/crl, certificates of
      * issuing CAs in issuer/certs and their CRLs in issuer/crl. The directories are created if they do not exist.
      * Besides the chain of trust, the validity period, the revocation by a CRL of the trust list and the application
-     * URI of the server certificate are checked. A certificate issued by a CA is refused when the trust list holds no
-     * CRL of that CA; an empty CRL is enough. A server certificate that does not chain up to a trusted certificate is
-     * written to rejected/certs, from where it can be moved to trusted/certs once it has been checked.
+     * URI of the server certificate are checked. A certificate issued by a CA is refused when its revocation status
+     * cannot be established. When the trust list holds no CRL of that CA (an empty CRL is enough), the JDK first tries
+     * to download one from the CRL distribution point of the certificate, which cannot be turned off: the certificate
+     * is accepted when that CRL does not revoke it, and an unreachable distribution point holds up the connection for
+     * up to 30 seconds per distribution point by default. A server certificate that does not chain up to a trusted
+     * certificate is written to rejected/certs, from where it can be moved to trusted/certs once it has been checked.
      */
     public void setTrustListDirectory(final String trustListDirectory) {
         this.trustListDirectory = trustListDirectory;
@@ -713,9 +721,8 @@ public class MiloClientConfiguration implements Cloneable {
             throw new IllegalStateException("Key not found in keystore");
         }
 
-        builder.setCertificate(result.getCertificate());
-        builder.setCertificateChain(result.getCertificateChain());
-        builder.setKeyPair(result.getKeyPair());
+        // the chain starts with the certificate of the client, followed by its issuers
+        builder.setCertificateIdentity(result.getKeyPair(), result.getCertificateChain());
     }
 
     private static void whenHasText(final Supplier<String> valueSupplier, final Consumer<String> valueConsumer) {

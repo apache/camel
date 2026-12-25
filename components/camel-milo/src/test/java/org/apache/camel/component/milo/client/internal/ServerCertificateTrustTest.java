@@ -136,10 +136,10 @@ class ServerCertificateTrustTest {
         try (ServerCertificateTrust trust = trustListTrust()) {
             final CertificateValidator validator = trust.validatorFor(endpoint(SecurityPolicy.Basic256Sha256));
 
-            // Milo reports a certificate without a chain up to a trusted certificate as a failed security check
+            // Milo reports a certificate without a chain up to a trusted certificate as untrusted
             final UaException e = assertThrows(UaException.class,
                     () -> validator.validateCertificateChain(List.of(selfSignedServerCertificate), null, null));
-            assertEquals(StatusCodes.Bad_SecurityChecksFailed, e.getStatusCode().getValue(), e.toString());
+            assertEquals(StatusCodes.Bad_CertificateUntrusted, e.getStatusCode().getValue(), e.toString());
         }
 
         assertTrue(Files.isDirectory(this.trustListDirectory.resolve("trusted").resolve("certs")));
