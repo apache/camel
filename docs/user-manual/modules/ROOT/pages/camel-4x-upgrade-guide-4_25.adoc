@@ -5222,3 +5222,17 @@ not `km` or `mi`. Before, the endpoint started and every call to the Twitter API
 With `type=direct`, the polls that follow the first read now start after the newest tweet or direct message of that
 first read, so a `twitter-directmessage` consumer with `filterOld` (the default) no longer routes the direct messages
 of the first read a second time.
+
+=== camel-mock - reset() keeps the options of the endpoint URI, browseLimit is deprecated
+
+`reset()` of a mock endpoint, and `MockEndpoint.resetMocks(context)`, which camel-test calls between the test methods
+when the CamelContext is per class, now set the options `expectedCount`, `assertPeriod`, `resultWaitTime`,
+`resultMinimumWaitTime`, `sleepForEmptyTest`, `retainFirst` and `retainLast` back to the values in the endpoint URI.
+Before, they went back to their defaults, so from the second test method on an endpoint such as
+`mock:result?expectedCount=2` had no expected count. A test method that relied on that now has the expectation of the
+URI; set another one with `expectedMessageCount(...)` in the test method.
+
+The `browseLimit` option of `mock` (and of `dataset`, `dataset-test` and `citrus`) is deprecated. It never had an effect;
+use `retainFirst` and `retainLast` to limit the Exchanges that a mock endpoint keeps.
+
+A negative `reportGroup` on a `dataset` or `dataset-test` endpoint now fails at startup.
