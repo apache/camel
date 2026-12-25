@@ -1,16 +1,26 @@
-= Twitter Search Component
+= Twitter Search Component (deprecated)
 :doctitle: Twitter Search
 :shortname: twitter-search
 :artifactid: camel-twitter
 :description: Search for tweets with the Twitter search API.
 :since: 2.10
-:supportlevel: Stable
+:supportlevel: Stable-deprecated
+:deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
 
 *Since Camel {since}*
 
 *{component-header}*
+
+[NOTE]
+====
+This component is deprecated, and will be removed in a future release. It uses the twitter4j library, which has had
+no release since October 2022 and supports only version 1.1 of the X API. X lists v1.1 as legacy and recommends
+https://docs.x.com/x-api/fundamentals/versioning[version 2]. Since August 2023 many v1.1 endpoints are retired, so the
+search, timeline and direct message endpoints are not expected to work for most users. To use the X API, call
+version 2 with the xref:http-component.adoc[HTTP] component and an OAuth 2.0 token.
+====
 
 The Twitter Search component consumes search results.
 
