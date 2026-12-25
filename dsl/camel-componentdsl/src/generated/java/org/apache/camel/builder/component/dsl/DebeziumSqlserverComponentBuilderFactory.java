@@ -510,7 +510,7 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Default:
-         * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
+         * .*secret$|.*password$|.*token$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$|.*authorization$
          * Group: sqlserver
          * 
          * &#64;param customSanitizePattern the value to set
@@ -1260,6 +1260,23 @@ public interface DebeziumSqlserverComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The complete value of the Authorization header sent with every HTTP
+         * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'.
+         * Omitted when unset.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: sqlserver
+         * 
+         * &#64;param notificationHttpAuthorization the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumSqlserverComponentBuilder notificationHttpAuthorization(java.lang.String notificationHttpAuthorization) {
+            doSetProperty("notificationHttpAuthorization", notificationHttpAuthorization);
+            return this;
+        }
+    
         
         /**
          * Number of retries after the first failed HTTP notification delivery
@@ -1689,6 +1706,24 @@ public interface DebeziumSqlserverComponentBuilderFactory {
          */
         default DebeziumSqlserverComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
+            return this;
+        }
+    
+        
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: sqlserver
+         * 
+         * &#64;param signalDataCollectionValidationEnabled the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumSqlserverComponentBuilder signalDataCollectionValidationEnabled(boolean signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
             return this;
         }
     
@@ -2228,6 +2263,25 @@ public interface DebeziumSqlserverComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Group: sqlserver
+         * 
+         * &#64;param tableFilterExcludedCacheSize the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumSqlserverComponentBuilder tableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
+            return this;
+        }
+    
         
         /**
          * Flag specifying whether built-in tables should be ignored.
@@ -2452,6 +2506,7 @@ public interface DebeziumSqlserverComponentBuilderFactory {
             case "messageKeyColumns": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setMessageKeyColumns((java.lang.String) value); return true;
             case "notificationEnabledChannels": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setNotificationEnabledChannels((java.lang.String) value); return true;
             case "notificationHttpAllowPrivateNetworks": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setNotificationHttpAllowPrivateNetworks((boolean) value); return true;
+            case "notificationHttpAuthorization": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setNotificationHttpAuthorization((java.lang.String) value); return true;
             case "notificationHttpRetries": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setNotificationHttpRetries((int) value); return true;
             case "notificationHttpTimeoutMs": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setNotificationHttpTimeoutMs((int) value); return true;
             case "notificationHttpUrl": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setNotificationHttpUrl((java.lang.String) value); return true;
@@ -2476,6 +2531,7 @@ public interface DebeziumSqlserverComponentBuilderFactory {
             case "schemaHistoryInternalStoreOnlyCapturedTablesDdl": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setSchemaHistoryInternalStoreOnlyCapturedTablesDdl((boolean) value); return true;
             case "schemaNameAdjustmentMode": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setSchemaNameAdjustmentMode((java.lang.String) value); return true;
             case "signalDataCollection": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setSignalDataCollection((java.lang.String) value); return true;
+            case "signalDataCollectionValidationEnabled": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setSignalDataCollectionValidationEnabled((boolean) value); return true;
             case "signalEmitFailureBackoffMs": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setSignalEmitFailureBackoffMs((long) value); return true;
             case "signalEmitFailureMaxRetries": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setSignalEmitFailureMaxRetries((int) value); return true;
             case "signalEnabledChannels": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setSignalEnabledChannels((java.lang.String) value); return true;
@@ -2503,6 +2559,7 @@ public interface DebeziumSqlserverComponentBuilderFactory {
             case "streamingDelayMs": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setStreamingDelayMs((long) value); return true;
             case "streamingFetchSize": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setStreamingFetchSize((int) value); return true;
             case "tableExcludeList": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setTableExcludeList((java.lang.String) value); return true;
+            case "tableFilterExcludedCacheSize": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setTableFilterExcludedCacheSize((int) value); return true;
             case "tableIgnoreBuiltin": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setTableIgnoreBuiltin((boolean) value); return true;
             case "tableIncludeList": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setTableIncludeList((java.lang.String) value); return true;
             case "timePrecisionMode": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setTimePrecisionMode((java.lang.String) value); return true;

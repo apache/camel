@@ -2756,6 +2756,50 @@ The camel-mina section of the 4.24 upgrade guide says that `disconnectOnNoReply`
 applies to the producer, which always closes its session when a request times out. A synchronous consumer uses the
 option: with `disconnectOnNoReply=false` it keeps the session open when the route ends with no body.
 
+=== camel-debezium - Upgrade to Debezium 3.8
+
+The `debezium-*` components are upgraded to Debezium 3.8.0.Final, and they have the new Debezium options of 3.8.
+Camel does not offer the options that Debezium deprecated. An endpoint that still sets one of the removed options
+fails to start with an unknown option:
+
+* `captureMode` (`capture.mode`) of `debezium-mongodb`. Use the new `captureModePreImage` (default `off`) and
+`captureModePostImage` (default `lookup`) instead. The defaults capture the same as the old default
+`change_streams_update_full`. The old `change_streams_update_full_with_pre_image` is
+`captureModePreImage=when_available`, and the old `change_streams` is `captureModePostImage=off`. The old
+`capture.mode.full.update.type=post_image`, which could only be set as `additionalProperties`, is
+`captureModePostImage=post_image`.
+* `logMiningBufferEhcacheTransactionsConfig`, `logMiningBufferEhcacheProcessedtransactionsConfig`,
+`logMiningBufferEhcacheSchemachangesConfig`, `logMiningBufferInfinispanCacheTransactions`,
+`logMiningBufferInfinispanCacheProcessedTransactions` and `logMiningBufferInfinispanCacheSchemaChanges` of
+`debezium-oracle`. Debezium 3.8 no longer uses these caches.
+
+The `CamelDebeziumIdentifier` header of `debezium-mongodb` now has the database and the collection, such as
+`myprefix.inventory.customers`. Before, it was only the `topicPrefix` (`myprefix`) for every collection. The reason is
+that the default of `topicNamingStrategy` changed from `io.debezium.schema.SchemaTopicNamingStrategy` to
+`io.debezium.schema.DefaultTopicNamingStrategy`, the default of the Debezium MongoDB connector. To keep the old value, set
+`topicNamingStrategy=io.debezium.schema.SchemaTopicNamingStrategy`.
+
+`debezium-mongodb` now also has options for settings that Debezium already had but Camel did not offer, such as
+`filtersMatchMode`, `cursorPipelineOrder`, `cursorOversizeHandlingMode`, `cursorOversizeSkipThreshold`,
+`captureStartOpTime`, `mongodbAuthenticationClass`, `mongodbSslKeystoreType` and `mongodbSslTruststoreType`. Before,
+they could only be set as `+additionalProperties.<key>+` (for example `+additionalProperties.filters.match.mode=literal+`).
+An option of the endpoint wins over `additionalProperties`, and these options always have a value (their default), so
+such an `additionalProperties` entry is now ignored. Move it to the option of the endpoint, such as
+`filtersMatchMode=literal`. In the same way, `+additionalProperties.capture.mode+` and
+`+additionalProperties.capture.mode.full.update.type+` are ignored, as Camel now always sets `captureModePreImage` and
+`captureModePostImage`. An endpoint that set `+additionalProperties.capture.mode.full.update.type=post_image+` now gets the
+full document with a separate lookup again, and no longer from the MongoDB post-image. Set
+`captureModePostImage=post_image` instead.
+
+Debezium 3.8 changes how some columns are represented in change events. The ones most likely to affect a route are:
+
+* `debezium-mysql`: a `REAL` column whose DDL is captured while streaming is now a `Double` (FLOAT64), as in the
+snapshot, instead of a `Float` (FLOAT32). Set `realHandlingMode=float` to get a `Float` everywhere.
+* `debezium-postgres`: a `VARBIT(1)` column is now bytes (`io.debezium.data.Bits`) instead of a `Boolean`, like a
+`VARBIT` of any other length. `BIT(1)` stays a `Boolean`.
+
+See the https://debezium.io/releases/3.8/release-notes[Debezium 3.8 release notes] for the full list.
+
 === camel-debezium-mysql, camel-debezium-sqlserver, camel-debezium-oracle and camel-debezium-db2 - the file schema history is the default
 
 The default of `schemaHistoryInternal` is now `io.debezium.storage.file.history.FileSchemaHistory`, so it is kept in

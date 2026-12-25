@@ -441,6 +441,31 @@ public interface DebeziumMysqlComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * When 'true', the streaming table schema is reconstructed on the fly
+         * from the column metadata carried by binlog TABLE_MAP events instead
+         * of from a persisted schema history topic. This is an opt-in mode that
+         * requires the source server to run with 'binlog_row_metadata=FULL' so
+         * that column names, types, charsets, enum/set values and the primary
+         * key are present in every TABLE_MAP event. When enabled, no external
+         * schema history topic is created or required. Each captured table must
+         * have a primary key available in the binlog metadata or a matching
+         * 'message.key.columns' configuration. Defaults to 'false'.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: mysql
+         * 
+         * &#64;param binlogMetadataBasedSchema the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumMysqlComponentBuilder binlogMetadataBasedSchema(boolean binlogMetadataBasedSchema) {
+            doSetProperty("binlogMetadataBasedSchema", binlogMetadataBasedSchema);
+            return this;
+        }
+    
         /**
          * The number of seconds to wait for a read from the binlog connection
          * to complete before the server times out. A value of 0 means use the
@@ -661,7 +686,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Default:
-         * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
+         * .*secret$|.*password$|.*token$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$|.*authorization$
          * Group: mysql
          * 
          * &#64;param customSanitizePattern the value to set
@@ -1687,6 +1712,23 @@ public interface DebeziumMysqlComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The complete value of the Authorization header sent with every HTTP
+         * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'.
+         * Omitted when unset.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: mysql
+         * 
+         * &#64;param notificationHttpAuthorization the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumMysqlComponentBuilder notificationHttpAuthorization(java.lang.String notificationHttpAuthorization) {
+            doSetProperty("notificationHttpAuthorization", notificationHttpAuthorization);
+            return this;
+        }
+    
         
         /**
          * Number of retries after the first failed HTTP notification delivery
@@ -1943,6 +1985,26 @@ public interface DebeziumMysqlComponentBuilderFactory {
     
         
         /**
+         * Specify how REAL columns should be represented in change events,
+         * including: 'float' represents values using single-precision (32-bit)
+         * floating-point values; 'double' (the default) represents values using
+         * double-precision (64-bit) floating-point values.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: double
+         * Group: mysql
+         * 
+         * &#64;param realHandlingMode the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumMysqlComponentBuilder realHandlingMode(java.lang.String realHandlingMode) {
+            doSetProperty("realHandlingMode", realHandlingMode);
+            return this;
+        }
+    
+        
+        /**
          * When a CREATE TABLE ... LIKE statement reference a table whose schema
          * is not in the internal cache(e.g., excluded by table filters),
          * automatically fetch the reference table's schema via SHOW CREATE
@@ -2133,6 +2195,24 @@ public interface DebeziumMysqlComponentBuilderFactory {
          */
         default DebeziumMysqlComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
+            return this;
+        }
+    
+        
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: mysql
+         * 
+         * &#64;param signalDataCollectionValidationEnabled the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumMysqlComponentBuilder signalDataCollectionValidationEnabled(boolean signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
             return this;
         }
     
@@ -2694,6 +2774,25 @@ public interface DebeziumMysqlComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Group: mysql
+         * 
+         * &#64;param tableFilterExcludedCacheSize the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumMysqlComponentBuilder tableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
+            return this;
+        }
+    
         
         /**
          * Flag specifying whether built-in tables should be ignored.
@@ -2908,6 +3007,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
             case "bigintUnsignedHandlingMode": getOrCreateConfiguration((DebeziumMySqlComponent) component).setBigintUnsignedHandlingMode((java.lang.String) value); return true;
             case "binaryHandlingMode": getOrCreateConfiguration((DebeziumMySqlComponent) component).setBinaryHandlingMode((java.lang.String) value); return true;
             case "binlogBufferSize": getOrCreateConfiguration((DebeziumMySqlComponent) component).setBinlogBufferSize((int) value); return true;
+            case "binlogMetadataBasedSchema": getOrCreateConfiguration((DebeziumMySqlComponent) component).setBinlogMetadataBasedSchema((boolean) value); return true;
             case "binlogNetReadTimeout": getOrCreateConfiguration((DebeziumMySqlComponent) component).setBinlogNetReadTimeout((long) value); return true;
             case "binlogNetWriteTimeout": getOrCreateConfiguration((DebeziumMySqlComponent) component).setBinlogNetWriteTimeout((long) value); return true;
             case "columnExcludeList": getOrCreateConfiguration((DebeziumMySqlComponent) component).setColumnExcludeList((java.lang.String) value); return true;
@@ -2974,6 +3074,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
             case "minRowCountToStreamResults": getOrCreateConfiguration((DebeziumMySqlComponent) component).setMinRowCountToStreamResults((int) value); return true;
             case "notificationEnabledChannels": getOrCreateConfiguration((DebeziumMySqlComponent) component).setNotificationEnabledChannels((java.lang.String) value); return true;
             case "notificationHttpAllowPrivateNetworks": getOrCreateConfiguration((DebeziumMySqlComponent) component).setNotificationHttpAllowPrivateNetworks((boolean) value); return true;
+            case "notificationHttpAuthorization": getOrCreateConfiguration((DebeziumMySqlComponent) component).setNotificationHttpAuthorization((java.lang.String) value); return true;
             case "notificationHttpRetries": getOrCreateConfiguration((DebeziumMySqlComponent) component).setNotificationHttpRetries((int) value); return true;
             case "notificationHttpTimeoutMs": getOrCreateConfiguration((DebeziumMySqlComponent) component).setNotificationHttpTimeoutMs((int) value); return true;
             case "notificationHttpUrl": getOrCreateConfiguration((DebeziumMySqlComponent) component).setNotificationHttpUrl((java.lang.String) value); return true;
@@ -2989,6 +3090,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
             case "postProcessors": getOrCreateConfiguration((DebeziumMySqlComponent) component).setPostProcessors((java.lang.String) value); return true;
             case "provideTransactionMetadata": getOrCreateConfiguration((DebeziumMySqlComponent) component).setProvideTransactionMetadata((boolean) value); return true;
             case "queryFetchSize": getOrCreateConfiguration((DebeziumMySqlComponent) component).setQueryFetchSize((int) value); return true;
+            case "realHandlingMode": getOrCreateConfiguration((DebeziumMySqlComponent) component).setRealHandlingMode((java.lang.String) value); return true;
             case "resolveCreateTableLikeSchema": getOrCreateConfiguration((DebeziumMySqlComponent) component).setResolveCreateTableLikeSchema((boolean) value); return true;
             case "retriableRestartConnectorWaitMs": getOrCreateConfiguration((DebeziumMySqlComponent) component).setRetriableRestartConnectorWaitMs((long) value); return true;
             case "schemaHistoryInternal": getOrCreateConfiguration((DebeziumMySqlComponent) component).setSchemaHistoryInternal((java.lang.String) value); return true;
@@ -2999,6 +3101,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
             case "schemaHistoryInternalStoreOnlyCapturedTablesDdl": getOrCreateConfiguration((DebeziumMySqlComponent) component).setSchemaHistoryInternalStoreOnlyCapturedTablesDdl((boolean) value); return true;
             case "schemaNameAdjustmentMode": getOrCreateConfiguration((DebeziumMySqlComponent) component).setSchemaNameAdjustmentMode((java.lang.String) value); return true;
             case "signalDataCollection": getOrCreateConfiguration((DebeziumMySqlComponent) component).setSignalDataCollection((java.lang.String) value); return true;
+            case "signalDataCollectionValidationEnabled": getOrCreateConfiguration((DebeziumMySqlComponent) component).setSignalDataCollectionValidationEnabled((boolean) value); return true;
             case "signalEmitFailureBackoffMs": getOrCreateConfiguration((DebeziumMySqlComponent) component).setSignalEmitFailureBackoffMs((long) value); return true;
             case "signalEmitFailureMaxRetries": getOrCreateConfiguration((DebeziumMySqlComponent) component).setSignalEmitFailureMaxRetries((int) value); return true;
             case "signalEnabledChannels": getOrCreateConfiguration((DebeziumMySqlComponent) component).setSignalEnabledChannels((java.lang.String) value); return true;
@@ -3027,6 +3130,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
             case "statisticsMetricsEnabled": getOrCreateConfiguration((DebeziumMySqlComponent) component).setStatisticsMetricsEnabled((boolean) value); return true;
             case "streamingDelayMs": getOrCreateConfiguration((DebeziumMySqlComponent) component).setStreamingDelayMs((long) value); return true;
             case "tableExcludeList": getOrCreateConfiguration((DebeziumMySqlComponent) component).setTableExcludeList((java.lang.String) value); return true;
+            case "tableFilterExcludedCacheSize": getOrCreateConfiguration((DebeziumMySqlComponent) component).setTableFilterExcludedCacheSize((int) value); return true;
             case "tableIgnoreBuiltin": getOrCreateConfiguration((DebeziumMySqlComponent) component).setTableIgnoreBuiltin((boolean) value); return true;
             case "tableIncludeList": getOrCreateConfiguration((DebeziumMySqlComponent) component).setTableIncludeList((java.lang.String) value); return true;
             case "timePrecisionMode": getOrCreateConfiguration((DebeziumMySqlComponent) component).setTimePrecisionMode((java.lang.String) value); return true;

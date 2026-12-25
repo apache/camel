@@ -550,7 +550,7 @@ public interface DebeziumPostgresEndpointBuilderFactory {
          * The option is a: <code>java.lang.String</code> type.
          * 
          * Default:
-         * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
+         * .*secret$|.*password$|.*token$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$|.*authorization$
          * Group: postgres
          * 
          * @param customSanitizePattern the value to set
@@ -713,6 +713,50 @@ public interface DebeziumPostgresEndpointBuilderFactory {
          */
         default DebeziumPostgresEndpointBuilder databaseQueryTimeoutMs(String databaseQueryTimeoutMs) {
             doSetProperty("databaseQueryTimeoutMs", databaseQueryTimeoutMs);
+            return this;
+        }
+        /**
+         * Maximum time in milliseconds that the connector keeps reading the
+         * replication stream after the database server terminates the
+         * connector's regular JDBC connection with SQLSTATE 57P01
+         * (admin_shutdown), for example during a fast shutdown, so that
+         * delivered changes can be confirmed before the server stops. A value
+         * above the sum of the runtime's offset commit interval and
+         * status.update.interval.ms is a safe margin. Ignored when
+         * lsn.flush.mode is manual. The default value of 0 disables draining.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 0ms
+         * Group: postgres
+         * 
+         * @param databaseShutdownDrainTimeoutMs the value to set
+         * @return the dsl builder
+         */
+        default DebeziumPostgresEndpointBuilder databaseShutdownDrainTimeoutMs(long databaseShutdownDrainTimeoutMs) {
+            doSetProperty("databaseShutdownDrainTimeoutMs", databaseShutdownDrainTimeoutMs);
+            return this;
+        }
+        /**
+         * Maximum time in milliseconds that the connector keeps reading the
+         * replication stream after the database server terminates the
+         * connector's regular JDBC connection with SQLSTATE 57P01
+         * (admin_shutdown), for example during a fast shutdown, so that
+         * delivered changes can be confirmed before the server stops. A value
+         * above the sum of the runtime's offset commit interval and
+         * status.update.interval.ms is a safe margin. Ignored when
+         * lsn.flush.mode is manual. The default value of 0 disables draining.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 0ms
+         * Group: postgres
+         * 
+         * @param databaseShutdownDrainTimeoutMs the value to set
+         * @return the dsl builder
+         */
+        default DebeziumPostgresEndpointBuilder databaseShutdownDrainTimeoutMs(String databaseShutdownDrainTimeoutMs) {
+            doSetProperty("databaseShutdownDrainTimeoutMs", databaseShutdownDrainTimeoutMs);
             return this;
         }
         /**
@@ -1737,6 +1781,22 @@ public interface DebeziumPostgresEndpointBuilderFactory {
             return this;
         }
         /**
+         * The complete value of the Authorization header sent with every HTTP
+         * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'.
+         * Omitted when unset.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: postgres
+         * 
+         * @param notificationHttpAuthorization the value to set
+         * @return the dsl builder
+         */
+        default DebeziumPostgresEndpointBuilder notificationHttpAuthorization(String notificationHttpAuthorization) {
+            doSetProperty("notificationHttpAuthorization", notificationHttpAuthorization);
+            return this;
+        }
+        /**
          * Number of retries after the first failed HTTP notification delivery
          * attempt. Terminal notifications (COMPLETED/ABORTED/SKIPPED) are
          * always retried at least 3 times.
@@ -2327,6 +2387,38 @@ public interface DebeziumPostgresEndpointBuilderFactory {
          */
         default DebeziumPostgresEndpointBuilder signalDataCollection(String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
+            return this;
+        }
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: postgres
+         * 
+         * @param signalDataCollectionValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default DebeziumPostgresEndpointBuilder signalDataCollectionValidationEnabled(boolean signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
+            return this;
+        }
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: postgres
+         * 
+         * @param signalDataCollectionValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default DebeziumPostgresEndpointBuilder signalDataCollectionValidationEnabled(String signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
             return this;
         }
         /**
@@ -3338,6 +3430,44 @@ public interface DebeziumPostgresEndpointBuilderFactory {
          */
         default DebeziumPostgresEndpointBuilder tableExcludeList(String tableExcludeList) {
             doSetProperty("tableExcludeList", tableExcludeList);
+            return this;
+        }
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 0
+         * Group: postgres
+         * 
+         * @param tableFilterExcludedCacheSize the value to set
+         * @return the dsl builder
+         */
+        default DebeziumPostgresEndpointBuilder tableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
+            return this;
+        }
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 0
+         * Group: postgres
+         * 
+         * @param tableFilterExcludedCacheSize the value to set
+         * @return the dsl builder
+         */
+        default DebeziumPostgresEndpointBuilder tableFilterExcludedCacheSize(String tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
             return this;
         }
         /**

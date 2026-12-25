@@ -24,7 +24,7 @@ public class DebeziumPostgresEndpointUriFactory extends org.apache.camel.support
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(148);
+        Set<String> props = new HashSet<>(152);
         props.add("additionalProperties");
         props.add("binaryHandlingMode");
         props.add("bridgeErrorHandler");
@@ -43,6 +43,7 @@ public class DebeziumPostgresEndpointUriFactory extends org.apache.camel.support
         props.add("databasePassword");
         props.add("databasePort");
         props.add("databaseQueryTimeoutMs");
+        props.add("databaseShutdownDrainTimeoutMs");
         props.add("databaseSslcert");
         props.add("databaseSslfactory");
         props.add("databaseSslkey");
@@ -90,6 +91,7 @@ public class DebeziumPostgresEndpointUriFactory extends org.apache.camel.support
         props.add("name");
         props.add("notificationEnabledChannels");
         props.add("notificationHttpAllowPrivateNetworks");
+        props.add("notificationHttpAuthorization");
         props.add("notificationHttpRetries");
         props.add("notificationHttpTimeoutMs");
         props.add("notificationHttpUrl");
@@ -127,6 +129,7 @@ public class DebeziumPostgresEndpointUriFactory extends org.apache.camel.support
         props.add("schemaNameAdjustmentMode");
         props.add("schemaRefreshMode");
         props.add("signalDataCollection");
+        props.add("signalDataCollectionValidationEnabled");
         props.add("signalEmitFailureBackoffMs");
         props.add("signalEmitFailureMaxRetries");
         props.add("signalEnabledChannels");
@@ -164,6 +167,7 @@ public class DebeziumPostgresEndpointUriFactory extends org.apache.camel.support
         props.add("statusUpdateIntervalMs");
         props.add("streamingDelayMs");
         props.add("tableExcludeList");
+        props.add("tableFilterExcludedCacheSize");
         props.add("tableIgnoreBuiltin");
         props.add("tableIncludeList");
         props.add("timePrecisionMode");
@@ -174,9 +178,10 @@ public class DebeziumPostgresEndpointUriFactory extends org.apache.camel.support
         props.add("unavailableValuePlaceholder");
         props.add("xminFetchIntervalMs");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
-        Set<String> secretProps = new HashSet<>(2);
+        Set<String> secretProps = new HashSet<>(3);
         secretProps.add("databasePassword");
         secretProps.add("databaseSslpassword");
+        secretProps.add("notificationHttpAuthorization");
         SECRET_PROPERTY_NAMES = Collections.unmodifiableSet(secretProps);
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();
         Map<String, String> prefixes = new HashMap<>(1);

@@ -433,22 +433,48 @@ public interface DebeziumMongodbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The method used to capture changes from MongoDB server. Options
-         * include: 'change_streams' to capture changes via MongoDB Change
-         * Streams, update events do not contain full documents;
-         * 'change_streams_update_full' (the default) to capture changes via
-         * MongoDB Change Streams, update events contain full documents.
+         * Controls how to retrieve the full document after an update. 'off'
+         * does not request the updated document; 'lookup' (the default) uses a
+         * separate lookup; 'post_image' requests MongoDB post-images when
+         * available; 'post_image_required' fails if a post-image is
+         * unavailable. Post-images require MongoDB 6.0 or newer and must be
+         * enabled on the collection. With regex filters and deployment or
+         * database capture scope, required images can be needed for events from
+         * excluded collections. When explicitly set, this property takes
+         * precedence over capture.mode and capture.mode.full.update.type.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: change_streams_update_full
+         * Default: lookup
          * Group: mongodb
          * 
-         * @param captureMode the value to set
+         * @param captureModePostImage the value to set
          * @return the dsl builder
          */
-        default DebeziumMongodbEndpointBuilder captureMode(String captureMode) {
-            doSetProperty("captureMode", captureMode);
+        default DebeziumMongodbEndpointBuilder captureModePostImage(String captureModePostImage) {
+            doSetProperty("captureModePostImage", captureModePostImage);
+            return this;
+        }
+        /**
+         * Controls how to retrieve the document before a change. 'off' (the
+         * default) does not request pre-images; 'when_available' requests
+         * MongoDB pre-images when available; 'required' fails if a pre-image is
+         * unavailable. Pre-images require MongoDB 6.0 or newer and must be
+         * enabled on the collection. With regex filters and deployment or
+         * database capture scope, required images can be needed for events from
+         * excluded collections. When explicitly set, this property takes
+         * precedence over capture.mode.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: off
+         * Group: mongodb
+         * 
+         * @param captureModePreImage the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder captureModePreImage(String captureModePreImage) {
+            doSetProperty("captureModePreImage", captureModePreImage);
             return this;
         }
         /**
@@ -468,6 +494,58 @@ public interface DebeziumMongodbEndpointBuilderFactory {
          */
         default DebeziumMongodbEndpointBuilder captureScope(String captureScope) {
             doSetProperty("captureScope", captureScope);
+            return this;
+        }
+        /**
+         * If no existing offset is detected, Debezium will start streaming from
+         * the given packed BSON timestamp. Cannot be used with
+         * capture.start.timestamp unless set to -1 (disabled).
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: -1
+         * Group: mongodb
+         * 
+         * @param captureStartOpTime the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder captureStartOpTime(long captureStartOpTime) {
+            doSetProperty("captureStartOpTime", captureStartOpTime);
+            return this;
+        }
+        /**
+         * If no existing offset is detected, Debezium will start streaming from
+         * the given packed BSON timestamp. Cannot be used with
+         * capture.start.timestamp unless set to -1 (disabled).
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: -1
+         * Group: mongodb
+         * 
+         * @param captureStartOpTime the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder captureStartOpTime(String captureStartOpTime) {
+            doSetProperty("captureStartOpTime", captureStartOpTime);
+            return this;
+        }
+        /**
+         * If no existing offset is detected, Debezium will start streaming from
+         * this timestamp. Accepts integer Unix seconds, ISO-8601 with a UTC
+         * offset and whole-second precision, or a BSON timestamp in Extended
+         * JSON format. Cannot be used with capture.start.op.time unless that
+         * property is set to -1 (disabled).
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: mongodb
+         * 
+         * @param captureStartTimestamp the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder captureStartTimestamp(String captureStartTimestamp) {
+            doSetProperty("captureStartTimestamp", captureStartTimestamp);
             return this;
         }
         /**
@@ -566,6 +644,86 @@ public interface DebeziumMongodbEndpointBuilderFactory {
             return this;
         }
         /**
+         * The maximum approximate size in bytes of the change stream events
+         * that the connector prefetches from MongoDB and holds in memory before
+         * they are placed into the change event queue. The size of each event
+         * is estimated from its decoded documents. This limit applies in
+         * addition to 'cursor.buffer.max.events'. Defaults to 0, which means
+         * the feature is not enabled.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: mongodb
+         * 
+         * @param cursorBufferMaxBytes the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder cursorBufferMaxBytes(long cursorBufferMaxBytes) {
+            doSetProperty("cursorBufferMaxBytes", cursorBufferMaxBytes);
+            return this;
+        }
+        /**
+         * The maximum approximate size in bytes of the change stream events
+         * that the connector prefetches from MongoDB and holds in memory before
+         * they are placed into the change event queue. The size of each event
+         * is estimated from its decoded documents. This limit applies in
+         * addition to 'cursor.buffer.max.events'. Defaults to 0, which means
+         * the feature is not enabled.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: mongodb
+         * 
+         * @param cursorBufferMaxBytes the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder cursorBufferMaxBytes(String cursorBufferMaxBytes) {
+            doSetProperty("cursorBufferMaxBytes", cursorBufferMaxBytes);
+            return this;
+        }
+        /**
+         * The maximum number of change stream events that the connector
+         * prefetches from MongoDB and holds in memory before they are placed
+         * into the change event queue. Buffered events are fully decoded
+         * documents and are not counted by 'max.queue.size.in.bytes', so
+         * lowering this value limits memory usage when capturing large
+         * documents. If not set or set to '0', the value of 'max.batch.size' is
+         * used.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Group: mongodb
+         * 
+         * @param cursorBufferMaxEvents the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder cursorBufferMaxEvents(int cursorBufferMaxEvents) {
+            doSetProperty("cursorBufferMaxEvents", cursorBufferMaxEvents);
+            return this;
+        }
+        /**
+         * The maximum number of change stream events that the connector
+         * prefetches from MongoDB and holds in memory before they are placed
+         * into the change event queue. Buffered events are fully decoded
+         * documents and are not counted by 'max.queue.size.in.bytes', so
+         * lowering this value limits memory usage when capturing large
+         * documents. If not set or set to '0', the value of 'max.batch.size' is
+         * used.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Group: mongodb
+         * 
+         * @param cursorBufferMaxEvents the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder cursorBufferMaxEvents(String cursorBufferMaxEvents) {
+            doSetProperty("cursorBufferMaxEvents", cursorBufferMaxEvents);
+            return this;
+        }
+        /**
          * The maximum processing time in milliseconds to wait for the oplog
          * cursor to process a single poll request.
          * 
@@ -596,6 +754,105 @@ public interface DebeziumMongodbEndpointBuilderFactory {
             return this;
         }
         /**
+         * The strategy used to handle change events for documents exceeding
+         * specified BSON size. Options include: 'fail' (the default) the
+         * connector fails if the total size of change event exceed the maximum
+         * BSON size'skip' any change events for documents exceeding the maximum
+         * size will be ignored'split' change events exceeding the maximum BSON
+         * size will be split using the $changeStreamSplitLargeEvent
+         * aggregation.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: fail
+         * Group: mongodb
+         * 
+         * @param cursorOversizeHandlingMode the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder cursorOversizeHandlingMode(String cursorOversizeHandlingMode) {
+            doSetProperty("cursorOversizeHandlingMode", cursorOversizeHandlingMode);
+            return this;
+        }
+        /**
+         * The maximum allowed size of the stored document for which change
+         * events are processed. This includes both, the size before and after
+         * database operation, more specifically this limits the size of
+         * fullDocument and fullDocumentBeforeChange filed of MongoDB change
+         * events.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 0
+         * Group: mongodb
+         * 
+         * @param cursorOversizeSkipThreshold the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder cursorOversizeSkipThreshold(int cursorOversizeSkipThreshold) {
+            doSetProperty("cursorOversizeSkipThreshold", cursorOversizeSkipThreshold);
+            return this;
+        }
+        /**
+         * The maximum allowed size of the stored document for which change
+         * events are processed. This includes both, the size before and after
+         * database operation, more specifically this limits the size of
+         * fullDocument and fullDocumentBeforeChange filed of MongoDB change
+         * events.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 0
+         * Group: mongodb
+         * 
+         * @param cursorOversizeSkipThreshold the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder cursorOversizeSkipThreshold(String cursorOversizeSkipThreshold) {
+            doSetProperty("cursorOversizeSkipThreshold", cursorOversizeSkipThreshold);
+            return this;
+        }
+        /**
+         * Applies processing to change events as part of the the standard
+         * MongoDB aggregation stream pipeline. A pipeline is a MongoDB
+         * aggregation pipeline composed of instructions to the database to
+         * filter or transform data. This can be used customize the data that
+         * the connector consumes. Note that this comes after the internal
+         * pipelines used to support the connector (e.g. filtering database and
+         * collection names).
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: mongodb
+         * 
+         * @param cursorPipeline the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder cursorPipeline(String cursorPipeline) {
+            doSetProperty("cursorPipeline", cursorPipeline);
+            return this;
+        }
+        /**
+         * The order used to construct the effective MongoDB aggregation stream
+         * pipeline Options include: 'internal_first' (the default) Internal
+         * stages defined by the connector are applied first; 'user_first'
+         * Stages defined by the 'cursor.pipeline' property are applied first;
+         * 'user_only' Stages defined by the 'cursor.pipeline' property will
+         * replace internal stages defined by the connector;.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: internal_first
+         * Group: mongodb
+         * 
+         * @param cursorPipelineOrder the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder cursorPipelineOrder(String cursorPipelineOrder) {
+            doSetProperty("cursorPipelineOrder", cursorPipelineOrder);
+            return this;
+        }
+        /**
          * A comma-separated list of key-value pairs that are appended to the
          * MBean object name. Keys must be valid JMX ObjectName property keys.
          * For example: k1=v1,k2=v2.
@@ -619,7 +876,7 @@ public interface DebeziumMongodbEndpointBuilderFactory {
          * The option is a: <code>java.lang.String</code> type.
          * 
          * Default:
-         * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
+         * .*secret$|.*password$|.*token$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$|.*authorization$
          * Group: mongodb
          * 
          * @param customSanitizePattern the value to set
@@ -850,6 +1107,26 @@ public interface DebeziumMongodbEndpointBuilderFactory {
          */
         default DebeziumMongodbEndpointBuilder fieldRenames(String fieldRenames) {
             doSetProperty("fieldRenames", fieldRenames);
+            return this;
+        }
+        /**
+         * The mode used by the aggregation pipeline to match events based on
+         * included/excluded database and collection namesOptions include:
+         * 'regex' (the default) Database and collection includes/excludes are
+         * evaluated as regular expressions; 'literal' Database and collection
+         * includes/excludes are evaluated as comma-separated list of string
+         * literals;.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: regex
+         * Group: mongodb
+         * 
+         * @param filtersMatchMode the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder filtersMatchMode(String filtersMatchMode) {
+            doSetProperty("filtersMatchMode", filtersMatchMode);
             return this;
         }
         /**
@@ -1206,6 +1483,24 @@ public interface DebeziumMongodbEndpointBuilderFactory {
             return this;
         }
         /**
+         * This class must implement the 'MongoDbAuthProvider' interface and is
+         * called on each app boot to provide the MongoDB credentials from the
+         * provided config.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default:
+         * io.debezium.connector.mongodb.connection.DefaultMongoDbAuthProvider
+         * Group: mongodb
+         * 
+         * @param mongodbAuthenticationClass the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder mongodbAuthenticationClass(String mongodbAuthenticationClass) {
+            doSetProperty("mongodbAuthenticationClass", mongodbAuthenticationClass);
+            return this;
+        }
+        /**
          * Database containing user credentials.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -1470,6 +1765,98 @@ public interface DebeziumMongodbEndpointBuilderFactory {
             return this;
         }
         /**
+         * The location of the key store file. This is optional and can be used
+         * for two-way authentication between the client and the MongoDB Server.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: mongodb
+         * 
+         * @param mongodbSslKeystore the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder mongodbSslKeystore(String mongodbSslKeystore) {
+            doSetProperty("mongodbSslKeystore", mongodbSslKeystore);
+            return this;
+        }
+        /**
+         * The password for the key store file. This is optional and only needed
+         * if 'mongodb.ssl.keystore' is configured.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: mongodb
+         * 
+         * @param mongodbSslKeystorePassword the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder mongodbSslKeystorePassword(String mongodbSslKeystorePassword) {
+            doSetProperty("mongodbSslKeystorePassword", mongodbSslKeystorePassword);
+            return this;
+        }
+        /**
+         * The type of key store file. This is optional and only needed if
+         * 'mongodb.ssl.keystore' is configured.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: PKCS12
+         * Group: mongodb
+         * 
+         * @param mongodbSslKeystoreType the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder mongodbSslKeystoreType(String mongodbSslKeystoreType) {
+            doSetProperty("mongodbSslKeystoreType", mongodbSslKeystoreType);
+            return this;
+        }
+        /**
+         * The location of the trust store file for the server certificate
+         * verification.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: mongodb
+         * 
+         * @param mongodbSslTruststore the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder mongodbSslTruststore(String mongodbSslTruststore) {
+            doSetProperty("mongodbSslTruststore", mongodbSslTruststore);
+            return this;
+        }
+        /**
+         * The password for the trust store file. Used to check the integrity of
+         * the truststore, and unlock the truststore.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: mongodb
+         * 
+         * @param mongodbSslTruststorePassword the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder mongodbSslTruststorePassword(String mongodbSslTruststorePassword) {
+            doSetProperty("mongodbSslTruststorePassword", mongodbSslTruststorePassword);
+            return this;
+        }
+        /**
+         * The type of trust store file. This is optional and only needed if
+         * 'mongodb.ssl.truststore' is configured.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: PKCS12
+         * Group: mongodb
+         * 
+         * @param mongodbSslTruststoreType the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder mongodbSslTruststoreType(String mongodbSslTruststoreType) {
+            doSetProperty("mongodbSslTruststoreType", mongodbSslTruststoreType);
+            return this;
+        }
+        /**
          * Database user for connecting to MongoDB, if necessary.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -1529,6 +1916,22 @@ public interface DebeziumMongodbEndpointBuilderFactory {
          */
         default DebeziumMongodbEndpointBuilder notificationHttpAllowPrivateNetworks(String notificationHttpAllowPrivateNetworks) {
             doSetProperty("notificationHttpAllowPrivateNetworks", notificationHttpAllowPrivateNetworks);
+            return this;
+        }
+        /**
+         * The complete value of the Authorization header sent with every HTTP
+         * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'.
+         * Omitted when unset.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: mongodb
+         * 
+         * @param notificationHttpAuthorization the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder notificationHttpAuthorization(String notificationHttpAuthorization) {
+            doSetProperty("notificationHttpAuthorization", notificationHttpAuthorization);
             return this;
         }
         /**
@@ -1830,8 +2233,8 @@ public interface DebeziumMongodbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of records that should be loaded into memory while
-         * streaming. A value of '0' uses the default JDBC fetch size.
+         * The maximum number of change stream documents returned in each batch
+         * from MongoDB. A value of '0' uses the server default batch size.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1846,8 +2249,8 @@ public interface DebeziumMongodbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum number of records that should be loaded into memory while
-         * streaming. A value of '0' uses the default JDBC fetch size.
+         * The maximum number of change stream documents returned in each batch
+         * from MongoDB. A value of '0' uses the server default batch size.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1944,6 +2347,38 @@ public interface DebeziumMongodbEndpointBuilderFactory {
          */
         default DebeziumMongodbEndpointBuilder signalDataCollection(String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
+            return this;
+        }
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: mongodb
+         * 
+         * @param signalDataCollectionValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder signalDataCollectionValidationEnabled(boolean signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
+            return this;
+        }
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: mongodb
+         * 
+         * @param signalDataCollectionValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMongodbEndpointBuilder signalDataCollectionValidationEnabled(String signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
             return this;
         }
         /**
@@ -2620,7 +3055,7 @@ public interface DebeziumMongodbEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: io.debezium.schema.SchemaTopicNamingStrategy
+         * Default: io.debezium.schema.DefaultTopicNamingStrategy
          * Group: mongodb
          * 
          * @param topicNamingStrategy the value to set

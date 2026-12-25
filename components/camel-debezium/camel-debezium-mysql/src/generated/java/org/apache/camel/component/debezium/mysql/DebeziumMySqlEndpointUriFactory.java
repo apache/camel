@@ -24,11 +24,12 @@ public class DebeziumMySqlEndpointUriFactory extends org.apache.camel.support.co
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(148);
+        Set<String> props = new HashSet<>(153);
         props.add("additionalProperties");
         props.add("bigintUnsignedHandlingMode");
         props.add("binaryHandlingMode");
         props.add("binlogBufferSize");
+        props.add("binlogMetadataBasedSchema");
         props.add("binlogNetReadTimeout");
         props.add("binlogNetWriteTimeout");
         props.add("bridgeErrorHandler");
@@ -101,6 +102,7 @@ public class DebeziumMySqlEndpointUriFactory extends org.apache.camel.support.co
         props.add("name");
         props.add("notificationEnabledChannels");
         props.add("notificationHttpAllowPrivateNetworks");
+        props.add("notificationHttpAuthorization");
         props.add("notificationHttpRetries");
         props.add("notificationHttpTimeoutMs");
         props.add("notificationHttpUrl");
@@ -124,6 +126,7 @@ public class DebeziumMySqlEndpointUriFactory extends org.apache.camel.support.co
         props.add("postProcessors");
         props.add("provideTransactionMetadata");
         props.add("queryFetchSize");
+        props.add("realHandlingMode");
         props.add("resolveCreateTableLikeSchema");
         props.add("restartDelay");
         props.add("restartOnFailure");
@@ -136,6 +139,7 @@ public class DebeziumMySqlEndpointUriFactory extends org.apache.camel.support.co
         props.add("schemaHistoryInternalStoreOnlyCapturedTablesDdl");
         props.add("schemaNameAdjustmentMode");
         props.add("signalDataCollection");
+        props.add("signalDataCollectionValidationEnabled");
         props.add("signalEmitFailureBackoffMs");
         props.add("signalEmitFailureMaxRetries");
         props.add("signalEnabledChannels");
@@ -164,6 +168,7 @@ public class DebeziumMySqlEndpointUriFactory extends org.apache.camel.support.co
         props.add("statisticsMetricsEnabled");
         props.add("streamingDelayMs");
         props.add("tableExcludeList");
+        props.add("tableFilterExcludedCacheSize");
         props.add("tableIgnoreBuiltin");
         props.add("tableIncludeList");
         props.add("timePrecisionMode");
@@ -174,10 +179,11 @@ public class DebeziumMySqlEndpointUriFactory extends org.apache.camel.support.co
         props.add("unavailableValuePlaceholder");
         props.add("useNongracefulDisconnect");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
-        Set<String> secretProps = new HashSet<>(3);
+        Set<String> secretProps = new HashSet<>(4);
         secretProps.add("databasePassword");
         secretProps.add("databaseSslKeystorePassword");
         secretProps.add("databaseSslTruststorePassword");
+        secretProps.add("notificationHttpAuthorization");
         SECRET_PROPERTY_NAMES = Collections.unmodifiableSet(secretProps);
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();
         Map<String, String> prefixes = new HashMap<>(1);

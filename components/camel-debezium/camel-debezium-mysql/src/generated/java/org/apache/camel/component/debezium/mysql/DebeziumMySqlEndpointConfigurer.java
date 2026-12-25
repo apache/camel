@@ -28,6 +28,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "binaryHandlingMode": target.getConfiguration().setBinaryHandlingMode(property(camelContext, java.lang.String.class, value)); return true;
         case "binlogbuffersize":
         case "binlogBufferSize": target.getConfiguration().setBinlogBufferSize(property(camelContext, int.class, value)); return true;
+        case "binlogmetadatabasedschema":
+        case "binlogMetadataBasedSchema": target.getConfiguration().setBinlogMetadataBasedSchema(property(camelContext, boolean.class, value)); return true;
         case "binlognetreadtimeout":
         case "binlogNetReadTimeout": target.getConfiguration().setBinlogNetReadTimeout(property(camelContext, long.class, value)); return true;
         case "binlognetwritetimeout":
@@ -169,6 +171,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "notificationEnabledChannels": target.getConfiguration().setNotificationEnabledChannels(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": target.getConfiguration().setNotificationHttpAllowPrivateNetworks(property(camelContext, boolean.class, value)); return true;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": target.getConfiguration().setNotificationHttpAuthorization(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpretries":
         case "notificationHttpRetries": target.getConfiguration().setNotificationHttpRetries(property(camelContext, int.class, value)); return true;
         case "notificationhttptimeoutms":
@@ -215,6 +219,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "provideTransactionMetadata": target.getConfiguration().setProvideTransactionMetadata(property(camelContext, boolean.class, value)); return true;
         case "queryfetchsize":
         case "queryFetchSize": target.getConfiguration().setQueryFetchSize(property(camelContext, int.class, value)); return true;
+        case "realhandlingmode":
+        case "realHandlingMode": target.getConfiguration().setRealHandlingMode(property(camelContext, java.lang.String.class, value)); return true;
         case "resolvecreatetablelikeschema":
         case "resolveCreateTableLikeSchema": target.getConfiguration().setResolveCreateTableLikeSchema(property(camelContext, boolean.class, value)); return true;
         case "restartdelay":
@@ -239,6 +245,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "schemaNameAdjustmentMode": target.getConfiguration().setSchemaNameAdjustmentMode(property(camelContext, java.lang.String.class, value)); return true;
         case "signaldatacollection":
         case "signalDataCollection": target.getConfiguration().setSignalDataCollection(property(camelContext, java.lang.String.class, value)); return true;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": target.getConfiguration().setSignalDataCollectionValidationEnabled(property(camelContext, boolean.class, value)); return true;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": target.getConfiguration().setSignalEmitFailureBackoffMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "signalemitfailuremaxretries":
@@ -295,6 +303,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "streamingDelayMs": target.getConfiguration().setStreamingDelayMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "tableexcludelist":
         case "tableExcludeList": target.getConfiguration().setTableExcludeList(property(camelContext, java.lang.String.class, value)); return true;
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": target.getConfiguration().setTableFilterExcludedCacheSize(property(camelContext, int.class, value)); return true;
         case "tableignorebuiltin":
         case "tableIgnoreBuiltin": target.getConfiguration().setTableIgnoreBuiltin(property(camelContext, boolean.class, value)); return true;
         case "tableincludelist":
@@ -328,6 +338,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "binaryHandlingMode": return java.lang.String.class;
         case "binlogbuffersize":
         case "binlogBufferSize": return int.class;
+        case "binlogmetadatabasedschema":
+        case "binlogMetadataBasedSchema": return boolean.class;
         case "binlognetreadtimeout":
         case "binlogNetReadTimeout": return long.class;
         case "binlognetwritetimeout":
@@ -469,6 +481,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "notificationEnabledChannels": return java.lang.String.class;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return boolean.class;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return java.lang.String.class;
         case "notificationhttpretries":
         case "notificationHttpRetries": return int.class;
         case "notificationhttptimeoutms":
@@ -515,6 +529,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "provideTransactionMetadata": return boolean.class;
         case "queryfetchsize":
         case "queryFetchSize": return int.class;
+        case "realhandlingmode":
+        case "realHandlingMode": return java.lang.String.class;
         case "resolvecreatetablelikeschema":
         case "resolveCreateTableLikeSchema": return boolean.class;
         case "restartdelay":
@@ -539,6 +555,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "schemaNameAdjustmentMode": return java.lang.String.class;
         case "signaldatacollection":
         case "signalDataCollection": return java.lang.String.class;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return boolean.class;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return long.class;
         case "signalemitfailuremaxretries":
@@ -595,6 +613,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "streamingDelayMs": return long.class;
         case "tableexcludelist":
         case "tableExcludeList": return java.lang.String.class;
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": return int.class;
         case "tableignorebuiltin":
         case "tableIgnoreBuiltin": return boolean.class;
         case "tableincludelist":
@@ -629,6 +649,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "binaryHandlingMode": return target.getConfiguration().getBinaryHandlingMode();
         case "binlogbuffersize":
         case "binlogBufferSize": return target.getConfiguration().getBinlogBufferSize();
+        case "binlogmetadatabasedschema":
+        case "binlogMetadataBasedSchema": return target.getConfiguration().isBinlogMetadataBasedSchema();
         case "binlognetreadtimeout":
         case "binlogNetReadTimeout": return target.getConfiguration().getBinlogNetReadTimeout();
         case "binlognetwritetimeout":
@@ -770,6 +792,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "notificationEnabledChannels": return target.getConfiguration().getNotificationEnabledChannels();
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return target.getConfiguration().isNotificationHttpAllowPrivateNetworks();
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return target.getConfiguration().getNotificationHttpAuthorization();
         case "notificationhttpretries":
         case "notificationHttpRetries": return target.getConfiguration().getNotificationHttpRetries();
         case "notificationhttptimeoutms":
@@ -816,6 +840,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "provideTransactionMetadata": return target.getConfiguration().isProvideTransactionMetadata();
         case "queryfetchsize":
         case "queryFetchSize": return target.getConfiguration().getQueryFetchSize();
+        case "realhandlingmode":
+        case "realHandlingMode": return target.getConfiguration().getRealHandlingMode();
         case "resolvecreatetablelikeschema":
         case "resolveCreateTableLikeSchema": return target.getConfiguration().isResolveCreateTableLikeSchema();
         case "restartdelay":
@@ -840,6 +866,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "schemaNameAdjustmentMode": return target.getConfiguration().getSchemaNameAdjustmentMode();
         case "signaldatacollection":
         case "signalDataCollection": return target.getConfiguration().getSignalDataCollection();
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return target.getConfiguration().isSignalDataCollectionValidationEnabled();
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return target.getConfiguration().getSignalEmitFailureBackoffMs();
         case "signalemitfailuremaxretries":
@@ -896,6 +924,8 @@ public class DebeziumMySqlEndpointConfigurer extends PropertyConfigurerSupport i
         case "streamingDelayMs": return target.getConfiguration().getStreamingDelayMs();
         case "tableexcludelist":
         case "tableExcludeList": return target.getConfiguration().getTableExcludeList();
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": return target.getConfiguration().getTableFilterExcludedCacheSize();
         case "tableignorebuiltin":
         case "tableIgnoreBuiltin": return target.getConfiguration().isTableIgnoreBuiltin();
         case "tableincludelist":

@@ -123,6 +123,10 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "logMiningArchiveLogOnlyMode": target.getConfiguration().setLogMiningArchiveLogOnlyMode(property(camelContext, boolean.class, value)); return true;
         case "logminingarchivelogonlyscnpollintervalms":
         case "logMiningArchiveLogOnlyScnPollIntervalMs": target.getConfiguration().setLogMiningArchiveLogOnlyScnPollIntervalMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "logminingbufferchunksize":
+        case "logMiningBufferChunkSize": target.getConfiguration().setLogMiningBufferChunkSize(property(camelContext, int.class, value)); return true;
+        case "logminingbuffercompression":
+        case "logMiningBufferCompression": target.getConfiguration().setLogMiningBufferCompression(property(camelContext, java.lang.String.class, value)); return true;
         case "logminingbufferdeferredtransactionretentionms":
         case "logMiningBufferDeferredTransactionRetentionMs": target.getConfiguration().setLogMiningBufferDeferredTransactionRetentionMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "logminingbufferdeferredtransactionstart":
@@ -133,24 +137,16 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "logMiningBufferEhcacheEventsConfig": target.getConfiguration().setLogMiningBufferEhcacheEventsConfig(property(camelContext, java.lang.String.class, value)); return true;
         case "logminingbufferehcacheglobalconfig":
         case "logMiningBufferEhcacheGlobalConfig": target.getConfiguration().setLogMiningBufferEhcacheGlobalConfig(property(camelContext, java.lang.String.class, value)); return true;
-        case "logminingbufferehcacheprocessedtransactionsconfig":
-        case "logMiningBufferEhcacheProcessedtransactionsConfig": target.getConfiguration().setLogMiningBufferEhcacheProcessedtransactionsConfig(property(camelContext, java.lang.String.class, value)); return true;
-        case "logminingbufferehcacheschemachangesconfig":
-        case "logMiningBufferEhcacheSchemachangesConfig": target.getConfiguration().setLogMiningBufferEhcacheSchemachangesConfig(property(camelContext, java.lang.String.class, value)); return true;
-        case "logminingbufferehcachetransactionsconfig":
-        case "logMiningBufferEhcacheTransactionsConfig": target.getConfiguration().setLogMiningBufferEhcacheTransactionsConfig(property(camelContext, java.lang.String.class, value)); return true;
+        case "logminingbuffergrowthmax":
+        case "logMiningBufferGrowthMax": target.getConfiguration().setLogMiningBufferGrowthMax(property(camelContext, int.class, value)); return true;
         case "logminingbufferinfinispancacheevents":
         case "logMiningBufferInfinispanCacheEvents": target.getConfiguration().setLogMiningBufferInfinispanCacheEvents(property(camelContext, java.lang.String.class, value)); return true;
         case "logminingbufferinfinispancacheglobal":
         case "logMiningBufferInfinispanCacheGlobal": target.getConfiguration().setLogMiningBufferInfinispanCacheGlobal(property(camelContext, java.lang.String.class, value)); return true;
-        case "logminingbufferinfinispancacheprocessedtransactions":
-        case "logMiningBufferInfinispanCacheProcessedTransactions": target.getConfiguration().setLogMiningBufferInfinispanCacheProcessedTransactions(property(camelContext, java.lang.String.class, value)); return true;
-        case "logminingbufferinfinispancacheschemachanges":
-        case "logMiningBufferInfinispanCacheSchemaChanges": target.getConfiguration().setLogMiningBufferInfinispanCacheSchemaChanges(property(camelContext, java.lang.String.class, value)); return true;
-        case "logminingbufferinfinispancachetransactions":
-        case "logMiningBufferInfinispanCacheTransactions": target.getConfiguration().setLogMiningBufferInfinispanCacheTransactions(property(camelContext, java.lang.String.class, value)); return true;
         case "logminingbuffermemorylegacytransactionstart":
         case "logMiningBufferMemoryLegacyTransactionStart": target.getConfiguration().setLogMiningBufferMemoryLegacyTransactionStart(property(camelContext, boolean.class, value)); return true;
+        case "logminingbufferrereadtransactions":
+        case "logMiningBufferRereadTransactions": target.getConfiguration().setLogMiningBufferRereadTransactions(property(camelContext, boolean.class, value)); return true;
         case "logminingbuffertrackclientid":
         case "logMiningBufferTrackClientId": target.getConfiguration().setLogMiningBufferTrackClientId(property(camelContext, boolean.class, value)); return true;
         case "logminingbuffertrackcommittimestamp":
@@ -179,6 +175,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "logMiningLogCountMin": target.getConfiguration().setLogMiningLogCountMin(property(camelContext, int.class, value)); return true;
         case "logminingpathdictionary":
         case "logMiningPathDictionary": target.getConfiguration().setLogMiningPathDictionary(property(camelContext, java.lang.String.class, value)); return true;
+        case "logminingpollintervalms":
+        case "logMiningPollIntervalMs": target.getConfiguration().setLogMiningPollIntervalMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "logminingqueryfiltermode":
         case "logMiningQueryFilterMode": target.getConfiguration().setLogMiningQueryFilterMode(property(camelContext, java.lang.String.class, value)); return true;
         case "logminingreadonly":
@@ -215,6 +213,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "notificationEnabledChannels": target.getConfiguration().setNotificationEnabledChannels(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": target.getConfiguration().setNotificationHttpAllowPrivateNetworks(property(camelContext, boolean.class, value)); return true;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": target.getConfiguration().setNotificationHttpAuthorization(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpretries":
         case "notificationHttpRetries": target.getConfiguration().setNotificationHttpRetries(property(camelContext, int.class, value)); return true;
         case "notificationhttptimeoutms":
@@ -299,6 +299,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "secondaryUrl": target.getConfiguration().setSecondaryUrl(property(camelContext, java.lang.String.class, value)); return true;
         case "signaldatacollection":
         case "signalDataCollection": target.getConfiguration().setSignalDataCollection(property(camelContext, java.lang.String.class, value)); return true;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": target.getConfiguration().setSignalDataCollectionValidationEnabled(property(camelContext, boolean.class, value)); return true;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": target.getConfiguration().setSignalEmitFailureBackoffMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "signalemitfailuremaxretries":
@@ -351,6 +353,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "streamingDelayMs": target.getConfiguration().setStreamingDelayMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "tableexcludelist":
         case "tableExcludeList": target.getConfiguration().setTableExcludeList(property(camelContext, java.lang.String.class, value)); return true;
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": target.getConfiguration().setTableFilterExcludedCacheSize(property(camelContext, int.class, value)); return true;
         case "tableincludelist":
         case "tableIncludeList": target.getConfiguration().setTableIncludeList(property(camelContext, java.lang.String.class, value)); return true;
         case "timeprecisionmode":
@@ -477,6 +481,10 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "logMiningArchiveLogOnlyMode": return boolean.class;
         case "logminingarchivelogonlyscnpollintervalms":
         case "logMiningArchiveLogOnlyScnPollIntervalMs": return long.class;
+        case "logminingbufferchunksize":
+        case "logMiningBufferChunkSize": return int.class;
+        case "logminingbuffercompression":
+        case "logMiningBufferCompression": return java.lang.String.class;
         case "logminingbufferdeferredtransactionretentionms":
         case "logMiningBufferDeferredTransactionRetentionMs": return long.class;
         case "logminingbufferdeferredtransactionstart":
@@ -487,24 +495,16 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "logMiningBufferEhcacheEventsConfig": return java.lang.String.class;
         case "logminingbufferehcacheglobalconfig":
         case "logMiningBufferEhcacheGlobalConfig": return java.lang.String.class;
-        case "logminingbufferehcacheprocessedtransactionsconfig":
-        case "logMiningBufferEhcacheProcessedtransactionsConfig": return java.lang.String.class;
-        case "logminingbufferehcacheschemachangesconfig":
-        case "logMiningBufferEhcacheSchemachangesConfig": return java.lang.String.class;
-        case "logminingbufferehcachetransactionsconfig":
-        case "logMiningBufferEhcacheTransactionsConfig": return java.lang.String.class;
+        case "logminingbuffergrowthmax":
+        case "logMiningBufferGrowthMax": return int.class;
         case "logminingbufferinfinispancacheevents":
         case "logMiningBufferInfinispanCacheEvents": return java.lang.String.class;
         case "logminingbufferinfinispancacheglobal":
         case "logMiningBufferInfinispanCacheGlobal": return java.lang.String.class;
-        case "logminingbufferinfinispancacheprocessedtransactions":
-        case "logMiningBufferInfinispanCacheProcessedTransactions": return java.lang.String.class;
-        case "logminingbufferinfinispancacheschemachanges":
-        case "logMiningBufferInfinispanCacheSchemaChanges": return java.lang.String.class;
-        case "logminingbufferinfinispancachetransactions":
-        case "logMiningBufferInfinispanCacheTransactions": return java.lang.String.class;
         case "logminingbuffermemorylegacytransactionstart":
         case "logMiningBufferMemoryLegacyTransactionStart": return boolean.class;
+        case "logminingbufferrereadtransactions":
+        case "logMiningBufferRereadTransactions": return boolean.class;
         case "logminingbuffertrackclientid":
         case "logMiningBufferTrackClientId": return boolean.class;
         case "logminingbuffertrackcommittimestamp":
@@ -533,6 +533,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "logMiningLogCountMin": return int.class;
         case "logminingpathdictionary":
         case "logMiningPathDictionary": return java.lang.String.class;
+        case "logminingpollintervalms":
+        case "logMiningPollIntervalMs": return long.class;
         case "logminingqueryfiltermode":
         case "logMiningQueryFilterMode": return java.lang.String.class;
         case "logminingreadonly":
@@ -569,6 +571,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "notificationEnabledChannels": return java.lang.String.class;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return boolean.class;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return java.lang.String.class;
         case "notificationhttpretries":
         case "notificationHttpRetries": return int.class;
         case "notificationhttptimeoutms":
@@ -653,6 +657,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "secondaryUrl": return java.lang.String.class;
         case "signaldatacollection":
         case "signalDataCollection": return java.lang.String.class;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return boolean.class;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return long.class;
         case "signalemitfailuremaxretries":
@@ -705,6 +711,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "streamingDelayMs": return long.class;
         case "tableexcludelist":
         case "tableExcludeList": return java.lang.String.class;
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": return int.class;
         case "tableincludelist":
         case "tableIncludeList": return java.lang.String.class;
         case "timeprecisionmode":
@@ -832,6 +840,10 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "logMiningArchiveLogOnlyMode": return target.getConfiguration().isLogMiningArchiveLogOnlyMode();
         case "logminingarchivelogonlyscnpollintervalms":
         case "logMiningArchiveLogOnlyScnPollIntervalMs": return target.getConfiguration().getLogMiningArchiveLogOnlyScnPollIntervalMs();
+        case "logminingbufferchunksize":
+        case "logMiningBufferChunkSize": return target.getConfiguration().getLogMiningBufferChunkSize();
+        case "logminingbuffercompression":
+        case "logMiningBufferCompression": return target.getConfiguration().getLogMiningBufferCompression();
         case "logminingbufferdeferredtransactionretentionms":
         case "logMiningBufferDeferredTransactionRetentionMs": return target.getConfiguration().getLogMiningBufferDeferredTransactionRetentionMs();
         case "logminingbufferdeferredtransactionstart":
@@ -842,24 +854,16 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "logMiningBufferEhcacheEventsConfig": return target.getConfiguration().getLogMiningBufferEhcacheEventsConfig();
         case "logminingbufferehcacheglobalconfig":
         case "logMiningBufferEhcacheGlobalConfig": return target.getConfiguration().getLogMiningBufferEhcacheGlobalConfig();
-        case "logminingbufferehcacheprocessedtransactionsconfig":
-        case "logMiningBufferEhcacheProcessedtransactionsConfig": return target.getConfiguration().getLogMiningBufferEhcacheProcessedtransactionsConfig();
-        case "logminingbufferehcacheschemachangesconfig":
-        case "logMiningBufferEhcacheSchemachangesConfig": return target.getConfiguration().getLogMiningBufferEhcacheSchemachangesConfig();
-        case "logminingbufferehcachetransactionsconfig":
-        case "logMiningBufferEhcacheTransactionsConfig": return target.getConfiguration().getLogMiningBufferEhcacheTransactionsConfig();
+        case "logminingbuffergrowthmax":
+        case "logMiningBufferGrowthMax": return target.getConfiguration().getLogMiningBufferGrowthMax();
         case "logminingbufferinfinispancacheevents":
         case "logMiningBufferInfinispanCacheEvents": return target.getConfiguration().getLogMiningBufferInfinispanCacheEvents();
         case "logminingbufferinfinispancacheglobal":
         case "logMiningBufferInfinispanCacheGlobal": return target.getConfiguration().getLogMiningBufferInfinispanCacheGlobal();
-        case "logminingbufferinfinispancacheprocessedtransactions":
-        case "logMiningBufferInfinispanCacheProcessedTransactions": return target.getConfiguration().getLogMiningBufferInfinispanCacheProcessedTransactions();
-        case "logminingbufferinfinispancacheschemachanges":
-        case "logMiningBufferInfinispanCacheSchemaChanges": return target.getConfiguration().getLogMiningBufferInfinispanCacheSchemaChanges();
-        case "logminingbufferinfinispancachetransactions":
-        case "logMiningBufferInfinispanCacheTransactions": return target.getConfiguration().getLogMiningBufferInfinispanCacheTransactions();
         case "logminingbuffermemorylegacytransactionstart":
         case "logMiningBufferMemoryLegacyTransactionStart": return target.getConfiguration().isLogMiningBufferMemoryLegacyTransactionStart();
+        case "logminingbufferrereadtransactions":
+        case "logMiningBufferRereadTransactions": return target.getConfiguration().isLogMiningBufferRereadTransactions();
         case "logminingbuffertrackclientid":
         case "logMiningBufferTrackClientId": return target.getConfiguration().isLogMiningBufferTrackClientId();
         case "logminingbuffertrackcommittimestamp":
@@ -888,6 +892,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "logMiningLogCountMin": return target.getConfiguration().getLogMiningLogCountMin();
         case "logminingpathdictionary":
         case "logMiningPathDictionary": return target.getConfiguration().getLogMiningPathDictionary();
+        case "logminingpollintervalms":
+        case "logMiningPollIntervalMs": return target.getConfiguration().getLogMiningPollIntervalMs();
         case "logminingqueryfiltermode":
         case "logMiningQueryFilterMode": return target.getConfiguration().getLogMiningQueryFilterMode();
         case "logminingreadonly":
@@ -924,6 +930,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "notificationEnabledChannels": return target.getConfiguration().getNotificationEnabledChannels();
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return target.getConfiguration().isNotificationHttpAllowPrivateNetworks();
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return target.getConfiguration().getNotificationHttpAuthorization();
         case "notificationhttpretries":
         case "notificationHttpRetries": return target.getConfiguration().getNotificationHttpRetries();
         case "notificationhttptimeoutms":
@@ -1008,6 +1016,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "secondaryUrl": return target.getConfiguration().getSecondaryUrl();
         case "signaldatacollection":
         case "signalDataCollection": return target.getConfiguration().getSignalDataCollection();
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return target.getConfiguration().isSignalDataCollectionValidationEnabled();
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return target.getConfiguration().getSignalEmitFailureBackoffMs();
         case "signalemitfailuremaxretries":
@@ -1060,6 +1070,8 @@ public class DebeziumOracleEndpointConfigurer extends PropertyConfigurerSupport 
         case "streamingDelayMs": return target.getConfiguration().getStreamingDelayMs();
         case "tableexcludelist":
         case "tableExcludeList": return target.getConfiguration().getTableExcludeList();
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": return target.getConfiguration().getTableFilterExcludedCacheSize();
         case "tableincludelist":
         case "tableIncludeList": return target.getConfiguration().getTableIncludeList();
         case "timeprecisionmode":
