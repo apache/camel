@@ -98,7 +98,7 @@ public class EndpointOptionEdgeCasesTest extends ContextTestSupport {
 
         // and the options are not lost when the placeholder is resolved
         FileEndpoint endpoint = context.getEndpoint(uri, FileEndpoint.class);
-        assertEquals("target/data", endpoint.getConfiguration().getDirectory());
+        assertDirectoryEquals("target/data", endpoint.getConfiguration().getDirectory());
         assertTrue(endpoint.isNoop());
         assertEquals("*.txt", endpoint.getAntInclude());
     }

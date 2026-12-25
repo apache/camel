@@ -295,7 +295,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             List<ClientTupleKey> contextualTuples = authorizer.resolveContextualTuples(exchange);
             if (contextualTuples == null) {
                 // a configured contextual tuple did not resolve, so no object is allowed; the reason is on the exchange
-                exchange.getMessage().setHeader(OpenFgaConstants.ALLOWED, false);
+                authorizer.setDecision(exchange, false);
                 exchange.getMessage().setBody(List.of());
                 observation.items(Outcome.DENY, objects.size());
                 return observed(NOOP, observation, exchange);
@@ -317,7 +317,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             if (requests.isEmpty()) {
                 // nothing in the body could be an object of a check, so nothing is allowed. Say so on the header as
                 // every other path does, rather than leaving the route to infer a verdict from an empty body
-                exchange.getMessage().setHeader(OpenFgaConstants.ALLOWED, false);
+                authorizer.setDecision(exchange, false);
                 exchange.getMessage().setBody(List.of());
                 return observed(NOOP, observation, exchange);
             }
@@ -366,7 +366,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                             }
                         }
                         observation.remainingItems(Outcome.DENY, objects.size());
-                        exchange.getMessage().setHeader(OpenFgaConstants.ALLOWED, !allowed.isEmpty());
+                        authorizer.setDecision(exchange, !allowed.isEmpty());
                         exchange.getMessage().setBody(allowed);
                     }, authorizer.batchAwaitTimeoutMillis(requests.size(), maxParallelRequests)), observation, exchange);
 
@@ -512,7 +512,7 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
                         }
                     }
                     observation.remainingItems(Outcome.DENY, requests.size());
-                    exchange.getMessage().setHeader(OpenFgaConstants.ALLOWED, !allowed.isEmpty());
+                    authorizer.setDecision(exchange, !allowed.isEmpty());
                     exchange.getMessage().setBody(allowed);
                 }, authorizer.batchAwaitTimeoutMillis(chunks, configuration.getMaxParallelRequests()));
     }
@@ -806,10 +806,25 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             }
             tuples.add(key);
         }
-        // the write options carry no authorizationModelId - unlike every query's options - so the model this writes
-        // against is the one pinned on the client, which OpenFgaClientFactory already set from the configuration
+        OpenFgaConfiguration configuration = getEndpoint().getConfiguration();
+        boolean ignore = configuration.getOnDuplicate() == OpenFgaWriteConflictMode.ignore;
+        if (ObjectHelper.isNotEmpty(configuration.getAuthorizationModelId())) {
+            // the writeTuples options carry no authorizationModelId - unlike every query's options - so they would
+            // write against the model of the client's own configuration, which for an injected openFgaClient is not
+            // the endpoint's. The general write call takes the model, and sends the tuples as one request just the same
+            ClientWriteOptions options = new ClientWriteOptions().transactions(true)
+                    .authorizationModelId(configuration.getAuthorizationModelId());
+            if (ignore) {
+                options.onDuplicate(WriteRequestWrites.OnDuplicateEnum.IGNORE);
+            }
+            return invocation(authorizer, exchange, "write " + tuples.size() + " tuple(s)",
+                    () -> authorizer.getClient().write(new ClientWriteRequest().writes(tuples), options),
+                    ignored -> {
+                        exchange.getMessage().setHeader(OpenFgaConstants.WRITTEN_TUPLES, tuples.size());
+                    }, null);
+        }
         return invocation(authorizer, exchange, "write " + tuples.size() + " tuple(s)",
-                () -> getEndpoint().getConfiguration().getOnDuplicate() == OpenFgaWriteConflictMode.ignore
+                () -> ignore
                         ? authorizer.getClient().writeTuples(tuples,
                                 new ClientWriteTuplesOptions().onDuplicate(WriteRequestWrites.OnDuplicateEnum.IGNORE))
                         : authorizer.getClient().writeTuples(tuples),
@@ -829,8 +844,23 @@ public class OpenFgaProducer extends DefaultAsyncProducer {
             tuples.add(new ClientTupleKeyWithoutCondition()
                     .user(tuple.user).relation(tuple.relation)._object(tuple.object));
         }
+        OpenFgaConfiguration configuration = getEndpoint().getConfiguration();
+        boolean ignore = configuration.getOnMissing() == OpenFgaWriteConflictMode.ignore;
+        if (ObjectHelper.isNotEmpty(configuration.getAuthorizationModelId())) {
+            // as for writeTuples: the deleteTuples options carry no authorizationModelId
+            ClientWriteOptions options = new ClientWriteOptions().transactions(true)
+                    .authorizationModelId(configuration.getAuthorizationModelId());
+            if (ignore) {
+                options.onMissing(WriteRequestDeletes.OnMissingEnum.IGNORE);
+            }
+            return invocation(authorizer, exchange, "delete " + tuples.size() + " tuple(s)",
+                    () -> authorizer.getClient().write(new ClientWriteRequest().deletes(tuples), options),
+                    ignored -> {
+                        exchange.getMessage().setHeader(OpenFgaConstants.DELETED_TUPLES, tuples.size());
+                    }, null);
+        }
         return invocation(authorizer, exchange, "delete " + tuples.size() + " tuple(s)",
-                () -> getEndpoint().getConfiguration().getOnMissing() == OpenFgaWriteConflictMode.ignore
+                () -> ignore
                         ? authorizer.getClient().deleteTuples(tuples,
                                 new ClientDeleteTuplesOptions().onMissing(WriteRequestDeletes.OnMissingEnum.IGNORE))
                         : authorizer.getClient().deleteTuples(tuples),

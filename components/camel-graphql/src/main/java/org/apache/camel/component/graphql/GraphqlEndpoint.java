@@ -47,6 +47,7 @@ import org.apache.hc.client5.http.auth.AuthScope;
 import org.apache.hc.client5.http.auth.CredentialsStore;
 import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.impl.DefaultSchemePortResolver;
 import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.core5.http.Header;
@@ -86,8 +87,9 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
                            + "URL.")
     @Metadata(required = true)
     private URI httpUri;
-    @UriParam(description = "The HTTP proxy to send the requests through, as hostname:port (the port is required). The connection "
-                            + "to the proxy is plain HTTP, and an https request is tunneled through it with CONNECT. Proxy "
+    @UriParam(description = "The HTTP proxy to send the requests through, as hostname:port, such as proxy:3128. Without a port, "
+                            + "port 80 is used. An IPv6 address is written in brackets, such as [::1]:3128. The connection to the "
+                            + "proxy is plain HTTP, and an https request is tunneled through it with CONNECT. Proxy "
                             + "authentication cannot be configured with this option.")
     private String proxyHost;
     @UriParam(label = "security", security = "secret",
@@ -112,7 +114,8 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
     @UriParam(description = "The GraphQL document to send, with the query or mutation to execute, as the query field of the JSON "
                             + "body. It takes precedence over queryFile, queryHeader and the message body.")
     private String query;
-    @UriParam(description = "The resource with the GraphQL document to send, read once on the first message. A name without a "
+    @UriParam(description = "The resource with the GraphQL document to send, read once when the endpoint starts; the endpoint "
+                            + "fails to start when the resource does not exist. A name without a "
                             + "prefix is loaded from the classpath; use the file: prefix for the file system, or another resource "
                             + "prefix such as http:. Not used when query is set; it takes precedence over queryHeader and the "
                             + "message body.")
@@ -172,6 +175,8 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        // read the query file now, so a missing resource fails the startup and not every exchange
+        loadQueryFile();
         if (headerFilterStrategy == null) {
             headerFilterStrategy = new HttpHeaderFilterStrategy();
         }
@@ -192,6 +197,30 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         throw new UnsupportedOperationException("You cannot receive messages at this endpoint: " + getEndpointUri());
     }
 
+    /**
+     * Parses the proxyHost option, as hostname:port, where the port is optional (the default port of the scheme, 80 for
+     * http) and an IPv6 address is in brackets.
+     */
+    static HttpHost parseProxyHost(String proxyHost) {
+        HttpHost proxy;
+        try {
+            proxy = HttpHost.create(proxyHost);
+        } catch (URISyntaxException | IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Invalid proxyHost: " + proxyHost + ", expected hostname:port such as proxy:3128, or [::1]:3128 for IPv6",
+                    e);
+        }
+        if (proxy.getPort() < 0) {
+            int port = DefaultSchemePortResolver.INSTANCE.resolve(proxy);
+            if (port < 0) {
+                throw new IllegalArgumentException(
+                        "Invalid proxyHost: " + proxyHost + ", the port is required for the scheme " + proxy.getSchemeName());
+            }
+            proxy = new HttpHost(proxy.getSchemeName(), proxy.getHostName(), port);
+        }
+        return proxy;
+    }
+
     HttpClientConfigurer createHttpClientConfigurer() {
         return new AuthClientConfigurer();
     }
@@ -200,10 +229,7 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
         @Override
         public void configureHttpClient(HttpClientBuilder httpClientBuilder) {
             if (proxyHost != null) {
-                String[] parts = proxyHost.split(":");
-                String hostname = parts[0];
-                int port = Integer.parseInt(parts[1]);
-                httpClientBuilder.setProxy(new HttpHost(hostname, port));
+                httpClientBuilder.setProxy(parseProxyHost(proxyHost));
             }
             boolean basicAuth = username != null && password != null;
             if (accessToken == null && !basicAuth) {
@@ -301,9 +327,9 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
     }
 
     /**
-     * The HTTP proxy to send the requests through, as hostname:port (the port is required). The connection to the proxy
-     * is plain HTTP, and an https request is tunneled through it with CONNECT. Proxy authentication cannot be
-     * configured with this option.
+     * The HTTP proxy to send the requests through, as hostname:port, such as proxy:3128. Without a port, port 80 is
+     * used. An IPv6 address is written in brackets, such as [::1]:3128. The connection to the proxy is plain HTTP, and
+     * an https request is tunneled through it with CONNECT. Proxy authentication cannot be configured with this option.
      */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
@@ -350,9 +376,16 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     public String getQuery() {
         if (query == null && queryFile != null) {
+            loadQueryFile();
+        }
+        return query;
+    }
+
+    private synchronized void loadQueryFile() {
+        if (query == null && queryFile != null) {
             InputStream is = null;
             try {
-                is = ResourceHelper.resolveResourceAsInputStream(getCamelContext(), queryFile);
+                is = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), queryFile);
                 query = IOHelper.loadText(is);
             } catch (IOException e) {
                 throw new RuntimeCamelException("Failed to read query file: " + queryFile, e);
@@ -360,7 +393,6 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
                 IOHelper.close(is);
             }
         }
-        return query;
     }
 
     /**
@@ -388,9 +420,10 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
     }
 
     /**
-     * The resource with the GraphQL document to send, read once on the first message. A name without a prefix is loaded
-     * from the classpath; use the file: prefix for the file system, or another resource prefix such as http:. Not used
-     * when query is set; it takes precedence over queryHeader and the message body.
+     * The resource with the GraphQL document to send, read once when the endpoint starts; the endpoint fails to start
+     * when the resource does not exist. A name without a prefix is loaded from the classpath; use the file: prefix for
+     * the file system, or another resource prefix such as http:. Not used when query is set; it takes precedence over
+     * queryHeader and the message body.
      */
     public void setQueryFile(String queryFile) {
         this.queryFile = queryFile;

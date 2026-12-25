@@ -23,10 +23,11 @@ public class SpringBatchEndpointUriFactory extends org.apache.camel.support.comp
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(5);
+        Set<String> props = new HashSet<>(6);
         props.add("jobFromHeader");
         props.add("jobLauncher");
         props.add("jobName");
+        props.add("jobOperator");
         props.add("jobRegistry");
         props.add("lazyStartProducer");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);

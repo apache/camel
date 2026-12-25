@@ -93,30 +93,69 @@ public class PahoProducer extends DefaultAsyncProducer {
 
         connectOptions = PahoEndpoint.createMqttConnectOptions(getEndpoint().getConfiguration());
 
-        if (client == null) {
+        // a client set by the client option is used as is: Camel does not connect, disconnect or close it
+        stopClient = client == null;
+        if (stopClient) {
             clientId = getEndpoint().getConfiguration().getClientId();
             if (clientId == null) {
                 clientId = "camel-" + MqttClient.generateClientId();
             }
-            stopClient = true;
-            client = new MqttClient(
-                    getEndpoint().getConfiguration().getBrokerUrl(),
-                    clientId,
-                    PahoEndpoint.createMqttClientPersistence(getEndpoint().getConfiguration()));
-            LOG.debug("Connecting client: {} to broker: {}", clientId, getEndpoint().getConfiguration().getBrokerUrl());
-            client.connect(connectOptions);
+            MqttClient ownClient = createClient();
+            try {
+                LOG.debug("Connecting client: {} to broker: {}", clientId, getEndpoint().getConfiguration().getBrokerUrl());
+                ownClient.connect(connectOptions);
+            } catch (Exception startException) {
+                stopClient = false;
+                throw closeOwnedClient(ownClient, startException);
+            }
+            client = ownClient;
         }
     }
 
     @Override
     protected void doStop() throws Exception {
-        super.doStop();
+        MqttClient ownedClient = stopClient ? client : null;
+        Exception stopException = null;
+        try {
+            super.doStop();
 
-        if (stopClient && client != null && client.isConnected()) {
-            LOG.debug("Disconnecting client: {} from broker: {}", clientId, getEndpoint().getConfiguration().getBrokerUrl());
-            client.disconnect();
+            if (ownedClient != null && ownedClient.isConnected()) {
+                LOG.debug("Disconnecting client: {} from broker: {}", clientId,
+                        getEndpoint().getConfiguration().getBrokerUrl());
+                ownedClient.disconnect();
+            }
+        } catch (Exception e) {
+            stopException = e;
+        } finally {
+            stopClient = false;
+            if (ownedClient != null) {
+                // an externally provided client is kept, so that the producer uses it again when it starts again
+                client = null;
+                stopException = closeOwnedClient(ownedClient, stopException);
+            }
         }
-        client = null;
+        if (stopException != null) {
+            throw stopException;
+        }
+    }
+
+    MqttClient createClient() throws MqttException {
+        return new MqttClient(
+                getEndpoint().getConfiguration().getBrokerUrl(),
+                clientId,
+                PahoEndpoint.createMqttClientPersistence(getEndpoint().getConfiguration()));
+    }
+
+    private static Exception closeOwnedClient(MqttClient ownedClient, Exception primaryException) {
+        try {
+            ownedClient.close(true);
+        } catch (Exception closeException) {
+            if (primaryException == null) {
+                return closeException;
+            }
+            primaryException.addSuppressed(closeException);
+        }
+        return primaryException;
     }
 
 }

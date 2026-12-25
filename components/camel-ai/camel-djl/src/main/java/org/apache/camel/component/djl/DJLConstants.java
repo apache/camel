@@ -37,13 +37,14 @@ public interface DJLConstants {
      * The image format, such as png or jpg, that the type converter writes when it converts a DJL Image (such as the
      * result of cv/image_enhancement, or one element of the Image[] of cv/image_generation) to bytes. The conversion
      * fails without this header. With the DJL BufferedImageFactory (used when the DJL OpenCV extension is not on the
-     * classpath) it is a javax.imageio format name, and a format that has no ImageIO writer gives an empty byte array.
+     * classpath) it is a javax.imageio format name, and the conversion fails when no ImageIO writer can encode the
+     * image in that format.
      */
     @Metadata(description = "The image format, such as png or jpg, that the type converter writes when it converts a DJL"
                             + " Image (such as the result of cv/image_enhancement, or one element of the Image[] of"
                             + " cv/image_generation) to bytes. The conversion fails without this header. With the DJL"
                             + " BufferedImageFactory (used when the DJL OpenCV extension is not on the classpath) it is a"
-                            + " javax.imageio format name, and a format that has no ImageIO writer gives an empty byte"
-                            + " array.")
+                            + " javax.imageio format name, and the conversion fails when no ImageIO writer can encode"
+                            + " the image in that format.")
     String FILE_TYPE = "CamelDjlFileType";
 }

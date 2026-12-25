@@ -97,9 +97,9 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
     private String persistenceUnit = "camel";
     @UriParam(defaultValue = "true",
               description = "Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) "
-                            + "before each operation. Turn it off if this does not work with your JPA provider, for "
-                            + "example with a RESOURCE_LOCAL persistence unit. The component option sets the default of "
-                            + "its endpoints.")
+                            + "before each operation. Turn it off only together with sharedEntityManager=true, for example "
+                            + "for a RESOURCE_LOCAL EntityManagerFactory that was not built by Spring: otherwise the "
+                            + "EntityManager has no transaction. The component option sets the default of its endpoints.")
     private boolean joinTransaction = true;
     @UriParam(label = "advanced",
               description = "Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the "
@@ -491,8 +491,9 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
 
     /**
      * Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation.
-     * Turn it off if this does not work with your JPA provider, for example with a RESOURCE_LOCAL persistence unit. The
-     * component option sets the default of its endpoints.
+     * Turn it off only together with sharedEntityManager=true, for example for a RESOURCE_LOCAL EntityManagerFactory
+     * that was not built by Spring: otherwise the EntityManager has no transaction. The component option sets the
+     * default of its endpoints.
      */
     public void setJoinTransaction(boolean joinTransaction) {
         this.joinTransaction = joinTransaction;
