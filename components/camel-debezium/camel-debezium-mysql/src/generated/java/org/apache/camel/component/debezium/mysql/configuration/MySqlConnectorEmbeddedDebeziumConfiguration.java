@@ -64,6 +64,8 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
     private String databaseSslKeystore;
     @UriParam(label = LABEL_NAME, description = "Detect schema change during an incremental snapshot and re-select a current chunk to avoid locking DDLs. Note that changes to a primary key are not supported and can cause incorrect results if performed during an incremental snapshot. Another limitation is that if a schema change affects only columns' default values, then the change won't be detected until the DDL is processed from the binlog stream. This doesn't affect the snapshot events' values, but the schema of snapshot events may have outdated defaults.", defaultValue = "false")
     private boolean incrementalSnapshotAllowSchemaChanges = false;
+    @UriParam(label = LABEL_NAME, description = "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.", defaultValue = "false")
+    private boolean signalDataCollectionValidationEnabled = false;
     @UriParam(label = LABEL_NAME, description = "JDBC protocol to use with the driver.", defaultValue = "jdbc:mysql")
     private String databaseProtocol = "jdbc:mysql";
     @UriParam(label = LABEL_NAME, description = "The number of rows a table must contain to stream results rather than pull all into memory during snapshots. Defaults to 1,000. Use 0 to stream all results and completely avoid checking the size of each table.", defaultValue = "1000")
@@ -118,6 +120,8 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
     private String openlineageIntegrationDatasetKafkaBootstrapServers;
     @UriParam(label = LABEL_NAME, description = "Flag specifying whether built-in tables should be ignored.", defaultValue = "true")
     private boolean tableIgnoreBuiltin = true;
+    @UriParam(label = LABEL_NAME, description = "The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is fastest, but takes memory in proportion to the number of excluded tables on the server.", defaultValue = "0")
+    private int tableFilterExcludedCacheSize = 0;
     @UriParam(label = LABEL_NAME, description = "This setting must be set to specify a list of tables/collections whose snapshot must be taken on creating or restarting the connector.")
     private String snapshotIncludeCollectionList;
     @UriParam(label = LABEL_NAME, description = "Specify how BIGINT UNSIGNED columns should be represented in change events, including: 'precise' uses java.math.BigDecimal to represent values, which are encoded in the change events using a binary representation and Kafka Connect's 'org.apache.kafka.connect.data.Decimal' type; 'long' (the default) represents values using Java's 'long', which may not offer the precision but will be far easier to use in consumers.", defaultValue = "long")
@@ -140,6 +144,8 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
     private int snapshotMaxThreads = 1;
     @UriParam(label = LABEL_NAME, description = "When a CREATE TABLE ... LIKE statement reference a table whose schema is not in the internal cache(e.g., excluded by table filters), automatically fetch the reference table's schema via SHOW CREATE TABLE and retry DDL parsing. Default: false.", defaultValue = "false")
     private boolean resolveCreateTableLikeSchema = false;
+    @UriParam(label = LABEL_NAME, description = "Specify how REAL columns should be represented in change events, including: 'float' represents values using single-precision (32-bit) floating-point values; 'double' (the default) represents values using double-precision (64-bit) floating-point values.", defaultValue = "double")
+    private String realHandlingMode = "double";
     @UriParam(label = LABEL_NAME, description = "The name of the topic for the notifications. This is required in case 'sink' is in the list of enabled channels")
     private String notificationSinkTopicName;
     @UriParam(label = LABEL_NAME, description = "Whether the connector should ignore GTID during recovery and restart from the binlog file and position instead. GTID mode on the server remains enabled, and GTID tracking resumes normally after recovery.", defaultValue = "false")
@@ -188,6 +194,8 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
     private int guardrailCollectionsMax = 0;
     @UriParam(label = LABEL_NAME, description = "The prefix that is used to name heartbeat topics.Defaults to __debezium-heartbeat.", defaultValue = "__debezium-heartbeat")
     private String heartbeatTopicsPrefix = "__debezium-heartbeat";
+    @UriParam(label = LABEL_NAME, description = "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.", secret = true)
+    private String notificationHttpAuthorization;
     @UriParam(label = LABEL_NAME, description = "The size of a look-ahead buffer used by the binlog reader to decide whether the transaction in progress is going to be committed or rolled back. Use 0 to disable look-ahead buffering. Defaults to 0 (i.e. buffering is disabled.", defaultValue = "0")
     private int binlogBufferSize = 0;
     @UriParam(label = LABEL_NAME, description = "Name of the database user to be used when connecting to the database.")
@@ -229,8 +237,8 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
     private int maxQueueSize = 8192;
     @UriParam(label = LABEL_NAME, description = "Specify the action to take when a guardrail collections limit is exceeded: 'warn' (the default) logs a warning message and continues processing; 'fail' stops the connector with an error.", defaultValue = "warn")
     private String guardrailCollectionsLimitAction = "warn";
-    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$")
-    private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
+    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$")
+    private String customSanitizePattern = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$";
     @UriParam(label = LABEL_NAME, description = "Enables transaction metadata extraction together with event counting", defaultValue = "false")
     private boolean provideTransactionMetadata = false;
     @UriParam(label = LABEL_NAME, description = "Controls what DDL will Debezium store in database schema history. By default (false) Debezium will store all incoming DDL statements. If set to true, then only DDL that manipulates a captured table will be stored.", defaultValue = "false")
@@ -264,6 +272,8 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
     private String postProcessors;
     @UriParam(label = LABEL_NAME, description = "The number of seconds to wait for a read from the binlog connection to complete before the server times out. A value of 0 means use the MySQL server default. May need to be increased in high-latency network environments to prevent EOFException during streaming.", defaultValue = "0")
     private long binlogNetReadTimeout = 0;
+    @UriParam(label = LABEL_NAME, description = "When 'true', the streaming table schema is reconstructed on the fly from the column metadata carried by binlog TABLE_MAP events instead of from a persisted schema history topic. This is an opt-in mode that requires the source server to run with 'binlog_row_metadata=FULL' so that column names, types, charsets, enum/set values and the primary key are present in every TABLE_MAP event. When enabled, no external schema history topic is created or required. Each captured table must have a primary key available in the binlog metadata or a matching 'message.key.columns' configuration. Defaults to 'false'.", defaultValue = "false")
+    private boolean binlogMetadataBasedSchema = false;
     @UriParam(label = LABEL_NAME, description = "Port of the database server.", defaultValue = "3306")
     private int databasePort = 3306;
     @UriParam(label = LABEL_NAME, description = "The location of the trust store file for the server certificate verification.")
@@ -595,6 +605,19 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
 
     public boolean isIncrementalSnapshotAllowSchemaChanges() {
         return incrementalSnapshotAllowSchemaChanges;
+    }
+
+    /**
+     * Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count
+     * and sizing.
+     */
+    public void setSignalDataCollectionValidationEnabled(
+            boolean signalDataCollectionValidationEnabled) {
+        this.signalDataCollectionValidationEnabled = signalDataCollectionValidationEnabled;
+    }
+
+    public boolean isSignalDataCollectionValidationEnabled() {
+        return signalDataCollectionValidationEnabled;
     }
 
     /**
@@ -940,6 +963,19 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
+     * The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used
+     * decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is
+     * fastest, but takes memory in proportion to the number of excluded tables on the server.
+     */
+    public void setTableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+        this.tableFilterExcludedCacheSize = tableFilterExcludedCacheSize;
+    }
+
+    public int getTableFilterExcludedCacheSize() {
+        return tableFilterExcludedCacheSize;
+    }
+
+    /**
      * This setting must be set to specify a list of tables/collections whose snapshot must be taken on creating or
      * restarting the connector.
      */
@@ -1079,6 +1115,19 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
 
     public boolean isResolveCreateTableLikeSchema() {
         return resolveCreateTableLikeSchema;
+    }
+
+    /**
+     * Specify how REAL columns should be represented in change events, including: 'float' represents values using
+     * single-precision (32-bit) floating-point values; 'double' (the default) represents values using double-precision
+     * (64-bit) floating-point values.
+     */
+    public void setRealHandlingMode(String realHandlingMode) {
+        this.realHandlingMode = realHandlingMode;
+    }
+
+    public String getRealHandlingMode() {
+        return realHandlingMode;
     }
 
     /**
@@ -1382,6 +1431,19 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
 
     public String getHeartbeatTopicsPrefix() {
         return heartbeatTopicsPrefix;
+    }
+
+    /**
+     * The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}'
+     * or 'Basic {base64}'. Omitted when unset.
+     */
+    public void setNotificationHttpAuthorization(
+            String notificationHttpAuthorization) {
+        this.notificationHttpAuthorization = notificationHttpAuthorization;
+    }
+
+    public String getNotificationHttpAuthorization() {
+        return notificationHttpAuthorization;
     }
 
     /**
@@ -1854,6 +1916,22 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
+     * When 'true', the streaming table schema is reconstructed on the fly from the column metadata carried by binlog
+     * TABLE_MAP events instead of from a persisted schema history topic. This is an opt-in mode that requires the
+     * source server to run with 'binlog_row_metadata=FULL' so that column names, types, charsets, enum/set values and
+     * the primary key are present in every TABLE_MAP event. When enabled, no external schema history topic is created
+     * or required. Each captured table must have a primary key available in the binlog metadata or a matching
+     * 'message.key.columns' configuration. Defaults to 'false'.
+     */
+    public void setBinlogMetadataBasedSchema(boolean binlogMetadataBasedSchema) {
+        this.binlogMetadataBasedSchema = binlogMetadataBasedSchema;
+    }
+
+    public boolean isBinlogMetadataBasedSchema() {
+        return binlogMetadataBasedSchema;
+    }
+
+    /**
      * Port of the database server.
      */
     public void setDatabasePort(int databasePort) {
@@ -1973,6 +2051,7 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "snapshot.select.statement.overrides", snapshotSelectStatementOverrides);
         addPropertyIfNotNull(configBuilder, "database.ssl.keystore", databaseSslKeystore);
         addPropertyIfNotNull(configBuilder, "incremental.snapshot.allow.schema.changes", incrementalSnapshotAllowSchemaChanges);
+        addPropertyIfNotNull(configBuilder, "signal.data.collection.validation.enabled", signalDataCollectionValidationEnabled);
         addPropertyIfNotNull(configBuilder, "database.protocol", databaseProtocol);
         addPropertyIfNotNull(configBuilder, "min.row.count.to.stream.results", minRowCountToStreamResults);
         addPropertyIfNotNull(configBuilder, "table.exclude.list", tableExcludeList);
@@ -2000,6 +2079,7 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "snapshot.query.mode.custom.name", snapshotQueryModeCustomName);
         addPropertyIfNotNull(configBuilder, "openlineage.integration.dataset.kafka.bootstrap.servers", openlineageIntegrationDatasetKafkaBootstrapServers);
         addPropertyIfNotNull(configBuilder, "table.ignore.builtin", tableIgnoreBuiltin);
+        addPropertyIfNotNull(configBuilder, "table.filter.excluded.cache.size", tableFilterExcludedCacheSize);
         addPropertyIfNotNull(configBuilder, "snapshot.include.collection.list", snapshotIncludeCollectionList);
         addPropertyIfNotNull(configBuilder, "bigint.unsigned.handling.mode", bigintUnsignedHandlingMode);
         addPropertyIfNotNull(configBuilder, "snapshot.mode.configuration.based.start.stream", snapshotModeConfigurationBasedStartStream);
@@ -2011,6 +2091,7 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "event.processing.failure.handling.mode", eventProcessingFailureHandlingMode);
         addPropertyIfNotNull(configBuilder, "snapshot.max.threads", snapshotMaxThreads);
         addPropertyIfNotNull(configBuilder, "resolve.create.table.like.schema", resolveCreateTableLikeSchema);
+        addPropertyIfNotNull(configBuilder, "real.handling.mode", realHandlingMode);
         addPropertyIfNotNull(configBuilder, "notification.sink.topic.name", notificationSinkTopicName);
         addPropertyIfNotNull(configBuilder, "gtid.ignore.on.recovery", gtidIgnoreOnRecovery);
         addPropertyIfNotNull(configBuilder, "snapshot.mode.custom.name", snapshotModeCustomName);
@@ -2035,6 +2116,7 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "poll.interval.ms", pollIntervalMs);
         addPropertyIfNotNull(configBuilder, "guardrail.collections.max", guardrailCollectionsMax);
         addPropertyIfNotNull(configBuilder, "heartbeat.topics.prefix", heartbeatTopicsPrefix);
+        addPropertyIfNotNull(configBuilder, "notification.http.authorization", notificationHttpAuthorization);
         addPropertyIfNotNull(configBuilder, "binlog.buffer.size", binlogBufferSize);
         addPropertyIfNotNull(configBuilder, "database.user", databaseUser);
         addPropertyIfNotNull(configBuilder, "datatype.propagate.source.type", datatypePropagateSourceType);
@@ -2072,6 +2154,7 @@ public class MySqlConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "event.deserialization.failure.handling.mode", eventDeserializationFailureHandlingMode);
         addPropertyIfNotNull(configBuilder, "post.processors", postProcessors);
         addPropertyIfNotNull(configBuilder, "binlog.net.read.timeout", binlogNetReadTimeout);
+        addPropertyIfNotNull(configBuilder, "binlog.metadata.based.schema", binlogMetadataBasedSchema);
         addPropertyIfNotNull(configBuilder, "database.port", databasePort);
         addPropertyIfNotNull(configBuilder, "database.ssl.truststore", databaseSslTruststore);
         addPropertyIfNotNull(configBuilder, "database.ssl.keystore.password", databaseSslKeystorePassword);

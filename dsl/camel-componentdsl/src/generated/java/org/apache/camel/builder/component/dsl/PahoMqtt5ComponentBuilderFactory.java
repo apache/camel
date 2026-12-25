@@ -383,10 +383,9 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * The MQTT 5 properties of the will message (an
          * org.eclipse.paho.mqttv5.common.packet.MqttProperties), such as the
          * Will Delay Interval, the Message Expiry Interval, the Content Type or
-         * user properties. They are not sent to the broker: the component sets
-         * them on the will message, while the Paho client sends only the will
-         * properties of its connection options, so the broker publishes the
-         * will message without them.
+         * user properties. They are sent with the will message when the client
+         * connects, so they apply only when willTopic and willPayload are set
+         * too.
          * 
          * The option is a:
          * &lt;code&gt;org.eclipse.paho.mqttv5.common.packet.MqttProperties&lt;/code&gt; type.
@@ -620,8 +619,9 @@ public interface PahoMqtt5ComponentBuilderFactory {
         
         /**
          * The time in seconds that the Paho client waits for its executor
-         * service to terminate when it shuts down. It has no effect: the Paho
-         * client version that this component uses does not read it.
+         * service to terminate when it shuts down. Deprecation note: Not used:
+         * the Paho MQTT 5 client does not read this option, so setting it has
+         * no effect.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -631,6 +631,7 @@ public interface PahoMqtt5ComponentBuilderFactory {
          * &#64;param executorServiceTimeout the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default PahoMqtt5ComponentBuilder executorServiceTimeout(int executorServiceTimeout) {
             doSetProperty("executorServiceTimeout", executorServiceTimeout);
             return this;

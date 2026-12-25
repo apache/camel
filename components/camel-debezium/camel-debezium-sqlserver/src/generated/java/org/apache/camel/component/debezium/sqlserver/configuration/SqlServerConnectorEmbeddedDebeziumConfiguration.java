@@ -56,6 +56,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     private String snapshotSelectStatementOverrides;
     @UriParam(label = LABEL_NAME, description = "Detect schema change during an incremental snapshot and re-select a current chunk to avoid locking DDLs. Note that changes to a primary key are not supported and can cause incorrect results if performed during an incremental snapshot. Another limitation is that if a schema change affects only columns' default values, then the change won't be detected until the DDL is processed from the binlog stream. This doesn't affect the snapshot events' values, but the schema of snapshot events may have outdated defaults.", defaultValue = "false")
     private boolean incrementalSnapshotAllowSchemaChanges = false;
+    @UriParam(label = LABEL_NAME, description = "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.", defaultValue = "false")
+    private boolean signalDataCollectionValidationEnabled = false;
     @UriParam(label = LABEL_NAME, description = "Specifies the maximum number of rows that should be read in one go from each table while streaming. The connector will read the table contents in multiple batches of this size. Defaults to 0 which means no limit.", defaultValue = "0")
     private int streamingFetchSize = 0;
     @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from monitoring")
@@ -102,6 +104,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     private String openlineageIntegrationDatasetKafkaBootstrapServers;
     @UriParam(label = LABEL_NAME, description = "Flag specifying whether built-in tables should be ignored.", defaultValue = "true")
     private boolean tableIgnoreBuiltin = true;
+    @UriParam(label = LABEL_NAME, description = "The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is fastest, but takes memory in proportion to the number of excluded tables on the server.", defaultValue = "0")
+    private int tableFilterExcludedCacheSize = 0;
     @UriParam(label = LABEL_NAME, description = "This setting must be set to specify a list of tables/collections whose snapshot must be taken on creating or restarting the connector.")
     private String snapshotIncludeCollectionList;
     @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the stream should start or not after snapshot.", defaultValue = "false")
@@ -154,6 +158,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     private int guardrailCollectionsMax = 0;
     @UriParam(label = LABEL_NAME, description = "The prefix that is used to name heartbeat topics.Defaults to __debezium-heartbeat.", defaultValue = "__debezium-heartbeat")
     private String heartbeatTopicsPrefix = "__debezium-heartbeat";
+    @UriParam(label = LABEL_NAME, description = "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.", secret = true)
+    private String notificationHttpAuthorization;
     @UriParam(label = LABEL_NAME, description = "Name of the database user to be used when connecting to the database.")
     private String databaseUser;
     @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions matching the database-specific data type names that adds the data type's original type and original length as parameters to the corresponding field schemas in the emitted change records.")
@@ -185,8 +191,8 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     private int maxQueueSize = 8192;
     @UriParam(label = LABEL_NAME, description = "Specify the action to take when a guardrail collections limit is exceeded: 'warn' (the default) logs a warning message and continues processing; 'fail' stops the connector with an error.", defaultValue = "warn")
     private String guardrailCollectionsLimitAction = "warn";
-    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$")
-    private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
+    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$")
+    private String customSanitizePattern = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$";
     @UriParam(label = LABEL_NAME, description = "Enables transaction metadata extraction together with event counting", defaultValue = "false")
     private boolean provideTransactionMetadata = false;
     @UriParam(label = LABEL_NAME, description = "Controls what DDL will Debezium store in database schema history. By default (false) Debezium will store all incoming DDL statements. If set to true, then only DDL that manipulates a captured table will be stored.", defaultValue = "false")
@@ -488,6 +494,19 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
+     * Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count
+     * and sizing.
+     */
+    public void setSignalDataCollectionValidationEnabled(
+            boolean signalDataCollectionValidationEnabled) {
+        this.signalDataCollectionValidationEnabled = signalDataCollectionValidationEnabled;
+    }
+
+    public boolean isSignalDataCollectionValidationEnabled() {
+        return signalDataCollectionValidationEnabled;
+    }
+
+    /**
      * Specifies the maximum number of rows that should be read in one go from each table while streaming. The connector
      * will read the table contents in multiple batches of this size. Defaults to 0 which means no limit.
      */
@@ -774,6 +793,19 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
 
     public boolean isTableIgnoreBuiltin() {
         return tableIgnoreBuiltin;
+    }
+
+    /**
+     * The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used
+     * decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is
+     * fastest, but takes memory in proportion to the number of excluded tables on the server.
+     */
+    public void setTableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+        this.tableFilterExcludedCacheSize = tableFilterExcludedCacheSize;
+    }
+
+    public int getTableFilterExcludedCacheSize() {
+        return tableFilterExcludedCacheSize;
     }
 
     /**
@@ -1103,6 +1135,19 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
 
     public String getHeartbeatTopicsPrefix() {
         return heartbeatTopicsPrefix;
+    }
+
+    /**
+     * The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}'
+     * or 'Basic {base64}'. Omitted when unset.
+     */
+    public void setNotificationHttpAuthorization(
+            String notificationHttpAuthorization) {
+        this.notificationHttpAuthorization = notificationHttpAuthorization;
+    }
+
+    public String getNotificationHttpAuthorization() {
+        return notificationHttpAuthorization;
     }
 
     /**
@@ -1579,6 +1624,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "snapshot.tables.order.by.row.count", snapshotTablesOrderByRowCount);
         addPropertyIfNotNull(configBuilder, "snapshot.select.statement.overrides", snapshotSelectStatementOverrides);
         addPropertyIfNotNull(configBuilder, "incremental.snapshot.allow.schema.changes", incrementalSnapshotAllowSchemaChanges);
+        addPropertyIfNotNull(configBuilder, "signal.data.collection.validation.enabled", signalDataCollectionValidationEnabled);
         addPropertyIfNotNull(configBuilder, "streaming.fetch.size", streamingFetchSize);
         addPropertyIfNotNull(configBuilder, "table.exclude.list", tableExcludeList);
         addPropertyIfNotNull(configBuilder, "database.exclude.list", databaseExcludeList);
@@ -1602,6 +1648,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "decimal.handling.mode", decimalHandlingMode);
         addPropertyIfNotNull(configBuilder, "openlineage.integration.dataset.kafka.bootstrap.servers", openlineageIntegrationDatasetKafkaBootstrapServers);
         addPropertyIfNotNull(configBuilder, "table.ignore.builtin", tableIgnoreBuiltin);
+        addPropertyIfNotNull(configBuilder, "table.filter.excluded.cache.size", tableFilterExcludedCacheSize);
         addPropertyIfNotNull(configBuilder, "snapshot.include.collection.list", snapshotIncludeCollectionList);
         addPropertyIfNotNull(configBuilder, "snapshot.mode.configuration.based.start.stream", snapshotModeConfigurationBasedStartStream);
         addPropertyIfNotNull(configBuilder, "statistics.metrics.enabled", statisticsMetricsEnabled);
@@ -1628,6 +1675,7 @@ public class SqlServerConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "poll.interval.ms", pollIntervalMs);
         addPropertyIfNotNull(configBuilder, "guardrail.collections.max", guardrailCollectionsMax);
         addPropertyIfNotNull(configBuilder, "heartbeat.topics.prefix", heartbeatTopicsPrefix);
+        addPropertyIfNotNull(configBuilder, "notification.http.authorization", notificationHttpAuthorization);
         addPropertyIfNotNull(configBuilder, "database.user", databaseUser);
         addPropertyIfNotNull(configBuilder, "datatype.propagate.source.type", datatypePropagateSourceType);
         addPropertyIfNotNull(configBuilder, "incremental.snapshot.watermarking.strategy", incrementalSnapshotWatermarkingStrategy);

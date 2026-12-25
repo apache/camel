@@ -16,7 +16,7 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
             EmbeddedDebeziumConfiguration {
 
     private static final String LABEL_NAME = "consumer,oracle";
-    @UriParam(label = LABEL_NAME, description = "When set to true the underlying buffer cache is not retained when the connector is stopped. When set to false (the default), the buffer cache is retained across restarts.", defaultValue = "false")
+    @UriParam(label = LABEL_NAME, description = "When set to true the underlying buffer cache is not retained when the connector is stopped. When set to false (the default), the buffer cache is left in place when the connector stops, and the connector clears it when it starts again.", defaultValue = "false")
     private boolean logMiningBufferDropOnStop = false;
     @UriParam(label = LABEL_NAME, description = "Controls how the connector holds locks on tables while performing the snapshot. The default is 'shared', which means the connector will hold a ROW SHARE table lock for the duration of the snapshot. The lock allows other sessions to read and write the table and prevents most DDL on it; however, Oracle non-blocking DDL such as ALTER TABLE ADD COLUMN is still permitted and would invalidate the flashback query used to read the table data (ORA-01466). Specifying 'extended' holds a SHARE table lock instead, which prevents all DDL but also blocks writes to the table for the duration of the snapshot. In some cases it may be desirable to avoid locks entirely which can be done by specifying 'none'. This mode is only safe to use if no schema changes are happening while the snapshot is taken.", defaultValue = "shared")
     private String snapshotLockingMode = "shared";
@@ -28,6 +28,8 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private boolean notificationHttpAllowPrivateNetworks = false;
     @UriParam(label = LABEL_NAME, description = "A comma-separated list of key-value pairs that are appended to the MBean object name. Keys must be valid JMX ObjectName property keys. For example: k1=v1,k2=v2")
     private String customMetricTags;
+    @UriParam(label = LABEL_NAME, description = "The interval in milliseconds that the connector waits between each LogMiner mining pass. Increase this value to reduce how frequently the connector polls the database for changes.", defaultValue = "1s", javaType = "java.time.Duration")
+    private long logMiningPollIntervalMs = 1000;
     @UriParam(label = LABEL_NAME, description = "The hostname of the OpenLogReplicator network service")
     private String openlogreplicatorHost;
     @UriParam(label = LABEL_NAME, description = "Connect and read timeout, in milliseconds, for HTTP notification delivery.", defaultValue = "5s", javaType = "java.time.Duration")
@@ -40,6 +42,8 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private boolean includeSchemaChanges = true;
     @UriParam(label = LABEL_NAME, description = "When enabled, the transaction log REDO SQL will be included in the source information block.", defaultValue = "false")
     private boolean logMiningIncludeRedoSql = false;
+    @UriParam(label = LABEL_NAME, description = "Specifies how the transaction buffer compresses a payload chunk once it is full. Compression reduces the space that a transaction's redo SQL occupies, on the heap or in the events cache, at the cost of compressing each chunk while mining and decompressing it when the transaction commits. \nlz4 - Chunks are compressed with LZ4.\nnone - Chunks are not compressed, for use where space is plentiful or the stored data does not compress well.\n", defaultValue = "lz4")
+    private String logMiningBufferCompression = "lz4";
     @UriParam(label = LABEL_NAME, description = "The name of the data collection that is used to send signals/commands to Debezium. For multi-partition mode connectors, multiple signal data collections can be specified as a comma-separated list. Signaling is disabled when not set.")
     private String signalDataCollection;
     @UriParam(label = LABEL_NAME, description = "The secondary Oracle instance where changes will be streamed")
@@ -64,6 +68,8 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private boolean logMiningBufferMemoryLegacyTransactionStart = false;
     @UriParam(label = LABEL_NAME, description = " This property contains a comma-separated list of fully-qualified tables (DB_NAME.TABLE_NAME) or (SCHEMA_NAME.TABLE_NAME), depending on the specific connectors. Select statements for the individual tables are specified in further configuration properties, one for each table, identified by the id 'snapshot.select.statement.overrides.[DB_NAME].[TABLE_NAME]' or 'snapshot.select.statement.overrides.[SCHEMA_NAME].[TABLE_NAME]', respectively. The value of those properties is the select statement to use when retrieving data from the specific table during snapshotting. A possible use case for large append-only tables is setting a specific point where to start (resume) snapshotting, in case a previous snapshotting was interrupted.")
     private String snapshotSelectStatementOverrides;
+    @UriParam(label = LABEL_NAME, description = "The size in bytes of the chunks in which the transaction buffer stores the redo SQL and other values of the consecutive events of a transaction. A full chunk is compressed as log.mining.buffer.compression specifies, and stored on the heap for the memory buffer type, or in the events cache for the Ehcache and Infinispan buffer types.", defaultValue = "65536")
+    private int logMiningBufferChunkSize = 65536;
     @UriParam(label = LABEL_NAME, description = "The interval in milliseconds to wait between polls checking to see if the SCN is in the archive logs.", defaultValue = "10s", javaType = "java.time.Duration")
     private long logMiningArchiveLogOnlyScnPollIntervalMs = 10000;
     @UriParam(label = LABEL_NAME, description = "Detect schema change during an incremental snapshot and re-select a current chunk to avoid locking DDLs. Note that changes to a primary key are not supported and can cause incorrect results if performed during an incremental snapshot. Another limitation is that if a schema change affects only columns' default values, then the change won't be detected until the DDL is processed from the binlog stream. This doesn't affect the snapshot events' values, but the schema of snapshot events may have outdated defaults.", defaultValue = "false")
@@ -74,6 +80,8 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private boolean legacyDecimalHandlingStrategy = false;
     @UriParam(label = LABEL_NAME, description = "This controls whether the 'START_TIMESTAMP' column values are tracked. When set to true (the default), the 'START_TIMESTAMP' values are buffered and provided in events when available. When set to false, the 'START_TIMESTAMP' column is excluded from the LogMiner query and its values are not buffered, reducing both the memory footprint and query bandwidth.", defaultValue = "true")
     private boolean logMiningBufferTrackStartTimestamp = true;
+    @UriParam(label = LABEL_NAME, description = "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.", defaultValue = "false")
+    private boolean signalDataCollectionValidationEnabled = false;
     @UriParam(label = LABEL_NAME, description = "The secondary Oracle instance port where changes will be streamed", defaultValue = "1528")
     private int secondaryPort = 1528;
     @UriParam(label = LABEL_NAME, description = "This controls whether the 'USERNAME' column values are tracked. When set to true (the default), the 'USERNAME' values are buffered and provided in events when available. When set to false, the 'USERNAME' column is excluded from the LogMiner query and its values are not buffered, reducing both the memory footprint and query bandwidth.", defaultValue = "true")
@@ -86,16 +94,12 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private String notificationHttpUrl;
     @UriParam(label = LABEL_NAME, description = "Specify how failures during converting of event should be handled, including: 'fail' throw an exception that the column of event conversion is failed with unmatched schema type, causing the connector to be stopped. it could need schema recovery to covert successfully; 'warn' (the default) the value of column of event that conversion failed will be null and be logged with warn level; 'skip' the value of column of event that conversion failed will be null and be logged with debug level.", defaultValue = "warn")
     private String eventConvertingFailureHandlingMode = "warn";
-    @UriParam(label = LABEL_NAME, description = "Specifies the XML configuration for the Infinispan 'transactions' cache")
-    private String logMiningBufferInfinispanCacheTransactions;
     @UriParam(label = LABEL_NAME, description = "Maximum size of each batch of source records. Defaults to 2048.", defaultValue = "2048")
     private int maxBatchSize = 2048;
     @UriParam(label = LABEL_NAME, description = "The name of the TopicNamingStrategy class that should be used to determine the topic name for data change, schema change, transaction, heartbeat event etc.", defaultValue = "io.debezium.schema.SchemaTopicNamingStrategy")
     private String topicNamingStrategy = "io.debezium.schema.SchemaTopicNamingStrategy";
     @UriParam(label = LABEL_NAME, description = "The criteria for running a snapshot upon startup of the connector. Select one of the following snapshot options: 'always': The connector runs a snapshot every time that it starts. After the snapshot completes, the connector begins to stream changes from the redo logs.; 'initial' (default): If the connector does not detect any offsets for the logical server name, it runs a snapshot that captures the current full state of the configured tables. After the snapshot completes, the connector begins to stream changes from the redo logs. 'initial_only': The connector performs a snapshot as it does for the 'initial' option, but after the connector completes the snapshot, it stops, and does not stream changes from the redo logs.; 'schema_only': If the connector does not detect any offsets for the logical server name, it runs a snapshot that captures only the schema (table structures), but not any table data. After the snapshot completes, the connector begins to stream changes from the redo logs.; 'schema_only_recovery': The connector performs a snapshot that captures only the database schema history. The connector then transitions to streaming from the redo logs. Use this setting to restore a corrupted or lost database schema history topic. Do not use if the database schema was modified after the connector stopped.", defaultValue = "initial")
     private String snapshotMode = "initial";
-    @UriParam(label = LABEL_NAME, description = "Specifies the inner body the Ehcache 'cache' tag for the schema changes cache, but should not include the 'key-type' nor the 'value-type' attributes as these are managed by Debezium.")
-    private String logMiningBufferEhcacheSchemachangesConfig;
     @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the data should be snapshotted or not.", defaultValue = "false")
     private boolean snapshotModeConfigurationBasedSnapshotData = false;
     @UriParam(label = LABEL_NAME, description = "The maximum size of chunk (number of documents/rows) for incremental snapshotting", defaultValue = "1024")
@@ -134,6 +138,8 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private long archiveLogHours = 0;
     @UriParam(label = LABEL_NAME, description = "Controls whether transaction start events are deferred when using buffered LogMiner. When enabled, transaction start events are stored in a lightweight metadata map. Transactions are only promoted to the transaction cache when a DML event is observed. The mining window is not pinned by transactions, allowing a block-by-block sliding window.", defaultValue = "false")
     private boolean logMiningBufferDeferredTransactionStart = false;
+    @UriParam(label = LABEL_NAME, description = "The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is fastest, but takes memory in proportion to the number of excluded tables on the server.", defaultValue = "0")
+    private int tableFilterExcludedCacheSize = 0;
     @UriParam(label = LABEL_NAME, description = "This setting must be set to specify a list of tables/collections whose snapshot must be taken on creating or restarting the connector.")
     private String snapshotIncludeCollectionList;
     @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the stream should start or not after snapshot.", defaultValue = "false")
@@ -182,8 +188,6 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private String databaseIncludeList;
     @UriParam(label = LABEL_NAME, description = "Specify how field names should be adjusted for compatibility with the message converter used by the connector, including: 'avro' replaces the characters that cannot be used in the Avro type name with underscore; 'avro_unicode' replaces the underscore or characters that cannot be used in the Avro type name with corresponding unicode like _uxxxx. Note: _ is an escape sequence like backslash in Java;'none' does not apply any adjustment (default)", defaultValue = "none")
     private String fieldNameAdjustmentMode = "none";
-    @UriParam(label = LABEL_NAME, description = "Specifies the inner body the Ehcache 'cache' tag for the processed transaction cache, but should not include the 'key-type' nor the 'value-type' attributes as these are managed by Debezium.")
-    private String logMiningBufferEhcacheProcessedtransactionsConfig;
     @UriParam(label = LABEL_NAME, description = "A delay period after the snapshot is completed and the streaming begins, given in milliseconds. Defaults to 0 ms.", defaultValue = "0ms", javaType = "java.time.Duration")
     private long streamingDelayMs = 0;
     @UriParam(label = LABEL_NAME, description = "The job's namespace emitted by Debezium")
@@ -222,8 +226,8 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private boolean logMiningArchiveLogOnlyMode = false;
     @UriParam(label = LABEL_NAME, description = "This is required when using the connector against a read-only database replica.")
     private String logMiningPathDictionary;
-    @UriParam(label = LABEL_NAME, description = "Specifies the XML configuration for the Infinispan 'schema-changes' cache")
-    private String logMiningBufferInfinispanCacheSchemaChanges;
+    @UriParam(label = LABEL_NAME, description = "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.", secret = true)
+    private String notificationHttpAuthorization;
     @UriParam(label = LABEL_NAME, description = "Name of the database user to be used when connecting to the database.")
     private String databaseUser;
     @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions matching the database-specific data type names that adds the data type's original type and original length as parameters to the corresponding field schemas in the emitted change records.")
@@ -244,12 +248,10 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private String logMiningUsernameExcludeList;
     @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions matching fully-qualified names of columns that adds the columns original type and original length as parameters to the corresponding field schemas in the emitted change records.")
     private String columnPropagateSourceType;
+    @UriParam(label = LABEL_NAME, description = "The most event slots by which the transaction buffer grows the per-event arrays of a transaction at a time. The arrays double until a step reaches this value and grow by this value from then on, which bounds the unused slots of a large transaction. Every buffer type keeps these arrays on the heap. The arrays are copied each time they grow, so a lower value copies the events of a large transaction more often. The value must be at least 1024.", defaultValue = "65536")
+    private int logMiningBufferGrowthMax = 65536;
     @UriParam(label = LABEL_NAME, description = "The secondary Oracle instance where changes will be streamed")
     private String secondaryHostname;
-    @UriParam(label = LABEL_NAME, description = "Specifies the inner body the Ehcache 'cache' tag for the transaction cache, but should not include the 'key-type' nor the 'value-type' attributes as these are managed by Debezium.")
-    private String logMiningBufferEhcacheTransactionsConfig;
-    @UriParam(label = LABEL_NAME, description = "Specifies the XML configuration for the Infinispan 'processed-transactions' cache")
-    private String logMiningBufferInfinispanCacheProcessedTransactions;
     @UriParam(label = LABEL_NAME, description = "The maximum number of retries on connection errors before failing (-1 = no limit, 0 = disabled, > 0 = num of retries).", defaultValue = "-1")
     private int errorsMaxRetries = -1;
     @UriParam(label = LABEL_NAME, description = "Password of the database user to be used when connecting to the database.", secret = true)
@@ -273,11 +275,13 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     private int maxQueueSize = 8192;
     @UriParam(label = LABEL_NAME, description = "Specify the action to take when a guardrail collections limit is exceeded: 'warn' (the default) logs a warning message and continues processing; 'fail' stops the connector with an error.", defaultValue = "warn")
     private String guardrailCollectionsLimitAction = "warn";
-    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$")
-    private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
+    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$")
+    private String customSanitizePattern = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$";
     @UriParam(label = LABEL_NAME, description = "Specifies the XML configuration for the Infinispan 'global' configuration")
     private String logMiningBufferInfinispanCacheGlobal;
-    @UriParam(label = LABEL_NAME, description = "The number of events a transaction can include before the transaction is discarded. This is useful for managing buffer memory and/or space when dealing with very large transactions. Defaults to 0, meaning that no threshold is applied and transactions can have unlimited events.", defaultValue = "0")
+    @UriParam(label = LABEL_NAME, description = "Controls whether each mining step re-reads buffered transactions from the start of the oldest in-flight transaction while the transaction buffer is not empty. When enabled (the default), changes that LogMiner returns after a mining step with a lower SCN than rows already read are captured. When disabled, the read position advances to the last processed SCN when 'lob.enabled' is false or when 'log.mining.buffer.deferred.transaction.start' is enabled, which reduces re-reads but can silently lose changes to tables with out-of-line LOB or XML columns.", defaultValue = "true")
+    private boolean logMiningBufferRereadTransactions = true;
+    @UriParam(label = LABEL_NAME, description = "The number of events a transaction can include before the transaction is discarded. This is useful for managing buffer memory and/or space when dealing with very large transactions. Changes undone by a rollback to a savepoint count toward the threshold until the transaction commits. Defaults to 0, meaning that no threshold is applied and transactions can have unlimited events.", defaultValue = "0")
     private long logMiningBufferTransactionEventsThreshold = 0;
     @UriParam(label = LABEL_NAME, description = "Duration in milliseconds to keep long running transactions in transaction buffer between log mining sessions. By default, all transactions are retained.", defaultValue = "0ms", javaType = "java.time.Duration")
     private long logMiningTransactionRetentionMs = 0;
@@ -337,7 +341,8 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
 
     /**
      * When set to true the underlying buffer cache is not retained when the connector is stopped. When set to false
-     * (the default), the buffer cache is retained across restarts.
+     * (the default), the buffer cache is left in place when the connector stops, and the connector clears it when it
+     * starts again.
      */
     public void setLogMiningBufferDropOnStop(boolean logMiningBufferDropOnStop) {
         this.logMiningBufferDropOnStop = logMiningBufferDropOnStop;
@@ -418,6 +423,18 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
+     * The interval in milliseconds that the connector waits between each LogMiner mining pass. Increase this value to
+     * reduce how frequently the connector polls the database for changes.
+     */
+    public void setLogMiningPollIntervalMs(long logMiningPollIntervalMs) {
+        this.logMiningPollIntervalMs = logMiningPollIntervalMs;
+    }
+
+    public long getLogMiningPollIntervalMs() {
+        return logMiningPollIntervalMs;
+    }
+
+    /**
      * The hostname of the OpenLogReplicator network service
      */
     public void setOpenlogreplicatorHost(String openlogreplicatorHost) {
@@ -485,6 +502,20 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
 
     public boolean isLogMiningIncludeRedoSql() {
         return logMiningIncludeRedoSql;
+    }
+
+    /**
+     * Specifies how the transaction buffer compresses a payload chunk once it is full. Compression reduces the space
+     * that a transaction's redo SQL occupies, on the heap or in the events cache, at the cost of compressing each chunk
+     * while mining and decompressing it when the transaction commits. lz4 - Chunks are compressed with LZ4. none -
+     * Chunks are not compressed, for use where space is plentiful or the stored data does not compress well.
+     */
+    public void setLogMiningBufferCompression(String logMiningBufferCompression) {
+        this.logMiningBufferCompression = logMiningBufferCompression;
+    }
+
+    public String getLogMiningBufferCompression() {
+        return logMiningBufferCompression;
     }
 
     /**
@@ -645,6 +676,20 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
+     * The size in bytes of the chunks in which the transaction buffer stores the redo SQL and other values of the
+     * consecutive events of a transaction. A full chunk is compressed as log.mining.buffer.compression specifies, and
+     * stored on the heap for the memory buffer type, or in the events cache for the Ehcache and Infinispan buffer
+     * types.
+     */
+    public void setLogMiningBufferChunkSize(int logMiningBufferChunkSize) {
+        this.logMiningBufferChunkSize = logMiningBufferChunkSize;
+    }
+
+    public int getLogMiningBufferChunkSize() {
+        return logMiningBufferChunkSize;
+    }
+
+    /**
      * The interval in milliseconds to wait between polls checking to see if the SCN is in the archive logs.
      */
     public void setLogMiningArchiveLogOnlyScnPollIntervalMs(
@@ -711,6 +756,19 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
 
     public boolean isLogMiningBufferTrackStartTimestamp() {
         return logMiningBufferTrackStartTimestamp;
+    }
+
+    /**
+     * Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count
+     * and sizing.
+     */
+    public void setSignalDataCollectionValidationEnabled(
+            boolean signalDataCollectionValidationEnabled) {
+        this.signalDataCollectionValidationEnabled = signalDataCollectionValidationEnabled;
+    }
+
+    public boolean isSignalDataCollectionValidationEnabled() {
+        return signalDataCollectionValidationEnabled;
     }
 
     /**
@@ -789,18 +847,6 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specifies the XML configuration for the Infinispan 'transactions' cache
-     */
-    public void setLogMiningBufferInfinispanCacheTransactions(
-            String logMiningBufferInfinispanCacheTransactions) {
-        this.logMiningBufferInfinispanCacheTransactions = logMiningBufferInfinispanCacheTransactions;
-    }
-
-    public String getLogMiningBufferInfinispanCacheTransactions() {
-        return logMiningBufferInfinispanCacheTransactions;
-    }
-
-    /**
      * Maximum size of each batch of source records. Defaults to 2048.
      */
     public void setMaxBatchSize(int maxBatchSize) {
@@ -844,19 +890,6 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
 
     public String getSnapshotMode() {
         return snapshotMode;
-    }
-
-    /**
-     * Specifies the inner body the Ehcache 'cache' tag for the schema changes cache, but should not include the
-     * 'key-type' nor the 'value-type' attributes as these are managed by Debezium.
-     */
-    public void setLogMiningBufferEhcacheSchemachangesConfig(
-            String logMiningBufferEhcacheSchemachangesConfig) {
-        this.logMiningBufferEhcacheSchemachangesConfig = logMiningBufferEhcacheSchemachangesConfig;
-    }
-
-    public String getLogMiningBufferEhcacheSchemachangesConfig() {
-        return logMiningBufferEhcacheSchemachangesConfig;
     }
 
     /**
@@ -1097,6 +1130,19 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
 
     public boolean isLogMiningBufferDeferredTransactionStart() {
         return logMiningBufferDeferredTransactionStart;
+    }
+
+    /**
+     * The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used
+     * decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is
+     * fastest, but takes memory in proportion to the number of excluded tables on the server.
+     */
+    public void setTableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+        this.tableFilterExcludedCacheSize = tableFilterExcludedCacheSize;
+    }
+
+    public int getTableFilterExcludedCacheSize() {
+        return tableFilterExcludedCacheSize;
     }
 
     /**
@@ -1410,19 +1456,6 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specifies the inner body the Ehcache 'cache' tag for the processed transaction cache, but should not include the
-     * 'key-type' nor the 'value-type' attributes as these are managed by Debezium.
-     */
-    public void setLogMiningBufferEhcacheProcessedtransactionsConfig(
-            String logMiningBufferEhcacheProcessedtransactionsConfig) {
-        this.logMiningBufferEhcacheProcessedtransactionsConfig = logMiningBufferEhcacheProcessedtransactionsConfig;
-    }
-
-    public String getLogMiningBufferEhcacheProcessedtransactionsConfig() {
-        return logMiningBufferEhcacheProcessedtransactionsConfig;
-    }
-
-    /**
      * A delay period after the snapshot is completed and the streaming begins, given in milliseconds. Defaults to 0 ms.
      */
     public void setStreamingDelayMs(long streamingDelayMs) {
@@ -1654,15 +1687,16 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
-     * Specifies the XML configuration for the Infinispan 'schema-changes' cache
+     * The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}'
+     * or 'Basic {base64}'. Omitted when unset.
      */
-    public void setLogMiningBufferInfinispanCacheSchemaChanges(
-            String logMiningBufferInfinispanCacheSchemaChanges) {
-        this.logMiningBufferInfinispanCacheSchemaChanges = logMiningBufferInfinispanCacheSchemaChanges;
+    public void setNotificationHttpAuthorization(
+            String notificationHttpAuthorization) {
+        this.notificationHttpAuthorization = notificationHttpAuthorization;
     }
 
-    public String getLogMiningBufferInfinispanCacheSchemaChanges() {
-        return logMiningBufferInfinispanCacheSchemaChanges;
+    public String getNotificationHttpAuthorization() {
+        return notificationHttpAuthorization;
     }
 
     /**
@@ -1791,6 +1825,20 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
+     * The most event slots by which the transaction buffer grows the per-event arrays of a transaction at a time. The
+     * arrays double until a step reaches this value and grow by this value from then on, which bounds the unused slots
+     * of a large transaction. Every buffer type keeps these arrays on the heap. The arrays are copied each time they
+     * grow, so a lower value copies the events of a large transaction more often. The value must be at least 1024.
+     */
+    public void setLogMiningBufferGrowthMax(int logMiningBufferGrowthMax) {
+        this.logMiningBufferGrowthMax = logMiningBufferGrowthMax;
+    }
+
+    public int getLogMiningBufferGrowthMax() {
+        return logMiningBufferGrowthMax;
+    }
+
+    /**
      * The secondary Oracle instance where changes will be streamed
      */
     public void setSecondaryHostname(String secondaryHostname) {
@@ -1799,31 +1847,6 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
 
     public String getSecondaryHostname() {
         return secondaryHostname;
-    }
-
-    /**
-     * Specifies the inner body the Ehcache 'cache' tag for the transaction cache, but should not include the 'key-type'
-     * nor the 'value-type' attributes as these are managed by Debezium.
-     */
-    public void setLogMiningBufferEhcacheTransactionsConfig(
-            String logMiningBufferEhcacheTransactionsConfig) {
-        this.logMiningBufferEhcacheTransactionsConfig = logMiningBufferEhcacheTransactionsConfig;
-    }
-
-    public String getLogMiningBufferEhcacheTransactionsConfig() {
-        return logMiningBufferEhcacheTransactionsConfig;
-    }
-
-    /**
-     * Specifies the XML configuration for the Infinispan 'processed-transactions' cache
-     */
-    public void setLogMiningBufferInfinispanCacheProcessedTransactions(
-            String logMiningBufferInfinispanCacheProcessedTransactions) {
-        this.logMiningBufferInfinispanCacheProcessedTransactions = logMiningBufferInfinispanCacheProcessedTransactions;
-    }
-
-    public String getLogMiningBufferInfinispanCacheProcessedTransactions() {
-        return logMiningBufferInfinispanCacheProcessedTransactions;
     }
 
     /**
@@ -1986,9 +2009,27 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
+     * Controls whether each mining step re-reads buffered transactions from the start of the oldest in-flight
+     * transaction while the transaction buffer is not empty. When enabled (the default), changes that LogMiner returns
+     * after a mining step with a lower SCN than rows already read are captured. When disabled, the read position
+     * advances to the last processed SCN when 'lob.enabled' is false or when
+     * 'log.mining.buffer.deferred.transaction.start' is enabled, which reduces re-reads but can silently lose changes
+     * to tables with out-of-line LOB or XML columns.
+     */
+    public void setLogMiningBufferRereadTransactions(
+            boolean logMiningBufferRereadTransactions) {
+        this.logMiningBufferRereadTransactions = logMiningBufferRereadTransactions;
+    }
+
+    public boolean isLogMiningBufferRereadTransactions() {
+        return logMiningBufferRereadTransactions;
+    }
+
+    /**
      * The number of events a transaction can include before the transaction is discarded. This is useful for managing
-     * buffer memory and/or space when dealing with very large transactions. Defaults to 0, meaning that no threshold is
-     * applied and transactions can have unlimited events.
+     * buffer memory and/or space when dealing with very large transactions. Changes undone by a rollback to a savepoint
+     * count toward the threshold until the transaction commits. Defaults to 0, meaning that no threshold is applied and
+     * transactions can have unlimited events.
      */
     public void setLogMiningBufferTransactionEventsThreshold(
             long logMiningBufferTransactionEventsThreshold) {
@@ -2347,12 +2388,14 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "transaction.metadata.factory", transactionMetadataFactory);
         addPropertyIfNotNull(configBuilder, "notification.http.allow.private.networks", notificationHttpAllowPrivateNetworks);
         addPropertyIfNotNull(configBuilder, "custom.metric.tags", customMetricTags);
+        addPropertyIfNotNull(configBuilder, "log.mining.poll.interval.ms", logMiningPollIntervalMs);
         addPropertyIfNotNull(configBuilder, "openlogreplicator.host", openlogreplicatorHost);
         addPropertyIfNotNull(configBuilder, "notification.http.timeout.ms", notificationHttpTimeoutMs);
         addPropertyIfNotNull(configBuilder, "signal.enabled.channels", signalEnabledChannels);
         addPropertyIfNotNull(configBuilder, "signal.emit.failure.backoff.ms", signalEmitFailureBackoffMs);
         addPropertyIfNotNull(configBuilder, "include.schema.changes", includeSchemaChanges);
         addPropertyIfNotNull(configBuilder, "log.mining.include.redo.sql", logMiningIncludeRedoSql);
+        addPropertyIfNotNull(configBuilder, "log.mining.buffer.compression", logMiningBufferCompression);
         addPropertyIfNotNull(configBuilder, "signal.data.collection", signalDataCollection);
         addPropertyIfNotNull(configBuilder, "log.mining.readonly.hostname", logMiningReadonlyHostname);
         addPropertyIfNotNull(configBuilder, "converters", converters);
@@ -2365,22 +2408,22 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "snapshot.tables.order.by.row.count", snapshotTablesOrderByRowCount);
         addPropertyIfNotNull(configBuilder, "log.mining.buffer.memory.legacy.transaction.start", logMiningBufferMemoryLegacyTransactionStart);
         addPropertyIfNotNull(configBuilder, "snapshot.select.statement.overrides", snapshotSelectStatementOverrides);
+        addPropertyIfNotNull(configBuilder, "log.mining.buffer.chunk.size", logMiningBufferChunkSize);
         addPropertyIfNotNull(configBuilder, "log.mining.archive.log.only.scn.poll.interval.ms", logMiningArchiveLogOnlyScnPollIntervalMs);
         addPropertyIfNotNull(configBuilder, "incremental.snapshot.allow.schema.changes", incrementalSnapshotAllowSchemaChanges);
         addPropertyIfNotNull(configBuilder, "log.mining.restart.connection", logMiningRestartConnection);
         addPropertyIfNotNull(configBuilder, "legacy.decimal.handling.strategy", legacyDecimalHandlingStrategy);
         addPropertyIfNotNull(configBuilder, "log.mining.buffer.track.start_timestamp", logMiningBufferTrackStartTimestamp);
+        addPropertyIfNotNull(configBuilder, "signal.data.collection.validation.enabled", signalDataCollectionValidationEnabled);
         addPropertyIfNotNull(configBuilder, "secondary.port", secondaryPort);
         addPropertyIfNotNull(configBuilder, "log.mining.buffer.track.username", logMiningBufferTrackUsername);
         addPropertyIfNotNull(configBuilder, "table.exclude.list", tableExcludeList);
         addPropertyIfNotNull(configBuilder, "database.exclude.list", databaseExcludeList);
         addPropertyIfNotNull(configBuilder, "notification.http.url", notificationHttpUrl);
         addPropertyIfNotNull(configBuilder, "event.converting.failure.handling.mode", eventConvertingFailureHandlingMode);
-        addPropertyIfNotNull(configBuilder, "log.mining.buffer.infinispan.cache.transactions", logMiningBufferInfinispanCacheTransactions);
         addPropertyIfNotNull(configBuilder, "max.batch.size", maxBatchSize);
         addPropertyIfNotNull(configBuilder, "topic.naming.strategy", topicNamingStrategy);
         addPropertyIfNotNull(configBuilder, "snapshot.mode", snapshotMode);
-        addPropertyIfNotNull(configBuilder, "log.mining.buffer.ehcache.schemachanges.config", logMiningBufferEhcacheSchemachangesConfig);
         addPropertyIfNotNull(configBuilder, "snapshot.mode.configuration.based.snapshot.data", snapshotModeConfigurationBasedSnapshotData);
         addPropertyIfNotNull(configBuilder, "incremental.snapshot.chunk.size", incrementalSnapshotChunkSize);
         addPropertyIfNotNull(configBuilder, "openlineage.integration.job.owners", openlineageIntegrationJobOwners);
@@ -2400,6 +2443,7 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "openlineage.integration.dataset.kafka.bootstrap.servers", openlineageIntegrationDatasetKafkaBootstrapServers);
         addPropertyIfNotNull(configBuilder, "archive.log.hours", archiveLogHours);
         addPropertyIfNotNull(configBuilder, "log.mining.buffer.deferred.transaction.start", logMiningBufferDeferredTransactionStart);
+        addPropertyIfNotNull(configBuilder, "table.filter.excluded.cache.size", tableFilterExcludedCacheSize);
         addPropertyIfNotNull(configBuilder, "snapshot.include.collection.list", snapshotIncludeCollectionList);
         addPropertyIfNotNull(configBuilder, "snapshot.mode.configuration.based.start.stream", snapshotModeConfigurationBasedStartStream);
         addPropertyIfNotNull(configBuilder, "statistics.metrics.enabled", statisticsMetricsEnabled);
@@ -2424,7 +2468,6 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "table.include.list", tableIncludeList);
         addPropertyIfNotNull(configBuilder, "database.include.list", databaseIncludeList);
         addPropertyIfNotNull(configBuilder, "field.name.adjustment.mode", fieldNameAdjustmentMode);
-        addPropertyIfNotNull(configBuilder, "log.mining.buffer.ehcache.processedtransactions.config", logMiningBufferEhcacheProcessedtransactionsConfig);
         addPropertyIfNotNull(configBuilder, "streaming.delay.ms", streamingDelayMs);
         addPropertyIfNotNull(configBuilder, "openlineage.integration.job.namespace", openlineageIntegrationJobNamespace);
         addPropertyIfNotNull(configBuilder, "database.query.timeout.ms", databaseQueryTimeoutMs);
@@ -2444,7 +2487,7 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "heartbeat.topics.prefix", heartbeatTopicsPrefix);
         addPropertyIfNotNull(configBuilder, "log.mining.archive.log.only.mode", logMiningArchiveLogOnlyMode);
         addPropertyIfNotNull(configBuilder, "log.mining.path.dictionary", logMiningPathDictionary);
-        addPropertyIfNotNull(configBuilder, "log.mining.buffer.infinispan.cache.schema_changes", logMiningBufferInfinispanCacheSchemaChanges);
+        addPropertyIfNotNull(configBuilder, "notification.http.authorization", notificationHttpAuthorization);
         addPropertyIfNotNull(configBuilder, "database.user", databaseUser);
         addPropertyIfNotNull(configBuilder, "datatype.propagate.source.type", datatypePropagateSourceType);
         addPropertyIfNotNull(configBuilder, "incremental.snapshot.watermarking.strategy", incrementalSnapshotWatermarkingStrategy);
@@ -2455,9 +2498,8 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "column.include.list", columnIncludeList);
         addPropertyIfNotNull(configBuilder, "log.mining.username.exclude.list", logMiningUsernameExcludeList);
         addPropertyIfNotNull(configBuilder, "column.propagate.source.type", columnPropagateSourceType);
+        addPropertyIfNotNull(configBuilder, "log.mining.buffer.growth.max", logMiningBufferGrowthMax);
         addPropertyIfNotNull(configBuilder, "secondary.hostname", secondaryHostname);
-        addPropertyIfNotNull(configBuilder, "log.mining.buffer.ehcache.transactions.config", logMiningBufferEhcacheTransactionsConfig);
-        addPropertyIfNotNull(configBuilder, "log.mining.buffer.infinispan.cache.processed_transactions", logMiningBufferInfinispanCacheProcessedTransactions);
         addPropertyIfNotNull(configBuilder, "errors.max.retries", errorsMaxRetries);
         addPropertyIfNotNull(configBuilder, "database.password", databasePassword);
         addPropertyIfNotNull(configBuilder, "log.mining.buffer.track.commit_timestamp", logMiningBufferTrackCommitTimestamp);
@@ -2471,6 +2513,7 @@ public class OracleConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "guardrail.collections.limit.action", guardrailCollectionsLimitAction);
         addPropertyIfNotNull(configBuilder, "custom.sanitize.pattern", customSanitizePattern);
         addPropertyIfNotNull(configBuilder, "log.mining.buffer.infinispan.cache.global", logMiningBufferInfinispanCacheGlobal);
+        addPropertyIfNotNull(configBuilder, "log.mining.buffer.reread.transactions", logMiningBufferRereadTransactions);
         addPropertyIfNotNull(configBuilder, "log.mining.buffer.transaction.events.threshold", logMiningBufferTransactionEventsThreshold);
         addPropertyIfNotNull(configBuilder, "log.mining.transaction.retention.ms", logMiningTransactionRetentionMs);
         addPropertyIfNotNull(configBuilder, "provide.transaction.metadata", provideTransactionMetadata);

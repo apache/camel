@@ -470,6 +470,8 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                     continue;
                 } else if (file.getName().contains("ThreadPoolConfigurationProperties")) {
                     prefix = "camel.threadpool.";
+                } else if (file.getName().contains("JasyptConfigurationProperties")) {
+                    prefix = "camel.security.jasypt.";
                 } else if (file.getName().contains("SecurityConfigurationProperties")) {
                     prefix = "camel.security.";
                 } else if (file.getName().contains("SSLConfigurationProperties")) {
@@ -588,6 +590,10 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                     .add(new MainGroupModel(
                             "camel.security", "Camel Security Policy configurations",
                             "org.apache.camel.main.SecurityConfigurationProperties"));
+            model.getGroups()
+                    .add(new MainGroupModel(
+                            "camel.security.jasypt", "Camel Jasypt configurations",
+                            "org.apache.camel.main.JasyptConfigurationProperties"));
             model.getGroups()
                     .add(new MainGroupModel(
                             "camel.ssl", "Camel SSL configurations",

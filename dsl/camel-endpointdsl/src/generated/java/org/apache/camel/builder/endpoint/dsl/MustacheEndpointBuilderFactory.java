@@ -358,7 +358,8 @@ public interface MustacheEndpointBuilderFactory {
          * used when allowTemplateFromHeader is true. The producer removes the
          * header and renders the template with the mustache endpoint for that
          * URI, which takes the options of the component, not those of this
-         * endpoint.
+         * endpoint. When the CamelMustacheTemplate header is set as well, that
+         * header wins and the producer only removes this one.
          * 
          * The option is a: {@code String} type.
          * 
@@ -374,6 +375,7 @@ public interface MustacheEndpointBuilderFactory {
          * resource of resourceUri. Only used when allowTemplateFromHeader is
          * true. The producer removes the header and compiles the text for each
          * exchange, with the startDelimiter and endDelimiter of the endpoint.
+         * It wins over the CamelMustacheResourceUri header.
          * 
          * The option is a: {@code String} type.
          * 

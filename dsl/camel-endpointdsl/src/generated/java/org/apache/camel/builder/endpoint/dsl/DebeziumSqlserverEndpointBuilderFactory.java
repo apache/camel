@@ -550,7 +550,7 @@ public interface DebeziumSqlserverEndpointBuilderFactory {
          * The option is a: <code>java.lang.String</code> type.
          * 
          * Default:
-         * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
+         * .*secret$|.*password$|.*token$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$|.*authorization$
          * Group: sqlserver
          * 
          * @param customSanitizePattern the value to set
@@ -1550,6 +1550,22 @@ public interface DebeziumSqlserverEndpointBuilderFactory {
             return this;
         }
         /**
+         * The complete value of the Authorization header sent with every HTTP
+         * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'.
+         * Omitted when unset.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: sqlserver
+         * 
+         * @param notificationHttpAuthorization the value to set
+         * @return the dsl builder
+         */
+        default DebeziumSqlserverEndpointBuilder notificationHttpAuthorization(String notificationHttpAuthorization) {
+            doSetProperty("notificationHttpAuthorization", notificationHttpAuthorization);
+            return this;
+        }
+        /**
          * Number of retries after the first failed HTTP notification delivery
          * attempt. Terminal notifications (COMPLETED/ABORTED/SKIPPED) are
          * always retried at least 3 times.
@@ -2111,6 +2127,38 @@ public interface DebeziumSqlserverEndpointBuilderFactory {
          */
         default DebeziumSqlserverEndpointBuilder signalDataCollection(String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
+            return this;
+        }
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: sqlserver
+         * 
+         * @param signalDataCollectionValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default DebeziumSqlserverEndpointBuilder signalDataCollectionValidationEnabled(boolean signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
+            return this;
+        }
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: sqlserver
+         * 
+         * @param signalDataCollectionValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default DebeziumSqlserverEndpointBuilder signalDataCollectionValidationEnabled(String signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
             return this;
         }
         /**
@@ -2888,6 +2936,44 @@ public interface DebeziumSqlserverEndpointBuilderFactory {
          */
         default DebeziumSqlserverEndpointBuilder tableExcludeList(String tableExcludeList) {
             doSetProperty("tableExcludeList", tableExcludeList);
+            return this;
+        }
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 0
+         * Group: sqlserver
+         * 
+         * @param tableFilterExcludedCacheSize the value to set
+         * @return the dsl builder
+         */
+        default DebeziumSqlserverEndpointBuilder tableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
+            return this;
+        }
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 0
+         * Group: sqlserver
+         * 
+         * @param tableFilterExcludedCacheSize the value to set
+         * @return the dsl builder
+         */
+        default DebeziumSqlserverEndpointBuilder tableFilterExcludedCacheSize(String tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
             return this;
         }
         /**

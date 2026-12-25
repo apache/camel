@@ -82,7 +82,7 @@ public class DebeziumMongodbEndpointTest {
                 .put(MongoDbFieldName.TRUNCATED_ARRAYS, List.of(new Struct(truncatedArraySchema)
                         .put(MongoDbFieldName.ARRAY_FIELD_NAME, "tags")
                         .put(MongoDbFieldName.ARRAY_NEW_SIZE, 2)));
-        // captureMode=change_streams does not look up the full document, so an update has no `after`
+        // captureModePostImage=off does not look up the full document, so an update has no `after`
         final Struct value = new Struct(ENVELOPE_SCHEMA)
                 .put(MongoDbFieldName.UPDATE_DESCRIPTION, updateDescription)
                 .put(Envelope.FieldName.OPERATION, Envelope.Operation.UPDATE.code())

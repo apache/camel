@@ -68,6 +68,8 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
     private boolean incrementalSnapshotAllowSchemaChanges = false;
     @UriParam(label = LABEL_NAME, description = "Password to access the client private key from the file specified by 'database.sslkey'. See the Postgres SSL docs for further information", secret = true)
     private String databaseSslpassword;
+    @UriParam(label = LABEL_NAME, description = "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.", defaultValue = "false")
+    private boolean signalDataCollectionValidationEnabled = false;
     @UriParam(label = LABEL_NAME, description = "Whether or not to create a failover slot. This is only supported when connecting to a primary server of a Postgres cluster, version 17 or newer. When not specified, or when not connecting to a Postgres 17+ primary, no failover slot will be created.", defaultValue = "false")
     private boolean slotFailover = false;
     @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from monitoring")
@@ -124,6 +126,8 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
     private boolean tableIgnoreBuiltin = true;
     @UriParam(label = LABEL_NAME, description = "The schemas for which events must not be captured")
     private String schemaExcludeList;
+    @UriParam(label = LABEL_NAME, description = "The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is fastest, but takes memory in proportion to the number of excluded tables on the server.", defaultValue = "0")
+    private int tableFilterExcludedCacheSize = 0;
     @UriParam(label = LABEL_NAME, description = "This setting must be set to specify a list of tables/collections whose snapshot must be taken on creating or restarting the connector.")
     private String snapshotIncludeCollectionList;
     @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the stream should start or not after snapshot.", defaultValue = "false")
@@ -190,6 +194,10 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
     private String intervalHandlingMode = "numeric";
     @UriParam(label = LABEL_NAME, description = "The prefix that is used to name heartbeat topics.Defaults to __debezium-heartbeat.", defaultValue = "__debezium-heartbeat")
     private String heartbeatTopicsPrefix = "__debezium-heartbeat";
+    @UriParam(label = LABEL_NAME, description = "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.", secret = true)
+    private String notificationHttpAuthorization;
+    @UriParam(label = LABEL_NAME, description = "Maximum time in milliseconds that the connector keeps reading the replication stream after the database server terminates the connector's regular JDBC connection with SQLSTATE 57P01 (admin_shutdown), for example during a fast shutdown, so that delivered changes can be confirmed before the server stops. A value above the sum of the runtime's offset commit interval and status.update.interval.ms is a safe margin. Ignored when lsn.flush.mode is manual. The default value of 0 disables draining.", defaultValue = "0ms", javaType = "java.time.Duration")
+    private long databaseShutdownDrainTimeoutMs = 0;
     @UriParam(label = LABEL_NAME, description = "Frequency for sending replication connection status updates to the server, given in milliseconds. Defaults to 10 seconds (10,000 ms).", defaultValue = "10s", javaType = "java.time.Duration")
     private int statusUpdateIntervalMs = 10000;
     @UriParam(label = LABEL_NAME, description = "Name of the database user to be used when connecting to the database.")
@@ -225,8 +233,8 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
     private int maxQueueSize = 8192;
     @UriParam(label = LABEL_NAME, description = "Specify the action to take when a guardrail collections limit is exceeded: 'warn' (the default) logs a warning message and continues processing; 'fail' stops the connector with an error.", defaultValue = "warn")
     private String guardrailCollectionsLimitAction = "warn";
-    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$")
-    private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
+    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$")
+    private String customSanitizePattern = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$";
     @UriParam(label = LABEL_NAME, description = "Specify how HSTORE columns should be represented in change events, including: 'json' represents values as string-ified JSON (default); 'map' represents values as a key/value map", defaultValue = "json")
     private String hstoreHandlingMode = "json";
     @UriParam(label = LABEL_NAME, description = "When 'snapshot.locking.mode' is set as custom, this setting must be set to specify a the name of the custom implementation provided in the 'name()' method. The implementations must implement the 'SnapshotterLocking' interface and is called to determine how to lock tables during schema snapshot.")
@@ -624,6 +632,19 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
+     * Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count
+     * and sizing.
+     */
+    public void setSignalDataCollectionValidationEnabled(
+            boolean signalDataCollectionValidationEnabled) {
+        this.signalDataCollectionValidationEnabled = signalDataCollectionValidationEnabled;
+    }
+
+    public boolean isSignalDataCollectionValidationEnabled() {
+        return signalDataCollectionValidationEnabled;
+    }
+
+    /**
      * Whether or not to create a failover slot. This is only supported when connecting to a primary server of a
      * Postgres cluster, version 17 or newer. When not specified, or when not connecting to a Postgres 17+ primary, no
      * failover slot will be created.
@@ -976,6 +997,19 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
 
     public String getSchemaExcludeList() {
         return schemaExcludeList;
+    }
+
+    /**
+     * The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used
+     * decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is
+     * fastest, but takes memory in proportion to the number of excluded tables on the server.
+     */
+    public void setTableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+        this.tableFilterExcludedCacheSize = tableFilterExcludedCacheSize;
+    }
+
+    public int getTableFilterExcludedCacheSize() {
+        return tableFilterExcludedCacheSize;
     }
 
     /**
@@ -1393,6 +1427,35 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
 
     public String getHeartbeatTopicsPrefix() {
         return heartbeatTopicsPrefix;
+    }
+
+    /**
+     * The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}'
+     * or 'Basic {base64}'. Omitted when unset.
+     */
+    public void setNotificationHttpAuthorization(
+            String notificationHttpAuthorization) {
+        this.notificationHttpAuthorization = notificationHttpAuthorization;
+    }
+
+    public String getNotificationHttpAuthorization() {
+        return notificationHttpAuthorization;
+    }
+
+    /**
+     * Maximum time in milliseconds that the connector keeps reading the replication stream after the database server
+     * terminates the connector's regular JDBC connection with SQLSTATE 57P01 (admin_shutdown), for example during a
+     * fast shutdown, so that delivered changes can be confirmed before the server stops. A value above the sum of the
+     * runtime's offset commit interval and status.update.interval.ms is a safe margin. Ignored when lsn.flush.mode is
+     * manual. The default value of 0 disables draining.
+     */
+    public void setDatabaseShutdownDrainTimeoutMs(
+            long databaseShutdownDrainTimeoutMs) {
+        this.databaseShutdownDrainTimeoutMs = databaseShutdownDrainTimeoutMs;
+    }
+
+    public long getDatabaseShutdownDrainTimeoutMs() {
+        return databaseShutdownDrainTimeoutMs;
     }
 
     /**
@@ -1974,6 +2037,7 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "snapshot.select.statement.overrides", snapshotSelectStatementOverrides);
         addPropertyIfNotNull(configBuilder, "incremental.snapshot.allow.schema.changes", incrementalSnapshotAllowSchemaChanges);
         addPropertyIfNotNull(configBuilder, "database.sslpassword", databaseSslpassword);
+        addPropertyIfNotNull(configBuilder, "signal.data.collection.validation.enabled", signalDataCollectionValidationEnabled);
         addPropertyIfNotNull(configBuilder, "slot.failover", slotFailover);
         addPropertyIfNotNull(configBuilder, "table.exclude.list", tableExcludeList);
         addPropertyIfNotNull(configBuilder, "database.exclude.list", databaseExcludeList);
@@ -2002,6 +2066,7 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "openlineage.integration.dataset.kafka.bootstrap.servers", openlineageIntegrationDatasetKafkaBootstrapServers);
         addPropertyIfNotNull(configBuilder, "table.ignore.builtin", tableIgnoreBuiltin);
         addPropertyIfNotNull(configBuilder, "schema.exclude.list", schemaExcludeList);
+        addPropertyIfNotNull(configBuilder, "table.filter.excluded.cache.size", tableFilterExcludedCacheSize);
         addPropertyIfNotNull(configBuilder, "snapshot.include.collection.list", snapshotIncludeCollectionList);
         addPropertyIfNotNull(configBuilder, "snapshot.mode.configuration.based.start.stream", snapshotModeConfigurationBasedStartStream);
         addPropertyIfNotNull(configBuilder, "statistics.metrics.enabled", statisticsMetricsEnabled);
@@ -2035,6 +2100,8 @@ public class PostgresConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "guardrail.collections.max", guardrailCollectionsMax);
         addPropertyIfNotNull(configBuilder, "interval.handling.mode", intervalHandlingMode);
         addPropertyIfNotNull(configBuilder, "heartbeat.topics.prefix", heartbeatTopicsPrefix);
+        addPropertyIfNotNull(configBuilder, "notification.http.authorization", notificationHttpAuthorization);
+        addPropertyIfNotNull(configBuilder, "database.shutdown.drain.timeout.ms", databaseShutdownDrainTimeoutMs);
         addPropertyIfNotNull(configBuilder, "status.update.interval.ms", statusUpdateIntervalMs);
         addPropertyIfNotNull(configBuilder, "database.user", databaseUser);
         addPropertyIfNotNull(configBuilder, "datatype.propagate.source.type", datatypePropagateSourceType);
