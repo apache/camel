@@ -81,10 +81,14 @@ public interface SpringBatchEndpointBuilderFactory {
             return this;
         }
         /**
-         * The JobLauncher that runs the job, instead of the jobLauncher of the
-         * component. When neither is set, the endpoint uses the single
-         * JobLauncher of the registry and fails to start when there is none or
-         * more than one.
+         * The JobLauncher that runs the job with JobLauncher.run, instead of
+         * the jobOperator or jobLauncher of the component. Only used when no
+         * jobOperator is set on the endpoint. When the endpoint and the
+         * component set no jobOperator and no jobLauncher, the endpoint uses
+         * the single JobLauncher of the registry (a JobOperator bean is also a
+         * JobLauncher), and fails to start when there is none or more than one.
+         * Deprecation note: Use jobOperator, JobLauncher is deprecated for
+         * removal in Spring Batch 6.
          * 
          * The option is a:
          * <code>org.springframework.batch.core.launch.JobLauncher</code> type.
@@ -94,15 +98,20 @@ public interface SpringBatchEndpointBuilderFactory {
          * @param jobLauncher the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default SpringBatchEndpointBuilder jobLauncher(org.springframework.batch.core.launch.JobLauncher jobLauncher) {
             doSetProperty("jobLauncher", jobLauncher);
             return this;
         }
         /**
-         * The JobLauncher that runs the job, instead of the jobLauncher of the
-         * component. When neither is set, the endpoint uses the single
-         * JobLauncher of the registry and fails to start when there is none or
-         * more than one.
+         * The JobLauncher that runs the job with JobLauncher.run, instead of
+         * the jobOperator or jobLauncher of the component. Only used when no
+         * jobOperator is set on the endpoint. When the endpoint and the
+         * component set no jobOperator and no jobLauncher, the endpoint uses
+         * the single JobLauncher of the registry (a JobOperator bean is also a
+         * JobLauncher), and fails to start when there is none or more than one.
+         * Deprecation note: Use jobOperator, JobLauncher is deprecated for
+         * removal in Spring Batch 6.
          * 
          * The option will be converted to a
          * <code>org.springframework.batch.core.launch.JobLauncher</code> type.
@@ -112,8 +121,49 @@ public interface SpringBatchEndpointBuilderFactory {
          * @param jobLauncher the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default SpringBatchEndpointBuilder jobLauncher(String jobLauncher) {
             doSetProperty("jobLauncher", jobLauncher);
+            return this;
+        }
+        /**
+         * The JobOperator that starts the job with JobOperator.start, instead
+         * of the jobLauncher of the endpoint and the jobOperator or jobLauncher
+         * of the component. Only used when it is set. Note that
+         * JobOperator.start of Spring Batch ignores the job parameters (the
+         * message headers) of a job that has a JobParametersIncrementer, and
+         * starts the next instance of that job instead.
+         * 
+         * The option is a:
+         * <code>org.springframework.batch.core.launch.JobOperator</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param jobOperator the value to set
+         * @return the dsl builder
+         */
+        default SpringBatchEndpointBuilder jobOperator(org.springframework.batch.core.launch.JobOperator jobOperator) {
+            doSetProperty("jobOperator", jobOperator);
+            return this;
+        }
+        /**
+         * The JobOperator that starts the job with JobOperator.start, instead
+         * of the jobLauncher of the endpoint and the jobOperator or jobLauncher
+         * of the component. Only used when it is set. Note that
+         * JobOperator.start of Spring Batch ignores the job parameters (the
+         * message headers) of a job that has a JobParametersIncrementer, and
+         * starts the next instance of that job instead.
+         * 
+         * The option will be converted to a
+         * <code>org.springframework.batch.core.launch.JobOperator</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param jobOperator the value to set
+         * @return the dsl builder
+         */
+        default SpringBatchEndpointBuilder jobOperator(String jobOperator) {
+            doSetProperty("jobOperator", jobOperator);
             return this;
         }
         /**

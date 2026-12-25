@@ -4695,6 +4695,13 @@ credentials of that client, unless the `region` option or the credentials option
 client used the region and the credentials chain of the AWS SDK default, which could be another region or account than
 the EventBridge client. Set these options on the endpoint if the SQS client must use other ones.
 
+=== camel-spring-batch - the jobLauncher option is deprecated in favour of jobOperator
+
+Spring Batch 6 deprecates `JobLauncher` for removal, so the `jobLauncher` option of the component and the endpoint is
+deprecated in favour of the new `jobOperator` option, which is only used when it is set; note that
+`JobOperator.start` ignores the job parameters (the message headers) of a job that has a `JobParametersIncrementer`,
+and starts the next instance of that job instead.
+
 === camel-pg-replication-slot - a negative statusInterval fails at startup
 
 The endpoint now fails to start with an `IllegalArgumentException` when the `statusInterval` option is negative, such
