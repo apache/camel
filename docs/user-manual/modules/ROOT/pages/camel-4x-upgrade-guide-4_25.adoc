@@ -5000,3 +5000,13 @@ The `configurationFile` of the component no longer replaces the JVM-wide standar
 An `exitValues` option that is not a comma-separated list of integers now fails the endpoint at startup. Before, the
 endpoint started and every message failed with a `NumberFormatException`. Spaces around the values are allowed now,
 for example `exitValues=0, 1`.
+
+=== camel-quartz - the endpoint option prefixJobNameWithEndpointId applies to that endpoint only
+
+Setting `prefixJobNameWithEndpointId` on a quartz endpoint no longer sets the option of the component. Before, the
+quartz endpoints created after it also got the endpoint id as prefix of their trigger and job names. Now only that
+endpoint does, and the other endpoints use the option of the component (default `false`). A job name stored in a
+persistent job store can therefore be different. Set `prefixJobNameWithEndpointId=true` on the quartz component to
+prefix the names of all the endpoints.
+
+The endpoint option `autoStartScheduler` is deprecated: the scheduler is shared by all quartz endpoints, so it always set the option of the component; configure `autoStartScheduler` on the quartz component instead.
