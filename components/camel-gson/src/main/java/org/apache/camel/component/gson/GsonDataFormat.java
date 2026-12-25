@@ -212,10 +212,17 @@ public class GsonDataFormat extends ServiceSupport
             // fallback to input stream
             InputStream is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
             Reader r = new InputStreamReader(is);
-            if (unmarshalGenericType == null) {
-                return gson.fromJson(r, clazz);
-            } else {
-                return gson.fromJson(r, unmarshalGenericType);
+            try {
+                if (unmarshalGenericType == null) {
+                    return gson.fromJson(r, clazz);
+                } else {
+                    return gson.fromJson(r, unmarshalGenericType);
+                }
+            } finally {
+                if (is != null && is != body) {
+                    // the type converter gave this stream to this method, so this method closes it
+                    IOHelper.close(is, "input stream");
+                }
             }
         }
     }

@@ -20,6 +20,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 
 import org.w3c.dom.Document;
@@ -138,7 +139,7 @@ public class ExpressionComparatorTest extends ContextTestSupport {
     public void testDomDocumentsAreComparedByTheirTextContent() {
         Document a1 = context.getTypeConverter().convertTo(Document.class, "<order>A1</order>");
         Document a10 = context.getTypeConverter().convertTo(Document.class, "<order>A10</order>");
-        // the second rule is for a NodeList, and a DOM node from the parser of the JDK is one
+        // the third rule is for a NodeList, and a DOM node from the parser of the JDK is one
         assumeTrue(a1 instanceof NodeList, "This DOM node is no NodeList");
 
         assertOrdered(byBody, createExchangeWithBody(a1), createExchangeWithBody(a10));
@@ -193,6 +194,55 @@ public class ExpressionComparatorTest extends ContextTestSupport {
         Exchange ten = createExchangeWithBody("10");
 
         assertOrdered(byBody, nine, ten);
+    }
+
+    @Test
+    public void testNumbersAreComparedWithTheirDecimals() {
+        // each pair converts to the Long value 1
+        assertOrdered(byBody, createExchangeWithBody(1.2), createExchangeWithBody(1.9));
+        assertOrdered(byBody, createExchangeWithBody(1.2f), createExchangeWithBody(1.9f));
+        assertOrdered(byBody, createExchangeWithBody(new BigDecimal("1.2")), createExchangeWithBody(new BigDecimal("1.9")));
+    }
+
+    @Test
+    public void testNumbersOfDifferentTypesAreComparedWithTheirDecimals() {
+        // each pair converts to the Long value 2
+        assertOrdered(byBody, createExchangeWithBody(2), createExchangeWithBody(2.5));
+        assertOrdered(byBody, createExchangeWithBody(2L), createExchangeWithBody(2.5f));
+        assertOrdered(byBody, createExchangeWithBody(new BigDecimal("2.25")), createExchangeWithBody(2.5));
+    }
+
+    @Test
+    public void testNumbersWithTheSameValueAreEqual() {
+        Exchange two = createExchangeWithBody(2);
+        Exchange twoAsDouble = createExchangeWithBody(2.0);
+        Exchange scaleOne = createExchangeWithBody(new BigDecimal("2.5"));
+        Exchange scaleTwo = createExchangeWithBody(new BigDecimal("2.50"));
+
+        // the types of the two numbers differ, or their scale
+        assertEquals(0, byBody.compare(two, twoAsDouble));
+        assertEquals(0, byBody.compare(twoAsDouble, two));
+        assertEquals(0, byBody.compare(scaleOne, scaleTwo));
+        assertEquals(0, byBody.compare(scaleTwo, scaleOne));
+    }
+
+    @Test
+    public void testWholeNumbersAreComparedByTheirValues() {
+        assertOrdered(byBody, createExchangeWithBody(9), createExchangeWithBody(10));
+        assertOrdered(byBody, createExchangeWithBody(9L), createExchangeWithBody(10));
+    }
+
+    @Test
+    public void testStringsWithDecimalsAreComparedAsText() {
+        // a String is no Number, and these two do not convert to a Long
+        assertOrdered(byBody, createExchangeWithBody("10.5"), createExchangeWithBody("9.5"));
+    }
+
+    @Test
+    public void testANumberAndAStringWithAWholeNumberAreComparedAsNumbers() {
+        // as texts, 10 would come before 9
+        assertOrdered(byBody, createExchangeWithBody(9), createExchangeWithBody("10"));
+        assertOrdered(byBody, createExchangeWithBody("9"), createExchangeWithBody(10));
     }
 
     @Test

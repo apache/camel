@@ -14,9 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.dsl.jbang.core.commands.tui.diagram;
+package org.apache.camel.diagram;
 
-import org.apache.camel.diagram.RouteDiagramLayoutEngine;
+import java.util.function.Function;
+
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.LayoutNode;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.LayoutRoute;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.TreeNode;
@@ -73,7 +74,55 @@ public enum RouteDensity {
      * wider than a detailed one, which wraps its text on three.
      */
     public int boxWidth() {
-        return this == COMPACT ? 220 : RouteDiagramLayoutEngine.DEFAULT_BOX_WIDTH;
+        return boxWidth(RouteDiagramLayoutEngine.DEFAULT_BOX_WIDTH);
+    }
+
+    /**
+     * The width the engine lays a step out with when a detailed step is the given width: a compact step is wider in the
+     * same proportion as {@link #boxWidth()}.
+     */
+    public int boxWidth(int detailedWidth) {
+        return this == COMPACT ? detailedWidth * 220 / RouteDiagramLayoutEngine.DEFAULT_BOX_WIDTH : detailedWidth;
+    }
+
+    /** The zoom that picks for each route the most detailed density in which it fits a number of rows. */
+    public static final String FIT = "fit";
+
+    /**
+     * The density of a level by its name (detailed, compact, bare or overview), case ignored.
+     *
+     * @throws IllegalArgumentException when it is not the name of a density
+     */
+    public static RouteDensity of(String name) {
+        for (RouteDensity d : values()) {
+            if (d.label.equalsIgnoreCase(name)) {
+                return d;
+            }
+        }
+        throw new IllegalArgumentException(
+                "Unknown zoom: " + name + " (use detailed, compact, bare, overview or " + FIT + ")");
+    }
+
+    /**
+     * A route laid out at the most detailed density in which it is not taller than the given rows, or at the overview
+     * when none is. A density is laid out only when the one before it is too tall.
+     *
+     * @param  layout  lays out the route at a density, its steps placed on the rows of the density
+     * @param  maxRows the rows the route should fit in
+     * @return         the route laid out, and the density it was laid out with
+     */
+    public static Fitted fit(Function<RouteDensity, LayoutRoute> layout, int maxRows) {
+        RouteDensity d = DETAILED;
+        LayoutRoute lr = layout.apply(d);
+        while (d != OVERVIEW && rows(lr) > maxRows) {
+            d = d.zoomOut();
+            lr = layout.apply(d);
+        }
+        return new Fitted(lr, d);
+    }
+
+    /** A route laid out by {@link #fit}, and the density it fits at. */
+    public record Fitted(LayoutRoute layout, RouteDensity density) {
     }
 
     /** Where the density is among the levels, counted up as + zooms in: bare 1/3, compact 2/3, detailed 3/3. */

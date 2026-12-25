@@ -307,6 +307,52 @@ route1
 └──────────────────────┘
 ----
 
+== Zoom Levels of a Text Diagram
+
+A large route makes a long text diagram. The `ascii` and `unicode` diagrams of a route can be drawn at the zoom levels
+of the diagram of `camel tui`, so a large route fits a terminal, or the answer of an AI agent:
+
+* `detailed` (the default): a box per step, with up to three lines of text
+* `compact`: a box per step with one line of text, the steps closer together
+* `bare`: no boxes, each step a mark and its text on one row (`▶` the from, `◆` a step with steps in it, `◇` a branch,
+`●` a step; in `ascii` `>`, `#`, `?` and `*`), the branches side by side
+* `overview`: each step a cell, to see the shape of a large route
+* `fit`: for each route the most detailed level in which it fits a number of rows
+
+[source,bash]
+----
+camel cmd route-diagram orders.camel.yaml --theme=unicode --zoom=bare
+----
+
+[source,text]
+----
+    orders (orders.camel.yaml)
+
+                        ▶ from[file:inbox]
+                        │
+                        ◆ choice
+                        │
+      ┌─────────────────┴─────────────────┐
+      ◇ when                              ◇ otherwise
+      │                                   │
+      ● to[kafka:big]                     ● to[kafka:small]
+                        │
+                        │
+                        ◆ split
+                        │
+                        ● log
+                        │
+                        │
+                        ● to[direct:archive]
+----
+
+The same route takes 57 rows detailed, 37 compact, 21 bare and 16 at the overview. With `--zoom=fit` each route is drawn
+at the most detailed level in which it fits the rows of `--rows`: by default the height of the terminal, or 40 rows
+when the diagram is written to a file. The error handling of a route (`--errors`) zooms with it.
+
+The `camel_render_route_diagram` MCP tool takes the same `zoom` and `rows`, and the developer console takes
+`?format=unicode&zoom=bare` (or `zoom=fit&rows=30`). An image is drawn detailed.
+
 == Error Handling in the Topology
 
 A topology diagram draws the happy path: how routes call each other. The error handling, the routes reached only

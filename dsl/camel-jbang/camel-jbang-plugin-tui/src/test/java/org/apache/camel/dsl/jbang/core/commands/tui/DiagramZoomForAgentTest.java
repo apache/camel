@@ -19,7 +19,7 @@ package org.apache.camel.dsl.jbang.core.commands.tui;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.apache.camel.dsl.jbang.core.commands.tui.diagram.RouteDensity;
+import org.apache.camel.diagram.RouteDensity;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 

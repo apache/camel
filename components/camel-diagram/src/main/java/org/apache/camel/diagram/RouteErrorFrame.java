@@ -145,8 +145,22 @@ public record RouteErrorFrame(int topY, int bottomY, List<String> lines) {
     public static LayoutRoute layout(
             RouteDiagramLayoutEngine engine, RouteInfo route, int startY, boolean errors, Set<String> highlighted,
             List<ErrorPath> paths, LineStyle style, int rowHeight) {
+        return layout(engine, route, startY, errors, highlighted, paths, style, rowHeight, RouteDensity.DETAILED);
+    }
+
+    /**
+     * Lays out a route as {@link #layout(RouteDiagramLayoutEngine, RouteInfo, int, boolean, Set, List, LineStyle, int)}
+     * does, its steps and the steps of its error handling placed on the rows of the density: a text diagram zooms out
+     * with the error frame.
+     *
+     * @param density the zoom level of a text diagram; an image is laid out detailed
+     */
+    public static LayoutRoute layout(
+            RouteDiagramLayoutEngine engine, RouteInfo route, int startY, boolean errors, Set<String> highlighted,
+            List<ErrorPath> paths, LineStyle style, int rowHeight, RouteDensity density) {
         Split split = split(route);
         LayoutRoute lr = engine.layoutRoute(split.happy(), startY);
+        density.apply(lr);
         if (errors || steppedInto(split.blocks(), highlighted)) {
             List<String> lines = new ArrayList<>();
             // first the error handler of the route: where its failures go, after how many redeliveries (CAMEL-28482)
@@ -159,7 +173,7 @@ public record RouteErrorFrame(int topY, int bottomY, List<String> lines) {
                 });
             }
             lines.addAll(lines(route.routeId, paths, style));
-            add(engine, lr, split.blocks(), lines, rowHeight);
+            add(engine, lr, split.blocks(), lines, rowHeight, density);
         }
         return lr;
     }
@@ -188,6 +202,17 @@ public record RouteErrorFrame(int topY, int bottomY, List<String> lines) {
      */
     public static RouteErrorFrame add(
             RouteDiagramLayoutEngine engine, LayoutRoute lr, List<RouteInfo> blocks, List<String> lines, int rowHeight) {
+        return add(engine, lr, blocks, lines, rowHeight, RouteDensity.DETAILED);
+    }
+
+    /**
+     * Lays out the error handling of a route below its own steps, as
+     * {@link #add(RouteDiagramLayoutEngine, LayoutRoute, List, List, int)} does, the steps of its onException blocks
+     * placed on the rows of the density.
+     */
+    public static RouteErrorFrame add(
+            RouteDiagramLayoutEngine engine, LayoutRoute lr, List<RouteInfo> blocks, List<String> lines, int rowHeight,
+            RouteDensity density) {
         if (blocks.isEmpty() && lines.isEmpty()) {
             return null;
         }
@@ -195,6 +220,7 @@ public record RouteErrorFrame(int topY, int bottomY, List<String> lines) {
         int y = top + (lines.size() + 1) * rowHeight;
         for (RouteInfo block : blocks) {
             LayoutRoute b = engine.layoutRoute(block, y);
+            density.apply(b);
             lr.nodes.addAll(b.nodes);
             lr.maxX = Math.max(lr.maxX, b.maxX);
             // the body types of a block are drawn with those of the route

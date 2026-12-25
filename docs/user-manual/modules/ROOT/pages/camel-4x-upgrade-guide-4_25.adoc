@@ -587,8 +587,9 @@ sent.
 
 The default result type of an XPath expression is `NodeList`. In batch mode, the
 xref:components:eips:resequence-eip.adoc[Resequence EIP] could order such values by their `hashCode`. So the messages
-could leave the Resequencer in any order. The batch Resequencer still compares two values that both convert to a `Long`
-by these `Long` values. Otherwise, it now compares two `NodeList` values by their texts, when both have a text:
+could leave the Resequencer in any order. The batch Resequencer still compares two `NodeList` values that both convert
+to a `Long` by these `Long` values. Otherwise, it now compares two `NodeList` values by their texts, when both have a
+text:
 
 * The text of a `NodeList` of elements is the joined text content of the elements.
   The same holds for a DOM `Element` that is a `NodeList` itself, and a `Document` counts as its root element.
@@ -608,6 +609,22 @@ select the attribute, as in `/order/@id`.
 
 `MockEndpoint.expectsAscending`, `expectsDescending`, `assertMessagesAscending` and `assertMessagesDescending` compare
 the values in the same way. So they can fail for two messages whose `NodeList` values have the same text.
+
+=== camel-core - Resequence EIP and camel-mock: two numbers are compared with their decimals
+
+In batch mode, the xref:components:eips:resequence-eip.adoc[Resequence EIP] took the `Double` values 1.2 and 1.9 as
+equal. It compared their `Long` values, and both are 1. Without `allowDuplicates`, a batch could keep only the first of
+two such messages. With `allowDuplicates`, a batch kept them in their order of arrival.
+
+The batch Resequencer now compares two `Number` values with their decimals, so 1.2 and 1.9 are no longer equal. It
+compares two `String` values, and a number with a `String`, as before. It still compares the `String` values `9.5` and
+`10.5` as texts, and as a text `10.5` is less than `9.5`. To order such values as numbers, convert them in the
+expression, as in `header("price").convertTo(Double.class)`. To ignore the decimals of numbers, convert them to `Long`
+values, as in `header("price").convertTo(Long.class)`.
+
+`MockEndpoint.expectsAscending`, `expectsDescending`, `assertMessagesAscending` and `assertMessagesDescending` compare
+the values in the same way. These checks fail when they compare two equal values, so `expectsAscending` could fail for
+1.2 followed by 1.9. Now 1.2 followed by 1.9 counts as ascending.
 
 === camel-opentelemetry-metrics - a summary value that does not give a number fails the exchange
 
@@ -1325,9 +1342,6 @@ compare the first two messages with each other. So these checks could pass when 
 wrong order, or had equal values. The checks no longer skip this pair. So a test that passed with such messages can
 start to fail.
 
-The checks compare two values that both convert to a `Long` by these `Long` values. So the `Double` values 1.2 and 1.9
-count as equal, now for the first two messages too.
-
 === camel-mock - expectedBodyReceived() fails when a predicate is added to it
 
 A predicate added to `MockEndpoint.expectedBodyReceived()` was never checked. For example,
@@ -1565,6 +1579,14 @@ back to `KeyPairGenerator.initialize(256, random)` when an algorithm has no defa
 Calling key generation without an explicit `parameterSpec` for algorithms without a default parameter set (for example
 `EC`) now throws an `IllegalArgumentException`. In addition, `KeyLifecycleManager.rotateKey` now rejects calls where
 `oldKeyId` equals `newKeyId`.
+
+`KeyLifecycleManager.rotateKey`, and so the `rotateKey` operation and the `KeyRotationScheduler`, now generates the new
+key with the parameter set of the old key. Before, the new key always got the default parameter set of the algorithm: an
+`ML-DSA-87` key was replaced by an `ML-DSA-44` key, and an `ML-KEM-1024` key by an `ML-KEM-768` key. Check the keys that
+were rotated with an earlier version. The managers now read the old key pair to rotate it, so the credentials used for
+rotation need read access to it. When the old key pair cannot be loaded, or its parameter set cannot be determined,
+`rotateKey` now fails and leaves the old key as it is. The stateful algorithms (XMSS, XMSSMT, LMS, HSS) still get their
+default parameter set.
 
 === camel-pqc - HashicorpVaultKeyLifecycleManager namespace path consistency
 
@@ -4689,6 +4711,18 @@ as is.
 When the `CamelHwCloudSmnSubject` exchange property is not set, the message is published without a subject. Before,
 the producer sent the text `DEFAULT_SUBJECT` as the subject. Set the property to keep a subject on your messages.
 
+=== camel-fastjson, camel-grok, camel-gson and camel-snakeyaml - unmarshal closes the InputStream converted from the body
+
+For a body such as a `File`, these data formats ask the type converter for an `InputStream`. They did not close this
+stream. For a `File` body, the file could stay open, at least until a garbage collection.
+
+These data formats now close the stream, also after a failed unmarshal, unless it is the body itself. A body that is
+itself an `InputStream` belongs to the caller, and nothing changes for it.
+
+Some bodies can hold the stream that the type converter returns, such as a `StreamSource` when stream caching is off. A
+later read of such a body can now fail, as the stream is closed. Before, it could return only what the data format had
+not read.
+
 === camel-dataformat - a DataFormat bean of the same name configures the endpoint
 
 A `dataformat:` endpoint for a built-in data format, such as `dataformat:csv:marshal`, now always copies the options
@@ -5483,6 +5517,10 @@ and `INVALIDATE_ALL` convert each key of the `CamelCaffeineKeys` header to a `St
 put into a shared cache with a key of another type (such as an `Integer`) is no longer found or removed by these
 actions, and the `CacheLoader` of `caffeine-loadcache` gets `String` keys on `GET_ALL`. Use `String` keys for entries
 that routes read or remove.
+
+=== camel-google-sheets - the service URL of google-sheets-stream has no application name
+
+The service URL of a `google-sheets-stream` endpoint, as shown for example by the endpoint service registry, is now `sheets-stream:<spreadsheetId>`. Before, it was `sheets-stream:<applicationName>:<spreadsheetId>`, with the text `null` when the optional `applicationName` was not set.
 
 === camel-google-mail - the service URL of google-mail-stream has no application name
 

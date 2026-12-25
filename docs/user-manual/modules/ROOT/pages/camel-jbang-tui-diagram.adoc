@@ -88,6 +88,11 @@ steps the route has, so you can tell a large route at a glance, and how many of 
 (`· 38 steps · 12 folded`). Zooming keeps the selected step selected, on the same row of the screen, and the Info panel
 has the whole text of the selected step at every level.
 
+The levels are not only for the terminal UI: `camel cmd route-diagram --theme=unicode --zoom=bare` (or `--zoom=fit`)
+prints a route at the same level, and the `camel_render_route_diagram` MCP tool and the `route-diagram` developer
+console take a `zoom` too, so an AI agent can show a large route in its answer. See
+xref:next@components:others:diagram.adoc#_zoom_levels_of_a_text_diagram[Zoom Levels of a Text Diagram].
+
 The topology zooms the same way, down to bare (a route is its name), which helps when it has many routes, such as with the utility routes shown: a compact
 route is a box of one line with its count in the border, a bare route a mark in the colour of its group, its name and
 its count on one row, and the layers come closer together and the boxes narrower. With fit, the topology takes the most
