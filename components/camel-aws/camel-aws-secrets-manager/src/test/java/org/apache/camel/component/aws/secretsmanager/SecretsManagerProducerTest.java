@@ -305,6 +305,123 @@ public class SecretsManagerProducerTest extends CamelTestSupport {
     }
 
     @Test
+    public void batchGetSecretAcceptsAListOfSecretIds() {
+        when(client.batchGetSecretValue(any(BatchGetSecretValueRequest.class)))
+                .thenReturn(BatchGetSecretValueResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, List.of("a", "b"));
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<BatchGetSecretValueRequest> captor = ArgumentCaptor.forClass(BatchGetSecretValueRequest.class);
+        verify(client).batchGetSecretValue(captor.capture());
+        assertEquals(List.of("a", "b"), captor.getValue().secretIdList());
+    }
+
+    @Test
+    public void batchGetSecretAcceptsAnArrayOfSecretIds() {
+        when(client.batchGetSecretValue(any(BatchGetSecretValueRequest.class)))
+                .thenReturn(BatchGetSecretValueResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, new String[] { "a", "b" });
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<BatchGetSecretValueRequest> captor = ArgumentCaptor.forClass(BatchGetSecretValueRequest.class);
+        verify(client).batchGetSecretValue(captor.capture());
+        assertEquals(List.of("a", "b"), captor.getValue().secretIdList());
+    }
+
+    @Test
+    public void batchGetSecretTrimsListElementsAndSkipsNullAndBlankOnes() {
+        when(client.batchGetSecretValue(any(BatchGetSecretValueRequest.class)))
+                .thenReturn(BatchGetSecretValueResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, Arrays.asList(" a ", null, " "));
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<BatchGetSecretValueRequest> captor = ArgumentCaptor.forClass(BatchGetSecretValueRequest.class);
+        verify(client).batchGetSecretValue(captor.capture());
+        assertEquals(List.of("a"), captor.getValue().secretIdList());
+    }
+
+    @Test
+    public void batchGetSecretKeepsDuplicateSecretIdsOfAList() {
+        when(client.batchGetSecretValue(any(BatchGetSecretValueRequest.class)))
+                .thenReturn(BatchGetSecretValueResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, List.of("a", "a"));
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<BatchGetSecretValueRequest> captor = ArgumentCaptor.forClass(BatchGetSecretValueRequest.class);
+        verify(client).batchGetSecretValue(captor.capture());
+        assertEquals(List.of("a", "a"), captor.getValue().secretIdList());
+    }
+
+    @Test
+    public void batchGetSecretWithAnEmptyListSaysTheSecretIdsAreMissing() {
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, List.of());
+        });
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertEquals("Secret Ids must be specified", exchange.getException().getMessage());
+        verify(client, never()).batchGetSecretValue(any(BatchGetSecretValueRequest.class));
+    }
+
+    @Test
+    public void batchGetSecretWithOnlyNullAndBlankListElementsSaysTheSecretIdsAreMissing() {
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, Arrays.asList(null, " "));
+        });
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertEquals("Secret Ids must be specified", exchange.getException().getMessage());
+        verify(client, never()).batchGetSecretValue(any(BatchGetSecretValueRequest.class));
+    }
+
+    @Test
+    public void batchGetSecretAcceptsTheSecretIdsAsBytes() {
+        when(client.batchGetSecretValue(any(BatchGetSecretValueRequest.class)))
+                .thenReturn(BatchGetSecretValueResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, "a, b".getBytes());
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<BatchGetSecretValueRequest> captor = ArgumentCaptor.forClass(BatchGetSecretValueRequest.class);
+        verify(client).batchGetSecretValue(captor.capture());
+        assertEquals(List.of("a", "b"), captor.getValue().secretIdList());
+    }
+
+    @Test
+    public void batchGetSecretWithANestedListOfSecretIdsFailsWithAClearMessage() {
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, List.of(List.of("a")));
+        });
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        String msg = exchange.getException().getMessage();
+        assertTrue(msg.contains(SecretsManagerConstants.SECRET_IDS), msg);
+        verify(client, never()).batchGetSecretValue(any(BatchGetSecretValueRequest.class));
+    }
+
+    @Test
     public void replicateSecretToRegionsTrimsTheRegionsAndSkipsEmptyOnes() {
         when(client.replicateSecretToRegions(any(ReplicateSecretToRegionsRequest.class)))
                 .thenReturn(ReplicateSecretToRegionsResponse.builder().build());
