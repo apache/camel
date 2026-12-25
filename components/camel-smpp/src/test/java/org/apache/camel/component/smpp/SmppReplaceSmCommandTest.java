@@ -138,6 +138,22 @@ public class SmppReplaceSmCommandTest {
     }
 
     @Test
+    public void executeWithScheduleDeliveryTimeAsString() throws Exception {
+        Exchange exchange = new DefaultExchange(new DefaultCamelContext(), ExchangePattern.InOut);
+        exchange.getIn().setHeader(SmppConstants.COMMAND, "ReplaceSm");
+        exchange.getIn().setHeader(SmppConstants.ID, "1");
+        exchange.getIn().setHeader(SmppConstants.SCHEDULE_DELIVERY_TIME, "000000010000000R"); // in one hour
+        exchange.getIn().setBody("new short message body");
+
+        command.execute(exchange);
+
+        verify(session).replaceShortMessage(eq("1"), eq(TypeOfNumber.UNKNOWN), eq(NumberingPlanIndicator.UNKNOWN), eq("1616"),
+                eq("000000010000000R"), (String) isNull(),
+                eq(new RegisteredDelivery(SMSCDeliveryReceipt.SUCCESS_FAILURE)), eq((byte) 0),
+                eq("new short message body".getBytes()));
+    }
+
+    @Test
     public void bodyWithSmscDefaultDataCodingNarrowedToCharset() throws Exception {
         final int dataCoding = 0x00; /* SMSC-default */
         byte[] body = { (byte) 0xFF, 'A', 'B', (byte) 0x00, (byte) 0xFF, (byte) 0x7F, 'C', (byte) 0xFF };

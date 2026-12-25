@@ -2056,13 +2056,13 @@ public class Run extends CamelCommand implements CommandLifecycle {
 
         @Deprecated
         @Option(name = "health", hasValue = false,
-                description = "Deprecated: use --observe instead. Health check at /q/health on local HTTP server (port 8080 by default)",
+                description = "Deprecated: use --observe instead. Health check at /observe/health on local HTTP server (port 8080 by default)",
                 defaultValue = "false")
         boolean health;
 
         @Deprecated
         @Option(name = "metrics", hasValue = false,
-                description = "Deprecated: use --observe instead. Metrics (Micrometer and Prometheus) at /q/metrics on local HTTP server (port 8080 by default)",
+                description = "Deprecated: use --observe instead. Metrics (Micrometer and Prometheus) at /observe/metrics on local HTTP server (port 8080 by default)",
                 defaultValue = "false")
         boolean metrics;
 

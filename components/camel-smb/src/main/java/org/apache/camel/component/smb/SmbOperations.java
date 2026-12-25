@@ -371,6 +371,9 @@ public class SmbOperations implements SmbFileOperations {
                     }
                 }
             }
+        } catch (SMBApiException e) {
+            // the server refused to open the file, for example with a sharing violation while it is still written
+            throw renameFailure("Failed to rename file: " + from + " to: " + to, e);
         } catch (SMBRuntimeException smbre) {
             safeDisconnect(smbre);
             throw smbre;
@@ -385,9 +388,21 @@ public class SmbOperations implements SmbFileOperations {
             LOG.debug("Renamed file: {} to: {} using atomic rename", src.getUncPath(), to);
             return true;
         } catch (SMBRuntimeException e) {
-            throw new GenericFileOperationFailedException(
-                    "Failed to rename file: " + src.getUncPath() + " to: " + to + " using atomic rename", e);
+            throw renameFailure("Failed to rename file: " + src.getUncPath() + " to: " + to + " using atomic rename", e);
         }
+    }
+
+    /**
+     * The failure of a rename. When the server answered with an error status ({@link SMBApiException}, such as a
+     * sharing violation while the file is still written), the cause is an {@link IOException} that wraps it, as for the
+     * file component: readLock=rename then tries the rename again until readLockTimeout, instead of failing on the
+     * first attempt.
+     */
+    private static GenericFileOperationFailedException renameFailure(String message, Exception e) {
+        if (e instanceof SMBApiException) {
+            return new GenericFileOperationFailedException(message, new IOException(e.getMessage(), e));
+        }
+        return new GenericFileOperationFailedException(message, e);
     }
 
     public boolean copyAndDeleteRenameStrategy(File src, String to) throws SMBApiException {
@@ -401,7 +416,7 @@ public class SmbOperations implements SmbFileOperations {
             LOG.debug("Renamed file: {} to: {} using copy+delete strategy", src.getUncPath(), to);
             return true;
         } catch (Exception e) {
-            throw new GenericFileOperationFailedException(
+            throw renameFailure(
                     "Failed to rename file: " + src.getUncPath() + " to: " + to + " using copy+delete strategy", e);
         }
     }
@@ -717,14 +732,16 @@ public class SmbOperations implements SmbFileOperations {
         // In order to provide append option, we need to use offset / write with shareFile rather
         // than with outputstream
         int buffer = endpoint.getBufferSize();
-        long fileOffset;
+        // the end of the file is read once (0 for a new or overridden file), and the offset is then advanced by each
+        // write, rather than asking the server for each buffer
+        long fileOffset = share.getFileInformation(fileName)
+                .getStandardInformation().getEndOfFile();
 
         byte[] byteBuffer = new byte[buffer];
         int length;
         while ((length = is.read(byteBuffer)) > 0) {
-            fileOffset = share.getFileInformation(fileName)
-                    .getStandardInformation().getEndOfFile();
             shareFile.write(byteBuffer, fileOffset, 0, length);
+            fileOffset += length;
         }
     }
 

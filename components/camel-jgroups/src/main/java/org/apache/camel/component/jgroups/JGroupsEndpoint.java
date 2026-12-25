@@ -37,6 +37,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.DeserializationFilterHelper;
 import org.jgroups.JChannel;
 import org.jgroups.Message;
+import org.jgroups.Receiver;
 import org.jgroups.View;
 import org.jgroups.protocols.ASYM_ENCRYPT;
 import org.jgroups.protocols.AUTH;
@@ -302,7 +303,7 @@ public class JGroupsEndpoint extends DefaultEndpoint {
     public void connect() throws Exception {
         LOG.trace("Connecting JGroups Channel {}", getEndpointUri());
         if (!isOwnChannel()) {
-            ((JGroupsComponent) getComponent()).connectSharedChannel(resolvedChannel, clusterName);
+            ((JGroupsComponent) getComponent()).connectSharedChannel(resolvedChannel, clusterName, getEndpointUri());
             return;
         }
         connectLock.lock();
@@ -312,6 +313,24 @@ public class JGroupsEndpoint extends DefaultEndpoint {
             connectCount++;
         } finally {
             connectLock.unlock();
+        }
+    }
+
+    /**
+     * Adds the receiver of a consumer to the channel of this endpoint, which passes each message and view to the
+     * consumers of all the endpoints that use the channel.
+     */
+    void addReceiver(Receiver receiver) {
+        ((JGroupsComponent) getComponent()).addReceiver(resolvedChannel, receiver);
+    }
+
+    /**
+     * Removes the receiver of a consumer from the channel of this endpoint.
+     */
+    void removeReceiver(Receiver receiver) {
+        JChannel ch = resolvedChannel;
+        if (ch != null) {
+            ((JGroupsComponent) getComponent()).removeReceiver(ch, receiver);
         }
     }
 
