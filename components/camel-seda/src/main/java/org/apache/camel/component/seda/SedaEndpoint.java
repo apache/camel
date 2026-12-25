@@ -104,6 +104,9 @@ public class SedaEndpoint extends DefaultEndpoint
     @UriParam(label = "advanced", defaultValue = "100",
               description = "Not used by this endpoint: browsing it returns all the messages waiting in the queue. The value is"
                             + " only shown as the browse limit in JMX.")
+    @Metadata(deprecationNote = "Has no effect on this endpoint. Browsing always returns "
+                                + "all messages waiting in the queue.")
+    @Deprecated
     private int browseLimit = 100;
 
     @UriParam(label = "consumer", defaultValue = "1",
@@ -483,7 +486,7 @@ public class SedaEndpoint extends DefaultEndpoint
     }
 
     @Override
-    @ManagedAttribute(description = "Maximum number of messages to browse by default")
+    @ManagedAttribute(description = "Not used by this endpoint (deprecated): browsing returns all messages in the queue")
     public int getBrowseLimit() {
         return browseLimit;
     }

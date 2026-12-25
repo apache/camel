@@ -445,7 +445,8 @@ public interface StubEndpointBuilderFactory {
         /**
          * Not used by this endpoint: browsing it returns all the messages
          * waiting in the queue. The value is only shown as the browse limit in
-         * JMX.
+         * JMX. Deprecation note: Has no effect on this endpoint. Browsing
+         * always returns all messages waiting in the queue.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -455,6 +456,7 @@ public interface StubEndpointBuilderFactory {
          * @param browseLimit the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedStubEndpointConsumerBuilder browseLimit(int browseLimit) {
             doSetProperty("browseLimit", browseLimit);
             return this;
@@ -462,7 +464,8 @@ public interface StubEndpointBuilderFactory {
         /**
          * Not used by this endpoint: browsing it returns all the messages
          * waiting in the queue. The value is only shown as the browse limit in
-         * JMX.
+         * JMX. Deprecation note: Has no effect on this endpoint. Browsing
+         * always returns all messages waiting in the queue.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -472,6 +475,7 @@ public interface StubEndpointBuilderFactory {
          * @param browseLimit the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedStubEndpointConsumerBuilder browseLimit(String browseLimit) {
             doSetProperty("browseLimit", browseLimit);
             return this;
@@ -919,7 +923,8 @@ public interface StubEndpointBuilderFactory {
         /**
          * Not used by this endpoint: browsing it returns all the messages
          * waiting in the queue. The value is only shown as the browse limit in
-         * JMX.
+         * JMX. Deprecation note: Has no effect on this endpoint. Browsing
+         * always returns all messages waiting in the queue.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -929,6 +934,7 @@ public interface StubEndpointBuilderFactory {
          * @param browseLimit the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedStubEndpointProducerBuilder browseLimit(int browseLimit) {
             doSetProperty("browseLimit", browseLimit);
             return this;
@@ -936,7 +942,8 @@ public interface StubEndpointBuilderFactory {
         /**
          * Not used by this endpoint: browsing it returns all the messages
          * waiting in the queue. The value is only shown as the browse limit in
-         * JMX.
+         * JMX. Deprecation note: Has no effect on this endpoint. Browsing
+         * always returns all messages waiting in the queue.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -946,6 +953,7 @@ public interface StubEndpointBuilderFactory {
          * @param browseLimit the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedStubEndpointProducerBuilder browseLimit(String browseLimit) {
             doSetProperty("browseLimit", browseLimit);
             return this;
@@ -1091,7 +1099,8 @@ public interface StubEndpointBuilderFactory {
         /**
          * Not used by this endpoint: browsing it returns all the messages
          * waiting in the queue. The value is only shown as the browse limit in
-         * JMX.
+         * JMX. Deprecation note: Has no effect on this endpoint. Browsing
+         * always returns all messages waiting in the queue.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1101,6 +1110,7 @@ public interface StubEndpointBuilderFactory {
          * @param browseLimit the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedStubEndpointBuilder browseLimit(int browseLimit) {
             doSetProperty("browseLimit", browseLimit);
             return this;
@@ -1108,7 +1118,8 @@ public interface StubEndpointBuilderFactory {
         /**
          * Not used by this endpoint: browsing it returns all the messages
          * waiting in the queue. The value is only shown as the browse limit in
-         * JMX.
+         * JMX. Deprecation note: Has no effect on this endpoint. Browsing
+         * always returns all messages waiting in the queue.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1118,6 +1129,7 @@ public interface StubEndpointBuilderFactory {
          * @param browseLimit the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedStubEndpointBuilder browseLimit(String browseLimit) {
             doSetProperty("browseLimit", browseLimit);
             return this;
