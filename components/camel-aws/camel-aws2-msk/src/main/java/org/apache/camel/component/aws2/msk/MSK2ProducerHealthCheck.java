@@ -20,6 +20,7 @@ import java.util.Map;
 
 import org.apache.camel.health.HealthCheckResultBuilder;
 import org.apache.camel.impl.health.AbstractHealthCheck;
+import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.kafka.KafkaClient;
@@ -38,7 +39,9 @@ public class MSK2ProducerHealthCheck extends AbstractHealthCheck {
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         MSK2Configuration configuration = msk2Endpoint.getConfiguration();
         try {
-            if (!KafkaClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
+            // the region option is only used to build a client, not when a client is set or autowired
+            if (configuration.getMskClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())
+                    && !KafkaClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();
                 return;

@@ -3766,9 +3766,9 @@ public interface OpenFgaEndpointBuilderFactory {
             return "CamelOpenFgaRelation";
         }
         /**
-         * The storeId of the endpoint, set with the verdict of the check
-         * operation and whenever an operation denies the exchange, so an audit
-         * trail records which store decided.
+         * The storeId of the endpoint, set with the verdict of the check and
+         * batchCheck operations and whenever an operation denies the exchange,
+         * so an audit trail records which store decided.
          * 
          * The option is a: {@code String} type.
          * 

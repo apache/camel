@@ -92,8 +92,8 @@ public class ConjurClientImpl implements ConjurClient {
                 authToken = authenticate();
             }
 
-            // URL encode the secret ID (replace / with %2F)
-            String encodedSecretId = URLEncoder.encode(secretId, StandardCharsets.UTF_8);
+            // the secret ID is one path segment (a / is sent as %2F)
+            String encodedSecretId = encodePathSegment(secretId);
 
             // Build the secrets endpoint URL
             String secretsUrl = String.format("%s/secrets/%s/variable/%s",
@@ -188,7 +188,7 @@ public class ConjurClientImpl implements ConjurClient {
      * Exchanges a Conjur API key for a short-lived access token via POST /authn/{account}/{login}/authenticate.
      */
     private String authenticateWithApiKey(String login, String key) throws IOException, InterruptedException {
-        String encodedLogin = URLEncoder.encode(login, StandardCharsets.UTF_8);
+        String encodedLogin = encodePathSegment(login);
         String authUrl = String.format("%s/authn/%s/%s/authenticate", url, account, encodedLogin);
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -206,6 +206,15 @@ public class ConjurClientImpl implements ConjurClient {
         }
     }
 
+    /**
+     * Encodes a value as one segment of the URL path. URLEncoder does form encoding, where a space becomes +, but
+     * Conjur reads a + in the path as a plain +, so the space is sent as %20 instead. A + in the value is already
+     * encoded as %2B by URLEncoder.
+     */
+    static String encodePathSegment(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
     @Override
     public void createSecret(String secretId, String secretValue) {
         createSecret(secretId, secretValue, true);
@@ -218,8 +227,8 @@ public class ConjurClientImpl implements ConjurClient {
                 authToken = authenticate();
             }
 
-            // URL encode the secret ID
-            String encodedSecretId = URLEncoder.encode(secretId, StandardCharsets.UTF_8);
+            // the secret ID is one path segment (a / is sent as %2F)
+            String encodedSecretId = encodePathSegment(secretId);
 
             // Build the secrets endpoint URL for creating/updating
             String secretsUrl = String.format("%s/secrets/%s/variable/%s",

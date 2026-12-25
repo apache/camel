@@ -366,7 +366,8 @@ final class InternalRouteStartupManager {
                 Route otherRoute = findMultipleConsumersClash(endpoint, routeInputs);
                 if (otherRoute != null) {
                     throw new FailedToStartRouteException(
-                            routeService.getId(), multipleConsumersNotAllowed(endpoint, otherRoute));
+                            routeService.getId(), routeService.getLocation(),
+                            multipleConsumersNotAllowed(endpoint, otherRoute));
                 }
 
                 // check for multiple consumer violations with existing routes
@@ -386,7 +387,8 @@ final class InternalRouteStartupManager {
                 otherRoute = findMultipleConsumersClash(endpoint, existingInputs);
                 if (otherRoute != null) {
                     throw new FailedToStartRouteException(
-                            routeService.getId(), multipleConsumersNotAllowed(endpoint, otherRoute));
+                            routeService.getId(), routeService.getLocation(),
+                            multipleConsumersNotAllowed(endpoint, otherRoute));
                 }
 
                 // start the consumer on the route

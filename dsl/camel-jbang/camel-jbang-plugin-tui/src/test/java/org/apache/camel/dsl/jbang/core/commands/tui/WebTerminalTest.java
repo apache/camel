@@ -140,14 +140,14 @@ class WebTerminalTest {
 
             socket.sendText(message("init", "cols", 100, "rows", 30), true).get(5, TimeUnit.SECONDS);
             await().atMost(5, TimeUnit.SECONDS).until(() -> page.received.toString().contains("ready"));
-            assertThat(sizes).first().isEqualTo(new Size(100, 30));
+            assertThat(sizes).first().isEqualTo(Size.of(100, 30));
 
             socket.sendText(message("read", "data", WIDE + "\r"), true).get(5, TimeUnit.SECONDS);
             await().atMost(5, TimeUnit.SECONDS)
                     .untilAsserted(() -> assertThat(page.received.toString()).contains("you typed: " + WIDE));
 
             socket.sendText(message("resize", "cols", 120, "rows", 40), true).get(5, TimeUnit.SECONDS);
-            await().atMost(5, TimeUnit.SECONDS).until(() -> sizes.contains(new Size(120, 40)));
+            await().atMost(5, TimeUnit.SECONDS).until(() -> sizes.contains(Size.of(120, 40)));
 
             // closing the page ends the input of the terminal, and so the session
             socket.sendClose(WebSocket.NORMAL_CLOSURE, "bye").get(5, TimeUnit.SECONDS);
@@ -175,8 +175,8 @@ class WebTerminalTest {
         huge.put("cols", 100000);
         huge.put("rows", -5);
 
-        assertThat(WebTerminal.size(huge)).isEqualTo(new Size(WebTerminal.MAX_COLUMNS, 1));
-        assertThat(WebTerminal.size(new JsonObject())).isEqualTo(new Size(80, 24));
+        assertThat(WebTerminal.size(huge)).isEqualTo(Size.of(WebTerminal.MAX_COLUMNS, 1));
+        assertThat(WebTerminal.size(new JsonObject())).isEqualTo(Size.of(80, 24));
     }
 
     @Test

@@ -17,6 +17,7 @@
 package org.apache.camel.component.vertx;
 
 import io.vertx.core.Vertx;
+import io.vertx.core.eventbus.DeliveryOptions;
 import io.vertx.core.eventbus.EventBus;
 import org.apache.camel.AsyncEndpoint;
 import org.apache.camel.Category;
@@ -79,13 +80,27 @@ public class VertxEndpoint extends DefaultEndpoint implements AsyncEndpoint, Mul
               description = "Whether the producer publishes the message to all the consumers registered on the address"
                             + " (EventBus.publish), instead of sending it to one of them (EventBus.send). Only applies to"
                             + " an InOnly exchange: an InOut exchange is always sent as a request (EventBus.request) to"
-                            + " one consumer, and waits for its reply for at most 30 seconds (the default timeout of the"
-                            + " Vert.x DeliveryOptions).")
+                            + " one consumer, and waits for its reply for at most the requestTimeout.")
     private Boolean pubSub;
+    @UriParam(label = "producer", defaultValue = "30000", javaType = "java.time.Duration",
+              description = "The timeout in milliseconds that a request/reply (InOut) exchange waits for the reply of"
+                            + " the consumer. If no reply arrives in time, the exchange fails with a Vert.x ReplyException"
+                            + " of the failure type TIMEOUT. It is the send timeout of the Vert.x DeliveryOptions, and the"
+                            + " default is the Vert.x default of 30 seconds. Must be a positive value.")
+    private long requestTimeout = DeliveryOptions.DEFAULT_TIMEOUT;
 
     public VertxEndpoint(String uri, VertxComponent component, String address) {
         super(uri, component);
         this.address = address;
+    }
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        if (requestTimeout <= 0) {
+            throw new IllegalArgumentException(
+                    "The requestTimeout option must be a positive value (milliseconds), was: " + requestTimeout);
+        }
     }
 
     @Override
@@ -159,11 +174,25 @@ public class VertxEndpoint extends DefaultEndpoint implements AsyncEndpoint, Mul
     /**
      * Whether the producer publishes the message to all the consumers registered on the address (EventBus.publish),
      * instead of sending it to one of them (EventBus.send). Only applies to an InOnly exchange: an InOut exchange is
-     * always sent as a request (EventBus.request) to one consumer, and waits for its reply for at most 30 seconds (the
-     * default timeout of the Vert.x DeliveryOptions).
+     * always sent as a request (EventBus.request) to one consumer, and waits for its reply for at most the
+     * requestTimeout.
      */
     public void setPubSub(Boolean pubSub) {
         this.pubSub = pubSub;
+    }
+
+    public long getRequestTimeout() {
+        return requestTimeout;
+    }
+
+    /**
+     * The timeout in milliseconds that a request/reply (InOut) exchange waits for the reply of the consumer. If no
+     * reply arrives in time, the exchange fails with a Vert.x ReplyException of the failure type TIMEOUT. It is the
+     * send timeout of the Vert.x DeliveryOptions, and the default is the Vert.x default of 30 seconds. Must be a
+     * positive value.
+     */
+    public void setRequestTimeout(long requestTimeout) {
+        this.requestTimeout = requestTimeout;
     }
 
 }

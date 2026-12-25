@@ -49,6 +49,11 @@ public class DefaultTransactionStrategy implements TransactionStrategy {
         });
     }
 
+    @Override
+    public String toString() {
+        return "DefaultTransactionStrategy[transactionManager=" + transactionManager + "]";
+    }
+
     public PlatformTransactionManager getTransactionManager() {
         return transactionManager;
     }
