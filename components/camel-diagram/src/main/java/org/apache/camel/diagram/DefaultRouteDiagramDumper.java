@@ -147,12 +147,24 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
     @Override
     public String dumpRoutesAsAsciiArt(
             String filter, RouteDiagramDumper.NodeLabelMode nodeLabel, int nodeWidth, boolean unicode, boolean errors) {
+        return dumpRoutesAsAsciiArt(filter, nodeLabel, nodeWidth, unicode, errors, Zoom.DETAILED, 0);
+    }
+
+    @Override
+    public String dumpRoutesAsAsciiArt(
+            String filter, RouteDiagramDumper.NodeLabelMode nodeLabel, int nodeWidth, boolean unicode, boolean errors,
+            Zoom zoom, int rows) {
         DevConsole dc = getCamelContext().getCamelContextExtension().getContextPlugin(DevConsoleRegistry.class)
                 .resolveById("route-structure");
         JsonObject root = (JsonObject) dc.call(DevConsole.MediaType.JSON, Map.of("filter", filter));
         var routes = RouteDiagramHelper.parseRoutes(root);
-        return renderAscii(routes, nodeWidth, nodeLabel.name(), unicode, null, null,
-                errors, errors ? errorPaths() : List.of());
+        return new RouteDiagramText(
+                nodeWidth, RouteDiagramLayoutEngine.DEFAULT_FONT_SIZE,
+                RouteDiagramLayoutEngine.NodeLabelMode.valueOf(nodeLabel.name()))
+                .unicode(unicode)
+                .errors(errors, errors ? errorPaths() : List.of())
+                .zoom(zoom != null ? zoom.name() : null, rows)
+                .render(routes, false);
     }
 
     /** The error paths of the route topology, for the lines in the error frames. */
@@ -215,29 +227,6 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
             currentY = lr.maxY + RouteDiagramLayoutEngine.V_GAP;
         }
         return renderer.renderDiagram(layoutRoutes, currentY, colors, highlightedNodeIds, highlightStyle);
-    }
-
-    private static String renderAscii(
-            List<RouteDiagramLayoutEngine.RouteInfo> routes, int nodeWidth, String nodeLabel, boolean unicode,
-            Set<String> highlightedNodeIds, RouteDiagramHelper.HighlightStyle highlightStyle,
-            boolean errors, List<ErrorPath> paths) {
-        RouteDiagramLayoutEngine engine = new RouteDiagramLayoutEngine(
-                nodeWidth, RouteDiagramLayoutEngine.DEFAULT_FONT_SIZE,
-                RouteDiagramLayoutEngine.NodeLabelMode.valueOf(nodeLabel.toUpperCase()));
-
-        List<RouteDiagramLayoutEngine.LayoutRoute> layoutRoutes = new ArrayList<>();
-        int currentY = RouteDiagramLayoutEngine.PADDING;
-        for (RouteDiagramLayoutEngine.RouteInfo route : routes) {
-            RouteDiagramLayoutEngine.LayoutRoute lr = RouteErrorFrame.layout(engine, route, currentY, errors,
-                    highlightedNodeIds, paths, unicode ? LineStyle.UNICODE : LineStyle.ASCII,
-                    RouteDiagramAsciiRenderer.ROW_HEIGHT);
-            layoutRoutes.add(lr);
-            currentY = lr.maxY + RouteDiagramLayoutEngine.V_GAP;
-        }
-
-        RouteDiagramAsciiRenderer renderer = new RouteDiagramAsciiRenderer(
-                nodeWidth * RouteDiagramLayoutEngine.SCALE, unicode);
-        return renderer.renderDiagram(layoutRoutes, currentY, highlightedNodeIds, highlightStyle);
     }
 
     @Override

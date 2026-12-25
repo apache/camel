@@ -90,6 +90,32 @@ class DiagramDevConsoleTest extends CamelTestSupport {
     }
 
     @Test
+    void testTextOutputZoom() {
+        DevConsole console = resolveConsole();
+        String detailed = (String) console.call(DevConsole.MediaType.TEXT,
+                Map.of(DiagramDevConsole.FORMAT, "unicode", DiagramDevConsole.FILTER, "myRoute"));
+        String bare = (String) console.call(DevConsole.MediaType.TEXT,
+                Map.of(DiagramDevConsole.FORMAT, "unicode", DiagramDevConsole.FILTER, "myRoute",
+                        DiagramDevConsole.ZOOM, "bare"));
+
+        // no boxes: each step a mark and its text on one row
+        assertThat(detailed).contains("\u2514");
+        assertThat(bare).contains("myRoute", "\u25b6 from[direct:start]", "\u25c6 choice").doesNotContain("\u2514");
+        assertThat(bare.lines().count()).isLessThan(detailed.lines().count());
+    }
+
+    @Test
+    void testJsonOutputZoomFit() {
+        DevConsole console = resolveConsole();
+        JsonObject json = (JsonObject) console.call(DevConsole.MediaType.JSON,
+                Map.of(DiagramDevConsole.THEME, "unicode", DiagramDevConsole.FILTER, "myRoute",
+                        DiagramDevConsole.ZOOM, "fit", DiagramDevConsole.ROWS, "3"));
+
+        // no level fits three rows: the overview, each step a cell
+        assertThat(json.getString("text")).contains("myRoute", "\u25b6").doesNotContain("from[direct:start]");
+    }
+
+    @Test
     void testTopologyHtmlOutput() {
         System.setProperty("java.awt.headless", "true");
         DevConsole console = resolveConsole();

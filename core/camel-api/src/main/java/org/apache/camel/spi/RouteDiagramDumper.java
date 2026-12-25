@@ -40,6 +40,24 @@ public interface RouteDiagramDumper {
     }
 
     /**
+     * How much room a step of a text diagram takes, as in the diagram of the Camel CLI.
+     *
+     * @since 4.25
+     */
+    enum Zoom {
+        /** A box per step, with up to three lines of text. */
+        DETAILED,
+        /** A box per step with one line of text, the steps closer together. */
+        COMPACT,
+        /** No boxes: each step a mark and its text on one row, the branches side by side. */
+        BARE,
+        /** Each step a cell, to see the shape of a large route. */
+        OVERVIEW,
+        /** For each route the most detailed level in which it fits a number of rows. */
+        FIT
+    }
+
+    /**
      * Service factory key.
      */
     String FACTORY = "route-diagram-dumper";
@@ -190,6 +208,24 @@ public interface RouteDiagramDumper {
     default String dumpRoutesAsAsciiArt(
             String filter, NodeLabelMode nodeLabel, int nodeWidth, boolean unicode, boolean errors) {
         return dumpRoutesAsAsciiArt(filter, nodeLabel, nodeWidth, unicode);
+    }
+
+    /**
+     * Dumps the routes as ASCII art or Unicode box-drawing text, at a zoom level
+     *
+     * @param filter    to filter routes
+     * @param nodeLabel what information to display in the nodes
+     * @param nodeWidth the width in pixels of the node boxes
+     * @param unicode   whether to use Unicode box-drawing characters
+     * @param errors    whether to draw the error handling of each route in a frame below its steps
+     * @param zoom      how much room a step takes
+     * @param rows      with {@link Zoom#FIT}, the rows each route should fit in (0 for the default)
+     *
+     * @since           4.25
+     */
+    default String dumpRoutesAsAsciiArt(
+            String filter, NodeLabelMode nodeLabel, int nodeWidth, boolean unicode, boolean errors, Zoom zoom, int rows) {
+        return dumpRoutesAsAsciiArt(filter, nodeLabel, nodeWidth, unicode, errors);
     }
 
     /**

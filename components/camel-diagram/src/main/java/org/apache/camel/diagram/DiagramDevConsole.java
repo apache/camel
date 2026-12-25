@@ -129,6 +129,24 @@ public class DiagramDevConsole extends AbstractDevConsole {
               defaultValue = "false", javaType = "java.lang.Boolean")
     public static final String ERRORS = "errors";
 
+    /**
+     * How much room a step of a text route diagram takes: detailed (a box per step, with up to three lines of text),
+     * compact (a box with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each
+     * step a cell, to see the shape of a large route) or fit (for each route the most detailed level in which it fits
+     * the rows). Only for the ascii and unicode output, in route mode
+     */
+    @Metadata(label = "query",
+              description = "How much room a step of a text route diagram takes: detailed (a box per step, with up to three lines of text), compact (a box with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (for each route the most detailed level in which it fits the rows). Only for the ascii and unicode output, in route mode",
+              defaultValue = "detailed", javaType = "java.lang.String", enums = "detailed,compact,bare,overview,fit")
+    public static final String ZOOM = "zoom";
+
+    /**
+     * The rows each route should fit in, with zoom fit
+     */
+    @Metadata(label = "query", description = "The rows each route should fit in, with zoom fit", defaultValue = "40",
+              javaType = "java.lang.Integer")
+    public static final String ROWS = "rows";
+
     public DiagramDevConsole() {
         super("camel", "route-diagram", "Route Diagram",
               "Draws the routes, or the route topology, as an interactive HTML page, a PNG image, or ASCII or Unicode text");
@@ -174,7 +192,7 @@ public class DiagramDevConsole extends AbstractDevConsole {
                 boolean unicode = isUnicodeTheme(theme) || "unicode".equalsIgnoreCase(format);
                 String text = dumper.dumpRoutesAsAsciiArt(filter,
                         RouteDiagramDumper.NodeLabelMode.valueOf(nodeLabel.toUpperCase()),
-                        nodeWidth, unicode, errors);
+                        nodeWidth, unicode, errors, zoom(options), optionInt(options, ROWS, 0));
                 sj.add(text);
             } else if ("png".equalsIgnoreCase(format)) {
                 BufferedImage image = dumper.dumpRoutesAsImage(filter,
@@ -239,7 +257,7 @@ public class DiagramDevConsole extends AbstractDevConsole {
             } else if (isTextTheme(theme)) {
                 text = dumper.dumpRoutesAsAsciiArt(filter,
                         RouteDiagramDumper.NodeLabelMode.valueOf(nodeLabel.toUpperCase()),
-                        nodeWidth, isUnicodeTheme(theme), errors);
+                        nodeWidth, isUnicodeTheme(theme), errors, zoom(options), optionInt(options, ROWS, 0));
             } else {
                 BufferedImage bufferedImage = dumper.dumpRoutesAsImage(filter,
                         RouteDiagramDumper.Theme.valueOf(theme.toUpperCase()),
@@ -252,6 +270,19 @@ public class DiagramDevConsole extends AbstractDevConsole {
         }
 
         return JsonRecordSupport.toJsonObject(new Response(text, image));
+    }
+
+    /** The zoom of a text route diagram: detailed when not given, or not one of the levels. */
+    private RouteDiagramDumper.Zoom zoom(Map<String, Object> options) {
+        String zoom = optionString(options, ZOOM);
+        if (zoom != null) {
+            for (RouteDiagramDumper.Zoom z : RouteDiagramDumper.Zoom.values()) {
+                if (z.name().equalsIgnoreCase(zoom.trim())) {
+                    return z;
+                }
+            }
+        }
+        return RouteDiagramDumper.Zoom.DETAILED;
     }
 
     private String doCallTopologyText(

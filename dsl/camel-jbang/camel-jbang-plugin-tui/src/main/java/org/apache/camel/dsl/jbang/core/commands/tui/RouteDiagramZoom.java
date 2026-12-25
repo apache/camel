@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
 import dev.tamboui.tui.event.KeyEvent;
+import org.apache.camel.diagram.RouteDensity;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.LayoutNode;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.LayoutRoute;
@@ -42,7 +43,6 @@ import org.apache.camel.diagram.RouteErrorFrame;
 import org.apache.camel.diagram.TopologyErrorFrame;
 import org.apache.camel.dsl.jbang.core.commands.tui.diagram.FlowAnimation;
 import org.apache.camel.dsl.jbang.core.commands.tui.diagram.FlowFeed;
-import org.apache.camel.dsl.jbang.core.commands.tui.diagram.RouteDensity;
 import org.apache.camel.dsl.jbang.core.commands.tui.diagram.RouteDiagramWidget;
 
 /**
@@ -503,14 +503,18 @@ final class RouteDiagramZoom {
     private Laid layoutFit(
             Map<Integer, RouteDiagramLayoutEngine> engines, RouteDiagramLayoutEngine.NodeLabelMode labelMode,
             RouteInfo route, int visibleRows) {
-        RouteDensity d = fit ? RouteDensity.DETAILED : density;
-        RouteDiagramLayoutEngine engine = engine(engines, d, labelMode);
-        LayoutRoute lr = layout(engine, d, route);
-        while (fit && d.zoomOut() != d && visibleRows > 0 && RouteDensity.rows(lr) > visibleRows) {
-            d = d.zoomOut();
-            engine = engine(engines, d, labelMode);
-            lr = layout(engine, d, route);
+        RouteDensity d;
+        LayoutRoute lr;
+        if (fit && visibleRows > 0) {
+            RouteDensity.Fitted fitted
+                    = RouteDensity.fit(level -> layout(engine(engines, level, labelMode), level, route), visibleRows);
+            d = fitted.density();
+            lr = fitted.layout();
+        } else {
+            d = fit ? RouteDensity.DETAILED : density;
+            lr = layout(engine(engines, d, labelMode), d, route);
         }
+        RouteDiagramLayoutEngine engine = engine(engines, d, labelMode);
         densities.put(lr, d);
         nodeWidths.put(lr, engine.getNodeWidth());
         return new Laid(lr, d, engine);

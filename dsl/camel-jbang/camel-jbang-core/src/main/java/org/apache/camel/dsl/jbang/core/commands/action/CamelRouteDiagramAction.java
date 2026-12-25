@@ -36,7 +36,7 @@ import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Arguments;
 import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
-import org.apache.camel.diagram.RouteDiagramAsciiRenderer;
+import org.apache.camel.diagram.RouteDensity;
 import org.apache.camel.diagram.RouteDiagramHelper;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.LayoutRoute;
@@ -44,6 +44,7 @@ import org.apache.camel.diagram.RouteDiagramLayoutEngine.NodeLabelMode;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.RouteInfo;
 import org.apache.camel.diagram.RouteDiagramRenderer;
 import org.apache.camel.diagram.RouteDiagramRenderer.DiagramColors;
+import org.apache.camel.diagram.RouteDiagramText;
 import org.apache.camel.diagram.RouteErrorFrame;
 import org.apache.camel.diagram.TopologyErrorFrame;
 import org.apache.camel.diagram.TopologyHelper;
@@ -98,6 +99,20 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
                                           + "Can also be set via DIAGRAM_COLORS env var. "
                                           + "Default: unicode in the terminal, and light when --output is a .png file.")
     String theme;
+
+    @Option(name = "zoom",
+            description = "How much room a step of a text diagram (ascii or unicode theme) takes, as in the diagram of"
+                          + " camel tui: detailed (a box per step, with up to three lines of text), compact (a box with"
+                          + " one line of text), bare (no boxes, each step a mark and its text on one row), overview"
+                          + " (each step a cell, to see the shape of a large route) or fit (for each route the most"
+                          + " detailed level in which it fits the rows of --rows)",
+            defaultValue = "detailed")
+    String zoom = "detailed";
+
+    @Option(name = "rows",
+            description = "The rows each route should fit in with --zoom=fit. Default: the height of the terminal, or "
+                          + RouteDiagramText.DEFAULT_FIT_ROWS + " when writing to a file")
+    int rows;
 
     @Option(name = "font-size", description = "Font size in logical pixels for node text", defaultValue = "12")
     int fontSize;
@@ -172,6 +187,11 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
 
         resolveTheme();
         boolean textMode = isTextTheme();
+        String zoomError = checkZoom();
+        if (zoomError != null) {
+            printer().printErr(zoomError);
+            return CliExitCode.USAGE;
+        }
         if (!textMode) {
             String colorSpec = System.getenv("DIAGRAM_COLORS");
             colors = DiagramColors.parse(colorSpec != null ? colorSpec : theme);
@@ -200,6 +220,35 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
                 terminal.close();
             }
         }
+    }
+
+    /** What is wrong with the zoom: not one of the levels, or a level other than detailed for an image; else null. */
+    String checkZoom() {
+        if (zoom == null || zoom.isBlank() || RouteDensity.FIT.equalsIgnoreCase(zoom)) {
+            return isTextTheme() || zoom == null || zoom.isBlank() ? null : imageZoomError();
+        }
+        try {
+            RouteDensity density = RouteDensity.of(zoom.trim());
+            return density == RouteDensity.DETAILED || isTextTheme() ? null : imageZoomError();
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
+        }
+    }
+
+    private String imageZoomError() {
+        return "--zoom=" + zoom + " is only for a text diagram: use --theme=ascii or --theme=unicode";
+    }
+
+    /** The rows a route should fit in with fit: the height of the terminal it is printed in, unless given. */
+    private int fitRows() {
+        if (rows > 0) {
+            return rows;
+        }
+        if (output == null && terminal != null && terminal.getHeight() > 1) {
+            // a row left for the prompt
+            return terminal.getHeight() - 1;
+        }
+        return RouteDiagramText.DEFAULT_FIT_ROWS;
     }
 
     @Override
@@ -274,31 +323,16 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
         }
 
         NodeLabelMode labelMode = parseNodeLabelMode(nodeLabel);
-        RouteDiagramLayoutEngine engine = new RouteDiagramLayoutEngine(boxWidth, fontSize, labelMode);
-        // an image draws the steps as cards: a title and its detail beside an icon
-        engine.setCardStyle(!isTextTheme());
-        engine.setBodyTypes(bodyTypes && !isTextTheme());
-        // the problems are those of the source files, checked without running them
-        engine.setProblems(problems && sourceMode && !isTextTheme());
-
-        List<LayoutRoute> layoutRoutes = new ArrayList<>();
-        int currentY = RouteDiagramLayoutEngine.PADDING;
-        int rowHeight = isTextTheme() ? RouteDiagramAsciiRenderer.ROW_HEIGHT : RouteDiagramRenderer.rowHeight(fontSize);
-        TopologyErrorFrame.LineStyle lineStyle = isUnicodeTheme() ? TopologyErrorFrame.LineStyle.UNICODE
-                : isTextTheme() ? TopologyErrorFrame.LineStyle.ASCII : TopologyErrorFrame.LineStyle.TEXT;
-        for (RouteInfo route : routes) {
-            // the steps of the route; its error handling in a frame below them with --errors, or when the highlighted
-            // path steps into one of its onException clauses
-            LayoutRoute lr = RouteErrorFrame.layout(
-                    engine, route, currentY, errors, highlightedNodeIds, errorPaths, lineStyle, rowHeight);
-            layoutRoutes.add(lr);
-            currentY = lr.maxY + RouteDiagramLayoutEngine.V_GAP;
-        }
-
         if (isTextTheme()) {
-            RouteDiagramAsciiRenderer asciiRenderer
-                    = new RouteDiagramAsciiRenderer(engine.getNodeWidth(), isUnicodeTheme(), pid > 0 && metric);
-            String ascii = asciiRenderer.renderDiagramAnsi(layoutRoutes, currentY, highlightedNodeIds, hlStyle);
+            String ascii = new RouteDiagramText(boxWidth, fontSize, labelMode)
+                    .unicode(isUnicodeTheme())
+                    .metrics(pid > 0 && metric)
+                    // the error handling of a route in a frame below its steps with --errors, or when the highlighted
+                    // path steps into one of its onException clauses
+                    .errors(errors, errorPaths)
+                    .highlight(highlightedNodeIds, hlStyle)
+                    .zoom(zoom, fitRows())
+                    .render(routes, true);
 
             if (output != null) {
                 String fileName = output.endsWith(".png")
@@ -317,6 +351,24 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
                 printer().println(ascii);
             }
         } else {
+            RouteDiagramLayoutEngine engine = new RouteDiagramLayoutEngine(boxWidth, fontSize, labelMode);
+            // an image draws the steps as cards: a title and its detail beside an icon
+            engine.setCardStyle(true);
+            engine.setBodyTypes(bodyTypes);
+            // the problems are those of the source files, checked without running them
+            engine.setProblems(problems && sourceMode);
+
+            List<LayoutRoute> layoutRoutes = new ArrayList<>();
+            int currentY = RouteDiagramLayoutEngine.PADDING;
+            int rowHeight = RouteDiagramRenderer.rowHeight(fontSize);
+            for (RouteInfo route : routes) {
+                // the steps of the route; its error handling in a frame below them with --errors, or when the
+                // highlighted path steps into one of its onException clauses
+                LayoutRoute lr = RouteErrorFrame.layout(engine, route, currentY, errors, highlightedNodeIds, errorPaths,
+                        TopologyErrorFrame.LineStyle.TEXT, rowHeight);
+                layoutRoutes.add(lr);
+                currentY = lr.maxY + RouteDiagramLayoutEngine.V_GAP;
+            }
             RouteDiagramRenderer renderer = new RouteDiagramRenderer(
                     engine.getNodeWidth(), fontSize * RouteDiagramLayoutEngine.SCALE, pid > 0 && metric);
 
@@ -526,6 +578,31 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
             int width, boolean ignoreLoadingError,
             int fontSize, int boxWidth, String nodeLabel)
             throws Exception {
+        return renderSourceToFile(sourceFile, outputFile, theme, filter, width, ignoreLoadingError, fontSize, boxWidth,
+                nodeLabel, null, 0);
+    }
+
+    /**
+     * Used BY MCP tools
+     *
+     * Renders the routes contained in the given source file as
+     * {@link #renderSourceToFile(String, String, String, String, int, boolean, int, int, String)} does, a text diagram
+     * at a zoom level.
+     *
+     * @param  zoom      detailed, compact, bare, overview or fit; null for detailed (only for a text theme)
+     * @param  rows      with fit, the rows each route should fit in; 0 for the default
+     * @return           exit code; 0 on success, non-zero otherwise
+     * @throws Exception if the source cannot be read or the diagram cannot be rendered
+     */
+    public Integer renderSourceToFile(
+            String sourceFile, String outputFile, String theme, String filter,
+            int width, boolean ignoreLoadingError,
+            int fontSize, int boxWidth, String nodeLabel, String zoom, int rows)
+            throws Exception {
+        if (zoom != null && !zoom.isBlank()) {
+            this.zoom = zoom;
+        }
+        this.rows = rows;
         this.files = List.of(sourceFile);
         this.output = outputFile;
         if (theme != null && !theme.isBlank()) {
