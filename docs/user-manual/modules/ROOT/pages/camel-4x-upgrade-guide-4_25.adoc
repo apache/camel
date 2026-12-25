@@ -5105,3 +5105,10 @@ The default idempotent strategy of `atom` now compares the updated (or published
 zone offset, as the feed reader parses them. Before, the offset was dropped and the time was read in the time zone of
 the JVM, so a newer entry could be skipped. Entries with an RFC 822 date or a date without a time are now also compared,
 so they are routed once instead of on every poll.
+
+=== camel-plc4x - a connection that cannot be opened fails the start without autoReconnect
+
+With the default `autoReconnect=false`, a connection to the PLC that cannot be opened now fails the start of the
+consumer without a `trigger`, of the producer and of the polling consumer, as it already did for the consumer with a
+`trigger`. Before, the route started, and the consumer never read the tags and every write failed. Set
+`autoReconnect=true` to start anyway and connect when reading or writing.
