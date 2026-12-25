@@ -16,8 +16,8 @@
  */
 package org.apache.camel.component.huaweicloud.dms;
 
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 
 import com.huaweicloud.sdk.core.auth.BasicCredentials;
 import com.huaweicloud.sdk.core.http.HttpConfig;
@@ -84,7 +84,8 @@ public class DMSEndpoint extends DefaultEndpoint {
     @UriPath(description = "The operation that the producer performs: createInstance, deleteInstance, listInstances,"
                            + " queryInstance or updateInstance. The CamelHwCloudDmsOperation exchange property"
                            + " replaces this option.",
-             displayName = "Operation", label = "producer")
+             displayName = "Operation", label = "producer",
+             enums = "createInstance,deleteInstance,listInstances,queryInstance,updateInstance")
     @Metadata(required = true)
     private String operation;
 
@@ -93,7 +94,7 @@ public class DMSEndpoint extends DefaultEndpoint {
                             + " ap-southeast-3, cn-east-2, cn-east-3, cn-north-1, cn-north-4, cn-south-1 and"
                             + " cn-southwest-2 are known: for another region, set the endpoint option.",
               displayName = "Service region")
-    @Metadata(required = true)
+    @Metadata(required = false)
     private String region;
 
     @UriParam(description = "The endpoint URL of DMS, for example https://dms.cn-north-4.myhuaweicloud.com. When set,"
@@ -111,25 +112,25 @@ public class DMSEndpoint extends DefaultEndpoint {
 
     @UriParam(description = "The host name or IP address of the proxy server. The producer uses a proxy only when this"
                             + " option and the proxyPort option are set.",
-              displayName = "Proxy server host")
+              displayName = "Proxy server host", label = "proxy")
     @Metadata(required = false)
     private String proxyHost;
 
     @UriParam(description = "The port of the proxy server. The producer uses a proxy only when this option is greater"
                             + " than 0 and the proxyHost option is set.",
-              displayName = "Proxy server port")
+              displayName = "Proxy server port", label = "proxy")
     @Metadata(required = false)
     private int proxyPort;
 
     @UriParam(description = "The user name to authenticate with the proxy server. It is used only when the proxyHost"
                             + " and proxyPort options are set.",
-              displayName = "Proxy user", security = "secret")
+              displayName = "Proxy user", label = "proxy", security = "secret")
     @Metadata(required = false)
     private String proxyUser;
 
     @UriParam(description = "The password to authenticate with the proxy server. It is used only when the proxyUser"
                             + " option is set.",
-              displayName = "Proxy password", security = "secret")
+              displayName = "Proxy password", label = "proxy", security = "secret")
     @Metadata(required = false)
     private String proxyPassword;
 
@@ -144,20 +145,20 @@ public class DMSEndpoint extends DefaultEndpoint {
                             + " When set, its accessKey and its secretKey are used, and the accessKey and secretKey"
                             + " options are not.",
               displayName = "Service Configuration",
-              security = "secret")
+              label = "security", security = "secret")
     @Metadata(required = false)
     private ServiceKeys serviceKeys;
 
     @UriParam(description = "The access key ID (AK) of the Huawei Cloud credentials. It is not used when the"
                             + " serviceKeys option is set.",
-              displayName = "API access key (AK)", security = "secret")
-    @Metadata(required = true)
+              displayName = "API access key (AK)", label = "security", security = "secret")
+    @Metadata(required = false)
     private String accessKey;
 
     @UriParam(description = "The secret access key (SK) of the Huawei Cloud credentials. It is not used when the"
                             + " serviceKeys option is set.",
-              displayName = "API secret key (SK)", security = "secret")
-    @Metadata(required = true)
+              displayName = "API secret key (SK)", label = "security", security = "secret")
+    @Metadata(required = false)
     private String secretKey;
 
     @UriParam(description = "The message engine: kafka or rabbitmq. It is required for createInstance from the options,"
@@ -190,7 +191,7 @@ public class DMSEndpoint extends DefaultEndpoint {
     @UriParam(description = "The baseline bandwidth of a new Kafka instance, for example 100MB. It is required for"
                             + " createInstance of a Kafka instance from the options. The CamelHwCloudDmsSpecification"
                             + " exchange property replaces this option.",
-              displayName = "Engine version")
+              displayName = "Specification")
     @Metadata(required = false)
     private String specification;
 
@@ -585,7 +586,10 @@ public class DMSEndpoint extends DefaultEndpoint {
 
     public Collection<String> getAvailableZonesAsList() {
         if (availableZones != null) {
-            return List.of(availableZones.split(","));
+            return Arrays.stream(availableZones.split(","))
+                    .map(String::trim)
+                    .filter(zone -> !zone.isEmpty())
+                    .toList();
         } else {
             return null;
         }
@@ -666,6 +670,10 @@ public class DMSEndpoint extends DefaultEndpoint {
         }
         if (ObjectHelper.isEmpty(getServiceKeys()) && ObjectHelper.isEmpty(getSecretKey())) {
             throw new IllegalArgumentException("Authentication parameter 'secret key (SK)' not found");
+        }
+
+        if (ObjectHelper.isEmpty(getEndpoint()) && ObjectHelper.isEmpty(getRegion())) {
+            throw new IllegalArgumentException("The region or the endpoint option must be set");
         }
 
         // setup AK/SK credential information. AK/SK provided through ServiceKeys overrides the AK/SK passed through the endpoint

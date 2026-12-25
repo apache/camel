@@ -79,8 +79,8 @@ import org.slf4j.LoggerFactory;
                                                           javaType = "java.lang.String") },
                                    description = "The Blob of the uploaded object. By the operation: the content as a byte array"
                                                  + " for getObject, with its metadata in headers, a List of Blob or Bucket for the"
-                                                 + " lists, the CopyWriter for copyObject, whose getResult() gives the Blob of the"
-                                                 + " copy, true or false for the deletes and the signed URL as text for"
+                                                 + " lists, the CopyWriter for copyObject, with the copy finished, whose getResult()"
+                                                 + " gives the Blob of the copy, true or false for the deletes and the signed URL as text for"
                                                  + " createDownloadLink"))
 public class GoogleCloudStorageEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
