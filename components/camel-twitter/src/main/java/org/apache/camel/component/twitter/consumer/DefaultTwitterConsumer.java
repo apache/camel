@@ -27,6 +27,7 @@ import org.apache.camel.support.ScheduledPollConsumer;
 /**
  * Provides a scheduled polling consumer.
  */
+@Deprecated(since = "4.25")
 public class DefaultTwitterConsumer extends ScheduledPollConsumer implements TwitterEventListener {
 
     public static final long DEFAULT_CONSUMER_DELAY = 30 * 1000L;
