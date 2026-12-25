@@ -4699,6 +4699,12 @@ resource endpoints, where it is meant for template components, and it had no eff
 from the URI. The Endpoint DSL builder of `json-validator` no longer has the `allowContextMapAll()` method: remove the
 call.
 
+=== camel-google-storage - no Content-Length custom metadata
+
+Objects uploaded by the producer no longer carry a custom `Content-Length` metadata entry, and the
+`CamelGoogleCloudStorageContentLength` header is no longer used on upload. Use the size of the object instead (the
+consumer and the `getObject` operation set it in the `CamelGoogleCloudStorageContentLength` header).
+
 === camel-xj - allowStAX is not an option of xj
 
 The `allowStAX` option, inherited from `xslt-saxon`, is no longer an option of `xj`: it had no effect, as `xj` always
