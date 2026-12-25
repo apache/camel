@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.as2.api.entity;
 
+import java.util.Locale;
+
 public enum DispositionMode {
     MANUAL_ACTION_MDN_SENT_MANUALLY("manual-action", "MDN-sent-manually"),
     MANUAL_ACTION_MDN_SENT_AUTOMATICALLY("manual-action", "MDN-sent-automatically"),
@@ -44,7 +46,7 @@ public enum DispositionMode {
     }
 
     public static DispositionMode parseDispositionMode(String dispositionModeString) {
-        switch (dispositionModeString.toLowerCase()) {
+        switch (dispositionModeString.toLowerCase(Locale.ROOT)) {
             case "manual-action/mdn-sent-manually":
                 return MANUAL_ACTION_MDN_SENT_MANUALLY;
             case "manual-action/mdn-sent-automatically":

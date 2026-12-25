@@ -19,6 +19,7 @@ package org.apache.camel.component.as2.api.util;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.camel.component.as2.api.MDNField;
@@ -162,7 +163,7 @@ public final class DispositionNotificationContentUtils {
                 bodyPartFields.append('\n');
             }
             final Field field = parseDispositionField(fieldLine);
-            switch (field.getName().toLowerCase()) {
+            switch (field.getName().toLowerCase(Locale.ROOT)) {
                 case REPORTING_UA: {
                     if (field.getElements().length < 1) {
                         throw new ParseException("Invalid '" + MDNField.REPORTING_UA + "' field: UA name is missing");
