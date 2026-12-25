@@ -793,11 +793,12 @@ public interface SecretsManagerEndpointBuilderFactory {
             return "CamelAwsSecretsManagerSecretId";
         }
         /**
-         * The names or ARNs of the secrets that batchGetSecret gets, separated
-         * by commas, up to 20 secrets. Spaces around the names are removed.
-         * Required by batchGetSecret.
-         * 
-         * The option is a: {@code String} type.
+         * The names or ARNs of the secrets that batchGetSecret gets, as a
+         * Collection of String or as a String separated by commas, up to 20
+         * secrets. Spaces around the names are removed. Required by
+         * batchGetSecret.
+         *
+         * The option is a: {@code Collection<String>} type.
          * 
          * Group: producer
          * 
@@ -854,11 +855,12 @@ public interface SecretsManagerEndpointBuilderFactory {
         }
         /**
          * The AWS regions to replicate the secret to, as region IDs such as
-         * eu-west-1 separated by commas. Spaces around the region IDs are
-         * removed. Required by replicateSecretToRegions. Each replica is
-         * encrypted with the AWS managed key aws/secretsmanager of its region.
-         * 
-         * The option is a: {@code String} type.
+         * eu-west-1, as a Collection of String or as a String separated by
+         * commas. Spaces around the region IDs are removed. Required by
+         * replicateSecretToRegions. Each replica is encrypted with the AWS
+         * managed key aws/secretsmanager of its region.
+         *
+         * The option is a: {@code Collection<String>} type.
          * 
          * Group: producer
          * 
