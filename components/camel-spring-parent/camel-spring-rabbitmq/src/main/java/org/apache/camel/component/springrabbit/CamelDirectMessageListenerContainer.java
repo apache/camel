@@ -16,18 +16,45 @@
  */
 package org.apache.camel.component.springrabbit;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpConnectException;
 import org.springframework.amqp.core.AmqpAdmin;
 import org.springframework.amqp.rabbit.listener.DirectMessageListenerContainer;
 
 public class CamelDirectMessageListenerContainer extends DirectMessageListenerContainer implements MessageListenerContainer {
 
+    private static final Logger LOG = LoggerFactory.getLogger(CamelDirectMessageListenerContainer.class);
+
+    private final SpringRabbitMQEndpoint endpoint;
+
     public CamelDirectMessageListenerContainer(SpringRabbitMQEndpoint endpoint) {
         super(endpoint.getConnectionFactory());
+        this.endpoint = endpoint;
         this.setConsumersPerQueue(endpoint.getConcurrentConsumers());
     }
 
     @Override
     public AmqpAdmin getAmqpAdmin() {
         return super.getAmqpAdmin();
+    }
+
+    /**
+     * Declares the elements of the endpoint again when a queue is missing, before the consumers consume: an auto-delete
+     * queue (such as a queue with a generated name) is deleted when its last consumer is cancelled, while the
+     * connection stays open.
+     */
+    @Override
+    protected void redeclareElementsIfNecessary() {
+        super.redeclareElementsIfNecessary();
+        try {
+            endpoint.redeclareMissingQueues(this, getAmqpAdmin());
+        } catch (AmqpConnectException e) {
+            // the consumers cannot connect either: the queue is declared when the connection is created
+            LOG.debug("Cannot check the queues of {} as the broker is not available: {}", endpoint, e.getMessage());
+        } catch (Exception e) {
+            // the consumers fail on the missing queue, and are restarted
+            LOG.warn("Cannot declare the exchange, queue and binding of {} again. This exception is ignored.", endpoint, e);
+        }
     }
 }

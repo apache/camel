@@ -16,6 +16,12 @@
  */
 package org.apache.camel.component.springrabbit;
 
+import org.springframework.amqp.core.AmqpAdmin;
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+
 public final class SpringRabbitMQHelper {
 
     private SpringRabbitMQHelper() {
@@ -24,5 +30,38 @@ public final class SpringRabbitMQHelper {
     public static boolean isDefaultExchange(String exchangeName) {
         return exchangeName == null || exchangeName.isEmpty()
                 || exchangeName.equalsIgnoreCase(SpringRabbitMQConstants.DEFAULT_EXCHANGE_NAME);
+    }
+
+    /**
+     * Whether the connection factory is a {@link CachingConnectionFactory} in {@code CONNECTION} cache mode, which
+     * opens a connection per consumer and per declaration instead of sharing one connection.
+     */
+    public static boolean isConnectionCacheMode(ConnectionFactory connectionFactory) {
+        return connectionFactory instanceof CachingConnectionFactory ccf
+                && ccf.getCacheMode() == CachingConnectionFactory.CacheMode.CONNECTION;
+    }
+
+    /**
+     * Whether the admin declares on a connection of the given connection factory: a {@link RabbitAdmin} whose
+     * {@link RabbitTemplate} uses this connection factory. Any other {@link AmqpAdmin} is not known to.
+     */
+    public static boolean isAdminOnConnectionFactory(AmqpAdmin admin, ConnectionFactory connectionFactory) {
+        if (connectionFactory != null && admin instanceof RabbitAdmin ra) {
+            RabbitTemplate template = ra.getRabbitTemplate();
+            return template != null && template.getConnectionFactory() == connectionFactory;
+        }
+        return false;
+    }
+
+    /**
+     * Whether the queue type (the x-queue-type argument) is quorum or stream: RabbitMQ declares such a queue only as
+     * durable, and not exclusive or auto-delete.
+     */
+    public static boolean isQuorumOrStreamQueueType(Object queueType) {
+        if (queueType == null) {
+            return false;
+        }
+        String type = queueType.toString().trim();
+        return "quorum".equalsIgnoreCase(type) || "stream".equalsIgnoreCase(type);
     }
 }

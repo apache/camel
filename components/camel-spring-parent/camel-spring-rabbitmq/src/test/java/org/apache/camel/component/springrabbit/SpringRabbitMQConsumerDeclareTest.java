@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.net.ConnectException;
 import java.net.ServerSocket;
 import java.util.List;
+import java.util.Properties;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.camel.CamelContext;
@@ -42,6 +43,8 @@ import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.Connection;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionListener;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -164,7 +167,8 @@ class SpringRabbitMQConsumerDeclareTest {
     void consumerWithoutQueuesDeclaresTheSameQueueOnEveryNewConnectionWhenTheBrokerIsDownAtStart(String containerType)
             throws Exception {
         BrokerDownConnectionFactory cf = brokerDown();
-        AmqpAdmin admin = admin();
+        // a RabbitAdmin on the connection factory of the consumer: the generated queue is exclusive
+        AmqpAdmin admin = rabbitAdmin(cf);
         // the declaration at start fails as the broker is down; it is up for the next ones
         doThrow(new AmqpConnectException(new ConnectException("Connection refused"))).doNothing()
                 .when(admin).declareExchange(any(Exchange.class));
@@ -187,12 +191,12 @@ class SpringRabbitMQConsumerDeclareTest {
         verify(admin, times(2)).declareQueue(queues.capture());
         String generated = queues.getAllValues().get(0).getName();
         assertTrue(generated.startsWith("spring.gen-"), generated);
-        // the same queue, with the flags of a generated queue: durable, not auto-delete, not exclusive
+        // the same queue, with the flags of a generated queue: not durable, auto-delete, exclusive
         for (Queue queue : queues.getAllValues()) {
             assertEquals(generated, queue.getName());
-            assertTrue(queue.isDurable());
-            assertFalse(queue.isAutoDelete());
-            assertFalse(queue.isExclusive());
+            assertFalse(queue.isDurable());
+            assertTrue(queue.isAutoDelete());
+            assertTrue(queue.isExclusive());
         }
         ArgumentCaptor<Binding> bindings = ArgumentCaptor.forClass(Binding.class);
         verify(admin, times(2)).declareBinding(bindings.capture());
@@ -354,8 +358,24 @@ class SpringRabbitMQConsumerDeclareTest {
     }
 
     private AmqpAdmin admin() {
-        AmqpAdmin admin = mock(AmqpAdmin.class);
+        return admin(mock(AmqpAdmin.class));
+    }
+
+    /**
+     * A RabbitAdmin that declares on a connection of the given connection factory.
+     */
+    private AmqpAdmin rabbitAdmin(ConnectionFactory cf) {
+        RabbitTemplate template = mock(RabbitTemplate.class);
+        when(template.getConnectionFactory()).thenReturn(cf);
+        RabbitAdmin admin = mock(RabbitAdmin.class);
+        when(admin.getRabbitTemplate()).thenReturn(template);
+        return admin(admin);
+    }
+
+    private AmqpAdmin admin(AmqpAdmin admin) {
         when(admin.declareQueue(any(Queue.class))).thenAnswer(invocation -> invocation.getArgument(0, Queue.class).getName());
+        // the queues exist: a running listener container does not declare them again when it (re)starts its consumers
+        when(admin.getQueueProperties(any(String.class))).thenReturn(new Properties());
         context.getComponent("spring-rabbitmq", SpringRabbitMQComponent.class).setAmqpAdmin(admin);
         return admin;
     }
