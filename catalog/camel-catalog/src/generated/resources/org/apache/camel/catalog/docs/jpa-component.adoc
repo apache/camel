@@ -378,7 +378,6 @@ To fix it, do one of the following:
 `LocalEntityManagerFactoryBean`, and keep `joinTransaction=true` (the default).
 * Set `sharedEntityManager=true` and `joinTransaction=false`. This needs a `JpaTransactionManager` for the same
 `EntityManagerFactory`: with another transaction manager, such as a `DataSourceTransactionManager`, it fails too.
-It also does not work for a producer with an update or delete query.
 
 With a `RESOURCE_LOCAL` `EntityManagerFactory`, do not set only `joinTransaction=false`: without `sharedEntityManager=true`,
 the `EntityManager` then has no transaction.

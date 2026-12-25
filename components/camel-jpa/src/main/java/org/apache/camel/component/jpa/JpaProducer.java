@@ -18,6 +18,7 @@ package org.apache.camel.component.jpa;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import jakarta.persistence.EntityManager;
@@ -203,44 +204,37 @@ public class JpaProducer extends DefaultProducer {
     }
 
     protected void processQuery(Exchange exchange, EntityManager entityManager) {
-        Query innerQuery = getQueryFactory().createQuery(entityManager);
-        configureParameters(innerQuery, exchange);
-
-        JpaHelper.executeInTransaction(getEndpoint(), transactionStrategy,
-                new QueryProcessor(entityManager, innerQuery, exchange));
-    }
-
-    @SuppressWarnings("unchecked")
-    private void configureParameters(Query query, Exchange exchange) {
+        // read what depends only on the message before the transaction, so that a failure does not mark an outer
+        // transaction (transacted route) as rollback only. A failure to create or configure the query does, as the
+        // query must be created in the transaction.
+        final Map<String, ?> queryParameters = resolveParameters(exchange);
         final int maxResults = exchange.getIn().getHeader(
                 JpaConstants.JPA_MAXIMUM_RESULTS,
                 getEndpoint().getMaximumResults(),
                 Integer.class);
-        if (maxResults > 0) {
-            query.setMaxResults(maxResults);
-        }
         final int firstResult = exchange.getIn().getHeader(
                 JpaConstants.JPA_FIRST_RESULT,
                 getEndpoint().getFirstResult(),
                 Integer.class);
-        if (firstResult > 0) {
-            query.setFirstResult(firstResult);
+
+        JpaHelper.executeInTransaction(getEndpoint(), transactionStrategy,
+                new QueryProcessor(entityManager, queryParameters, maxResults, firstResult, exchange));
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, ?> resolveParameters(Exchange exchange) {
+        if (parameters == null) {
+            return exchange.getIn().getHeader(JpaConstants.JPA_PARAMETERS_HEADER, Map.class);
         }
-        // setup the parameters
-        if (parameters != null) {
-            parameters.forEach((key, value) -> {
-                Object resolvedValue = value;
-                if (value instanceof String str) {
-                    resolvedValue = simple.createExpression(str).evaluate(exchange, Object.class);
-                }
-                query.setParameter(key, resolvedValue);
-            });
-        } else {
-            Map<String, ?> params = exchange.getIn().getHeader(JpaConstants.JPA_PARAMETERS_HEADER, Map.class);
-            if (params != null) {
-                params.forEach(query::setParameter);
+        Map<String, Object> answer = new LinkedHashMap<>();
+        parameters.forEach((key, value) -> {
+            Object resolvedValue = value;
+            if (value instanceof String str) {
+                resolvedValue = simple.createExpression(str).evaluate(exchange, Object.class);
             }
-        }
+            answer.put(key, resolvedValue);
+        });
+        return answer;
     }
 
     protected void processFind(Exchange exchange, EntityManager entityManager) {
@@ -410,12 +404,17 @@ public class JpaProducer extends DefaultProducer {
 
     private class QueryProcessor implements Runnable {
         private final EntityManager entityManager;
-        private final Query innerQuery;
+        private final Map<String, ?> queryParameters;
+        private final int maxResults;
+        private final int firstResult;
         private final Exchange exchange;
 
-        public QueryProcessor(EntityManager entityManager, Query innerQuery, Exchange exchange) {
+        public QueryProcessor(EntityManager entityManager, Map<String, ?> queryParameters, int maxResults, int firstResult,
+                              Exchange exchange) {
             this.entityManager = entityManager;
-            this.innerQuery = innerQuery;
+            this.queryParameters = queryParameters;
+            this.maxResults = maxResults;
+            this.firstResult = firstResult;
             this.exchange = exchange;
         }
 
@@ -423,6 +422,19 @@ public class JpaProducer extends DefaultProducer {
         public void run() {
             if (JpaProducer.this.getEndpoint().isJoinTransaction()) {
                 entityManager.joinTransaction();
+            }
+
+            // create the query in the transaction: a query of Spring's shared EntityManager stays bound to the
+            // EntityManager that was current when the query was created, which has no transaction if none was active then
+            final Query innerQuery = getQueryFactory().createQuery(entityManager);
+            if (maxResults > 0) {
+                innerQuery.setMaxResults(maxResults);
+            }
+            if (firstResult > 0) {
+                innerQuery.setFirstResult(firstResult);
+            }
+            if (queryParameters != null) {
+                queryParameters.forEach(innerQuery::setParameter);
             }
 
             final Object answer;
