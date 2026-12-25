@@ -530,7 +530,7 @@ public class SecretsManagerProducer extends DefaultProducer {
             if (element instanceof Collection<?> || element instanceof Object[]) {
                 throw new IllegalArgumentException(
                         "The " + headerName + " header must be a Collection<String>, a String[] or a String separated"
-                                + " by commas, but has an element of type " + element.getClass().getName());
+                                                   + " by commas, but has an element of type " + element.getClass().getName());
             }
             String trimmed = element.toString().trim();
             if (!trimmed.isEmpty()) {

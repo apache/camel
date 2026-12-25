@@ -797,7 +797,7 @@ public interface SecretsManagerEndpointBuilderFactory {
          * Collection of String or as a String separated by commas, up to 20
          * secrets. Spaces around the names are removed. Required by
          * batchGetSecret.
-         *
+         * 
          * The option is a: {@code Collection<String>} type.
          * 
          * Group: producer
@@ -859,7 +859,7 @@ public interface SecretsManagerEndpointBuilderFactory {
          * commas. Spaces around the region IDs are removed. Required by
          * replicateSecretToRegions. Each replica is encrypted with the AWS
          * managed key aws/secretsmanager of its region.
-         *
+         * 
          * The option is a: {@code Collection<String>} type.
          * 
          * Group: producer
