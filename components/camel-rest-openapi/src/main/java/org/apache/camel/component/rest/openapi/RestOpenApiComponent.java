@@ -259,6 +259,19 @@ public final class RestOpenApiComponent extends DefaultComponent implements SSLC
         }
     }
 
+    void startProcessorStrategy() {
+        if (restOpenapiProcessorStrategy != null) {
+            CamelContextAware.trySetCamelContext(restOpenapiProcessorStrategy, getCamelContext());
+            ServiceHelper.startService(restOpenapiProcessorStrategy);
+        }
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        startProcessorStrategy();
+    }
+
     @Override
     protected void doStop() throws Exception {
         super.doStop();
