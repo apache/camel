@@ -4657,6 +4657,12 @@ An endpoint with an unknown operation, such as `google-vision:LabelDetection` (t
 fails when the route starts, with an `IllegalArgumentException` that lists the supported operations. Before, the
 route started and every message failed. With `pojoRequest=true` the operation is not used, and is not checked.
 
+=== camel-openfga - a zero readTimeout fails at startup
+
+When the component builds its own OpenFGA client (no `openFgaClient` set), a `readTimeout` or `connectTimeout` of zero
+or less now fails the endpoint, and the `OpenFgaSecurityPolicy`, at startup with an `IllegalArgumentException` that
+names the option. Before, a zero `readTimeout` let the route start, and then every request to OpenFGA failed.
+
 === camel-pg-replication-slot - a negative statusInterval fails at startup
 
 The endpoint now fails to start with an `IllegalArgumentException` when the `statusInterval` option is negative, such
