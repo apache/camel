@@ -5313,5 +5313,7 @@ Without the `queues` option, a consumer consumes a queue with a generated name, 
 auto-delete (as a Spring AMQP `AnonymousQueue`), so that RabbitMQ deletes it when the consumer stops or the connection
 closes. Before, it was durable and not auto-delete: as the name is new on every start, each start left a queue behind
 that stayed bound to the exchange and collected messages. With a `CachingConnectionFactory` in `CONNECTION` cache mode,
-the queue is not exclusive. Set `arg.queue.durable=true`, `arg.queue.autoDelete=false` and `arg.queue.exclusive=false`
+the queue is not exclusive, and so durable and auto-delete, as RabbitMQ 4.3 denies queues that are neither durable nor
+exclusive by default (the deprecated feature `transient_nonexcl_queues`); the same applies with
+`arg.queue.exclusive=false`. Set `arg.queue.durable=true`, `arg.queue.autoDelete=false` and `arg.queue.exclusive=false`
 for the old behaviour. The queues of the `queues` option are not changed: they are still durable by default.

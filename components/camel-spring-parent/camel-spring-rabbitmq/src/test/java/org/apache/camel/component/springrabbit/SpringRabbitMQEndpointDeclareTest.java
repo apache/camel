@@ -190,7 +190,22 @@ public class SpringRabbitMQEndpointDeclareTest extends CamelTestSupport {
     }
 
     @Test
-    void generatedQueueIsNotExclusiveWithConnectionCacheMode() {
+    void generatedQueueThatIsNotExclusiveIsDurable() {
+        AmqpAdmin admin = admin();
+        SpringRabbitMQEndpoint endpoint
+                = endpoint("spring-rabbitmq:orders?autoDeclareProducer=true&arg.queue.exclusive=false");
+
+        endpoint.declareElements(null, admin);
+
+        // a queue that is neither durable nor exclusive is deprecated by RabbitMQ (transient_nonexcl_queues)
+        Queue queue = declaredQueue(admin);
+        assertTrue(queue.isDurable());
+        assertTrue(queue.isAutoDelete());
+        assertFalse(queue.isExclusive());
+    }
+
+    @Test
+    void generatedQueueIsNotExclusiveButDurableWithConnectionCacheMode() {
         CachingConnectionFactory cf = new CachingConnectionFactory("localhost");
         try {
             cf.setCacheMode(CachingConnectionFactory.CacheMode.CONNECTION);
@@ -201,7 +216,8 @@ public class SpringRabbitMQEndpointDeclareTest extends CamelTestSupport {
             endpoint.declareElements(container(endpoint), admin);
 
             Queue queue = declaredQueue(admin);
-            assertFalse(queue.isDurable());
+            // durable, as RabbitMQ deprecates a queue that is neither durable nor exclusive (transient_nonexcl_queues)
+            assertTrue(queue.isDurable());
             assertTrue(queue.isAutoDelete());
             // the consumers use other connections than the one that declares the queue
             assertFalse(queue.isExclusive());

@@ -179,9 +179,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
                             + " queue and binding; and arg.consumer. for the consumer arguments of basic.consume. The keys durable"
                             + " and autoDelete of the exchange, and durable, autoDelete and exclusive of a queue, set these flags"
                             + " (durable is true by default, the others false, except for a queue with a generated name, which is"
-                            + " by default not durable, exclusive (except with a CachingConnectionFactory in CONNECTION cache mode)"
-                            + " and auto-delete); the other keys are sent as arguments, such as arg.queue.x-message-ttl=60000 for a"
-                            + " message TTL of 60 seconds.")
+                            + " by default not durable, exclusive and auto-delete; when it is not exclusive, as with a"
+                            + " CachingConnectionFactory in CONNECTION cache mode, it is durable and auto-delete, as RabbitMQ"
+                            + " deprecates queues that are neither durable nor exclusive); the other keys are sent as arguments,"
+                            + " such as arg.queue.x-message-ttl=60000 for a message TTL of 60 seconds.")
     private Map<String, Object> args;
     @UriParam(label = "consumer",
               description = "How the listener container acknowledges the messages. AUTO (the default) acknowledges a message when"
@@ -574,9 +575,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
      * arg.dlq.queue. and arg.dlq.binding. for the dead letter exchange, queue and binding; and arg.consumer. for the
      * consumer arguments of basic.consume. The keys durable and autoDelete of the exchange, and durable, autoDelete and
      * exclusive of a queue, set these flags (durable is true by default, the others false, except for a queue with a
-     * generated name, which is by default not durable, exclusive (except with a CachingConnectionFactory in CONNECTION
-     * cache mode) and auto-delete); the other keys are sent as arguments, such as arg.queue.x-message-ttl=60000 for a
-     * message TTL of 60 seconds.
+     * generated name, which is by default not durable, exclusive and auto-delete; when it is not exclusive, as with a
+     * CachingConnectionFactory in CONNECTION cache mode, it is durable and auto-delete, as RabbitMQ deprecates queues
+     * that are neither durable nor exclusive); the other keys are sent as arguments, such as
+     * arg.queue.x-message-ttl=60000 for a message TTL of 60 seconds.
      */
     public void setArgs(Map<String, Object> args) {
         this.args = args;
@@ -1080,19 +1082,20 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
             // not durable, exclusive and auto-delete (as a Spring AMQP AnonymousQueue), so that RabbitMQ deletes it
             // instead of keeping it bound and collecting messages forever. Not exclusive when the connection factory
             // opens a connection per consumer and declaration (CONNECTION cache mode): the consumers could then not
-            // consume an exclusive queue that another connection declared.
+            // consume an exclusive queue that another connection declared. A generated queue that is not exclusive is
+            // durable (and auto-delete) by default, as RabbitMQ deprecates queues that are neither durable nor exclusive
+            // (transient_nonexcl_queues, denied by default since RabbitMQ 4.3)
             boolean generated = queues == null;
             ConnectionFactory cf = container != null ? container.getConnectionFactory() : getConnectionFactory();
-            String durableDefault = generated ? "false" : "true";
             String autoDeleteDefault = generated ? "true" : "false";
             String exclusiveDefault = generated && !SpringRabbitMQHelper.isConnectionCacheMode(cf) ? "true" : "false";
             for (String queue : queuesToDeclare.split(",")) {
                 queue = queue.trim();
                 Map<String, Object> map = getQueueArgs();
                 prepareDeadLetterQueueArgs(map);
-                boolean durable = parseArgsBoolean(map, "durable", durableDefault);
-                boolean autoDelete = parseArgsBoolean(map, "autoDelete", autoDeleteDefault);
                 boolean exclusive = parseArgsBoolean(map, "exclusive", exclusiveDefault);
+                boolean durable = parseArgsBoolean(map, "durable", generated && exclusive ? "false" : "true");
+                boolean autoDelete = parseArgsBoolean(map, "autoDelete", autoDeleteDefault);
 
                 QueueBuilder qb;
                 if (queue.isEmpty()) {

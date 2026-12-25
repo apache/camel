@@ -33,6 +33,7 @@ import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
@@ -44,7 +45,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Without the queues option, the consumer consumes a queue with a generated name, which is not durable, exclusive and
- * auto-delete: RabbitMQ deletes it when the consumer stops, and the consumer declares it again when it is resumed.
+ * auto-delete: RabbitMQ deletes it when the consumer stops, and the consumer declares it again when it is resumed. With
+ * a CachingConnectionFactory in CONNECTION cache mode, it is durable, not exclusive and auto-delete.
  */
 public class RabbitMQConsumerGeneratedQueueIT extends RabbitMQITSupport {
 
@@ -103,6 +105,51 @@ public class RabbitMQConsumerGeneratedQueueIT extends RabbitMQITSupport {
         // no queue is left behind
         context.getRouteController().stopRoute(routeId);
         await().atMost(30, TimeUnit.SECONDS).until(() -> queueJson(queue) == null);
+    }
+
+    @Test
+    public void testGeneratedQueueWithConnectionCacheMode() throws Exception {
+        String exchange = uniqueName("news") + "-connection";
+        CachingConnectionFactory connectionCache = (CachingConnectionFactory) createConnectionFactory(false);
+        connectionCache.setCacheMode(CachingConnectionFactory.CacheMode.CONNECTION);
+        try {
+            context.getRegistry().bind("connectionCache", connectionCache);
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("spring-rabbitmq:" + exchange + "?exchangeType=fanout&connectionFactory=#connectionCache")
+                            .routeId("connection")
+                            .to("mock:connection");
+                }
+            });
+            testConnectionFactory = (CachingConnectionFactory) createConnectionFactory(false);
+            RabbitTemplate rabbitTemplate = new RabbitTemplate(testConnectionFactory);
+
+            MockEndpoint mock = getMockEndpoint("mock:connection");
+            mock.expectedBodiesReceived("news 1");
+
+            // not exclusive, as the consumer does not use the connection that declares the queue, and so durable:
+            // RabbitMQ (4.3 or newer by default) rejects a queue that is neither durable nor exclusive
+            String queue = await().atMost(30, TimeUnit.SECONDS).until(() -> boundQueue(exchange), q -> q != null);
+            assertTrue(queue.startsWith("spring.gen-"), queue);
+            String json = queueJson(queue);
+            assertTrue(json.contains("\"durable\":true"), json);
+            assertTrue(json.contains("\"exclusive\":false"), json);
+            assertTrue(json.contains("\"auto_delete\":true"), json);
+            await().atMost(30, TimeUnit.SECONDS).until(() -> queueJson(queue).contains("\"consumers\":1"));
+
+            rabbitTemplate.convertAndSend(exchange, "", "news 1");
+            MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
+
+            // the consumer is cancelled: RabbitMQ deletes the auto-delete queue
+            context.getRouteController().stopRoute("connection");
+            await().atMost(30, TimeUnit.SECONDS).until(() -> queueJson(queue) == null);
+        } finally {
+            if (context.getRoute("connection") != null) {
+                context.getRouteController().stopRoute("connection");
+            }
+            connectionCache.destroy();
+        }
     }
 
     /**

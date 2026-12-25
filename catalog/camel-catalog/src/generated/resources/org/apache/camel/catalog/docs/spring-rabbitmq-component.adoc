@@ -254,7 +254,10 @@ with `autoDeclareProducer=true` declares one. The name is new on every start, so
 exclusive and auto-delete, as a Spring AMQP `AnonymousQueue`: RabbitMQ deletes it when the consumer stops or the
 connection closes, instead of keeping it bound to the exchange, collecting messages that nobody consumes. The consumer
 declares it again, with the same name, when it reconnects or is resumed. With a `CachingConnectionFactory` whose cache
-mode is `CONNECTION`, the queue is not exclusive, as the consumers do not share the connection that declares it. Set
+mode is `CONNECTION`, the queue is not exclusive, as the consumers do not share the connection that declares it, and
+it is durable (and auto-delete): RabbitMQ deprecates queues that are neither durable nor exclusive (the deprecated
+feature `transient_nonexcl_queues`, denied by default since RabbitMQ 4.3). A queue with a generated name that is not
+exclusive is durable by default for the same reason, also with `arg.queue.exclusive=false`. Set
 `arg.queue.durable`, `arg.queue.autoDelete` and `arg.queue.exclusive` to declare it with other flags. The queues of the
 `queues` option are durable and not auto-delete by default.
 
@@ -292,8 +295,8 @@ See details in the RabbitMQ documentation.
 |=====================================================================
 |Option |Type |Description|Default
 | autoDelete | boolean | True if the server should delete the queue when it is no longer in use (queue that has had at least one consumer is deleted when last consumer unsubscribes). | false (true for a queue with a generated name)
-| durable | boolean | A durable queue will survive a server restart. | true (false for a queue with a generated name)
-| exclusive | boolean | Whether the queue is exclusive: only the connection that declares it can use it, and RabbitMQ deletes it when that connection closes. | false (true for a queue with a generated name)
+| durable | boolean | A durable queue will survive a server restart. | true (false for an exclusive queue with a generated name)
+| exclusive | boolean | Whether the queue is exclusive: only the connection that declares it can use it, and RabbitMQ deletes it when that connection closes. | false (true for a queue with a generated name, except with a `CachingConnectionFactory` in `CONNECTION` cache mode)
 | x-dead-letter-exchange | String | The name of the dead letter exchange. The `deadLetterExchange` option takes precedence when it is set. |
 | x-dead-letter-routing-key | String | The routing key for the dead letter exchange. The `deadLetterRoutingKey` option takes precedence when it is set together with `deadLetterExchange`. |
 |=====================================================================

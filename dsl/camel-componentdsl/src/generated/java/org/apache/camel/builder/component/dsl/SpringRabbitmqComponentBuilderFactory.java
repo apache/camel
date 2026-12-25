@@ -577,9 +577,11 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * of basic.consume. The keys durable and autoDelete of the exchange,
          * and durable, autoDelete and exclusive of a queue, set these flags
          * (durable is true by default, the others false, except for a queue
-         * with a generated name, which is by default not durable, exclusive
-         * (except with a CachingConnectionFactory in CONNECTION cache mode) and
-         * auto-delete); the other keys are sent as arguments, such as
+         * with a generated name, which is by default not durable, exclusive and
+         * auto-delete; when it is not exclusive, as with a
+         * CachingConnectionFactory in CONNECTION cache mode, it is durable and
+         * auto-delete, as RabbitMQ deprecates queues that are neither durable
+         * nor exclusive); the other keys are sent as arguments, such as
          * queue.x-message-ttl=60000 for a message TTL of 60 seconds.
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
