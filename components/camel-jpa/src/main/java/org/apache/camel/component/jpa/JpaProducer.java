@@ -206,7 +206,8 @@ public class JpaProducer extends DefaultProducer {
         Query innerQuery = getQueryFactory().createQuery(entityManager);
         configureParameters(innerQuery, exchange);
 
-        transactionStrategy.executeInTransaction(new QueryProcessor(entityManager, innerQuery, exchange));
+        JpaHelper.executeInTransaction(getEndpoint(), transactionStrategy,
+                new QueryProcessor(entityManager, innerQuery, exchange));
     }
 
     @SuppressWarnings("unchecked")
@@ -246,7 +247,7 @@ public class JpaProducer extends DefaultProducer {
         final Object key = exchange.getMessage().getBody();
 
         if (key != null) {
-            transactionStrategy.executeInTransaction(new FindProcessor(entityManager, key, exchange));
+            JpaHelper.executeInTransaction(getEndpoint(), transactionStrategy, new FindProcessor(entityManager, key, exchange));
         }
     }
 
@@ -254,7 +255,8 @@ public class JpaProducer extends DefaultProducer {
         final Object values = expression.evaluate(exchange, Object.class);
 
         if (values != null) {
-            transactionStrategy.executeInTransaction(new EntityProcessor(entityManager, values, exchange));
+            JpaHelper.executeInTransaction(getEndpoint(), transactionStrategy,
+                    new EntityProcessor(entityManager, values, exchange));
         }
     }
 
