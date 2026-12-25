@@ -33,24 +33,26 @@ public final class JGroupsConstants {
      * *Consumer*: The destination {@code org.jgroups.Address} of the received message ({@code Message.getDest()}): null
      * for a message sent to the whole cluster, the address of this member for a message sent to it only. *Producer*:
      * The {@code org.jgroups.Address} of the one member to send the message to; if not set, the message is sent to all
-     * the members of the cluster. A value that is not an {@code org.jgroups.Address} is ignored.
+     * the members of the cluster. A value that is not an {@code org.jgroups.Address} fails the exchange.
      */
     @Metadata(description = """
             *Consumer*: The destination `org.jgroups.Address` of the received message (`Message.getDest()`): null for \
             a message sent to the whole cluster, the address of this member for a message sent to it only. \
             *Producer*: The `org.jgroups.Address` of the one member to send the message to; if not set, the message \
-            is sent to all the members of the cluster. A value that is not an `org.jgroups.Address` is ignored.""",
+            is sent to all the members of the cluster. A value that is not an `org.jgroups.Address` fails the \
+            exchange.""",
               javaType = "org.jgroups.Address")
     public static final String HEADER_JGROUPS_DEST = "CamelJGroupsDest";
     /**
      * *Consumer*: The {@code org.jgroups.Address} of the member that sent the received message ({@code
      * Message.getSrc()}). *Producer*: The source {@code org.jgroups.Address} to set on the message to send; if not set,
-     * JGroups sets the address of this member.
+     * JGroups sets the address of this member. A value that is not an {@code org.jgroups.Address} fails the exchange.
      */
     @Metadata(description = """
             *Consumer*: The `org.jgroups.Address` of the member that sent the received message \
             (`Message.getSrc()`). *Producer*: The source `org.jgroups.Address` to set on the message to send; if not \
-            set, JGroups sets the address of this member.""",
+            set, JGroups sets the address of this member. A value that is not an `org.jgroups.Address` fails the \
+            exchange.""",
               javaType = "org.jgroups.Address")
     public static final String HEADER_JGROUPS_SRC = "CamelJGroupsSrc";
     /**

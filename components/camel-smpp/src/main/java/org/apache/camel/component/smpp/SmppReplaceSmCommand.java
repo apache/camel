@@ -100,10 +100,7 @@ public class SmppReplaceSmCommand extends SmppSmCommand {
             replaceSm.setRegisteredDelivery(config.getRegisteredDelivery());
         }
 
-        if (in.getHeaders().containsKey(SmppConstants.SCHEDULE_DELIVERY_TIME)) {
-            replaceSm.setScheduleDeliveryTime(
-                    SmppUtils.formatTime(in.getHeader(SmppConstants.SCHEDULE_DELIVERY_TIME, Date.class)));
-        }
+        replaceSm.setScheduleDeliveryTime(getScheduleDeliveryTime(in));
 
         if (in.getHeaders().containsKey(SmppConstants.VALIDITY_PERIOD)) {
             Object validityPeriod = in.getHeader(SmppConstants.VALIDITY_PERIOD);

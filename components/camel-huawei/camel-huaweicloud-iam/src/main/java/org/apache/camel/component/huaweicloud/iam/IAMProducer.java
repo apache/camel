@@ -64,17 +64,14 @@ public class IAMProducer extends DefaultProducer {
         super.doStart();
         // the Jackson annotations of the SDK model give the field names of the IAM API, such as domain_id
         this.mapper = JsonMapper.builderWithJackson2Defaults().build();
+        // create the client at startup, so missing or invalid credentials and an unknown region fail the route startup
+        this.iamClient = endpoint.initClient();
+        LOG.debug("IAM client initialized");
     }
 
     public void process(Exchange exchange) throws Exception {
 
         ClientConfigurations clientConfigurations = new ClientConfigurations();
-
-        if (this.iamClient == null) {
-            LOG.info("Initializing SDK client");
-            this.iamClient = endpoint.initClient();
-            LOG.info("IAM client initialized");
-        }
 
         updateClientConfigs(exchange, clientConfigurations);
 
@@ -328,7 +325,7 @@ public class IAMProducer extends DefaultProducer {
         } else {
             clientConfigurations.setOperation(
                     ObjectHelper.isNotEmpty(exchange.getProperty(IAMProperties.OPERATION))
-                            ? (String) exchange.getProperty(IAMProperties.OPERATION)
+                            ? exchange.getProperty(IAMProperties.OPERATION, String.class)
                             : endpoint.getOperation());
         }
 
@@ -337,7 +334,7 @@ public class IAMProducer extends DefaultProducer {
                 || ObjectHelper.isNotEmpty(endpoint.getUserId())) {
             clientConfigurations.setUserId(
                     ObjectHelper.isNotEmpty(exchange.getProperty(IAMProperties.USER_ID))
-                            ? (String) exchange.getProperty(IAMProperties.USER_ID)
+                            ? exchange.getProperty(IAMProperties.USER_ID, String.class)
                             : endpoint.getUserId());
         }
 
@@ -346,7 +343,7 @@ public class IAMProducer extends DefaultProducer {
                 || ObjectHelper.isNotEmpty(endpoint.getGroupId())) {
             clientConfigurations.setGroupId(
                     ObjectHelper.isNotEmpty(exchange.getProperty(IAMProperties.GROUP_ID))
-                            ? (String) exchange.getProperty(IAMProperties.GROUP_ID)
+                            ? exchange.getProperty(IAMProperties.GROUP_ID, String.class)
                             : endpoint.getGroupId());
         }
     }

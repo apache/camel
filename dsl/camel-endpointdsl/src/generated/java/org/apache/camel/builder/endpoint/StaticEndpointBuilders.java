@@ -2476,8 +2476,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-s3-vectors://vectorBucketName</code>
      * 
      * Path parameter: vectorBucketName (required)
-     * The name of the vector bucket that the consumer and the producer
-     * operations use, except listVectorBuckets. The
+     * The name or the ARN of the vector bucket that the consumer and the
+     * producer operations use, except listVectorBuckets. The
      * CamelAwsS3VectorsVectorBucketName header replaces it for one message of
      * the producer.
      * 
@@ -2499,8 +2499,8 @@ public class StaticEndpointBuilders {
      * Syntax: <code>aws2-s3-vectors://vectorBucketName</code>
      * 
      * Path parameter: vectorBucketName (required)
-     * The name of the vector bucket that the consumer and the producer
-     * operations use, except listVectorBuckets. The
+     * The name or the ARN of the vector bucket that the consumer and the
+     * producer operations use, except listVectorBuckets. The
      * CamelAwsS3VectorsVectorBucketName header replaces it for one message of
      * the producer.
      * 
@@ -4072,8 +4072,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: port
      * The TCP port of the ChatScript server. The component opens a new
-     * connection for every message and waits up to 30 seconds to connect and 30
-     * seconds for the reply.
+     * connection for every message and waits up to connectTimeout to connect
+     * and up to readTimeout for the reply.
      * Default value: 1024
      * 
      * Path parameter: botName (required)
@@ -4102,8 +4102,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: port
      * The TCP port of the ChatScript server. The component opens a new
-     * connection for every message and waits up to 30 seconds to connect and 30
-     * seconds for the reply.
+     * connection for every message and waits up to connectTimeout to connect
+     * and up to readTimeout for the reply.
      * Default value: 1024
      * 
      * Path parameter: botName (required)
@@ -4431,11 +4431,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param path uri
      * @return the dsl builder
@@ -4456,11 +4458,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4483,11 +4487,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param path uri
      * @return the dsl builder
@@ -4508,11 +4514,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param path uri
      * @return the dsl builder
@@ -4533,11 +4541,13 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: uri
      * The CoAP URI, such as coap://localhost:5683/sensors/temperature. A
-     * consumer listens on the port of the URI on all network interfaces (5684
-     * when the URI has no port, whatever the scheme) and serves the resource at
-     * its path, where a path segment in braces, such as {id}, matches any
-     * segment and sets a header of that name. A producer and an observe
-     * consumer send their requests to this URI.
+     * consumer listens on the port of the URI on all network interfaces (when
+     * the URI has no port, the default port of the scheme: 5683 for coap and
+     * coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its
+     * path, where a path segment in braces, such as {id}, matches any segment
+     * and sets a header of that name. A producer and an observe consumer send
+     * their requests to this URI, without its query: the options of the
+     * endpoint are not sent to the server.
      * 
      * @param path uri
      * @return the dsl builder
@@ -8371,9 +8381,12 @@ public class StaticEndpointBuilders {
      * faceDetection, landmarkDetection, logoDetection, safeSearchDetection,
      * imagePropertiesDetection, webDetection, objectLocalization or
      * cropHintsDetection. The name is case-sensitive, and an unknown name fails
-     * the exchange, not the start of the route. The
-     * CamelGoogleCloudVisionOperation header overrides it, and with
-     * pojoRequest=true it is ignored.
+     * the start of the route. The CamelGoogleCloudVisionOperation header
+     * overrides it, and with pojoRequest=true it is ignored (and not checked).
+     * There are 11 enums and the value can be one of: labelDetection,
+     * textDetection, faceDetection, landmarkDetection, logoDetection,
+     * safeSearchDetection, imagePropertiesDetection, webDetection,
+     * objectLocalization, cropHintsDetection, documentTextDetection
      * 
      * @param path operation
      * @return the dsl builder
@@ -8398,9 +8411,12 @@ public class StaticEndpointBuilders {
      * faceDetection, landmarkDetection, logoDetection, safeSearchDetection,
      * imagePropertiesDetection, webDetection, objectLocalization or
      * cropHintsDetection. The name is case-sensitive, and an unknown name fails
-     * the exchange, not the start of the route. The
-     * CamelGoogleCloudVisionOperation header overrides it, and with
-     * pojoRequest=true it is ignored.
+     * the start of the route. The CamelGoogleCloudVisionOperation header
+     * overrides it, and with pojoRequest=true it is ignored (and not checked).
+     * There are 11 enums and the value can be one of: labelDetection,
+     * textDetection, faceDetection, landmarkDetection, logoDetection,
+     * safeSearchDetection, imagePropertiesDetection, webDetection,
+     * objectLocalization, cropHintsDetection, documentTextDetection
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9305,6 +9321,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: createInstance, deleteInstance,
      * listInstances, queryInstance or updateInstance. The
      * CamelHwCloudDmsOperation exchange property replaces this option.
+     * There are 5 enums and the value can be one of: createInstance,
+     * deleteInstance, listInstances, queryInstance, updateInstance
      * 
      * @param path operation
      * @return the dsl builder
@@ -9327,6 +9345,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: createInstance, deleteInstance,
      * listInstances, queryInstance or updateInstance. The
      * CamelHwCloudDmsOperation exchange property replaces this option.
+     * There are 5 enums and the value can be one of: createInstance,
+     * deleteInstance, listInstances, queryInstance, updateInstance
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9447,6 +9467,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: listUsers, getUser, updateUser,
      * listGroups, getGroupUsers or updateGroup. The CamelHwCloudIamOperation
      * exchange property replaces this option.
+     * There are 6 enums and the value can be one of: listUsers, getUser,
+     * updateUser, listGroups, getGroupUsers, updateGroup
      * 
      * @param path operation
      * @return the dsl builder
@@ -9469,6 +9491,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: listUsers, getUser, updateUser,
      * listGroups, getGroupUsers or updateGroup. The CamelHwCloudIamOperation
      * exchange property replaces this option.
+     * There are 6 enums and the value can be one of: listUsers, getUser,
+     * updateUser, listGroups, getGroupUsers, updateGroup
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -11333,13 +11357,7 @@ public class StaticEndpointBuilders {
      * Since: 1.5
      * Maven coordinates: org.apache.camel:camel-jt400
      * 
-     * Syntax: <code>jt400:userID:password@systemName/objectPath</code>
-     * 
-     * Path parameter: userID (required)
-     * The user profile to sign on to the IBM i system with.
-     * 
-     * Path parameter: password (required)
-     * The password of the user profile.
+     * Syntax: <code>jt400:systemName/objectPath</code>
      * 
      * Path parameter: systemName (required)
      * The host name or IP address of the IBM i system.
@@ -11351,7 +11369,7 @@ public class StaticEndpointBuilders {
      * .MSGQ a message queue, .PGM a program call and .SRVPGM a service program
      * call. A program or service program call is a producer only.
      * 
-     * @param path userID:password@systemName/objectPath
+     * @param path systemName/objectPath
      * @return the dsl builder
      */
     public static Jt400EndpointBuilderFactory.Jt400EndpointBuilder jt400(String path) {
@@ -11367,13 +11385,7 @@ public class StaticEndpointBuilders {
      * Since: 1.5
      * Maven coordinates: org.apache.camel:camel-jt400
      * 
-     * Syntax: <code>jt400:userID:password@systemName/objectPath</code>
-     * 
-     * Path parameter: userID (required)
-     * The user profile to sign on to the IBM i system with.
-     * 
-     * Path parameter: password (required)
-     * The password of the user profile.
+     * Syntax: <code>jt400:systemName/objectPath</code>
      * 
      * Path parameter: systemName (required)
      * The host name or IP address of the IBM i system.
@@ -11387,7 +11399,7 @@ public class StaticEndpointBuilders {
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
-     * @param path userID:password@systemName/objectPath
+     * @param path systemName/objectPath
      * @return the dsl builder
      */
     public static Jt400EndpointBuilderFactory.Jt400EndpointBuilder jt400(String componentName, String path) {
@@ -16106,10 +16118,11 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: channel (required)
      * The name of the channel that the consumer listens on (LISTEN) and that
-     * the producer sends the notifications to (pg_notify). The consumer accepts
-     * only letters, digits and underscores, not starting with a digit, and
-     * PostgreSQL folds the name to lower case when it listens; the producer
-     * sends to the name as it is given, so use a lower case name.
+     * the producer sends the notifications to (pg_notify). The name is
+     * case-sensitive: the consumer and the producer both use it as it is given
+     * (a NOTIFY with an unquoted name from another client is folded to lower
+     * case by PostgreSQL). The consumer accepts only letters, digits and
+     * underscores, not starting with a digit.
      * 
      * @param path host:port/database/channel
      * @return the dsl builder
@@ -16142,10 +16155,11 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: channel (required)
      * The name of the channel that the consumer listens on (LISTEN) and that
-     * the producer sends the notifications to (pg_notify). The consumer accepts
-     * only letters, digits and underscores, not starting with a digit, and
-     * PostgreSQL folds the name to lower case when it listens; the producer
-     * sends to the name as it is given, so use a lower case name.
+     * the producer sends the notifications to (pg_notify). The name is
+     * case-sensitive: the consumer and the producer both use it as it is given
+     * (a NOTIFY with an unquoted name from another client is folded to lower
+     * case by PostgreSQL). The consumer accepts only letters, digits and
+     * underscores, not starting with a digit.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

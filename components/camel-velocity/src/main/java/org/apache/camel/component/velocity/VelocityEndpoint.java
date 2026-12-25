@@ -37,12 +37,11 @@ import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.VelocityEngine;
 import org.apache.velocity.context.Context;
 import org.apache.velocity.runtime.RuntimeConstants;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Render a Velocity template with the data of the message and use the text it writes as the new message body.
@@ -60,6 +59,11 @@ import org.slf4j.LoggerFactory;
                                    description = "The text the template writes, also when it is JSON or XML: unmarshal it to"
                                                  + " read its fields. The headers are kept"))
 public class VelocityEndpoint extends ResourceEndpoint {
+
+    /**
+     * The name of the logger of the Velocity runtime.
+     */
+    static final String VELOCITY_LOG_NAME = "org.apache.camel.component.velocity.Velocity";
 
     private VelocityEngine velocityEngine;
 
@@ -107,7 +111,7 @@ public class VelocityEndpoint extends ResourceEndpoint {
         return "velocity:" + getResourceUri();
     }
 
-    private VelocityEngine getVelocityEngine() throws Exception {
+    VelocityEngine getVelocityEngine() throws Exception {
         getInternalLock().lock();
         try {
             if (velocityEngine == null) {
@@ -122,8 +126,7 @@ public class VelocityEndpoint extends ResourceEndpoint {
                 properties.setProperty(RuntimeConstants.RESOURCE_LOADERS, "file, class");
                 properties.setProperty("resource.loader.class.description", "Camel Velocity Classpath Resource Loader");
                 properties.setProperty("resource.loader.class.class", CamelVelocityClasspathResourceLoader.class.getName());
-                final Logger velocityLogger = LoggerFactory.getLogger("org.apache.camel.maven.Velocity");
-                properties.setProperty(RuntimeConstants.RUNTIME_LOG_NAME, velocityLogger.getName());
+                properties.setProperty(RuntimeConstants.RUNTIME_LOG_NAME, VELOCITY_LOG_NAME);
 
                 // load the velocity properties from property file which may overrides the default ones
                 if (ObjectHelper.isNotEmpty(getPropertiesFile())) {
@@ -212,7 +215,11 @@ public class VelocityEndpoint extends ResourceEndpoint {
     }
 
     public VelocityEndpoint findOrCreateEndpoint(String uri, String newResourceUri) {
-        String newUri = uri.replace(getResourceUri(), newResourceUri);
+        // only replace the resource URI (the path) and keep the scheme and the options of this endpoint, as the
+        // resource URI can also be part of an option value, such as propertiesFile=letter.vm.properties
+        String scheme = StringHelper.before(uri, ":");
+        String query = StringHelper.after(uri, "?");
+        String newUri = scheme + ":" + newResourceUri + (query != null ? "?" + query : "");
         log.debug("Getting endpoint with URI: {}", newUri);
         return getCamelContext().getEndpoint(newUri, VelocityEndpoint.class);
     }

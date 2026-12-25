@@ -18,7 +18,7 @@ package org.apache.camel.component.aws2.eventbridge;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -180,7 +180,7 @@ public class EventbridgeProducer extends DefaultProducer {
                 }
                 try (InputStream s = ResourceHelper.resolveMandatoryResourceAsInputStream(this.getEndpoint().getCamelContext(),
                         getConfiguration().getEventPatternFile())) {
-                    eventPattern = IOUtils.toString(s, Charset.defaultCharset());
+                    eventPattern = IOUtils.toString(s, StandardCharsets.UTF_8);
                 }
             }
             builder.eventPattern(eventPattern);
@@ -416,12 +416,14 @@ public class EventbridgeProducer extends DefaultProducer {
                 () -> {
                     PutEventsRequest.Builder builder = PutEventsRequest.builder();
                     PutEventsRequestEntry.Builder entryBuilder = PutEventsRequestEntry.builder();
-                    String resourcesArn = getRequiredHeader(exchange, EventbridgeConstants.EVENT_RESOURCES_ARN, String.class,
-                            "At least one resource ARN must be specified");
-                    entryBuilder.resources(Stream.of(resourcesArn.split(","))
-                            .map(String::trim)
-                            .filter(ObjectHelper::isNotEmpty)
-                            .toList());
+                    // the resources of an event are optional
+                    String resourcesArn = getOptionalHeader(exchange, EventbridgeConstants.EVENT_RESOURCES_ARN, String.class);
+                    if (ObjectHelper.isNotEmpty(resourcesArn)) {
+                        entryBuilder.resources(Stream.of(resourcesArn.split(","))
+                                .map(String::trim)
+                                .filter(ObjectHelper::isNotEmpty)
+                                .toList());
+                    }
                     String detailType = getRequiredHeader(exchange, EventbridgeConstants.EVENT_DETAIL_TYPE, String.class,
                             "Detail Type must be specified");
                     entryBuilder.detailType(detailType);

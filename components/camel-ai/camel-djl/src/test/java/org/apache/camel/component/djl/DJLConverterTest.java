@@ -18,11 +18,21 @@ package org.apache.camel.component.djl;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.List;
 
 import ai.djl.modality.cv.Image;
+import ai.djl.modality.cv.output.DetectedObjects;
+import ai.djl.modality.cv.output.Rectangle;
+import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
+import org.apache.camel.TypeConversionException;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DJLConverterTest {
@@ -45,5 +55,59 @@ class DJLConverterTest {
         Image image = DJLConverter.toImage(path);
         assertNotNull(image);
         assertTrue(image.getWidth() > 0 && image.getHeight() > 0);
+    }
+
+    @Test
+    void toBytesWritesImageInKnownFileType() throws Exception {
+        Image image = DJLConverter.toImage(Path.of(DJLConverterTest.class.getResource(IMAGE_RESOURCE).toURI()));
+        try (CamelContext context = new DefaultCamelContext()) {
+            Exchange exchange = new DefaultExchange(context);
+            exchange.getMessage().setHeader(DJLConstants.FILE_TYPE, "png");
+            byte[] bytes = DJLConverter.toBytes(image, exchange);
+            assertTrue(bytes.length > 0);
+        }
+    }
+
+    // javax.imageio has no writer for this format: DJL ignores the false result of ImageIO.write, so the converter
+    // must fail instead of returning an empty byte array
+    @Test
+    void toBytesFailsForFileTypeWithoutImageWriter() throws Exception {
+        Image image = DJLConverter.toImage(Path.of(DJLConverterTest.class.getResource(IMAGE_RESOURCE).toURI()));
+        try (CamelContext context = new DefaultCamelContext()) {
+            Exchange exchange = new DefaultExchange(context);
+            exchange.getMessage().setHeader(DJLConstants.FILE_TYPE, "no-such-format");
+            TypeConversionException e = assertThrows(TypeConversionException.class,
+                    () -> DJLConverter.toBytes(image, exchange));
+            assertTrue(e.getCause().getMessage().contains("no-such-format"), e.getCause().getMessage());
+        }
+    }
+
+    // without the CamelDjlInput header there is no image to cut the detected object out of: fail with a clear
+    // message instead of a NullPointerException
+    @Test
+    void toImageFromDetectedObjectFailsWithoutInputHeader() throws Exception {
+        DetectedObjects detected = new DetectedObjects(
+                List.of("cat"), List.of(0.9), List.of(new Rectangle(0, 0, 0.5, 0.5)));
+        DetectedObjects.DetectedObject object = detected.item(0);
+        try (CamelContext context = new DefaultCamelContext()) {
+            Exchange exchange = new DefaultExchange(context);
+            TypeConversionException e = assertThrows(TypeConversionException.class,
+                    () -> DJLConverter.toImage(object, exchange));
+            assertTrue(e.getCause().getMessage().contains(DJLConstants.INPUT), e.getCause().getMessage());
+        }
+    }
+
+    @Test
+    void toImageFromDetectedObjectCutsOutBoundingBox() throws Exception {
+        Image image = DJLConverter.toImage(Path.of(DJLConverterTest.class.getResource(IMAGE_RESOURCE).toURI()));
+        DetectedObjects detected = new DetectedObjects(
+                List.of("cat"), List.of(0.9), List.of(new Rectangle(0, 0, 10, 20)));
+        try (CamelContext context = new DefaultCamelContext()) {
+            Exchange exchange = new DefaultExchange(context);
+            exchange.getMessage().setHeader(DJLConstants.INPUT, image);
+            Image sub = DJLConverter.toImage(detected.<DetectedObjects.DetectedObject> item(0), exchange);
+            assertEquals(10, sub.getWidth());
+            assertEquals(20, sub.getHeight());
+        }
     }
 }

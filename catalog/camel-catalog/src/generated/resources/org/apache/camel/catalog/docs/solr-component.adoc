@@ -103,6 +103,63 @@ After each operation the message body is the response of Solr as a Map (a `Simpl
 `responseHeader`, and for a search the documents under `response` as a `SolrDocumentList`. Convert it to a
 `QueryResponse` to read it with SolrJ.
 
+=== JSON data type transformer
+
+The `solr:application-json` data type transformer converts Solr search results to JSON strings. It accepts:
+
+* A `SolrDocument` body: serializes its fields as a JSON object.
+* A `SolrDocumentList` body: serializes it as a JSON object with the `numFound`, `start`, `maxScore` (when set) and
+  `numFoundExact` (when set) metadata and the documents under `docs`, the shape that SolrJ writes.
+* A `QueryResponse` body: serializes the `SolrDocumentList` of its results, without the response header, facets,
+  highlighting, grouped results, the next cursor mark or other parts of the response. A `QueryResponse` without
+  results passes through unchanged.
+* The body that the producer returns after a `SEARCH`: a `NamedList` (a `SimpleOrderedMap`) with the `responseHeader`
+  and the documents under `response` as a `SolrDocumentList`. The transformer serializes that document list as it does
+  for a `QueryResponse`. A `NamedList` without a `response` document list (the response of a `PING`, an `INSERT` or a
+  `DELETE`) passes through unchanged.
+* A `Collection` (such as a `List`) of `SolrDocument`: serializes each document and wraps them in a JSON array. An
+  empty collection gives `[]`.
+* A `null`, `String` or `byte[]` body, a collection with an element that is not a `SolrDocument`, or any other body
+  (such as the `SolrInputDocument` of an `INSERT`): passes through unchanged, and the transformer does not set a
+  `Content-Type` header.
+
+Field values are converted recursively: strings, numbers and booleans as they are, `Date` and `java.time` values
+(such as `Instant`) as ISO-8601 strings, `byte[]` values as Base64 strings, nested `SolrDocument`, `NamedList` and
+`Map` values as JSON objects, and collections and arrays as JSON arrays. Any other value is written as its string
+representation.
+
+Anonymous child documents of a `SolrDocument` (from `fl=*,[child]` on a schema without `_nest_path_`) are written
+under `_childDocuments_`, the key that Solr's JSON response writer uses. `maxScore` is only present when the query
+asks for the score (for example `fl=*,score`).
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - setHeader:
+            name: CamelSolrOperation
+            expression:
+              constant:
+                expression: SEARCH
+        - to:
+            uri: solr://localhost:8983/solr/mycollection
+        - transformDataType:
+            toType: solr:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
+For example, the search `id:1234` with `fl=*,score` produces:
+
+[source,json]
+----
+{"numFound":1,"start":0,"maxScore":1.0,"numFoundExact":true,"docs":[{"id":"1234","title":"Apache Camel in Action","price":39.95,"inStock":true,"categories":["integration","java"],"created":"2026-01-15T10:30:00Z"}]}
+----
+
 === Connecting with HTTPS
 
 The client that Camel creates connects to Solr with plain HTTP unless the `enableSSL` option is enabled. Set

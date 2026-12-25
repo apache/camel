@@ -70,6 +70,18 @@ public class ZooKeeperEndpoint extends DefaultEndpoint implements EndpointServic
     }
 
     @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        // an unknown createMode fails here, rather than creating EPHEMERAL znodes
+        ZooKeeperUtils.getCreateModeFromString(configuration.getCreateMode(), null);
+        if (configuration.getConnectTimeout() <= 0) {
+            throw new IllegalArgumentException(
+                    "The connectTimeout option must be a positive number of milliseconds, was: "
+                                               + configuration.getConnectTimeout());
+        }
+    }
+
+    @Override
     public String getServiceUrl() {
         return configuration.getConnectString();
     }
@@ -119,6 +131,15 @@ public class ZooKeeperEndpoint extends DefaultEndpoint implements EndpointServic
 
     public void setTimeout(int timeout) {
         getConfiguration().setTimeout(timeout);
+    }
+
+    @ManagedAttribute
+    public int getConnectTimeout() {
+        return getConfiguration().getConnectTimeout();
+    }
+
+    public void setConnectTimeout(int connectTimeout) {
+        getConfiguration().setConnectTimeout(connectTimeout);
     }
 
     @ManagedAttribute

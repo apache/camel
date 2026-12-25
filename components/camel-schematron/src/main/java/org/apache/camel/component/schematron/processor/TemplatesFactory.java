@@ -56,8 +56,21 @@ public final class TemplatesFactory {
      * @return       schematron template.
      */
     public Templates getTemplates(final InputStream rules, final TransformerFactory fac) {
+        return getTemplates(rules, null, fac);
+    }
+
+    /**
+     * Generate the schematron template for given rule.
+     *
+     * @param  rules    the schematron rules
+     * @param  systemId the URI of the rules, the base URI of the files they include (such as sch:include), or
+     *                  <code>null</code> if not known
+     * @param  fac      the transformer factory.
+     * @return          schematron template.
+     */
+    public Templates getTemplates(final InputStream rules, final String systemId, final TransformerFactory fac) {
         Node node = null;
-        Source source = new StreamSource(rules);
+        Source source = new StreamSource(rules, systemId);
         try {
             for (String template : PIPELINE) {
                 String path = Constants.SCHEMATRON_TEMPLATES_ROOT_DIR
@@ -69,7 +82,7 @@ public final class TemplatesFactory {
                 Transformer t = fac.newTransformer(new StreamSource(xsl));
                 DOMResult result = new DOMResult();
                 t.transform(source, result);
-                source = new DOMSource(node = result.getNode());
+                source = new DOMSource(node = result.getNode(), systemId);
             }
             return fac.newTemplates(new DOMSource(node));
         } catch (Exception e) {
