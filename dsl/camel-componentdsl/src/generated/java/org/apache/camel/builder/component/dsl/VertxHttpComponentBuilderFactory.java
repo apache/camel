@@ -139,6 +139,23 @@ public interface VertxHttpComponentBuilderFactory {
         }
     
         /**
+         * Custom options for configuring the HTTP connection pool. Used by the
+         * endpoints that do not set them.
+         * 
+         * The option is a:
+         * &lt;code&gt;io.vertx.core.http.PoolOptions&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * &#64;param poolOptions the value to set
+         * &#64;return the dsl builder
+         */
+        default VertxHttpComponentBuilder poolOptions(io.vertx.core.http.PoolOptions poolOptions) {
+            doSetProperty("poolOptions", poolOptions);
+            return this;
+        }
+    
+        /**
          * The tracing policy used by the HTTP client when integrating with
          * observability frameworks such as OpenTelemetry. If not specified the
          * HTTP client applies a default tracing policy of PROPAGATE. Used by
@@ -429,6 +446,7 @@ public interface VertxHttpComponentBuilderFactory {
             case "responsePayloadAsByteArray": ((VertxHttpComponent) component).setResponsePayloadAsByteArray((boolean) value); return true;
             case "allowJavaSerializedObject": ((VertxHttpComponent) component).setAllowJavaSerializedObject((boolean) value); return true;
             case "autowiredEnabled": ((VertxHttpComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "poolOptions": ((VertxHttpComponent) component).setPoolOptions((io.vertx.core.http.PoolOptions) value); return true;
             case "tracingPolicy": ((VertxHttpComponent) component).setTracingPolicy((io.vertx.core.tracing.TracingPolicy) value); return true;
             case "vertx": ((VertxHttpComponent) component).setVertx((io.vertx.core.Vertx) value); return true;
             case "vertxHttpBinding": ((VertxHttpComponent) component).setVertxHttpBinding((org.apache.camel.component.vertx.http.VertxHttpBinding) value); return true;

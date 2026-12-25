@@ -287,6 +287,35 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
+         * Custom options for configuring the Vert.x HTTP connection pool.
+         * 
+         * The option is a: <code>io.vertx.core.http.PoolOptions</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param poolOptions the value to set
+         * @return the dsl builder
+         */
+        default VertxHttpEndpointBuilder poolOptions(io.vertx.core.http.PoolOptions poolOptions) {
+            doSetProperty("poolOptions", poolOptions);
+            return this;
+        }
+        /**
+         * Custom options for configuring the Vert.x HTTP connection pool.
+         * 
+         * The option will be converted to a
+         * <code>io.vertx.core.http.PoolOptions</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param poolOptions the value to set
+         * @return the dsl builder
+         */
+        default VertxHttpEndpointBuilder poolOptions(String poolOptions) {
+            doSetProperty("poolOptions", poolOptions);
+            return this;
+        }
+        /**
          * Whether to set the response body as a byte[]. When false, the body is
          * the io.vertx.core.buffer.Buffer of Vert.x.
          * 
