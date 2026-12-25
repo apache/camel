@@ -32,13 +32,15 @@ import org.apache.camel.component.grpc.GrpcConstants;
 public class GrpcHeaderInterceptor implements ServerInterceptor {
     public static final Context.Key<String> USER_AGENT_CONTEXT_KEY = Context.key(GrpcConstants.GRPC_USER_AGENT_HEADER);
     public static final Context.Key<String> CONTENT_TYPE_CONTEXT_KEY = Context.key(GrpcConstants.CONTENT_TYPE);
+    public static final Context.Key<Metadata> METADATA_CONTEXT_KEY = Context.key("grpcMetadata");
 
     @Override
     public <ReqT, RespT> Listener<ReqT> interceptCall(
             ServerCall<ReqT, RespT> call, Metadata requestHeaders, ServerCallHandler<ReqT, RespT> next) {
         Context context = Context.current()
                 .withValue(USER_AGENT_CONTEXT_KEY, requestHeaders.get(GrpcUtil.USER_AGENT_KEY))
-                .withValue(CONTENT_TYPE_CONTEXT_KEY, requestHeaders.get(GrpcUtil.CONTENT_TYPE_KEY));
+                .withValue(CONTENT_TYPE_CONTEXT_KEY, requestHeaders.get(GrpcUtil.CONTENT_TYPE_KEY))
+                .withValue(METADATA_CONTEXT_KEY, requestHeaders);
 
         return Contexts.interceptCall(context, call, requestHeaders, next);
     }

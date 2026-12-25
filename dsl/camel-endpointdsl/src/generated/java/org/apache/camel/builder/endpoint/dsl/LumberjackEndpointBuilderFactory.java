@@ -100,6 +100,40 @@ public interface LumberjackEndpointBuilderFactory {
         }
 
         /**
+         * The maximum number of incoming connections that wait to be accepted
+         * by the TCP server (SO_BACKLOG). The operating system may limit it.
+         * Must be at least 1.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 100
+         * Group: consumer (advanced)
+         * 
+         * @param backlog the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder backlog(int backlog) {
+            doSetProperty("backlog", backlog);
+            return this;
+        }
+        /**
+         * The maximum number of incoming connections that wait to be accepted
+         * by the TCP server (SO_BACKLOG). The operating system may limit it.
+         * Must be at least 1.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 100
+         * Group: consumer (advanced)
+         * 
+         * @param backlog the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder backlog(String backlog) {
+            doSetProperty("backlog", backlog);
+            return this;
+        }
+        /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
          * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
@@ -217,6 +251,74 @@ public interface LumberjackEndpointBuilderFactory {
             return this;
         }
         /**
+         * The number of threads of the EventExecutorGroup that the consumer
+         * uses to route the messages, which keeps the messages of a connection
+         * in order and keeps the Netty event loop free when the route blocks.
+         * Must be at least 1.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 16
+         * Group: consumer (advanced)
+         * 
+         * @param maximumPoolSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder maximumPoolSize(int maximumPoolSize) {
+            doSetProperty("maximumPoolSize", maximumPoolSize);
+            return this;
+        }
+        /**
+         * The number of threads of the EventExecutorGroup that the consumer
+         * uses to route the messages, which keeps the messages of a connection
+         * in order and keeps the Netty event loop free when the route blocks.
+         * Must be at least 1.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 16
+         * Group: consumer (advanced)
+         * 
+         * @param maximumPoolSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder maximumPoolSize(String maximumPoolSize) {
+            doSetProperty("maximumPoolSize", maximumPoolSize);
+            return this;
+        }
+        /**
+         * The number of threads of the worker EventLoopGroup, which does the
+         * I/O of the connections and decodes their frames. Must be at least 1.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 16
+         * Group: consumer (advanced)
+         * 
+         * @param workerCount the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder workerCount(int workerCount) {
+            doSetProperty("workerCount", workerCount);
+            return this;
+        }
+        /**
+         * The number of threads of the worker EventLoopGroup, which does the
+         * I/O of the connections and decodes their frames. Must be at least 1.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 16
+         * Group: consumer (advanced)
+         * 
+         * @param workerCount the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder workerCount(String workerCount) {
+            doSetProperty("workerCount", workerCount);
+            return this;
+        }
+        /**
          * The maximum size in bytes of the inflated payload of a compressed
          * frame. If decompressing a frame would produce more than this many
          * bytes, the frame is rejected and its connection is closed. This
@@ -315,8 +417,8 @@ public interface LumberjackEndpointBuilderFactory {
          * Path parameter: host (required)
          * The host name or IP address of the network interface to listen on for
          * the connections of the Lumberjack clients, such as 0.0.0.0 to listen
-         * on all the interfaces. An IPv6 address literal is not supported, as
-         * the first colon ends the host.
+         * on all the interfaces. Enclose an IPv6 address literal in brackets,
+         * such as [::1] or [::].
          * 
          * Path parameter: port
          * The TCP port to listen on for the connections of the Lumberjack
@@ -343,8 +445,8 @@ public interface LumberjackEndpointBuilderFactory {
          * Path parameter: host (required)
          * The host name or IP address of the network interface to listen on for
          * the connections of the Lumberjack clients, such as 0.0.0.0 to listen
-         * on all the interfaces. An IPv6 address literal is not supported, as
-         * the first colon ends the host.
+         * on all the interfaces. Enclose an IPv6 address literal in brackets,
+         * such as [::1] or [::].
          * 
          * Path parameter: port
          * The TCP port to listen on for the connections of the Lumberjack
