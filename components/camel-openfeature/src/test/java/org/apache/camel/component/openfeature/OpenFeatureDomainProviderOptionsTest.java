@@ -231,6 +231,19 @@ class OpenFeatureDomainProviderOptionsTest {
     }
 
     @Test
+    void testReloadWithoutProviderOnFirstEndpointFails() throws Exception {
+        String a = "openfeature:checkout?flagKey=enrichment-enabled&deadline=1000&flagsResource=" + FLAGS_RESOURCE;
+        String b = "openfeature:checkout?flagKey=disabled-flag";
+        try (CamelContext context = startTwoRoutes(new DefaultCamelContext(), a, b)) {
+            // b, added first, sets no provider options, and there is no component configuration or flags bean
+            assertThatThrownBy(() -> reload(context, a, b, true))
+                    .rootCause()
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageStartingWith("No provider found for domain checkout. Set a provider bean reference");
+        }
+    }
+
+    @Test
     void testReloadWithLanguage() throws Exception {
         try (CamelContext context = new DefaultCamelContext()) {
             RouteBuilder routes = new RouteBuilder() {

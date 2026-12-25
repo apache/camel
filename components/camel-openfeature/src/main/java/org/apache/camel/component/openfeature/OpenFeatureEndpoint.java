@@ -88,11 +88,12 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
               description = "The OpenFeature domain that the provider is bound to, and whose client evaluates the flags."
                             + " The endpoints with the same domain share one provider. The provider options (provider, host,"
                             + " port, tls, certPath, deadline, flags and flagsResource) that any endpoint of the domain sets on"
-                            + " its URI apply to that provider, whichever endpoint starts first, and an endpoint that sets no"
-                            + " provider options uses it too. Endpoints of a domain that set the same provider option to"
-                            + " different values fail, and so does an endpoint created after the CamelContext started that sets"
-                            + " a provider option to another value than the provider of the domain was created from. Use"
-                            + " another domain for a different provider.")
+                            + " its URI apply to that provider, whichever endpoint starts first (when the CamelContext starts;"
+                            + " when routes are reloaded while it runs, the first endpoint that starts creates the provider),"
+                            + " and an endpoint that sets no provider options uses it too. Endpoints of a domain that set the"
+                            + " same provider option to different values fail, and so does an endpoint created after the"
+                            + " CamelContext started that sets a provider option to another value than the provider of the"
+                            + " domain was created from. Use another domain for a different provider.")
     private String domain;
 
     @UriPath(enums = "boolean,variant,isEnabled",
@@ -468,7 +469,8 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
             return new OpenFeatureComponent.ProviderRegistration(new FlagdProvider(builder.build()), true);
         }
         throw new IllegalArgumentException(
-                "No provider found. Set a provider bean reference, register a '" + DEFAULT_PROVIDER_BEAN
+                "No provider found for domain " + domain + ". Set a provider bean reference, register a '"
+                                           + DEFAULT_PROVIDER_BEAN
                                            + "' bean of type FeatureProvider, or configure flags, flagsResource, or host for the default flagd provider.");
     }
 
@@ -541,10 +543,11 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
      * The OpenFeature domain that the provider is bound to, and whose client evaluates the flags. The endpoints with
      * the same domain share one provider. The provider options (provider, host, port, tls, certPath, deadline, flags
      * and flagsResource) that any endpoint of the domain sets on its URI apply to that provider, whichever endpoint
-     * starts first, and an endpoint that sets no provider options uses it too. Endpoints of a domain that set the same
-     * provider option to different values fail, and so does an endpoint created after the CamelContext started that
-     * sets a provider option to another value than the provider of the domain was created from. Use another domain for
-     * a different provider.
+     * starts first (when the CamelContext starts; when routes are reloaded while it runs, the first endpoint that
+     * starts creates the provider), and an endpoint that sets no provider options uses it too. Endpoints of a domain
+     * that set the same provider option to different values fail, and so does an endpoint created after the
+     * CamelContext started that sets a provider option to another value than the provider of the domain was created
+     * from. Use another domain for a different provider.
      */
     public void setDomain(String domain) {
         this.domain = domain;

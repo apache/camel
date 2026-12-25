@@ -124,10 +124,14 @@ from("direct:b")
 ----
 
 NOTE: When these routes are reloaded and `direct:b` is added first, its
-endpoint creates the provider of the domain without the `host` and `deadline`
-of `direct:a`, so the reload fails. To reload them, set `host` and `deadline`
-on both endpoints, or in the component configuration
-(`camel.component.openfeature.host` and `camel.component.openfeature.deadline`).
+endpoint has to create the provider of the domain from its own options. It sets
+none, and there is no component configuration or `flags` bean, so it fails
+with "No provider found for domain checkout". (With some provider options in
+the component configuration, it would create the provider without the `host`
+and `deadline` of `direct:a`, and the endpoint of `direct:a` would fail.) To
+reload these routes, set `host` and `deadline` on both endpoints, or in the
+component configuration (`camel.component.openfeature.host` and
+`camel.component.openfeature.deadline`).
 
 == Evaluation type
 

@@ -15161,12 +15161,14 @@ public class StaticEndpointBuilders {
      * evaluates the flags. The endpoints with the same domain share one
      * provider. The provider options (provider, host, port, tls, certPath,
      * deadline, flags and flagsResource) that any endpoint of the domain sets
-     * on its URI apply to that provider, whichever endpoint starts first, and
-     * an endpoint that sets no provider options uses it too. Endpoints of a
-     * domain that set the same provider option to different values fail, and so
-     * does an endpoint created after the CamelContext started that sets a
-     * provider option to another value than the provider of the domain was
-     * created from. Use another domain for a different provider.
+     * on its URI apply to that provider, whichever endpoint starts first (when
+     * the CamelContext starts; when routes are reloaded while it runs, the
+     * first endpoint that starts creates the provider), and an endpoint that
+     * sets no provider options uses it too. Endpoints of a domain that set the
+     * same provider option to different values fail, and so does an endpoint
+     * created after the CamelContext started that sets a provider option to
+     * another value than the provider of the domain was created from. Use
+     * another domain for a different provider.
      * 
      * Path parameter: evaluationType
      * The type of flag evaluation: boolean and isEnabled both evaluate a
@@ -15200,12 +15202,14 @@ public class StaticEndpointBuilders {
      * evaluates the flags. The endpoints with the same domain share one
      * provider. The provider options (provider, host, port, tls, certPath,
      * deadline, flags and flagsResource) that any endpoint of the domain sets
-     * on its URI apply to that provider, whichever endpoint starts first, and
-     * an endpoint that sets no provider options uses it too. Endpoints of a
-     * domain that set the same provider option to different values fail, and so
-     * does an endpoint created after the CamelContext started that sets a
-     * provider option to another value than the provider of the domain was
-     * created from. Use another domain for a different provider.
+     * on its URI apply to that provider, whichever endpoint starts first (when
+     * the CamelContext starts; when routes are reloaded while it runs, the
+     * first endpoint that starts creates the provider), and an endpoint that
+     * sets no provider options uses it too. Endpoints of a domain that set the
+     * same provider option to different values fail, and so does an endpoint
+     * created after the CamelContext started that sets a provider option to
+     * another value than the provider of the domain was created from. Use
+     * another domain for a different provider.
      * 
      * Path parameter: evaluationType
      * The type of flag evaluation: boolean and isEnabled both evaluate a
