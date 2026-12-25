@@ -374,7 +374,7 @@ public class Neo4jProducer extends DefaultProducer {
         final String alias = getEndpoint().getConfiguration().getAlias();
         ObjectHelper.notNull(alias, "alias");
 
-        final int dimension = getEndpoint().getConfiguration().getDimension();
+        final Integer dimension = getEndpoint().getConfiguration().getDimension();
         ObjectHelper.notNull(dimension, "dimension");
 
         final Neo4jSimilarityFunction similarityFunction = getEndpoint().getConfiguration().getSimilarityFunction();
@@ -437,10 +437,11 @@ public class Neo4jProducer extends DefaultProducer {
         ObjectHelper.notNull(vectors, "vectors");
 
         String query = String.format("""
-                MERGE (%s:%s {id: $id, text: $text})
+                MERGE (%s:%s {id: $id})
+                SET %s.text = $text
                 WITH %s
                 CALL db.create.setNodeVectorProperty(%s, 'embedding', $embedding);
-                """, alias, label, alias, alias);
+                """, alias, label, alias, alias, alias);
 
         Map<String, Object> params = Map.of(
                 "embedding", Values.value(vectors),
@@ -458,7 +459,8 @@ public class Neo4jProducer extends DefaultProducer {
 
         final double minScore = getEndpoint().getConfiguration().getMinScore();
 
-        final double maxResults = getEndpoint().getConfiguration().getMaxResults();
+        // the k argument of db.index.vector.queryNodes is an INTEGER
+        final int maxResults = getEndpoint().getConfiguration().getMaxResults();
 
         final String databaseName = getEndpoint().getName();
 

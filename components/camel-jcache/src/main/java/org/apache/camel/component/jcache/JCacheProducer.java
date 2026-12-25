@@ -17,7 +17,6 @@
 package org.apache.camel.component.jcache;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
@@ -269,10 +268,9 @@ public class JCacheProducer extends DefaultProducer {
                 EntryProcessor<Object, Object, Object> entryProcessor
                         = message.getHeader(JCacheConstants.ENTRY_PROCESSOR, EntryProcessor.class);
 
-                Collection<Object> arguments = message.getHeader(JCacheConstants.ARGUMENTS, Collection.class);
-                if (arguments == null) {
-                    arguments = Collections.emptyList();
-                }
+                // the elements of the collection are the varargs of the EntryProcessor (not the collection itself)
+                Collection<Object> collection = message.getHeader(JCacheConstants.ARGUMENTS, Collection.class);
+                Object[] arguments = collection != null ? collection.toArray() : new Object[0];
 
                 message.setBody(
                         keys != null

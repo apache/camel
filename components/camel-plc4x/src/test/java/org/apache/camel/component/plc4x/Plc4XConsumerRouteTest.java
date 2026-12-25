@@ -21,6 +21,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.camel.PollingConsumer;
+import org.apache.camel.Producer;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.Registry;
@@ -50,6 +52,10 @@ public class Plc4XConsumerRouteTest extends CamelTestSupport {
                                            + "&exceptionHandler=#pollFailures";
     private static final String WITHOUT_AUTO_RECONNECT
             = "plc4x:mock:10.10.10.1/1/1?trigger=TRIG&period=50&tag.temperature=TEMP";
+    private static final String UNTRIGGERED_REPORTED = PLC + "&tag.temperature=TEMP&exceptionHandler=#pollFailures";
+    private static final String UNTRIGGERED_FAILING = PLC + "&tag.pressure=PRES&exceptionHandler=#pollFailures";
+    private static final String UNTRIGGERED_WITHOUT_AUTO_RECONNECT = "plc4x:mock:10.10.10.1/1/1?tag.temperature=TEMP";
+    private static final String PRODUCER_WITHOUT_AUTO_RECONNECT = "plc4x:mock:10.10.10.1/1/2";
     private static final String RESERVED_TAG_NAME = PLC + "&trigger=TRIG&period=50&tag.TRIGGER_VAR=TEMP";
     private static final String WITHOUT_PERIOD = PLC + "&trigger=TRIG&tag.temperature=TEMP";
     private static final String DRIVER_PARAMETERS = PLC + "&trigger=TRIG&period=100&tag.temperature=TEMP"
@@ -296,6 +302,77 @@ public class Plc4XConsumerRouteTest extends CamelTestSupport {
     }
 
     @Test
+    public void aRefusedConnectionFailsTheRouteStartWithoutATriggerAndWithoutAutoReconnect() {
+        MockDriver.refuseConnections();
+
+        Exception e = assertThrows(Exception.class,
+                () -> context.getRouteController().startRoute("untriggeredWithoutAutoReconnect"));
+
+        assertNotNull(causeOfType(e, PlcConnectionException.class), () -> "No PlcConnectionException in " + e);
+    }
+
+    @Test
+    public void aRefusedConnectionFailsTheStartOfTheProducerWithoutAutoReconnect() throws Exception {
+        MockDriver.refuseConnections();
+        Producer producer = context.getEndpoint(PRODUCER_WITHOUT_AUTO_RECONNECT).createProducer();
+
+        Exception e = assertThrows(Exception.class, producer::start);
+
+        assertNotNull(causeOfType(e, PlcConnectionException.class), () -> "No PlcConnectionException in " + e);
+    }
+
+    @Test
+    public void aRefusedConnectionFailsTheStartOfThePollingConsumerWithoutAutoReconnect() throws Exception {
+        MockDriver.refuseConnections();
+        PollingConsumer consumer = context.getEndpoint(UNTRIGGERED_WITHOUT_AUTO_RECONNECT).createPollingConsumer();
+
+        Exception e = assertThrows(Exception.class, consumer::start);
+
+        assertNotNull(causeOfType(e, PlcConnectionException.class), () -> "No PlcConnectionException in " + e);
+    }
+
+    @Test
+    public void aFailedReadWithoutATriggerIsReported() throws Exception {
+        MockDriver.programRead("TEMP", MockDriver.failedRead());
+        MockEndpoint result = getMockEndpoint("mock:untriggeredReported");
+        result.expectedMessageCount(0);
+
+        context.getRouteController().startRoute("untriggeredReported");
+
+        await().atMost(10, TimeUnit.SECONDS).until(() -> pollFailures.count() >= 1);
+        result.assertIsSatisfied();
+        assertEquals(1, pollFailures.count(), () -> "Unexpected failures: " + pollFailures.causes());
+        assertTrue(pollFailures.causes().get(0).getMessage().contains("Read failed in the mock driver"),
+                () -> "Unexpected cause: " + pollFailures.causes().get(0));
+    }
+
+    @Test
+    public void aFailedReadOfOneTagWithoutATriggerIsReported() throws Exception {
+        MockDriver.programRead("TEMP", MockDriver.responseCode(PlcResponseCode.NOT_FOUND));
+        MockEndpoint result = getMockEndpoint("mock:untriggeredReported");
+        result.expectedMessageCount(0);
+
+        context.getRouteController().startRoute("untriggeredReported");
+
+        await().atMost(10, TimeUnit.SECONDS).until(() -> pollFailures.count() >= 1);
+        result.assertIsSatisfied();
+        assertTrue(pollFailures.causes().get(0).getMessage().contains("NOT_FOUND"),
+                () -> "Unexpected cause: " + pollFailures.causes().get(0));
+    }
+
+    @Test
+    public void aFailedMessageWithoutATriggerIsReported() throws Exception {
+        MockDriver.programRead("PRES", 1013);
+
+        context.getRouteController().startRoute("untriggeredFailing");
+
+        await().atMost(10, TimeUnit.SECONDS).until(() -> pollFailures.count() >= 1);
+        assertTrue(pollFailures.causes().get(0) instanceof IllegalStateException
+                && "Processing failed".equals(pollFailures.causes().get(0).getMessage()),
+                () -> "Unexpected cause: " + pollFailures.causes().get(0));
+    }
+
+    @Test
     public void aTagNamedLikeTheTriggerFailsTheRouteStart() {
         Exception e = assertThrows(Exception.class, () -> context.getRouteController().startRoute("reservedTagName"));
 
@@ -340,6 +417,12 @@ public class Plc4XConsumerRouteTest extends CamelTestSupport {
                 from(REPORTED).routeId("reported").autoStartup(false).to("mock:reported");
                 from(WITHOUT_AUTO_RECONNECT).routeId("withoutAutoReconnect").autoStartup(false)
                         .to("mock:withoutAutoReconnect");
+                from(UNTRIGGERED_REPORTED).routeId("untriggeredReported").autoStartup(false)
+                        .to("mock:untriggeredReported");
+                from(UNTRIGGERED_FAILING).routeId("untriggeredFailing").autoStartup(false)
+                        .throwException(new IllegalStateException("Processing failed"));
+                from(UNTRIGGERED_WITHOUT_AUTO_RECONNECT).routeId("untriggeredWithoutAutoReconnect").autoStartup(false)
+                        .to("mock:untriggeredWithoutAutoReconnect");
                 from(RESERVED_TAG_NAME).routeId("reservedTagName").autoStartup(false).to("mock:reservedTagName");
                 from(WITHOUT_PERIOD).routeId("withoutPeriod").autoStartup(false).to("mock:withoutPeriod");
                 from(DRIVER_PARAMETERS).routeId("driverParameters").autoStartup(false).to("mock:driverParameters");

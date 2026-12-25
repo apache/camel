@@ -139,7 +139,7 @@ public class GoogleCloudVisionProducer extends DefaultProducer {
         if (operation == null) {
             String operationName = getConfiguration().getOperation();
             if (operationName != null) {
-                operation = GoogleCloudVisionOperations.valueOf(operationName);
+                operation = GoogleCloudVisionEndpoint.resolveOperation(operationName);
             }
         }
         if (operation == null) {

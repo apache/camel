@@ -17,8 +17,12 @@
 package org.apache.camel.language.simple;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.function.BinaryOperator;
+import java.util.regex.Pattern;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -28,8 +32,23 @@ import org.apache.camel.support.ObjectHelper;
 
 /**
  * Expression builder for numeric and math functions used by the simple language.
+ * <p>
+ * The values are read as decimal numbers: a whole number result is a {@link Long}, as before, and a result with a
+ * fraction is a {@link BigDecimal}. A value that is not a number fails with an error that names the function and its
+ * argument, and that says that Simple has no arithmetic operators when the argument has one (CAMEL-28826): the argument
+ * text went as it was to the number conversion, whose error was about a character, and sum, min, max and average left
+ * out a value they could not read, such as 12.5, without a word.
  */
 public final class MathExpressionBuilder {
+
+    /** The longest value an error shows. */
+    private static final int MAX_VALUE_LENGTH = 100;
+
+    /** An arithmetic operator between two values, in the text of an argument without its functions. */
+    private static final Pattern ARITHMETIC = Pattern.compile("[\\w.)\\]]\\s*[-+*/]\\s*[\\w.(\\[]");
+
+    /** The functions in the text of an argument, ${...}, without nesting. */
+    private static final Pattern FUNCTION = Pattern.compile("\\$\\{[^${}]*}");
 
     private MathExpressionBuilder() {
     }
@@ -39,38 +58,10 @@ public final class MathExpressionBuilder {
      * null)
      */
     public static Expression absExpression(final String expression) {
-        return new ExpressionAdapter() {
-            private Expression exp;
-
+        return new SingleNumberExpression("abs", expression) {
             @Override
-            public void init(CamelContext context) {
-                if (expression != null) {
-                    exp = context.resolveLanguage("simple").createExpression(expression);
-                    exp.init(context);
-                }
-            }
-
-            @Override
-            public Object evaluate(Exchange exchange) {
-                Long value;
-                if (exp != null) {
-                    value = exp.evaluate(exchange, Long.class);
-                } else {
-                    value = exchange.getMessage().getBody(Long.class);
-                }
-                if (value != null) {
-                    value = Math.abs(value);
-                }
-                return value;
-            }
-
-            @Override
-            public String toString() {
-                if (expression != null) {
-                    return "abs(" + expression + ")";
-                } else {
-                    return "abs()";
-                }
+            Object apply(BigDecimal number) {
+                return result(number.abs());
             }
         };
     }
@@ -80,39 +71,10 @@ public final class MathExpressionBuilder {
      * is null)
      */
     public static Expression floorExpression(final String expression) {
-        return new ExpressionAdapter() {
-            private Expression exp;
-
+        return new SingleNumberExpression("floor", expression) {
             @Override
-            public void init(CamelContext context) {
-                if (expression != null) {
-                    exp = context.resolveLanguage("simple").createExpression(expression);
-                    exp.init(context);
-                }
-            }
-
-            @Override
-            public Object evaluate(Exchange exchange) {
-                Double value;
-                if (exp != null) {
-                    value = exp.evaluate(exchange, Double.class);
-                } else {
-                    value = exchange.getMessage().getBody(Double.class);
-                }
-                if (value != null) {
-                    double d = Math.floor(value);
-                    return (long) d;
-                }
-                return value;
-            }
-
-            @Override
-            public String toString() {
-                if (expression != null) {
-                    return "floor(" + expression + ")";
-                } else {
-                    return "floor()";
-                }
+            Object apply(BigDecimal number) {
+                return result(number.setScale(0, RoundingMode.FLOOR));
             }
         };
     }
@@ -122,39 +84,10 @@ public final class MathExpressionBuilder {
      * null)
      */
     public static Expression ceilExpression(final String expression) {
-        return new ExpressionAdapter() {
-            private Expression exp;
-
+        return new SingleNumberExpression("ceil", expression) {
             @Override
-            public void init(CamelContext context) {
-                if (expression != null) {
-                    exp = context.resolveLanguage("simple").createExpression(expression);
-                    exp.init(context);
-                }
-            }
-
-            @Override
-            public Object evaluate(Exchange exchange) {
-                Double value;
-                if (exp != null) {
-                    value = exp.evaluate(exchange, Double.class);
-                } else {
-                    value = exchange.getMessage().getBody(Double.class);
-                }
-                if (value != null) {
-                    double d = Math.ceil(value);
-                    return (long) d;
-                }
-                return value;
-            }
-
-            @Override
-            public String toString() {
-                if (expression != null) {
-                    return "ceil(" + expression + ")";
-                } else {
-                    return "ceil()";
-                }
+            Object apply(BigDecimal number) {
+                return result(number.setScale(0, RoundingMode.CEILING));
             }
         };
     }
@@ -184,7 +117,7 @@ public final class MathExpressionBuilder {
             @Override
             public Object evaluate(Exchange exchange) {
                 Object value = exp != null ? exp.evaluate(exchange, Object.class) : exchange.getMessage().getBody();
-                BigDecimal number = toBigDecimal(exchange, value);
+                BigDecimal number = toNumber(exchange, "round", expression, value);
                 if (number == null) {
                     return null;
                 }
@@ -209,197 +142,204 @@ public final class MathExpressionBuilder {
         };
     }
 
-    private static BigDecimal toBigDecimal(Exchange exchange, Object value) {
-        if (value == null) {
-            return null;
-        }
-        if (value instanceof BigDecimal bd) {
-            return bd;
-        }
-        if (value instanceof Number || value instanceof CharSequence) {
-            // the text of a double, such as 1.4072709914313566E-8, is exact, where new BigDecimal(double) is not
-            String text = value.toString().trim();
-            return text.isEmpty() ? null : new BigDecimal(text);
-        }
-        Double d = exchange.getContext().getTypeConverter().tryConvertTo(Double.class, exchange, value);
-        return d != null ? new BigDecimal(d.toString()) : null;
-    }
-
     /**
      * An expression that converts the expressions to number and sum the values
      */
     public static Expression sumExpression(String[] numbers) {
-        return new ExpressionAdapter() {
-
-            private final Expression[] exps = new Expression[numbers != null ? numbers.length : 0];
-
-            @Override
-            public void init(CamelContext context) {
-                for (int i = 0; numbers != null && i < numbers.length; i++) {
-                    Expression exp = context.resolveLanguage("simple").createExpression(numbers[i]);
-                    exp.init(context);
-                    exps[i] = exp;
-                }
-            }
-
-            @Override
-            public Object evaluate(Exchange exchange) {
-                Long answer = null;
-                for (Expression exp : exps) {
-                    Object o = exp.evaluate(exchange, Object.class);
-                    // this may be an object that we can iterate
-                    Iterable<?> it = ObjectHelper.createIterable(o);
-                    for (Object i : it) {
-                        Long val = exchange.getContext().getTypeConverter().tryConvertTo(Long.class, exchange, i);
-                        if (val != null) {
-                            if (answer == null) {
-                                answer = 0L;
-                            }
-                            answer += val;
-                        }
-                    }
-                }
-                return answer;
-            }
-
-            @Override
-            public String toString() {
-                return "sum(" + Arrays.toString(numbers) + ")";
-            }
-        };
+        return new ManyNumbersExpression("sum", numbers, BigDecimal::add);
     }
 
     /**
      * An expression that converts the expressions to number and returns the maximum number
      */
     public static Expression maxExpression(String[] numbers) {
-        return new ExpressionAdapter() {
-
-            private final Expression[] exps = new Expression[numbers != null ? numbers.length : 0];
-
-            @Override
-            public void init(CamelContext context) {
-                for (int i = 0; numbers != null && i < numbers.length; i++) {
-                    Expression exp = context.resolveLanguage("simple").createExpression(numbers[i]);
-                    exp.init(context);
-                    exps[i] = exp;
-                }
-            }
-
-            @Override
-            public Object evaluate(Exchange exchange) {
-                Long answer = null;
-                for (Expression exp : exps) {
-                    Object o = exp.evaluate(exchange, Object.class);
-                    // this may be an object that we can iterate
-                    Iterable<?> it = ObjectHelper.createIterable(o);
-                    for (Object i : it) {
-                        Long val = exchange.getContext().getTypeConverter().tryConvertTo(Long.class, exchange, i);
-                        if (val != null) {
-                            if (answer == null) {
-                                answer = val;
-                            }
-                            answer = Math.max(answer, val);
-                        }
-                    }
-                }
-                return answer;
-            }
-
-            @Override
-            public String toString() {
-                return "max(" + Arrays.toString(numbers) + ")";
-            }
-        };
+        return new ManyNumbersExpression("max", numbers, BigDecimal::max);
     }
 
     /**
      * An expression that converts the expressions to number and returns the minimum number
      */
     public static Expression minExpression(String[] numbers) {
-        return new ExpressionAdapter() {
-
-            private final Expression[] exps = new Expression[numbers != null ? numbers.length : 0];
-
-            @Override
-            public void init(CamelContext context) {
-                for (int i = 0; numbers != null && i < numbers.length; i++) {
-                    Expression exp = context.resolveLanguage("simple").createExpression(numbers[i]);
-                    exp.init(context);
-                    exps[i] = exp;
-                }
-            }
-
-            @Override
-            public Object evaluate(Exchange exchange) {
-                Long answer = null;
-                for (Expression exp : exps) {
-                    Object o = exp.evaluate(exchange, Object.class);
-                    // this may be an object that we can iterate
-                    Iterable<?> it = ObjectHelper.createIterable(o);
-                    for (Object i : it) {
-                        Long val = exchange.getContext().getTypeConverter().tryConvertTo(Long.class, exchange, i);
-                        if (val != null) {
-                            if (answer == null) {
-                                answer = val;
-                            }
-                            answer = Math.min(answer, val);
-                        }
-                    }
-                }
-                return answer;
-            }
-
-            @Override
-            public String toString() {
-                return "min(" + Arrays.toString(numbers) + ")";
-            }
-        };
+        return new ManyNumbersExpression("min", numbers, BigDecimal::min);
     }
 
     /**
      * An expression that converts the expressions to number and returns the average number
      */
     public static Expression averageExpression(String[] numbers) {
-        return new ExpressionAdapter() {
-
-            private final Expression[] exps = new Expression[numbers != null ? numbers.length : 0];
-
+        return new ManyNumbersExpression("average", numbers, BigDecimal::add) {
             @Override
-            public void init(CamelContext context) {
-                for (int i = 0; numbers != null && i < numbers.length; i++) {
-                    Expression exp = context.resolveLanguage("simple").createExpression(numbers[i]);
-                    exp.init(context);
-                    exps[i] = exp;
-                }
-            }
-
-            @Override
-            public Object evaluate(Exchange exchange) {
-                Long answer = null;
-                int counter = 0;
-                for (Expression exp : exps) {
-                    Object o = exp.evaluate(exchange, Object.class);
-                    // this may be an object that we can iterate
-                    Iterable<?> it = ObjectHelper.createIterable(o);
-                    for (Object i : it) {
-                        Long val = exchange.getContext().getTypeConverter().tryConvertTo(Long.class, exchange, i);
-                        if (val != null) {
-                            if (answer == null) {
-                                answer = 0L;
-                            }
-                            answer += val;
-                            counter++;
-                        }
-                    }
-                }
-                return answer != null ? answer / counter : null;
-            }
-
-            @Override
-            public String toString() {
-                return "average(" + Arrays.toString(numbers) + ")";
+            BigDecimal finish(BigDecimal total, int count) {
+                // the mean of 1 and 2 is 1.5, not 1 as the division of whole numbers gave before
+                return total.divide(BigDecimal.valueOf(count), MathContext.DECIMAL64);
             }
         };
+    }
+
+    /**
+     * The number as the result of a function: a whole number is a Long, and a number with a fraction a BigDecimal
+     * without trailing zeros.
+     */
+    static Object result(BigDecimal number) {
+        BigDecimal stripped = number.signum() == 0 ? BigDecimal.ZERO : number.stripTrailingZeros();
+        if (stripped.scale() <= 0) {
+            BigInteger whole = stripped.toBigIntegerExact();
+            return whole.bitLength() < 64 ? (Object) whole.longValue() : new BigDecimal(whole);
+        }
+        return stripped;
+    }
+
+    /**
+     * The value as a number.
+     *
+     * @param  function              the name of the function, for the error
+     * @param  argument              the argument of the function as written, for the error, or null for the message
+     *                               body
+     * @param  value                 the value of the argument (or of one of its elements)
+     * @return                       the number, or null for a null or blank value
+     * @throws NumberFormatException when the value is not a number
+     */
+    static BigDecimal toNumber(Exchange exchange, String function, String argument, Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof BigDecimal bd) {
+            return bd;
+        }
+        if (value instanceof BigInteger bi) {
+            return new BigDecimal(bi);
+        }
+        if (value instanceof Number || value instanceof CharSequence) {
+            // the text of a double, such as 1.4072709914313566E-8, is exact, where new BigDecimal(double) is not
+            String text = value.toString().trim();
+            if (text.isEmpty()) {
+                return null;
+            }
+            try {
+                return new BigDecimal(text);
+            } catch (NumberFormatException e) {
+                throw notANumber(function, argument, text);
+            }
+        }
+        BigDecimal bd = exchange.getContext().getTypeConverter().tryConvertTo(BigDecimal.class, exchange, value);
+        if (bd != null) {
+            return bd;
+        }
+        Double d = exchange.getContext().getTypeConverter().tryConvertTo(Double.class, exchange, value);
+        if (d != null && !d.isNaN() && !d.isInfinite()) {
+            return new BigDecimal(d.toString());
+        }
+        throw notANumber(function, argument, String.valueOf(value));
+    }
+
+    /**
+     * The error for a value that is not a number: it names the function and the argument, and when the argument as
+     * written has an arithmetic operator, says that Simple has none, as ${round(3 * 12.5, 2)} reads like a calculation.
+     */
+    static NumberFormatException notANumber(String function, String argument, String text) {
+        String value = text.length() > MAX_VALUE_LENGTH ? text.substring(0, MAX_VALUE_LENGTH) + "..." : text;
+        String what;
+        if (argument == null) {
+            what = "the message body " + value + " is not a number";
+        } else if (argument.trim().equals(text)) {
+            what = "the argument " + value + " is not a number";
+        } else {
+            what = "the argument " + argument.trim() + " gives " + value + ", which is not a number";
+        }
+        StringBuilder sb = new StringBuilder("Function ").append(function).append(": ").append(what);
+        if (argument != null && ARITHMETIC.matcher(FUNCTION.matcher(argument).replaceAll("x")).find()) {
+            sb.append(". Simple has no arithmetic operators (+ - * /): calculate in another language, such as groovy");
+        }
+        return new NumberFormatException(sb.toString());
+    }
+
+    /** A function of one number: the argument, or the message body without one. */
+    private abstract static class SingleNumberExpression extends ExpressionAdapter {
+        private final String function;
+        private final String expression;
+        private Expression exp;
+
+        SingleNumberExpression(String function, String expression) {
+            this.function = function;
+            this.expression = expression;
+        }
+
+        abstract Object apply(BigDecimal number);
+
+        @Override
+        public void init(CamelContext context) {
+            if (expression != null) {
+                exp = context.resolveLanguage("simple").createExpression(expression);
+                exp.init(context);
+            }
+        }
+
+        @Override
+        public Object evaluate(Exchange exchange) {
+            Object value = exp != null ? exp.evaluate(exchange, Object.class) : exchange.getMessage().getBody();
+            BigDecimal number = toNumber(exchange, function, expression, value);
+            return number != null ? apply(number) : null;
+        }
+
+        @Override
+        public String toString() {
+            return expression != null ? function + "(" + expression + ")" : function + "()";
+        }
+    }
+
+    /**
+     * A function of several numbers, each argument a number or a collection of them (such as the message body): the
+     * values are combined in turn, and null and blank values are left out.
+     */
+    private static class ManyNumbersExpression extends ExpressionAdapter {
+        private final String function;
+        private final String[] numbers;
+        private final BinaryOperator<BigDecimal> combine;
+        private final Expression[] exps;
+
+        ManyNumbersExpression(String function, String[] numbers, BinaryOperator<BigDecimal> combine) {
+            this.function = function;
+            this.numbers = numbers;
+            this.combine = combine;
+            this.exps = new Expression[numbers != null ? numbers.length : 0];
+        }
+
+        /** The result of the combined values and their count. */
+        BigDecimal finish(BigDecimal total, int count) {
+            return total;
+        }
+
+        @Override
+        public void init(CamelContext context) {
+            for (int i = 0; numbers != null && i < numbers.length; i++) {
+                Expression exp = context.resolveLanguage("simple").createExpression(numbers[i]);
+                exp.init(context);
+                exps[i] = exp;
+            }
+        }
+
+        @Override
+        public Object evaluate(Exchange exchange) {
+            BigDecimal answer = null;
+            int count = 0;
+            for (int n = 0; n < exps.length; n++) {
+                Object o = exps[n].evaluate(exchange, Object.class);
+                // this may be an object that we can iterate
+                Iterable<?> it = ObjectHelper.createIterable(o);
+                for (Object i : it) {
+                    BigDecimal val = toNumber(exchange, function, numbers[n], i);
+                    if (val != null) {
+                        answer = answer == null ? val : combine.apply(answer, val);
+                        count++;
+                    }
+                }
+            }
+            return answer != null ? result(finish(answer, count)) : null;
+        }
+
+        @Override
+        public String toString() {
+            return function + "(" + Arrays.toString(numbers) + ")";
+        }
     }
 }

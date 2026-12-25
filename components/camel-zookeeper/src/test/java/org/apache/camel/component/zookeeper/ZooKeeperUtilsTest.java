@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import static org.apache.camel.component.zookeeper.ZooKeeperUtils.getCreateMode;
 import static org.apache.camel.component.zookeeper.ZooKeeperUtils.getCreateModeFromString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ZooKeeperUtilsTest {
 
@@ -37,7 +38,8 @@ public class ZooKeeperUtilsTest {
         assertEquals(CreateMode.EPHEMERAL_SEQUENTIAL, getCreateModeFromString("EPHEMERAL_SEQUENTIAL", CreateMode.EPHEMERAL));
         assertEquals(CreateMode.PERSISTENT, getCreateModeFromString("PERSISTENT", CreateMode.EPHEMERAL));
         assertEquals(CreateMode.PERSISTENT_SEQUENTIAL, getCreateModeFromString("PERSISTENT_SEQUENTIAL", CreateMode.EPHEMERAL));
-        assertEquals(CreateMode.EPHEMERAL, getCreateModeFromString("DOESNOTEXIST", CreateMode.EPHEMERAL));
+        assertEquals(CreateMode.EPHEMERAL, getCreateModeFromString(null, CreateMode.EPHEMERAL));
+        assertThrows(IllegalArgumentException.class, () -> getCreateModeFromString("DOESNOTEXIST", CreateMode.EPHEMERAL));
     }
 
     @Test
@@ -46,10 +48,12 @@ public class ZooKeeperUtilsTest {
         assertEquals(CreateMode.EPHEMERAL_SEQUENTIAL, testModeInMessage("EPHEMERAL_SEQUENTIAL", CreateMode.EPHEMERAL));
         assertEquals(CreateMode.PERSISTENT, testModeInMessage("PERSISTENT", CreateMode.EPHEMERAL));
         assertEquals(CreateMode.PERSISTENT_SEQUENTIAL, testModeInMessage("PERSISTENT_SEQUENTIAL", CreateMode.EPHEMERAL));
-        assertEquals(CreateMode.EPHEMERAL, testModeInMessage("DOESNOTEXIST", CreateMode.EPHEMERAL));
+        assertEquals(CreateMode.PERSISTENT, testModeInMessage(CreateMode.PERSISTENT, CreateMode.EPHEMERAL));
+        assertEquals(CreateMode.EPHEMERAL, testModeInMessage(null, CreateMode.EPHEMERAL));
+        assertThrows(IllegalArgumentException.class, () -> testModeInMessage("DOESNOTEXIST", CreateMode.EPHEMERAL));
     }
 
-    private CreateMode testModeInMessage(String mode, CreateMode defaultMode) {
+    private CreateMode testModeInMessage(Object mode, CreateMode defaultMode) {
         Message m = new DefaultMessage(camelContext);
         m.setHeader(ZooKeeperMessage.ZOOKEEPER_CREATE_MODE, mode);
         return getCreateMode(m, defaultMode);

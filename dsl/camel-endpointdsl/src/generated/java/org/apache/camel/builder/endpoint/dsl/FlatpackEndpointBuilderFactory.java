@@ -48,10 +48,10 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is shorter than the mapping defines is padded
          * instead of being a parse error: a fixed-length line is padded with
          * spaces to the record length, and a delimited line gets empty values
-         * for the missing columns. On a parse error the producer fails with a
-         * FlatpackException before it sends any row. Enabling it also sets
-         * ignoreParseWarnings of the FlatPack parser, so a delimited line with
-         * an odd number of text qualifiers is then left out without failing.
+         * for the missing columns. On a parse error, or a line that FlatPack
+         * leaves out, such as a delimited line with an odd number of text
+         * qualifiers, the producer fails with a FlatpackException before it
+         * sends any row.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -69,10 +69,10 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is shorter than the mapping defines is padded
          * instead of being a parse error: a fixed-length line is padded with
          * spaces to the record length, and a delimited line gets empty values
-         * for the missing columns. On a parse error the producer fails with a
-         * FlatpackException before it sends any row. Enabling it also sets
-         * ignoreParseWarnings of the FlatPack parser, so a delimited line with
-         * an odd number of text qualifiers is then left out without failing.
+         * for the missing columns. On a parse error, or a line that FlatPack
+         * leaves out, such as a delimited line with an odd number of text
+         * qualifiers, the producer fails with a FlatpackException before it
+         * sends any row.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -122,10 +122,9 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is longer than the mapping defines is truncated
          * instead of being a parse error: a fixed-length line is cut to the
          * record length, and the extra columns of a delimited line are dropped.
-         * On a parse error the producer fails with a FlatpackException before
-         * it sends any row. Enabling it also sets ignoreParseWarnings of the
-         * FlatPack parser, so a delimited line with an odd number of text
-         * qualifiers is then left out without failing.
+         * On a parse error, or a line that FlatPack leaves out, such as a
+         * delimited line with an odd number of text qualifiers, the producer
+         * fails with a FlatpackException before it sends any row.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -143,10 +142,9 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is longer than the mapping defines is truncated
          * instead of being a parse error: a fixed-length line is cut to the
          * record length, and the extra columns of a delimited line are dropped.
-         * On a parse error the producer fails with a FlatpackException before
-         * it sends any row. Enabling it also sets ignoreParseWarnings of the
-         * FlatPack parser, so a delimited line with an odd number of text
-         * qualifiers is then left out without failing.
+         * On a parse error, or a line that FlatPack leaves out, such as a
+         * delimited line with an odd number of text qualifiers, the producer
+         * fails with a FlatpackException before it sends any row.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1003,10 +1001,10 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is shorter than the mapping defines is padded
          * instead of being a parse error: a fixed-length line is padded with
          * spaces to the record length, and a delimited line gets empty values
-         * for the missing columns. On a parse error the producer fails with a
-         * FlatpackException before it sends any row. Enabling it also sets
-         * ignoreParseWarnings of the FlatPack parser, so a delimited line with
-         * an odd number of text qualifiers is then left out without failing.
+         * for the missing columns. On a parse error, or a line that FlatPack
+         * leaves out, such as a delimited line with an odd number of text
+         * qualifiers, the producer fails with a FlatpackException before it
+         * sends any row.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1024,10 +1022,10 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is shorter than the mapping defines is padded
          * instead of being a parse error: a fixed-length line is padded with
          * spaces to the record length, and a delimited line gets empty values
-         * for the missing columns. On a parse error the producer fails with a
-         * FlatpackException before it sends any row. Enabling it also sets
-         * ignoreParseWarnings of the FlatPack parser, so a delimited line with
-         * an odd number of text qualifiers is then left out without failing.
+         * for the missing columns. On a parse error, or a line that FlatPack
+         * leaves out, such as a delimited line with an odd number of text
+         * qualifiers, the producer fails with a FlatpackException before it
+         * sends any row.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1077,10 +1075,9 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is longer than the mapping defines is truncated
          * instead of being a parse error: a fixed-length line is cut to the
          * record length, and the extra columns of a delimited line are dropped.
-         * On a parse error the producer fails with a FlatpackException before
-         * it sends any row. Enabling it also sets ignoreParseWarnings of the
-         * FlatPack parser, so a delimited line with an odd number of text
-         * qualifiers is then left out without failing.
+         * On a parse error, or a line that FlatPack leaves out, such as a
+         * delimited line with an odd number of text qualifiers, the producer
+         * fails with a FlatpackException before it sends any row.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1098,10 +1095,9 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is longer than the mapping defines is truncated
          * instead of being a parse error: a fixed-length line is cut to the
          * record length, and the extra columns of a delimited line are dropped.
-         * On a parse error the producer fails with a FlatpackException before
-         * it sends any row. Enabling it also sets ignoreParseWarnings of the
-         * FlatPack parser, so a delimited line with an odd number of text
-         * qualifiers is then left out without failing.
+         * On a parse error, or a line that FlatPack leaves out, such as a
+         * delimited line with an odd number of text qualifiers, the producer
+         * fails with a FlatpackException before it sends any row.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1298,10 +1294,10 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is shorter than the mapping defines is padded
          * instead of being a parse error: a fixed-length line is padded with
          * spaces to the record length, and a delimited line gets empty values
-         * for the missing columns. On a parse error the producer fails with a
-         * FlatpackException before it sends any row. Enabling it also sets
-         * ignoreParseWarnings of the FlatPack parser, so a delimited line with
-         * an odd number of text qualifiers is then left out without failing.
+         * for the missing columns. On a parse error, or a line that FlatPack
+         * leaves out, such as a delimited line with an odd number of text
+         * qualifiers, the producer fails with a FlatpackException before it
+         * sends any row.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1319,10 +1315,10 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is shorter than the mapping defines is padded
          * instead of being a parse error: a fixed-length line is padded with
          * spaces to the record length, and a delimited line gets empty values
-         * for the missing columns. On a parse error the producer fails with a
-         * FlatpackException before it sends any row. Enabling it also sets
-         * ignoreParseWarnings of the FlatPack parser, so a delimited line with
-         * an odd number of text qualifiers is then left out without failing.
+         * for the missing columns. On a parse error, or a line that FlatPack
+         * leaves out, such as a delimited line with an odd number of text
+         * qualifiers, the producer fails with a FlatpackException before it
+         * sends any row.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1372,10 +1368,9 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is longer than the mapping defines is truncated
          * instead of being a parse error: a fixed-length line is cut to the
          * record length, and the extra columns of a delimited line are dropped.
-         * On a parse error the producer fails with a FlatpackException before
-         * it sends any row. Enabling it also sets ignoreParseWarnings of the
-         * FlatPack parser, so a delimited line with an odd number of text
-         * qualifiers is then left out without failing.
+         * On a parse error, or a line that FlatPack leaves out, such as a
+         * delimited line with an odd number of text qualifiers, the producer
+         * fails with a FlatpackException before it sends any row.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1393,10 +1388,9 @@ public interface FlatpackEndpointBuilderFactory {
          * Whether a line that is longer than the mapping defines is truncated
          * instead of being a parse error: a fixed-length line is cut to the
          * record length, and the extra columns of a delimited line are dropped.
-         * On a parse error the producer fails with a FlatpackException before
-         * it sends any row. Enabling it also sets ignoreParseWarnings of the
-         * FlatPack parser, so a delimited line with an odd number of text
-         * qualifiers is then left out without failing.
+         * On a parse error, or a line that FlatPack leaves out, such as a
+         * delimited line with an odd number of text qualifiers, the producer
+         * fails with a FlatpackException before it sends any row.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

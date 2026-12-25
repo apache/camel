@@ -21,12 +21,14 @@ import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import javax.naming.Context;
 import javax.naming.NamingEnumeration;
 import javax.naming.directory.BasicAttributes;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.InitialDirContext;
+import javax.naming.directory.SearchControls;
 import javax.naming.directory.SearchResult;
 import javax.naming.spi.InitialContextFactory;
 
@@ -37,8 +39,10 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -49,11 +53,13 @@ public class LdapProducerDirContextTest extends CamelTestSupport {
 
     private static final AtomicInteger CREATED = new AtomicInteger();
     private static final AtomicInteger CLOSED = new AtomicInteger();
+    private static final AtomicReference<SearchControls> LAST_CONTROLS = new AtomicReference<>();
 
     @BeforeEach
     void resetCounters() {
         CREATED.set(0);
         CLOSED.set(0);
+        LAST_CONTROLS.set(null);
     }
 
     @Override
@@ -63,6 +69,8 @@ public class LdapProducerDirContextTest extends CamelTestSupport {
             public void configure() {
                 from("direct:start").to("ldap:ldapserver?base=ou=system");
                 from("direct:missing").to("ldap:noSuchBean?base=ou=system");
+                from("direct:attributes").to("ldap:ldapserver?base=ou=system&returnedAttributes=uid, cn ,,");
+                from("direct:blankAttributes").to("ldap:ldapserver?base=ou=system&returnedAttributes= , ");
             }
         };
     }
@@ -103,6 +111,24 @@ public class LdapProducerDirContextTest extends CamelTestSupport {
     }
 
     @Test
+    void returnedAttributesAreTrimmedAndEmptyNamesDropped() {
+        context.getRegistry().bind("ldapserver", environment());
+
+        template.requestBody("direct:attributes", "(objectClass=*)", List.class);
+
+        assertArrayEquals(new String[] { "uid", "cn" }, LAST_CONTROLS.get().getReturningAttributes());
+    }
+
+    @Test
+    void blankReturnedAttributesReturnAllAttributes() {
+        context.getRegistry().bind("ldapserver", environment());
+
+        template.requestBody("direct:blankAttributes", "(objectClass=*)", List.class);
+
+        assertNull(LAST_CONTROLS.get().getReturningAttributes());
+    }
+
+    @Test
     void missingBeanFailsWithNoSuchBeanException() {
         CamelExecutionException e = assertThrows(CamelExecutionException.class,
                 () -> template.requestBody("direct:missing", "(objectClass=*)"));
@@ -126,6 +152,7 @@ public class LdapProducerDirContextTest extends CamelTestSupport {
                 new Class<?>[] { DirContext.class }, (proxy, method, args) -> {
                     switch (method.getName()) {
                         case "search":
+                            LAST_CONTROLS.set((SearchControls) args[2]);
                             return new ListEnumeration(
                                     List.of(new SearchResult("uid=test", null, new BasicAttributes())));
                         case "close":
