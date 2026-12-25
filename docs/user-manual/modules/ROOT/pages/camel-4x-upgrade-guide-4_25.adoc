@@ -4713,6 +4713,14 @@ The producer now removes the `CamelJsltString` header after it has used it (with
 as it already did with `CamelJsltResourceUri`, and as the other template components do with their template header.
 Set the header again if a later step of the route needs it.
 
+=== camel-schematron - the validation status counts svrl:failed-assert elements
+
+The `CamelSchematronValidationStatus` header is `FAILED` only when the SVRL report has an `svrl:failed-assert`
+element. Before, the status was `FAILED` (and `abort=true` threw) when the text `failed-assert` occurred anywhere in the
+report, for example in the text of a successful report.
+
+A custom `uriResolver` is now called with the location of the rules file as the base URI, instead of no base URI.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
