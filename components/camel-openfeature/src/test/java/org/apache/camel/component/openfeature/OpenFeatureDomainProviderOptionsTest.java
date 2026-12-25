@@ -107,6 +107,40 @@ class OpenFeatureDomainProviderOptionsTest {
     }
 
     @Test
+    void testReaddedRouteWithDifferentOptions() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:creator").routeId("creator").to(CREATOR);
+                }
+            });
+            context.start();
+            assertThat(component(context).providerOptions("checkout")).containsEntry("host", "flagd-a");
+            assertThat(context.createProducerTemplate().requestBody("direct:creator", "ignored")).isEqualTo(true);
+
+            // like a route reload: the last endpoint of the domain is removed, and a route with other options added
+            context.getRouteController().stopRoute("creator");
+            assertThat(context.removeRoute("creator")).isTrue();
+            assertThat(component(context).providerOptions("checkout")).isNull();
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:creator").routeId("creator")
+                            .to("openfeature:checkout?flagKey=enrichment-enabled&deadline=4000&flagsResource="
+                                + FLAGS_RESOURCE);
+                }
+            });
+
+            // the new endpoint gets its own options (another deadline, no host), not those of the removed endpoint
+            assertThat(component(context).providerOptions("checkout"))
+                    .containsEntry("deadline", "4000")
+                    .containsEntry("host", null);
+            assertThat(context.createProducerTemplate().requestBody("direct:creator", "ignored")).isEqualTo(true);
+        }
+    }
+
+    @Test
     void testDifferentHostFailsAtEndpointCreation() throws Exception {
         try (CamelContext context = new DefaultCamelContext()) {
             context.getEndpoint("openfeature:checkout?flagKey=a&host=flagd-a");

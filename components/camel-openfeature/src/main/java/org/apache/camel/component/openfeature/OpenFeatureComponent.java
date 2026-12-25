@@ -57,7 +57,8 @@ public class OpenFeatureComponent extends DefaultComponent {
             = Collections.synchronizedMap(new IdentityHashMap<>());
     // per domain, the provider options that the endpoints of the domain set on their URIs, recorded while the
     // CamelContext is not started (it creates the endpoints again when it starts again), so the provider of a domain
-    // does not depend on which endpoint starts first
+    // does not depend on which endpoint starts first; removed when the last endpoint of the domain stops while the
+    // CamelContext runs
     private final Map<String, Map<String, String>> domainProviderOptions = new ConcurrentHashMap<>();
 
     private static class DomainBinding {
@@ -335,6 +336,12 @@ public class OpenFeatureComponent extends DefaultComponent {
                 if (binding.refCount <= 0) {
                     domainBindings.remove(domain);
                     binding.shutdown();
+                    if (getCamelContext().isStarted()) {
+                        // the last endpoint of the domain is removed while the CamelContext runs (route reload, or
+                        // removeRoute): the endpoints added later are not recorded, so the options of the removed
+                        // endpoints must not apply to them
+                        domainProviderOptions.remove(domain);
+                    }
                 }
             }
         }
