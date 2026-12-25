@@ -22,7 +22,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.apache.camel.Exchange;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.flink.api.common.RuntimeExecutionMode;
-import org.apache.flink.streaming.api.CheckpointingMode;
+import org.apache.flink.core.execution.CheckpointingMode;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.slf4j.Logger;
@@ -74,17 +74,9 @@ public class DataStreamFlinkProducer extends DefaultProducer {
     }
 
     protected void collectResults(Exchange exchange, Object result) {
+        exchange.getIn().setBody(result);
         if (result instanceof DataStream) {
-            // collect defaults to true for the DataSet API; a DataStream is only rejected when collect was asked for
-            if (getEndpoint().isCollect() && getEndpoint().isCollectExplicit()) {
-                throw new IllegalArgumentException(
-                        "collect mode not supported for Flink DataStreams. Set collect=false to return the DataStream.");
-            } else {
-                exchange.getIn().setBody(result);
-                exchange.getIn().setHeader(FlinkConstants.FLINK_DATASTREAM_HEADER, result);
-            }
-        } else {
-            exchange.getIn().setBody(result);
+            exchange.getIn().setHeader(FlinkConstants.FLINK_DATASTREAM_HEADER, result);
         }
     }
 
@@ -155,7 +147,7 @@ public class DataStreamFlinkProducer extends DefaultProducer {
             if (getEndpoint().getCheckpointingMode() != null) {
                 try {
                     CheckpointingMode mode = CheckpointingMode.valueOf(getEndpoint().getCheckpointingMode());
-                    env.getCheckpointConfig().setCheckpointingMode(mode);
+                    env.getCheckpointConfig().setCheckpointingConsistencyMode(mode);
                     LOG.info("Set checkpointing mode to: {}", mode);
                 } catch (IllegalArgumentException e) {
                     LOG.warn("Invalid checkpointing mode '{}'. Valid values are: EXACTLY_ONCE, AT_LEAST_ONCE",

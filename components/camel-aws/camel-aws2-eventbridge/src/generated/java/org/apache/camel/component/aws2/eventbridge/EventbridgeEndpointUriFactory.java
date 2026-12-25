@@ -24,7 +24,7 @@ public class EventbridgeEndpointUriFactory extends org.apache.camel.support.comp
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(47);
+        Set<String> props = new HashSet<>(48);
         props.add("accessKey");
         props.add("autoCreateQueue");
         props.add("backoffErrorThreshold");
@@ -62,6 +62,7 @@ public class EventbridgeEndpointUriFactory extends org.apache.camel.support.comp
         props.add("secretKey");
         props.add("sendEmptyMessageWhenIdle");
         props.add("sessionToken");
+        props.add("sqsUriEndpointOverride");
         props.add("startScheduler");
         props.add("timeUnit");
         props.add("trustAllCertificates");

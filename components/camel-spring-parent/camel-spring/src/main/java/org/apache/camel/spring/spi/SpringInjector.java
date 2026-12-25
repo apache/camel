@@ -18,18 +18,24 @@ package org.apache.camel.spring.spi;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.function.Consumer;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.spi.Injector;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
+import org.springframework.beans.factory.config.BeanPostProcessor;
+import org.springframework.beans.factory.support.AbstractBeanFactory;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /**
  * A Spring implementation of {@link Injector} allowing Spring to be used to dependency inject newly created POJOs
  */
 public class SpringInjector implements Injector {
+    // the bean of the current thread which the camel post processor has already processed
+    private static final ThreadLocal<Object> POST_PROCESSED = new ThreadLocal<>();
+
     private final ConfigurableApplicationContext applicationContext;
     private CamelContext camelContext;
     private int autowireMode = AutowireCapableBeanFactory.AUTOWIRE_CONSTRUCTOR;
@@ -78,6 +84,50 @@ public class SpringInjector implements Injector {
             value = applicationContext.getBeanFactory().createBean(type, AutowireCapableBeanFactory.AUTOWIRE_NO, false);
         }
         return type.cast(value);
+    }
+
+    @Override
+    public <T> T newInstance(Class<T> type, Consumer<T> configurer) {
+        AutowireCapableBeanFactory factory = applicationContext.getBeanFactory();
+        T bean = type.cast(factory.autowire(type, autowireMode, dependencyCheck));
+        if (autowireMode == AutowireCapableBeanFactory.AUTOWIRE_CONSTRUCTOR) {
+            // only the constructor has been autowired, so inject the annotated fields and methods as well
+            factory.autowireBean(bean);
+        }
+        // the setters may need the camel context
+        CamelContextAware.trySetCamelContext(bean, camelContext);
+        // inject the camel annotations first, so the configurer wins over them (such as @PropertyInject)
+        if (factory instanceof AbstractBeanFactory abf) {
+            for (BeanPostProcessor processor : abf.getBeanPostProcessors()) {
+                if (processor instanceof org.apache.camel.spi.CamelBeanPostProcessor) {
+                    processor.postProcessBeforeInitialization(bean, type.getName());
+                }
+            }
+        }
+        configurer.accept(bean);
+        // an init callback can create another bean
+        Object previous = POST_PROCESSED.get();
+        POST_PROCESSED.set(bean);
+        try {
+            // the init callbacks can use the configured properties (this may return a proxy of the bean)
+            return type.cast(factory.initializeBean(bean, type.getName()));
+        } finally {
+            if (previous != null) {
+                POST_PROCESSED.set(previous);
+            } else {
+                POST_PROCESSED.remove();
+            }
+        }
+    }
+
+    /**
+     * Whether {@link #newInstance(Class, Consumer)} has already injected the camel annotations of the bean, so the
+     * camel post processor must not do it again.
+     *
+     * @since 4.25
+     */
+    public static boolean isPostProcessed(Object bean) {
+        return bean != null && POST_PROCESSED.get() == bean;
     }
 
     @Override

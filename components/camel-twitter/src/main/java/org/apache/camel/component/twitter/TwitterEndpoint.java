@@ -22,6 +22,7 @@ import org.apache.camel.component.twitter.data.EndpointType;
 /**
  *
  */
+@Deprecated(since = "4.25")
 public interface TwitterEndpoint extends Endpoint {
 
     TwitterConfiguration getProperties();

@@ -67,4 +67,15 @@ public class OgnlHelperTest {
         assertEquals(".replace(\"((((\", \"----\")", strings.get(2));
     }
 
+    @Test
+    public void splitOgnlWithNestedFunction() {
+        List<String> strings = OgnlHelper.splitOgnl("name${header.x}");
+        assertEquals(1, strings.size());
+        assertEquals("name${header.x}", strings.get(0));
+
+        strings = OgnlHelper.splitOgnl("name${header.a${header.b}}.length()");
+        assertEquals(2, strings.size());
+        assertEquals("name${header.a${header.b}}", strings.get(0));
+        assertEquals(".length()", strings.get(1));
+    }
 }

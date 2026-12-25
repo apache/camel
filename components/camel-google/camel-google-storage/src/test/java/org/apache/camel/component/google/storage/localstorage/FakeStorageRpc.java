@@ -88,7 +88,6 @@ import org.slf4j.LoggerFactory;
  * <ul>
  * <li>file attributes
  * <li>patch
- * <li>continueRewrite
  * <li>createBatch
  * <li>checksums, etags
  * <li>IAM operations
@@ -121,6 +120,10 @@ class FakeStorageRpc extends StorageRpcTestBase {
     // fullnames of the objects whose content cannot be read (403), as for an object the caller has no access to
     Set<String> refusedReads = new HashSet<>();
 
+    // when true, a rewrite (copy) is not done in the first call: it needs a continueRewrite call to finish, as a real
+    // rewrite between locations or storage classes of a large object
+    boolean rewriteInTwoCalls;
+
     private final boolean throwIfOption;
 
     /** @param throwIfOption if true, we throw when given any option */
@@ -135,6 +138,7 @@ class FakeStorageRpc extends StorageRpcTestBase {
         contents = new HashMap<>();
         buckets = new HashMap<>();
         refusedReads = new HashSet<>();
+        rewriteInTwoCalls = false;
     }
 
     void refuseReads(String bucket, String name) {
@@ -497,6 +501,24 @@ class FakeStorageRpc extends StorageRpcTestBase {
         String sourceKey = fullname(rewriteRequest.source);
 
         // a little hackish, just good enough for the tests to work.
+        if (!contents.containsKey(sourceKey)) {
+            throw new StorageException(NOT_FOUND, "File not found: " + sourceKey);
+        }
+        if (rewriteInTwoCalls) {
+            // nothing is copied yet
+            return new RewriteResponse(
+                    rewriteRequest, null, contents.get(sourceKey).length, false, "rewriteToken goes here", 0);
+        }
+        return rewrite(rewriteRequest);
+    }
+
+    @Override
+    public RewriteResponse continueRewrite(RewriteResponse previousResponse) throws StorageException {
+        return rewrite(previousResponse.rewriteRequest);
+    }
+
+    private RewriteResponse rewrite(RewriteRequest rewriteRequest) {
+        String sourceKey = fullname(rewriteRequest.source);
         if (!contents.containsKey(sourceKey)) {
             throw new StorageException(NOT_FOUND, "File not found: " + sourceKey);
         }
