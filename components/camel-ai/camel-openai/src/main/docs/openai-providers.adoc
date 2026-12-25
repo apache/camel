@@ -171,7 +171,7 @@ On Apple Silicon, the `vllm-mlx` variant uses Apple's MLX framework and runs the
 vllm-mlx serve mlx-community/Qwen2.5-7B-Instruct-4bit --port 8000
 ----
 
-[summary="baseUrl https://openrouter.ai/api/v1, apiKey and a cross-provider model id such as anthropic/claude-sonnet; Java, XML and YAML",summary-hash=e994c152]
+[summary="baseUrl https://openrouter.ai/api/v1, apiKey and a cross-provider model id such as anthropic/claude-sonnet; Java, XML and YAML",summary-hash=03d391d6]
 === OpenRouter
 
 https://openrouter.ai[OpenRouter] is an OpenAI-compatible gateway that routes requests across many
@@ -186,7 +186,7 @@ Java::
 from("direct:chat")
     .to("openai:chat-completion?baseUrl=https://openrouter.ai/api/v1"
         + "&apiKey={{openrouter.api.key}}"
-        + "&model=anthropic/claude-sonnet-4-20250514");
+        + "&model=anthropic/claude-sonnet-5.6");
 ----
 
 XML::
@@ -195,7 +195,7 @@ XML::
 ----
 <route>
   <from uri="direct:chat"/>
-  <to uri="openai:chat-completion?baseUrl=https://openrouter.ai/api/v1&amp;apiKey={{openrouter.api.key}}&amp;model=anthropic/claude-sonnet-4-20250514"/>
+  <to uri="openai:chat-completion?baseUrl=https://openrouter.ai/api/v1&amp;apiKey={{openrouter.api.key}}&amp;model=anthropic/claude-sonnet-5.6"/>
 </route>
 ----
 
@@ -212,11 +212,11 @@ YAML::
             parameters:
               baseUrl: https://openrouter.ai/api/v1
               apiKey: "{{openrouter.api.key}}"
-              model: anthropic/claude-sonnet-4-20250514
+              model: anthropic/claude-sonnet-5.6
 ----
 ====
 
-[summary="additionalBodyProperty.provider JSON for routing order and allow_fallbacks; HTTP-Referer and X-Title headers cannot be set",summary-hash=62f48acd]
+[summary="additionalBodyProperty.provider JSON for routing order and allow_fallbacks",summary-hash=2fc554e7]
 ==== Provider Routing
 
 OpenRouter accepts a `provider` object in the request body to control routing order and fallbacks.
@@ -231,17 +231,28 @@ steps:
       parameters:
         baseUrl: https://openrouter.ai/api/v1
         apiKey: "{{openrouter.api.key}}"
-        model: anthropic/claude-sonnet-4-20250514
-        additionalBodyProperty.provider: '{"order":["anthropic","google"],"allow_fallbacks":false}'
+        model: anthropic/claude-sonnet-5.6
+        additionalBodyProperty.provider: '{"order":["anthropic","google-vertex"],"allow_fallbacks":false}'
 ----
 
-[NOTE]
-====
-OpenRouter's optional attribution headers (`HTTP-Referer` and `X-Title`, which identify your app on
-the OpenRouter rankings) are sent as HTTP request headers, not body properties. The component does not
-currently expose a way to set custom HTTP request headers, so they cannot be configured today. They
-are optional and do not affect chat completions.
-====
+[summary="additionalHeader.HTTP-Referer and additionalHeader.X-OpenRouter-Title identify your app on the OpenRouter rankings",summary-hash=462302b8]
+==== Attribution Headers
+
+OpenRouter reads two optional HTTP headers that identify your app on its rankings. Set them with the
+`additionalHeader` option, as they are request headers and not body properties:
+
+[source,yaml]
+----
+steps:
+  - to:
+      uri: openai:chat-completion
+      parameters:
+        baseUrl: https://openrouter.ai/api/v1
+        apiKey: "{{openrouter.api.key}}"
+        model: anthropic/claude-sonnet-5.6
+        additionalHeader.HTTP-Referer: https://myapp.example.com
+        additionalHeader.X-OpenRouter-Title: My App
+----
 
 [summary="maxTokens sent as max_completion_tokens; older Ollama reads only max_tokens, so add additionalBodyProperty.max_tokens; CamelOpenAIMaxTokens",summary-hash=61a4819a]
 === Limiting the Answer Length
