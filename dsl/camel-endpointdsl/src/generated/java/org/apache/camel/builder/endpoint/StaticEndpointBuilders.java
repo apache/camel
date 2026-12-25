@@ -13435,8 +13435,8 @@ public class StaticEndpointBuilders {
      * Path parameter: host (required)
      * The host name or IP address of the network interface to listen on for the
      * connections of the Lumberjack clients, such as 0.0.0.0 to listen on all
-     * the interfaces. An IPv6 address literal is not supported, as the first
-     * colon ends the host.
+     * the interfaces. Enclose an IPv6 address literal in brackets, such as
+     * [::1] or [::].
      * 
      * Path parameter: port
      * The TCP port to listen on for the connections of the Lumberjack clients.
@@ -13463,8 +13463,8 @@ public class StaticEndpointBuilders {
      * Path parameter: host (required)
      * The host name or IP address of the network interface to listen on for the
      * connections of the Lumberjack clients, such as 0.0.0.0 to listen on all
-     * the interfaces. An IPv6 address literal is not supported, as the first
-     * colon ends the host.
+     * the interfaces. Enclose an IPv6 address literal in brackets, such as
+     * [::1] or [::].
      * 
      * Path parameter: port
      * The TCP port to listen on for the connections of the Lumberjack clients.
@@ -20064,6 +20064,7 @@ public class StaticEndpointBuilders {
      * @param path user
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageEndpointBuilder twitterDirectmessage(String path) {
         return twitterDirectmessage("twitter-directmessage", path);
     }
@@ -20087,6 +20088,7 @@ public class StaticEndpointBuilders {
      * @param path user
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageEndpointBuilder twitterDirectmessage(String componentName, String path) {
         return TwitterDirectMessageEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
@@ -20108,6 +20110,7 @@ public class StaticEndpointBuilders {
      * @param path keywords
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchEndpointBuilder twitterSearch(String path) {
         return twitterSearch("twitter-search", path);
     }
@@ -20131,6 +20134,7 @@ public class StaticEndpointBuilders {
      * @param path keywords
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchEndpointBuilder twitterSearch(String componentName, String path) {
         return TwitterSearchEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
@@ -20156,6 +20160,7 @@ public class StaticEndpointBuilders {
      * @param path timelineType
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineEndpointBuilder twitterTimeline(String path) {
         return twitterTimeline("twitter-timeline", path);
     }
@@ -20183,6 +20188,7 @@ public class StaticEndpointBuilders {
      * @param path timelineType
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineEndpointBuilder twitterTimeline(String componentName, String path) {
         return TwitterTimelineEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
