@@ -26,21 +26,22 @@ public final class ChunkConstants {
     /**
      * The URI of the template that the producer uses instead of the resourceUri, in the same format, for example letter
      * or file:templates/letter.chtml. The producer reads it only when allowTemplateFromHeader is true, and removes it.
-     * It takes precedence over the CamelChunkTemplate header.
+     * When the CamelChunkTemplate header is set as well, that header wins and the producer only removes this one.
      */
     @Metadata(description = "The URI of the template that the producer uses instead of the resourceUri, in the same format, for"
                             + " example letter or file:templates/letter.chtml. The producer reads it only when"
-                            + " allowTemplateFromHeader is true, and removes it. It takes precedence over the CamelChunkTemplate"
-                            + " header.",
+                            + " allowTemplateFromHeader is true, and removes it. When the CamelChunkTemplate header is set as"
+                            + " well, that header wins and the producer only removes this one.",
               javaType = "String")
     public static final String CHUNK_RESOURCE_URI = "CamelChunkResourceUri";
 
     /**
      * The template text that the producer renders instead of the resourceUri. The producer reads it only when
-     * allowTemplateFromHeader is true, and removes it.
+     * allowTemplateFromHeader is true, and removes it. It wins over the CamelChunkResourceUri header.
      */
     @Metadata(description = "The template text that the producer renders instead of the resourceUri. The producer reads it only"
-                            + " when allowTemplateFromHeader is true, and removes it.",
+                            + " when allowTemplateFromHeader is true, and removes it. It wins over the CamelChunkResourceUri"
+                            + " header.",
               javaType = "String")
     public static final String CHUNK_TEMPLATE = "CamelChunkTemplate";
 

@@ -17,6 +17,7 @@
 package org.apache.camel.component.xslt;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.ContextTestSupport;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -63,6 +65,32 @@ public class XsltTemplateFromHeaderOverrideEndpointUriTest extends ContextTestSu
         TestBean bean = context.getRegistry().lookupByNameAndType("testBean", TestBean.class);
         assertNotNull(bean);
         assertEquals("Hey", bean.getSubject());
+    }
+
+    @Test
+    public void testStylesheetHeaderWinsOverResourceUriHeader() throws Exception {
+        MockEndpoint endpoint = getMockEndpoint("mock:result");
+        endpoint.expectedMessageCount(1);
+
+        String sheet = IOHelper.loadText(XsltTemplateFromHeaderOverrideEndpointUriTest.class
+                .getResourceAsStream("/org/apache/camel/component/xslt/transform_to_foo.xsl"));
+        assertNotNull(sheet);
+
+        // the resource URI does not exist: it must not be loaded, as the stylesheet header wins
+        template.sendBodyAndHeaders("direct:start",
+                "<mail><subject>Hey</subject><body>Hello world!</body></mail>",
+                Map.of(XsltConstants.XSLT_STYLESHEET, sheet,
+                        XsltConstants.XSLT_RESOURCE_URI, "org/apache/camel/component/xslt/does-not-exist.xsl"));
+
+        assertMockEndpointsSatisfied();
+
+        Exchange exchange = endpoint.getReceivedExchanges().get(0);
+        String xml = exchange.getIn().getBody(String.class);
+        assertNotNull(xml, "The transformed XML should not be null");
+        assertTrue(xml.contains("foo"));
+        assertFalse(exchange.getIn().getHeaders().containsKey(XsltConstants.XSLT_RESOURCE_URI));
+        assertFalse(context.getEndpoints().stream().anyMatch(e -> e.getEndpointUri().contains("does-not-exist")),
+                "No endpoint should be created for the resource URI header");
     }
 
     @Override

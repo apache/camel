@@ -27,23 +27,27 @@ public final class MustacheConstants {
      * The URI of a template resource that the producer renders in place of the resource of resourceUri, in the same
      * form as resourceUri. Only used when allowTemplateFromHeader is true. The producer removes the header and renders
      * the template with the mustache endpoint for that URI, which takes the options of the component, not those of this
-     * endpoint.
+     * endpoint. When the CamelMustacheTemplate header is set as well, that header wins and the producer only removes
+     * this one.
      */
     @Metadata(description = "The URI of a template resource that the producer renders in place of the resource of"
                             + " resourceUri, in the same form as resourceUri. Only used when allowTemplateFromHeader is true."
                             + " The producer removes the header and renders the template with the mustache endpoint for that"
-                            + " URI, which takes the options of the component, not those of this endpoint.",
+                            + " URI, which takes the options of the component, not those of this endpoint. When the"
+                            + " CamelMustacheTemplate header is set as well, that header wins and the producer only removes"
+                            + " this one.",
               javaType = "String")
     public static final String MUSTACHE_RESOURCE_URI = "CamelMustacheResourceUri";
 
     /**
      * The text of a template that the producer renders in place of the resource of resourceUri. Only used when
      * allowTemplateFromHeader is true. The producer removes the header and compiles the text for each exchange, with
-     * the startDelimiter and endDelimiter of the endpoint.
+     * the startDelimiter and endDelimiter of the endpoint. It wins over the CamelMustacheResourceUri header.
      */
     @Metadata(description = "The text of a template that the producer renders in place of the resource of resourceUri."
                             + " Only used when allowTemplateFromHeader is true. The producer removes the header and compiles"
-                            + " the text for each exchange, with the startDelimiter and endDelimiter of the endpoint.",
+                            + " the text for each exchange, with the startDelimiter and endDelimiter of the endpoint. It wins"
+                            + " over the CamelMustacheResourceUri header.",
               javaType = "String")
     public static final String MUSTACHE_TEMPLATE = "CamelMustacheTemplate";
 

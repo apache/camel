@@ -53,6 +53,21 @@ public class ChunkComponentTemplateTest extends CamelTestSupport {
         MockEndpoint.assertIsSatisfied(context);
     }
 
+    @Test
+    void testChunkTemplateHeaderWinsOverResourceUriHeader() throws Exception {
+        Exchange exchange = createExchangeWithBody("The Body");
+        exchange.getIn().setHeader("name", "Andrew");
+        exchange.getIn().setHeader(ChunkConstants.CHUNK_TEMPLATE, "Body='{$body}'");
+        exchange.getIn().setHeader(ChunkConstants.CHUNK_RESOURCE_URI, "file");
+        endSimpleMock.expectedBodiesReceived("Body='The Body'");
+        endSimpleMock.message(0).header(ChunkConstants.CHUNK_TEMPLATE).isNull();
+        endSimpleMock.message(0).header(ChunkConstants.CHUNK_RESOURCE_URI).isNull();
+
+        startSimpleProducerTemplate.send(exchange);
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {

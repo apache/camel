@@ -4830,6 +4830,19 @@ Objects uploaded by the producer no longer carry a custom `Content-Length` metad
 `CamelGoogleCloudStorageContentLength` header is no longer used on upload. Use the size of the object instead (the
 consumer and the `getObject` operation set it in the `CamelGoogleCloudStorageContentLength` header).
 
+=== camel-chunk and camel-mustache - the template header wins over the resource URI header
+
+When a message sets both the template header (`CamelChunkTemplate`, `CamelMustacheTemplate`) and the resource URI header
+(`CamelChunkResourceUri`, `CamelMustacheResourceUri`), and `allowTemplateFromHeader` is enabled, the producer now renders
+the template of the template header and removes the resource URI header, as the other template components do (for example
+camel-velocity and camel-freemarker). Before, when `allowTemplateFromHeader` was an option of the endpoint (not of the
+component), the producer rendered the template of the resource URI header, and left the template header on the message.
+A route that sets both headers and relies on the resource URI header must remove the template header.
+
+camel-xslt, camel-xslt-saxon and camel-xj already used the stylesheet of the `CamelXsltStylesheet` header when both
+headers are set. They no longer load the stylesheet of the `CamelXsltResourceUri` header first, so a resource that does
+not exist or does not compile no longer fails the message.
+
 === camel-xj - allowStAX is not an option of xj
 
 The `allowStAX` option, inherited from `xslt-saxon`, is no longer an option of `xj`: it had no effect, as `xj` always
