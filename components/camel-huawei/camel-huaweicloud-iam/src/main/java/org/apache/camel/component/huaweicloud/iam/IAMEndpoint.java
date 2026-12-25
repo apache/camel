@@ -65,37 +65,39 @@ public class IAMEndpoint extends DefaultEndpoint {
 
     @UriPath(description = "The operation that the producer performs: listUsers, getUser, updateUser, listGroups, getGroupUsers"
                            + " or updateGroup. The CamelHwCloudIamOperation exchange property replaces this option.",
-             displayName = "Operation", label = "producer")
+             displayName = "Operation", label = "producer",
+             enums = "listUsers,getUser,updateUser,listGroups,getGroupUsers,updateGroup")
     @Metadata(required = true)
     private String operation;
 
     @UriParam(description = "The region ID of IAM, for example cn-north-4. The producer uses it to find the endpoint of IAM, and"
-                            + " fails to start the client when the Huawei Cloud SDK does not know the region for IAM.",
+                            + " fails to start when the Huawei Cloud SDK does not know the region for IAM.",
               displayName = "Service region")
     @Metadata(required = true)
     private String region;
 
-    @UriParam(description = "The host name or IP address of the proxy server. The producer uses a proxy only when this option"
-                            + " and the proxyPort option are set.",
-              displayName = "Proxy server host")
+    @UriParam(description = "The host name or IP address of the proxy server. The producer uses a proxy when this option"
+                            + " and the proxyPort option are set, and fails to start when this option is set without the"
+                            + " proxyPort option.",
+              displayName = "Proxy server host", label = "proxy")
     @Metadata(required = false)
     private String proxyHost;
 
     @UriParam(description = "The port of the proxy server. The producer uses a proxy only when this option is above 0 and the"
                             + " proxyHost option is set.",
-              displayName = "Proxy server port")
+              displayName = "Proxy server port", label = "proxy")
     @Metadata(required = false)
     private int proxyPort;
 
     @UriParam(description = "The user name to authenticate with the proxy server. It is used only when the proxyHost and"
                             + " proxyPort options are set.",
-              displayName = "Proxy user", security = "secret")
+              displayName = "Proxy user", security = "secret", label = "proxy")
     @Metadata(required = false)
     private String proxyUser;
 
     @UriParam(description = "The password to authenticate with the proxy server. It is used only when the proxyHost,"
                             + " proxyPort and proxyUser options are set.",
-              displayName = "Proxy password", security = "secret")
+              displayName = "Proxy password", security = "secret", label = "proxy")
     @Metadata(required = false)
     private String proxyPassword;
 
@@ -109,31 +111,31 @@ public class IAMEndpoint extends DefaultEndpoint {
     @UriParam(description = "The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set,"
                             + " its accessKey and its secretKey replace the accessKey and secretKey options.",
               displayName = "Service Configuration",
-              security = "secret")
+              security = "secret", label = "security")
     @Metadata(required = false)
     private ServiceKeys serviceKeys;
 
     @UriParam(description = "The access key ID (AK) of the Huawei Cloud credentials. Not used when the serviceKeys option is"
                             + " set.",
-              displayName = "API access key (AK)", security = "secret")
-    @Metadata(required = true)
+              displayName = "API access key (AK)", security = "secret", label = "security")
+    @Metadata(required = false)
     private String accessKey;
 
     @UriParam(description = "The secret access key (SK) of the Huawei Cloud credentials. Not used when the serviceKeys option is"
                             + " set.",
-              displayName = "API secret key (SK)", security = "secret")
-    @Metadata(required = true)
+              displayName = "API secret key (SK)", security = "secret", label = "security")
+    @Metadata(required = false)
     private String secretKey;
 
     @UriParam(description = "The ID of the IAM user for getUser and updateUser, which fail without it. The"
                             + " CamelHwCloudIamUserId exchange property replaces this option.",
-              displayName = "User ID", security = "secret")
+              displayName = "User ID")
     @Metadata(required = false)
     private String userId;
 
     @UriParam(description = "The ID of the user group for getGroupUsers and updateGroup, which fail without it. The"
                             + " CamelHwCloudIamGroupId exchange property replaces this option.",
-              displayName = "Group ID", security = "secret")
+              displayName = "Group ID")
     @Metadata(required = false)
     private String groupId;
 
@@ -175,7 +177,7 @@ public class IAMEndpoint extends DefaultEndpoint {
 
     /**
      * The region ID of IAM, for example cn-north-4. The producer uses it to find the endpoint of IAM, and fails to
-     * start the client when the Huawei Cloud SDK does not know the region for IAM.
+     * start when the Huawei Cloud SDK does not know the region for IAM.
      */
     public void setRegion(String region) {
         this.region = region;
@@ -186,8 +188,8 @@ public class IAMEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The host name or IP address of the proxy server. The producer uses a proxy only when this option and the
-     * proxyPort option are set.
+     * The host name or IP address of the proxy server. The producer uses a proxy when this option and the proxyPort
+     * option are set, and fails to start when this option is set without the proxyPort option.
      */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
@@ -337,6 +339,11 @@ public class IAMEndpoint extends DefaultEndpoint {
         // setup http information (including proxy information if provided)
         HttpConfig httpConfig = HttpConfig.getDefaultHttpConfig();
         httpConfig.withIgnoreSSLVerification(isIgnoreSslVerification());
+        if (ObjectHelper.isNotEmpty(getProxyHost()) && getProxyPort() <= 0) {
+            throw new IllegalArgumentException(
+                    "The proxyHost option is set without a proxyPort above 0. Set the proxyPort option to use the proxy "
+                                               + getProxyHost());
+        }
         if (ObjectHelper.isNotEmpty(getProxyHost())
                 && getProxyPort() > 0) {
             httpConfig.withProxyHost(getProxyHost())

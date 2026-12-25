@@ -176,15 +176,17 @@ public interface Rekognition2Constants {
     String MIN_CONFIDENCE = "CamelAwsRekognitionMinConfidence";
 
     /**
-     * The types of analysis that detectLabels performs, as a collection of DetectLabelsFeatureName values of the AWS
-     * SDK: GENERAL_LABELS for the labels of the objects, scenes and concepts, and IMAGE_PROPERTIES for the quality and
-     * the colors of the image. If not set, Amazon Rekognition uses GENERAL_LABELS.
+     * The types of analysis that detectLabels performs: a collection or array of feature names, GENERAL_LABELS for the
+     * labels of the objects, scenes and concepts, and IMAGE_PROPERTIES for the quality and the colors of the image, or
+     * of DetectLabelsFeatureName values of the AWS SDK, or a comma separated String of names. If not set, Amazon
+     * Rekognition uses GENERAL_LABELS.
      */
-    @Metadata(description = "The types of analysis that detectLabels performs, as a collection of DetectLabelsFeatureName"
-                            + " values of the AWS SDK: GENERAL_LABELS for the labels of the objects, scenes and concepts,"
-                            + " and IMAGE_PROPERTIES for the quality and the colors of the image. If not set, Amazon"
-                            + " Rekognition uses GENERAL_LABELS.",
-              javaType = "Collection<software.amazon.awssdk.services.rekognition.model.DetectLabelsFeatureName>")
+    @Metadata(description = "The types of analysis that detectLabels performs: a collection or array of feature names,"
+                            + " GENERAL_LABELS for the labels of the objects, scenes and concepts, and IMAGE_PROPERTIES for"
+                            + " the quality and the colors of the image, or of DetectLabelsFeatureName values of the AWS"
+                            + " SDK, or a comma separated String of names. If not set, Amazon Rekognition uses"
+                            + " GENERAL_LABELS.",
+              javaType = "Collection<String>")
     String FEATURES = "CamelAwsRekognitionFeatures";
 
     /**

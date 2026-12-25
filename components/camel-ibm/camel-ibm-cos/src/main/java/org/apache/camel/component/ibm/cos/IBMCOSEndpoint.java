@@ -207,9 +207,12 @@ public class IBMCOSEndpoint extends ScheduledPollEndpoint implements EndpointSer
         } else {
             throw new IllegalArgumentException("API Key must be provided");
         }
+        if (ObjectHelper.isEmpty(configuration.getEndpointUrl())) {
+            throw new IllegalArgumentException("endpointUrl must be provided when cosClient is not set");
+        }
 
+        // no request timeout (the SDK default) so uploads and downloads of large objects are not aborted
         ClientConfiguration clientConfig = new ClientConfiguration()
-                .withRequestTimeout(5000)
                 .withTcpKeepAlive(true);
 
         AmazonS3ClientBuilder builder = AmazonS3ClientBuilder.standard()
@@ -217,13 +220,11 @@ public class IBMCOSEndpoint extends ScheduledPollEndpoint implements EndpointSer
                 .withPathStyleAccessEnabled(true)
                 .withClientConfiguration(clientConfig);
 
-        if (configuration.getEndpointUrl() != null) {
-            // For IBM COS, use null as the signing region - it will be determined from the endpoint
-            builder.withEndpointConfiguration(
-                    new AwsClientBuilder.EndpointConfiguration(
-                            configuration.getEndpointUrl(),
-                            null));
-        }
+        // For IBM COS, use null as the signing region - it will be determined from the endpoint
+        builder.withEndpointConfiguration(
+                new AwsClientBuilder.EndpointConfiguration(
+                        configuration.getEndpointUrl(),
+                        null));
 
         return builder.build();
     }

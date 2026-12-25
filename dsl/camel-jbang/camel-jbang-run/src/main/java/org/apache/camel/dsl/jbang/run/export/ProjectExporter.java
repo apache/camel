@@ -277,39 +277,55 @@ public class ProjectExporter {
         }
     }
 
+    /**
+     * Configures the request with what the properties file sets. An option given on the command line wins over the file
+     * (CAMEL-28004), as for camel run (CAMEL-26930).
+     */
     private static void doLoadAndInitProfileProperties(ExportRequest request, Path path) throws Exception {
         if (Files.exists(path)) {
             Properties props = new CamelCaseOrderedProperties();
             RuntimeUtil.loadProperties(props, path);
             // read runtime and gav from profile if not configured
             String rt = props.getProperty(CamelJBangConstants.RUNTIME);
-            if (rt != null) {
+            if (rt != null && !request.given("runtime")) {
                 request.runtime = RuntimeType.fromValue(rt).exportRuntime();
             }
-            request.gav = props.getProperty(GAV, request.gav);
-            request.parentPom = props.getProperty(PARENT_POM, request.parentPom);
+            request.gav = value(request, "gav", props, GAV, request.gav);
+            request.parentPom = value(request, "parent-pom", props, PARENT_POM, request.parentPom);
             // allow configuring versions from profile
-            request.javaVersion = props.getProperty(JAVA_VERSION, request.javaVersion);
-            request.camelVersion = props.getProperty(CAMEL_VERSION, request.camelVersion);
-            request.kameletsVersion = props.getProperty(KAMELETS_VERSION, request.kameletsVersion);
-            request.localKameletDir = props.getProperty(LOCAL_KAMELET_DIR, request.localKameletDir);
+            request.javaVersion = value(request, "java-version", props, JAVA_VERSION, request.javaVersion);
+            request.camelVersion = value(request, "camel-version", props, CAMEL_VERSION, request.camelVersion);
+            request.kameletsVersion = value(request, "kamelets-version", props, KAMELETS_VERSION, request.kameletsVersion);
+            request.localKameletDir = value(request, "local-kamelet-dir", props, LOCAL_KAMELET_DIR, request.localKameletDir);
             request.quarkusPlatform = QuarkusPlatform.of(props, request.quarkusPlatform);
-            request.camelSpringBootVersion = props.getProperty(CAMEL_SPRING_BOOT_VERSION, request.camelSpringBootVersion);
-            request.springBootVersion = props.getProperty(SPRING_BOOT_VERSION, request.springBootVersion);
-            request.mavenWrapper
-                    = "true".equals(props.getProperty(MAVEN_WRAPPER, request.mavenWrapper ? "true" : "false"));
-            request.camelWrapper
-                    = "true".equals(props.getProperty(CAMEL_WRAPPER, request.camelWrapper ? "true" : "false"));
-            request.exportDir = props.getProperty(EXPORT_DIR, request.exportDir);
-            request.openapi = props.getProperty(OPEN_API, request.openapi);
+            request.camelSpringBootVersion = value(request, "camel-spring-boot-version", props, CAMEL_SPRING_BOOT_VERSION,
+                    request.camelSpringBootVersion);
+            request.springBootVersion
+                    = value(request, "spring-boot-version", props, SPRING_BOOT_VERSION, request.springBootVersion);
+            request.mavenWrapper = "true".equals(
+                    value(request, "maven-wrapper", props, MAVEN_WRAPPER, request.mavenWrapper ? "true" : "false"));
+            request.camelWrapper = "true".equals(
+                    value(request, "camel-wrapper", props, CAMEL_WRAPPER, request.camelWrapper ? "true" : "false"));
+            request.exportDir = value(request, "dir", props, EXPORT_DIR, request.exportDir);
+            request.openapi = value(request, "open-api", props, OPEN_API, request.openapi);
             request.mavenResolver = MavenResolver.of(props, request.mavenResolver);
-            request.mavenSettings = props.getProperty(MAVEN_SETTINGS, request.mavenSettings);
-            request.mavenSettingsSecurity = props.getProperty(MAVEN_SETTINGS_SECURITY, request.mavenSettingsSecurity);
-            request.mavenCentralEnabled = "true"
-                    .equals(props.getProperty(MAVEN_CENTRAL_ENABLED, request.mavenCentralEnabled ? "true" : "false"));
-            request.mavenApacheSnapshotEnabled = "true".equals(props.getProperty(MAVEN_APACHE_SNAPSHOTS,
-                    request.mavenApacheSnapshotEnabled ? "true" : "false"));
-            request.excludes = RuntimeUtil.getCommaSeparatedPropertyAsList(props, EXCLUDES, request.excludes);
+            request.mavenSettings = value(request, "maven-settings", props, MAVEN_SETTINGS, request.mavenSettings);
+            request.mavenSettingsSecurity = value(request, "maven-settings-security", props, MAVEN_SETTINGS_SECURITY,
+                    request.mavenSettingsSecurity);
+            request.mavenCentralEnabled = "true".equals(value(request, "maven-central-enabled", props,
+                    MAVEN_CENTRAL_ENABLED, request.mavenCentralEnabled ? "true" : "false"));
+            request.mavenApacheSnapshotEnabled = "true".equals(value(request, "maven-apache-snapshot-enabled", props,
+                    MAVEN_APACHE_SNAPSHOTS, request.mavenApacheSnapshotEnabled ? "true" : "false"));
+            if (!request.given("exclude")) {
+                request.excludes = RuntimeUtil.getCommaSeparatedPropertyAsList(props, EXCLUDES, request.excludes);
+            }
         }
+    }
+
+    /**
+     * The value of the option when it is given on the command line, else the value of the file, else the default.
+     */
+    static String value(ExportRequest request, String option, Properties props, String key, String value) {
+        return request.given(option) ? value : props.getProperty(key, value);
     }
 }

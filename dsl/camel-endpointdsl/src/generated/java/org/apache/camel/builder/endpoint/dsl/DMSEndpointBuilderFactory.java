@@ -46,22 +46,6 @@ public interface DMSEndpointBuilderFactory {
         }
 
         /**
-         * The access key ID (AK) of the Huawei Cloud credentials. It is not
-         * used when the serviceKeys option is set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Required: true
-         * Group: producer
-         * 
-         * @param accessKey the value to set
-         * @return the dsl builder
-         */
-        default DMSEndpointBuilder accessKey(String accessKey) {
-            doSetProperty("accessKey", accessKey);
-            return this;
-        }
-        /**
          * The user name of a new RabbitMQ instance, required for createInstance
          * of a RabbitMQ instance from the options. The
          * CamelHwCloudDmsAccessUser exchange property replaces this option.
@@ -292,81 +276,6 @@ public interface DMSEndpointBuilderFactory {
             return this;
         }
         /**
-         * The host name or IP address of the proxy server. The producer uses a
-         * proxy only when this option and the proxyPort option are set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
-         */
-        default DMSEndpointBuilder proxyHost(String proxyHost) {
-            doSetProperty("proxyHost", proxyHost);
-            return this;
-        }
-        /**
-         * The password to authenticate with the proxy server. It is used only
-         * when the proxyUser option is set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyPassword the value to set
-         * @return the dsl builder
-         */
-        default DMSEndpointBuilder proxyPassword(String proxyPassword) {
-            doSetProperty("proxyPassword", proxyPassword);
-            return this;
-        }
-        /**
-         * The port of the proxy server. The producer uses a proxy only when
-         * this option is greater than 0 and the proxyHost option is set.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
-         */
-        default DMSEndpointBuilder proxyPort(int proxyPort) {
-            doSetProperty("proxyPort", proxyPort);
-            return this;
-        }
-        /**
-         * The port of the proxy server. The producer uses a proxy only when
-         * this option is greater than 0 and the proxyHost option is set.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
-         */
-        default DMSEndpointBuilder proxyPort(String proxyPort) {
-            doSetProperty("proxyPort", proxyPort);
-            return this;
-        }
-        /**
-         * The user name to authenticate with the proxy server. It is used only
-         * when the proxyHost and proxyPort options are set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyUser the value to set
-         * @return the dsl builder
-         */
-        default DMSEndpointBuilder proxyUser(String proxyUser) {
-            doSetProperty("proxyUser", proxyUser);
-            return this;
-        }
-        /**
          * The region ID of DMS, for example cn-north-4. The client uses the
          * endpoint of this region when the endpoint option is not set. Only
          * af-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3,
@@ -376,7 +285,6 @@ public interface DMSEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param region the value to set
@@ -384,22 +292,6 @@ public interface DMSEndpointBuilderFactory {
          */
         default DMSEndpointBuilder region(String region) {
             doSetProperty("region", region);
-            return this;
-        }
-        /**
-         * The secret access key (SK) of the Huawei Cloud credentials. It is not
-         * used when the serviceKeys option is set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Required: true
-         * Group: producer
-         * 
-         * @param secretKey the value to set
-         * @return the dsl builder
-         */
-        default DMSEndpointBuilder secretKey(String secretKey) {
-            doSetProperty("secretKey", secretKey);
             return this;
         }
         /**
@@ -416,42 +308,6 @@ public interface DMSEndpointBuilderFactory {
          */
         default DMSEndpointBuilder securityGroupId(String securityGroupId) {
             doSetProperty("securityGroupId", securityGroupId);
-            return this;
-        }
-        /**
-         * The AK/SK pair as an
-         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys.
-         * When set, its accessKey and its secretKey are used, and the accessKey
-         * and secretKey options are not.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param serviceKeys the value to set
-         * @return the dsl builder
-         */
-        default DMSEndpointBuilder serviceKeys(org.apache.camel.component.huaweicloud.common.models.ServiceKeys serviceKeys) {
-            doSetProperty("serviceKeys", serviceKeys);
-            return this;
-        }
-        /**
-         * The AK/SK pair as an
-         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys.
-         * When set, its accessKey and its secretKey are used, and the accessKey
-         * and secretKey options are not.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param serviceKeys the value to set
-         * @return the dsl builder
-         */
-        default DMSEndpointBuilder serviceKeys(String serviceKeys) {
-            doSetProperty("serviceKeys", serviceKeys);
             return this;
         }
         /**
@@ -553,6 +409,96 @@ public interface DMSEndpointBuilderFactory {
             return this;
         }
         /**
+         * The host name or IP address of the proxy server. The producer uses a
+         * proxy only when this option and the proxyPort option are set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyHost the value to set
+         * @return the dsl builder
+         */
+        default DMSEndpointBuilder proxyHost(String proxyHost) {
+            doSetProperty("proxyHost", proxyHost);
+            return this;
+        }
+        /**
+         * The password to authenticate with the proxy server. It is used only
+         * when the proxyUser option is set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyPassword the value to set
+         * @return the dsl builder
+         */
+        default DMSEndpointBuilder proxyPassword(String proxyPassword) {
+            doSetProperty("proxyPassword", proxyPassword);
+            return this;
+        }
+        /**
+         * The port of the proxy server. The producer uses a proxy only when
+         * this option is greater than 0 and the proxyHost option is set.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyPort the value to set
+         * @return the dsl builder
+         */
+        default DMSEndpointBuilder proxyPort(int proxyPort) {
+            doSetProperty("proxyPort", proxyPort);
+            return this;
+        }
+        /**
+         * The port of the proxy server. The producer uses a proxy only when
+         * this option is greater than 0 and the proxyHost option is set.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyPort the value to set
+         * @return the dsl builder
+         */
+        default DMSEndpointBuilder proxyPort(String proxyPort) {
+            doSetProperty("proxyPort", proxyPort);
+            return this;
+        }
+        /**
+         * The user name to authenticate with the proxy server. It is used only
+         * when the proxyHost and proxyPort options are set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyUser the value to set
+         * @return the dsl builder
+         */
+        default DMSEndpointBuilder proxyUser(String proxyUser) {
+            doSetProperty("proxyUser", proxyUser);
+            return this;
+        }
+        /**
+         * The access key ID (AK) of the Huawei Cloud credentials. It is not
+         * used when the serviceKeys option is set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param accessKey the value to set
+         * @return the dsl builder
+         */
+        default DMSEndpointBuilder accessKey(String accessKey) {
+            doSetProperty("accessKey", accessKey);
+            return this;
+        }
+        /**
          * Whether to skip the verification of the TLS certificate of the
          * server. This makes the connection insecure: use it only for testing.
          * 
@@ -582,6 +528,57 @@ public interface DMSEndpointBuilderFactory {
          */
         default DMSEndpointBuilder ignoreSslVerification(String ignoreSslVerification) {
             doSetProperty("ignoreSslVerification", ignoreSslVerification);
+            return this;
+        }
+        /**
+         * The secret access key (SK) of the Huawei Cloud credentials. It is not
+         * used when the serviceKeys option is set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param secretKey the value to set
+         * @return the dsl builder
+         */
+        default DMSEndpointBuilder secretKey(String secretKey) {
+            doSetProperty("secretKey", secretKey);
+            return this;
+        }
+        /**
+         * The AK/SK pair as an
+         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys.
+         * When set, its accessKey and its secretKey are used, and the accessKey
+         * and secretKey options are not.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
+         * 
+         * Group: security
+         * 
+         * @param serviceKeys the value to set
+         * @return the dsl builder
+         */
+        default DMSEndpointBuilder serviceKeys(org.apache.camel.component.huaweicloud.common.models.ServiceKeys serviceKeys) {
+            doSetProperty("serviceKeys", serviceKeys);
+            return this;
+        }
+        /**
+         * The AK/SK pair as an
+         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys.
+         * When set, its accessKey and its secretKey are used, and the accessKey
+         * and secretKey options are not.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
+         * 
+         * Group: security
+         * 
+         * @param serviceKeys the value to set
+         * @return the dsl builder
+         */
+        default DMSEndpointBuilder serviceKeys(String serviceKeys) {
+            doSetProperty("serviceKeys", serviceKeys);
             return this;
         }
     }
@@ -660,6 +657,8 @@ public interface DMSEndpointBuilderFactory {
          * The operation that the producer performs: createInstance,
          * deleteInstance, listInstances, queryInstance or updateInstance. The
          * CamelHwCloudDmsOperation exchange property replaces this option.
+         * There are 5 enums and the value can be one of: createInstance,
+         * deleteInstance, listInstances, queryInstance, updateInstance
          * 
          * @param path operation
          * @return the dsl builder
@@ -682,6 +681,8 @@ public interface DMSEndpointBuilderFactory {
          * The operation that the producer performs: createInstance,
          * deleteInstance, listInstances, queryInstance or updateInstance. The
          * CamelHwCloudDmsOperation exchange property replaces this option.
+         * There are 5 enums and the value can be one of: createInstance,
+         * deleteInstance, listInstances, queryInstance, updateInstance
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name

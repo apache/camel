@@ -24,6 +24,7 @@ import com.ibm.cloud.sdk.core.http.Response;
 import com.ibm.cloud.sdk.core.util.GsonSingleton;
 import org.apache.camel.Exchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +46,7 @@ public class CouchDbConsumerFilterTest extends CamelTestSupport {
 
     private final CouchDbClientWrapper client = mock(CouchDbClientWrapper.class);
     private final List<Exchange> received = new CopyOnWriteArrayList<>();
+    private final List<CouchDbConsumer> consumers = new CopyOnWriteArrayList<>();
 
     @Test
     void testDeletesFalseMovesPastDeletedDocuments() throws Exception {
@@ -52,21 +54,21 @@ public class CouchDbConsumerFilterTest extends CamelTestSupport {
         // a whole page of deleted documents, which this consumer does not publish
         Response<ChangesResult> page = changes(DELETE.formatted("1-x", "doc1"), DELETE.formatted("2-x", "doc2"),
                 DELETE.formatted("3-x", "doc3"));
-        when(client.pollChanges(anyString(), anyString(), anyLong(), anyLong())).thenReturn(page);
+        when(client.pollChanges(anyString(), anyString(), anyLong())).thenReturn(page);
 
         consumer.poll();
         consumer.poll();
 
         assertEquals(0, received.size());
         // the second poll must ask for the changes after the last one seen, not for the same page again
-        verify(client).pollChanges(anyString(), eq("3-x"), anyLong(), anyLong());
+        verify(client).pollChanges(anyString(), eq("3-x"), anyLong());
     }
 
     @Test
     void testUpdatesFalseSkipsUpdatedDocuments() throws Exception {
         CouchDbConsumer consumer = createConsumer("updates=false");
         Response<ChangesResult> page = changes(UPDATE.formatted("1-x", "doc1"), DELETE.formatted("2-x", "doc2"));
-        when(client.pollChanges(anyString(), anyString(), anyLong(), anyLong())).thenReturn(page);
+        when(client.pollChanges(anyString(), anyString(), anyLong())).thenReturn(page);
 
         consumer.poll();
 
@@ -79,7 +81,7 @@ public class CouchDbConsumerFilterTest extends CamelTestSupport {
     void testDefaultPublishesUpdatesAndDeletes() throws Exception {
         CouchDbConsumer consumer = createConsumer("updates=true");
         Response<ChangesResult> page = changes(UPDATE.formatted("1-x", "doc1"), DELETE.formatted("2-x", "doc2"));
-        when(client.pollChanges(anyString(), anyString(), anyLong(), anyLong())).thenReturn(page);
+        when(client.pollChanges(anyString(), anyString(), anyLong())).thenReturn(page);
 
         consumer.poll();
         consumer.poll();
@@ -87,7 +89,12 @@ public class CouchDbConsumerFilterTest extends CamelTestSupport {
         assertEquals(4, received.size());
         assertEquals("UPDATE", received.get(0).getIn().getHeader(CouchDbConstants.HEADER_METHOD));
         assertEquals("DELETE", received.get(1).getIn().getHeader(CouchDbConstants.HEADER_METHOD));
-        verify(client).pollChanges(anyString(), eq("2-x"), anyLong(), anyLong());
+        verify(client).pollChanges(anyString(), eq("2-x"), anyLong());
+    }
+
+    @AfterEach
+    void stopConsumers() {
+        consumers.forEach(CouchDbConsumer::stop);
     }
 
     private CouchDbConsumer createConsumer(String options) {
@@ -95,7 +102,10 @@ public class CouchDbConsumerFilterTest extends CamelTestSupport {
         CouchDbEndpoint endpoint = context.getEndpoint("couchdb:http://localhost:5984/camel?" + options, CouchDbEndpoint.class);
         CouchDbConsumer consumer = new CouchDbConsumer(endpoint, client, received::add);
         consumer.setMaxMessagesPerPoll(endpoint.getMaxMessagesPerPoll());
-        consumer.init();
+        // started without its scheduler, so only the polls of the test run
+        consumer.setStartScheduler(false);
+        consumers.add(consumer);
+        consumer.start();
         return consumer;
     }
 

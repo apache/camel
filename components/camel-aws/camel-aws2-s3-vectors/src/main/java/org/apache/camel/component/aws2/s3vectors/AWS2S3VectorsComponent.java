@@ -27,6 +27,8 @@ import org.apache.camel.util.ObjectHelper;
 
 @Component("aws2-s3-vectors")
 public class AWS2S3VectorsComponent extends HealthCheckComponent {
+    private static final String BUCKET_ARN_RESOURCE = "bucket/";
+
     @Metadata(description = "The component configuration")
     private AWS2S3VectorsConfiguration configuration = new AWS2S3VectorsConfiguration();
 
@@ -45,12 +47,13 @@ public class AWS2S3VectorsComponent extends HealthCheckComponent {
             throw new IllegalArgumentException("Vector bucket name must be specified.");
         }
         if (remaining.startsWith("arn:")) {
-            remaining = remaining.substring(remaining.lastIndexOf(':') + 1, remaining.length());
+            remaining = bucketNameFromArn(remaining);
         }
         final AWS2S3VectorsConfiguration configuration
                 = ObjectHelper.isNotEmpty(this.configuration) ? this.configuration.copy() : new AWS2S3VectorsConfiguration();
         configuration.setVectorBucketName(remaining);
         AWS2S3VectorsEndpoint endpoint = new AWS2S3VectorsEndpoint(uri, this, configuration);
+        endpoint.setVectorBucketName(remaining);
         setProperties(endpoint, parameters);
         if (Boolean.FALSE.equals(configuration.isUseDefaultCredentialsProvider())
                 && Boolean.FALSE.equals(configuration.isUseProfileCredentialsProvider())
@@ -62,6 +65,24 @@ public class AWS2S3VectorsComponent extends HealthCheckComponent {
         }
 
         return endpoint;
+    }
+
+    /**
+     * The name of the vector bucket of a vector bucket ARN, which has the form
+     * arn:aws:s3vectors:&lt;region&gt;:&lt;account&gt;:bucket/&lt;name&gt;.
+     */
+    static String bucketNameFromArn(String arn) {
+        String name = arn.substring(arn.lastIndexOf(':') + 1);
+        if (name.startsWith(BUCKET_ARN_RESOURCE)) {
+            name = name.substring(BUCKET_ARN_RESOURCE.length());
+        }
+        if (name.isEmpty() || name.indexOf('/') >= 0) {
+            throw new IllegalArgumentException(
+                    "The ARN " + arn + " is not the ARN of a vector bucket: expected arn:aws:s3vectors:<region>:<account>:"
+                                               + BUCKET_ARN_RESOURCE
+                                               + "<name>. Set the index with the vectorIndexName option.");
+        }
+        return name;
     }
 
     public AWS2S3VectorsConfiguration getConfiguration() {

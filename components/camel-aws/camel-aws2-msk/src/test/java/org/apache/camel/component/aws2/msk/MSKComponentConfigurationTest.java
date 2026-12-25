@@ -22,6 +22,7 @@ import software.amazon.awssdk.core.Protocol;
 import software.amazon.awssdk.regions.Region;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MSKComponentConfigurationTest extends CamelTestSupport {
@@ -84,5 +85,15 @@ public class MSKComponentConfigurationTest extends CamelTestSupport {
         assertEquals("US_EAST_1", endpoint.getConfiguration().getRegion());
         assertTrue(endpoint.getConfiguration().isOverrideEndpoint());
         assertEquals("http://localhost:9090", endpoint.getConfiguration().getUriEndpointOverride());
+    }
+
+    @Test
+    public void createEndpointWithoutCredentialsNamesEveryCredentialOption() {
+        MSK2Component component = context.getComponent("aws2-msk", MSK2Component.class);
+
+        Exception e = assertThrows(IllegalArgumentException.class,
+                () -> component.createEndpoint("aws2-msk://TestDomain?region=eu-west-1"));
+
+        assertTrue(e.getMessage().contains("useSessionCredentials is set to false"), e.getMessage());
     }
 }

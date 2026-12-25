@@ -76,16 +76,15 @@ public class LdapEndpoint extends DefaultEndpoint {
                             + " control (PagedResultsControl, RFC 2696), for when the server limits the number of entries"
                             + " that one search returns (the size limit, such as 1000 entries in Active Directory). The"
                             + " producer reads all the pages and returns all the entries in one list. The control is sent"
-                            + " as critical, so a server that does not support paging fails the search. Paging needs a"
-                            + " DirContext bean that is an LdapContext, such as an InitialLdapContext; the DirContext that"
-                            + " the component creates from a Hashtable or Map bean is not one, and the exchange fails with"
-                            + " an IllegalArgumentException. When not set, the producer does one search without paging,"
+                            + " as critical, so a server that does not support paging fails the search. With a Hashtable or"
+                            + " Map bean, the component creates an InitialLdapContext; a DirContext bean must be an"
+                            + " LdapContext, such as an InitialLdapContext, or the exchange fails with an"
+                            + " IllegalArgumentException. When not set, the producer does one search without paging,"
                             + " which fails with a SizeLimitExceededException when the server size limit is reached.")
     private Integer pageSize;
     @UriParam(description = "Comma-separated list of the attribute names to return in each entry of the result, such as"
-                            + " uid,cn (the returning attributes of the SearchControls). Do not put spaces around the"
-                            + " commas, as each name is sent to the server as given, and the server ignores a name it"
-                            + " does not know. When not set, the server returns all the user attributes of each entry.")
+                            + " uid,cn (the returning attributes of the SearchControls). Spaces around the names are"
+                            + " removed. When not set, the server returns all the user attributes of each entry.")
     private String returnedAttributes;
 
     protected LdapEndpoint(String endpointUri, String remaining, LdapComponent component) {
@@ -124,10 +123,10 @@ public class LdapEndpoint extends DefaultEndpoint {
      * (PagedResultsControl, RFC 2696), for when the server limits the number of entries that one search returns (the
      * size limit, such as 1000 entries in Active Directory). The producer reads all the pages and returns all the
      * entries in one list. The control is sent as critical, so a server that does not support paging fails the search.
-     * Paging needs a DirContext bean that is an LdapContext, such as an InitialLdapContext; the DirContext that the
-     * component creates from a Hashtable or Map bean is not one, and the exchange fails with an
-     * IllegalArgumentException. When not set, the producer does one search without paging, which fails with a
-     * SizeLimitExceededException when the server size limit is reached.
+     * With a Hashtable or Map bean, the component creates an InitialLdapContext; a DirContext bean must be an
+     * LdapContext, such as an InitialLdapContext, or the exchange fails with an IllegalArgumentException. When not set,
+     * the producer does one search without paging, which fails with a SizeLimitExceededException when the server size
+     * limit is reached.
      */
     public void setPageSize(Integer pageSize) {
         this.pageSize = pageSize;
@@ -169,9 +168,8 @@ public class LdapEndpoint extends DefaultEndpoint {
 
     /**
      * Comma-separated list of the attribute names to return in each entry of the result, such as uid,cn (the returning
-     * attributes of the SearchControls). Do not put spaces around the commas, as each name is sent to the server as
-     * given, and the server ignores a name it does not know. When not set, the server returns all the user attributes
-     * of each entry.
+     * attributes of the SearchControls). Spaces around the names are removed. When not set, the server returns all the
+     * user attributes of each entry.
      */
     public void setReturnedAttributes(String returnedAttributes) {
         this.returnedAttributes = returnedAttributes;

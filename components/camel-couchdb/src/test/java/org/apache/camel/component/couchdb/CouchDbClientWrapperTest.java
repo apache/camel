@@ -24,13 +24,15 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * maxMessagesPerPoll is sent as the limit of the _changes request, and 0 or a negative number means no limit.
+ * maxMessagesPerPoll is sent as the limit of the _changes request, and 0 or a negative number means no limit. The style
+ * is sent too.
  */
 public class CouchDbClientWrapperTest {
 
@@ -42,12 +44,16 @@ public class CouchDbClientWrapperTest {
         when(cloudant.postChanges(any())).thenReturn(mock(ServiceCall.class));
         CouchDbClientWrapper wrapper = new CouchDbClientWrapper(cloudant, "db", false);
 
-        wrapper.pollChanges("main_only", "now", 30000, maxMessagesPerPoll);
+        wrapper.pollChanges("all_docs", "now", maxMessagesPerPoll);
 
         ArgumentCaptor<PostChangesOptions> options = ArgumentCaptor.forClass(PostChangesOptions.class);
         verify(cloudant).postChanges(options.capture());
         assertEquals("db", options.getValue().db());
         assertEquals("now", options.getValue().since());
         assertEquals(expectedLimit, options.getValue().limit());
+        // the style is sent; the heartbeat is not, as it means nothing to the normal feed
+        assertEquals("all_docs", options.getValue().style());
+        assertNull(options.getValue().heartbeat());
+        assertNull(options.getValue().feed());
     }
 }

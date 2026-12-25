@@ -100,6 +100,7 @@ public class SBOMGenerator extends CamelCommand {
     protected Integer export() throws Exception {
         // the same temporary project as camel dependency list, with a GAV of its own
         ExportRequest request = exportOptions.toRequest(files, null);
+        request.givenOptions = givenOptions();
         Path baseDir = new ProjectDependencies(exportContext()).prepare(request);
         ExportOptions.applySystemProperties(request);
         if (request.gav == null) {
