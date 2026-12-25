@@ -37,6 +37,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
@@ -127,8 +128,12 @@ class DynamicRouterFilterServiceTest {
         filterService.addFilterForChannel(prioritizedFilter, DYNAMIC_ROUTER_CHANNEL, false);
         Collection<PrioritizedFilter> filters = filterService.getFiltersForChannel(DYNAMIC_ROUTER_CHANNEL);
         assertEquals(1, filters.size());
-        String result = filterService.addFilterForChannel(prioritizedFilter, DYNAMIC_ROUTER_CHANNEL, false);
-        assertEquals("Error: Filter could not be added -- existing filter found with matching ID: true", result);
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> filterService.addFilterForChannel(prioritizedFilter, DYNAMIC_ROUTER_CHANNEL, false));
+        assertEquals("Cannot subscribe with ID 'id' on channel 'test': a subscription with this ID already exists. "
+                     + "Use update to change the subscription.",
+                e.getMessage());
+        assertEquals(1, filterService.getFiltersForChannel(DYNAMIC_ROUTER_CHANNEL).size());
     }
 
     @Test
@@ -157,8 +162,31 @@ class DynamicRouterFilterServiceTest {
 
     @Test
     void testUpdateFilterDoesNotExist() {
-        String result = filterService.addFilterForChannel(prioritizedFilter, DYNAMIC_ROUTER_CHANNEL, true);
-        assertEquals("Error: Filter could not be updated -- existing filter found with matching ID: false", result);
+        Mockito.when(prioritizedFilter.id()).thenReturn("id");
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> filterService.addFilterForChannel(prioritizedFilter, DYNAMIC_ROUTER_CHANNEL, true));
+        assertEquals("Cannot update the subscription with ID 'id' on channel 'test': no subscription with this ID "
+                     + "exists. Use subscribe to add a new subscription.",
+                e.getMessage());
+        assertTrue(filterService.getFiltersForChannel(DYNAMIC_ROUTER_CHANNEL).isEmpty());
+    }
+
+    @Test
+    void testGetFilterNotFound() {
+        Mockito.when(prioritizedFilter.id()).thenReturn("id");
+        filterService.addFilterForChannel(prioritizedFilter, DYNAMIC_ROUTER_CHANNEL, false);
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> filterService.getFilterById("camel", DYNAMIC_ROUTER_CHANNEL));
+        assertEquals("No subscription with ID 'camel' exists on channel 'test'", e.getMessage());
+        e = assertThrows(IllegalArgumentException.class, () -> filterService.getFilterById("camel", null));
+        assertEquals("No subscription with ID 'camel' exists in any channel", e.getMessage());
+    }
+
+    @Test
+    void testGetFilterUnknownChannel() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> filterService.getFilterById("id", "unknown"));
+        assertEquals("No subscription with ID 'id' exists: channel 'unknown' has no subscriptions", e.getMessage());
     }
 
     @Test
@@ -182,7 +210,7 @@ class DynamicRouterFilterServiceTest {
         Mockito.when(prioritizedFilter.id()).thenReturn("id");
         filterService.addFilterForChannel(prioritizedFilter, DYNAMIC_ROUTER_CHANNEL, false);
         assertEquals(1, filterService.getFiltersForChannel(DYNAMIC_ROUTER_CHANNEL).size());
-        filterService.removeFilterById("id", DYNAMIC_ROUTER_CHANNEL);
+        assertTrue(filterService.removeFilterById("id", DYNAMIC_ROUTER_CHANNEL));
         assertTrue(filterService.getFiltersForChannel(DYNAMIC_ROUTER_CHANNEL).isEmpty());
     }
 
@@ -191,8 +219,19 @@ class DynamicRouterFilterServiceTest {
         Mockito.when(prioritizedFilter.id()).thenReturn("id");
         filterService.addFilterForChannel(prioritizedFilter, DYNAMIC_ROUTER_CHANNEL, false);
         assertEquals(1, filterService.getFiltersForChannel(DYNAMIC_ROUTER_CHANNEL).size());
-        filterService.removeFilterById("camel", DYNAMIC_ROUTER_CHANNEL);
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> filterService.removeFilterById("camel", DYNAMIC_ROUTER_CHANNEL));
+        assertEquals("No subscription with ID 'camel' exists on channel 'test'", e.getMessage());
+        e = assertThrows(IllegalArgumentException.class, () -> filterService.removeFilterById("camel", null));
+        assertEquals("No subscription with ID 'camel' exists in any channel", e.getMessage());
         assertEquals(1, filterService.getFiltersForChannel(DYNAMIC_ROUTER_CHANNEL).size());
+    }
+
+    @Test
+    void testRemoveFilterUnknownChannel() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> filterService.removeFilterById("id", "unknown"));
+        assertEquals("No subscription with ID 'id' exists: channel 'unknown' has no subscriptions", e.getMessage());
     }
 
     @Test
@@ -212,6 +251,18 @@ class DynamicRouterFilterServiceTest {
         filterService.addFilterForChannel(prioritizedFilter, DYNAMIC_ROUTER_CHANNEL, false);
         Collection<PrioritizedFilter> result = filterService.getFiltersForChannel(channel);
         assertEquals(1, result.size());
+    }
+
+    @Test
+    void testGetChannelFiltersUnknownChannel() {
+        assertTrue(filterService.getFiltersForChannel("unknown").isEmpty());
+        assertTrue(filterService.getFiltersForChannel(null).isEmpty());
+    }
+
+    @Test
+    void testGetChannelStatisticsUnknownChannel() {
+        assertTrue(filterService.getStatisticsForChannel("unknown").isEmpty());
+        assertTrue(filterService.getStatisticsForChannel(null).isEmpty());
     }
 
     @Test

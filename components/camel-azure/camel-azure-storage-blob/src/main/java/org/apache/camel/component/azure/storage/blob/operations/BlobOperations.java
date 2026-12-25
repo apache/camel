@@ -37,6 +37,7 @@ import com.azure.storage.blob.models.AccessTier;
 import com.azure.storage.blob.models.AppendBlobItem;
 import com.azure.storage.blob.models.AppendBlobRequestConditions;
 import com.azure.storage.blob.models.BlobDownloadHeaders;
+import com.azure.storage.blob.models.BlobErrorCode;
 import com.azure.storage.blob.models.BlobHttpHeaders;
 import com.azure.storage.blob.models.BlobImmutabilityPolicy;
 import com.azure.storage.blob.models.BlobImmutabilityPolicyMode;
@@ -44,6 +45,7 @@ import com.azure.storage.blob.models.BlobLegalHoldResult;
 import com.azure.storage.blob.models.BlobProperties;
 import com.azure.storage.blob.models.BlobRange;
 import com.azure.storage.blob.models.BlobRequestConditions;
+import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.models.Block;
 import com.azure.storage.blob.models.BlockBlobItem;
 import com.azure.storage.blob.models.BlockList;
@@ -228,6 +230,7 @@ public class BlobOperations {
     public BlobOperationResponse uploadBlockBlob(final Exchange exchange) throws IOException, InvalidPayloadException {
         ObjectHelper.notNull(exchange, MISSING_EXCHANGE);
 
+        final Object body = exchange.getIn().getBody();
         final BlobStreamAndLength blobStreamAndLength = BlobStreamAndLength.createBlobStreamAndLengthFromExchangeBody(exchange);
         final BlobCommonRequestOptions commonRequestOptions = getCommonRequestOptions(exchange);
 
@@ -245,8 +248,8 @@ public class BlobOperations {
 
             return BlobOperationResponse.createWithEmptyBody(response);
         } finally {
-            closeInputStreamIfNeeded(blobStreamAndLength.getInputStream());
-            releaseLeaseIfAcquired(leaseClient);
+            closeInputStreamIfNeeded(blobStreamAndLength.getInputStream(), body);
+            releaseLeaseIfAcquired(leaseClient, commonRequestOptions.getBlobRequestConditions());
         }
     }
 
@@ -282,6 +285,7 @@ public class BlobOperations {
                         commonRequestOptions.getTimeout());
             } else {
                 // Stream-based upload with parallel options (for InputStream bodies)
+                final Object body = exchange.getIn().getBody();
                 final BlobStreamAndLength blobStreamAndLength
                         = BlobStreamAndLength.createBlobStreamAndLengthFromExchangeBody(exchange);
 
@@ -301,7 +305,7 @@ public class BlobOperations {
                             commonRequestOptions.getBlobRequestConditions(),
                             commonRequestOptions.getTimeout());
                 } finally {
-                    closeInputStreamIfNeeded(blobStreamAndLength.getInputStream());
+                    closeInputStreamIfNeeded(blobStreamAndLength.getInputStream(), body);
                 }
             }
 
@@ -311,7 +315,7 @@ public class BlobOperations {
 
             return BlobOperationResponse.create(true, blobExchangeHeaders.toMap());
         } finally {
-            releaseLeaseIfAcquired(leaseClient);
+            releaseLeaseIfAcquired(leaseClient, commonRequestOptions.getBlobRequestConditions());
         }
     }
 
@@ -366,13 +370,18 @@ public class BlobOperations {
         final BlobCommonRequestOptions commonRequestOptions = getCommonRequestOptions(exchange);
 
         final List<Block> blockEntries = new LinkedList<>();
+        // the MD5 hash is of one content, so it can only be checked when there is one block
+        final byte[] contentMD5 = blobBlocks.size() == 1 ? commonRequestOptions.getContentMD5() : null;
+        if (contentMD5 == null && commonRequestOptions.getContentMD5() != null) {
+            LOG.debug("Not sending the MD5 hash of the content for each of the {} blocks", blobBlocks.size());
+        }
 
         blobBlocks.forEach(blobBlock -> {
             blockEntries.add(blobBlock.getBlockEntry());
             client.stageBlockBlob(blobBlock.getBlockEntry().getName(),
                     blobBlock.getBlockStream(),
                     blobBlock.getBlockEntry().getSizeLong(),
-                    commonRequestOptions.getContentMD5(),
+                    contentMD5,
                     commonRequestOptions.leaseId(),
                     commonRequestOptions.getTimeout());
         });
@@ -486,6 +495,7 @@ public class BlobOperations {
         ObjectHelper.notNull(exchange, MISSING_EXCHANGE);
 
         // read the body first, so an upload without a body does not leave an empty blob behind
+        final Object body = exchange.getIn().getBody();
         final BlobStreamAndLength streamAndLength = BlobStreamAndLength.createBlobStreamAndLengthFromExchangeBody(exchange);
         final BlobCommonRequestOptions commonRequestOptions = getCommonRequestOptions(exchange);
         final boolean createAppendBlob = configurationProxy.isCreateAppendBlob(exchange);
@@ -506,8 +516,8 @@ public class BlobOperations {
 
             return BlobOperationResponse.createWithEmptyBody(response);
         } finally {
-            closeInputStreamIfNeeded(streamAndLength.getInputStream());
-            releaseLeaseIfAcquired(leaseClient);
+            closeInputStreamIfNeeded(streamAndLength.getInputStream(), body);
+            releaseLeaseIfAcquired(leaseClient, commonRequestOptions.getBlobRequestConditions());
         }
     }
 
@@ -529,7 +539,7 @@ public class BlobOperations {
 
             return BlobOperationResponse.createWithEmptyBody(response);
         } finally {
-            releaseLeaseIfAcquired(leaseClient);
+            releaseLeaseIfAcquired(leaseClient, requestOptions.getBlobRequestConditions());
         }
     }
 
@@ -537,6 +547,7 @@ public class BlobOperations {
         ObjectHelper.notNull(exchange, MISSING_EXCHANGE);
 
         // read the body first, so an upload without a body does not leave an empty blob behind
+        final Object body = exchange.getMessage().getBody();
         final InputStream is = exchange.getMessage().getMandatoryBody(InputStream.class);
         final boolean createPageBlob = configurationProxy.isCreatePageBlob(exchange);
 
@@ -560,8 +571,8 @@ public class BlobOperations {
 
             return BlobOperationResponse.createWithEmptyBody(response);
         } finally {
-            closeInputStreamIfNeeded(is);
-            releaseLeaseIfAcquired(leaseClient);
+            closeInputStreamIfNeeded(is, body);
+            releaseLeaseIfAcquired(leaseClient, requestOptions.getBlobRequestConditions());
         }
     }
 
@@ -580,7 +591,7 @@ public class BlobOperations {
 
             return BlobOperationResponse.createWithEmptyBody(response);
         } finally {
-            releaseLeaseIfAcquired(leaseClient);
+            releaseLeaseIfAcquired(leaseClient, requestOptions.getBlobRequestConditions());
         }
     }
 
@@ -603,7 +614,7 @@ public class BlobOperations {
 
             return BlobOperationResponse.createWithEmptyBody(response);
         } finally {
-            releaseLeaseIfAcquired(leaseClient);
+            releaseLeaseIfAcquired(leaseClient, requestOptions.getBlobRequestConditions());
         }
     }
 
@@ -843,7 +854,8 @@ public class BlobOperations {
         // we try to get the size from the page range if exists
         final PageRange pageRange = configurationProxy.getPageRange(exchange);
         if (pageRange != null) {
-            return pageRange.getEnd() - pageRange.getStart() + 1; //e.g: 1023-0+1 = 1024 size
+            // the blob must reach the end of the range, e.g. 512-1023 needs a blob of 1024 bytes
+            return pageRange.getEnd() + 1;
         }
         // now we try the page size
         final Long pageSize = configurationProxy.getPageBlobSize(exchange);
@@ -853,26 +865,48 @@ public class BlobOperations {
         return BlobConstants.PAGE_BLOB_DEFAULT_SIZE;
     }
 
-    private void closeInputStreamIfNeeded(InputStream inputStream) throws IOException {
-        if (configurationProxy.getConfiguration().isCloseStreamAfterWrite()) {
+    private void closeInputStreamIfNeeded(InputStream inputStream, Object body) throws IOException {
+        // a stream that is opened for the body, such as for a File, is always closed: closeStreamAfterWrite is about
+        // the stream that the message body is
+        if (configurationProxy.getConfiguration().isCloseStreamAfterWrite() || isStreamOpenedForBody(inputStream, body)) {
             inputStream.close();
         }
+    }
+
+    private static boolean isStreamOpenedForBody(InputStream inputStream, Object body) {
+        Object payload = body instanceof WrappedFile<?> wf ? wf.getFile() : body;
+        return inputStream != payload && !(payload instanceof InputStream);
     }
 
     private BlobLeaseClient acquireLeaseIfConfigured(BlobRequestConditions requestConditions, Exchange exchange) {
         if (requestConditions.getLeaseId() == null && configurationProxy.getLeaseBlob(exchange)) {
             BlobLeaseClient leaseClient = client.getLeaseClient();
             Integer leaseDurationInSeconds = configurationProxy.getLeaseDurationInSeconds(exchange);
-            String leaseId = leaseClient.acquireLease(leaseDurationInSeconds);
+            String leaseId;
+            try {
+                leaseId = leaseClient.acquireLease(leaseDurationInSeconds);
+            } catch (BlobStorageException e) {
+                if (BlobErrorCode.BLOB_NOT_FOUND.equals(e.getErrorCode())) {
+                    // a blob that does not exist yet cannot be leased, the operation creates it
+                    LOG.debug("Blob {} does not exist: writing it without a lease", configurationProxy.getBlobName(exchange));
+                    return null;
+                }
+                throw e;
+            }
             requestConditions.setLeaseId(leaseId);
             return leaseClient;
         }
         return null;
     }
 
-    private void releaseLeaseIfAcquired(BlobLeaseClient leaseClient) {
+    private void releaseLeaseIfAcquired(BlobLeaseClient leaseClient, BlobRequestConditions requestConditions) {
         if (leaseClient != null) {
-            leaseClient.releaseLease();
+            try {
+                leaseClient.releaseLease();
+            } finally {
+                // the conditions may come from a header, which must not keep the released lease for the next request
+                requestConditions.setLeaseId(null);
+            }
         }
     }
 

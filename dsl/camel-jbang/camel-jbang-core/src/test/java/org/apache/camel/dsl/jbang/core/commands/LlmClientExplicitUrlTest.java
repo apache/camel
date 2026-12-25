@@ -89,6 +89,76 @@ class LlmClientExplicitUrlTest {
         assertThat(client.detectEndpoint()).isFalse();
         assertThat(client.endpointUrl()).isEqualTo(NOTHING_THERE);
         assertThat(client.apiType()).isNull();
+        // nothing answered, so no key was refused
+        assertThat(client.keyRejectedMessage()).isNull();
+    }
+
+    /**
+     * CAMEL-27597: a server that answers 401 to the key is reachable, and the client says that the key is the problem,
+     * rather than that the server is not reachable.
+     */
+    @Test
+    void aRejectedKeyIsNotAnUnreachableServer() throws Exception {
+        try (FakeLlmServer server = new FakeLlmServer("unused")) {
+            server.reply("/api/tags", 404, "").reply("/v1/models", 401, "");
+            LlmClient client = LlmClient.create().withUrl(server.url()).withApiKey("sk-wrong");
+
+            assertThat(client.detectEndpoint()).isFalse();
+            assertThat(client.keyRejectedMessage())
+                    .isEqualTo("The LLM at " + server.url() + "/v1/models answers, but rejects the API key (HTTP 401)."
+                               + " Check the key given with --api-key or in the environment.");
+            assertThat(server.lastHeaders().getFirst("Authorization")).isEqualTo("Bearer sk-wrong");
+        }
+    }
+
+    @Test
+    void aForbiddenKeyWithAnApiType() throws Exception {
+        try (FakeLlmServer server = new FakeLlmServer("unused")) {
+            server.reply("/api/tags", 404, "").reply("/v1/models", 403, "");
+            LlmClient client = LlmClient.create().withApiType(ApiType.openai).withUrl(server.url()).withApiKey("sk-x");
+
+            assertThat(client.detectEndpoint()).isFalse();
+            assertThat(client.keyRejectedMessage()).contains("rejects the API key (HTTP 403)");
+        }
+    }
+
+    /**
+     * The Ollama probe goes without the key, so a server that refuses every request without a key answers it with 401
+     * too: the message is about the probe that sent the key.
+     */
+    @Test
+    void theRefusalOfTheKeyWinsOverAProbeWithoutIt() throws Exception {
+        try (FakeLlmServer server = new FakeLlmServer("unused")) {
+            server.reply("/api/tags", 401, "").reply("/v1/models", 401, "").reply("/", 401, "");
+            LlmClient client = LlmClient.create().withUrl(server.url()).withApiKey("sk-wrong");
+
+            assertThat(client.detectEndpoint()).isFalse();
+            assertThat(client.keyRejectedMessage()).contains(server.url() + "/v1/models", "rejects the API key");
+        }
+    }
+
+    @Test
+    @DisabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
+    @DisabledIfEnvironmentVariable(named = "LLM_API_KEY", matches = ".+")
+    void aServerThatNeedsAKey() throws Exception {
+        try (FakeLlmServer server = new FakeLlmServer("unused")) {
+            server.reply("/api/tags", 404, "").reply("/v1/models", 401, "");
+            LlmClient client = LlmClient.create().withUrl(server.url());
+
+            assertThat(client.detectEndpoint()).isFalse();
+            assertThat(client.keyRejectedMessage()).contains("answers, but needs an API key (HTTP 401)");
+        }
+    }
+
+    @Test
+    void anAcceptedKeyLeavesNoRefusal() throws Exception {
+        try (FakeLlmServer server = new FakeLlmServer("unused")) {
+            server.reply("/api/tags", 404, "");
+            LlmClient client = LlmClient.create().withUrl(server.url()).withApiKey("sk-good");
+
+            assertThat(client.detectEndpoint()).isTrue();
+            assertThat(client.keyRejectedMessage()).isNull();
+        }
     }
 
     @Test

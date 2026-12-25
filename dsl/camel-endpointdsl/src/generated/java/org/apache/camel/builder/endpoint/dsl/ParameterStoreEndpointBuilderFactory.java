@@ -743,8 +743,9 @@ public interface ParameterStoreEndpointBuilderFactory {
         }
         /**
          * The type of the parameter that putParameter creates: String,
-         * StringList or SecureString, in this exact case. Parameter Store
-         * requires it when it creates a parameter, and not when it updates one.
+         * StringList or SecureString, in any case. Another value fails the
+         * exchange. Parameter Store requires it when it creates a parameter,
+         * and not when it updates one.
          * 
          * The option is a: {@code String} type.
          * 
@@ -843,10 +844,10 @@ public interface ParameterStoreEndpointBuilderFactory {
         }
         /**
          * The tier of the parameter that putParameter creates or updates:
-         * Standard, Advanced or Intelligent-Tiering, in this exact case. If not
-         * set, Parameter Store uses the default tier of the account, which is
-         * Standard unless it was changed. An Advanced parameter cannot be
-         * changed back to Standard.
+         * Standard, Advanced or Intelligent-Tiering, in any case. Another value
+         * fails the exchange. If not set, Parameter Store uses the default tier
+         * of the account, which is Standard unless it was changed. An Advanced
+         * parameter cannot be changed back to Standard.
          * 
          * The option is a: {@code String} type.
          * 

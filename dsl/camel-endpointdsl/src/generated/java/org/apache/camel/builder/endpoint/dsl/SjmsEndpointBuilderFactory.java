@@ -387,8 +387,11 @@ public interface SjmsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the replies that the consumer sends get the delivery mode
-         * of deliveryPersistent and deliveryMode.
+         * Set to false to send the replies of the consumer with the
+         * NON_PERSISTENT delivery mode, whatever deliveryPersistent and
+         * deliveryMode are. When true, the replies get the delivery mode of
+         * deliveryPersistent and deliveryMode. With preserveMessageQos, a
+         * JMSDeliveryMode header on the reply message wins.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -403,8 +406,11 @@ public interface SjmsEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the replies that the consumer sends get the delivery mode
-         * of deliveryPersistent and deliveryMode.
+         * Set to false to send the replies of the consumer with the
+         * NON_PERSISTENT delivery mode, whatever deliveryPersistent and
+         * deliveryMode are. When true, the replies get the delivery mode of
+         * deliveryPersistent and deliveryMode. With preserveMessageQos, a
+         * JMSDeliveryMode header on the reply message wins.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1564,8 +1570,9 @@ public interface SjmsEndpointBuilderFactory {
          * The JMS delivery mode of the messages that the producer sends: 1
          * (NON_PERSISTENT) or 2 (PERSISTENT), as defined by
          * jakarta.jms.DeliveryMode. Takes precedence over deliveryPersistent,
-         * and is also used for the replies that the consumer sends. Setting it
-         * turns explicitQosEnabled on, unless that is set to false.
+         * and is also used for the replies that the consumer sends, unless
+         * replyToDeliveryPersistent is false. Setting it turns
+         * explicitQosEnabled on, unless that is set to false.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1582,8 +1589,9 @@ public interface SjmsEndpointBuilderFactory {
          * The JMS delivery mode of the messages that the producer sends: 1
          * (NON_PERSISTENT) or 2 (PERSISTENT), as defined by
          * jakarta.jms.DeliveryMode. Takes precedence over deliveryPersistent,
-         * and is also used for the replies that the consumer sends. Setting it
-         * turns explicitQosEnabled on, unless that is set to false.
+         * and is also used for the replies that the consumer sends, unless
+         * replyToDeliveryPersistent is false. Setting it turns
+         * explicitQosEnabled on, unless that is set to false.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1600,8 +1608,9 @@ public interface SjmsEndpointBuilderFactory {
         /**
          * Whether the producer sends messages with the PERSISTENT delivery mode
          * (true) or the NON_PERSISTENT one (false). deliveryMode takes
-         * precedence. Also used for the replies that the consumer sends.
-         * Setting it turns explicitQosEnabled on, unless that is set to false.
+         * precedence. Also used for the replies that the consumer sends, unless
+         * replyToDeliveryPersistent is false. Setting it turns
+         * explicitQosEnabled on, unless that is set to false.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1618,8 +1627,9 @@ public interface SjmsEndpointBuilderFactory {
         /**
          * Whether the producer sends messages with the PERSISTENT delivery mode
          * (true) or the NON_PERSISTENT one (false). deliveryMode takes
-         * precedence. Also used for the replies that the consumer sends.
-         * Setting it turns explicitQosEnabled on, unless that is set to false.
+         * precedence. Also used for the replies that the consumer sends, unless
+         * replyToDeliveryPersistent is false. Setting it turns
+         * explicitQosEnabled on, unless that is set to false.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1726,7 +1736,8 @@ public interface SjmsEndpointBuilderFactory {
          * replies on: Temporary, a temporary queue that the producer creates,
          * or Exclusive, the queue named by replyTo, which only this producer
          * consumes from. The kind follows from replyTo: without replyTo a
-         * temporary queue is used, and Temporary together with replyTo fails.
+         * temporary queue is always used, whatever replyToType says, and
+         * Temporary together with replyTo fails when the producer starts.
          * 
          * The option is a:
          * <code>org.apache.camel.component.sjms.ReplyToType</code> type.
@@ -1745,7 +1756,8 @@ public interface SjmsEndpointBuilderFactory {
          * replies on: Temporary, a temporary queue that the producer creates,
          * or Exclusive, the queue named by replyTo, which only this producer
          * consumes from. The kind follows from replyTo: without replyTo a
-         * temporary queue is used, and Temporary together with replyTo fails.
+         * temporary queue is always used, whatever replyToType says, and
+         * Temporary together with replyTo fails when the producer starts.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.sjms.ReplyToType</code> type.

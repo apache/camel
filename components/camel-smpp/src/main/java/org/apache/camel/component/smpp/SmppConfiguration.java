@@ -60,14 +60,14 @@ public class SmppConfiguration implements Cloneable {
                             + "for Latin 1, 4 for 8-bit binary data and 8 for UCS2. An 8-bit value sends a byte array body as "
                             + "it is; the alphabet and encoding options, not this option, select how a text body is encoded. "
                             + "The CamelSmppDataCoding and CamelSmppAlphabet headers replace it; the default is 0.",
-              label = "codec")
+              label = "codec", defaultValue = "0")
     private byte dataCoding = (byte) 0;
     @UriParam(description = "The alphabet in which the producer encodes and splits the text of the short message for "
                             + "SubmitSm, SubmitMulti and ReplaceSm: 0 (the SMSC default alphabet) encodes it in the charset "
                             + "of the encoding option, 8 (UCS2) in UTF-16BE, and 4 (8-bit) sends a byte array body as it is. "
                             + "It does not set the data_coding that is sent, which comes from the dataCoding option. The "
                             + "CamelSmppAlphabet header replaces it; the default is 0.",
-              label = "codec", enums = "0,4,8")
+              label = "codec", defaultValue = "0", enums = "0,4,8")
     private byte alphabet = Alphabet.ALPHA_DEFAULT.value();
     @UriParam(description = "The charset in which the producer encodes the text of the short message for SubmitSm, "
                             + "SubmitMulti and ReplaceSm, unless the alphabet is UCS2, and in which the consumer decodes a "
@@ -89,13 +89,13 @@ public class SmppConfiguration implements Cloneable {
                             + "DataSm: 0 requests no delivery receipt, 1 a delivery receipt for success and for failure, and 2 "
                             + "a delivery receipt for failure only. The CamelSmppRegisteredDelivery header replaces it; the "
                             + "default is 1.",
-              label = "producer", enums = "0,1,2")
+              label = "producer", defaultValue = "1", enums = "0,1,2")
     private byte registeredDelivery = SMSCDeliveryReceipt.SUCCESS_FAILURE.value();
     @UriParam(description = "The service_type that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm: the "
                             + "SMS application service of the message, such as CMT (cellular messaging), CPT (cellular "
                             + "paging), VMN (voice mail notification), VMA (voice mail alerting), WAP or USSD. Empty by "
                             + "default, for the default service of the SMSC. The CamelSmppServiceType header replaces it.",
-              label = "producer", defaultValue = "", enums = "CMT,CPT,VMN,VMA,WAP,USSD")
+              label = "producer", defaultValue = "")
     private String serviceType = "";
     @UriParam(description = "The source address that the producer sends with every command: the address of the SME (Short "
                             + "Message Entity) that sends the message, or, for ReplaceSm, QuerySm and CancelSm, the source "
@@ -110,23 +110,23 @@ public class SmppConfiguration implements Cloneable {
     @UriParam(description = "The type of number (TON) of the source address that the producer sends with every command: 0 "
                             + "unknown, 1 international, 2 national, 3 network specific, 4 subscriber number, 5 alphanumeric "
                             + "or 6 abbreviated. The CamelSmppSourceAddrTon header replaces it; the default is 0.",
-              label = "producer", enums = "0,1,2,3,4,5,6")
+              label = "producer", defaultValue = "0", enums = "0,1,2,3,4,5,6")
     private byte sourceAddrTon = TypeOfNumber.UNKNOWN.value();
     @UriParam(description = "The type of number (TON) of the destination address that the producer sends with SubmitSm, "
                             + "SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrTon option. The "
                             + "CamelSmppDestAddrTon header replaces it; the default is 0.",
-              label = "producer", enums = "0,1,2,3,4,5,6")
+              label = "producer", defaultValue = "0", enums = "0,1,2,3,4,5,6")
     private byte destAddrTon = TypeOfNumber.UNKNOWN.value();
     @UriParam(description = "The numbering plan indicator (NPI) of the source address that the producer sends with every "
                             + "command: 0 unknown, 1 ISDN (E.163/E.164), 2 data (X.121), 3 telex (F.69), 6 land mobile "
                             + "(E.212), 8 national, 9 private, 10 ERMES, 13 Internet (IP) or 18 WAP client id. The "
                             + "CamelSmppSourceAddrNpi header replaces it; the default is 0.",
-              label = "producer", enums = "0,1,2,3,6,8,9,10,13,18")
+              label = "producer", defaultValue = "0", enums = "0,1,2,3,6,8,9,10,13,18")
     private byte sourceAddrNpi = NumberingPlanIndicator.UNKNOWN.value();
     @UriParam(description = "The numbering plan indicator (NPI) of the destination address that the producer sends with "
                             + "SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrNpi option. The "
                             + "CamelSmppDestAddrNpi header replaces it; the default is 0.",
-              label = "producer", enums = "0,1,2,3,6,8,9,10,13,18")
+              label = "producer", defaultValue = "0", enums = "0,1,2,3,6,8,9,10,13,18")
     private byte destAddrNpi = NumberingPlanIndicator.UNKNOWN.value();
     @UriParam(description = "The address_range of the bind request of the consumer: the SME addresses that this ESME serves, "
                             + "as defined in section 5.2.7 of the SMPP 3.4 specification. The SMSC uses it to select the "
@@ -135,27 +135,27 @@ public class SmppConfiguration implements Cloneable {
     private String addressRange = "";
     @UriParam(description = "The protocol_id that the producer sends with SubmitSm and SubmitMulti, which for GSM is set as "
                             + "defined in GSM 03.40. The CamelSmppProtocolId header replaces it; the default is 0.",
-              label = "producer")
+              label = "producer", defaultValue = "0")
     private byte protocolId = (byte) 0;
     @UriParam(description = "The priority_flag that the producer sends with SubmitSm and SubmitMulti, from 0 (lowest) to 3 "
                             + "(highest). The CamelSmppPriorityFlag header replaces it; the default is 1.",
-              label = "producer", enums = "0,1,2,3")
+              label = "producer", defaultValue = "1", enums = "0,1,2,3")
     private byte priorityFlag = (byte) 1;
     @UriParam(description = "The replace_if_present_flag that the producer sends with SubmitSm and SubmitMulti: 1 asks the "
                             + "SMSC to replace a message that is still pending delivery and has the same source address, "
                             + "destination address and service type, 0 does not. The CamelSmppReplaceIfPresentFlag header "
                             + "replaces it; the default is 0.",
-              label = "producer", enums = "0,1")
+              label = "producer", defaultValue = "0", enums = "0,1")
     private byte replaceIfPresentFlag = ReplaceIfPresentFlag.DEFAULT.value();
     @UriParam(description = "The type of number (TON) that the producer sends in the addr_ton field of its bind request, "
                             + "with the values of the sourceAddrTon option. The consumer binds with 0 (unknown). The default "
                             + "is 0.",
-              label = "producer", enums = "0,1,2,3,4,5,6")
+              label = "producer", defaultValue = "0", enums = "0,1,2,3,4,5,6")
     private byte typeOfNumber = TypeOfNumber.UNKNOWN.value();
     @UriParam(description = "The numbering plan indicator (NPI) that the producer sends in the addr_npi field of its bind "
                             + "request, with the values of the sourceAddrNpi option. The consumer binds with 0 (unknown). The "
                             + "default is 0.",
-              label = "producer", enums = "0,1,2,3,6,8,9,10,13,18")
+              label = "producer", defaultValue = "0", enums = "0,1,2,3,6,8,9,10,13,18")
     private byte numberingPlanIndicator = NumberingPlanIndicator.UNKNOWN.value();
     @UriParam(description = "Whether to connect to the SMSC with TLS, which the smpps scheme enables. By default, the JVM "
                             + "default SSL socket factory is used; sslContextParameters can configure the SSL context instead. "
@@ -236,7 +236,7 @@ public class SmppConfiguration implements Cloneable {
                             + "fails the exchange with an SmppException caused by a NegativeResponseException with status 1. "
                             + "Some carriers drop the segments after the first, which TRUNCATE does not send. The "
                             + "CamelSmppSplittingPolicy header replaces it.",
-              defaultValue = "ALLOW")
+              label = "producer", defaultValue = "ALLOW")
     private SmppSplittingPolicy splittingPolicy = SmppSplittingPolicy.ALLOW;
     @UriParam(description = "The number of threads of the SMPP session that process the received PDUs in parallel.",
               label = "advanced", defaultValue = "3")

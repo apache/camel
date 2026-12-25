@@ -87,7 +87,7 @@ public class SplunkHECProducer extends DefaultProducer {
             connManager = new PoolingHttpClientConnectionManager(registryBuilder.build());
         } else {
             SSLContext sslContext = endpoint.provideSSLContext();
-            // without sslContextParameters use the default SSL context of the JVM
+            // without any sslContextParameters (endpoint, component or global) use the default SSL context of the JVM
             SSLConnectionSocketFactory sslsf = sslContext != null
                     ? new SSLConnectionSocketFactory(sslContext) : SSLConnectionSocketFactory.getSocketFactory();
             RegistryBuilder<ConnectionSocketFactory> registryBuilder = RegistryBuilder.create();
@@ -108,7 +108,7 @@ public class SplunkHECProducer extends DefaultProducer {
         HttpPost httppost = new HttpPost(
                 (endpoint.getConfiguration().isHttps() ? "https" : "http") + "://"
                                          + endpoint.getSplunkURL() + endpoint.getConfiguration().getSplunkEndpoint());
-        httppost.addHeader("Authorization", " Splunk " + endpoint.getConfiguration().getToken());
+        httppost.addHeader("Authorization", "Splunk " + endpoint.getConfiguration().getToken());
 
         // write the JSON before sending, so a payload that cannot be written fails before any request is made
         byte[] json = MAPPER.writeValueAsBytes(payload);

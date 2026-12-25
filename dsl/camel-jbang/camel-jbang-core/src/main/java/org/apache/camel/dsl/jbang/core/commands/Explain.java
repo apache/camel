@@ -157,7 +157,12 @@ public class Explain extends CamelCommand {
                 .withPrinter(printer());
 
         if (!client.detectEndpoint()) {
-            printUsageHelp();
+            String rejected = client.keyRejectedMessage();
+            if (rejected != null) {
+                printer().printErr(rejected);
+            } else {
+                printUsageHelp();
+            }
             return 1;
         }
 

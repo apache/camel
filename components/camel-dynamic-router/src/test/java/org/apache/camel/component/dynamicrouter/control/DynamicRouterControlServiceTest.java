@@ -23,17 +23,22 @@ import org.apache.camel.spi.Language;
 import org.apache.camel.support.builder.PredicateBuilder;
 import org.apache.camel.test.infra.core.CamelContextExtension;
 import org.apache.camel.test.infra.core.DefaultCamelContextExtension;
+import org.apache.camel.util.ObjectHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.apache.camel.builder.PredicateBuilder.constant;
+import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_NO_SUBSCRIPTION_ID;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_PREDICATE_CLASS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -141,6 +146,37 @@ class DynamicRouterControlServiceTest {
                 .addFilterForChannel(
                         eq(subscriptionId), eq(priority), any(Predicate.class),
                         eq(destinationUri), eq(subscribeChannel), eq(false));
+    }
+
+    @Test
+    void subscribeWithoutSubscriptionIdGeneratesId() {
+        service.subscribeWithPredicateInstance(subscribeChannel, null, destinationUri, priority, predicateInstance, false);
+        service.subscribeWithPredicateInstance(subscribeChannel, "", destinationUri, priority, predicateInstance, false);
+        ArgumentCaptor<String> ids = ArgumentCaptor.forClass(String.class);
+        Mockito.verify(filterService, Mockito.times(2))
+                .addFilterForChannel(
+                        ids.capture(), eq(priority), any(Predicate.class),
+                        eq(destinationUri), eq(subscribeChannel), eq(false));
+        assertEquals(2, ids.getAllValues().size());
+        ids.getAllValues().forEach(id -> assertFalse(ObjectHelper.isEmpty(id)));
+        assertNotEquals(ids.getAllValues().get(0), ids.getAllValues().get(1));
+    }
+
+    @Test
+    void updateWithoutSubscriptionIdFails() {
+        Exception ex = assertThrows(IllegalArgumentException.class,
+                () -> service.subscribeWithPredicateExpression(subscribeChannel, null, destinationUri, priority,
+                        predicateExpression, expressionLanguage, true));
+        assertEquals(String.format(ERROR_NO_SUBSCRIPTION_ID, "update"), ex.getMessage());
+        Mockito.verifyNoInteractions(filterService);
+    }
+
+    @Test
+    void removeSubscriptionWithoutSubscriptionIdFails() {
+        Exception ex = assertThrows(IllegalArgumentException.class,
+                () -> service.removeSubscription(subscribeChannel, null));
+        assertEquals(String.format(ERROR_NO_SUBSCRIPTION_ID, "remove"), ex.getMessage());
+        Mockito.verifyNoInteractions(filterService);
     }
 
     @Test

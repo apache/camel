@@ -17,6 +17,7 @@
 package org.apache.camel.component.dapr.operations;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import io.dapr.client.DaprClient;
@@ -58,10 +59,20 @@ public class DaprServiceInvocationHandler implements DaprOperationHandler {
             String verb = configurationOptionsProxy.getVerb(exchange);
             Map<String, List<String>> queryParameters = configurationOptionsProxy.getQueryParameters(exchange);
             Map<String, String> httpHeaders = configurationOptionsProxy.getHttpHeaders(exchange);
-            httpExtension = new HttpExtension(DaprHttp.HttpMethods.valueOf(verb), queryParameters, httpHeaders);
+            httpExtension = new HttpExtension(toHttpMethod(verb), queryParameters, httpHeaders);
         }
 
         return httpExtension;
+    }
+
+    private static DaprHttp.HttpMethods toHttpMethod(String verb) {
+        try {
+            return DaprHttp.HttpMethods.valueOf(verb.trim().toUpperCase(Locale.ENGLISH));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Unknown verb: " + verb + ". Use one of GET, POST, PUT, DELETE, PATCH, HEAD, CONNECT, OPTIONS or TRACE.",
+                    e);
+        }
     }
 
     @Override

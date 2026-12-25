@@ -58,6 +58,10 @@ public class FlatpackDataFormat extends DataFormatDefinition {
               description = "Allows for lines to be longer than expected and ignores the extra characters.")
     private String ignoreExtraColumns;
     @XmlAttribute
+    @Metadata(javaType = "java.lang.Boolean",
+              description = "Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the result. The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors.")
+    private String failOnError;
+    @XmlAttribute
     @Metadata(label = "advanced",
               description = "If the text is qualified with a character. Uses quote character by default.")
     private String textQualifier;
@@ -78,6 +82,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         this.ignoreFirstRecord = source.ignoreFirstRecord;
         this.allowShortLines = source.allowShortLines;
         this.ignoreExtraColumns = source.ignoreExtraColumns;
+        this.failOnError = source.failOnError;
         this.textQualifier = source.textQualifier;
         this.parserFactory = source.parserFactory;
     }
@@ -90,6 +95,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         this.ignoreFirstRecord = builder.ignoreFirstRecord;
         this.allowShortLines = builder.allowShortLines;
         this.ignoreExtraColumns = builder.ignoreExtraColumns;
+        this.failOnError = builder.failOnError;
         this.textQualifier = builder.textQualifier;
         this.parserFactory = builder.parserFactory;
     }
@@ -155,6 +161,14 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         this.ignoreExtraColumns = ignoreExtraColumns;
     }
 
+    public String getFailOnError() {
+        return failOnError;
+    }
+
+    public void setFailOnError(String failOnError) {
+        this.failOnError = failOnError;
+    }
+
     public String getParserFactory() {
         return parserFactory;
     }
@@ -175,6 +189,7 @@ public class FlatpackDataFormat extends DataFormatDefinition {
         private String ignoreFirstRecord;
         private String allowShortLines;
         private String ignoreExtraColumns;
+        private String failOnError;
         private String textQualifier;
         private String parserFactory;
 
@@ -264,6 +279,26 @@ public class FlatpackDataFormat extends DataFormatDefinition {
          */
         public Builder ignoreExtraColumns(boolean ignoreExtraColumns) {
             this.ignoreExtraColumns = Boolean.toString(ignoreExtraColumns);
+            return this;
+        }
+
+        /**
+         * Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited
+         * line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the
+         * result. The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors.
+         */
+        public Builder failOnError(String failOnError) {
+            this.failOnError = failOnError;
+            return this;
+        }
+
+        /**
+         * Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited
+         * line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the
+         * result. The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors.
+         */
+        public Builder failOnError(boolean failOnError) {
+            this.failOnError = Boolean.toString(failOnError);
             return this;
         }
 

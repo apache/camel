@@ -81,20 +81,20 @@ public class SourceValidatorPropertiesTest {
     void optionOfAnotherGroupIsPointedToThatGroup() {
         // a REST binding mode set on the HTTP component, or on camel.main: both fail at startup
         List<String> msgs = SourceValidator.validateProperties("""
-                camel.component.netty-http.binding-mode=json
+                camel.component.platform-http.binding-mode=json
                 camel.main.binding-mode=json
                 """, catalog, null);
         assertThat(msgs).hasSize(2);
         assertThat(msgs.get(0)).startsWith("Line 1: binding-mode").contains("Unknown option")
                 .contains("did you mean camel.rest.bindingMode?")
-                .contains("binding-mode is an option of camel.rest, not of the camel.component.netty-http key");
+                .contains("binding-mode is an option of camel.rest, not of the camel.component.platform-http key");
         assertThat(msgs.get(1)).startsWith("Line 2:").contains("did you mean camel.rest.bindingMode?");
     }
 
     @Test
     void anOptionOfSeveralGroupsNamesTheLikelyOneFirst() {
         List<String> msgs = SourceValidator.validateProperties("""
-                camel.component.netty-http.port=8080
+                camel.component.platform-http.port=8080
                 """, catalog, null);
         assertThat(msgs).hasSize(1);
         assertThat(msgs.get(0)).contains("did you mean camel.rest.port?")

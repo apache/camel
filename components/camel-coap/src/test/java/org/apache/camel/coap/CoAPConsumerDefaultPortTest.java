@@ -19,17 +19,33 @@ package org.apache.camel.coap;
 import org.apache.camel.builder.RouteBuilder;
 import org.eclipse.californium.core.CoapClient;
 import org.eclipse.californium.core.CoapResponse;
+import org.eclipse.californium.core.coap.CoAP;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * A consumer without a port listens on the default port of its scheme (5683 for coap), as a producer without a port
+ * sends to it.
+ */
+@ResourceLock("coap-default-port")
 public class CoAPConsumerDefaultPortTest extends CoAPTestSupport {
 
     @Test
     void testCoAPConsumerWithDefaultPort() throws Exception {
-        CoapClient client = createClient("/greeting", CoAPComponent.DEFAULT_PORT);
-        CoapResponse response = client.get();
-        assertEquals("Hello World", response.getResponseText());
+        CoapClient client = createClient("/greeting", CoAP.DEFAULT_COAP_PORT);
+        try {
+            CoapResponse response = client.get();
+            assertEquals("Hello World", response.getResponseText());
+        } finally {
+            client.shutdown();
+        }
+    }
+
+    @Test
+    void testProducerWithoutPortMeetsConsumerWithoutPort() {
+        assertEquals("Hello World", template.requestBody("coap:localhost/greeting", null, String.class));
     }
 
     @Override

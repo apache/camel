@@ -434,7 +434,7 @@ public class DoclingProducer extends DefaultProducer {
             ConvertDocumentRequest request = buildConvertRequest(inputPath, "json", resolveOcrSettings(exchange));
             exchange.getIn().setBody(convertToDoclingDocument(request, exchange));
         } else {
-            String result = executeDoclingCommand(inputPath, "json", exchange);
+            String result = executeDoclingCommandForContent(inputPath, "json", exchange);
             exchange.getIn().setBody(parseDoclingDocument(result));
         }
     }
@@ -456,7 +456,7 @@ public class DoclingProducer extends DefaultProducer {
             ConvertDocumentRequest request = buildStructuredDataRequest(inputPath, resolveOcrSettings(exchange));
             exchange.getIn().setBody(convertToDoclingDocument(request, exchange));
         } else {
-            String result = executeDoclingCommand(inputPath, "json", exchange);
+            String result = executeDoclingCommandForContent(inputPath, "json", exchange);
             exchange.getIn().setBody(parseDoclingDocument(result));
         }
     }
@@ -848,13 +848,13 @@ public class DoclingProducer extends DefaultProducer {
         LOG.debug("Extracting metadata using Docling CLI for: {}", inputPath);
 
         // For CLI mode, we'll convert to JSON and parse the metadata from the structured output
-        String jsonOutput = executeDoclingCommand(inputPath, "json", exchange);
+        String jsonOutput = executeDoclingCommandForContent(inputPath, "json", exchange);
 
         // Parse the JSON output to extract metadata
         return parseMetadataFromJson(jsonOutput, inputPath);
     }
 
-    private DocumentMetadata parseMetadataFromJson(String jsonOutput, String inputPath) {
+    private DocumentMetadata parseMetadataFromJson(String jsonOutput, String inputPath) throws IOException {
         DocumentMetadata metadata = new DocumentMetadata();
         metadata.setFilePath(inputPath);
 
@@ -889,7 +889,8 @@ public class DoclingProducer extends DefaultProducer {
             }
 
         } catch (Exception e) {
-            LOG.warn("Failed to parse metadata from JSON output: {}", e.getMessage(), e);
+            // as with docling-serve: a metadata with only the file path would look like a document without metadata
+            throw new IOException("Failed to extract metadata from the JSON output of the docling CLI", e);
         }
 
         return metadata;
@@ -2131,6 +2132,20 @@ public class DoclingProducer extends DefaultProducer {
     }
 
     private String executeDoclingCommand(String inputPath, String outputFormat, Exchange exchange) throws Exception {
+        return executeDoclingCommand(inputPath, outputFormat, exchange, configuration.isContentInBody());
+    }
+
+    /**
+     * Runs the docling CLI and returns the content of its output, whatever contentInBody says: for the operations that
+     * parse the JSON output into the body, so their body is never the path of a file.
+     */
+    private String executeDoclingCommandForContent(String inputPath, String outputFormat, Exchange exchange)
+            throws Exception {
+        return executeDoclingCommand(inputPath, outputFormat, exchange, true);
+    }
+
+    private String executeDoclingCommand(String inputPath, String outputFormat, Exchange exchange, boolean contentInBody)
+            throws Exception {
         LOG.debug("DoclingProducer executing Docling command for input: {} with format: {}", inputPath, outputFormat);
 
         // Track whether the header specifies an output directory
@@ -2145,7 +2160,7 @@ public class DoclingProducer extends DefaultProducer {
         try {
             // Fail early for URL inputs when contentInBody=false and no header output directory:
             // the CLI has no parent directory to place the output file in.
-            if (!configuration.isContentInBody() && !useHeaderOutputDir && isRemoteSource(inputPath)) {
+            if (!contentInBody && !useHeaderOutputDir && isRemoteSource(inputPath)) {
                 throw new IOException(
                         "Cannot use contentInBody=false with URL input (" + inputPath
                                       + "). URLs have no parent directory to place the output file. "
@@ -2156,7 +2171,7 @@ public class DoclingProducer extends DefaultProducer {
 
             // Fail early when the input came from a temp file and the output would be placed next to it,
             // because the temp input directory is deleted when the exchange completes.
-            if (!configuration.isContentInBody() && !useHeaderOutputDir
+            if (!contentInBody && !useHeaderOutputDir
                     && Boolean.TRUE.equals(exchange.getProperty(TEMP_INPUT_PROPERTY, Boolean.class))) {
                 throw new IOException(
                         "contentInBody=false with a temp input (String/byte[]/InputStream body): "
@@ -2261,10 +2276,11 @@ public class DoclingProducer extends DefaultProducer {
             }
 
             // Read the generated output file or return file path based on configuration
-            String result = readGeneratedOutputFile(actualOutputDir, inputPath, outputFormat, useHeaderOutputDir);
+            String result
+                    = readGeneratedOutputFile(actualOutputDir, inputPath, outputFormat, useHeaderOutputDir, contentInBody);
 
             // If contentInBody is false, we need to move the file to a permanent location (unless already using header dir)
-            if (!configuration.isContentInBody() && !useHeaderOutputDir) {
+            if (!contentInBody && !useHeaderOutputDir) {
                 result = moveOutputFileToFinalLocation(actualOutputDir, inputPath, outputFormat);
             }
             // else: contentInBody=true (already read content) or useHeaderOutputDir=true (already in final location)
@@ -2280,7 +2296,8 @@ public class DoclingProducer extends DefaultProducer {
     }
 
     private String readGeneratedOutputFile(
-            Path outputDir, String inputPath, String outputFormat, boolean requireExpectedFileName)
+            Path outputDir, String inputPath, String outputFormat, boolean requireExpectedFileName,
+            boolean contentInBody)
             throws IOException {
         // Docling generates files with the same base name as input but different extension
         Path inputFilePath = Paths.get(inputPath);
@@ -2311,7 +2328,7 @@ public class DoclingProducer extends DefaultProducer {
             }
         }
 
-        if (configuration.isContentInBody()) {
+        if (contentInBody) {
             // Read content into body and delete the file
             String content = Files.readString(actualOutputFile);
             try {
@@ -2643,6 +2660,7 @@ public class DoclingProducer extends DefaultProducer {
         }
     }
 
+    @SuppressWarnings("deprecation")
     private void addLayoutArguments(List<String> command) {
         if (configuration.isIncludeLayoutInfo()) {
             command.add("--show-layout");

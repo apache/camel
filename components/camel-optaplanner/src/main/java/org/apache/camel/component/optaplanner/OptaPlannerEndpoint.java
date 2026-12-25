@@ -16,9 +16,7 @@
  */
 package org.apache.camel.component.optaplanner;
 
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -33,7 +31,6 @@ import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
-import org.optaplanner.core.api.solver.Solver;
 import org.optaplanner.core.api.solver.SolverFactory;
 import org.optaplanner.core.api.solver.SolverManager;
 import org.optaplanner.core.config.solver.SolverConfig;
@@ -57,7 +54,6 @@ import org.optaplanner.core.config.solver.SolverManagerConfig;
                                                  + " CamelOptaPlannerIsSolving header false (also with async, the exchange waits"
                                                  + " for it); a ProblemChange leaves the body unchanged"))
 public class OptaPlannerEndpoint extends DefaultEndpoint {
-    private final Map<String, Solver<Object>> solvers = new ConcurrentHashMap<>();
     private final Lock solverManagerLock = new ReentrantLock();
     // the SolverManager created from the configFile, which this endpoint closes when it stops
     private volatile SolverManager<?, Long> solverManager;
@@ -74,20 +70,6 @@ public class OptaPlannerEndpoint extends DefaultEndpoint {
         return configuration;
     }
 
-    protected Solver<Object> getOrCreateSolver(String solverId) {
-        return solvers.computeIfAbsent(solverId, k -> createSolver());
-    }
-
-    protected Solver<Object> createSolver() {
-        ClassLoader classLoader = getCamelContext().getApplicationContextClassLoader();
-        SolverFactory<Object> solverFactory = SolverFactory.createFromXmlResource(configuration.getConfigFile(), classLoader);
-        return solverFactory.buildSolver();
-    }
-
-    protected Solver<Object> getSolver(String solverId) {
-        return solvers.get(solverId);
-    }
-
     /**
      * Gets the SolverManager created from the configFile, creating it on first use. It is shared by the exchanges of
      * this endpoint, and closed when the endpoint stops.
@@ -99,7 +81,9 @@ public class OptaPlannerEndpoint extends DefaultEndpoint {
             try {
                 answer = solverManager;
                 if (answer == null) {
-                    SolverConfig solverConfig = SolverConfig.createFromXmlResource(configuration.getConfigFile());
+                    // the application class loader, as the thread context class loader may not see the resource
+                    ClassLoader classLoader = getCamelContext().getApplicationContextClassLoader();
+                    SolverConfig solverConfig = SolverConfig.createFromXmlResource(configuration.getConfigFile(), classLoader);
                     SolverFactory<Object> solverFactory = SolverFactory.create(solverConfig);
                     answer = SolverManager.create(solverFactory, new SolverManagerConfig());
                     solverManager = answer;
@@ -125,10 +109,6 @@ public class OptaPlannerEndpoint extends DefaultEndpoint {
 
     @Override
     protected void doStop() throws Exception {
-        for (Map.Entry<String, Solver<Object>> solver : solvers.entrySet()) {
-            solver.getValue().terminateEarly();
-            solvers.remove(solver.getKey());
-        }
         solverManagerLock.lock();
         try {
             if (solverManager != null) {

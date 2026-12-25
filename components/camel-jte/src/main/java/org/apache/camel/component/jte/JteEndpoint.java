@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import gg.jte.TemplateEngine;
 import gg.jte.TemplateOutput;
@@ -37,6 +38,7 @@ import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
+import org.apache.camel.util.URISupport;
 
 /**
  * Transform messages using a Java based template engine (JTE).
@@ -59,6 +61,8 @@ public class JteEndpoint extends ResourceEndpoint {
                             + " the CamelJteResourceUri header can name any resource, such as a file, an http URL or a bean."
                             + " Enable it only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
+
+    private final AtomicBoolean templateHeaderIgnoredLogged = new AtomicBoolean();
 
     public JteEndpoint() {
     }
@@ -83,6 +87,18 @@ public class JteEndpoint extends ResourceEndpoint {
     }
 
     @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        if (getComponent().isPreCompile() && ResourceHelper.hasScheme(getResourceUri())) {
+            throw new IllegalArgumentException(
+                    "The resourceUri " + URISupport.sanitizeUri(getResourceUri())
+                                               + " has a scheme, but the jte component uses precompiled templates"
+                                               + " (preCompile=true), where the resourceUri is the name of a precompiled"
+                                               + " template, such as pages/welcome.jte");
+        }
+    }
+
+    @Override
     public JteComponent getComponent() {
         return (JteComponent) super.getComponent();
     }
@@ -102,7 +118,11 @@ public class JteEndpoint extends ResourceEndpoint {
     }
 
     public JteEndpoint findOrCreateEndpoint(String uri, String newResourceUri) {
-        String newUri = uri.replace(getResourceUri(), newResourceUri);
+        // only replace the resource URI (the path) and keep the scheme and the options of this endpoint, as the
+        // resource URI can also be part of the scheme or an option, such as jte:a?allowContextMapAll=true
+        String scheme = StringHelper.before(uri, ":");
+        String query = StringHelper.after(uri, "?");
+        String newUri = scheme + ":" + newResourceUri + (query != null ? "?" + query : "");
         log.debug("Getting endpoint with URI: {}", newUri);
         return getCamelContext().getEndpoint(newUri, JteEndpoint.class);
     }
@@ -125,10 +145,9 @@ public class JteEndpoint extends ResourceEndpoint {
         }
 
         JteCodeResolver codeResolver = getComponent().getCodeResolver();
-        String name = getResourceUri();
-        String content;
+        String name = null;
         if (allowTemplateFromHeader) {
-            content = exchange.getIn().getHeader(JteConstants.JTE_TEMPLATE, String.class);
+            String content = exchange.getIn().getHeader(JteConstants.JTE_TEMPLATE, String.class);
             if (content != null) {
                 // remove the header to avoid it being propagated in the routing
                 exchange.getIn().removeHeader(JteConstants.JTE_TEMPLATE);
@@ -138,13 +157,26 @@ public class JteEndpoint extends ResourceEndpoint {
                     // so a name per exchange would compile the same template again for every exchange
                     name = headerTemplateName(content);
                     codeResolver.addTemplateFromHeader(name, content);
+                } else if (templateHeaderIgnoredLogged.compareAndSet(false, true)) {
+                    log.warn("The {} header is ignored by endpoint {}, as the jte component uses precompiled templates"
+                             + " (preCompile=true)",
+                            JteConstants.JTE_TEMPLATE, URISupport.sanitizeUri(getEndpointUri()));
                 }
             }
-        } else if (ResourceHelper.hasScheme(name)) {
-            // name should not include scheme
-            String uri = StringHelper.after(name, ":");
-            name = StringHelper.before(name, ":");
-            codeResolver.addPathMapping(name, uri);
+        }
+        if (name == null) {
+            name = path;
+            if (codeResolver != null) {
+                if (ResourceHelper.hasScheme(path)) {
+                    // the engine compiles a template name into a class name, so it cannot have the scheme, and it
+                    // keeps the compiled template by its name: each resource URI needs a name of its own
+                    name = resourceTemplateName(path);
+                    codeResolver.addPathMapping(name, path);
+                }
+                if (!isContentCache()) {
+                    codeResolver.addTemplateWithoutCache(name);
+                }
+            }
         }
         Object dataModel = null;
         if (allowTemplateFromHeader) {
@@ -178,9 +210,21 @@ public class JteEndpoint extends ResourceEndpoint {
      * content, and different for different contents.
      */
     static String headerTemplateName(String content) {
+        return "header-" + sha256(content);
+    }
+
+    /**
+     * The name of the template of a resource URI with a scheme, such as ref:myTemplate or file:/templates/a.jte: the
+     * same for the same URI, and different for different URIs.
+     */
+    static String resourceTemplateName(String resourceUri) {
+        return "resource-" + sha256(resourceUri);
+    }
+
+    private static String sha256(String text) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            return "header-" + HexFormat.of().formatHex(digest.digest(content.getBytes(StandardCharsets.UTF_8)));
+            return HexFormat.of().formatHex(digest.digest(text.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {
             // every Java platform supports SHA-256
             throw new IllegalStateException(e);

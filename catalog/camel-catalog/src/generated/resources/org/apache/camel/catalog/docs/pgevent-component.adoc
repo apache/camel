@@ -40,6 +40,7 @@ pgevent:///database/channel?datasource=#myDataSource[&parameters]
 -------------------------------------------------
 
 The port can be left out (`pgevent://host/database/channel`) and is then 5432.
+With only the database and the channel (`pgevent:database/channel`), the host is localhost and the port 5432.
 With the `datasource` option, the connection comes from the data source, and the host and port are not used.
 
 // component options: START

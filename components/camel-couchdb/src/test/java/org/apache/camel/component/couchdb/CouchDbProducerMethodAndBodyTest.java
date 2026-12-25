@@ -253,7 +253,7 @@ class CouchDbProducerMethodAndBodyTest extends CamelTestSupport {
         CouchDbClientWrapper source = mock(CouchDbClientWrapper.class);
         when(source.getLatestUpdateSequence()).thenReturn("0");
         Response<ChangesResult> page = changes(changes);
-        when(source.pollChanges(anyString(), anyString(), anyLong(), anyLong())).thenReturn(page);
+        when(source.pollChanges(anyString(), anyString(), anyLong())).thenReturn(page);
 
         CouchDbProducer producer = createProducer();
         List<Exchange> processed = new CopyOnWriteArrayList<>();
@@ -268,8 +268,14 @@ class CouchDbProducerMethodAndBodyTest extends CamelTestSupport {
             processed.add(exchange);
         });
         consumer.setMaxMessagesPerPoll(endpoint.getMaxMessagesPerPoll());
-        consumer.init();
-        consumer.poll();
+        // started without its scheduler, so only the poll below runs
+        consumer.setStartScheduler(false);
+        consumer.start();
+        try {
+            consumer.poll();
+        } finally {
+            consumer.stop();
+        }
         return processed;
     }
 

@@ -142,7 +142,7 @@ class SecurityScanToolsTest {
         String route = """
                 - route:
                     from:
-                      uri: netty-http:0.0.0.0:8080?transferException=true
+                      uri: jetty:http://0.0.0.0:8080?transferException=true
                 """;
 
         SecurityScanTools.SecurityScanResult result = tools.camel_security_scan(route, "yaml", null, null, null, null);
@@ -455,7 +455,7 @@ class SecurityScanToolsTest {
                       - to: "direct:a"
                 - route:
                     from:
-                      uri: "netty-http:0.0.0.0:8080/api/b"
+                      uri: "jetty:http://0.0.0.0:8080/api/b"
                     steps:
                       - to: "direct:b"
                 """;
@@ -463,7 +463,7 @@ class SecurityScanToolsTest {
 
         assertThat(result.findings())
                 .anyMatch(f -> "header-injection".equals(f.category())
-                        && f.issue().contains("netty-http"));
+                        && f.issue().contains("jetty"));
     }
 
     private static int severityRank(String severity) {

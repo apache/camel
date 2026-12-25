@@ -126,7 +126,9 @@ public final class DynamicRouterRecipientListHelper {
         recipientList.setIgnoreInvalidEndpoints(cfg.isIgnoreInvalidEndpoints());
         recipientList.setAllowedSchemes(cfg.getAllowedSchemes());
         recipientList.setCacheSize(cfg.getCacheSize());
-        if (cfg.getOnPrepare() != null) {
+        if (cfg.getOnPrepareProcessor() != null) {
+            recipientList.setOnPrepare(cfg.getOnPrepareProcessor());
+        } else if (cfg.getOnPrepare() != null) {
             recipientList.setOnPrepare(mandatoryLookup(camelContext, cfg.getOnPrepare(), Processor.class));
         }
         if (cfg.getTimeout() > 0 && !cfg.isParallelProcessing()) {

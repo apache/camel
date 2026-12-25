@@ -159,6 +159,33 @@ class DataFormatEvaluatorTest {
     }
 
     /**
+     * CAMEL-28823: an option the data format has, with a value it cannot take, said the data format has no such option
+     * (and named it among its options), so the option was dropped instead of its value corrected.
+     */
+    @Test
+    void anInvalidValueOfAnOptionIsTheReason() {
+        JsonObject result = evaluate("json", false, "{\"a\":1}", Map.of("unmarshalType", "com.foo.NoSuchClass"));
+
+        assertThat(result.getString("status")).as(result.toJson()).isEqualTo("error");
+        assertThat(result.getString("error"))
+                .startsWith("The option unmarshalType of the data format jackson cannot be set to com.foo.NoSuchClass: ")
+                .contains("com.foo.NoSuchClass")
+                .doesNotContain("has no option");
+        assertThat(result.get("unknownOption")).isNull();
+    }
+
+    @Test
+    void aReferenceToABeanIsNotAnUnknownOption() {
+        JsonObject result = evaluate("json", false, "{\"a\":1}", Map.of("objectMapper", "#myMapper"));
+
+        assertThat(result.getString("status")).as(result.toJson()).isEqualTo("error");
+        assertThat(result.getString("error"))
+                .startsWith("The option objectMapper of the data format jackson cannot be set to #myMapper: "
+                            + "No bean could be found in the registry for: myMapper");
+        assertThat(result.getString("note")).contains("a local scratch context has no beans of the integration");
+    }
+
+    /**
      * CAMEL-28605: the options of the catalog, case ignored as the binding does; none for a data format it does not
      * know.
      */

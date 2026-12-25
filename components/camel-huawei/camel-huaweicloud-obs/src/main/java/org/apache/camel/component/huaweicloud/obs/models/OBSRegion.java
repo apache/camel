@@ -16,73 +16,54 @@
  */
 package org.apache.camel.component.huaweicloud.obs.models;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 import org.apache.camel.util.ObjectHelper;
 
 /**
- * Class containing Huawei Cloud OBS regions and endpoints
+ * Huawei Cloud OBS regions and their endpoints. The endpoint of a region is {@code obs.<region>.myhuaweicloud.com}, so
+ * any region ID is accepted, also a region that Huawei Cloud adds later. For a region whose endpoint is on another
+ * domain, set the endpoint option instead.
  */
 public final class OBSRegion {
-    private static final Map<String, String> REGIONS = createRegions();
+
+    // region IDs are lower-case words of letters and digits joined by hyphens, such as cn-north-4 or eu-west-101
+    private static final Pattern REGION_ID = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
 
     private OBSRegion() {
     }
 
     /**
-     * Create map of all OBS regions and endpoints
+     * Determine the endpoint of a region: {@code obs.<region>.myhuaweicloud.com}.
      *
-     * @return
-     */
-    private static Map<String, String> createRegions() {
-        Map<String, String> map = new HashMap<>();
-        map.put("af-south-1", "obs.af-south-1.myhuaweicloud.com");
-        map.put("ap-southeast-2", "obs.ap-southeast-2.myhuaweicloud.com");
-        map.put("ap-southeast-3", "obs.ap-southeast-3.myhuaweicloud.com");
-        map.put("cn-east-3", "obs.cn-east-3.myhuaweicloud.com");
-        map.put("cn-east-2", "obs.cn-east-2.myhuaweicloud.com");
-        map.put("cn-north-1", "obs.cn-north-1.myhuaweicloud.com");
-        map.put("cn-south-1", "obs.cn-south-1.myhuaweicloud.com");
-        map.put("ap-southeast-1", "obs.ap-southeast-1.myhuaweicloud.com");
-        map.put("sa-argentina-1", "obs.sa-argentina-1.myhuaweicloud.com");
-        map.put("sa-peru-1", "obs.sa-peru-1.myhuaweicloud.com");
-        map.put("na-mexico-1", "obs.na-mexico-1.myhuaweicloud.com");
-        map.put("la-south-2", "obs.la-south-2.myhuaweicloud.com");
-        map.put("sa-chile-1", "obs.sa-chile-1.myhuaweicloud.com");
-        map.put("sa-brazil-1", "obs.sa-brazil-1.myhuaweicloud.com");
-        return map;
-    }
-
-    /**
-     * Determine endpoint based on regionId
-     *
-     * @param  regionId
-     * @return
+     * @param  regionId                 the region ID, such as cn-north-4
+     * @return                          the endpoint of the region
+     * @throws IllegalArgumentException if the region ID is empty or is not a region ID
      */
     public static String valueOf(String regionId) {
-        if (ObjectHelper.isEmpty(regionId)) {
-            throw new IllegalArgumentException("Unexpected empty parameter: regionId.");
-        } else {
-            String endpoint = REGIONS.get(regionId.toLowerCase());
-            if (ObjectHelper.isNotEmpty(endpoint)) {
-                return endpoint;
-            } else {
-                throw new IllegalArgumentException("Unexpected regionId: " + regionId);
-            }
-        }
+        return "obs." + normalize(regionId) + ".myhuaweicloud.com";
     }
 
     /**
-     * Check if regionId is a valid region
+     * Check that a region ID is not empty and has the form of a region ID (letters, digits and hyphens). Whether OBS
+     * knows the region is left to OBS.
      *
-     * @param regionId
+     * @param  regionId                 the region ID, such as cn-north-4
+     * @throws IllegalArgumentException if the region ID is empty or is not a region ID
      */
     public static void checkValidRegion(String regionId) {
+        normalize(regionId);
+    }
+
+    private static String normalize(String regionId) {
         if (ObjectHelper.isEmpty(regionId)) {
             throw new IllegalArgumentException("Unexpected empty parameter: regionId.");
-        } else if (ObjectHelper.isEmpty(REGIONS.get(regionId.toLowerCase()))) {
+        }
+        String id = regionId.toLowerCase(Locale.ROOT);
+        if (!REGION_ID.matcher(id).matches()) {
             throw new IllegalArgumentException("Unexpected regionId: " + regionId);
         }
+        return id;
     }
 }

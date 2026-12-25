@@ -135,6 +135,12 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
                             + " and a commit SHA routes the commits that come after that commit on the branch. Applies"
                             + " again each time the consumer starts.")
     private String startingSha = "last";
+    @UriParam(label = "consumer",
+              description = "Whether the consumer routes the items that already exist when it starts (true), or only the"
+                            + " ones that arrive after it started (false). Used by the event, pullRequest,"
+                            + " pullRequestComment and tag consumers (the commit consumer uses startingSha). Applies again"
+                            + " each time the consumer starts.")
+    private boolean startFromBeginning;
     @UriParam(label = "consumer", defaultValue = "true",
               description = "Whether the commit consumer sets the commit message as the body (true), or the"
                             + " org.kohsuke.github.GHCommit (false).")
@@ -151,8 +157,8 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
     @Metadata(required = true)
     private String repoName;
     @UriParam(label = "producer", enums = "error,failure,pending,success",
-              description = "The state of the commit status that the pullRequestState producer creates. GitHub rejects"
-                            + " the request when it is not set.")
+              description = "The state of the commit status that the pullRequestState producer creates. Required by"
+                            + " the pullRequestState producer: it fails to start when the state is not set or unknown.")
     private String state;
     @UriParam(label = "producer",
               description = "The URL that the commit status of the pullRequestState producer links to, such as the page"
@@ -276,6 +282,19 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
         this.startingSha = startingSha;
     }
 
+    public boolean isStartFromBeginning() {
+        return startFromBeginning;
+    }
+
+    /**
+     * Whether the consumer routes the items that already exist when it starts (true), or only the ones that arrive
+     * after it started (false). Used by the event, pullRequest, pullRequestComment and tag consumers (the commit
+     * consumer uses startingSha). Applies again each time the consumer starts.
+     */
+    public void setStartFromBeginning(boolean startFromBeginning) {
+        this.startFromBeginning = startFromBeginning;
+    }
+
     public String getOauthToken() {
         return oauthToken;
     }
@@ -316,8 +335,8 @@ public class GitHub2Endpoint extends ScheduledPollEndpoint implements EndpointSe
     }
 
     /**
-     * The state of the commit status that the pullRequestState producer creates. GitHub rejects the request when it is
-     * not set.
+     * The state of the commit status that the pullRequestState producer creates. Required by the pullRequestState
+     * producer: it fails to start when the state is not set or unknown.
      */
     public void setState(String state) {
         this.state = state;

@@ -21,7 +21,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Properties;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
@@ -175,7 +177,14 @@ final class CamelMainRunner {
             javaCmd.add("-Dcamel.main.profile=" + request.profile);
         }
         if (request.dev) {
-            javaCmd.addAll(reloadArgs(files));
+            List<String> watched = files;
+            if (watched.isEmpty() && request.sourceDir == null) {
+                // the routes come from application.properties: those files are watched (CAMEL-28577)
+                watched = routesOfApplicationProperties();
+            }
+            if (!watched.isEmpty() || request.sourceDir != null) {
+                javaCmd.addAll(reloadArgs(watched));
+            }
         }
         javaCmd.addAll(durationLimitArgs(request));
         javaCmd.addAll(chaosArgs(request));
@@ -256,6 +265,16 @@ final class CamelMainRunner {
         Process p = runner.getContext().startProcess(pb);
         processRef.set(p);
         return new ProcessIntegration(p, cleanup);
+    }
+
+    /**
+     * The local route files of camel.main.routesIncludePattern of the application properties of the run.
+     */
+    private List<String> routesOfApplicationProperties() throws Exception {
+        Path baseDir = request.baseDir != null ? request.baseDir : Paths.get(".");
+        Properties properties = RunProfileProperties.load(baseDir, null, request.profile, new HashSet<>(), p -> {
+        });
+        return RunPipeline.routesIncludePatternFiles(properties);
     }
 
     /**
