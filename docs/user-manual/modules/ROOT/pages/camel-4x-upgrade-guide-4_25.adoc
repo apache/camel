@@ -5318,6 +5318,16 @@ HEAD of an object stored with SSE-C without the key, and a HEAD of an object not
 The presigner of `createDownloadLink` and `createUploadLink` now uses `uriEndpointOverride` only when
 `overrideEndpoint=true`, as the S3 client does.
 
+=== camel-paho-mqtt5 - willMqttProperties are sent, executorServiceTimeout is deprecated
+
+The `willMqttProperties` option of `camel-paho-mqtt5` is now sent to the broker with the will message when the client
+connects. Before, the properties were not sent, so the broker published the will message without them. Now a configured
+Will Delay Interval delays the will message, and the Message Expiry Interval, Content Type and user properties reach the
+broker. Check that the properties you configure are the ones you want the broker to apply.
+
+The `executorServiceTimeout` option of `camel-paho-mqtt5` is deprecated. It never had an effect, because the Paho MQTT 5
+client does not read it. Remove it from your endpoints and from the component configuration.
+
 === camel-caffeine - the CamelCaffeineKeys header is converted to a Set of keys
 
 The `GET_ALL` and `INVALIDATE_ALL` actions of `caffeine-cache` and `caffeine-loadcache` now take the
