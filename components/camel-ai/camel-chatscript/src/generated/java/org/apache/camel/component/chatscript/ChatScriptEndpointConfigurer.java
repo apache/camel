@@ -22,8 +22,12 @@ public class ChatScriptEndpointConfigurer extends PropertyConfigurerSupport impl
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "chatusername":
         case "chatUserName": target.setChatUserName(property(camelContext, java.lang.String.class, value)); return true;
+        case "connecttimeout":
+        case "connectTimeout": target.setConnectTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
+        case "readtimeout":
+        case "readTimeout": target.setReadTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "resetchat":
         case "resetChat": target.setResetChat(property(camelContext, boolean.class, value)); return true;
         default: return false;
@@ -35,8 +39,12 @@ public class ChatScriptEndpointConfigurer extends PropertyConfigurerSupport impl
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "chatusername":
         case "chatUserName": return java.lang.String.class;
+        case "connecttimeout":
+        case "connectTimeout": return long.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
+        case "readtimeout":
+        case "readTimeout": return long.class;
         case "resetchat":
         case "resetChat": return boolean.class;
         default: return null;
@@ -49,8 +57,12 @@ public class ChatScriptEndpointConfigurer extends PropertyConfigurerSupport impl
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "chatusername":
         case "chatUserName": return target.getChatUserName();
+        case "connecttimeout":
+        case "connectTimeout": return target.getConnectTimeout();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
+        case "readtimeout":
+        case "readTimeout": return target.getReadTimeout();
         case "resetchat":
         case "resetChat": return target.isResetChat();
         default: return null;

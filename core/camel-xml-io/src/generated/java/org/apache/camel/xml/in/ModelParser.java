@@ -1829,6 +1829,7 @@ public class ModelParser extends BaseParser {
                 case "allowShortLines": def.setAllowShortLines(val); yield true;
                 case "definition": def.setDefinition(val); yield true;
                 case "delimiter": def.setDelimiter(val); yield true;
+                case "failOnError": def.setFailOnError(val); yield true;
                 case "fixed": def.setFixed(val); yield true;
                 case "ignoreExtraColumns": def.setIgnoreExtraColumns(val); yield true;
                 case "ignoreFirstRecord": def.setIgnoreFirstRecord(val); yield true;

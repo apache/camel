@@ -38,6 +38,13 @@ thymeleaf:templateName[?options]
 Where *templateName* is the name of the template, which the template resolver
 (the `resolver` option) turns into the template: a resource on the classpath by default.
 
+When the template name has a scheme such as `classpath:`, `file:` or `ref:`, Camel loads the template
+itself and renders it with the `templateMode` option, whatever the resolver, except `URL`, which reads the name as a URL:
+
+----
+thymeleaf:classpath:templates/letter.html?templateMode=TEXT
+----
+
 
 // component options: START
 include::partial$component-configure-options.adoc[]

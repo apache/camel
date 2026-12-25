@@ -89,8 +89,10 @@ public class SmbEndpoint extends GenericFileEndpoint<FileIdBothDirectoryInformat
                             + " change time are the same as at the previous check (or, with readLockMinAge, once the file is"
                             + " older than that) and it has at least readLockMinLength bytes. It waits up to readLockTimeout,"
                             + " so it cannot consume files as fast as the others.<p>"
-                            + " - rename - Renames the file, and back, to test whether it can get the lock. When the rename"
-                            + " fails, the file is skipped with a WARN and tried again on the next poll.<p>"
+                            + " - rename - Renames the file, and back, to test whether it can get the lock. When the server"
+                            + " refuses the rename (for example a sharing violation, as the file is still open by its writer),"
+                            + " it tries again every readLockCheckInterval, up to readLockTimeout; then the file is skipped and"
+                            + " tried again on the next poll.<p>"
                             + " The other read locks of the file component (markerFile, fileLock and the idempotent read"
                             + " locks) are not supported, and fail when the consumer is created.")
     private String readLock = "none";
@@ -263,9 +265,11 @@ public class SmbEndpoint extends GenericFileEndpoint<FileIdBothDirectoryInformat
      * every readLockCheckInterval, and gets the lock once its length and change time are the same as at the previous
      * check (or, with readLockMinAge, once the file is older than that) and it has at least readLockMinLength bytes. It
      * waits up to readLockTimeout, so it cannot consume files as fast as the others.&lt;p&gt; - rename - Renames the
-     * file, and back, to test whether it can get the lock. When the rename fails, the file is skipped with a WARN and
-     * tried again on the next poll.&lt;p&gt; The other read locks of the file component (markerFile, fileLock and the
-     * idempotent read locks) are not supported, and fail when the consumer is created.
+     * file, and back, to test whether it can get the lock. When the server refuses the rename (for example a sharing
+     * violation, as the file is still open by its writer), it tries again every readLockCheckInterval, up to
+     * readLockTimeout; then the file is skipped and tried again on the next poll.&lt;p&gt; The other read locks of the
+     * file component (markerFile, fileLock and the idempotent read locks) are not supported, and fail when the consumer
+     * is created.
      */
     @Override
     public void setReadLock(String readLock) {

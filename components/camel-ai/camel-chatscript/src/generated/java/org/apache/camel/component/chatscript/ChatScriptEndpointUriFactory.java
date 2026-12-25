@@ -23,12 +23,14 @@ public class ChatScriptEndpointUriFactory extends org.apache.camel.support.compo
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(6);
+        Set<String> props = new HashSet<>(8);
         props.add("botName");
         props.add("chatUserName");
+        props.add("connectTimeout");
         props.add("host");
         props.add("lazyStartProducer");
         props.add("port");
+        props.add("readTimeout");
         props.add("resetChat");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
         SECRET_PROPERTY_NAMES = Collections.emptySet();

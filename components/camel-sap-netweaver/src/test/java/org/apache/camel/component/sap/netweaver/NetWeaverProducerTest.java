@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
 
+import org.apache.camel.Producer;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Header;
@@ -32,6 +33,7 @@ import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class NetWeaverProducerTest extends CamelTestSupport {
 
@@ -114,5 +116,34 @@ public class NetWeaverProducerTest extends CamelTestSupport {
         assertThat(body).isEqualTo(Map.of("Name", "Camel"));
         assertThat(requestUri.getQuery()).isNull();
         assertThat(credentials).isEqualTo("camel:a)&b=c)");
+    }
+
+    @Test
+    public void testMissingUsernameAndPasswordFailsAtStartup() throws Exception {
+        assertStartupFails("",
+                "The username and password options of sap-netweaver must be set (missing: username and password)");
+    }
+
+    @Test
+    public void testMissingPasswordFailsAtStartup() throws Exception {
+        assertStartupFails("?username=camel",
+                "The username and password options of sap-netweaver must be set (missing: password)");
+    }
+
+    @Test
+    public void testMissingUsernameFailsAtStartup() throws Exception {
+        assertStartupFails("?password=secret",
+                "The username and password options of sap-netweaver must be set (missing: username)");
+    }
+
+    private void assertStartupFails(String query, String message) throws Exception {
+        String base = "http://localhost:" + server.getLocalPort() + "/odata";
+        Producer producer = context.getEndpoint("sap-netweaver:" + base + query).createProducer();
+
+        // never send the text null as the credentials, and the message has no url or credentials
+        assertThatThrownBy(producer::start)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(message);
+        assertThat(credentials).isNull();
     }
 }

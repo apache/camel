@@ -19,10 +19,12 @@ package org.apache.camel.component.smpp;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Date;
 
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
 import org.jsmpp.bean.Alphabet;
+import org.jsmpp.bean.ReplaceIfPresentFlag;
 import org.jsmpp.extra.NegativeResponseException;
 import org.jsmpp.session.SMPPSession;
 import org.slf4j.Logger;
@@ -226,6 +228,35 @@ public abstract class SmppSmCommand extends AbstractSmppCommand {
             return message.getHeader(SmppConstants.REGISTERED_DELIVERY, Byte.class);
         }
         return config.getRegisteredDelivery();
+    }
+
+    /**
+     * The schedule_delivery_time to send: a java.util.Date (or a value that converts to it) in the absolute time
+     * format, a String as it is (so it can hold a relative time), or null when the header is missing.
+     */
+    protected String getScheduleDeliveryTime(Message message) {
+        Object value = message.getHeader(SmppConstants.SCHEDULE_DELIVERY_TIME);
+        if (value instanceof String text) {
+            return text;
+        }
+        // a Date, or a value that converts to a Date, such as a Long with the epoch millis
+        Date date = message.getHeader(SmppConstants.SCHEDULE_DELIVERY_TIME, Date.class);
+        return date != null ? SmppUtils.formatTime(date) : null;
+    }
+
+    /**
+     * The replace_if_present_flag to send: the header as a byte, or a Boolean as 1 (true) or 0 (false), or the
+     * replaceIfPresentFlag option when the header is missing.
+     */
+    protected byte getReplaceIfPresentFlag(Message message) {
+        if (message.getHeaders().containsKey(SmppConstants.REPLACE_IF_PRESENT_FLAG)) {
+            Object value = message.getHeader(SmppConstants.REPLACE_IF_PRESENT_FLAG);
+            if (value instanceof Boolean flag) {
+                return flag ? ReplaceIfPresentFlag.REPLACE.value() : ReplaceIfPresentFlag.DEFAULT.value();
+            }
+            return message.getHeader(SmppConstants.REPLACE_IF_PRESENT_FLAG, Byte.class);
+        }
+        return config.getReplaceIfPresentFlag();
     }
 
     protected boolean getRequestsSingleDLR(Message message) {

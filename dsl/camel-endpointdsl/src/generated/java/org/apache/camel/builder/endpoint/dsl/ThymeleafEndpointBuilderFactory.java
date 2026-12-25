@@ -131,9 +131,10 @@ public interface ThymeleafEndpointBuilderFactory {
         /**
          * Whether the template engine caches the resolved and parsed template.
          * When not set, the Thymeleaf default applies: true for the
-         * CLASS_LOADER, FILE, URL and WEB_APP resolvers, false for STRING. Set
-         * it to false to read a changed template again on every message. The
-         * DEFAULT resolver always caches.
+         * CLASS_LOADER, FILE, URL and WEB_APP resolvers, false for STRING and
+         * for a template that Camel loads itself (resource URI with a scheme).
+         * Set it to false to read a changed template again on every message.
+         * The DEFAULT resolver always caches.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -149,9 +150,10 @@ public interface ThymeleafEndpointBuilderFactory {
         /**
          * Whether the template engine caches the resolved and parsed template.
          * When not set, the Thymeleaf default applies: true for the
-         * CLASS_LOADER, FILE, URL and WEB_APP resolvers, false for STRING. Set
-         * it to false to read a changed template again on every message. The
-         * DEFAULT resolver always caches.
+         * CLASS_LOADER, FILE, URL and WEB_APP resolvers, false for STRING and
+         * for a template that Camel loads itself (resource URI with a scheme).
+         * Set it to false to read a changed template again on every message.
+         * The DEFAULT resolver always caches.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -205,8 +207,9 @@ public interface ThymeleafEndpointBuilderFactory {
          * Whether the template resolver checks that the template resource
          * exists before it returns it. A missing template then fails with a
          * template resolution error instead of an error when the template is
-         * read. Thymeleaf defaults to false. Not passed to the URL resolver,
-         * and the STRING and DEFAULT resolvers always find their template.
+         * read. Thymeleaf defaults to false. The URL resolver checks a URL
+         * other than file: with a HEAD request. The STRING and DEFAULT
+         * resolvers always find their template.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -223,8 +226,9 @@ public interface ThymeleafEndpointBuilderFactory {
          * Whether the template resolver checks that the template resource
          * exists before it returns it. A missing template then fails with a
          * template resolution error instead of an error when the template is
-         * read. Thymeleaf defaults to false. Not passed to the URL resolver,
-         * and the STRING and DEFAULT resolvers always find their template.
+         * read. Thymeleaf defaults to false. The URL resolver checks a URL
+         * other than file: with a HEAD request. The STRING and DEFAULT
+         * resolvers always find their template.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -391,14 +395,15 @@ public interface ThymeleafEndpointBuilderFactory {
          * relative to the working directory or absolute, URL
          * (UrlTemplateResolver) reads the template name as a URL, STRING
          * (StringTemplateResolver) uses the template name itself as the
-         * template text, DEFAULT (DefaultTemplateResolver) uses the template of
-         * the first message for all messages, as the template engine is created
-         * on the first message, and WEB_APP (WebApplicationTemplateResolver)
-         * reads a resource of a Jakarta Servlet web application, which needs a
-         * JakartaServletWebApplication set on the endpoint in Java. When the
-         * resource URI has a scheme such as classpath:, file: or ref: and the
-         * resolver is not URL, Camel loads the template text itself and passes
-         * the text as the template name, which only STRING and DEFAULT can use.
+         * template text, DEFAULT (DefaultTemplateResolver) also uses the
+         * template name as the template text, and creates the template engine
+         * again when the template changes, and WEB_APP
+         * (WebApplicationTemplateResolver) reads a resource of a Jakarta
+         * Servlet web application, which needs a JakartaServletWebApplication
+         * set on the endpoint in Java. When the resource URI has a scheme such
+         * as classpath:, file: or ref: and the resolver is not URL, Camel loads
+         * the template text itself and renders the text as the template, with
+         * the templateMode option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.thymeleaf.ThymeleafResolverType</code> type.
@@ -420,14 +425,15 @@ public interface ThymeleafEndpointBuilderFactory {
          * relative to the working directory or absolute, URL
          * (UrlTemplateResolver) reads the template name as a URL, STRING
          * (StringTemplateResolver) uses the template name itself as the
-         * template text, DEFAULT (DefaultTemplateResolver) uses the template of
-         * the first message for all messages, as the template engine is created
-         * on the first message, and WEB_APP (WebApplicationTemplateResolver)
-         * reads a resource of a Jakarta Servlet web application, which needs a
-         * JakartaServletWebApplication set on the endpoint in Java. When the
-         * resource URI has a scheme such as classpath:, file: or ref: and the
-         * resolver is not URL, Camel loads the template text itself and passes
-         * the text as the template name, which only STRING and DEFAULT can use.
+         * template text, DEFAULT (DefaultTemplateResolver) also uses the
+         * template name as the template text, and creates the template engine
+         * again when the template changes, and WEB_APP
+         * (WebApplicationTemplateResolver) reads a resource of a Jakarta
+         * Servlet web application, which needs a JakartaServletWebApplication
+         * set on the endpoint in Java. When the resource URI has a scheme such
+         * as classpath:, file: or ref: and the resolver is not URL, Camel loads
+         * the template text itself and renders the text as the template, with
+         * the templateMode option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.thymeleaf.ThymeleafResolverType</code> type.
