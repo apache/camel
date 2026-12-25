@@ -31,9 +31,11 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
              description = "The detection to run on the image, which selects the Feature.Type of the request: labelDetection,"
                            + " textDetection, documentTextDetection, faceDetection, landmarkDetection, logoDetection,"
                            + " safeSearchDetection, imagePropertiesDetection, webDetection, objectLocalization or"
-                           + " cropHintsDetection. The name is case-sensitive, and an unknown name fails the exchange, not the start of the route."
+                           + " cropHintsDetection. The name is case-sensitive, and an unknown name fails the start of the route."
                            + " The CamelGoogleCloudVisionOperation header overrides it, and with pojoRequest=true it is"
-                           + " ignored.")
+                           + " ignored (and not checked).",
+             enums = "labelDetection,textDetection,faceDetection,landmarkDetection,logoDetection,safeSearchDetection,"
+                     + "imagePropertiesDetection,webDetection,objectLocalization,cropHintsDetection,documentTextDetection")
     @Metadata(required = true)
     private String operation;
 
@@ -74,8 +76,8 @@ public class GoogleCloudVisionConfiguration implements Cloneable, GoogleCommonCo
      * The detection to run on the image, which selects the Feature.Type of the request: labelDetection, textDetection,
      * documentTextDetection, faceDetection, landmarkDetection, logoDetection, safeSearchDetection,
      * imagePropertiesDetection, webDetection, objectLocalization or cropHintsDetection. The name is case-sensitive, and
-     * an unknown name fails the exchange, not the start of the route. The CamelGoogleCloudVisionOperation header
-     * overrides it, and with pojoRequest=true it is ignored.
+     * an unknown name fails the start of the route. The CamelGoogleCloudVisionOperation header overrides it, and with
+     * pojoRequest=true it is ignored (and not checked).
      */
     public void setOperation(String operation) {
         this.operation = operation;

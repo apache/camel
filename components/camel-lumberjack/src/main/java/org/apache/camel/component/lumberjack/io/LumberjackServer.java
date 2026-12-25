@@ -18,6 +18,7 @@ package org.apache.camel.component.lumberjack.io;
 
 import java.net.InetSocketAddress;
 import java.util.concurrent.ThreadFactory;
+import java.util.function.Supplier;
 
 import javax.net.ssl.SSLContext;
 
@@ -31,6 +32,7 @@ import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.util.concurrent.DefaultEventExecutorGroup;
 import io.netty.util.concurrent.EventExecutorGroup;
+import org.apache.camel.spi.ExceptionHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,7 +41,18 @@ import org.slf4j.LoggerFactory;
  */
 public final class LumberjackServer {
     private static final Logger LOG = LoggerFactory.getLogger(LumberjackServer.class);
-    private static final int WORKER_THREADS = 16;
+    /**
+     * The default number of Netty I/O worker threads.
+     */
+    public static final int DEFAULT_WORKER_COUNT = 16;
+    /**
+     * The default number of threads that route the messages.
+     */
+    public static final int DEFAULT_MAXIMUM_POOL_SIZE = 16;
+    /**
+     * The default maximum number of incoming connections that wait to be accepted (SO_BACKLOG).
+     */
+    public static final int DEFAULT_BACKLOG = 100;
 
     private final String host;
     private final int port;
@@ -48,6 +61,10 @@ public final class LumberjackServer {
     private final LumberjackMessageProcessor messageProcessor;
     private final int maxFrameSize;
     private final long maxDecompressedSize;
+    private final Supplier<ExceptionHandler> exceptionHandler;
+    private int workerCount = DEFAULT_WORKER_COUNT;
+    private int maximumPoolSize = DEFAULT_MAXIMUM_POOL_SIZE;
+    private int backlog = DEFAULT_BACKLOG;
 
     private EventExecutorGroup executorService;
     private EventLoopGroup bossGroup;
@@ -56,6 +73,19 @@ public final class LumberjackServer {
 
     public LumberjackServer(String host, int port, SSLContext sslContext, ThreadFactory threadFactory,
                             LumberjackMessageProcessor messageProcessor, int maxFrameSize, long maxDecompressedSize) {
+        this(host, port, sslContext, threadFactory, messageProcessor, maxFrameSize, maxDecompressedSize, null);
+    }
+
+    /**
+     * Creates the server.
+     *
+     * @param exceptionHandler gives the handler of the errors that close a connection, such as a malformed frame (the
+     *                         exception handler of the consumer); when {@code null} or when it gives {@code null}, the
+     *                         error is logged at WARN level
+     */
+    public LumberjackServer(String host, int port, SSLContext sslContext, ThreadFactory threadFactory,
+                            LumberjackMessageProcessor messageProcessor, int maxFrameSize, long maxDecompressedSize,
+                            Supplier<ExceptionHandler> exceptionHandler) {
         this.host = host;
         this.port = port;
         this.sslContext = sslContext;
@@ -63,6 +93,7 @@ public final class LumberjackServer {
         this.messageProcessor = messageProcessor;
         this.maxFrameSize = maxFrameSize;
         this.maxDecompressedSize = maxDecompressedSize;
+        this.exceptionHandler = exceptionHandler;
     }
 
     /**
@@ -76,26 +107,83 @@ public final class LumberjackServer {
         // Create the group that will listen for incoming connections
         bossGroup = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
         // Create the group that will process the connections
-        workerGroup = new MultiThreadIoEventLoopGroup(WORKER_THREADS, NioIoHandler.newFactory());
+        workerGroup = new MultiThreadIoEventLoopGroup(workerCount, NioIoHandler.newFactory());
         // Create the executor service that will process the payloads without blocking netty threads
-        executorService = new DefaultEventExecutorGroup(WORKER_THREADS, threadFactory);
+        executorService = new DefaultEventExecutorGroup(maximumPoolSize, threadFactory);
 
         // Create the channel initializer
         ChannelHandler initializer
                 = new LumberjackChannelInitializer(
-                        sslContext, executorService, messageProcessor, maxFrameSize, maxDecompressedSize);
+                        sslContext, executorService, messageProcessor, maxFrameSize, maxDecompressedSize, exceptionHandler);
 
         // Bootstrap the netty server
         ServerBootstrap serverBootstrap = new ServerBootstrap()
                 .group(bossGroup, workerGroup)
                 .channel(NioServerSocketChannel.class)
-                .option(ChannelOption.SO_BACKLOG, 100)
+                .option(ChannelOption.SO_BACKLOG, backlog)
                 .childHandler(initializer);
 
         // Connect the socket
         channel = serverBootstrap.bind(host, port).sync().channel();
 
         LOG.info("LUMBERJACK server is started (host={}, port={}).", host, port);
+    }
+
+    public int getWorkerCount() {
+        return workerCount;
+    }
+
+    /**
+     * Sets the number of Netty I/O worker threads, which read and decode the frames of the connections. Must be at
+     * least 1. Takes effect at the next start.
+     */
+    public void setWorkerCount(int workerCount) {
+        if (workerCount < 1) {
+            throw new IllegalArgumentException("The workerCount must be at least 1, but is " + workerCount);
+        }
+        this.workerCount = workerCount;
+    }
+
+    public int getMaximumPoolSize() {
+        return maximumPoolSize;
+    }
+
+    /**
+     * Sets the number of threads that route the messages to the Camel route, so the Netty I/O threads do not block
+     * while a message is routed. Must be at least 1. Takes effect at the next start.
+     */
+    public void setMaximumPoolSize(int maximumPoolSize) {
+        if (maximumPoolSize < 1) {
+            throw new IllegalArgumentException("The maximumPoolSize must be at least 1, but is " + maximumPoolSize);
+        }
+        this.maximumPoolSize = maximumPoolSize;
+    }
+
+    public int getBacklog() {
+        return backlog;
+    }
+
+    /**
+     * Sets the maximum number of incoming connections that wait to be accepted (SO_BACKLOG). Must be at least 1. Takes
+     * effect at the next start.
+     */
+    public void setBacklog(int backlog) {
+        if (backlog < 1) {
+            throw new IllegalArgumentException("The backlog must be at least 1, but is " + backlog);
+        }
+        this.backlog = backlog;
+    }
+
+    EventLoopGroup getWorkerGroup() {
+        return workerGroup;
+    }
+
+    EventExecutorGroup getExecutorService() {
+        return executorService;
+    }
+
+    Channel getChannel() {
+        return channel;
     }
 
     public int getLocalPort() {

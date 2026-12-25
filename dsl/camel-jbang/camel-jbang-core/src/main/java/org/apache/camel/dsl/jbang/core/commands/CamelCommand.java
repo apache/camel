@@ -188,13 +188,14 @@ public abstract class CamelCommand implements Command<CommandInvocation>, Comman
 
     /**
      * The names of the options given on the command line (without {@code --}), such as {@code trace}; empty when the
-     * command was not parsed by aesh.
+     * command was not parsed by aesh. An option that has its value from the user configuration ({@code camel config
+     * set}) is not given (see {@link #isGiven(ProcessedOption)}).
      */
     protected Set<String> givenOptions() {
         Set<String> answer = new HashSet<>();
         if (processedCommand != null) {
             for (ProcessedOption option : processedCommand.getOptions()) {
-                if (!option.getValues().isEmpty()) {
+                if (isGiven(option)) {
                     answer.add(option.name());
                 }
             }
@@ -203,11 +204,35 @@ public abstract class CamelCommand implements Command<CommandInvocation>, Comman
     }
 
     /**
-     * Whether an option was given on the command line, rather than having its default value.
+     * Whether an option was given on the command line, rather than having its default value or the value of the user
+     * configuration.
      */
     protected boolean isOptionGiven(String name) {
         ProcessedOption option = findOption(name);
-        return option != null && !option.getValues().isEmpty();
+        return option != null && isGiven(option);
+    }
+
+    /**
+     * Whether the option was given on the command line. Aesh sets the value of the user configuration ({@code camel
+     * config set}) on the option as if it was typed, so a value does not tell: that value is a default, and must not
+     * win over the application.properties of the project, as an option given on the command line does (CAMEL-28004).
+     * Aesh marks the option given when it parses it, except the flags after the first in a group of short flags
+     * ({@code -ab}): such a flag counts as given when it has a value and the user configuration has none for it.
+     */
+    private boolean isGiven(ProcessedOption option) {
+        if (option.isExplicitlyGiven()) {
+            return true;
+        }
+        if (option.getValues().isEmpty()) {
+            return false;
+        }
+        DefaultValueProvider provider = tree != null ? tree.getDefaultValueProvider() : null;
+        try {
+            return provider == null || provider.defaultValue(option) == null;
+        } catch (Exception e) {
+            // the command line was parsed with this value of the user configuration, so it has one
+            return false;
+        }
     }
 
     /**

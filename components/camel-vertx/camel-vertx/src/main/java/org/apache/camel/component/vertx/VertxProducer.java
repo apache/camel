@@ -18,6 +18,7 @@ package org.apache.camel.component.vertx;
 
 import io.vertx.core.AsyncResult;
 import io.vertx.core.Handler;
+import io.vertx.core.eventbus.DeliveryOptions;
 import io.vertx.core.eventbus.EventBus;
 import io.vertx.core.eventbus.Message;
 import org.apache.camel.AsyncCallback;
@@ -59,7 +60,8 @@ public class VertxProducer extends DefaultAsyncProducer {
         Object body = VertxBodyHelper.eventBusBody(exchange);
         if (reply) {
             LOG.debug("Sending to: {} with body: {}", address, body);
-            eventBus.<Object> request(address, body).onComplete(new CamelReplyHandler(exchange, callback));
+            DeliveryOptions options = new DeliveryOptions().setSendTimeout(getEndpoint().getRequestTimeout());
+            eventBus.<Object> request(address, body, options).onComplete(new CamelReplyHandler(exchange, callback));
             return false;
         } else {
             if (pubSub) {

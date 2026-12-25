@@ -939,6 +939,22 @@ public interface Jt400EndpointBuilderFactory {
             return this;
         }
         /**
+         * The password of the user profile. It can also be given in the user
+         * info of the endpoint URI, as in
+         * jt400://userID:password&#64;systemName/objectPath.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param password the value to set
+         * @return the dsl builder
+         */
+        default Jt400EndpointConsumerBuilder password(String password) {
+            doSetProperty("password", password);
+            return this;
+        }
+        /**
          * Whether to connect to the IBM i system with SSL/TLS, using a secure
          * connection (SecureAS400) from the AS400ConnectionPool.
          * 
@@ -968,6 +984,22 @@ public interface Jt400EndpointBuilderFactory {
          */
         default Jt400EndpointConsumerBuilder secured(String secured) {
             doSetProperty("secured", secured);
+            return this;
+        }
+        /**
+         * The user profile to sign on to the IBM i system with. It can also be
+         * given in the user info of the endpoint URI, as in
+         * jt400://userID:password&#64;systemName/objectPath.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param userID the value to set
+         * @return the dsl builder
+         */
+        default Jt400EndpointConsumerBuilder userID(String userID) {
+            doSetProperty("userID", userID);
             return this;
         }
     }
@@ -1368,6 +1400,22 @@ public interface Jt400EndpointBuilderFactory {
             return this;
         }
         /**
+         * The password of the user profile. It can also be given in the user
+         * info of the endpoint URI, as in
+         * jt400://userID:password&#64;systemName/objectPath.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param password the value to set
+         * @return the dsl builder
+         */
+        default Jt400EndpointProducerBuilder password(String password) {
+            doSetProperty("password", password);
+            return this;
+        }
+        /**
          * Whether to connect to the IBM i system with SSL/TLS, using a secure
          * connection (SecureAS400) from the AS400ConnectionPool.
          * 
@@ -1397,6 +1445,22 @@ public interface Jt400EndpointBuilderFactory {
          */
         default Jt400EndpointProducerBuilder secured(String secured) {
             doSetProperty("secured", secured);
+            return this;
+        }
+        /**
+         * The user profile to sign on to the IBM i system with. It can also be
+         * given in the user info of the endpoint URI, as in
+         * jt400://userID:password&#64;systemName/objectPath.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param userID the value to set
+         * @return the dsl builder
+         */
+        default Jt400EndpointProducerBuilder userID(String userID) {
+            doSetProperty("userID", userID);
             return this;
         }
     }
@@ -1631,6 +1695,22 @@ public interface Jt400EndpointBuilderFactory {
             return this;
         }
         /**
+         * The password of the user profile. It can also be given in the user
+         * info of the endpoint URI, as in
+         * jt400://userID:password&#64;systemName/objectPath.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param password the value to set
+         * @return the dsl builder
+         */
+        default Jt400EndpointBuilder password(String password) {
+            doSetProperty("password", password);
+            return this;
+        }
+        /**
          * Whether to connect to the IBM i system with SSL/TLS, using a secure
          * connection (SecureAS400) from the AS400ConnectionPool.
          * 
@@ -1660,6 +1740,22 @@ public interface Jt400EndpointBuilderFactory {
          */
         default Jt400EndpointBuilder secured(String secured) {
             doSetProperty("secured", secured);
+            return this;
+        }
+        /**
+         * The user profile to sign on to the IBM i system with. It can also be
+         * given in the user info of the endpoint URI, as in
+         * jt400://userID:password&#64;systemName/objectPath.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param userID the value to set
+         * @return the dsl builder
+         */
+        default Jt400EndpointBuilder userID(String userID) {
+            doSetProperty("userID", userID);
             return this;
         }
     }
@@ -1703,13 +1799,7 @@ public interface Jt400EndpointBuilderFactory {
          * Since: 1.5
          * Maven coordinates: org.apache.camel:camel-jt400
          * 
-         * Syntax: <code>jt400:userID:password@systemName/objectPath</code>
-         * 
-         * Path parameter: userID (required)
-         * The user profile to sign on to the IBM i system with.
-         * 
-         * Path parameter: password (required)
-         * The password of the user profile.
+         * Syntax: <code>jt400:systemName/objectPath</code>
          * 
          * Path parameter: systemName (required)
          * The host name or IP address of the IBM i system.
@@ -1722,7 +1812,7 @@ public interface Jt400EndpointBuilderFactory {
          * a service program call. A program or service program call is a
          * producer only.
          * 
-         * @param path userID:password@systemName/objectPath
+         * @param path systemName/objectPath
          * @return the dsl builder
          */
         default Jt400EndpointBuilder jt400(String path) {
@@ -1738,13 +1828,7 @@ public interface Jt400EndpointBuilderFactory {
          * Since: 1.5
          * Maven coordinates: org.apache.camel:camel-jt400
          * 
-         * Syntax: <code>jt400:userID:password@systemName/objectPath</code>
-         * 
-         * Path parameter: userID (required)
-         * The user profile to sign on to the IBM i system with.
-         * 
-         * Path parameter: password (required)
-         * The password of the user profile.
+         * Syntax: <code>jt400:systemName/objectPath</code>
          * 
          * Path parameter: systemName (required)
          * The host name or IP address of the IBM i system.
@@ -1759,7 +1843,7 @@ public interface Jt400EndpointBuilderFactory {
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
-         * @param path userID:password@systemName/objectPath
+         * @param path systemName/objectPath
          * @return the dsl builder
          */
         default Jt400EndpointBuilder jt400(String componentName, String path) {

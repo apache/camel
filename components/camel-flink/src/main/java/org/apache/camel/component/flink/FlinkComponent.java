@@ -22,21 +22,14 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
-import org.apache.flink.api.java.DataSet;
 import org.apache.flink.streaming.api.datastream.DataStream;
 
 /**
- * The flink component can be used to send DataSet or DataStream jobs to Apache Flink cluster.
+ * The flink component can be used to send DataStream jobs to Apache Flink cluster.
  */
 @Component("flink")
 public class FlinkComponent extends DefaultComponent {
 
-    @Metadata(description = "The DataSet that flink endpoints of the dataset type use when they set no dataSet. The"
-                            + " DataSet API is deprecated in Apache Flink.")
-    private DataSet ds;
-    @Metadata(description = "The callback that flink endpoints of the dataset type use when they set no"
-                            + " dataSetCallback. The DataSet API is deprecated in Apache Flink.")
-    private DataSetCallback dataSetCallback;
     @Metadata(description = "The DataStream that flink endpoints of the datastream type use when they set no"
                             + " dataStream.")
     private DataStream dataStream;
@@ -56,18 +49,6 @@ public class FlinkComponent extends DefaultComponent {
         return new FlinkEndpoint(uri, this, type);
     }
 
-    public DataSet getDataSet() {
-        return ds;
-    }
-
-    /**
-     * @deprecated The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead.
-     */
-    @Deprecated(since = "4.16.0")
-    public void setDataSet(DataSet ds) {
-        this.ds = ds;
-    }
-
     public DataStream getDataStream() {
         return dataStream;
     }
@@ -77,21 +58,6 @@ public class FlinkComponent extends DefaultComponent {
      */
     public void setDataStream(DataStream dataStream) {
         this.dataStream = dataStream;
-    }
-
-    public DataSetCallback getDataSetCallback() {
-        return dataSetCallback;
-    }
-
-    /**
-     * The callback that flink endpoints of the dataset type use when they set no dataSetCallback. The DataSet API is
-     * deprecated in Apache Flink.
-     *
-     * @deprecated The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead.
-     */
-    @Deprecated(since = "4.16.0")
-    public void setDataSetCallback(DataSetCallback dataSetCallback) {
-        this.dataSetCallback = dataSetCallback;
     }
 
     public DataStreamCallback getDataStreamCallback() {

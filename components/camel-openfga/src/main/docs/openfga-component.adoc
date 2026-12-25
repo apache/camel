@@ -459,7 +459,8 @@ is shared publicly and is a deliberate act by the route. It is *refused* as the 
 By default, `onDuplicate=error` makes an existing relationship fail a write, and `onMissing=error` makes an absent
 relationship fail a delete. On OpenFGA 1.10.0 or later, select `onDuplicate=ignore` or `onMissing=ignore` explicitly
 for reconciliation routes that should leave an already-satisfied operation unchanged. These options apply to
-`writeTuples` and `deleteTuples`, respectively, and both apply to `write`.
+`writeTuples` and `deleteTuples`, respectively, and both apply to `write`. An `authorizationModelId` configured on the
+endpoint applies to `writeTuples`, `deleteTuples` and `write`, also with an injected `openFgaClient`.
 
 Use `write` to grant and revoke relationships in one atomic request. With no configured `user`/`relation`/`object`,
 the body is a Map containing `writes` and/or `deletes` collections. Each entry is an ordinary Map with `user`,

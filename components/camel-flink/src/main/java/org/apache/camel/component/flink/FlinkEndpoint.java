@@ -28,42 +28,27 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
-import org.apache.flink.api.java.DataSet;
 import org.apache.flink.streaming.api.datastream.DataStream;
 
 /**
- * Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job.
+ * Run Apache Flink DataStream jobs, passing the message body to a callback that builds the job.
  */
 @UriEndpoint(firstVersion = "2.18.0", scheme = "flink", title = "Flink", syntax = "flink:endpointType", producerOnly = true,
              category = { Category.TRANSFORMATION, Category.BIGDATA }, headersClass = FlinkConstants.class)
 @BodyTypes(producerIn = @BodyType(value = Carrier.ANY,
-                                  description = "The body is handed to the DataSet or DataStream callback as its payload, a List"
-                                                + " as one payload per element; the data to compute on is the DataSet or"
-                                                + " DataStream of the endpoint or of the CamelFlinkDataSet or CamelFlinkDataStream"
-                                                + " header"),
+                                  description = "The body is handed to the DataStream callback as its payload, a List"
+                                                + " as one payload per element; the data to compute on is the DataStream"
+                                                + " of the endpoint or of the CamelFlinkDataStream header"),
            producerOut = @BodyType(value = Carrier.UNKNOWN,
-                                   description = "What the callback returns, null for a void callback. A DataSet it returns is"
-                                                 + " collected into a List unless collect is false; a DataStream it returns is not"
-                                                 + " collected (it fails if collect is explicitly set to true). A DataSet or"
-                                                 + " DataStream that is not collected is the body and the CamelFlinkDataSet or"
-                                                 + " CamelFlinkDataStream header"))
+                                   description = "What the callback returns, or null for a void callback."
+                                                 + " If the callback returns a DataStream, it is set as both the body"
+                                                 + " and the CamelFlinkDataStream header."))
 public class FlinkEndpoint extends DefaultEndpoint {
-
-    @UriPath(description = "The type of the endpoint: dataset calls the dataSetCallback with a DataSet (the DataSet API is"
-                           + " deprecated in Apache Flink), datastream calls the dataStreamCallback with a DataStream.")
+    @UriPath(description = "The type of the endpoint: datastream calls the dataStreamCallback with a DataStream.")
     @Metadata(required = true)
     private EndpointType endpointType;
-    @UriParam(description = "The DataSet to compute on, for the dataset endpoint type. The CamelFlinkDataSet header"
-                            + " overrides it; when not set, the dataSet of the component is used. The DataSet API is"
-                            + " deprecated in Apache Flink.")
-    private DataSet dataSet;
-    @UriParam(description = "The callback that the dataset endpoint type calls with the DataSet and the message body as"
-                            + " payload (a List body gives one payload per element). What it returns is the message body; a"
-                            + " DataSet it returns is collected unless collect is false. The CamelFlinkDataSetCallback"
-                            + " header overrides it; when not set, the dataSetCallback of the component is used.")
-    private DataSetCallback dataSetCallback;
-    @UriParam(description = "The DataStream to compute on, for the datastream endpoint type. The CamelFlinkDataStream"
-                            + " header overrides it; when not set, the dataStream of the component is used.")
+    @UriParam(description = "The DataStream to compute on. The CamelFlinkDataStream header overrides it;"
+                            + " when not set the dataStream of the component is used.")
     private DataStream dataStream;
     @UriParam(description = "The callback that the datastream endpoint type calls with the DataStream and the message"
                             + " body as payload (a List body gives one payload per element). The component does not run"
@@ -71,14 +56,6 @@ public class FlinkEndpoint extends DefaultEndpoint {
                             + " What the callback returns is the message body. The CamelFlinkDataStreamCallback header"
                             + " overrides it; when not set, the dataStreamCallback of the component is used.")
     private DataStreamCallback dataStreamCallback;
-    @UriParam(defaultValue = "true",
-              description = "Whether a DataSet returned by the dataSetCallback is collected into a List with"
-                            + " DataSet.collect(), which executes the job; the List is the message body. When false, the"
-                            + " DataSet itself is the message body and the CamelFlinkDataSet header. A DataStream returned"
-                            + " by the dataStreamCallback is never collected: it is the message body and the"
-                            + " CamelFlinkDataStream header, and setting collect to true explicitly fails the exchange.")
-    private boolean collect = true;
-    private boolean collectExplicit;
     @UriParam(label = "producer,advanced", enums = "STREAMING,BATCH,AUTOMATIC",
               description = "The runtime execution mode of the job: STREAMING, BATCH (for bounded streams) or AUTOMATIC"
                             + " (BATCH when all sources are bounded). When not set, the environment keeps its own mode,"
@@ -133,14 +110,6 @@ public class FlinkEndpoint extends DefaultEndpoint {
     protected void doInit() throws Exception {
         super.doInit();
 
-        if (dataSet == null) {
-            dataSet = getComponent().getDataSet();
-        }
-
-        if (dataSetCallback == null) {
-            dataSetCallback = getComponent().getDataSetCallback();
-        }
-
         if (dataStream == null) {
             dataStream = getComponent().getDataStream();
         }
@@ -152,9 +121,7 @@ public class FlinkEndpoint extends DefaultEndpoint {
 
     @Override
     public Producer createProducer() throws Exception {
-        if (endpointType == EndpointType.dataset) {
-            return new DataSetFlinkProducer(this);
-        } else if (endpointType == EndpointType.datastream) {
+        if (endpointType == EndpointType.datastream) {
             return new DataStreamFlinkProducer(this);
         } else {
             return null;
@@ -172,15 +139,10 @@ public class FlinkEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The type of the endpoint: dataset calls the dataSetCallback with a DataSet (the DataSet API is deprecated in
-     * Apache Flink), datastream calls the dataStreamCallback with a DataStream.
+     * The type of the endpoint: datastream calls the dataStreamCallback with a DataStream.
      */
     public void setEndpointType(EndpointType endpointType) {
         this.endpointType = endpointType;
-    }
-
-    public DataSet getDataSet() {
-        return dataSet;
     }
 
     public DataStream getDataStream() {
@@ -188,43 +150,15 @@ public class FlinkEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The DataSet to compute on, for the dataset endpoint type. The CamelFlinkDataSet header overrides it; when not
-     * set, the dataSet of the component is used. The DataSet API is deprecated in Apache Flink.
-     *
-     * @deprecated The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead.
-     */
-    @Deprecated(since = "4.16.0")
-    public void setDataSet(DataSet ds) {
-        this.dataSet = ds;
-    }
-
-    /**
-     * The DataStream to compute on, for the datastream endpoint type. The CamelFlinkDataStream header overrides it;
-     * when not set, the dataStream of the component is used.
+     * The DataStream to compute on. The CamelFlinkDataStream header overrides it; when not set the dataStream of the
+     * component is used.
      */
     public void setDataStream(DataStream ds) {
         this.dataStream = ds;
     }
 
-    public DataSetCallback getDataSetCallback() {
-        return dataSetCallback;
-    }
-
     public DataStreamCallback getDataStreamCallback() {
         return dataStreamCallback;
-    }
-
-    /**
-     * The callback that the dataset endpoint type calls with the DataSet and the message body as payload (a List body
-     * gives one payload per element). What it returns is the message body; a DataSet it returns is collected unless
-     * collect is false. The CamelFlinkDataSetCallback header overrides it; when not set, the dataSetCallback of the
-     * component is used.
-     *
-     * @deprecated The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead.
-     */
-    @Deprecated(since = "4.16.0")
-    public void setDataSetCallback(DataSetCallback dataSetCallback) {
-        this.dataSetCallback = dataSetCallback;
     }
 
     /**
@@ -235,28 +169,6 @@ public class FlinkEndpoint extends DefaultEndpoint {
      */
     public void setDataStreamCallback(DataStreamCallback dataStreamCallback) {
         this.dataStreamCallback = dataStreamCallback;
-    }
-
-    public boolean isCollect() {
-        return collect;
-    }
-
-    /**
-     * Whether a DataSet returned by the dataSetCallback is collected into a List with DataSet.collect(), which executes
-     * the job; the List is the message body. When false, the DataSet itself is the message body and the
-     * CamelFlinkDataSet header. A DataStream returned by the dataStreamCallback is never collected: it is the message
-     * body and the CamelFlinkDataStream header, and setting collect to true explicitly fails the exchange.
-     */
-    public void setCollect(boolean collect) {
-        this.collect = collect;
-        this.collectExplicit = true;
-    }
-
-    /**
-     * Whether collect was explicitly set on the endpoint.
-     */
-    boolean isCollectExplicit() {
-        return collectExplicit;
     }
 
     public String getExecutionMode() {
