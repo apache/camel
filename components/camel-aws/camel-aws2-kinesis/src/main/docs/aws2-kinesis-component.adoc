@@ -326,6 +326,25 @@ stream;
 * at the end of a shard (resharding) the end is still checkpointed, as KCL requires, so the failed records of that shard
 are not consumed again.
 
+=== Producer health check
+
+When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see
+xref:manual::health-check.adoc[Health Check]),
+each `aws2-kinesis` producer has a health check with the id `producer:aws2-kinesis-<endpoint id>`. It describes the
+stream that the producer writes to, with `DescribeStreamSummary`, which checks the credentials, the connection to Amazon
+Kinesis and that the stream exists. The status of the stream is in the `stream.status` detail of the check. The check is
+DOWN on any Kinesis service error, and while the stream is `CREATING` or `DELETING`, as Kinesis does not accept records
+then.
+
+`DescribeStreamSummary` needs the `kinesis:DescribeStreamSummary` permission on the stream, which `kinesis:PutRecord` and
+`kinesis:PutRecords` do not imply. With a policy that grants only the writing actions, the check is DOWN with an
+`AccessDenied` error although the route writes records. Either grant `kinesis:DescribeStreamSummary` as well, or disable
+the check on the component, for example with `camel.component.aws2-kinesis.healthCheckProducerEnabled=false`.
+
+`DescribeStreamSummary` has a quota of 20 calls per second for the AWS account, shared with every other client of the
+account. With many producers (each endpoint runs its own check), or a short interval between the checks, the probes can
+be throttled, and a throttled probe reports DOWN. Then disable the check, or check less often.
+
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

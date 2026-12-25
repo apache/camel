@@ -4758,3 +4758,20 @@ context.getRegistry().bind("noHeaders", noHeaders);
 ----
 
 and add `headerFilterStrategy=#noHeaders` to the `grpc` endpoints.
+
+=== camel-aws2-sqs, camel-aws2-kinesis - producer health checks
+
+The `aws2-sqs` and `aws2-kinesis` producers now have a health check, as the other AWS producers have. Producer health
+checks are disabled by default, so nothing changes unless they are enabled with `camel.health.producersEnabled=true`. A
+deployment that has enabled them now gets a check for each SQS and Kinesis producer:
+
+* `producer:aws2-sqs-<endpoint id>` calls `GetQueueAttributes` on the queue and needs the `sqs:GetQueueAttributes`
+permission. With `operation=listQueues` or `operation=deleteQueue` on the endpoint, it calls `ListQueues` instead and
+needs the `sqs:ListQueues` permission;
+* `producer:aws2-kinesis-<endpoint id>` calls `DescribeStreamSummary` on the stream and needs the
+`kinesis:DescribeStreamSummary` permission. It is also DOWN while the stream is `CREATING` or `DELETING`.
+
+With a least-privilege policy that grants only the sending or writing actions, these checks are DOWN with an
+`AccessDenied` error. Either grant the permission, or disable the check with the component option
+`camel.component.aws2-sqs.healthCheckProducerEnabled=false` or
+`camel.component.aws2-kinesis.healthCheckProducerEnabled=false`.
