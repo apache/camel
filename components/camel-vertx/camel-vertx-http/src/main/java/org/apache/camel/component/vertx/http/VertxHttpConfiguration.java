@@ -19,6 +19,7 @@ package org.apache.camel.component.vertx.http;
 import java.net.URI;
 
 import io.vertx.core.http.HttpMethod;
+import io.vertx.core.http.PoolOptions;
 import io.vertx.core.net.ClientOptionsBase;
 import io.vertx.core.net.ProxyType;
 import io.vertx.core.tracing.TracingPolicy;
@@ -136,6 +137,9 @@ public class VertxHttpConfiguration {
                             + " tracingPolicy and proxy options are not applied: set them on these options instead. When"
                             + " not set, the options of the component are used.")
     private WebClientOptions webClientOptions;
+    @UriParam(label = "producer",
+              description = "Custom options for configuring the Vert.x HTTP connection pool.")
+    private PoolOptions poolOptions;
     @UriParam(label = "producer",
               description = "Whether to send a file body (a java.io.File, a java.nio.file.Path or the file of a file based"
                             + " component) as a multipart/form-data upload with one part, named by multipartUploadName."
@@ -440,6 +444,17 @@ public class VertxHttpConfiguration {
 
     public WebClientOptions getWebClientOptions() {
         return webClientOptions;
+    }
+
+    /**
+     * Custom options for configuring the Vert.x HTTP connection pool.
+     */
+    public void setPoolOptions(PoolOptions poolOptions) {
+        this.poolOptions = poolOptions;
+    }
+
+    public PoolOptions getPoolOptions() {
+        return poolOptions;
     }
 
     public SSLContextParameters getSslContextParameters() {

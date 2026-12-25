@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.vertx.core.Vertx;
+import io.vertx.core.http.PoolOptions;
 import io.vertx.core.net.ClientOptionsBase;
 import io.vertx.core.net.ProxyOptions;
 import io.vertx.ext.web.client.WebClient;
@@ -158,7 +159,14 @@ public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServic
                 warnIfHttpAddressWithSsl();
             }
 
-            webClient = WebClient.create(getVertx(), options);
+            PoolOptions poolOptions = configuration.getPoolOptions();
+            if (poolOptions != null) {
+                // Pool options may be shared by the component and its endpoints, so use an endpoint-local copy.
+                poolOptions = new PoolOptions(poolOptions);
+                webClient = WebClient.create(getVertx(), options, poolOptions);
+            } else {
+                webClient = WebClient.create(getVertx(), options);
+            }
             if (configuration.isSessionManagement()) {
                 CookieStore cookieStore
                         = configuration.getCookieStore() == null ? CookieStore.build() : configuration.getCookieStore();

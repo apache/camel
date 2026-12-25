@@ -46,6 +46,8 @@ public class VertxHttpEndpointConfigurer extends PropertyConfigurerSupport imple
         case "multipartUploadName": target.getConfiguration().setMultipartUploadName(property(camelContext, java.lang.String.class, value)); return true;
         case "okstatuscoderange":
         case "okStatusCodeRange": target.getConfiguration().setOkStatusCodeRange(property(camelContext, java.lang.String.class, value)); return true;
+        case "pooloptions":
+        case "poolOptions": target.getConfiguration().setPoolOptions(property(camelContext, io.vertx.core.http.PoolOptions.class, value)); return true;
         case "proxyhost":
         case "proxyHost": target.getConfiguration().setProxyHost(property(camelContext, java.lang.String.class, value)); return true;
         case "proxypassword":
@@ -108,6 +110,8 @@ public class VertxHttpEndpointConfigurer extends PropertyConfigurerSupport imple
         case "multipartUploadName": return java.lang.String.class;
         case "okstatuscoderange":
         case "okStatusCodeRange": return java.lang.String.class;
+        case "pooloptions":
+        case "poolOptions": return io.vertx.core.http.PoolOptions.class;
         case "proxyhost":
         case "proxyHost": return java.lang.String.class;
         case "proxypassword":
@@ -171,6 +175,8 @@ public class VertxHttpEndpointConfigurer extends PropertyConfigurerSupport imple
         case "multipartUploadName": return target.getConfiguration().getMultipartUploadName();
         case "okstatuscoderange":
         case "okStatusCodeRange": return target.getConfiguration().getOkStatusCodeRange();
+        case "pooloptions":
+        case "poolOptions": return target.getConfiguration().getPoolOptions();
         case "proxyhost":
         case "proxyHost": return target.getConfiguration().getProxyHost();
         case "proxypassword":

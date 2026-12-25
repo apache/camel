@@ -23,6 +23,7 @@ import java.util.Set;
 
 import io.vertx.core.Vertx;
 import io.vertx.core.VertxOptions;
+import io.vertx.core.http.PoolOptions;
 import io.vertx.core.net.ProxyType;
 import io.vertx.core.tracing.TracingPolicy;
 import io.vertx.ext.web.client.WebClientOptions;
@@ -117,6 +118,10 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
                             + " applied: set them on these options instead.")
     private WebClientOptions webClientOptions;
     @Metadata(label = "advanced",
+              description = "Custom options for configuring the HTTP connection pool. Used by the endpoints that do"
+                            + " not set them.")
+    private PoolOptions poolOptions;
+    @Metadata(label = "advanced",
               description = "The tracing policy used by the HTTP client when integrating with observability frameworks"
                             + " such as OpenTelemetry. If not specified the HTTP client applies a default tracing policy"
                             + " of PROPAGATE. Used by the endpoints that do not set it. Not applied when"
@@ -174,6 +179,9 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
         }
         if (configuration.getWebClientOptions() == null) {
             configuration.setWebClientOptions(getWebClientOptions());
+        }
+        if (configuration.getPoolOptions() == null) {
+            configuration.setPoolOptions(getPoolOptions());
         }
         if (configuration.getTracingPolicy() == null) {
             configuration.setTracingPolicy(getTracingPolicy());
@@ -500,6 +508,17 @@ public class VertxHttpComponent extends HeaderFilterStrategyComponent
      */
     public void setWebClientOptions(WebClientOptions webClientOptions) {
         this.webClientOptions = webClientOptions;
+    }
+
+    public PoolOptions getPoolOptions() {
+        return poolOptions;
+    }
+
+    /**
+     * Custom options for configuring the HTTP connection pool. Used by the endpoints that do not set them.
+     */
+    public void setPoolOptions(PoolOptions poolOptions) {
+        this.poolOptions = poolOptions;
     }
 
     /**

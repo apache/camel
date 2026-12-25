@@ -3032,6 +3032,13 @@ instance, a custom `Router` handler, or an authentication provider for platform-
 described in the https://vertx.io/docs/guides/vertx-5-migration-guide/[Vert.x 5 migration guide]. Notably,
 the callback variants of asynchronous methods are removed in favour of the methods returning a `Future`.
 
+The HTTP connection pool is now configured separately from `WebClientOptions`, through
+`io.vertx.core.http.PoolOptions`. Vert.x uses a default maximum of 5 HTTP/1.x connections per host.
+The `camel-vertx-http` component and endpoint expose this configuration as `poolOptions`. To raise the HTTP/1.1
+connection limit, configure `PoolOptions.setHttp1MaxSize(...)`; for example, use
+`new PoolOptions().setHttp1MaxSize(100)`. Applications that previously configured `setMaxPoolSize(...)` on
+`WebClientOptions` in Vert.x 4 should move that setting to `poolOptions` when upgrading to Vert.x 5.
+
 A metrics or tracing factory can no longer be set on the `VertxOptions` given to a component (the
 `MetricsOptions.setFactory` and `TracingOptions.setFactory` methods are removed). Either create the `Vertx`
 instance with `Vertx.builder()` and set it on the component (or bind it to the registry), or register the factory
