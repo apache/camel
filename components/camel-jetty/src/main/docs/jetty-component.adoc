@@ -286,12 +286,25 @@ client doesn't need a certificate but can have one.
 The value you use as keys in the above map is the port you configure
 Jetty to listen to.
 
+==== Several consumers on the same host and port
+
+All consumers on the same host and port share one Jetty connector, which is created from the SSL configuration of the
+consumer that starts first. They must therefore use the same `SSLContextParameters` instance (for example the same bean
+reference, the `sslContextParameters` of the component, or the global SSL context parameters), or none. A consumer
+whose `sslContextParameters` differ from those of the connector fails to start with an `IllegalArgumentException`
+naming the host and port. Use another port for consumers that need another SSL configuration, such as a client
+certificate.
+
+An `http` endpoint that has `sslContextParameters` (also from the component or the global SSL context parameters) gets
+a TLS connector, and Camel logs a WARN, as the URI does not say so. Use `https` in the URI when TLS is intended.
+
 ==== Configuring general SSL properties
 
 Instead of a per-port number specific SSL socket connector (as shown
 above), you can now configure general properties that apply for all
 SSL socket connectors (that are not explicitly configured as above with
-the port number as entry).
+the port number as entry). They also apply to the TLS connector of an
+`http` endpoint with `sslContextParameters`.
 
 [source,xml]
 ----

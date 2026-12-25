@@ -665,7 +665,9 @@ public interface JettyComponentBuilderFactory {
         }
     
         /**
-         * A map which contains general SSL connector properties.
+         * A map which contains general SSL connector properties. They apply to
+         * all the TLS connectors that the component creates (for https
+         * endpoints, and for http endpoints with sslContextParameters).
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.
