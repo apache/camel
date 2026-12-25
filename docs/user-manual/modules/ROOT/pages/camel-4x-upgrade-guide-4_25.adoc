@@ -547,15 +547,23 @@ sent.
 The default result type of an XPath expression is `NodeList`. In batch mode, the
 xref:components:eips:resequence-eip.adoc[Resequence EIP] could order such values by their `hashCode`. So the messages
 could leave the Resequencer in any order. The batch Resequencer still compares two values that both convert to a `Long`
-by these `Long` values. Otherwise, it now compares two `NodeList` values as text, when both convert to a `String`.
+by these `Long` values. Otherwise, it now compares two `NodeList` values by their texts, when both have a text:
 
-The same rules hold for every other `NodeList` value. The DOM `Document` that an XQuery expression gives by default can
-be such a value.
+* The text of a `NodeList` of elements is the joined text content of the elements.
+  The same holds for a DOM `Element` that is a `NodeList` itself, and a `Document` counts as its root element.
+* The text of every other `NodeList` is its conversion to a `String`.
+
+The same rules hold for `NodeList` values from other sources too. The DOM `Document` that an XQuery expression gives by
+default can be such a value. When it has a root element, the text content of that element counts.
 
 Without `allowDuplicates`, the batch Resequencer can drop a message whose value is equal to one that it already holds.
-Two `NodeList` values with the same text are equal now, as two equal `String` values already are. By default, an XPath
-expression that selects nothing gives an empty `NodeList`, and its text is empty. So without `allowDuplicates`, a batch
-can keep only one such message. Set `allowDuplicates` to keep such messages.
+Two `NodeList` values with the same text can be equal now, as two equal `String` values already are. By default, an
+XPath expression that selects nothing gives an empty `NodeList`, and its text is empty. So without `allowDuplicates`,
+a batch can keep only one such message. Set `allowDuplicates` to keep such messages.
+
+The tags and the attributes of an element are not part of its text content. So two elements that differ only in their
+tags or attributes can be equal too. An empty element and a missing one can be equal as well. To order by an attribute,
+select the attribute, as in `/order/@id`.
 
 `MockEndpoint.expectsAscending`, `expectsDescending`, `assertMessagesAscending` and `assertMessagesDescending` compare
 the values in the same way. So they can fail for two messages whose `NodeList` values have the same text.
