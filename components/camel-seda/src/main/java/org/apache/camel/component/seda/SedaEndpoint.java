@@ -486,7 +486,7 @@ public class SedaEndpoint extends DefaultEndpoint
     }
 
     @Override
-    @ManagedAttribute(description = "Maximum number of messages to browse by default")
+    @ManagedAttribute(description = "Not used by this endpoint (deprecated): browsing returns all messages in the queue")
     public int getBrowseLimit() {
         return browseLimit;
     }
