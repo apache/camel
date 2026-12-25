@@ -14,20 +14,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.flink;
+package org.apache.camel.component.jasypt;
 
-import org.apache.flink.api.java.DataSet;
+public class JasyptMainBean {
 
-/**
- * Generic block of code with parameters which can be executed against DataSet and return results.
- *
- * @param      <T> results type
- * @deprecated     The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead.
- *                 See the Flink migration guide for details on migrating from DataSet to DataStream API. This class
- *                 will be maintained for backward compatibility but may be removed in future versions.
- */
-@Deprecated(since = "4.16.0")
-public interface DataSetCallback<T> {
+    private String secret;
+    private String placeholder;
+    private String password;
 
-    T onDataSet(DataSet ds, Object... payloads);
+    public String getSecret() {
+        return secret;
+    }
+
+    public void setSecret(String secret) {
+        this.secret = secret;
+    }
+
+    public String getPlaceholder() {
+        return placeholder;
+    }
+
+    public void setPlaceholder(String placeholder) {
+        this.placeholder = placeholder;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 }

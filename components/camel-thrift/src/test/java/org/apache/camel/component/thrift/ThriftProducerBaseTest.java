@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.thrift;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.component.thrift.generated.Calculator;
 import org.apache.camel.component.thrift.impl.CalculatorSyncServerImpl;
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -25,6 +27,8 @@ import org.apache.thrift.server.TServer;
 import org.apache.thrift.transport.TNonblockingServerSocket;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static org.awaitility.Awaitility.await;
 
 public abstract class ThriftProducerBaseTest extends CamelTestSupport {
     protected int thriftTestPort;
@@ -36,12 +40,17 @@ public abstract class ThriftProducerBaseTest extends CamelTestSupport {
     private static final Logger LOG = LoggerFactory.getLogger(ThriftProducerBaseTest.class);
     private TNonblockingServerSocket serverTransport;
     private TServer server;
+    private Thread serverThread;
 
     @Override
     @SuppressWarnings({ "unchecked", "rawtypes" })
     protected void setupResources() throws Exception {
         processor = new Calculator.Processor(new CalculatorSyncServerImpl());
-        serverTransport = new TNonblockingServerSocket(0);
+        startServer(0);
+    }
+
+    private void startServer(int port) throws Exception {
+        serverTransport = new TNonblockingServerSocket(port);
         thriftTestPort = serverTransport.getPort();
         server = new THsHaServer(new Args(serverTransport).processor(processor));
         Runnable simple = new Runnable() {
@@ -50,7 +59,20 @@ public abstract class ThriftProducerBaseTest extends CamelTestSupport {
                 server.serve();
             }
         };
-        new Thread(simple).start();
+        serverThread = new Thread(simple);
+        serverThread.start();
+    }
+
+    /**
+     * Stops the server, which closes the connections of its clients, and starts a new one on the same port.
+     */
+    protected void restartServer() throws Exception {
+        server.stop();
+        // the server closes the connections of its clients when it stops serving
+        serverThread.join(TimeUnit.SECONDS.toMillis(30));
+        serverTransport.close();
+        startServer(thriftTestPort);
+        await().atMost(30, TimeUnit.SECONDS).until(server::isServing);
     }
 
     @Override

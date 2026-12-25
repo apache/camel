@@ -1633,8 +1633,8 @@ public class EndpointHeaderBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
-     * a callback that builds the job.
+     * Run Apache Flink DataStream jobs, passing the message body to a callback
+     * that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -4616,6 +4616,7 @@ public class EndpointHeaderBuilders {
      * 
      * @return the dsl builder for the headers' name.
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageHeaderNameBuilder twitterDirectmessage() {
         return TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageHeaderNameBuilder.INSTANCE;
     }
@@ -4629,6 +4630,7 @@ public class EndpointHeaderBuilders {
      * 
      * @return the dsl builder for the headers' name.
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchHeaderNameBuilder twitterSearch() {
         return TwitterSearchEndpointBuilderFactory.TwitterSearchHeaderNameBuilder.INSTANCE;
     }
@@ -4643,6 +4645,7 @@ public class EndpointHeaderBuilders {
      * 
      * @return the dsl builder for the headers' name.
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineHeaderNameBuilder twitterTimeline() {
         return TwitterTimelineEndpointBuilderFactory.TwitterTimelineHeaderNameBuilder.INSTANCE;
     }

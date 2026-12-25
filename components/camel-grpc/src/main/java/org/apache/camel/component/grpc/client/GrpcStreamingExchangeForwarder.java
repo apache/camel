@@ -18,6 +18,7 @@ package org.apache.camel.component.grpc.client;
 
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 
 import io.grpc.stub.StreamObserver;
 import org.apache.camel.AsyncCallback;
@@ -49,7 +50,9 @@ class GrpcStreamingExchangeForwarder implements GrpcExchangeForwarder {
     @Override
     public boolean forward(Exchange exchange, StreamObserver<Object> responseObserver, AsyncCallback callback) {
         Message message = exchange.getIn();
-        StreamObserver<Object> streamObserver = checkAndRecreateStreamObserver(responseObserver);
+        StreamObserver<Object> streamObserver = checkAndRecreateStreamObserver(
+                () -> GrpcUtils.addClientHeaders(grpcStub, exchange, configuration.getHeaderFilterStrategy()),
+                responseObserver);
         if (message.getHeaders().containsKey(GrpcConstants.GRPC_EVENT_TYPE_HEADER)) {
             switch (message.getHeader(GrpcConstants.GRPC_EVENT_TYPE_HEADER, String.class)) {
                 case GrpcConstants.GRPC_EVENT_TYPE_ON_NEXT -> streamObserver.onNext(message.getBody());
@@ -74,19 +77,20 @@ class GrpcStreamingExchangeForwarder implements GrpcExchangeForwarder {
     @Override
     public void shutdown() {
         if (this.currentResponseObserver != null) {
-            checkAndRecreateStreamObserver(this.currentResponseObserver).onCompleted();
+            checkAndRecreateStreamObserver(() -> grpcStub, this.currentResponseObserver).onCompleted();
         }
         doCloseStream();
     }
 
-    private StreamObserver<Object> checkAndRecreateStreamObserver(StreamObserver<Object> responseObserver) {
+    private StreamObserver<Object> checkAndRecreateStreamObserver(
+            Supplier<Object> stub, StreamObserver<Object> responseObserver) {
         StreamObserver<Object> curStream = this.currentStream;
         if (curStream == null) {
             lock.lock();
             try {
                 if (this.currentStream == null) {
                     this.currentResponseObserver = responseObserver;
-                    this.currentStream = doCreateStream(responseObserver);
+                    this.currentStream = doCreateStream(stub.get(), responseObserver);
                 }
 
                 curStream = this.currentStream;
@@ -112,9 +116,9 @@ class GrpcStreamingExchangeForwarder implements GrpcExchangeForwarder {
         }
     }
 
-    private StreamObserver<Object> doCreateStream(StreamObserver<Object> streamObserver) {
+    private StreamObserver<Object> doCreateStream(Object stub, StreamObserver<Object> streamObserver) {
 
-        return GrpcUtils.invokeAsyncMethodStreaming(grpcStub, configuration.getMethod(), new StreamObserver<Object>() {
+        return GrpcUtils.invokeAsyncMethodStreaming(stub, configuration.getMethod(), new StreamObserver<Object>() {
 
             @Override
             public void onNext(Object o) {

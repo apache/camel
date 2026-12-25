@@ -62,40 +62,6 @@ public interface CyberArkVaultEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom ConjurClient, for example #myClient from the
-         * registry. When set, the url, account, credential and SSL options are
-         * not used, and the endpoint does not close the client.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.cyberark.vault.client.ConjurClient</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param conjurClient the value to set
-         * @return the dsl builder
-         */
-        default CyberArkVaultEndpointBuilder conjurClient(org.apache.camel.component.cyberark.vault.client.ConjurClient conjurClient) {
-            doSetProperty("conjurClient", conjurClient);
-            return this;
-        }
-        /**
-         * To use a custom ConjurClient, for example #myClient from the
-         * registry. When set, the url, account, credential and SSL options are
-         * not used, and the endpoint does not close the client.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.cyberark.vault.client.ConjurClient</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param conjurClient the value to set
-         * @return the dsl builder
-         */
-        default CyberArkVaultEndpointBuilder conjurClient(String conjurClient) {
-            doSetProperty("conjurClient", conjurClient);
-            return this;
-        }
-        /**
          * The operation that the producer performs. getSecret reads the value
          * of the secret into the message body. createSecret stores the message
          * body, or the CamelCyberArkVaultSecretValue header, as a new value of
@@ -346,6 +312,40 @@ public interface CyberArkVaultEndpointBuilderFactory {
          */
         default AdvancedCyberArkVaultEndpointBuilder lazyStartProducer(String lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
+            return this;
+        }
+        /**
+         * To use a custom ConjurClient, for example #myClient from the
+         * registry. When set, the url, account, credential and SSL options are
+         * not used, and the endpoint does not close the client.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.cyberark.vault.client.ConjurClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param conjurClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedCyberArkVaultEndpointBuilder conjurClient(org.apache.camel.component.cyberark.vault.client.ConjurClient conjurClient) {
+            doSetProperty("conjurClient", conjurClient);
+            return this;
+        }
+        /**
+         * To use a custom ConjurClient, for example #myClient from the
+         * registry. When set, the url, account, credential and SSL options are
+         * not used, and the endpoint does not close the client.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.cyberark.vault.client.ConjurClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param conjurClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedCyberArkVaultEndpointBuilder conjurClient(String conjurClient) {
+            doSetProperty("conjurClient", conjurClient);
             return this;
         }
     }
