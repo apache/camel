@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.jasypt;
 
+import org.apache.camel.CamelContext;
+import org.apache.camel.impl.DefaultCamelContext;
 import org.jasypt.encryption.pbe.StandardPBEStringEncryptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,7 @@ import static org.apache.camel.component.jasypt.JasyptPropertiesParser.JASYPT_SU
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 public class JasyptPropertiesParserTest {
 
@@ -65,6 +68,25 @@ public class JasyptPropertiesParserTest {
         String encrypted = format("%s%s%s", JASYPT_PREFIX_TOKEN, encryptor.encrypt(decrypted), JASYPT_SUFFIX_TOKEN);
         String result = jasyptPropertiesParser.parseProperty(KEY, encrypted, null);
         assertThat(result, is(decrypted));
+    }
+
+    @Test
+    public void testPasswordLookupIsNotReadBack() throws Exception {
+        String home = System.getenv("HOME");
+        assumeTrue(home != null && !home.isEmpty(), "needs the HOME environment variable");
+
+        StandardPBEStringEncryptor homeEncryptor = new StandardPBEStringEncryptor();
+        homeEncryptor.setPassword(home);
+        String encrypted = format("%s%s%s", JASYPT_PREFIX_TOKEN, homeEncryptor.encrypt("tiger"), JASYPT_SUFFIX_TOKEN);
+
+        JasyptPropertiesParser parser = new JasyptPropertiesParser();
+        try (CamelContext context = new DefaultCamelContext()) {
+            new JasyptPropertiesParserConfigurer().configure(context, parser, "password", "sysenv:HOME", true);
+        }
+        assertEquals("tiger", parser.parseProperty(KEY, encrypted, null));
+        // the getter and the configurer give the lookup, not the password it resolves to
+        assertEquals("sysenv:HOME", parser.getPassword());
+        assertEquals("sysenv:HOME", new JasyptPropertiesParserConfigurer().getOptionValue(parser, "password", true));
     }
 
     @Test
