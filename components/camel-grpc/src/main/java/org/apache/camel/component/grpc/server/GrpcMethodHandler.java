@@ -74,6 +74,8 @@ public class GrpcMethodHandler {
         Exchange exchange = endpoint.createExchange();
         exchange.getIn().setBody(body);
         exchange.getIn().setHeaders(grcpHeaders);
+        GrpcUtils.setHeadersFromMetadata(GrpcHeaderInterceptor.METADATA_CONTEXT_KEY.get(), exchange,
+                endpoint.getConfiguration().getHeaderFilterStrategy());
 
         if (endpoint.getConfiguration().isRouteControlledStreamObserver()) {
             setRouteControlledProperties(endpoint, exchange, responseObserver, getResponseType(methodName),
