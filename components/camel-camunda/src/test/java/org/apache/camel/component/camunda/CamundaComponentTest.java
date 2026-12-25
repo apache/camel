@@ -34,5 +34,22 @@ class CamundaComponentTest {
         assertNull(component.getClientId());
         assertNull(component.getClientSecret());
         assertNull(component.getOAuthAPI());
+        assertNull(component.getOAuthAudience());
+    }
+
+    @Test
+    void tokenAudienceIsGrpcAddressByDefault() {
+        CamundaComponent component = new CamundaComponent();
+        component.setGrpcAddress("https://zeebe.example.com:26500");
+
+        assertEquals("https://zeebe.example.com:26500", component.tokenAudience());
+    }
+
+    @Test
+    void tokenAudienceIsOAuthAudience() {
+        CamundaComponent component = new CamundaComponent();
+        component.setOAuthAudience("zeebe-api");
+
+        assertEquals("zeebe-api", component.tokenAudience());
     }
 }
