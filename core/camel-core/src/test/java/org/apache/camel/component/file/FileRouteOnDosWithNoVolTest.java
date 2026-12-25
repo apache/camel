@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.file;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.util.UUID;
 
@@ -48,6 +49,12 @@ public class FileRouteOnDosWithNoVolTest extends ContextTestSupport {
         }
 
         super.setUp();
+    }
+
+    @Override
+    protected void doPostTearDown() {
+        // the directory is below target, so no @TempDir removes it
+        FileUtil.removeDir(new File(path));
     }
 
     @Test
