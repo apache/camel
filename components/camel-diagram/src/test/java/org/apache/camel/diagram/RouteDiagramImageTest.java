@@ -114,9 +114,11 @@ class RouteDiagramImageTest {
     @Test
     void fitPicksTheMostDetailedLevelThatFits() {
         List<RouteInfo> routes = List.of(orders());
-        int detailed = image("detailed", 0).render(routes, LIGHT).getHeight() / SCALE;
-        int compact = image("compact", 0).render(routes, LIGHT).getHeight() / SCALE;
-        int bare = image("bare", 0).render(routes, LIGHT).getHeight() / SCALE;
+        // the smallest height each level fits in: the font of the machine may make an image of an odd pixel height
+        int detailed = logicalHeight(image("detailed", 0).render(routes, LIGHT));
+        BufferedImage compactImage = image("compact", 0).render(routes, LIGHT);
+        int compact = logicalHeight(compactImage);
+        int bare = logicalHeight(image("bare", 0).render(routes, LIGHT));
 
         assertThat(image("fit", 0).densityOf(routes)).isEqualTo(RouteDensity.DETAILED);
         assertThat(image("fit", detailed).densityOf(routes)).isEqualTo(RouteDensity.DETAILED);
@@ -125,7 +127,11 @@ class RouteDiagramImageTest {
         assertThat(image("fit", bare - 1).densityOf(routes)).isEqualTo(RouteDensity.OVERVIEW);
         // the overview when nothing fits
         assertThat(image("fit", 10).densityOf(routes)).isEqualTo(RouteDensity.OVERVIEW);
-        assertThat(image("fit", compact).render(routes, LIGHT).getHeight()).isEqualTo(compact * SCALE);
+        assertThat(image("fit", compact).render(routes, LIGHT).getHeight()).isEqualTo(compactImage.getHeight());
+    }
+
+    private static int logicalHeight(BufferedImage image) {
+        return (image.getHeight() + SCALE - 1) / SCALE;
     }
 
     @Test

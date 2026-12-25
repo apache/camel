@@ -34,6 +34,7 @@ import org.apache.camel.spi.annotations.Dataformat;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.PatternHelper;
 import org.apache.camel.support.service.ServiceSupport;
+import org.apache.camel.util.IOHelper;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -120,8 +121,15 @@ public final class SnakeYAMLDataFormat extends ServiceSupport implements DataFor
         } else {
             // fallback to InputStream
             InputStream is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
-            Reader r = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
-            return createYaml().loadAs(r, unmarshalObjectType);
+            try {
+                Reader r = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
+                return createYaml().loadAs(r, unmarshalObjectType);
+            } finally {
+                if (is != null && is != body) {
+                    // the type converter gave this stream to this method, so this method closes it
+                    IOHelper.close(is, "input stream");
+                }
+            }
         }
     }
 

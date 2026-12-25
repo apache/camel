@@ -156,6 +156,40 @@ public class MockEndpointTest extends ContextTestSupport {
     }
 
     @Test
+    public void testAscendingMessagesPassWithDecimals() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending(header("price"));
+
+        // both values convert to the Long value 1
+        sendHeader("price", 1.2);
+        sendHeader("price", 1.9);
+
+        resultEndpoint.assertIsSatisfied();
+    }
+
+    @Test
+    public void testDescendingMessagesPassWithDecimals() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsDescending(header("price"));
+
+        sendHeader("price", 1.9);
+        sendHeader("price", 1.2);
+
+        resultEndpoint.assertIsSatisfied();
+    }
+
+    @Test
+    public void testAscendingMessagesFailWithDecimals() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending(header("price"));
+
+        sendHeader("price", 1.9);
+        sendHeader("price", 1.2);
+
+        resultEndpoint.assertIsNotSatisfied("Message 0 has value: 1.9 and message 1 has value: 1.2");
+    }
+
+    @Test
     public void testExpectsBodiesInOrder() throws Exception {
         MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
         resultEndpoint.expectedBodiesReceived(listOfMessages(11, 12, 13, 14, 15));

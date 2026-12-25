@@ -98,7 +98,8 @@ public class InMemoryKeyLifecycleManager implements KeyLifecycleManager {
         }
 
         // Generate new key before deprecating the old one so a failed generation leaves the old key active
-        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
+        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId,
+                KeyAlgorithmSupport.getRotationParameterSpec(algorithm, oldMetadata.getAlgorithm(), getKey(oldKeyId)));
 
         oldMetadata.setStatus(KeyMetadata.KeyStatus.DEPRECATED);
         updateKeyMetadata(oldKeyId, oldMetadata);

@@ -17,6 +17,8 @@
 package org.apache.camel.component.aws.secretsmanager;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.StringJoiner;
 
@@ -375,9 +377,9 @@ public class SecretsManagerProducer extends DefaultProducer {
             } else {
                 throw new IllegalArgumentException("Secret Id must be specified");
             }
-            if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(SecretsManagerConstants.SECRET_REPLICATION_REGIONS))) {
-                String regions = exchange.getIn().getHeader(SecretsManagerConstants.SECRET_REPLICATION_REGIONS, String.class);
-                List<String> regionList = splitList(regions);
+            Object regions = exchange.getIn().getHeader(SecretsManagerConstants.SECRET_REPLICATION_REGIONS);
+            if (ObjectHelper.isNotEmpty(regions)) {
+                List<String> regionList = toStringList(exchange, SecretsManagerConstants.SECRET_REPLICATION_REGIONS);
                 if (regionList.isEmpty()) {
                     throw new IllegalArgumentException("Replica Regions must be specified");
                 }
@@ -436,9 +438,9 @@ public class SecretsManagerProducer extends DefaultProducer {
             request = exchange.getIn().getMandatoryBody(BatchGetSecretValueRequest.class);
         } else {
             BatchGetSecretValueRequest.Builder builder = BatchGetSecretValueRequest.builder();
-            if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(SecretsManagerConstants.SECRET_IDS))) {
-                List<String> secretIds
-                        = splitList(exchange.getIn().getHeader(SecretsManagerConstants.SECRET_IDS, String.class));
+            Object secretIdsHeader = exchange.getIn().getHeader(SecretsManagerConstants.SECRET_IDS);
+            if (ObjectHelper.isNotEmpty(secretIdsHeader)) {
+                List<String> secretIds = toStringList(exchange, SecretsManagerConstants.SECRET_IDS);
                 if (secretIds.isEmpty()) {
                     throw new IllegalArgumentException("Secret Ids must be specified");
                 }
@@ -505,12 +507,32 @@ public class SecretsManagerProducer extends DefaultProducer {
     }
 
     /**
-     * The parts of a comma-separated header value, without the spaces around them, skipping empty parts
+     * The values of a header that holds a list of names, as a Collection, an array or a String separated by commas,
+     * without the spaces around them, skipping null and empty values
      */
-    private static List<String> splitList(String value) {
+    private static List<String> toStringList(Exchange exchange, String headerName) {
+        Object header = exchange.getIn().getHeader(headerName);
+        Collection<?> elements;
+        if (header instanceof Collection<?> collection) {
+            elements = collection;
+        } else if (header instanceof Object[] array) {
+            elements = Arrays.asList(array);
+        } else {
+            // a String, or a value that the type converter turns into text, such as bytes or a stream
+            String text = exchange.getIn().getHeader(headerName, String.class);
+            elements = text != null ? Arrays.asList(text.split(",")) : List.of();
+        }
         List<String> answer = new ArrayList<>();
-        for (String part : value.split(",")) {
-            String trimmed = part.trim();
+        for (Object element : elements) {
+            if (element == null) {
+                continue;
+            }
+            if (element instanceof Collection<?> || element instanceof Object[]) {
+                throw new IllegalArgumentException(
+                        "The " + headerName + " header must be a Collection<String>, a String[] or a String separated"
+                                                   + " by commas, but has an element of type " + element.getClass().getName());
+            }
+            String trimmed = element.toString().trim();
             if (!trimmed.isEmpty()) {
                 answer.add(trimmed);
             }
