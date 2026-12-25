@@ -16,29 +16,45 @@
  */
 package org.apache.camel.component.atom;
 
-import java.text.DateFormat;
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.TemporalAccessor;
 import java.util.Date;
 
-import org.apache.camel.Converter;
-
 /**
- * Date converters.
+ * Parses date-time values found in Atom feeds.
+ * <p>
+ * This class is intentionally not annotated with {@code @Converter}: camel-atom must not register a global
+ * {@code String} to {@link Date} type converter, as that would affect type conversion in the whole Camel
+ * application, far beyond Atom feeds.
  */
-@Converter(generateLoader = true)
 public final class AtomConverter {
 
-    public static final String DATE_PATTERN_NO_TIMEZONE = "yyyy-MM-dd'T'HH:mm:ss";
-
     private AtomConverter() {
-        //Helper class
     }
 
-    @Converter
+    /**
+     * Parses an ISO-8601 date-time such as {@code 2026-01-01T10:00:00+05:00} or {@code 2026-01-01T10:00:00}.
+     * When an offset is present it is honoured; without an offset the value is interpreted in the system default
+     * time zone.
+     */
     public static Date toDate(String text) throws ParseException {
-        DateFormat sdf = new SimpleDateFormat(DATE_PATTERN_NO_TIMEZONE);
-        return sdf.parse(text);
+        try {
+            TemporalAccessor parsed = DateTimeFormatter.ISO_DATE_TIME.parseBest(text, OffsetDateTime::from,
+                    LocalDateTime::from);
+            if (parsed instanceof OffsetDateTime offsetDateTime) {
+                return Date.from(offsetDateTime.toInstant());
+            }
+            LocalDateTime localDateTime = LocalDateTime.from(parsed);
+            return Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
+        } catch (DateTimeParseException e) {
+            ParseException parseException = new ParseException(e.getMessage(), e.getErrorIndex());
+            parseException.initCause(e);
+            throw parseException;
+        }
     }
-
 }
