@@ -69,6 +69,58 @@ public class UriConfigurationTest {
     }
 
     @Test
+    public void testHttpProxyHostWithoutPortFailsEndpointCreation() {
+        Exception e = assertThrows(Exception.class,
+                () -> context.getEndpoint("twitter-search:foo?httpProxyHost=example.com&" + support.getUriTokens()));
+        assertTrue(rootMessage(e).contains("httpProxyPort must be set"), rootMessage(e));
+    }
+
+    @Test
+    public void testHttpProxyUserWithoutPasswordFailsEndpointCreation() {
+        Exception e = assertThrows(Exception.class,
+                () -> context.getEndpoint("twitter-search:foo?httpProxyHost=example.com&httpProxyPort=3338"
+                                          + "&httpProxyUser=test&" + support.getUriTokens()));
+        assertTrue(rootMessage(e).contains("httpProxyPassword must be set"), rootMessage(e));
+    }
+
+    @Test
+    public void testHttpProxyHostOfTheComponentWithoutPortFailsEndpointCreation() {
+        AbstractTwitterComponent twitter = context.getComponent("twitter-timeline", AbstractTwitterComponent.class);
+        twitter.setHttpProxyHost("example.com");
+
+        Exception e = assertThrows(Exception.class,
+                () -> context.getEndpoint("twitter-timeline:home?" + support.getUriTokens()));
+        assertTrue(rootMessage(e).contains("httpProxyPort must be set"), rootMessage(e));
+
+        // the port of the endpoint completes the proxy of the component
+        Endpoint endpoint = context.getEndpoint("twitter-timeline:home?httpProxyPort=3338&" + support.getUriTokens());
+        assertEquals(Integer.valueOf(3338), ((TwitterTimelineEndpoint) endpoint).getProperties().getHttpProxyPort());
+    }
+
+    @Test
+    public void testDistanceMetric() {
+        TwitterSearchEndpoint endpoint = (TwitterSearchEndpoint) context.getEndpoint(
+                "twitter-search:foo?" + support.getUriTokens());
+        assertEquals("km", endpoint.getProperties().getDistanceMetric());
+
+        endpoint = (TwitterSearchEndpoint) context.getEndpoint(
+                "twitter-search:foo?distanceMetric=mi&" + support.getUriTokens());
+        assertEquals("mi", endpoint.getProperties().getDistanceMetric());
+
+        Exception e = assertThrows(Exception.class,
+                () -> context.getEndpoint("twitter-search:foo?distanceMetric=miles&" + support.getUriTokens()));
+        assertTrue(rootMessage(e).contains("distanceMetric must be km or mi, was: miles"), rootMessage(e));
+    }
+
+    private static String rootMessage(Throwable e) {
+        Throwable cause = e;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        return cause.getMessage();
+    }
+
+    @Test
     public void testDirectMessageEndpoint() {
         Endpoint endpoint = context.getEndpoint("twitter-directmessage:foo?" + support.getUriTokens());
         assertTrue(endpoint instanceof TwitterDirectMessageEndpoint,

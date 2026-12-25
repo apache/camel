@@ -30,7 +30,8 @@ public class TwitterConfiguration {
               description = "How the consumer reads. With polling, each poll of the scheduler (see delay) reads the"
                             + " tweets or direct messages (sinceId and filterOld say which ones). With direct, the consumer"
                             + " also reads once when it starts, without a since id, and the scheduler then polls as well,"
-                            + " without starting after sinceId. The producer does not use it.")
+                            + " starting after the newest id of that first read instead of sinceId (twitter-search and"
+                            + " twitter-directmessage only when filterOld is on). The producer does not use it.")
     private EndpointType type = EndpointType.POLLING;
     @UriParam(label = "security", security = "secret",
               description = "The OAuth access token of the Twitter account that the "
@@ -70,7 +71,7 @@ public class TwitterConfiguration {
                             + "greater id are read (the since_id of the Twitter API), for example to resume "
                             + "after a restart. A polling consumer starts from it and then moves on to the "
                             + "newest id it receives: twitter-search sends it as the since id when filterOld is "
-                            + "on, twitter-timeline always sends it (it must be 1 or more), and "
+                            + "on, twitter-timeline sends it when it is 1 or more, and "
                             + "twitter-directmessage drops the direct messages up to it when filterOld is on "
                             + "and it is above 1. The twitter-search producer sends it with every search unless "
                             + "the CamelTwitterSinceId header is set. A direct consumer does not use it.")
@@ -144,9 +145,8 @@ public class TwitterConfiguration {
     private Double radius;
     @UriParam(label = "consumer,advanced", defaultValue = "km", enums = "km,mi",
               description = "The unit of radius in a geographic search: km for kilometers "
-                            + "or mi for miles. Set it together with radius: the twitter-search consumer does "
-                            + "not apply the default km, and the poll fails when it is not set.")
-    private String distanceMetric;
+                            + "or mi for miles. Another value fails the creation of the endpoint.")
+    private String distanceMetric = "km";
     @UriParam(label = "consumer,advanced", defaultValue = "true",
               description = "Whether every Twitter API call of the endpoint asks for the "
                             + "extended mode of tweets (tweet_mode=extended), so that getText() of a tweet "
@@ -168,6 +168,21 @@ public class TwitterConfiguration {
                         || ObjectHelper.isEmpty(accessToken) || ObjectHelper.isEmpty(accessTokenSecret))) {
             throw new IllegalArgumentException(
                     "twitter or all of consumerKey, consumerSecret, accessToken, and accessTokenSecret must be set!");
+        }
+        if (twitter == null && ObjectHelper.isNotEmpty(httpProxyHost)) {
+            // Twitter4J opens the proxy connection with these values only on the first call to the Twitter API
+            if (httpProxyPort == null) {
+                throw new IllegalArgumentException(
+                        "httpProxyPort must be set when httpProxyHost is set (httpProxyHost=" + httpProxyHost + ")");
+            }
+            if (ObjectHelper.isNotEmpty(httpProxyUser) && httpProxyPassword == null) {
+                throw new IllegalArgumentException(
+                        "httpProxyPassword must be set when httpProxyUser is set (httpProxyUser=" + httpProxyUser + ")");
+            }
+        }
+        if (distanceMetric != null && !"km".equals(distanceMetric) && !"mi".equals(distanceMetric)) {
+            throw new IllegalArgumentException(
+                    "distanceMetric must be km or mi, was: " + distanceMetric);
         }
     }
 
@@ -256,7 +271,8 @@ public class TwitterConfiguration {
     /**
      * How the consumer reads. With polling, each poll of the scheduler (see delay) reads the tweets or direct messages
      * (sinceId and filterOld say which ones). With direct, the consumer also reads once when it starts, without a since
-     * id, and the scheduler then polls as well, without starting after sinceId. The producer does not use it.
+     * id, and the scheduler then polls as well, starting after the newest id of that first read instead of sinceId
+     * (twitter-search and twitter-directmessage only when filterOld is on). The producer does not use it.
      */
     public void setType(EndpointType type) {
         this.type = type;
@@ -306,10 +322,10 @@ public class TwitterConfiguration {
     /**
      * The id to start after: only tweets or direct messages with a greater id are read (the since_id of the Twitter
      * API), for example to resume after a restart. A polling consumer starts from it and then moves on to the newest id
-     * it receives: twitter-search sends it as the since id when filterOld is on, twitter-timeline always sends it (it
-     * must be 1 or more), and twitter-directmessage drops the direct messages up to it when filterOld is on and it is
-     * above 1. The twitter-search producer sends it with every search unless the CamelTwitterSinceId header is set. A
-     * direct consumer does not use it.
+     * it receives: twitter-search sends it as the since id when filterOld is on, twitter-timeline sends it when it is 1
+     * or more, and twitter-directmessage drops the direct messages up to it when filterOld is on and it is above 1. The
+     * twitter-search producer sends it with every search unless the CamelTwitterSinceId header is set. A direct
+     * consumer does not use it.
      */
     public void setSinceId(long sinceId) {
         this.sinceId = sinceId;
@@ -459,8 +475,8 @@ public class TwitterConfiguration {
     }
 
     /**
-     * The unit of radius in a geographic search: km for kilometers or mi for miles. Set it together with radius: the
-     * twitter-search consumer does not apply the default km, and the poll fails when it is not set.
+     * The unit of radius in a geographic search: km for kilometers or mi for miles. Another value fails the creation of
+     * the endpoint.
      */
     public void setDistanceMetric(String distanceMetric) {
         this.distanceMetric = distanceMetric;

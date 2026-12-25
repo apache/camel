@@ -5212,3 +5212,13 @@ starts, instead of at the first request-reply message. Remove `replyToType`, or 
 A URI with path segments after the container, such as `azure-storage-blob://account/container/folder/file.txt`, now
 fails at startup; before, the extra segments were silently ignored. Set the blob with the `blobName` option instead. The
 same applies to `azure-storage-datalake` after the file system name (use the `directoryName` and `fileName` options).
+
+=== camel-twitter - incomplete proxy options and an unknown distanceMetric fail at startup
+
+A `twitter-directmessage`, `twitter-search` or `twitter-timeline` endpoint now fails to be created when `httpProxyHost`
+is set without `httpProxyPort`, when `httpProxyUser` is set without `httpProxyPassword`, or when `distanceMetric` is
+not `km` or `mi`. Before, the endpoint started and every call to the Twitter API (or every geographic search) failed.
+
+With `type=direct`, the polls that follow the first read now start after the newest tweet or direct message of that
+first read, so a `twitter-directmessage` consumer with `filterOld` (the default) no longer routes the direct messages
+of the first read a second time.

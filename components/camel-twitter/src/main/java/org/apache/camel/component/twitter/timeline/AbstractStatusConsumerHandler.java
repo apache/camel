@@ -47,7 +47,12 @@ abstract class AbstractStatusConsumerHandler extends AbstractTwitterConsumerHand
 
     @Override
     public List<Exchange> directConsume() throws TwitterException {
-        return TwitterEventType.STATUS.createExchangeList(endpoint, doDirect());
+        List<Status> statusList = doDirect();
+        // the polls that follow read only what is newer than this first read
+        for (Status status : statusList) {
+            setLastIdIfGreater(status.getId());
+        }
+        return TwitterEventType.STATUS.createExchangeList(endpoint, statusList);
     }
 
     protected abstract List<Status> doPoll() throws TwitterException;
