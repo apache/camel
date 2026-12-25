@@ -1948,8 +1948,8 @@ public interface ComponentsBuilderFactory {
     }
     /**
      * Flink (camel-flink)
-     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
-     * a callback that builds the job.
+     * Run Apache Flink DataStream jobs, passing the message body to a callback
+     * that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18

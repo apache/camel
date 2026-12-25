@@ -75,6 +75,10 @@ These rules apply to ALL AI agents working on this codebase.
 - Wait until PR checks are green as they will already catch most trivial issues using less resources.
 - Challenge the code and ensure that it respects all conventions. Check `git log` / `git blame` and the design docs (see
   "Issue Investigation") so a "fix" does not revert a deliberate decision without justification.
+- Flag a PR that adds a new DSL extension (declarations of a feature written beside the routes in YAML, XML or Java, as
+  camel-semantic's questions are), even when it is complete and CI is green. It needs a design doc and agreement on the
+  dev list first: a project decision, not a component decision. See
+  [`design/dsl-extensions.adoc`](design/dsl-extensions.adoc).
 - For Dependabot PRs, either do not review them or do a real review: check for deprecated APIs, removed features, or
   breaking changes in the changelog.
 - Submit the verdict as a **GitHub review**, so it shows up in the review state of the PR. Never post a plain PR comment
@@ -303,7 +307,7 @@ Imports:
 
 Javadoc `@since` tags:
 - New public classes, interfaces, enums and annotations in `core/camel-api`, and new public methods added to existing
-  ones, MUST have a `@since X.Y` tag with the upcoming minor version (e.g. `@since 4.24` for 4.25.0-SNAPSHOT), placed
+  ones, MUST have a `@since X.Y` tag with the upcoming minor version (e.g. `@since 4.25` for 4.25.0-SNAPSHOT), placed
   as the last Javadoc tag.
 
 Commits: `CAMEL-XXXX: Brief description`, referencing JIRA when applicable.
