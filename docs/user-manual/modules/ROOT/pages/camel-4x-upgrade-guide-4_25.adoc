@@ -587,8 +587,9 @@ sent.
 
 The default result type of an XPath expression is `NodeList`. In batch mode, the
 xref:components:eips:resequence-eip.adoc[Resequence EIP] could order such values by their `hashCode`. So the messages
-could leave the Resequencer in any order. The batch Resequencer still compares two values that both convert to a `Long`
-by these `Long` values. Otherwise, it now compares two `NodeList` values by their texts, when both have a text:
+could leave the Resequencer in any order. The batch Resequencer still compares two `NodeList` values that both convert
+to a `Long` by these `Long` values. Otherwise, it now compares two `NodeList` values by their texts, when both have a
+text:
 
 * The text of a `NodeList` of elements is the joined text content of the elements.
   The same holds for a DOM `Element` that is a `NodeList` itself, and a `Document` counts as its root element.
@@ -608,6 +609,22 @@ select the attribute, as in `/order/@id`.
 
 `MockEndpoint.expectsAscending`, `expectsDescending`, `assertMessagesAscending` and `assertMessagesDescending` compare
 the values in the same way. So they can fail for two messages whose `NodeList` values have the same text.
+
+=== camel-core - Resequence EIP and camel-mock: two numbers are compared with their decimals
+
+In batch mode, the xref:components:eips:resequence-eip.adoc[Resequence EIP] took the `Double` values 1.2 and 1.9 as
+equal. It compared their `Long` values, and both are 1. Without `allowDuplicates`, a batch could keep only the first of
+two such messages. With `allowDuplicates`, a batch kept them in their order of arrival.
+
+The batch Resequencer now compares two `Number` values with their decimals, so 1.2 and 1.9 are no longer equal. It
+compares two `String` values, and a number with a `String`, as before. It still compares the `String` values `9.5` and
+`10.5` as texts, and as a text `10.5` is less than `9.5`. To order such values as numbers, convert them in the
+expression, as in `header("price").convertTo(Double.class)`. To ignore the decimals of numbers, convert them to `Long`
+values, as in `header("price").convertTo(Long.class)`.
+
+`MockEndpoint.expectsAscending`, `expectsDescending`, `assertMessagesAscending` and `assertMessagesDescending` compare
+the values in the same way. These checks fail when they compare two equal values, so `expectsAscending` could fail for
+1.2 followed by 1.9. Now 1.2 followed by 1.9 counts as ascending.
 
 === camel-opentelemetry-metrics - a summary value that does not give a number fails the exchange
 
@@ -1324,9 +1341,6 @@ compressed payload that ends with an incomplete frame.
 compare the first two messages with each other. So these checks could pass when only these two messages were in the
 wrong order, or had equal values. The checks no longer skip this pair. So a test that passed with such messages can
 start to fail.
-
-The checks compare two values that both convert to a `Long` by these `Long` values. So the `Double` values 1.2 and 1.9
-count as equal, now for the first two messages too.
 
 === camel-mock - expectedBodyReceived() fails when a predicate is added to it
 
