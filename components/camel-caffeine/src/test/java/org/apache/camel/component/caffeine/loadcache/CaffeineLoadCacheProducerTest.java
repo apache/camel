@@ -78,11 +78,11 @@ public class CaffeineLoadCacheProducerTest extends CaffeineLoadCacheTestSupport 
 
     @Test
     void testCachePutAll() throws Exception {
-        final Map<Integer, Integer> map = new HashMap<>();
-        map.put(1, 1);
-        map.put(2, 2);
-        map.put(3, 3);
-        final Set<Integer> keys = map.keySet().stream().limit(2).collect(Collectors.toSet());
+        final Map<String, Integer> map = new HashMap<>();
+        map.put("1", 1);
+        map.put("2", 2);
+        map.put("3", 3);
+        final Set<String> keys = map.keySet().stream().limit(2).collect(Collectors.toSet());
 
         fluentTemplate().withHeader(CaffeineConstants.ACTION, CaffeineConstants.ACTION_PUT_ALL).withBody(map)
                 .to("direct://start").send();
@@ -125,11 +125,11 @@ public class CaffeineLoadCacheProducerTest extends CaffeineLoadCacheTestSupport 
     @Test
     void testCacheGetAll() throws Exception {
         final Cache<Object, Object> cache = getTestCache();
-        final Map<Integer, Integer> map = new HashMap<>();
-        map.put(1, 1);
-        map.put(2, 2);
-        map.put(3, 3);
-        final Set<Integer> keys = map.keySet().stream().limit(2).collect(Collectors.toSet());
+        final Map<String, Integer> map = new HashMap<>();
+        map.put("1", 1);
+        map.put("2", 2);
+        map.put("3", 3);
+        final Set<String> keys = map.keySet().stream().limit(2).collect(Collectors.toSet());
 
         cache.putAll(map);
 
@@ -178,11 +178,11 @@ public class CaffeineLoadCacheProducerTest extends CaffeineLoadCacheTestSupport 
     @Test
     void testCacheInvalidateAll() throws Exception {
         final Cache<Object, Object> cache = getTestCache();
-        final Map<Integer, Integer> map = new HashMap<>();
-        map.put(1, 1);
-        map.put(2, 2);
-        map.put(3, 3);
-        final Set<Integer> keys = map.keySet().stream().limit(2).collect(Collectors.toSet());
+        final Map<String, Integer> map = new HashMap<>();
+        map.put("1", 1);
+        map.put("2", 2);
+        map.put("3", 3);
+        final Set<String> keys = map.keySet().stream().limit(2).collect(Collectors.toSet());
 
         cache.putAll(map);
 

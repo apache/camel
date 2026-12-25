@@ -5298,3 +5298,18 @@ HEAD of an object stored with SSE-C without the key, and a HEAD of an object not
 
 The presigner of `createDownloadLink` and `createUploadLink` now uses `uriEndpointOverride` only when
 `overrideEndpoint=true`, as the S3 client does.
+
+=== camel-caffeine - the CamelCaffeineKeys header is converted to a Set of keys
+
+The `GET_ALL` and `INVALIDATE_ALL` actions of `caffeine-cache` and `caffeine-loadcache` now take the
+`CamelCaffeineKeys` header as a `Set`, any other `Iterable` or array, or a comma separated `String` of keys. Before,
+a value that did not convert to a `Set` (such as a `String`) made `GET_ALL` fail and made `INVALIDATE_ALL` remove
+every entry of the cache. Now a header of any other type fails the exchange with an `IllegalArgumentException`,
+and `INVALIDATE_ALL` removes every entry only when the header is not set.
+
+The keys of `PUT_ALL`, `GET_ALL` and `INVALIDATE_ALL` are now converted to a `String`, the same way as the
+`CamelCaffeineKey` header of the single-key actions. `PUT_ALL` stores the keys of the `Map` as a `String`, and `GET_ALL`
+and `INVALIDATE_ALL` convert each key of the `CamelCaffeineKeys` header to a `String`. An entry that your application
+put into a shared cache with a key of another type (such as an `Integer`) is no longer found or removed by these
+actions, and the `CacheLoader` of `caffeine-loadcache` gets `String` keys on `GET_ALL`. Use `String` keys for entries
+that routes read or remove.

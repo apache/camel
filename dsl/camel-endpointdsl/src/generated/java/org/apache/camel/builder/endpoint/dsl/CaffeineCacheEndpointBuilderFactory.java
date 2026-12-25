@@ -651,10 +651,12 @@ public interface CaffeineCacheEndpointBuilderFactory {
             return "CamelCaffeineKey";
         }
         /**
-         * The Set of the keys to get for GET_ALL, which gets no entries without
-         * it, and of the keys to invalidate for INVALIDATE_ALL, which
-         * invalidates all the entries without it. AS_MAP sets it to the keys of
-         * the cache.
+         * The keys to get for GET_ALL, which gets no entries without it, and
+         * the keys to invalidate for INVALIDATE_ALL, which invalidates all the
+         * entries without it: a Set, any other Iterable or array, or a comma
+         * separated String of keys. Each key is converted to a String, as the
+         * CamelCaffeineKey header. A value of another type fails the exchange.
+         * AS_MAP sets it to the Set of the keys of the cache.
          * 
          * The option is a: {@code Set} type.
          * 
@@ -667,7 +669,8 @@ public interface CaffeineCacheEndpointBuilderFactory {
         }
         /**
          * The value to store for PUT, or a Map of the entries to store for
-         * PUT_ALL. When not set, the message body is used.
+         * PUT_ALL, whose keys are converted to a String, as the
+         * CamelCaffeineKey header. When not set, the message body is used.
          * 
          * The option is a: {@code } type.
          * 
@@ -679,7 +682,7 @@ public interface CaffeineCacheEndpointBuilderFactory {
             return "CamelCaffeineValue";
         }
         /**
-         * Not set by any action of this component.
+         * The value that PUT has replaced. Not set when the key had no value.
          * 
          * The option is a: {@code } type.
          * 
