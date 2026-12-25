@@ -89,9 +89,9 @@ class ParameterStoreProducerTest {
             assertThat(captor.getValue().names()).containsExactly("/a", "/b", "/c");
         }
     }
-  
-  @Test
-   void putParameterIgnoresTheCaseOfTypeAndTier() throws Exception {
+
+    @Test
+    void putParameterIgnoresTheCaseOfTypeAndTier() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             SsmClient client = Mockito.mock(SsmClient.class);
             ArgumentCaptor<PutParameterRequest> captor = ArgumentCaptor.forClass(PutParameterRequest.class);
@@ -130,8 +130,8 @@ class ParameterStoreProducerTest {
             assertThat(captor.getValue().names()).containsExactly("/a", "/b");
         }
        }
-          
-       @Test
+
+    @Test
     void putParameterAcceptsTheSdkEnumsAsTypeAndTier() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             SsmClient client = Mockito.mock(SsmClient.class);
@@ -201,15 +201,15 @@ class ParameterStoreProducerTest {
                     .hasMessage("Parameter Names must be specified");
             Mockito.verifyNoInteractions(client);
         }
-        }
-         
-        @Test
-          void missingOperationFailsWithClearMessage() throws Exception {
-            try (DefaultCamelContext context = new DefaultCamelContext()) {
-              SsmClient client = Mockito.mock(SsmClient.class);
-              ParameterStoreProducer producer = createProducer(context, client);
-              
-              Exchange exchange = new DefaultExchange(context);
+    }
+
+    @Test
+    void missingOperationFailsWithClearMessage() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            SsmClient client = Mockito.mock(SsmClient.class);
+            ParameterStoreProducer producer = createProducer(context, client);
+
+            Exchange exchange = new DefaultExchange(context);
             exchange.getIn().setHeader(ParameterStoreConstants.PARAMETER_NAME, "myParam");
 
             // used to be a NullPointerException from the switch on a null operation
