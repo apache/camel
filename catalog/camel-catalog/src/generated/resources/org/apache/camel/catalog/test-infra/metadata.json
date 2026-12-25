@@ -678,7 +678,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-google-pubsub",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "emulators",
+  "serviceVersion" : "0.16.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.chatscript.services.ChatScriptInfraService",
