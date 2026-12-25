@@ -18,20 +18,35 @@ package org.apache.camel.component.grpc;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import io.grpc.CallCredentials;
 import io.grpc.Channel;
+import io.grpc.Metadata;
+import io.grpc.stub.AbstractStub;
+import io.grpc.stub.MetadataUtils;
 import io.grpc.stub.StreamObserver;
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
+import org.apache.camel.spi.HeaderFilterStrategy;
 import org.apache.camel.support.ObjectHelper;
 import org.apache.camel.util.ReflectionHelper;
+import org.apache.camel.util.StringHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * GrpcUtils helpers are working with dynamic methods via Camel and Java reflection utilities
  */
 public final class GrpcUtils {
+
+    private static final Logger LOG = LoggerFactory.getLogger(GrpcUtils.class);
 
     private GrpcUtils() {
     }
@@ -96,6 +111,79 @@ public final class GrpcUtils {
         grpcStubWithCreds = ObjectHelper.invokeMethod(callCredsMethod, grpcStub, creds);
 
         return grpcStubWithCreds;
+    }
+
+    /**
+     * The stub that sends the headers of the exchange as the metadata of its calls: a header whose name ends with -bin
+     * as binary metadata and the others as text, each element of a Collection or an array as a value.
+     */
+    public static Object addClientHeaders(Object grpcStub, Exchange exchange, HeaderFilterStrategy headerFilterStrategy) {
+        Metadata metadata = new Metadata();
+        for (Map.Entry<String, Object> header : exchange.getIn().getHeaders().entrySet()) {
+            String name = header.getKey();
+            Object value = header.getValue();
+            if (headerFilterStrategy.applyFilterToCamelHeaders(name, value, exchange)) {
+                continue;
+            }
+            String key = name.toLowerCase(Locale.ROOT);
+            try {
+                if (key.endsWith(Metadata.BINARY_HEADER_SUFFIX)) {
+                    putValues(metadata, Metadata.Key.of(key, Metadata.BINARY_BYTE_MARSHALLER), byte[].class, value, exchange);
+                } else {
+                    putValues(metadata, Metadata.Key.of(key, Metadata.ASCII_STRING_MARSHALLER), String.class, value,
+                            exchange);
+                }
+            } catch (IllegalArgumentException e) {
+                // a message header can have any name, a metadata key only lower case letters, digits, '-', '_' and '.'
+                LOG.debug("Not sending header {} as gRPC metadata, as its name is not a valid metadata key",
+                        StringHelper.removeCRLF(name));
+            }
+        }
+        if (metadata.keys().isEmpty()) {
+            return grpcStub;
+        }
+        return ((AbstractStub<?>) grpcStub).withInterceptors(MetadataUtils.newAttachHeadersInterceptor(metadata));
+    }
+
+    private static <T> void putValues(Metadata metadata, Metadata.Key<T> key, Class<T> type, Object value, Exchange exchange) {
+        Collection<?> values = value instanceof Collection<?> collection
+                ? collection : value instanceof Object[] array ? Arrays.asList(array) : Collections.singletonList(value);
+        for (Object element : values) {
+            T converted = exchange.getContext().getTypeConverter().convertTo(type, exchange, element);
+            if (converted != null) {
+                metadata.put(key, converted);
+            }
+        }
+    }
+
+    /**
+     * Sets the metadata of a call as headers of the exchange: binary (-bin) metadata as byte[] and the others as
+     * String, and a List for metadata with several values.
+     */
+    public static void setHeadersFromMetadata(Metadata metadata, Exchange exchange, HeaderFilterStrategy headerFilterStrategy) {
+        if (metadata == null) {
+            // outside the gRPC context of a call, such as on a thread of a custom BindableServiceFactory
+            return;
+        }
+        for (String name : metadata.keys()) {
+            Iterable<?> values;
+            try {
+                values = name.endsWith(Metadata.BINARY_HEADER_SUFFIX)
+                        ? metadata.getAll(Metadata.Key.of(name, Metadata.BINARY_BYTE_MARSHALLER))
+                        : metadata.getAll(Metadata.Key.of(name, Metadata.ASCII_STRING_MARSHALLER));
+            } catch (IllegalArgumentException e) {
+                // the server only rejects names with upper case, a client can send other invalid ones
+                LOG.debug("Not setting gRPC metadata {} as header, as its name is not a valid metadata key",
+                        StringHelper.removeCRLF(name));
+                continue;
+            }
+            List<Object> list = new ArrayList<>();
+            values.forEach(list::add);
+            Object value = list.size() == 1 ? list.get(0) : list;
+            if (!headerFilterStrategy.applyFilterToExternalHeaders(name, value, exchange)) {
+                exchange.getIn().setHeader(name, value);
+            }
+        }
     }
 
     @SuppressWarnings("rawtypes")
