@@ -5165,3 +5165,9 @@ The `event` consumer no longer routes the events that existed before it started.
 GitHub still returned for the repository (up to 300 events of the last 90 days) on the first poll after each start or
 restart. It now routes only the events that arrive after it started, as the `pullRequest`, `pullRequestComment` and
 `tag` consumers do. Set the new `startFromBeginning=true` option to keep the old behaviour.
+
+=== camel-aws-secrets-manager - replicateSecretToRegions uses every region
+
+The `replicateSecretToRegions` operation now replicates the secret to every region of the
+`CamelAwsSecretsManagerSecretReplicationRegions` header. Before, only the last region of a comma-separated list was
+sent to Secrets Manager.
