@@ -19,6 +19,7 @@ package org.apache.camel.main.download;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.camel.impl.engine.SimpleCamelContext;
 import org.junit.jupiter.api.Test;
@@ -81,6 +82,36 @@ public class DependencyDownloaderPropertiesFunctionResolverTest {
     void runDownloadsHashicorpVaultForHashicorpFunction() {
         assertTrue(resolveAndRecordDownloads(false, false, "hashicorp").contains(HASHICORP),
                 "run must auto-download camel-hashicorp-vault for the hashicorp function");
+    }
+
+    @Test
+    void runDownloadsCamelSqlForSqlFunction() {
+        // CAMEL-28296: {{sql:dbPassword}} was read as the property sql with the default value dbPassword
+        assertEquals(List.of("org.apache.camel:camel-sql"), resolveAndRecordDownloads(false, false, "sql"));
+    }
+
+    @Test
+    void runDownloadsTheJarOfTheOtherFunctions() {
+        // CAMEL-28296: these functions were not downloaded either
+        Map<String, String> functions = Map.of(
+                "configmap-binary", "camel-kubernetes",
+                "secret-binary", "camel-kubernetes",
+                "aws-parameterstore", "camel-aws-parameter-store",
+                "cyberark", "camel-cyberark-vault",
+                "ibm", "camel-ibm-secrets-manager");
+        functions.forEach((function, artifactId) -> assertEquals(List.of("org.apache.camel:" + artifactId),
+                resolveAndRecordDownloads(false, false, function), function));
+    }
+
+    @Test
+    void exportDownloadsCamelSqlForSqlFunction() {
+        assertEquals(List.of("org.apache.camel:camel-sql"), resolveAndRecordDownloads(true, false, "sql"));
+    }
+
+    @Test
+    void aFunctionOfCamelDownloadsNothing() {
+        assertEquals(List.of(), resolveAndRecordDownloads(false, false, "env"));
+        assertEquals(List.of(), resolveAndRecordDownloads(false, false, "bean"));
     }
 
     @Test

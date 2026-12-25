@@ -71,11 +71,25 @@ class OpenFgaServerBatchCheckTest extends CamelTestSupport {
         assertThat(out.getMessage().getBody(List.class))
                 .containsExactly("document:budget", "document:roadmap", "document:roadmap");
         assertThat(out.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(true);
+        assertThat(out.getMessage().getHeader(OpenFgaConstants.STORE_ID)).isEqualTo("01HQMVAJXYZ0000000000000");
         verify(client, never()).clientBatchCheck(anyList(), any());
         ArgumentCaptor<ClientBatchCheckRequest> captor = ArgumentCaptor.captor();
         verify(client).batchCheck(captor.capture(), any());
         assertThat(captor.getValue().getChecks()).extracting(item -> item.getCorrelationId())
                 .containsExactly("0", "1", "2", "3");
+    }
+
+    @Test
+    void setsTheStoreIdWithADenyVerdict() throws Exception {
+        when(client.batchCheck(any(), any())).thenReturn(CompletableFuture.completedFuture(new ClientBatchCheckResponse(
+                List.of(result("0", false)))));
+
+        Exchange out = request("", List.of("document:secret"));
+
+        assertThat(out.getException()).isNull();
+        assertThat(out.getMessage().getBody(List.class)).isEmpty();
+        assertThat(out.getMessage().getHeader(OpenFgaConstants.ALLOWED)).isEqualTo(false);
+        assertThat(out.getMessage().getHeader(OpenFgaConstants.STORE_ID)).isEqualTo("01HQMVAJXYZ0000000000000");
     }
 
     @Test

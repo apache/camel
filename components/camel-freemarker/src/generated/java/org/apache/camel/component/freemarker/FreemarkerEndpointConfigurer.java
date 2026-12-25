@@ -31,7 +31,7 @@ public class FreemarkerEndpointConfigurer extends PropertyConfigurerSupport impl
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "templateupdatedelay":
-        case "templateUpdateDelay": target.setTemplateUpdateDelay(property(camelContext, int.class, value)); return true;
+        case "templateUpdateDelay": target.setTemplateUpdateDelay(property(camelContext, java.lang.Integer.class, value)); return true;
         default: return false;
         }
     }
@@ -50,7 +50,7 @@ public class FreemarkerEndpointConfigurer extends PropertyConfigurerSupport impl
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
         case "templateupdatedelay":
-        case "templateUpdateDelay": return int.class;
+        case "templateUpdateDelay": return java.lang.Integer.class;
         default: return null;
         }
     }

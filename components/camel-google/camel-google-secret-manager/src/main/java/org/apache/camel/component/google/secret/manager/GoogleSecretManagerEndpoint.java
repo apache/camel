@@ -126,9 +126,8 @@ public class GoogleSecretManagerEndpoint extends DefaultEndpoint implements Endp
 
     @Override
     public String getServiceUrl() {
-        if (ObjectHelper.isNotEmpty(
-                ObjectHelper.isNotEmpty(configuration.getProject()) && ObjectHelper.isNotEmpty(configuration.getClient()))) {
-            return getServiceProtocol() + ":" + configuration.getProject() + ":" + configuration.getClient();
+        if (ObjectHelper.isNotEmpty(configuration.getProject())) {
+            return getServiceProtocol() + ":" + configuration.getProject();
         }
         return null;
     }

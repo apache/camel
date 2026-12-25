@@ -33,12 +33,15 @@ import org.apache.hc.core5.http.io.HttpClientResponseHandler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class SplunkHECProducerTest {
@@ -97,6 +100,22 @@ public class SplunkHECProducerTest {
         RuntimeCamelException thrown = assertThrows(RuntimeCamelException.class, () -> producer.process(exchange));
         assertTrue(thrown.getMessage().contains("Splunk HEC request failed"));
         assertTrue(thrown.getMessage().contains("Server is busy"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testAuthorizationHeader() throws Exception {
+        CloseableHttpClient mockClient = createMockClient(200, "OK", "{\"text\":\"Success\",\"code\":0}");
+        injectHttpClient(producer, mockClient);
+
+        Exchange exchange = new DefaultExchange(camelContext);
+        exchange.getIn().setBody("test event");
+        producer.process(exchange);
+
+        ArgumentCaptor<HttpPost> request = ArgumentCaptor.forClass(HttpPost.class);
+        verify(mockClient).execute(request.capture(), any(HttpClientResponseHandler.class));
+        assertEquals("Splunk 11111111-1111-1111-1111-111111111111",
+                request.getValue().getFirstHeader("Authorization").getValue());
     }
 
     @SuppressWarnings("unchecked")

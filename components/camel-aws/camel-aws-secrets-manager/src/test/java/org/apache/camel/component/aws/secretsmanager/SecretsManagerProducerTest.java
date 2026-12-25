@@ -32,22 +32,32 @@ import software.amazon.awssdk.services.secretsmanager.model.BatchGetSecretValueR
 import software.amazon.awssdk.services.secretsmanager.model.BatchGetSecretValueResponse;
 import software.amazon.awssdk.services.secretsmanager.model.CreateSecretRequest;
 import software.amazon.awssdk.services.secretsmanager.model.CreateSecretResponse;
+import software.amazon.awssdk.services.secretsmanager.model.DeleteSecretRequest;
+import software.amazon.awssdk.services.secretsmanager.model.DeleteSecretResponse;
 import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueRequest;
 import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueResponse;
+import software.amazon.awssdk.services.secretsmanager.model.ListSecretsRequest;
+import software.amazon.awssdk.services.secretsmanager.model.ListSecretsResponse;
 import software.amazon.awssdk.services.secretsmanager.model.PutSecretValueRequest;
 import software.amazon.awssdk.services.secretsmanager.model.PutSecretValueResponse;
+import software.amazon.awssdk.services.secretsmanager.model.ReplicaRegionType;
+import software.amazon.awssdk.services.secretsmanager.model.ReplicateSecretToRegionsRequest;
+import software.amazon.awssdk.services.secretsmanager.model.ReplicateSecretToRegionsResponse;
 import software.amazon.awssdk.services.secretsmanager.model.SecretValueEntry;
 import software.amazon.awssdk.services.secretsmanager.model.UpdateSecretRequest;
 import software.amazon.awssdk.services.secretsmanager.model.UpdateSecretResponse;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -198,6 +208,148 @@ public class SecretsManagerProducerTest extends CamelTestSupport {
         assertTrue(msg.contains("b"), msg);
         assertTrue(msg.contains("ResourceNotFoundException"), msg);
         assertTrue(msg.contains("Secrets Manager can't find the specified secret."), msg);
+    }
+
+    @Test
+    public void updateSecretWithoutBodyUpdatesOnlyTheDescription() {
+        when(client.updateSecret(any(UpdateSecretRequest.class))).thenReturn(UpdateSecretResponse.builder().build());
+
+        for (String uri : List.of("direct:text", "direct:binary")) {
+            Exchange exchange = template.send(uri, e -> {
+                e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.updateSecret);
+                e.getIn().setHeader(SecretsManagerConstants.SECRET_ID, "test");
+                e.getIn().setHeader(SecretsManagerConstants.SECRET_DESCRIPTION, "new description");
+            });
+            assertNull(exchange.getException());
+        }
+
+        ArgumentCaptor<UpdateSecretRequest> captor = ArgumentCaptor.forClass(UpdateSecretRequest.class);
+        verify(client, times(2)).updateSecret(captor.capture());
+        for (UpdateSecretRequest request : captor.getAllValues()) {
+            assertEquals("new description", request.description());
+            assertNull(request.secretString());
+            assertNull(request.secretBinary());
+        }
+    }
+
+    @Test
+    public void updateSecretWithoutBodyAndDescriptionFails() {
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.updateSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_ID, "test");
+        });
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(exchange.getException().getMessage().contains(SecretsManagerConstants.SECRET_DESCRIPTION),
+                exchange.getException().getMessage());
+        verify(client, never()).updateSecret(any(UpdateSecretRequest.class));
+    }
+
+    @Test
+    public void deleteSecretWithForceDeletionTextTrueDeletesWithoutRecovery() {
+        when(client.deleteSecret(any(DeleteSecretRequest.class))).thenReturn(DeleteSecretResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.deleteSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_ID, "test");
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_FORCE_DELETION, "true");
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<DeleteSecretRequest> captor = ArgumentCaptor.forClass(DeleteSecretRequest.class);
+        verify(client).deleteSecret(captor.capture());
+        assertEquals(Boolean.TRUE, captor.getValue().forceDeleteWithoutRecovery());
+    }
+
+    @Test
+    public void deleteSecretWithANonBooleanForceDeletionHeaderFailsWithAClearMessage() {
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.deleteSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_ID, "test");
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_FORCE_DELETION, "yes");
+        });
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        String msg = exchange.getException().getMessage();
+        assertTrue(msg.contains(SecretsManagerConstants.SECRET_FORCE_DELETION), msg);
+        assertTrue(msg.contains("yes"), msg);
+        verify(client, never()).deleteSecret(any(DeleteSecretRequest.class));
+    }
+
+    @Test
+    public void batchGetSecretTrimsTheSecretIdsAndSkipsEmptyOnes() {
+        when(client.batchGetSecretValue(any(BatchGetSecretValueRequest.class)))
+                .thenReturn(BatchGetSecretValueResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, " a, b ,,");
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<BatchGetSecretValueRequest> captor = ArgumentCaptor.forClass(BatchGetSecretValueRequest.class);
+        verify(client).batchGetSecretValue(captor.capture());
+        assertEquals(List.of("a", "b"), captor.getValue().secretIdList());
+    }
+
+    @Test
+    public void batchGetSecretWithOnlyCommasSaysTheSecretIdsAreMissing() {
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.batchGetSecret);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_IDS, " , ");
+        });
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertEquals("Secret Ids must be specified", exchange.getException().getMessage());
+        verify(client, never()).batchGetSecretValue(any(BatchGetSecretValueRequest.class));
+    }
+
+    @Test
+    public void replicateSecretToRegionsTrimsTheRegionsAndSkipsEmptyOnes() {
+        when(client.replicateSecretToRegions(any(ReplicateSecretToRegionsRequest.class)))
+                .thenReturn(ReplicateSecretToRegionsResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.replicateSecretToRegions);
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_ID, "test");
+            e.getIn().setHeader(SecretsManagerConstants.SECRET_REPLICATION_REGIONS, "eu-west-1, us-east-1 ,");
+        });
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<ReplicateSecretToRegionsRequest> captor
+                = ArgumentCaptor.forClass(ReplicateSecretToRegionsRequest.class);
+        verify(client).replicateSecretToRegions(captor.capture());
+        assertEquals(List.of("eu-west-1", "us-east-1"),
+                captor.getValue().addReplicaRegions().stream().map(ReplicaRegionType::region).toList());
+    }
+
+    @Test
+    public void listSecretsReadsAndSetsTheNextToken() {
+        when(client.listSecrets(any(ListSecretsRequest.class)))
+                .thenReturn(ListSecretsResponse.builder().nextToken("page-3").build())
+                .thenReturn(ListSecretsResponse.builder().build());
+
+        Exchange exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.listSecrets);
+            e.getIn().setHeader(SecretsManagerConstants.NEXT_TOKEN, "page-2");
+        });
+        assertNull(exchange.getException());
+        assertEquals("page-3", exchange.getMessage().getHeader(SecretsManagerConstants.NEXT_TOKEN));
+        assertEquals(Boolean.TRUE, exchange.getMessage().getHeader(SecretsManagerConstants.IS_TRUNCATED));
+
+        // the last page has no next token
+        exchange = template.send("direct:text", e -> {
+            e.getIn().setHeader(SecretsManagerConstants.OPERATION, SecretsManagerOperations.listSecrets);
+            e.getIn().setHeader(SecretsManagerConstants.NEXT_TOKEN, "page-3");
+        });
+        assertNull(exchange.getException());
+        assertNull(exchange.getMessage().getHeader(SecretsManagerConstants.NEXT_TOKEN));
+        assertFalse(exchange.getMessage().getHeader(SecretsManagerConstants.IS_TRUNCATED, Boolean.class));
+
+        ArgumentCaptor<ListSecretsRequest> captor = ArgumentCaptor.forClass(ListSecretsRequest.class);
+        verify(client, times(2)).listSecrets(captor.capture());
+        assertEquals("page-2", captor.getAllValues().get(0).nextToken());
+        assertEquals("page-3", captor.getAllValues().get(1).nextToken());
     }
 
     @Test

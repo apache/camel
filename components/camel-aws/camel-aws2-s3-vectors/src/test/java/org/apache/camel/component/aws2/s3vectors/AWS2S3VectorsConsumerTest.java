@@ -21,6 +21,7 @@ import java.util.List;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.ScheduledPollConsumerScheduler;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
@@ -31,6 +32,9 @@ import software.amazon.awssdk.services.s3vectors.model.QueryVectorsResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class AWS2S3VectorsConsumerTest {
@@ -137,6 +141,53 @@ class AWS2S3VectorsConsumerTest {
             assertThatThrownBy(consumer::start)
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("consumerMetadataFilter");
+        }
+    }
+
+    @Test
+    void consumerChecksTheIndexNameBeforeTheSchedulerStarts() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            S3VectorsClient client = Mockito.mock(S3VectorsClient.class);
+            ScheduledPollConsumerScheduler scheduler = Mockito.mock(ScheduledPollConsumerScheduler.class);
+            context.getRegistry().bind("client", client);
+            context.getRegistry().bind("recordingScheduler", scheduler);
+            context.start();
+
+            AWS2S3VectorsEndpoint endpoint = context.getEndpoint(
+                    "aws2-s3-vectors://test-bucket?s3VectorsClient=#client&consumerQueryVector=0.1,0.2"
+                                                                 + "&scheduler=#recordingScheduler",
+                    AWS2S3VectorsEndpoint.class);
+            AWS2S3VectorsConsumer consumer = (AWS2S3VectorsConsumer) endpoint.createConsumer(exchange -> {
+            });
+
+            assertThatThrownBy(consumer::start)
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("vectorIndexName");
+            verify(scheduler, never()).scheduleTask(any());
+            verify(scheduler, never()).startScheduler();
+        }
+    }
+
+    @Test
+    void consumerRejectsAQueryVectorWithAValueThatIsNotANumber() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            S3VectorsClient client = Mockito.mock(S3VectorsClient.class);
+            context.getRegistry().bind("client", client);
+            context.start();
+
+            AWS2S3VectorsEndpoint endpoint = context.getEndpoint(
+                    "aws2-s3-vectors://test-bucket?vectorIndexName=test-index&s3VectorsClient=#client"
+                                                                 + "&consumerQueryVector=0.1,abc,0.3&startScheduler=false",
+                    AWS2S3VectorsEndpoint.class);
+            AWS2S3VectorsConsumer consumer = (AWS2S3VectorsConsumer) endpoint.createConsumer(exchange -> {
+            });
+
+            // a skipped value would give the query vector the wrong dimension, and every poll would fail
+            assertThatThrownBy(consumer::start)
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("consumerQueryVector")
+                    .hasMessageContaining("'abc'");
+            verify(client, never()).queryVectors(any(QueryVectorsRequest.class));
         }
     }
 }

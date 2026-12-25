@@ -141,6 +141,44 @@ public interface GitHub2EndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether the consumer routes the items that already exist when it
+         * starts (true), or only the ones that arrive after it started (false).
+         * Used by the event, pullRequest, pullRequestComment and tag consumers
+         * (the commit consumer uses startingSha). Applies again each time the
+         * consumer starts.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param startFromBeginning the value to set
+         * @return the dsl builder
+         */
+        default GitHub2EndpointConsumerBuilder startFromBeginning(boolean startFromBeginning) {
+            doSetProperty("startFromBeginning", startFromBeginning);
+            return this;
+        }
+        /**
+         * Whether the consumer routes the items that already exist when it
+         * starts (true), or only the ones that arrive after it started (false).
+         * Used by the event, pullRequest, pullRequestComment and tag consumers
+         * (the commit consumer uses startingSha). Applies again each time the
+         * consumer starts.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param startFromBeginning the value to set
+         * @return the dsl builder
+         */
+        default GitHub2EndpointConsumerBuilder startFromBeginning(String startFromBeginning) {
+            doSetProperty("startFromBeginning", startFromBeginning);
+            return this;
+        }
+        /**
          * Where the commit consumer starts: last routes only the commits that
          * are pushed after the consumer started, beginning routes up to the 100
          * newest commits of the branch on the first poll, and a commit SHA
@@ -971,7 +1009,8 @@ public interface GitHub2EndpointBuilderFactory {
         }
         /**
          * The state of the commit status that the pullRequestState producer
-         * creates. GitHub rejects the request when it is not set.
+         * creates. Required by the pullRequestState producer: it fails to start
+         * when the state is not set or unknown.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1288,9 +1327,10 @@ public interface GitHub2EndpointBuilderFactory {
             return "CamelGitHubPullRequest";
         }
         /**
-         * The id of a comment to reply to. Not used: the pullRequestComment
-         * producer always adds a new comment to the conversation of the pull
-         * request.
+         * The id of a review comment (a comment on the code) of the pull
+         * request to reply to. When it is set, the pullRequestComment producer
+         * replies to that review comment; otherwise it adds a comment to the
+         * conversation of the pull request.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -1401,7 +1441,7 @@ public interface GitHub2EndpointBuilderFactory {
          * repository and creation time; getPayload(Class) gives the payload of
          * the event.
          * 
-         * The option is a: {@code org.kohsuke.github.GHEventPayload} type.
+         * The option is a: {@code org.kohsuke.github.GHEventInfo} type.
          * 
          * Group: consumer
          * 

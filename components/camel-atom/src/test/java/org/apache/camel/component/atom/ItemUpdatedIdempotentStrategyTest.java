@@ -16,17 +16,12 @@
  */
 package org.apache.camel.component.atom;
 
-import java.text.ParseException;
-import java.util.Date;
-import java.util.Optional;
-
+import com.apptasticsoftware.rssreader.DateTime;
 import com.apptasticsoftware.rssreader.Item;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
 
 public class ItemUpdatedIdempotentStrategyTest {
 
@@ -35,96 +30,61 @@ public class ItemUpdatedIdempotentStrategyTest {
      * an RSS item is valid based on its updated or published date in relation to the previously processed item.
      */
 
+    private static Item item(String id, String updated, String published) {
+        Item item = new Item(new DateTime());
+        item.setGuid(id);
+        item.setUpdated(updated);
+        item.setPubDate(published);
+        return item;
+    }
+
     @Test
-    void testValidEntryWithNewerUpdatedDate() throws ParseException {
-        // Arrange
+    void testValidEntryWithNewerUpdatedDate() {
         ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
-        Item item = Mockito.mock(Item.class);
 
-        Date olderUpdate = AtomConverter.toDate("2023-01-01T00:00:00Z");
-        Date newerUpdate = AtomConverter.toDate("2023-02-01T00:00:00Z");
-        when(item.getUpdated()).thenReturn(Optional.of("2023-02-01T00:00:00Z"));
-
-        // Act and Assert
-        assertTrue(strategy.isValidItem(item));
-        when(item.getUpdated()).thenReturn(Optional.of("2023-01-01T00:00:00Z"));
-        assertFalse(strategy.isValidItem(item));
+        assertTrue(strategy.isValidItem(item("urn:entry:2", "2023-02-01T00:00:00Z", null)));
+        assertFalse(strategy.isValidItem(item("urn:entry:1", "2023-01-01T00:00:00Z", null)));
     }
 
     @Test
     void testValidEntryWithPubDateFallback() {
-        // Arrange
         ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
-        Item item = Mockito.mock(Item.class);
 
-        when(item.getUpdated()).thenReturn(Optional.empty());
-        when(item.getPubDate()).thenReturn(Optional.of("2023-03-01T00:00:00Z"));
-
-        // Act and Assert
-        assertTrue(strategy.isValidItem(item));
-
-        when(item.getPubDate()).thenReturn(Optional.of("2023-01-01T00:00:00Z"));
-        assertFalse(strategy.isValidItem(item));
+        assertTrue(strategy.isValidItem(item("urn:entry:2", null, "2023-03-01T00:00:00Z")));
+        assertFalse(strategy.isValidItem(item("urn:entry:1", null, "2023-01-01T00:00:00Z")));
     }
 
     @Test
     void testValidEntryWithNoDatesAvailable() {
-        // Arrange
-        Item item = Mockito.mock(Item.class);
-        when(item.getUpdated()).thenReturn(Optional.empty());
-        when(item.getPubDate()).thenReturn(Optional.empty());
-
         ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
 
-        // Act and Assert
-        assertTrue(strategy.isValidItem(item));
+        assertTrue(strategy.isValidItem(item("urn:entry:1", null, null)));
     }
 
     @Test
     void testEntryWithInvalidDateString() {
-        // Arrange
-        Item item = Mockito.mock(Item.class);
-        when(item.getUpdated()).thenReturn(Optional.of("invalid-date"));
-        when(item.getPubDate()).thenReturn(Optional.of("invalid-date"));
-
         ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
 
-        // Act
-        boolean isValid = strategy.isValidItem(item);
-
-        // Assert
-        assertTrue(isValid);
+        assertTrue(strategy.isValidItem(item("urn:entry:1", "invalid-date", "invalid-date")));
+        // an entry without a date that can be parsed is always routed
+        assertTrue(strategy.isValidItem(item("urn:entry:1", "invalid-date", "invalid-date")));
     }
 
     @Test
-    void testEntryWithEqualDate() throws ParseException {
-        // Arrange
-        Item item1 = Mockito.mock(Item.class);
-        Item item2 = Mockito.mock(Item.class);
+    void testEntryWithEqualDate() {
         ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
 
-        Date date = AtomConverter.toDate("2023-01-01T00:00:00Z");
-        when(item1.getUpdated()).thenReturn(Optional.of("2023-01-01T00:00:00Z"));
-        when(item2.getUpdated()).thenReturn(Optional.of("2023-01-01T00:00:00Z"));
-
-        // Act and Assert
         // First item is valid
-        assertTrue(strategy.isValidItem(item1));
-
-        // Second item is invalid because it has the same updated date
-        assertFalse(strategy.isValidItem(item2));
+        assertTrue(strategy.isValidItem(item(null, "2023-01-01T00:00:00Z", null)));
+        // Second item without an id is invalid because it has the same updated date
+        assertFalse(strategy.isValidItem(item(null, "2023-01-01T00:00:00Z", null)));
     }
 
     @Test
     void testEntriesWithEqualDateAndDifferentIds() {
-        Item item1 = Mockito.mock(Item.class);
-        Item item2 = Mockito.mock(Item.class);
+        Item item1 = item("urn:entry:1", "2023-01-01T00:00:00Z", null);
+        Item item2 = item("urn:entry:2", "2023-01-01T00:00:00Z", null);
         ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
-
-        when(item1.getUpdated()).thenReturn(Optional.of("2023-01-01T00:00:00Z"));
-        when(item1.getGuid()).thenReturn(Optional.of("urn:entry:1"));
-        when(item2.getUpdated()).thenReturn(Optional.of("2023-01-01T00:00:00Z"));
-        when(item2.getGuid()).thenReturn(Optional.of("urn:entry:2"));
 
         // two entries with the same date are both new
         assertTrue(strategy.isValidItem(item1));
@@ -137,16 +97,11 @@ public class ItemUpdatedIdempotentStrategyTest {
 
     @Test
     void testEntriesWithEqualDateAndNoIdAreDistinguishedByTheirLink() {
-        Item item1 = Mockito.mock(Item.class);
-        Item item2 = Mockito.mock(Item.class);
+        Item item1 = item(null, "2023-01-01T00:00:00Z", null);
+        item1.setLink("https://example.com/entry/1");
+        Item item2 = item(null, "2023-01-01T00:00:00Z", null);
+        item2.setLink("https://example.com/entry/2");
         ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
-
-        when(item1.getUpdated()).thenReturn(Optional.of("2023-01-01T00:00:00Z"));
-        when(item1.getGuid()).thenReturn(Optional.empty());
-        when(item1.getLink()).thenReturn(Optional.of("https://example.com/entry/1"));
-        when(item2.getUpdated()).thenReturn(Optional.of("2023-01-01T00:00:00Z"));
-        when(item2.getGuid()).thenReturn(Optional.empty());
-        when(item2.getLink()).thenReturn(Optional.of("https://example.com/entry/2"));
 
         // without an atom:id, two entries with the same date and different links are both new
         assertTrue(strategy.isValidItem(item1));
@@ -155,5 +110,43 @@ public class ItemUpdatedIdempotentStrategyTest {
         // and both were routed already
         assertFalse(strategy.isValidItem(item1));
         assertFalse(strategy.isValidItem(item2));
+    }
+
+    @Test
+    void testTimeZoneOffsetIsCompared() {
+        ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
+
+        assertTrue(strategy.isValidItem(item("urn:entry:1", "2024-01-01T10:00:00Z", null)));
+        // 09:30 at UTC-1 is 10:30 UTC, so this entry is newer
+        assertTrue(strategy.isValidItem(item("urn:entry:2", "2024-01-01T09:30:00-01:00", null)));
+        // 11:00 at UTC+2 is 09:00 UTC, so this entry is older
+        assertFalse(strategy.isValidItem(item("urn:entry:3", "2024-01-01T11:00:00+02:00", null)));
+    }
+
+    @Test
+    void testSameInstantInAnotherTimeZoneIsTheSameDate() {
+        ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
+
+        assertTrue(strategy.isValidItem(item("urn:entry:1", "2024-01-01T10:00:00Z", null)));
+        // the same entry with the same instant written with another offset was routed already
+        assertFalse(strategy.isValidItem(item("urn:entry:1", "2024-01-01T12:00:00+02:00", null)));
+    }
+
+    @Test
+    void testRfc822Dates() {
+        ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
+
+        assertTrue(strategy.isValidItem(item("urn:entry:2", null, "Tue, 02 Jan 2024 10:00:00 GMT")));
+        // an older entry with an RFC 822 date is skipped, it was routed on every poll before
+        assertFalse(strategy.isValidItem(item("urn:entry:1", null, "Mon, 01 Jan 2024 10:00:00 GMT")));
+        assertFalse(strategy.isValidItem(item("urn:entry:2", null, "Tue, 02 Jan 2024 10:00:00 GMT")));
+    }
+
+    @Test
+    void testDateOnlyValues() {
+        ItemUpdatedIdempotentStrategy strategy = new ItemUpdatedIdempotentStrategy();
+
+        assertTrue(strategy.isValidItem(item("urn:entry:2", "2024-01-02", null)));
+        assertFalse(strategy.isValidItem(item("urn:entry:1", "2024-01-01", null)));
     }
 }

@@ -41,13 +41,16 @@ public class PullRequestConsumer extends AbstractGitHub2Consumer {
 
     @Override
     protected void doStart() throws Exception {
-        super.doStart();
-
-        LOG.info("GitHub PullRequestConsumer: Indexing current pull requests...");
-        List<GHPullRequest> pullRequests = getRepository().getPullRequests(GHIssueState.OPEN);
-        if (!pullRequests.isEmpty()) {
-            lastOpenPullRequest = pullRequests.get(0).getNumber();
+        // start from clean, and index before super.doStart() starts the scheduler, so no poll runs before the index
+        lastOpenPullRequest = 0;
+        if (!getEndpoint().isStartFromBeginning()) {
+            LOG.info("GitHub PullRequestConsumer: Indexing current pull requests...");
+            List<GHPullRequest> pullRequests = getRepository().getPullRequests(GHIssueState.OPEN);
+            if (!pullRequests.isEmpty()) {
+                lastOpenPullRequest = pullRequests.get(0).getNumber();
+            }
         }
+        super.doStart();
     }
 
     @Override

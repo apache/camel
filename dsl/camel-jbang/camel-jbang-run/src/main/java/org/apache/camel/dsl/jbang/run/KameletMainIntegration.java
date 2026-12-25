@@ -24,6 +24,8 @@ import java.nio.file.Paths;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -50,6 +52,18 @@ final class KameletMainIntegration implements RunningIntegration {
      * routes/orders/order.yml. It only names a few files the run did not load, so it does not walk a large tree.
      */
     private static final int YML_HINT_DEPTH = 3;
+
+    /** The code of a Java source without comments, strings, text blocks and characters, which declare nothing. */
+    private static final Pattern NOT_CODE = Pattern.compile(
+            "//[^\\n]*|/\\*.*?\\*/|\"\"\"(\\\\.|[^\\\\])*?\"\"\"|\"(\\\\.|[^\"\\\\\\n])*\"|'(\\\\.|[^'\\\\\\n])*'",
+            Pattern.DOTALL);
+    /** A main method: with String[], String... or String x[] args, or the main() of a compact source file. */
+    private static final Pattern MAIN_METHOD = Pattern.compile(
+            "\\bvoid\\s+main\\s*\\(\\s*(?:(?:final\\s+)?String\\s*(?:(?:\\[\\s*]|\\.\\.\\.)\\s*\\w+|\\s\\w+\\s*\\[\\s*])\\s*)?\\)");
+    /** A class that extends RouteBuilder or EndpointRouteBuilder, which camel run loads. */
+    private static final Pattern ROUTE_BUILDER = Pattern.compile("\\bextends\\s+(?:[\\w.]+\\.)?(?:Endpoint)?RouteBuilder\\b");
+    /** Larger Java sources are not read for the hint about main methods. */
+    private static final long MAIN_HINT_MAX_SIZE = 1024 * 1024;
 
     /**
      * The exit code of a run that failed, such as one without routes: CliExitCode.FAILURE of camel-jbang-core.
@@ -191,39 +205,83 @@ final class KameletMainIntegration implements RunningIntegration {
     }
 
     /**
-     * Why the run has no routes, with the YAML files it did not load: the YAML DSL reads .yaml files, not .yml ones.
+     * Why the run has no routes, with the YAML files it did not load (the YAML DSL reads .yaml files, not .yml ones),
+     * and the Java files with a main method, which camel run does not call (CAMEL-28762).
      */
     static String noRoutesMessage(RunRequest request) {
         String where = request.sourceDir != null ? request.sourceDir : String.join(", ", request.files);
         String answer = where.isEmpty() ? "No routes found" : "No routes found in: " + where;
-        List<String> yml = ymlFiles(request);
+        List<String> yml = sourceFiles(request, KameletMainIntegration::isYml, f -> true);
         if (!yml.isEmpty()) {
             answer += " (a YAML DSL file ends with .yaml, such as routes.camel.yaml, so these are not loaded: "
                       + String.join(", ", yml) + ")";
         }
+        List<String> main = sourceFiles(request, name -> name.endsWith(".java"), KameletMainIntegration::hasMainOnly);
+        if (!main.isEmpty()) {
+            answer += " (camel run does not call the main method of: " + String.join(", ", main)
+                      + "; put the routes in a class that extends RouteBuilder or EndpointRouteBuilder)";
+        }
         return answer;
     }
 
-    private static List<String> ymlFiles(RunRequest request) {
+    /**
+     * A few of the files of the run with the given name: the files given, or the files of the source folder and two
+     * levels of subfolders, without hidden folders and target.
+     */
+    private static List<String> sourceFiles(RunRequest request, Predicate<String> name, Predicate<Path> content) {
         List<String> answer = new ArrayList<>();
         if (request.sourceDir != null) {
             Path dir = Paths.get(request.sourceDir);
             try (Stream<Path> files = Files.walk(dir, YML_HINT_DEPTH)) {
-                files.filter(f -> isYml(f.getFileName().toString()) && Files.isRegularFile(f))
+                files.filter(f -> name.test(f.getFileName().toString()) && Files.isRegularFile(f))
                         .filter(f -> !hidden(dir.relativize(f)))
+                        .sorted()
+                        .filter(content)
                         .map(f -> dir.relativize(f).toString().replace('\\', '/'))
-                        .sorted().limit(5).forEach(answer::add);
+                        .limit(5).forEach(answer::add);
             } catch (IOException | UncheckedIOException e) {
                 // only a hint
             }
         } else {
             for (String file : request.files) {
-                if (isYml(FileUtil.stripPath(file))) {
+                if (name.test(FileUtil.stripPath(file)) && content.test(localFile(file))) {
                     answer.add(file);
                 }
             }
         }
         return answer;
+    }
+
+    /**
+     * The file of a route given by its path, or null for a route that is no local file, such as one on GitHub.
+     */
+    private static Path localFile(String file) {
+        try {
+            Path answer = Paths.get(file);
+            return Files.isRegularFile(answer) ? answer : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Whether a Java source has a main method and no class that extends RouteBuilder: the routes of such a class, if
+     * any, are added in its main method, which camel run does not call.
+     */
+    static boolean hasMainOnly(Path file) {
+        if (file == null) {
+            return false;
+        }
+        try {
+            if (Files.size(file) > MAIN_HINT_MAX_SIZE) {
+                return false;
+            }
+            String code = NOT_CODE.matcher(Files.readString(file)).replaceAll(" ");
+            return MAIN_METHOD.matcher(code).find() && !ROUTE_BUILDER.matcher(code).find();
+        } catch (IOException | RuntimeException e) {
+            // only a hint
+            return false;
+        }
     }
 
     private static boolean isYml(String name) {

@@ -16,12 +16,17 @@
  */
 package org.apache.camel.component.flink;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.flink.api.common.RuntimeExecutionMode;
+import org.apache.flink.configuration.Configuration;
+import org.apache.flink.configuration.PipelineOptions;
 import org.apache.flink.core.execution.CheckpointingMode;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
@@ -37,7 +42,9 @@ public class DataStreamFlinkProducer extends DefaultProducer {
     private static final Logger LOG = LoggerFactory.getLogger(DataStreamFlinkProducer.class);
 
     private final ReentrantLock lock = new ReentrantLock();
-    private volatile boolean environmentConfigured = false;
+    // the environments that the endpoint options are applied to (weak keys, compared by identity as
+    // StreamExecutionEnvironment does not override equals), so a DataStream of another environment is configured too
+    private final Set<StreamExecutionEnvironment> configuredEnvironments = Collections.newSetFromMap(new WeakHashMap<>());
 
     public DataStreamFlinkProducer(FlinkEndpoint endpoint) {
         super(endpoint);
@@ -47,13 +54,14 @@ public class DataStreamFlinkProducer extends DefaultProducer {
     public void process(Exchange exchange) throws Exception {
         DataStream ds = resolveDataStream(exchange);
 
-        // Configure environment on first use when DataStream is available
-        if (!environmentConfigured && ds != null) {
+        // Configure the environment of the DataStream on its first use
+        if (ds != null) {
+            StreamExecutionEnvironment env = ds.getExecutionEnvironment();
             lock.lock();
             try {
-                if (!environmentConfigured) {
+                if (!configuredEnvironments.contains(env)) {
                     configureStreamExecutionEnvironment(ds);
-                    environmentConfigured = true;
+                    configuredEnvironments.add(env);
                 }
             } finally {
                 lock.unlock();
@@ -115,15 +123,11 @@ public class DataStreamFlinkProducer extends DefaultProducer {
         StreamExecutionEnvironment env = dataStream.getExecutionEnvironment();
 
         // Configure execution mode (BATCH, STREAMING, AUTOMATIC)
+        // (the values are validated when the endpoint is initialized)
         if (getEndpoint().getExecutionMode() != null) {
-            try {
-                RuntimeExecutionMode mode = RuntimeExecutionMode.valueOf(getEndpoint().getExecutionMode());
-                env.setRuntimeMode(mode);
-                LOG.info("Set Flink runtime execution mode to: {}", mode);
-            } catch (IllegalArgumentException e) {
-                LOG.warn("Invalid execution mode '{}'. Valid values are: STREAMING, BATCH, AUTOMATIC",
-                        getEndpoint().getExecutionMode());
-            }
+            RuntimeExecutionMode mode = RuntimeExecutionMode.valueOf(getEndpoint().getExecutionMode());
+            env.setRuntimeMode(mode);
+            LOG.info("Set Flink runtime execution mode to: {}", mode);
         }
 
         // Configure parallelism
@@ -145,14 +149,9 @@ public class DataStreamFlinkProducer extends DefaultProducer {
 
             // Configure checkpointing mode
             if (getEndpoint().getCheckpointingMode() != null) {
-                try {
-                    CheckpointingMode mode = CheckpointingMode.valueOf(getEndpoint().getCheckpointingMode());
-                    env.getCheckpointConfig().setCheckpointingConsistencyMode(mode);
-                    LOG.info("Set checkpointing mode to: {}", mode);
-                } catch (IllegalArgumentException e) {
-                    LOG.warn("Invalid checkpointing mode '{}'. Valid values are: EXACTLY_ONCE, AT_LEAST_ONCE",
-                            getEndpoint().getCheckpointingMode());
-                }
+                CheckpointingMode mode = CheckpointingMode.valueOf(getEndpoint().getCheckpointingMode());
+                env.getCheckpointConfig().setCheckpointingConsistencyMode(mode);
+                LOG.info("Set checkpointing mode to: {}", mode);
             }
 
             // Configure checkpoint timeout
@@ -168,6 +167,14 @@ public class DataStreamFlinkProducer extends DefaultProducer {
                 LOG.info("Set min pause between checkpoints to: {} ms",
                         getEndpoint().getMinPauseBetweenCheckpoints());
             }
+        }
+
+        // Configure the job name, used when the job is executed without a name
+        if (getEndpoint().getJobName() != null) {
+            Configuration configuration = new Configuration();
+            configuration.set(PipelineOptions.NAME, getEndpoint().getJobName());
+            env.configure(configuration);
+            LOG.info("Set Flink job name to: {}", getEndpoint().getJobName());
         }
 
         LOG.debug("StreamExecutionEnvironment configuration completed");

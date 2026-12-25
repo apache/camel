@@ -23,6 +23,8 @@ public class ZooKeeperEndpointConfigurer extends PropertyConfigurerSupport imple
         case "backoff": target.getConfiguration().setBackoff(property(camelContext, long.class, value)); return true;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
+        case "connecttimeout":
+        case "connectTimeout": target.getConfiguration().setConnectTimeout(property(camelContext, int.class, value)); return true;
         case "create": target.getConfiguration().setCreate(property(camelContext, boolean.class, value)); return true;
         case "createmode":
         case "createMode": target.getConfiguration().setCreateMode(property(camelContext, java.lang.String.class, value)); return true;
@@ -48,6 +50,8 @@ public class ZooKeeperEndpointConfigurer extends PropertyConfigurerSupport imple
         case "backoff": return long.class;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
+        case "connecttimeout":
+        case "connectTimeout": return int.class;
         case "create": return boolean.class;
         case "createmode":
         case "createMode": return java.lang.String.class;
@@ -74,6 +78,8 @@ public class ZooKeeperEndpointConfigurer extends PropertyConfigurerSupport imple
         case "backoff": return target.getConfiguration().getBackoff();
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
+        case "connecttimeout":
+        case "connectTimeout": return target.getConfiguration().getConnectTimeout();
         case "create": return target.getConfiguration().isCreate();
         case "createmode":
         case "createMode": return target.getConfiguration().getCreateMode();

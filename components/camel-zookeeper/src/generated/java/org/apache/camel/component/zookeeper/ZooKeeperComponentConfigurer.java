@@ -33,6 +33,8 @@ public class ZooKeeperComponentConfigurer extends PropertyConfigurerSupport impl
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
         case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.zookeeper.ZooKeeperConfiguration.class, value)); return true;
+        case "connecttimeout":
+        case "connectTimeout": getOrCreateConfiguration(target).setConnectTimeout(property(camelContext, int.class, value)); return true;
         case "create": getOrCreateConfiguration(target).setCreate(property(camelContext, boolean.class, value)); return true;
         case "createmode":
         case "createMode": getOrCreateConfiguration(target).setCreateMode(property(camelContext, java.lang.String.class, value)); return true;
@@ -57,6 +59,8 @@ public class ZooKeeperComponentConfigurer extends PropertyConfigurerSupport impl
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
         case "configuration": return org.apache.camel.component.zookeeper.ZooKeeperConfiguration.class;
+        case "connecttimeout":
+        case "connectTimeout": return int.class;
         case "create": return boolean.class;
         case "createmode":
         case "createMode": return java.lang.String.class;
@@ -82,6 +86,8 @@ public class ZooKeeperComponentConfigurer extends PropertyConfigurerSupport impl
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
         case "configuration": return target.getConfiguration();
+        case "connecttimeout":
+        case "connectTimeout": return getOrCreateConfiguration(target).getConnectTimeout();
         case "create": return getOrCreateConfiguration(target).isCreate();
         case "createmode":
         case "createMode": return getOrCreateConfiguration(target).getCreateMode();

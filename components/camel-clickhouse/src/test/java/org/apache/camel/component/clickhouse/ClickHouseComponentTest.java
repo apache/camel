@@ -125,6 +125,46 @@ class ClickHouseComponentTest extends CamelTestSupport {
     }
 
     @Test
+    void sslUpgradesHttpSchemeCaseInsensitively() {
+        ClickHouseEndpoint endpoint = context.getEndpoint(
+                "clickhouse://db?ssl=true&serverUrl=HTTP://clickhouse:8443", ClickHouseEndpoint.class);
+
+        assertThat(endpoint.resolveEndpointUrl()).isEqualTo("https://clickhouse:8443");
+        assertThat(endpoint.getClient()).isNotNull();
+    }
+
+    @Test
+    void sslKeepsHttpsSchemeCaseInsensitively() {
+        ClickHouseEndpoint endpoint = context.getEndpoint(
+                "clickhouse://db?ssl=true&serverUrl=HTTPS://clickhouse:8443", ClickHouseEndpoint.class);
+
+        assertThat(endpoint.resolveEndpointUrl()).isEqualTo("HTTPS://clickhouse:8443");
+        assertThat(endpoint.getClient()).isNotNull();
+    }
+
+    @Test
+    void sslResolvesEndpointUrl() {
+        ClickHouseEndpoint endpoint = new ClickHouseEndpoint("clickhouse://db", null);
+        endpoint.setServerUrl("http://clickhouse:8443");
+        assertThat(endpoint.resolveEndpointUrl()).isEqualTo("http://clickhouse:8443");
+
+        endpoint.setSsl(true);
+        assertThat(endpoint.resolveEndpointUrl()).isEqualTo("https://clickhouse:8443");
+        endpoint.setServerUrl("https://clickhouse:8443");
+        assertThat(endpoint.resolveEndpointUrl()).isEqualTo("https://clickhouse:8443");
+        endpoint.setServerUrl("clickhouse:8443");
+        assertThat(endpoint.resolveEndpointUrl()).isEqualTo("https://clickhouse:8443");
+    }
+
+    @Test
+    void plainHttpPortIsDetected() {
+        assertThat(ClickHouseEndpoint.hasPlainHttpPort("https://clickhouse:8123")).isTrue();
+        assertThat(ClickHouseEndpoint.hasPlainHttpPort("https://clickhouse:8123/path")).isTrue();
+        assertThat(ClickHouseEndpoint.hasPlainHttpPort("https://clickhouse:8443")).isFalse();
+        assertThat(ClickHouseEndpoint.hasPlainHttpPort("https://clickhouse")).isFalse();
+    }
+
+    @Test
     void emptyPathIsRejected() {
         assertThatThrownBy(() -> context.getEndpoint("clickhouse:?" + URL, ClickHouseEndpoint.class))
                 .isInstanceOf(ResolveEndpointFailedException.class)
