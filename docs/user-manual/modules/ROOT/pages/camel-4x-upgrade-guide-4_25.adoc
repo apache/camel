@@ -4804,3 +4804,14 @@ With a least-privilege policy that grants only the sending or writing actions, t
 The `splittingPolicy` option is now labelled as a producer option, as only the producer splits a message. In the
 Endpoint DSL the `splittingPolicy` method moved to the producer builder, so a consumer endpoint built with it no
 longer compiles: remove it from the consumer, where it had no effect.
+
+=== camel-huaweicloud-iam - the client is created when the producer starts
+
+The `hwcloud-iam` producer now creates its IAM client when it starts, not when the first message arrives. A route
+with missing credentials (`accessKey`, `secretKey` or `serviceKeys`), or with a `region` that the Huawei Cloud SDK does
+not know for IAM, now fails at startup. When it creates the client, the Huawei Cloud SDK calls IAM to look up the
+account ID, so wrong credentials, or an IAM that cannot be reached, now also fail at startup. An `iamClient` set on
+the endpoint is used as is.
+
+The `proxyHost` option without a `proxyPort` above 0 now fails at startup with an `IllegalArgumentException`. Before,
+the proxy was not used, and IAM was called directly.
