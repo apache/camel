@@ -16,8 +16,8 @@
  */
 package org.apache.camel.component.huaweicloud.dms.models;
 
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 
 /**
  * Class to combine parameters which can be passed through exchange properties and endpoint parameters to avoid checking
@@ -156,7 +156,10 @@ public class ClientConfigurations {
 
     public Collection<String> getAvailableZonesAsList() {
         if (availableZones != null) {
-            return List.of(availableZones.split(","));
+            return Arrays.stream(availableZones.split(","))
+                    .map(String::trim)
+                    .filter(zone -> !zone.isEmpty())
+                    .toList();
         } else {
             return null;
         }

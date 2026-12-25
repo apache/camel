@@ -2578,6 +2578,7 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteAttribute(jo, "ignoreFirstRecord", def.getIgnoreFirstRecord(), "true");
         doWriteAttribute(jo, "allowShortLines", def.getAllowShortLines(), null);
         doWriteAttribute(jo, "ignoreExtraColumns", def.getIgnoreExtraColumns(), null);
+        doWriteAttribute(jo, "failOnError", def.getFailOnError(), null);
         doWriteAttribute(jo, "textQualifier", def.getTextQualifier(), null);
         doWriteAttribute(jo, "parserFactory", def.getParserFactory(), null);
         return jo;

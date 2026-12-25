@@ -112,7 +112,7 @@ public class ExecutableJavaProgram {
         // sleep returns(observed on Windows XP)
         int t = 0;
         System.out.println("Sleeping every " + String.valueOf(sleepInterval) + " ms");
-        for (; t < SLEEP_TIME % sleepInterval; t += sleepInterval) {
+        for (; t < SLEEP_TIME; t += sleepInterval) {
             Thread.sleep(sleepInterval);
         }
 

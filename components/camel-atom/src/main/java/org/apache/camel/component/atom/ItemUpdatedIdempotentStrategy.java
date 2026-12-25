@@ -16,11 +16,12 @@
  */
 package org.apache.camel.component.atom;
 
-import java.text.ParseException;
-import java.util.Date;
+import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import com.apptasticsoftware.rssreader.Item;
 import org.slf4j.Logger;
@@ -32,16 +33,17 @@ import org.slf4j.LoggerFactory;
 public class ItemUpdatedIdempotentStrategy implements AtomIdempotentStrategy {
 
     private static final Logger LOG = LoggerFactory.getLogger(ItemUpdatedIdempotentStrategy.class);
-    private Date lastUpdate;
+    private Instant lastUpdate;
     // the ids of the entries routed with the date lastUpdate: another entry with the same date is a new entry
     private final Set<String> lastUpdateIds = new HashSet<>();
 
     @Override
     public boolean isValidItem(Item item) {
-        Date updated = toDate(item.getUpdated());
+        // the dates as the feed reader parses them, with their time zone offset
+        Instant updated = toInstant(item::getUpdatedAsZonedDateTime);
         if (updated == null) {
             // never been updated so get published date
-            updated = toDate(item.getPubDate());
+            updated = toInstant(item::getPubDateAsZonedDateTime);
         }
         if (updated == null) {
             LOG.debug("No updated time for entry so assuming its valid: entry=[{}]", item);
@@ -50,7 +52,7 @@ public class ItemUpdatedIdempotentStrategy implements AtomIdempotentStrategy {
         String id = idOf(item);
         if (lastUpdate != null) {
             // we need to skip the latest updated entry
-            if (lastUpdate.after(updated)) {
+            if (lastUpdate.isAfter(updated)) {
                 LOG.debug("Entry is older than lastupdate=[{}], no valid entry=[{}]", lastUpdate, item);
                 return false;
             }
@@ -78,11 +80,11 @@ public class ItemUpdatedIdempotentStrategy implements AtomIdempotentStrategy {
         return item.getGuid().or(item::getLink).orElse(null);
     }
 
-    private Date toDate(Optional<String> dateString) {
+    private static Instant toInstant(Supplier<Optional<ZonedDateTime>> date) {
         try {
-            return AtomConverter.toDate(dateString.orElse(null));
-        } catch (NullPointerException | ParseException e) {
-            LOG.debug("Failed to parse date string: {}", dateString, e);
+            return date.get().map(ZonedDateTime::toInstant).orElse(null);
+        } catch (RuntimeException e) {
+            LOG.debug("Failed to parse the date of the entry", e);
             return null;
         }
     }

@@ -8816,6 +8816,17 @@ Allows for lines to be longer than expected and ignores the extra characters. De
             </xs:documentation>
           </xs:annotation>
         </xs:attribute>
+        <xs:attribute name="failOnError" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited line with
+an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the result. The lines that
+allowShortLines pads and ignoreExtraColumns truncates are not errors. Default value: false
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
         <xs:attribute name="textQualifier" type="xs:string">
           <xs:annotation>
             <xs:documentation xml:lang="en">

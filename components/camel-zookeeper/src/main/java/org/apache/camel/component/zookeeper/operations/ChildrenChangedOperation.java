@@ -24,7 +24,9 @@ import org.apache.zookeeper.data.Stat;
 
 /**
  * <code>ChildrenChangedOperation</code> is an watch driven operation. It will wait for an watched event indicating that
- * the children associated with a given node have been modified before retrieving the changed list.
+ * the children associated with a given node have been modified before retrieving the changed list. The watch also fires
+ * when the node itself is deleted: the operation then completes without a listing (a null result), so that a consumer
+ * that repeats goes back to waiting for the node to exist instead of waiting for good on a watch that is used up.
  */
 public class ChildrenChangedOperation extends FutureEventDrivenOperation<List<String>> {
 
@@ -35,7 +37,7 @@ public class ChildrenChangedOperation extends FutureEventDrivenOperation<List<St
     }
 
     public ChildrenChangedOperation(ZooKeeper connection, String znode, boolean getChangedListing) {
-        super(connection, znode, EventType.NodeChildrenChanged);
+        super(connection, znode, EventType.NodeChildrenChanged, EventType.NodeDeleted);
         this.getChangedListing = getChangedListing;
     }
 
@@ -47,7 +49,11 @@ public class ChildrenChangedOperation extends FutureEventDrivenOperation<List<St
 
     @Override
     public OperationResult<List<String>> getResult() {
-        return getChangedListing ? new GetChildrenOperation(connection, node).getResult() : null;
+        if (!getChangedListing || EventType.NodeDeleted.equals(getWatchedEvent().getType())) {
+            // the node was deleted: there are no children to list
+            return null;
+        }
+        return new GetChildrenOperation(connection, node).getResult();
     }
 
     @Override

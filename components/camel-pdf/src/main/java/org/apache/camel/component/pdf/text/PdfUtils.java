@@ -18,6 +18,8 @@ package org.apache.camel.component.pdf.text;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 import org.apache.camel.component.pdf.PdfConfiguration;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -42,7 +44,26 @@ public final class PdfUtils {
             // a Type0 font belongs to the document it is embedded in, so it is loaded for each document
             return PDType0Font.load(document, new ByteArrayInputStream(fontFile));
         }
-        return new PDType1Font(Standard14Fonts.FontName.valueOf(pdfConfiguration.getFont()));
+        return new PDType1Font(toStandardFont(pdfConfiguration.getFont()));
+    }
+
+    /**
+     * The standard font of the font option.
+     *
+     * @throws IllegalArgumentException when the name is not one of the 14 standard fonts
+     */
+    public static Standard14Fonts.FontName toStandardFont(String font) {
+        if (font != null) {
+            for (Standard14Fonts.FontName name : Standard14Fonts.FontName.values()) {
+                if (name.name().equals(font)) {
+                    return name;
+                }
+            }
+        }
+        throw new IllegalArgumentException(
+                String.format("Unknown font %s: use one of %s, or the fontFile option", font,
+                        Arrays.stream(Standard14Fonts.FontName.values()).map(Enum::name)
+                                .collect(Collectors.joining(", "))));
     }
 
     public static float getAverageFontHeight(PDFont font, float fontSize) throws IOException {

@@ -64,7 +64,30 @@ class LanguageLimitsTest {
         assertThat(calculation("jsonpath", "$.items[*].qty.sum()")).isNull();
         assertThat(calculation("simple", "${body[lines]}")).isNull();
         assertThat(calculation("simple", "${body} matches regex '.*'")).isNull();
-        assertThat(calculation("simple", "${round(3 * 12.5, 2)}")).isNull();
+    }
+
+    /** CAMEL-28826: arithmetic of numbers inside a simple function; there is no list to sum, so no groovy sum. */
+    @Test
+    void simpleHasNoArithmeticOfNumbers() {
+        assertThat(calculation("simple", "${round(3 * 12.5, 2)}"))
+                .isEqualTo("simple has no arithmetic operators (+ - * /), so 3 * 12.5 is not calculated: groovy can,"
+                           + " such as 3 * 12.5 (evaluate it with language groovy; in a route, a groovy expression"
+                           + " computes it)");
+        assertThat(calculation("simple", "${round(3 * 12.5 + 1 * 20.0, 2)}")).contains("so 3 * 12.5 is not calculated");
+        assertThat(calculation("simple", "${sum(3*12.5, 1*20.0)}")).contains("so 3*12.5 is not calculated");
+        assertThat(calculation("simple", "${abs(10 - 4)}")).contains("so 10 - 4 is not calculated");
+        assertThat(calculation("simple", "${floor(7 / 2)}")).contains("so 7 / 2 is not calculated");
+        assertThat(calculation("simple", "${round(3 * 12.5, 2)}")).doesNotContain(".sum {");
+
+        // not a calculation: numbers as arguments, a negative number, an exponent, a date, plain text
+        assertThat(calculation("simple", "${sum(${body},-2)}")).isNull();
+        assertThat(calculation("simple", "${sum(1,-2)}")).isNull();
+        assertThat(calculation("simple", "${round(1.4072709914313566E-8,4)}")).isNull();
+        assertThat(calculation("simple", "${date:now:yyyy-MM-dd}")).isNull();
+        assertThat(calculation("simple", "${random(18,50)}")).isNull();
+        assertThat(calculation("simple", "Order 2026-12-23 has 3 * 2 items")).isNull();
+        assertThat(calculation("simple", "${header.from} 10-20 ${header.to}")).isNull();
+        assertThat(calculation("jsonpath", "$.a[1-2]")).isNull();
     }
 
     @Test

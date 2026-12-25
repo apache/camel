@@ -70,12 +70,12 @@ public interface LdapEndpointBuilderFactory {
          * size limit, such as 1000 entries in Active Directory). The producer
          * reads all the pages and returns all the entries in one list. The
          * control is sent as critical, so a server that does not support paging
-         * fails the search. Paging needs a DirContext bean that is an
-         * LdapContext, such as an InitialLdapContext; the DirContext that the
-         * component creates from a Hashtable or Map bean is not one, and the
-         * exchange fails with an IllegalArgumentException. When not set, the
-         * producer does one search without paging, which fails with a
-         * SizeLimitExceededException when the server size limit is reached.
+         * fails the search. With a Hashtable or Map bean, the component creates
+         * an InitialLdapContext; a DirContext bean must be an LdapContext, such
+         * as an InitialLdapContext, or the exchange fails with an
+         * IllegalArgumentException. When not set, the producer does one search
+         * without paging, which fails with a SizeLimitExceededException when
+         * the server size limit is reached.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -95,12 +95,12 @@ public interface LdapEndpointBuilderFactory {
          * size limit, such as 1000 entries in Active Directory). The producer
          * reads all the pages and returns all the entries in one list. The
          * control is sent as critical, so a server that does not support paging
-         * fails the search. Paging needs a DirContext bean that is an
-         * LdapContext, such as an InitialLdapContext; the DirContext that the
-         * component creates from a Hashtable or Map bean is not one, and the
-         * exchange fails with an IllegalArgumentException. When not set, the
-         * producer does one search without paging, which fails with a
-         * SizeLimitExceededException when the server size limit is reached.
+         * fails the search. With a Hashtable or Map bean, the component creates
+         * an InitialLdapContext; a DirContext bean must be an LdapContext, such
+         * as an InitialLdapContext, or the exchange fails with an
+         * IllegalArgumentException. When not set, the producer does one search
+         * without paging, which fails with a SizeLimitExceededException when
+         * the server size limit is reached.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -117,10 +117,8 @@ public interface LdapEndpointBuilderFactory {
         /**
          * Comma-separated list of the attribute names to return in each entry
          * of the result, such as uid,cn (the returning attributes of the
-         * SearchControls). Do not put spaces around the commas, as each name is
-         * sent to the server as given, and the server ignores a name it does
-         * not know. When not set, the server returns all the user attributes of
-         * each entry.
+         * SearchControls). Spaces around the names are removed. When not set,
+         * the server returns all the user attributes of each entry.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

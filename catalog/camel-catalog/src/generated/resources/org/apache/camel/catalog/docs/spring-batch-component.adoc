@@ -59,7 +59,7 @@ include::partial$component-endpoint-headers.adoc[]
 == Usage
 
 When the Spring Batch component receives the message, it triggers the job
-execution. The job runs with the first
+execution. The job runs with `JobLauncher.run(job, jobParameters)` of the first
 `org.springframework.batch.core.launch.JobLauncher` of:
 
 * the `jobLauncher` option of the endpoint, such as `jobLauncher=#myJobLauncher`.
@@ -67,13 +67,29 @@ execution. The job runs with the first
 * the single `JobLauncher` bean of the registry.
 
 When none of these gives a `JobLauncher` (also when the registry has more than one, and none of them is named
-`jobLauncher`), the endpoint fails to start.
+`jobLauncher`), the endpoint fails to start. A `JobOperator` is also a `JobLauncher` in Spring Batch 6, so a
+`JobOperator` bean of the registry (such as the `jobOperator` that Spring Boot registers) is found this way, and runs
+the job with `JobLauncher.run`.
+
+When the `jobOperator` option is set, on the endpoint (such as `jobOperator=#myJobOperator`) or on the component, the
+job is started with `JobOperator.start(job, jobParameters)` of that
+`org.springframework.batch.core.launch.JobOperator` instead. The `jobOperator` of the endpoint comes first, then the
+`jobLauncher` of the endpoint, then the `jobOperator` of the component, then the `jobLauncher` of the component. The
+`jobOperator` option is only used when it is set: it is not autowired, and a `JobOperator` bean of the registry is not
+used as `jobOperator`.
+
+IMPORTANT: `JobOperator.start` of Spring Batch ignores the job parameters (the message headers) of a job that has a
+`JobParametersIncrementer`, and starts the next instance of that job instead (Spring Batch logs a warning).
+`JobLauncher.run` uses the job parameters of the message.
+
+NOTE: `JobLauncher` is deprecated for removal in Spring Batch 6, and so is the `jobLauncher` option. Use `jobOperator`
+instead.
 
 The registry is the one of the `CamelContext`. The beans of a Spring application context, such as the `jobOperator`
-(a `JobLauncher`) that `@EnableBatchProcessing` registers, are only in it when Camel runs in that Spring application
-context (Camel Spring Boot or camel-spring).
+that `@EnableBatchProcessing` registers, are only in it when Camel runs in that Spring application context (Camel
+Spring Boot or camel-spring).
 
-All headers found in the message are passed to the `JobLauncher` as job
+All headers found in the message are passed to the job as job
 parameters. `Long`, `Double` and `java.util.Date` values are
 added as such to the `org.springframework.batch.core.job.parameters.JobParametersBuilder`,
 other data types are converted to Strings. Headers with a `null` value are
@@ -121,7 +137,7 @@ YAML::
 ----
 ====
 
-Triggering the Spring Batch job execution with the `JobLauncher` set
+Triggering the Spring Batch job execution with the `JobOperator` set
 explicitly.
 
 [tabs]
@@ -131,7 +147,7 @@ Java::
 [source,java]
 ----
 from("direct:startBatch")
-    .to("spring-batch:myJob?jobLauncher=#myJobLauncher");
+    .to("spring-batch:myJob?jobOperator=#myJobOperator");
 ----
 
 XML::
@@ -140,7 +156,7 @@ XML::
 ----
 <route>
   <from uri="direct:startBatch"/>
-  <to uri="spring-batch:myJob?jobLauncher=#myJobLauncher"/>
+  <to uri="spring-batch:myJob?jobOperator=#myJobOperator"/>
 </route>
 ----
 
@@ -155,12 +171,12 @@ YAML::
         - to:
             uri: spring-batch:myJob
             parameters:
-              jobLauncher: "#myJobLauncher"
+              jobOperator: "#myJobOperator"
 ----
 ====
 
 The `JobExecution` instance returned by the
-`JobLauncher` becomes the body of the message; the headers stay as they were.
+`JobOperator` (or `JobLauncher`) becomes the body of the message; the headers stay as they were.
 You can use the `JobExecution` instance to perform some operations using the Spring Batch API directly.
 
 ._Java-only: accessing JobExecution from MockEndpoint_

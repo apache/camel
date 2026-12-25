@@ -35,6 +35,8 @@ import javax.xml.stream.XMLResolver;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.stream.XMLStreamWriter;
+import javax.xml.stream.util.EventReaderDelegate;
+import javax.xml.stream.util.StreamReaderDelegate;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
 
@@ -150,11 +152,21 @@ public class StaxConverter {
         }
     }
 
+    /**
+     * Creates a reader of the file. This converter opens the file, so closing the reader closes the file.
+     */
     @Converter(order = 8)
     public XMLStreamReader createXMLStreamReader(File file, Exchange exchange)
             throws XMLStreamException, FileNotFoundException {
         // same as from a stream (the encoding of the xml declaration is used unless the exchange has a charset)
-        return createXMLStreamReader(new FileInputStream(file), exchange);
+        InputStream in = new FileInputStream(file);
+        try {
+            return new FileStreamReader(createXMLStreamReader(in, exchange), in);
+        } catch (XMLStreamException | RuntimeException e) {
+            // there is no reader that closes the file
+            IOHelper.close(in);
+            throw e;
+        }
     }
 
     @Converter(order = 9)
@@ -202,10 +214,20 @@ public class StaxConverter {
         }
     }
 
+    /**
+     * Creates a reader of the file. This converter opens the file, so closing the reader closes the file.
+     */
     @Converter(order = 13)
     public XMLEventReader createXMLEventReader(File file, Exchange exchange) throws XMLStreamException, FileNotFoundException {
         // same as from a stream (the encoding of the xml declaration is used unless the exchange has a charset)
-        return createXMLEventReader(new FileInputStream(file), exchange);
+        InputStream in = new FileInputStream(file);
+        try {
+            return new FileEventReader(createXMLEventReader(in, exchange), in);
+        } catch (XMLStreamException | RuntimeException e) {
+            // there is no reader that closes the file
+            IOHelper.close(in);
+            throw e;
+        }
     }
 
     @Converter(order = 14)
@@ -354,6 +376,50 @@ public class StaxConverter {
 
     public void setOutputFactory(XMLOutputFactory outputFactory) {
         this.outputFactory = outputFactory;
+    }
+
+    /**
+     * The reader of a file that this converter has opened. By its contract, {@link XMLStreamReader#close()} does not
+     * close the input. This reader closes the file too.
+     */
+    private static final class FileStreamReader extends StreamReaderDelegate {
+        private final InputStream in;
+
+        private FileStreamReader(XMLStreamReader reader, InputStream in) {
+            super(reader);
+            this.in = in;
+        }
+
+        @Override
+        public void close() throws XMLStreamException {
+            try {
+                super.close();
+            } finally {
+                IOHelper.close(in);
+            }
+        }
+    }
+
+    /**
+     * The reader of a file that this converter has opened. By its contract, {@link XMLEventReader#close()} does not
+     * close the input. This reader closes the file too.
+     */
+    private static final class FileEventReader extends EventReaderDelegate {
+        private final InputStream in;
+
+        private FileEventReader(XMLEventReader reader, InputStream in) {
+            super(reader);
+            this.in = in;
+        }
+
+        @Override
+        public void close() throws XMLStreamException {
+            try {
+                super.close();
+            } finally {
+                IOHelper.close(in);
+            }
+        }
     }
 
 }
