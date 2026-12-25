@@ -55,7 +55,10 @@ public final class DoclingHeaders {
     /**
      * Not used by the component
      */
-    @Metadata(description = "Not used by the component", javaType = "Map<String, Object>")
+    @Deprecated
+    @Metadata(description = "Not used by the component", javaType = "Map<String, Object>",
+              deprecationNote = "Not used: configure the conversion on the endpoint, or per message with the"
+                                + " CamelDoclingEnableOCR and CamelDoclingOCRLanguage headers")
     public static final String PROCESSING_OPTIONS = "CamelDoclingProcessingOptions";
 
     /**
@@ -91,13 +94,19 @@ public final class DoclingHeaders {
     /**
      * Not used by the component: the asyncPollInterval option applies
      */
-    @Metadata(description = "Not used by the component: the asyncPollInterval option applies", javaType = "Long")
+    @Deprecated
+    @Metadata(description = "Not used by the component: the asyncPollInterval option applies", javaType = "Long",
+              deprecationNote = "Not used: the asyncPollInterval option applies to every message, as the docling-serve"
+                                + " client is created with it when the producer starts")
     public static final String ASYNC_POLL_INTERVAL = "CamelDoclingAsyncPollInterval";
 
     /**
      * Not used by the component: the asyncTimeout option applies
      */
-    @Metadata(description = "Not used by the component: the asyncTimeout option applies", javaType = "Long")
+    @Deprecated
+    @Metadata(description = "Not used by the component: the asyncTimeout option applies", javaType = "Long",
+              deprecationNote = "Not used: the asyncTimeout option applies to every message, as the docling-serve"
+                                + " client is created with it when the producer starts")
     public static final String ASYNC_TIMEOUT = "CamelDoclingAsyncTimeout";
 
     /**
@@ -186,7 +195,9 @@ public final class DoclingHeaders {
     /**
      * Not set by the component
      */
-    @Metadata(description = "Not set by the component", javaType = "String")
+    @Deprecated
+    @Metadata(description = "Not set by the component", javaType = "String",
+              deprecationNote = "Not set: docling does not tell the language of a document")
     public static final String METADATA_LANGUAGE = "CamelDoclingMetadataLanguage";
 
     /**

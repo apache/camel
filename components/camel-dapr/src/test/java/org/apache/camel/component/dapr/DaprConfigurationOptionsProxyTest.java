@@ -24,7 +24,9 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DaprConfigurationOptionsProxyTest extends CamelTestSupport {
 
@@ -50,6 +52,26 @@ public class DaprConfigurationOptionsProxyTest extends CamelTestSupport {
         configuration.setMethodToInvoke(null);
 
         assertNull(configurationOptionsProxy.getMethodToInvoke(exchange));
+    }
+
+    @Test
+    void getWorkflowIOOptionAppliesWhenTheHeaderIsMissing() {
+        final DaprConfiguration configuration = new DaprConfiguration();
+        final DaprConfigurationOptionsProxy configurationOptionsProxy = new DaprConfigurationOptionsProxy(configuration);
+        final Exchange exchange = new DefaultExchange(context);
+
+        assertFalse(configurationOptionsProxy.getWorkflowIO(exchange));
+
+        configuration.setGetWorkflowIO(true);
+        assertTrue(configurationOptionsProxy.getWorkflowIO(exchange));
+
+        // the header still takes precedence, also when it is false
+        exchange.getIn().setHeader(DaprConstants.GET_WORKFLOW_IO, false);
+        assertFalse(configurationOptionsProxy.getWorkflowIO(exchange));
+
+        configuration.setGetWorkflowIO(false);
+        exchange.getIn().setHeader(DaprConstants.GET_WORKFLOW_IO, "true");
+        assertTrue(configurationOptionsProxy.getWorkflowIO(exchange));
     }
 
     @Test

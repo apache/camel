@@ -83,7 +83,7 @@ class PgEventConsumerReconnectTest extends CamelTestSupport {
 
             // and it listens to the channel on the new connection
             PGConnection last = connections.get(2);
-            verify(last).prepareStatement("LISTEN testchannel");
+            verify(last).prepareStatement("LISTEN \"testchannel\"");
             verify(last).addNotificationListener("testchannel", "testchannel", consumer.getPgEventListener());
         } finally {
             consumer.stop();
@@ -184,7 +184,7 @@ class PgEventConsumerReconnectTest extends CamelTestSupport {
         });
         when(dataSource.getConnection()).thenAnswer(invocation -> {
             PGConnection connection = newConnection();
-            when(connection.prepareStatement("UNLISTEN testchannel")).thenReturn(unlisten);
+            when(connection.prepareStatement("UNLISTEN \"testchannel\"")).thenReturn(unlisten);
             return connection;
         });
 

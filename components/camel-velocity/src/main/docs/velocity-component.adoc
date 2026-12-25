@@ -195,6 +195,17 @@ To hot reload the template, set `contentCache=false`. Camel then loads the
 resource again for each message, for both file and classpath resources
 (expanded jar).
 
+=== Included templates
+
+Velocity decodes the templates that `#parse` or `#include` loads, from the file system or the classpath,
+as UTF-8 by default, or with the encoding of a byte order mark (BOM) at the start of the file.
+The `encoding` option of the endpoint does not apply to them.
+
+=== Logging
+
+The Velocity engine logs to the logger `org.apache.camel.component.velocity.Velocity`,
+so the logging configuration of `org.apache.camel.component.velocity` also applies to it.
+
 === Dynamic templates
 
 Camel provides two headers by which you can define a different resource

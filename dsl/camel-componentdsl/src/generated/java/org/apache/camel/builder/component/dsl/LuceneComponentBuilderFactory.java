@@ -57,8 +57,7 @@ public interface LuceneComponentBuilderFactory {
          * analyze the fields of the documents it adds, and query uses it to
          * analyze the query text, so use the same analyzer for both. Refer to
          * an org.apache.lucene.analysis.Analyzer bean in the registry, such as
-         * #myAnalyzer. When not set, the Lucene StandardAnalyzer is used. Set
-         * it on the endpoint: a value set on the component is not used.
+         * #myAnalyzer. When not set, the Lucene StandardAnalyzer is used.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.lucene.analysis.Analyzer&lt;/code&gt; type.
@@ -78,9 +77,8 @@ public interface LuceneComponentBuilderFactory {
          * index there (the directory is created when missing) and query
          * searches the index there. Refer to a java.io.File bean in the
          * registry, such as #myIndexDir: a plain path is looked up as a bean
-         * name. When not set, the relative path file:/indexDirectory is used,
-         * that is a directory named file: in the current working directory. Set
-         * it on the endpoint: a value set on the component is not used.
+         * name. When not set, the directory indexDirectory in the current
+         * working directory is used.
          * 
          * The option is a: &lt;code&gt;java.io.File&lt;/code&gt; type.
          * 
@@ -119,15 +117,16 @@ public interface LuceneComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The maximum number of hits that the query operation returns, the
-         * documents with the highest score first. Must be greater than 0,
-         * otherwise each query fails. When not set, 10 hits are returned. Not
-         * used by the insert operation. Set it on the endpoint: a value set on
-         * the component is not used.
+         * documents with the highest score first. Must be greater than 0: a
+         * query endpoint with a lower value fails to start. Not used by the
+         * insert operation.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: 10
          * Group: producer
          * 
          * &#64;param maxHits the value to set
@@ -145,8 +144,7 @@ public interface LuceneComponentBuilderFactory {
          * field and the file path in the path field; the document of a path
          * that is already in the index is replaced. Not used by the query
          * operation. Refer to a java.io.File bean in the registry, such as
-         * #mySourceDir: a plain path is looked up as a bean name. Set it on the
-         * endpoint: a value set on the component is not used.
+         * #mySourceDir: a plain path is looked up as a bean name.
          * 
          * The option is a: &lt;code&gt;java.io.File&lt;/code&gt; type.
          * 
@@ -183,9 +181,8 @@ public interface LuceneComponentBuilderFactory {
         }
     
         /**
-         * A shared configuration that each endpoint starts from. The endpoint
-         * sets all its options from its URI (an option missing in the URI gets
-         * its default), so the values set here are not used.
+         * A shared configuration that each endpoint starts from: an option that
+         * is not set in the endpoint URI gets the value of this configuration.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.lucene.LuceneConfiguration&lt;/code&gt; type.

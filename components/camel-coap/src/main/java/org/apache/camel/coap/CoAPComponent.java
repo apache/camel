@@ -47,13 +47,17 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.URISupport;
 import org.eclipse.californium.core.CoapClient;
 import org.eclipse.californium.core.CoapServer;
+import org.eclipse.californium.core.coap.CoAP;
+import org.eclipse.californium.core.config.CoapConfig;
 import org.eclipse.californium.core.network.CoapEndpoint;
 import org.eclipse.californium.elements.config.CertificateAuthenticationMode;
 import org.eclipse.californium.elements.config.Configuration;
 import org.eclipse.californium.elements.config.TcpConfig;
+import org.eclipse.californium.elements.config.UdpConfig;
 import org.eclipse.californium.elements.tcp.netty.TcpServerConnector;
 import org.eclipse.californium.elements.tcp.netty.TlsServerConnector;
 import org.eclipse.californium.scandium.DTLSConnector;
+import org.eclipse.californium.scandium.config.DtlsConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -62,7 +66,6 @@ import org.slf4j.LoggerFactory;
  */
 @Component("coap,coaps,coap+tcp,coaps+tcp")
 public class CoAPComponent extends DefaultComponent implements RestConsumerFactory, HeaderFilterStrategyAware {
-    static final int DEFAULT_PORT = 5684;
     private static final Logger LOG = LoggerFactory.getLogger(CoAPComponent.class);
 
     @Metadata(description = "The Californium configuration file, in Java properties format such as Californium3.properties,"
@@ -91,10 +94,12 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
     public CoapServer getServer(int port, CoAPEndpoint endpoint) throws IOException, GeneralSecurityException {
         lock.lock();
         try {
-            CoapServer server = servers.get(port);
-            if (server == null && port == -1) {
-                server = getServer(DEFAULT_PORT, endpoint);
+            if (port == -1) {
+                // no port in the URI: the default port of the scheme, as a client uses (5683 for coap and coap+tcp,
+                // 5684 for coaps and coaps+tcp)
+                port = CoAP.getDefaultPort(endpoint.getUri().getScheme());
             }
+            CoapServer server = servers.get(port);
             if (server == null) {
                 CoapEndpoint.Builder builder = new CoapEndpoint.Builder();
                 Configuration config = loadConfiguration();
@@ -110,7 +115,8 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
                     builder.setInetSocketAddress(address);
                 }
 
-                server = new CoapServer();
+                // the server uses the configuration of its endpoint, not the JVM-wide standard configuration of Californium
+                server = new CoapServer(config);
                 server.addEndpoint(builder.build());
 
                 servers.put(port, server);
@@ -124,15 +130,24 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
         }
     }
 
+    /**
+     * Creates a new Californium configuration, from the configuration file when set. The JVM-wide standard
+     * configuration of Californium ({@link Configuration#getStandard()}) is not changed.
+     */
     public Configuration loadConfiguration() throws IOException {
-        Configuration config;
+        // the definitions of the modules that the servers and clients use, which Californium only has once their class
+        // is loaded: reading a configuration file without them fails ("Configuration contains no definitions!")
+        CoapConfig.register();
+        UdpConfig.register();
+        TcpConfig.register();
+        DtlsConfig.register();
         if (configurationFile != null) {
-            InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), configurationFile);
-            config = Configuration.createStandardFromStream(is);
-        } else {
-            config = Configuration.createStandardWithoutFile();
+            try (InputStream is
+                    = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), configurationFile)) {
+                return Configuration.createFromStream(is, null);
+            }
         }
-        return config;
+        return new Configuration();
     }
 
     private void doEnableTCP(
@@ -150,6 +165,10 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
 
     private TcpServerConnector doEnableTLSTCP(CoAPEndpoint endpoint, Configuration config, InetSocketAddress address)
             throws GeneralSecurityException, IOException {
+        if (endpoint.getSslContextParameters() == null) {
+            throw new IllegalStateException(
+                    "The sslContextParameters option must be configured for a coaps+tcp consumer: " + endpoint);
+        }
         TcpServerConnector tcpConnector;
         SSLContext sslContext = endpoint.getSslContextParameters().createSSLContext(getCamelContext());
         if (endpoint.isClientAuthenticationRequired()) {

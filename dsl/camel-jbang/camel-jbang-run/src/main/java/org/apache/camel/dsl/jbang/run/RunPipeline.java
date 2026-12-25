@@ -788,6 +788,10 @@ public class RunPipeline {
             writeSettings("camel.main.routesIncludePattern", js.toString());
         } else {
             writeSetting(main, profileProperties, "camel.main.routesIncludePattern", () -> null);
+            if (request.dev) {
+                // the routes of application.properties are reloaded as the files given to the run (CAMEL-28577)
+                routesIncludePatternFiles(profileProperties).forEach(sjReload::add);
+            }
         }
         if (sjClasspathFiles.length() > 0) {
             main.addInitialProperty(CLASSPATH_FILES, sjClasspathFiles.toString());
@@ -1263,6 +1267,34 @@ public class RunPipeline {
                 main.addInitialProperty("camel.main.durationMaxAction", "stop");
             }
         }
+    }
+
+    /**
+     * The local route files of camel.main.routesIncludePattern, which dev mode watches when the run is given no files,
+     * and the routes come from application.properties (CAMEL-28577). A route of the classpath or GitHub is not watched,
+     * nor a pattern with a wildcard.
+     *
+     * @param  properties the application properties of the run, null when none
+     * @return            the files, as written in the pattern without file:
+     */
+    public static List<String> routesIncludePatternFiles(Properties properties) {
+        String routes = properties != null ? properties.getProperty("camel.main.routesIncludePattern") : null;
+        if (routes == null || routes.isBlank()) {
+            return List.of();
+        }
+        List<String> answer = new ArrayList<>();
+        for (String part : routes.split(",")) {
+            part = part.trim();
+            if (part.startsWith("file:")) {
+                part = part.substring(5);
+            } else if (ResourceHelper.hasScheme(part) || part.startsWith("github:")) {
+                continue;
+            }
+            if (!part.isEmpty() && !part.contains("*") && !part.contains("?") && !part.contains("{{")) {
+                answer.add(part);
+            }
+        }
+        return answer;
     }
 
     /**

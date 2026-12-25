@@ -21,6 +21,7 @@ import org.apache.camel.spi.Metadata;
 /**
  * Defines common constants
  */
+@Deprecated(since = "4.25")
 public interface TwitterConstants {
 
     // The schemes

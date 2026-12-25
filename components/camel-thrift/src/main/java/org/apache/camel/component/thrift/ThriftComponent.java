@@ -24,7 +24,6 @@ import org.apache.camel.SSLContextParametersAware;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
-import org.apache.camel.support.jsse.SSLContextParameters;
 
 /**
  * Represents the component that manages {@link ThriftEndpoint}.
@@ -42,13 +41,12 @@ public class ThriftComponent extends DefaultComponent implements SSLContextParam
         ThriftConfiguration config = new ThriftConfiguration();
 
         config = parseConfiguration(config, uri);
-        SSLContextParameters sslParameters = config.getSslParameters();
-        if (config.getNegotiationType() == ThriftNegotiationType.SSL && sslParameters == null) {
-            sslParameters = retrieveGlobalSslContextParameters();
-            config.setSslParameters(sslParameters);
-        }
         ThriftEndpoint endpoint = new ThriftEndpoint(uri, this, config);
         setProperties(endpoint, parameters);
+        // after the endpoint options are set, as negotiationType and sslParameters are endpoint options
+        if (config.getNegotiationType() == ThriftNegotiationType.SSL && config.getSslParameters() == null) {
+            config.setSslParameters(retrieveGlobalSslContextParameters());
+        }
 
         return endpoint;
     }

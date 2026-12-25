@@ -249,7 +249,11 @@ public class QuickfixjEngine extends ServiceSupport {
 
     @Override
     protected void doInit() throws Exception {
-        initializeEngine();
+        // a non-lazy engine is initialized in the constructor, and a lazy engine may be initialized by
+        // QuickfixjEndpoint.ensureInitialized before it is started: do not create the connectors again
+        if (!initialized.get()) {
+            initializeEngine();
+        }
     }
 
     @Override

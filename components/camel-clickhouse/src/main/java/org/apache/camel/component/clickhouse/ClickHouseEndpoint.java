@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.clickhouse;
 
+import java.net.URI;
+import java.net.URISyntaxException;
+
 import com.clickhouse.client.api.Client;
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
@@ -30,6 +33,8 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Insert data into tables of the <a href="https://clickhouse.com/">ClickHouse</a> columnar database and run SQL
@@ -62,6 +67,11 @@ import org.apache.camel.util.ObjectHelper;
                                                  + " Parquet. Ping gives a Boolean. The CamelClickHouseOperation header"
                                                  + " overrides the operation"))
 public class ClickHouseEndpoint extends DefaultEndpoint {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ClickHouseEndpoint.class);
+    private static final String HTTP_SCHEME = "http://";
+    private static final String HTTPS_SCHEME = "https://";
+    private static final int CLICKHOUSE_HTTP_PORT = 8123;
 
     private Client client;
     private boolean clientCreated;
@@ -198,15 +208,30 @@ public class ClickHouseEndpoint extends DefaultEndpoint {
      * client-v2 derives the transport security from the endpoint URL scheme.
      */
     String resolveEndpointUrl() {
-        if (ssl) {
-            if (serverUrl.startsWith("http://")) {
-                return "https://" + serverUrl.substring("http://".length());
-            }
-            if (!serverUrl.startsWith("https://")) {
-                return "https://" + serverUrl;
-            }
+        if (!ssl || hasScheme(serverUrl, HTTPS_SCHEME)) {
+            return serverUrl;
         }
-        return serverUrl;
+        String url = hasScheme(serverUrl, HTTP_SCHEME)
+                ? HTTPS_SCHEME + serverUrl.substring(HTTP_SCHEME.length())
+                : HTTPS_SCHEME + serverUrl;
+        if (hasPlainHttpPort(url)) {
+            LOG.warn("The ssl option changes {} to HTTPS, but port {} is the plain HTTP port of ClickHouse."
+                     + " Set the HTTPS port of the server (such as 8443) in serverUrl.",
+                    serverUrl, CLICKHOUSE_HTTP_PORT);
+        }
+        return url;
+    }
+
+    private static boolean hasScheme(String url, String scheme) {
+        return url.regionMatches(true, 0, scheme, 0, scheme.length());
+    }
+
+    static boolean hasPlainHttpPort(String url) {
+        try {
+            return new URI(url).getPort() == CLICKHOUSE_HTTP_PORT;
+        } catch (URISyntaxException e) {
+            return false;
+        }
     }
 
     public void setClient(Client client) {

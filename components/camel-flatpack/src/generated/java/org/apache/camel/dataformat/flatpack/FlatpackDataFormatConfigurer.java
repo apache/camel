@@ -23,6 +23,7 @@ public class FlatpackDataFormatConfigurer extends org.apache.camel.support.compo
         map.put("AllowShortLines", boolean.class);
         map.put("Definition", java.lang.String.class);
         map.put("Delimiter", char.class);
+        map.put("FailOnError", boolean.class);
         map.put("Fixed", boolean.class);
         map.put("IgnoreExtraColumns", boolean.class);
         map.put("IgnoreFirstRecord", boolean.class);
@@ -39,6 +40,8 @@ public class FlatpackDataFormatConfigurer extends org.apache.camel.support.compo
         case "allowShortLines": target.setAllowShortLines(property(camelContext, boolean.class, value)); return true;
         case "definition": target.setDefinition(property(camelContext, java.lang.String.class, value)); return true;
         case "delimiter": target.setDelimiter(property(camelContext, char.class, value)); return true;
+        case "failonerror":
+        case "failOnError": target.setFailOnError(property(camelContext, boolean.class, value)); return true;
         case "fixed": target.setFixed(property(camelContext, boolean.class, value)); return true;
         case "ignoreextracolumns":
         case "ignoreExtraColumns": target.setIgnoreExtraColumns(property(camelContext, boolean.class, value)); return true;
@@ -64,6 +67,8 @@ public class FlatpackDataFormatConfigurer extends org.apache.camel.support.compo
         case "allowShortLines": return boolean.class;
         case "definition": return java.lang.String.class;
         case "delimiter": return char.class;
+        case "failonerror":
+        case "failOnError": return boolean.class;
         case "fixed": return boolean.class;
         case "ignoreextracolumns":
         case "ignoreExtraColumns": return boolean.class;
@@ -85,6 +90,8 @@ public class FlatpackDataFormatConfigurer extends org.apache.camel.support.compo
         case "allowShortLines": return target.isAllowShortLines();
         case "definition": return target.getDefinition();
         case "delimiter": return target.getDelimiter();
+        case "failonerror":
+        case "failOnError": return target.isFailOnError();
         case "fixed": return target.isFixed();
         case "ignoreextracolumns":
         case "ignoreExtraColumns": return target.isIgnoreExtraColumns();

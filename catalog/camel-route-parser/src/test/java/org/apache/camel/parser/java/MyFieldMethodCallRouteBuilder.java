@@ -22,10 +22,10 @@ public class MyFieldMethodCallRouteBuilder extends MyBasePortRouteBuilder {
     public void configure() {
         int port2 = getNextPort();
 
-        from("netty-http:http://0.0.0.0:{{port}}/foo")
+        from("undertow:http://0.0.0.0:{{port}}/foo")
                 .to("mock:input1")
-                .to("netty-http:http://0.0.0.0:" + port2 + "/bar");
-        from("netty-http:http://0.0.0.0:" + port2 + "/bar")
+                .to("http://0.0.0.0:" + port2 + "/bar");
+        from("undertow:http://0.0.0.0:" + port2 + "/bar")
                 .to("mock:input2")
                 .transform().constant("Bye World");
     }

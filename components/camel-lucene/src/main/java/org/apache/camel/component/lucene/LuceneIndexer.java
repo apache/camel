@@ -53,14 +53,14 @@ public class LuceneIndexer {
     public LuceneIndexer(File sourceDirectory, File indexDirectory, Analyzer analyzer) throws Exception {
         if (indexDirectory != null) {
             if (!indexDirectory.exists()) {
-                boolean result = indexDirectory.mkdir();
+                boolean result = indexDirectory.mkdirs();
                 if (!result) {
                     LOG.error("mkdir failed for {}. Maybe this folder was created externally", indexDirectory);
                 }
             }
             this.setNiofsDirectory(new NIOFSDirectory(indexDirectory.toPath()));
         } else {
-            this.setNiofsDirectory(new NIOFSDirectory(new File("./indexDirectory").toPath()));
+            this.setNiofsDirectory(new NIOFSDirectory(new File(LuceneConfiguration.DEFAULT_INDEX_DIRECTORY).toPath()));
         }
 
         this.setAnalyzer(analyzer);

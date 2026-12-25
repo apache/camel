@@ -80,7 +80,9 @@ public interface TwitterSearchEndpointBuilderFactory {
          * delay) reads the tweets or direct messages (sinceId and filterOld say
          * which ones). With direct, the consumer also reads once when it
          * starts, without a since id, and the scheduler then polls as well,
-         * without starting after sinceId. The producer does not use it.
+         * starting after the newest id of that first read instead of sinceId
+         * (twitter-search and twitter-directmessage only when filterOld is on).
+         * The producer does not use it.
          * 
          * The option is a:
          * <code>org.apache.camel.component.twitter.data.EndpointType</code>
@@ -101,7 +103,9 @@ public interface TwitterSearchEndpointBuilderFactory {
          * delay) reads the tweets or direct messages (sinceId and filterOld say
          * which ones). With direct, the consumer also reads once when it
          * starts, without a since id, and the scheduler then polls as well,
-         * without starting after sinceId. The producer does not use it.
+         * starting after the newest id of that first read instead of sinceId
+         * (twitter-search and twitter-directmessage only when filterOld is on).
+         * The producer does not use it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.twitter.data.EndpointType</code>
@@ -269,11 +273,11 @@ public interface TwitterSearchEndpointBuilderFactory {
          * id are read (the since_id of the Twitter API), for example to resume
          * after a restart. A polling consumer starts from it and then moves on
          * to the newest id it receives: twitter-search sends it as the since id
-         * when filterOld is on, twitter-timeline always sends it (it must be 1
-         * or more), and twitter-directmessage drops the direct messages up to
-         * it when filterOld is on and it is above 1. The twitter-search
-         * producer sends it with every search unless the CamelTwitterSinceId
-         * header is set. A direct consumer does not use it.
+         * when filterOld is on, twitter-timeline sends it when it is 1 or more,
+         * and twitter-directmessage drops the direct messages up to it when
+         * filterOld is on and it is above 1. The twitter-search producer sends
+         * it with every search unless the CamelTwitterSinceId header is set. A
+         * direct consumer does not use it.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -292,11 +296,11 @@ public interface TwitterSearchEndpointBuilderFactory {
          * id are read (the since_id of the Twitter API), for example to resume
          * after a restart. A polling consumer starts from it and then moves on
          * to the newest id it receives: twitter-search sends it as the since id
-         * when filterOld is on, twitter-timeline always sends it (it must be 1
-         * or more), and twitter-directmessage drops the direct messages up to
-         * it when filterOld is on and it is above 1. The twitter-search
-         * producer sends it with every search unless the CamelTwitterSinceId
-         * header is set. A direct consumer does not use it.
+         * when filterOld is on, twitter-timeline sends it when it is 1 or more,
+         * and twitter-directmessage drops the direct messages up to it when
+         * filterOld is on and it is above 1. The twitter-search producer sends
+         * it with every search unless the CamelTwitterSinceId header is set. A
+         * direct consumer does not use it.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -1083,8 +1087,7 @@ public interface TwitterSearchEndpointBuilderFactory {
         }
         /**
          * The unit of radius in a geographic search: km for kilometers or mi
-         * for miles. Set it together with radius: the twitter-search consumer
-         * does not apply the default km, and the poll fails when it is not set.
+         * for miles. Another value fails the creation of the endpoint.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1749,6 +1752,7 @@ public interface TwitterSearchEndpointBuilderFactory {
          * 
          * @return the dsl builder for the headers' name.
          */
+        @Deprecated
         default TwitterSearchHeaderNameBuilder twitterSearch() {
             return TwitterSearchHeaderNameBuilder.INSTANCE;
         }
@@ -1770,6 +1774,7 @@ public interface TwitterSearchEndpointBuilderFactory {
          * @param path keywords
          * @return the dsl builder
          */
+        @Deprecated
         default TwitterSearchEndpointBuilder twitterSearch(String path) {
             return TwitterSearchEndpointBuilderFactory.endpointBuilder("twitter-search", path);
         }
@@ -1793,6 +1798,7 @@ public interface TwitterSearchEndpointBuilderFactory {
          * @param path keywords
          * @return the dsl builder
          */
+        @Deprecated
         default TwitterSearchEndpointBuilder twitterSearch(String componentName, String path) {
             return TwitterSearchEndpointBuilderFactory.endpointBuilder(componentName, path);
         }

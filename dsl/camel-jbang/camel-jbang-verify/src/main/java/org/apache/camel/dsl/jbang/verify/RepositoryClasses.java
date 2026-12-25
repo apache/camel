@@ -93,7 +93,10 @@ public final class RepositoryClasses {
             // in memory
             idempotent("org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository", Storage.MEMORY,
                     "it keeps the last 1000 keys by default, the model keeps every key"),
-            aggregation("org.apache.camel.processor.aggregate.MemoryAggregationRepository", Storage.MEMORY, null),
+            // not a RecoverableAggregationRepository, which does not matter as a crash empties it
+            new Entry(
+                    "org.apache.camel.processor.aggregate.MemoryAggregationRepository", Kind.AGGREGATION, Storage.MEMORY,
+                    null, false),
             idempotent("org.apache.camel.component.caffeine.processor.idempotent.CaffeineIdempotentRepository",
                     Storage.MEMORY, null),
             aggregation("org.apache.camel.component.caffeine.processor.aggregate.CaffeineAggregationRepository",
@@ -291,7 +294,8 @@ public final class RepositoryClasses {
         } else {
             repository = Repository.persistent(name).assumed(text);
         }
-        return entry.recoverable() ? repository : repository.withoutRecovery();
+        // a crash empties a repository in memory: it has nothing to recover, recoverable or not
+        return entry.recoverable() || entry.storage() == Storage.MEMORY ? repository : repository.withoutRecovery();
     }
 
     /**

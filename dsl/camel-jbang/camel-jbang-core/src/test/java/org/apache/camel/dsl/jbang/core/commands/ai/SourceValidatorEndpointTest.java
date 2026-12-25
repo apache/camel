@@ -1381,6 +1381,59 @@ class SourceValidatorEndpointTest {
         assertThat(literal).noneMatch(e -> e.contains("backslash"));
     }
 
+    /**
+     * CAMEL-28555: a uri without quotes is read as YAML reads it, to the end of the line, without its comment: the
+     * options after a space in it were not checked.
+     */
+    @Test
+    void aUriWithoutQuotesIsReadToTheEndOfTheLine() {
+        assertThat(step("- to: sql:select * from orders where id = :#id?dataSource=#myDs&outputTyp=SelectOne"))
+                .singleElement(STRING).startsWith("Line 5: sql: Unknown option 'outputTyp'. Did you mean: [outputType]");
+        assertThat(step("- to: file:my inbox?fileExit=Override")).singleElement(STRING)
+                .startsWith("Line 5: file: Unknown option 'fileExit'. Did you mean: [fileExist]");
+        assertThat(step("- to: sql:select 1?outputTyp=SelectOne # a comment")).singleElement(STRING)
+                .startsWith("Line 5: sql: Unknown option 'outputTyp'. Did you mean: [outputType]");
+        assertThat(fromUri("uri: file:my inbox?fooBar=1")).singleElement(STRING)
+                .startsWith("Line 3: file: Unknown option 'fooBar'");
+        // the same uri in quotes, and the right one
+        assertThat(step("- to: \"sql:select 1?outputTyp=SelectOne\"")).singleElement(STRING)
+                .startsWith("Line 5: sql: Unknown option 'outputTyp'");
+        assertThat(step("- to: sql:select * from orders where id = :#id?outputType=SelectOne # one row")).isEmpty();
+        // a quote in a value without quotes is part of it
+        assertThat(step("- to: sql:select * from t where name = 'x'?outputTyp=SelectOne")).singleElement(STRING)
+                .startsWith("Line 5: sql: Unknown option 'outputTyp'");
+    }
+
+    /** CAMEL-28555: the lines indented deeper than the key continue a uri without quotes, joined by one space. */
+    @Test
+    void aUriWithoutQuotesContinuesOnTheLinesIndentedDeeper() {
+        List<String> errors = SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to: sql:select * from orders
+                            where id = :#id?outputTyp=SelectOne
+                        - to:
+                            uri: sql:select * from orders
+                              where id = :#id?outputTyp=SelectList
+                            id: by-id
+                        - to: sql:select 1 # a comment ends the value
+                            ?outputTyp=SelectOne
+                        - log: done
+                """, catalog);
+        assertThat(errors).hasSize(2);
+        assertThat(errors.get(0)).startsWith("Line 5: sql: Unknown option 'outputTyp'");
+        assertThat(errors.get(1)).startsWith("Line 8: sql: Unknown option 'outputTyp'");
+    }
+
+    @Test
+    void theNamedParametersOfASqlUriWithoutQuotesAreChecked() {
+        // the statement was taken from the line itself, with the comment after it
+        assertThat(step("- to: sql:select * from t where id = :#{body.id} # by id")).singleElement(STRING)
+                .contains(":#{body.id}").doesNotContain("by id");
+    }
+
     private static List<String> fromUri(String uriLine) {
         return SourceValidator.validateYamlEndpoints("""
                 - route:

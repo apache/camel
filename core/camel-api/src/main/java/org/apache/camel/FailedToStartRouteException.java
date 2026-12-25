@@ -59,6 +59,20 @@ public class FailedToStartRouteException extends RuntimeCamelException {
      * @param routeId  the route id that failed to start
      * @param location the source location of the route definition, or {@code null} if unknown
      * @param message  the detail message
+     * @since          4.25
+     */
+    public FailedToStartRouteException(String routeId, @Nullable String location, String message) {
+        super("Failed to start route: " + Objects.requireNonNull(routeId, "routeId")
+              + (location != null ? " (source: " + location + ")" : "") + " because: "
+              + Objects.requireNonNull(message, "message"));
+        this.routeId = routeId;
+        this.location = location;
+    }
+
+    /**
+     * @param routeId  the route id that failed to start
+     * @param location the source location of the route definition, or {@code null} if unknown
+     * @param message  the detail message
      * @param cause    the cause of the failure
      */
     public FailedToStartRouteException(String routeId, @Nullable String location, String message, Throwable cause) {

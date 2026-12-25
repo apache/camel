@@ -37,11 +37,11 @@ public class DisruptorComponentReferenceEndpointTest extends CamelTestSupport {
         assertEquals(1, disruptor.getDisruptors().get(fooKey).getEndpointCount());
         assertEquals(2, numberOfReferences(disruptor));
 
-        // add a second consumer on the endpoint
+        // add a consumer on another endpoint of the name (both set multipleConsumers=true)
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("disruptor:foo?concurrentConsumers=1").routeId("foo2").to("mock:foo2");
+                from("disruptor:foo?concurrentConsumers=1&multipleConsumers=true").routeId("foo2").to("mock:foo2");
             }
         });
 
@@ -73,7 +73,7 @@ public class DisruptorComponentReferenceEndpointTest extends CamelTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from("disruptor:foo").routeId("foo").to("mock:foo");
+                from("disruptor:foo?multipleConsumers=true").routeId("foo").to("mock:foo");
 
                 from("disruptor:bar").routeId("bar").to("mock:bar");
             }

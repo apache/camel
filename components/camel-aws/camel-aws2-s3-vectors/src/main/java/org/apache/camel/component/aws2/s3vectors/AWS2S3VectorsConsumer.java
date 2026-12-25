@@ -187,17 +187,20 @@ public class AWS2S3VectorsConsumer extends ScheduledBatchPollingConsumer {
     @Override
     protected void doStart() throws Exception {
         // parsed before the scheduler starts polling
+        // the configuration is validated before the scheduler starts polling
+        if (getConfiguration().getVectorIndexName() == null) {
+            throw new IllegalArgumentException("vectorIndexName is required for the consumer");
+        }
+        String queryVector = getConfiguration().getConsumerQueryVector();
+        if (queryVector != null && !queryVector.trim().isEmpty()) {
+            parseVectorString(queryVector);
+        }
         String filter = getConfiguration().getConsumerMetadataFilter();
         metadataFilter = ObjectHelper.isNotEmpty(filter)
                 ? AWS2S3VectorsHelper.parseMetadataFilter(filter, "consumerMetadataFilter option") : null;
 
-        super.doStart();
         LOG.debug("Starting S3 Vectors consumer for bucket [{}]", getConfiguration().getVectorBucketName());
-
-        // Validate configuration
-        if (getConfiguration().getVectorIndexName() == null) {
-            throw new IllegalArgumentException("vectorIndexName is required for the consumer");
-        }
+        super.doStart();
     }
 
     @Override
@@ -235,8 +238,9 @@ public class AWS2S3VectorsConsumer extends ScheduledBatchPollingConsumer {
     /**
      * Parse comma-separated vector string into List<Float>
      *
-     * @param  vectorString comma-separated float values (e.g., "0.1,0.2,0.3")
-     * @return              List of Float values
+     * @param  vectorString             comma-separated float values (e.g., "0.1,0.2,0.3")
+     * @return                          List of Float values
+     * @throws IllegalArgumentException if a value is not a float
      */
     private List<Float> parseVectorString(String vectorString) {
         List<Float> result = new ArrayList<>();
@@ -245,7 +249,11 @@ public class AWS2S3VectorsConsumer extends ScheduledBatchPollingConsumer {
             try {
                 result.add(Float.parseFloat(part.trim()));
             } catch (NumberFormatException e) {
-                LOG.warn("Failed to parse vector component '{}' as float, skipping", part);
+                // a skipped value would give the query vector the wrong dimension
+                throw new IllegalArgumentException(
+                        "consumerQueryVector must be comma-separated float values, but '" + part.trim() + "' is not a"
+                                                   + " float. Got: " + vectorString,
+                        e);
             }
         }
         if (result.isEmpty()) {

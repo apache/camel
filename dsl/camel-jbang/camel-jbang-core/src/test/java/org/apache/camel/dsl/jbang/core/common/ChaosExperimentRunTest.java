@@ -263,7 +263,7 @@ class ChaosExperimentRunTest {
                                 new JsonObject(Map.of("routeId", "payment", "from", "platform-http:///payment")),
                                 new JsonObject(Map.of("routeId", "api", "from", "rest:post:/refunds")),
                                 new JsonObject(Map.of("routeId", "leader", "from", "master:lock:direct:start")),
-                                new JsonObject(Map.of("routeId", "hooks", "from", "netty-http:http://0.0.0.0:9000/hooks")),
+                                new JsonObject(Map.of("routeId", "hooks", "from", "jetty:http://0.0.0.0:9000/hooks")),
                                 new JsonObject(Map.of("routeId", "remote", "from", "undertow:http://shop.example.com:9000/x")),
                                 new JsonObject(Map.of("routeId", "inbox", "from", "file://inbox?delete=true")),
                                 new JsonObject(Map.of("routeId", "billing", "from", "seda://billing"))))));
@@ -360,7 +360,7 @@ class ChaosExperimentRunTest {
         assertThat(ChaosHttpFeed.target(status,
                 new JsonObject(
                         Map.of("routeId", "hooks",
-                                "from", "netty-http://http://0.0.0.0:9000/hooks?httpMethodRestrict=PUT")),
+                                "from", "jetty://http://0.0.0.0:9000/hooks?httpMethodRestrict=PUT")),
                 "hooks")).hasToString("PUT http://localhost:9000/hooks");
         assertThat(ChaosHttpFeed.ownAddress("jetty:http://localhost:8181")).isEqualTo("http://localhost:8181/");
         assertThat(ChaosHttpFeed.ownAddress("undertow:https://10.0.0.5:8443/api")).isNull();

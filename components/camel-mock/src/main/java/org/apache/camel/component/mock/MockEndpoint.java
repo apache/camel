@@ -34,6 +34,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
+import org.apache.camel.AfterPropertiesConfigured;
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Category;
@@ -53,6 +54,7 @@ import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.BrowsableEndpoint;
+import org.apache.camel.spi.CamelLogger;
 import org.apache.camel.spi.HeadersMapFactory;
 import org.apache.camel.spi.InterceptSendToEndpoint;
 import org.apache.camel.spi.Metadata;
@@ -65,9 +67,11 @@ import org.apache.camel.support.DefaultAsyncProducer;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.ExpressionComparator;
+import org.apache.camel.support.processor.ThroughputLogger;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StopWatch;
+import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -101,7 +105,8 @@ import org.slf4j.LoggerFactory;
 @UriEndpoint(firstVersion = "1.0.0", scheme = "mock", title = "Mock", syntax = "mock:name", producerOnly = true,
              remote = false, internal = true, category = { Category.CORE, Category.TESTING }, lenientProperties = true)
 @BodyTypes(producerIn = @BodyType(Carrier.ANY), producerOut = @BodyType(Carrier.UNCHANGED))
-public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, NotifyBuilderMatcher {
+public class MockEndpoint extends DefaultEndpoint
+        implements BrowsableEndpoint, NotifyBuilderMatcher, AfterPropertiesConfigured {
 
     private static final Logger LOG = LoggerFactory.getLogger(MockEndpoint.class);
 
@@ -126,6 +131,16 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
 
     private final Lock lock = new ReentrantLock();
     private final AtomicInteger counter = new AtomicInteger();
+
+    // the options as configured from the endpoint uri, which reset() restores
+    private volatile boolean uriOptionsConfigured;
+    private int uriExpectedCount;
+    private long uriSleepForEmptyTest;
+    private long uriResultWaitTime;
+    private long uriResultMinimumWaitTime;
+    private long uriAssertPeriod;
+    private int uriRetainFirst;
+    private int uriRetainLast;
 
     @UriPath(description = "The name of the mock endpoint. Each name is a separate endpoint with its own expectations"
                            + " and received messages.")
@@ -168,7 +183,7 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
                             + " Exchanges by position, so they can only check the kept ones. Together with retainLast, the"
                             + " endpoint keeps the first and the last Exchanges; alone, it keeps none after the first ones. 0"
                             + " keeps none. -1 sets no limit, and the endpoint keeps every Exchange when retainLast is -1"
-                            + " as well.")
+                            + " as well. A dataset endpoint keeps no Exchanges, so it ignores this option.")
     private int retainFirst;
     @UriParam(label = "producer,advanced", defaultValue = "-1",
               description = "The number of the last received Exchanges that this endpoint keeps, to save memory in tests"
@@ -177,14 +192,15 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
                             + " Exchanges by position, so they can only check the kept ones. Together with retainFirst, the"
                             + " endpoint keeps the first and the last Exchanges; alone, it keeps only the last ones. 0 keeps"
                             + " none. -1 sets no limit, and the endpoint keeps every Exchange when retainFirst is -1 as"
-                            + " well.")
+                            + " well. A dataset endpoint keeps no Exchanges, so it ignores this option.")
     private int retainLast;
     @UriParam(label = "producer,advanced",
               description = "The size of the groups for throughput logging: after each group of this many received"
                             + " messages, the endpoint logs at INFO level, with the logger"
                             + " org.apache.camel.component.mock:name, the number of messages received so far and the message"
-                            + " rate. Must be a positive number. Only the mock component applies it; the components that"
-                            + " extend it, such as dataset, ignore it.")
+                            + " rate. Must be a positive number. The components that extend mock apply it too, with their own"
+                            + " logger name (dataset and dataset-test log with the endpoint URI); on a dataset endpoint it"
+                            + " replaces the throughput logging by the reportCount of the DataSet.")
     private int reportGroup;
     @UriParam(label = "producer,advanced",
               description = "Whether to log each received message at INFO level, as one line formatted by the"
@@ -206,6 +222,9 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
               description = "Has no effect on this endpoint: it does not limit the Exchanges that it keeps by this option"
                             + " (use retainFirst and retainLast). The value is only reported as the browse limit, for example"
                             + " in JMX.")
+    @Metadata(deprecationNote = "Has no effect on this endpoint. Use retainFirst and retainLast to limit the Exchanges that"
+                                + " it keeps.")
+    @Deprecated
     private int browseLimit = 100;
 
     public MockEndpoint() {
@@ -395,6 +414,41 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
         expectedVariableValues = null;
         retainFirst = -1;
         retainLast = -1;
+        if (uriOptionsConfigured) {
+            // keep the options that were configured in the endpoint uri
+            setExpectedMessageCount(uriExpectedCount);
+            sleepForEmptyTest = uriSleepForEmptyTest;
+            resultWaitTime = uriResultWaitTime;
+            resultMinimumWaitTime = uriResultMinimumWaitTime;
+            assertPeriod = uriAssertPeriod;
+            retainFirst = uriRetainFirst;
+            retainLast = uriRetainLast;
+        }
+    }
+
+    @Override
+    public void afterPropertiesConfigured(CamelContext camelContext) {
+        // remember the options configured from the endpoint uri, so reset() can restore them
+        uriExpectedCount = expectedCount;
+        uriSleepForEmptyTest = sleepForEmptyTest;
+        uriResultWaitTime = resultWaitTime;
+        uriResultMinimumWaitTime = resultMinimumWaitTime;
+        uriAssertPeriod = assertPeriod;
+        uriRetainFirst = retainFirst;
+        uriRetainLast = retainLast;
+        uriOptionsConfigured = true;
+    }
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        if (reportGroup < 0) {
+            throw new IllegalArgumentException("The reportGroup option must be a positive number, was: " + reportGroup);
+        }
+        if (reporter == null && reportGroup > 0) {
+            // the mock component creates its reporter when it creates the endpoint, the components that extend it do not
+            reporter = new ThroughputLogger(new CamelLogger(URISupport.sanitizeUri(getEndpointUri())), reportGroup);
+        }
     }
 
     // Testing API
@@ -1226,9 +1280,19 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
     /**
      * Adds an expectation that messages received should have ascending values of the given expression such as a user
      * generated counter value
+     * <p/>
+     * The expression is given on the returned clause, for example <tt>expectsAscending().header("counter")</tt>.
+     * <p/>
+     * <b>Important:</b> Predicates such as <tt>isEqualTo</tt> or <tt>contains</tt> are not supported, and adding one
+     * fails with an {@link AssertionError}. Use {@link #message(int)} or {@link #allMessages()} for predicates.
      */
     public AssertionClause expectsAscending() {
         final AssertionClause clause = new AssertionClauseTask(this) {
+            @Override
+            protected void addPredicate(Predicate predicate) {
+                failPredicateNotSupported("expectsAscending");
+            }
+
             @Override
             public void assertOnIndex(int index) {
                 assertMessagesSorted(createExpression(getCamelContext()), true, index);
@@ -1272,9 +1336,19 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
     /**
      * Adds an expectation that messages received should have descending values of the given expression such as a user
      * generated counter value
+     * <p/>
+     * The expression is given on the returned clause, for example <tt>expectsDescending().header("counter")</tt>.
+     * <p/>
+     * <b>Important:</b> Predicates such as <tt>isEqualTo</tt> or <tt>contains</tt> are not supported, and adding one
+     * fails with an {@link AssertionError}. Use {@link #message(int)} or {@link #allMessages()} for predicates.
      */
     public AssertionClause expectsDescending() {
         final AssertionClause clause = new AssertionClauseTask(this) {
+            @Override
+            protected void addPredicate(Predicate predicate) {
+                failPredicateNotSupported("expectsDescending");
+            }
+
             @Override
             public void assertOnIndex(int index) {
                 assertMessagesSorted(createExpression(getCamelContext()), false, index);
@@ -1342,11 +1416,21 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
     /**
      * Adds an expectation that no duplicate messages should be received using the expression to determine the message
      * ID
+     * <p/>
+     * The expression is given on the returned clause, for example <tt>expectsNoDuplicates().header("counter")</tt>.
+     * <p/>
+     * <b>Important:</b> Predicates such as <tt>isEqualTo</tt> or <tt>contains</tt> are not supported, and adding one
+     * fails with an {@link AssertionError}. Use {@link #message(int)} or {@link #allMessages()} for predicates.
      */
     public AssertionClause expectsNoDuplicates() {
         final AssertionClause clause = new AssertionClauseTask(this) {
             private final Map<Object, Exchange> map = new HashMap<>();
             private Expression exp;
+
+            @Override
+            protected void addPredicate(Predicate predicate) {
+                failPredicateNotSupported("expectsNoDuplicates");
+            }
 
             @Override
             public void assertOnIndex(int index) {
@@ -1364,6 +1448,15 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
         };
         expects(clause);
         return clause;
+    }
+
+    private void failPredicateNotSupported(String method) {
+        // the clause only uses its expression, and would never evaluate the predicate, so fail right away, as the
+        // test could pass without checking it
+        fail(method + "() does not support predicates (isEqualTo, contains, isNull, ...)."
+             + " Use message(index) or allMessages() for predicates, such as allMessages().header(...).isEqualTo(...),"
+             + " and give only the expression to " + method + "(), such as " + method + "().header(...)"
+             + " or " + method + "().body()");
     }
 
     /**
@@ -1394,13 +1487,13 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
         ExpressionComparator comparator = new ExpressionComparator(expression);
 
         int prev = index - 1;
-        if (prev > 0) {
+        if (prev >= 0) {
             List<Exchange> list = getReceivedExchanges();
             Exchange e1 = list.get(prev);
             Exchange e2 = list.get(index);
             int result = comparator.compare(e1, e2);
             if (result == 0) {
-                fail("Messages not " + type + ". Messages" + prev + " and " + index + " are equal with value: "
+                fail("Messages not " + type + ". Messages " + prev + " and " + index + " are equal with value: "
                      + expression.evaluate(e1, Object.class) + " for expression: " + expression + ". Exchanges: " + e1 + " and "
                      + e2);
             } else {
@@ -1668,7 +1761,7 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
      * messages (such as bodies and headers) look up the kept Exchanges by position, so they can only check the kept
      * ones. Together with retainLast, the endpoint keeps the first and the last Exchanges; alone, it keeps none after
      * the first ones. 0 keeps none. -1 sets no limit, and the endpoint keeps every Exchange when retainLast is -1 as
-     * well.
+     * well. A dataset endpoint keeps no Exchanges, so it ignores this option.
      *
      * @param retainFirst to limit and only keep the first n'th received {@link Exchange}s, use <tt>0</tt> to not retain
      *                    any messages, or <tt>-1</tt> to retain all.
@@ -1688,6 +1781,7 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
      * messages (such as bodies and headers) look up the kept Exchanges by position, so they can only check the kept
      * ones. Together with retainFirst, the endpoint keeps the first and the last Exchanges; alone, it keeps only the
      * last ones. 0 keeps none. -1 sets no limit, and the endpoint keeps every Exchange when retainFirst is -1 as well.
+     * A dataset endpoint keeps no Exchanges, so it ignores this option.
      *
      * @param retainLast to limit and only keep the last n'th received {@link Exchange}s, use <tt>0</tt> to not retain
      *                   any messages, or <tt>-1</tt> to retain all.
@@ -1704,8 +1798,9 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
     /**
      * The size of the groups for throughput logging: after each group of this many received messages, the endpoint logs
      * at INFO level, with the logger org.apache.camel.component.mock:name, the number of messages received so far and
-     * the message rate. Must be a positive number. Only the mock component applies it; the components that extend it,
-     * such as dataset, ignore it.
+     * the message rate. Must be a positive number. The components that extend mock apply it too, with their own logger
+     * name (dataset and dataset-test log with the endpoint URI); on a dataset endpoint it replaces the throughput
+     * logging by the reportCount of the DataSet.
      */
     public void setReportGroup(int reportGroup) {
         this.reportGroup = reportGroup;
@@ -1997,7 +2092,8 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
         long delta = watch.taken();
         LOG.debug("Took {} millis to complete latch", delta);
 
-        if (resultMinimumWaitTime > 0 && delta < resultMinimumWaitTime) {
+        // a fail fast error releases the latch early, so it must be reported instead of the minimum wait time
+        if (failFastAssertionError == null && resultMinimumWaitTime > 0 && delta < resultMinimumWaitTime) {
             fail("Expected minimum " + resultMinimumWaitTime
                  + " millis waiting on the result, but was faster with " + delta + " millis.");
         }

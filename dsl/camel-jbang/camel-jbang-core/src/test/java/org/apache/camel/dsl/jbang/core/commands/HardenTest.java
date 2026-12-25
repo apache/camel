@@ -128,6 +128,21 @@ class HardenTest extends CamelCommandBaseTestSupport {
         assertThat(printer.getStderr()).contains("Cannot connect to LLM service at: http://127.0.0.1:1");
     }
 
+    /**
+     * CAMEL-27597: the probe sends the key, and a server that refuses it is not reported as unreachable.
+     */
+    @Test
+    void aRejectedKeyIsReported() throws Exception {
+        llm.reply("/api/tags", 404, "").reply("/v1/models", 401, "");
+
+        assertThat(command(route.toString(), "--api-type=openai", "--api-key=sk-wrong").doCall())
+                .isEqualTo(CliExitCode.FAILURE);
+        assertThat(printer.getStderr())
+                .contains("The LLM at " + llm.url() + "/v1/models answers, but rejects the API key (HTTP 401).")
+                .doesNotContain("Cannot connect", "not running or not reachable");
+        assertThat(llm.lastHeaders().getFirst("Authorization")).isEqualTo("Bearer sk-wrong");
+    }
+
     @Test
     void unknownFormatIsAUsageError() {
         Harden command = command(route.toString(), "--format=json");

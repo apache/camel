@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.azure.storage.blob;
 
+import com.azure.storage.blob.models.BlobListDetails;
+import com.azure.storage.blob.models.ListBlobsOptions;
 import org.apache.camel.Exchange;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class BlobConfigurationOptionsProxyTest extends CamelTestSupport {
 
@@ -110,5 +113,42 @@ class BlobConfigurationOptionsProxyTest extends CamelTestSupport {
         //test header override
         exchange.getIn().setHeader(BlobConstants.REGEX, ".*\\.pdf");
         assertEquals(".*\\.pdf", configurationOptionsProxy.getRegex(exchange));
+    }
+
+    @Test
+    void testListBlobOptionsHeaderIsUsed() {
+        final BlobConfiguration configuration = new BlobConfiguration();
+        final Exchange exchange = new DefaultExchange(context);
+        final BlobConfigurationOptionsProxy configurationOptionsProxy = new BlobConfigurationOptionsProxy(configuration);
+
+        final BlobListDetails details = new BlobListDetails().setRetrieveMetadata(true);
+        final ListBlobsOptions headerOptions
+                = new ListBlobsOptions().setDetails(details).setPrefix("dir/").setMaxResultsPerPage(10);
+        exchange.getIn().setHeader(BlobConstants.LIST_BLOB_OPTIONS, headerOptions);
+
+        ListBlobsOptions options = configurationOptionsProxy.getListBlobOptions(exchange);
+        assertSame(details, options.getDetails());
+        assertEquals("dir/", options.getPrefix());
+        assertEquals(10, options.getMaxResultsPerPage());
+
+        // their own headers and options replace the values of the ListBlobsOptions header
+        final BlobListDetails otherDetails = new BlobListDetails().setRetrieveTags(true);
+        exchange.getIn().setHeader(BlobConstants.BLOB_LIST_DETAILS, otherDetails);
+        exchange.getIn().setHeader(BlobConstants.PREFIX, "other/");
+        configuration.setMaxResultsPerPage(20);
+
+        options = configurationOptionsProxy.getListBlobOptions(exchange);
+        assertSame(otherDetails, options.getDetails());
+        assertEquals("other/", options.getPrefix());
+        assertEquals(20, options.getMaxResultsPerPage());
+
+        // with a regex, no prefix is used
+        exchange.getIn().setHeader(BlobConstants.REGEX, ".*\\.pdf");
+        assertNull(configurationOptionsProxy.getListBlobOptions(exchange).getPrefix());
+
+        // the header object is not changed
+        assertSame(details, headerOptions.getDetails());
+        assertEquals("dir/", headerOptions.getPrefix());
+        assertEquals(10, headerOptions.getMaxResultsPerPage());
     }
 }

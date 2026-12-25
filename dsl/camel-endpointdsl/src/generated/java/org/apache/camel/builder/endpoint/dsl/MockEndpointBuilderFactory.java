@@ -304,8 +304,10 @@ public interface MockEndpointBuilderFactory {
          * this many received messages, the endpoint logs at INFO level, with
          * the logger org.apache.camel.component.mock:name, the number of
          * messages received so far and the message rate. Must be a positive
-         * number. Only the mock component applies it; the components that
-         * extend it, such as dataset, ignore it.
+         * number. The components that extend mock apply it too, with their own
+         * logger name (dataset and dataset-test log with the endpoint URI); on
+         * a dataset endpoint it replaces the throughput logging by the
+         * reportCount of the DataSet.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -323,8 +325,10 @@ public interface MockEndpointBuilderFactory {
          * this many received messages, the endpoint logs at INFO level, with
          * the logger org.apache.camel.component.mock:name, the number of
          * messages received so far and the message rate. Must be a positive
-         * number. Only the mock component applies it; the components that
-         * extend it, such as dataset, ignore it.
+         * number. The components that extend mock apply it too, with their own
+         * logger name (dataset and dataset-test log with the endpoint URI); on
+         * a dataset endpoint it replaces the throughput logging by the
+         * reportCount of the DataSet.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -416,7 +420,8 @@ public interface MockEndpointBuilderFactory {
          * with retainLast, the endpoint keeps the first and the last Exchanges;
          * alone, it keeps none after the first ones. 0 keeps none. -1 sets no
          * limit, and the endpoint keeps every Exchange when retainLast is -1 as
-         * well.
+         * well. A dataset endpoint keeps no Exchanges, so it ignores this
+         * option.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -439,7 +444,8 @@ public interface MockEndpointBuilderFactory {
          * with retainLast, the endpoint keeps the first and the last Exchanges;
          * alone, it keeps none after the first ones. 0 keeps none. -1 sets no
          * limit, and the endpoint keeps every Exchange when retainLast is -1 as
-         * well.
+         * well. A dataset endpoint keeps no Exchanges, so it ignores this
+         * option.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -462,7 +468,8 @@ public interface MockEndpointBuilderFactory {
          * with retainFirst, the endpoint keeps the first and the last
          * Exchanges; alone, it keeps only the last ones. 0 keeps none. -1 sets
          * no limit, and the endpoint keeps every Exchange when retainFirst is
-         * -1 as well.
+         * -1 as well. A dataset endpoint keeps no Exchanges, so it ignores this
+         * option.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -485,7 +492,8 @@ public interface MockEndpointBuilderFactory {
          * with retainFirst, the endpoint keeps the first and the last
          * Exchanges; alone, it keeps only the last ones. 0 keeps none. -1 sets
          * no limit, and the endpoint keeps every Exchange when retainFirst is
-         * -1 as well.
+         * -1 as well. A dataset endpoint keeps no Exchanges, so it ignores this
+         * option.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -534,7 +542,9 @@ public interface MockEndpointBuilderFactory {
         /**
          * Has no effect on this endpoint: it does not limit the Exchanges that
          * it keeps by this option (use retainFirst and retainLast). The value
-         * is only reported as the browse limit, for example in JMX.
+         * is only reported as the browse limit, for example in JMX. Deprecation
+         * note: Has no effect on this endpoint. Use retainFirst and retainLast
+         * to limit the Exchanges that it keeps.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -544,6 +554,7 @@ public interface MockEndpointBuilderFactory {
          * @param browseLimit the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedMockEndpointBuilder browseLimit(int browseLimit) {
             doSetProperty("browseLimit", browseLimit);
             return this;
@@ -551,7 +562,9 @@ public interface MockEndpointBuilderFactory {
         /**
          * Has no effect on this endpoint: it does not limit the Exchanges that
          * it keeps by this option (use retainFirst and retainLast). The value
-         * is only reported as the browse limit, for example in JMX.
+         * is only reported as the browse limit, for example in JMX. Deprecation
+         * note: Has no effect on this endpoint. Use retainFirst and retainLast
+         * to limit the Exchanges that it keeps.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -561,6 +574,7 @@ public interface MockEndpointBuilderFactory {
          * @param browseLimit the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedMockEndpointBuilder browseLimit(String browseLimit) {
             doSetProperty("browseLimit", browseLimit);
             return this;

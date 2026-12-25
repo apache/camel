@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.direct;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.apache.camel.*;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -42,6 +45,42 @@ public class DirectNoMultipleConsumersTest extends TestSupport {
 
         Assertions.assertThrows(FailedToStartRouteException.class, () -> container.start(),
                 "Should have thrown an FailedToStartRouteException");
+
+        container.stop();
+    }
+
+    @Test
+    public void testNoMultipleConsumersNamesTheSourceOfBothRoutes() throws Exception {
+        CamelContext container = new DefaultCamelContext(false);
+        container.disableJMX();
+        container.setSourceLocationEnabled(true);
+
+        // both routes are added before the start, so they start together
+        container.addRoutes(new RouteBuilder() {
+            public void configure() {
+                from("direct:in").routeId("first").to("mock:result");
+
+                from("direct:in").routeId("second").to("mock:result");
+            }
+        });
+
+        FailedToStartRouteException e = Assertions.assertThrows(FailedToStartRouteException.class,
+                () -> container.start(), "Should have thrown an FailedToStartRouteException");
+
+        Assertions.assertEquals("second", e.getRouteId());
+        String failed = e.getLocation();
+        Assertions.assertNotNull(failed, "The exception should know the source location of the second route");
+
+        // the file name without its extension, and the line of each from
+        String source = "DirectNoMultipleConsumersTest:([0-9]+)";
+        String regex = "Failed to start route: second \\(source: " + source + "\\) because: Multiple consumers for the"
+                       + " same endpoint is not allowed: direct://in, already consumed by route: first \\(source: "
+                       + source + "\\)";
+        Matcher matcher = Pattern.compile(regex).matcher(e.getMessage());
+        Assertions.assertTrue(matcher.matches(), e.getMessage());
+        Assertions.assertEquals("DirectNoMultipleConsumersTest:" + matcher.group(1), failed);
+        // the from of the second route is below the from of the first route
+        Assertions.assertTrue(Integer.parseInt(matcher.group(1)) > Integer.parseInt(matcher.group(2)), e.getMessage());
 
         container.stop();
     }

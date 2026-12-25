@@ -86,6 +86,11 @@ There are two new options `retainFirst`, and
 endpoints keep in memory.
 ====
 
+Calling `reset()` on a mock endpoint, or `MockEndpoint.resetMocks(context)` on all of them (camel-test calls it between
+the test methods when the CamelContext is per class), removes the received Exchanges and the expectations. The options
+`expectedCount`, `assertPeriod`, `resultWaitTime`, `resultMinimumWaitTime`, `sleepForEmptyTest`, `retainFirst` and
+`retainLast` go back to the values in the endpoint URI, or to their defaults when the URI does not set them.
+
 In a route, a mock endpoint is the target of a `to` step.
 With the `log` option, the mock logs each message it receives:
 
@@ -227,6 +232,8 @@ The `expectedBodyReceived()` method takes the expected body as an expression, fo
 `expectedBodyReceived().constant("foo")`, and fails if a predicate is added to it.
 It also expects exactly one message, while `message(index)` and `allMessages()` do not set the expected number of
 messages, so call `expectedMessageCount` as well.
+The `expectsAscending()`, `expectsDescending()` and `expectsNoDuplicates()` methods take only an expression too,
+for example `expectsAscending().header("counter")`. They fail if a predicate is added to them.
 
 There are some examples of the Mock endpoint in use in the
 https://github.com/apache/camel/tree/main/core/camel-core/src/test/java/org/apache/camel/processor[`camel-core`

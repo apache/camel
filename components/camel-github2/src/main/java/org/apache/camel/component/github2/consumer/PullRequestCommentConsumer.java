@@ -43,18 +43,21 @@ public class PullRequestCommentConsumer extends AbstractGitHub2Consumer {
 
     @Override
     protected void doStart() throws Exception {
-        super.doStart();
-
-        LOG.info("GitHub PullRequestCommentConsumer: Indexing current comments...");
-        List<GHPullRequest> pullRequests = getRepository().getPullRequests(GHIssueState.OPEN);
-        for (GHPullRequest pr : pullRequests) {
-            List<GHIssueComment> comments = pr.getComments();
-            for (GHIssueComment comment : comments) {
-                if (comment.getId() > lastCommentId) {
-                    lastCommentId = comment.getId();
+        // start from clean, and index before super.doStart() starts the scheduler, so no poll runs before the index
+        lastCommentId = 0;
+        if (!getEndpoint().isStartFromBeginning()) {
+            LOG.info("GitHub PullRequestCommentConsumer: Indexing current comments...");
+            List<GHPullRequest> pullRequests = getRepository().getPullRequests(GHIssueState.OPEN);
+            for (GHPullRequest pr : pullRequests) {
+                List<GHIssueComment> comments = pr.getComments();
+                for (GHIssueComment comment : comments) {
+                    if (comment.getId() > lastCommentId) {
+                        lastCommentId = comment.getId();
+                    }
                 }
             }
         }
+        super.doStart();
     }
 
     @Override
