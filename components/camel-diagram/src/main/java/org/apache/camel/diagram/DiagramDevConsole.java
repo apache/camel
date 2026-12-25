@@ -130,13 +130,13 @@ public class DiagramDevConsole extends AbstractDevConsole {
     public static final String ERRORS = "errors";
 
     /**
-     * How much room a step of a text route diagram takes: detailed (a box per step, with up to three lines of text),
-     * compact (a box with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each
-     * step a cell, to see the shape of a large route) or fit (for each route the most detailed level in which it fits
-     * the rows). Only for the ascii and unicode output, in route mode
+     * How much room a step of a route diagram takes: detailed (a box or card per step, with the detail below the
+     * title), compact (a box or card with one line of text), bare (no boxes, each step a mark and its text on one row),
+     * overview (each step a cell, to see the shape of a large route) or fit (the most detailed level in which a text
+     * route fits the rows, or the image fits the height). In route mode
      */
     @Metadata(label = "query",
-              description = "How much room a step of a text route diagram takes: detailed (a box per step, with up to three lines of text), compact (a box with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (for each route the most detailed level in which it fits the rows). Only for the ascii and unicode output, in route mode",
+              description = "How much room a step of a route diagram takes: detailed (a box or card per step, with the detail below the title), compact (a box or card with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (the most detailed level in which a text route fits the rows, or the image fits the height). In route mode",
               defaultValue = "detailed", javaType = "java.lang.String", enums = "detailed,compact,bare,overview,fit")
     public static final String ZOOM = "zoom";
 
@@ -146,6 +146,14 @@ public class DiagramDevConsole extends AbstractDevConsole {
     @Metadata(label = "query", description = "The rows each route should fit in, with zoom fit", defaultValue = "40",
               javaType = "java.lang.Integer")
     public static final String ROWS = "rows";
+
+    /**
+     * The tallest the image may be in pixels, with zoom fit. 0 is the largest image that can be drawn
+     */
+    @Metadata(label = "query",
+              description = "The tallest the image may be in pixels, with zoom fit. 0 is the largest image that can be drawn",
+              defaultValue = "0", javaType = "java.lang.Integer")
+    public static final String HEIGHT = "height";
 
     public DiagramDevConsole() {
         super("camel", "route-diagram", "Route Diagram",
@@ -198,7 +206,7 @@ public class DiagramDevConsole extends AbstractDevConsole {
                 BufferedImage image = dumper.dumpRoutesAsImage(filter,
                         RouteDiagramDumper.Theme.valueOf(theme.toUpperCase()),
                         metric, RouteDiagramDumper.NodeLabelMode.valueOf(nodeLabel.toUpperCase()), nodeWidth, fontSize,
-                        errors);
+                        errors, zoom(options), optionInt(options, HEIGHT, 0));
                 String base64 = dumper.imageToBase64(image);
                 String html = String.format(
                         """
@@ -262,7 +270,7 @@ public class DiagramDevConsole extends AbstractDevConsole {
                 BufferedImage bufferedImage = dumper.dumpRoutesAsImage(filter,
                         RouteDiagramDumper.Theme.valueOf(theme.toUpperCase()),
                         metric, RouteDiagramDumper.NodeLabelMode.valueOf(nodeLabel.toUpperCase()), nodeWidth, fontSize,
-                        errors);
+                        errors, zoom(options), optionInt(options, HEIGHT, 0));
                 image = dumper.imageToBase64(bufferedImage);
             }
         } catch (Exception e) {
@@ -272,7 +280,7 @@ public class DiagramDevConsole extends AbstractDevConsole {
         return JsonRecordSupport.toJsonObject(new Response(text, image));
     }
 
-    /** The zoom of a text route diagram: detailed when not given, or not one of the levels. */
+    /** The zoom of a route diagram: detailed when not given, or not one of the levels. */
     private RouteDiagramDumper.Zoom zoom(Map<String, Object> options) {
         String zoom = optionString(options, ZOOM);
         if (zoom != null) {

@@ -7387,6 +7387,16 @@
 						}
 					},
 					{
+						"name": "height",
+						"in": "query",
+						"description": "The tallest the image may be in pixels, with zoom fit. 0 is the largest image that can be drawn",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"default": 0
+						}
+					},
+					{
 						"name": "metric",
 						"in": "query",
 						"description": "Whether to include live metric counters",
@@ -7465,7 +7475,7 @@
 					{
 						"name": "zoom",
 						"in": "query",
-						"description": "How much room a step of a text route diagram takes: detailed (a box per step, with up to three lines of text), compact (a box with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (for each route the most detailed level in which it fits the rows). Only for the ascii and unicode output, in route mode",
+						"description": "How much room a step of a route diagram takes: detailed (a box or card per step, with the detail below the title), compact (a box or card with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (the most detailed level in which a text route fits the rows, or the image fits the height). In route mode",
 						"required": false,
 						"schema": {
 							"type": "string",

@@ -156,6 +156,30 @@ public interface RouteDiagramDumper {
     }
 
     /**
+     * Dumps the routes as a PNG image at a zoom level
+     *
+     * @param filter    to filter routes
+     * @param theme     the coloring theme
+     * @param metrics   whether to include live metric counters
+     * @param nodeLabel what information to display in the nodes
+     * @param nodeWidth the width in pixels of the node boxes
+     * @param fontSize  the font size
+     * @param errors    whether to draw the error handling of each route in a frame below its steps
+     * @param zoom      how much room a step takes: detailed (cards with the title and the detail below it), compact
+     *                  (cards of one line), bare (a mark and the text on one row), overview (a cell per step) or fit
+     *                  (the most detailed of them in which the image is not taller than the height)
+     * @param height    with {@link Zoom#FIT}, the tallest the image can be in pixels (before scaling); 0 or less for
+     *                  the largest image that can be drawn
+     *
+     * @since           4.25
+     */
+    default BufferedImage dumpRoutesAsImage(
+            String filter, Theme theme, boolean metrics,
+            NodeLabelMode nodeLabel, int nodeWidth, int fontSize, boolean errors, Zoom zoom, int height) {
+        return dumpRoutesAsImage(filter, theme, metrics, nodeLabel, nodeWidth, fontSize, errors);
+    }
+
+    /**
      * Converts the image to base64
      */
     String imageToBase64(BufferedImage image) throws IOException;

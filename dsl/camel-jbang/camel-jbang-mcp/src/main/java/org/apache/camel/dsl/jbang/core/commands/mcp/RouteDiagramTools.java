@@ -55,8 +55,9 @@ public class RouteDiagramTools {
                         + "For image themes (light, dark, transparent) the PNG is written to disk and the absolute path "
                         + "is returned. For text themes (ascii, unicode) the diagram is returned directly as text so "
                         + "it can be read and understood by the caller. "
-                        + "A large route makes a long text diagram: use 'zoom' to draw it smaller, such as 'fit' to "
-                        + "get each route at the most detailed level that fits in 'rows' rows, so it fits in an answer. "
+                        + "A large route makes a long diagram: use 'zoom' to draw it smaller, such as 'fit' to "
+                        + "get each route of a text diagram at the most detailed level that fits in 'rows' rows, so it "
+                        + "fits in an answer, or an image at the most detailed level that is not taller than 'height'. "
                         + "Useful to visualize a route structure for review, documentation, or troubleshooting.")
     public RouteDiagramResult camel_render_route_diagram(
             @ToolArg(description = "Absolute or relative path to the Camel route source file (YAML, XML, Java, ...)") String sourceFile,
@@ -80,14 +81,17 @@ public class RouteDiagramTools {
                      required = false) String nodeLabel,
             @ToolArg(description = "Whether to ignore route loading and compilation errors (use with care)",
                      required = false) Boolean ignoreLoadingError,
-            @ToolArg(description = "How much room a step of a text diagram takes (only for the 'ascii' and 'unicode' "
-                                   + "themes): 'detailed' (default, a box per step with up to three lines of text), "
-                                   + "'compact' (a box with one line of text), 'bare' (no boxes, each step a mark and "
-                                   + "its text on one row), 'overview' (each step a cell, the shape of a large route) "
-                                   + "or 'fit' (for each route the most detailed level in which it fits 'rows' rows)",
+            @ToolArg(description = "How much room a step takes: 'detailed' (default, a box or card per step with the "
+                                   + "detail below the title), 'compact' (a box or card with one line of text), 'bare' "
+                                   + "(no boxes, each step a mark and its text on one row), 'overview' (each step a "
+                                   + "cell, the shape of a large route) or 'fit' (the most detailed level in which each "
+                                   + "route of a text diagram fits 'rows' rows, or the image is not taller than 'height')",
                      required = false) String zoom,
-            @ToolArg(description = "With zoom 'fit', the rows each route should fit in (default 40)",
-                     required = false) Integer rows) {
+            @ToolArg(description = "With zoom 'fit' and a text theme, the rows each route should fit in (default 40)",
+                     required = false) Integer rows,
+            @ToolArg(description = "With zoom 'fit' and an image theme, the tallest the image may be in logical pixels "
+                                   + "(default: the largest image that can be drawn)",
+                     required = false) Integer height) {
 
         if (sourceFile == null || sourceFile.isBlank()) {
             throw new ToolCallException("'sourceFile' parameter is required", null);
@@ -132,7 +136,7 @@ public class RouteDiagramTools {
                     ignoreLoadingError != null && ignoreLoadingError,
                     fontSize != null ? fontSize : 12,
                     boxWidth != null ? boxWidth : 180,
-                    nodeLabel, zoom, rows != null ? rows : 0);
+                    nodeLabel, zoom, rows != null ? rows : 0, height != null ? height : 0);
 
             File out = new File(resolvedOutput);
             boolean success = exit == 0 && out.isFile() && out.length() > 0;

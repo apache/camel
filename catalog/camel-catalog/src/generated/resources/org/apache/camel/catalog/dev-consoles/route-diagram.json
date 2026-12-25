@@ -110,8 +110,23 @@
       "defaultValue": "html",
       "description": "The output format: html (interactive web component), png (inline image), text or ascii (ASCII art), unicode (box-drawing characters). The JSON output uses the theme instead"
     },
-    "metric": {
+    "height": {
       "index": 6,
+      "kind": "option",
+      "displayName": "Height",
+      "group": "query",
+      "label": "query",
+      "required": false,
+      "type": "integer",
+      "javaType": "java.lang.Integer",
+      "deprecated": false,
+      "autowired": false,
+      "secret": false,
+      "defaultValue": 0,
+      "description": "The tallest the image may be in pixels, with zoom fit. 0 is the largest image that can be drawn"
+    },
+    "metric": {
+      "index": 7,
       "kind": "option",
       "displayName": "Metric",
       "group": "query",
@@ -126,7 +141,7 @@
       "description": "Whether to include live metric counters"
     },
     "mode": {
-      "index": 7,
+      "index": 8,
       "kind": "option",
       "displayName": "Mode",
       "group": "query",
@@ -145,7 +160,7 @@
       "description": "What to draw: route (the steps of each route) or topology (the routes and how they connect)"
     },
     "nodeLabel": {
-      "index": 8,
+      "index": 9,
       "kind": "option",
       "displayName": "Node Label",
       "group": "query",
@@ -165,7 +180,7 @@
       "description": "What the nodes of a route diagram show: code (the step as written in the DSL), description (the description of the step, or its code when it has none) or both. Not used in topology mode or in the html format"
     },
     "nodeWidth": {
-      "index": 9,
+      "index": 10,
       "kind": "option",
       "displayName": "Node Width",
       "group": "query",
@@ -180,7 +195,7 @@
       "description": "The node width in pixels"
     },
     "rows": {
-      "index": 10,
+      "index": 11,
       "kind": "option",
       "displayName": "Rows",
       "group": "query",
@@ -195,7 +210,7 @@
       "description": "The rows each route should fit in, with zoom fit"
     },
     "theme": {
-      "index": 11,
+      "index": 12,
       "kind": "option",
       "displayName": "Theme",
       "group": "query",
@@ -217,7 +232,7 @@
       "description": "The theme: dark, light or transparent for an image, ascii or unicode for text. In the JSON output ascii and unicode give text, the others a PNG image"
     },
     "zoom": {
-      "index": 12,
+      "index": 13,
       "kind": "option",
       "displayName": "Zoom",
       "group": "query",
@@ -236,7 +251,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "detailed",
-      "description": "How much room a step of a text route diagram takes: detailed (a box per step, with up to three lines of text), compact (a box with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (for each route the most detailed level in which it fits the rows). Only for the ascii and unicode output, in route mode"
+      "description": "How much room a step of a route diagram takes: detailed (a box or card per step, with the detail below the title), compact (a box or card with one line of text), bare (no boxes, each step a mark and its text on one row), overview (each step a cell, to see the shape of a large route) or fit (the most detailed level in which a text route fits the rows, or the image fits the height). In route mode"
     }
   },
   "response": {

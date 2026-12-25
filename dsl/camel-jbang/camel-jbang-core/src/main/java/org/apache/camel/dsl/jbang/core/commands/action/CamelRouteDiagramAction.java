@@ -38,14 +38,11 @@ import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
 import org.apache.camel.diagram.RouteDensity;
 import org.apache.camel.diagram.RouteDiagramHelper;
-import org.apache.camel.diagram.RouteDiagramLayoutEngine;
-import org.apache.camel.diagram.RouteDiagramLayoutEngine.LayoutRoute;
+import org.apache.camel.diagram.RouteDiagramImage;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.NodeLabelMode;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.RouteInfo;
-import org.apache.camel.diagram.RouteDiagramRenderer;
 import org.apache.camel.diagram.RouteDiagramRenderer.DiagramColors;
 import org.apache.camel.diagram.RouteDiagramText;
-import org.apache.camel.diagram.RouteErrorFrame;
 import org.apache.camel.diagram.TopologyErrorFrame;
 import org.apache.camel.diagram.TopologyHelper;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyEdgeInfo;
@@ -101,18 +98,23 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
     String theme;
 
     @Option(name = "zoom",
-            description = "How much room a step of a text diagram (ascii or unicode theme) takes, as in the diagram of"
-                          + " camel tui: detailed (a box per step, with up to three lines of text), compact (a box with"
-                          + " one line of text), bare (no boxes, each step a mark and its text on one row), overview"
-                          + " (each step a cell, to see the shape of a large route) or fit (for each route the most"
-                          + " detailed level in which it fits the rows of --rows)",
+            description = "How much room a step takes, as in the diagram of camel tui: detailed (a box or card per step,"
+                          + " with the detail below the title), compact (a box or card with one line of text), bare (no"
+                          + " boxes, each step a mark and its text on one row), overview (each step a cell, to see the"
+                          + " shape of a large route) or fit (the most detailed level in which each route of a text"
+                          + " diagram fits the rows of --rows, or the image fits the height of --height)",
             defaultValue = "detailed")
     String zoom = "detailed";
 
     @Option(name = "rows",
-            description = "The rows each route should fit in with --zoom=fit. Default: the height of the terminal, or "
-                          + RouteDiagramText.DEFAULT_FIT_ROWS + " when writing to a file")
+            description = "The rows each route of a text diagram should fit in with --zoom=fit. Default: the height of"
+                          + " the terminal, or " + RouteDiagramText.DEFAULT_FIT_ROWS + " when writing to a file")
     int rows;
+
+    @Option(name = "height",
+            description = "The tallest the image may be with --zoom=fit, in logical pixels. Default: the largest image"
+                          + " that can be drawn (" + RouteDiagramImage.DEFAULT_FIT_HEIGHT + ")")
+    int height;
 
     @Option(name = "font-size", description = "Font size in logical pixels for node text", defaultValue = "12")
     int fontSize;
@@ -222,21 +224,17 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
         }
     }
 
-    /** What is wrong with the zoom: not one of the levels, or a level other than detailed for an image; else null. */
+    /** What is wrong with the zoom: not one of the levels; else null. */
     String checkZoom() {
-        if (zoom == null || zoom.isBlank() || RouteDensity.FIT.equalsIgnoreCase(zoom)) {
-            return isTextTheme() || zoom == null || zoom.isBlank() ? null : imageZoomError();
+        if (zoom == null || zoom.isBlank() || RouteDensity.FIT.equalsIgnoreCase(zoom.trim())) {
+            return null;
         }
         try {
-            RouteDensity density = RouteDensity.of(zoom.trim());
-            return density == RouteDensity.DETAILED || isTextTheme() ? null : imageZoomError();
+            RouteDensity.of(zoom.trim());
+            return null;
         } catch (IllegalArgumentException e) {
             return e.getMessage();
         }
-    }
-
-    private String imageZoomError() {
-        return "--zoom=" + zoom + " is only for a text diagram: use --theme=ascii or --theme=unicode";
     }
 
     /** The rows a route should fit in with fit: the height of the terminal it is printed in, unless given. */
@@ -351,30 +349,19 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
                 printer().println(ascii);
             }
         } else {
-            RouteDiagramLayoutEngine engine = new RouteDiagramLayoutEngine(boxWidth, fontSize, labelMode);
-            // an image draws the steps as cards: a title and its detail beside an icon
-            engine.setCardStyle(true);
-            engine.setBodyTypes(bodyTypes);
-            // the problems are those of the source files, checked without running them
-            engine.setProblems(problems && sourceMode);
-
-            List<LayoutRoute> layoutRoutes = new ArrayList<>();
-            int currentY = RouteDiagramLayoutEngine.PADDING;
-            int rowHeight = RouteDiagramRenderer.rowHeight(fontSize);
-            for (RouteInfo route : routes) {
-                // the steps of the route; its error handling in a frame below them with --errors, or when the
-                // highlighted path steps into one of its onException clauses
-                LayoutRoute lr = RouteErrorFrame.layout(engine, route, currentY, errors, highlightedNodeIds, errorPaths,
-                        TopologyErrorFrame.LineStyle.TEXT, rowHeight);
-                layoutRoutes.add(lr);
-                currentY = lr.maxY + RouteDiagramLayoutEngine.V_GAP;
-            }
-            RouteDiagramRenderer renderer = new RouteDiagramRenderer(
-                    engine.getNodeWidth(), fontSize * RouteDiagramLayoutEngine.SCALE, pid > 0 && metric);
-
             BufferedImage image;
             try {
-                image = renderer.renderDiagram(layoutRoutes, currentY, colors, highlightedNodeIds, hlStyle);
+                image = new RouteDiagramImage(boxWidth, fontSize, labelMode)
+                        .metrics(pid > 0 && metric)
+                        .bodyTypes(bodyTypes)
+                        // the problems are those of the source files, checked without running them
+                        .problems(problems && sourceMode)
+                        // the error handling of a route in a frame below its steps with --errors, or when the
+                        // highlighted path steps into one of its onException clauses
+                        .errors(errors, errorPaths)
+                        .highlight(highlightedNodeIds, hlStyle)
+                        .zoom(zoom, height)
+                        .render(routes, colors);
             } catch (IllegalStateException e) {
                 printer().printErr(e.getMessage());
                 return CliExitCode.FAILURE;
@@ -579,30 +566,32 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
             int fontSize, int boxWidth, String nodeLabel)
             throws Exception {
         return renderSourceToFile(sourceFile, outputFile, theme, filter, width, ignoreLoadingError, fontSize, boxWidth,
-                nodeLabel, null, 0);
+                nodeLabel, null, 0, 0);
     }
 
     /**
      * Used BY MCP tools
      *
      * Renders the routes contained in the given source file as
-     * {@link #renderSourceToFile(String, String, String, String, int, boolean, int, int, String)} does, a text diagram
-     * at a zoom level.
+     * {@link #renderSourceToFile(String, String, String, String, int, boolean, int, int, String)} does, at a zoom
+     * level.
      *
-     * @param  zoom      detailed, compact, bare, overview or fit; null for detailed (only for a text theme)
-     * @param  rows      with fit, the rows each route should fit in; 0 for the default
+     * @param  zoom      detailed, compact, bare, overview or fit; null for detailed
+     * @param  rows      with fit, the rows each route of a text diagram should fit in; 0 for the default
+     * @param  height    with fit, the tallest the image may be in logical pixels; 0 for the largest image
      * @return           exit code; 0 on success, non-zero otherwise
      * @throws Exception if the source cannot be read or the diagram cannot be rendered
      */
     public Integer renderSourceToFile(
             String sourceFile, String outputFile, String theme, String filter,
             int width, boolean ignoreLoadingError,
-            int fontSize, int boxWidth, String nodeLabel, String zoom, int rows)
+            int fontSize, int boxWidth, String nodeLabel, String zoom, int rows, int height)
             throws Exception {
         if (zoom != null && !zoom.isBlank()) {
             this.zoom = zoom;
         }
         this.rows = rows;
+        this.height = height;
         this.files = List.of(sourceFile);
         this.output = outputFile;
         if (theme != null && !theme.isBlank()) {
