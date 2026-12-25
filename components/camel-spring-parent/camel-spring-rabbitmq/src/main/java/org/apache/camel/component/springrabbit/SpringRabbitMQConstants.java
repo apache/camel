@@ -169,6 +169,7 @@ public final class SpringRabbitMQConstants {
 
     public static final String DEAD_LETTER_EXCHANGE = "x-dead-letter-exchange";
     public static final String DEAD_LETTER_ROUTING_KEY = "x-dead-letter-routing-key";
+    public static final String QUEUE_TYPE = "x-queue-type";
     public static final String MAX_LENGTH = "x-max-length";
     public static final String MAX_LENGTH_BYTES = "x-max-length-bytes";
     public static final String MAX_PRIORITY = "x-max-priority";

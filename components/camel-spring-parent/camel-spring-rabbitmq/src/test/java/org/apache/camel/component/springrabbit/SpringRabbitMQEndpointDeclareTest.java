@@ -31,6 +31,8 @@ import org.springframework.amqp.core.Exchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -130,8 +132,8 @@ public class SpringRabbitMQEndpointDeclareTest extends CamelTestSupport {
 
     @Test
     void generatedQueueIsNotDurableExclusiveAndAutoDelete() {
-        AmqpAdmin admin = admin();
         SpringRabbitMQEndpoint endpoint = endpoint("spring-rabbitmq:orders?autoDeclareProducer=true");
+        AmqpAdmin admin = rabbitAdmin(endpoint);
 
         endpoint.declareElements(null, admin);
 
@@ -145,8 +147,9 @@ public class SpringRabbitMQEndpointDeclareTest extends CamelTestSupport {
     @ParameterizedTest
     @ValueSource(strings = { "DMLC", "SMLC" })
     void generatedQueueOfConsumerIsNotDurableExclusiveAndAutoDelete(String containerType) {
-        AmqpAdmin admin = admin();
         SpringRabbitMQEndpoint endpoint = endpoint("spring-rabbitmq:orders?messageListenerContainerType=" + containerType);
+        // a RabbitAdmin on the connection factory of the consumer
+        AmqpAdmin admin = rabbitAdmin(endpoint);
         AbstractMessageListenerContainer container = container(endpoint);
 
         endpoint.declareElements(container, admin);
@@ -210,8 +213,9 @@ public class SpringRabbitMQEndpointDeclareTest extends CamelTestSupport {
         try {
             cf.setCacheMode(CachingConnectionFactory.CacheMode.CONNECTION);
             context.getRegistry().bind("connectionCache", cf);
-            AmqpAdmin admin = admin();
             SpringRabbitMQEndpoint endpoint = endpoint("spring-rabbitmq:orders?connectionFactory=#connectionCache");
+            // a RabbitAdmin on the same connection factory: not exclusive anyway, because of the cache mode
+            AmqpAdmin admin = rabbitAdmin(endpoint);
 
             endpoint.declareElements(container(endpoint), admin);
 
@@ -224,6 +228,89 @@ public class SpringRabbitMQEndpointDeclareTest extends CamelTestSupport {
         } finally {
             cf.destroy();
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "DMLC", "SMLC" })
+    void generatedQueueIsNotExclusiveButDurableWhenTheAdminDeclaresOnAnotherConnectionFactory(String containerType) {
+        // the AmqpAdmin of the registry (such as the RabbitAdmin of Spring Boot) is on another connection factory than
+        // the one of the endpoint
+        RabbitAdmin admin = rabbitAdmin(mock(ConnectionFactory.class));
+        context.getComponent("spring-rabbitmq", SpringRabbitMQComponent.class).setAmqpAdmin(admin);
+        context.getRegistry().bind("other", mock(ConnectionFactory.class));
+        SpringRabbitMQEndpoint endpoint = endpoint("spring-rabbitmq:orders?connectionFactory=#other"
+                                                   + "&messageListenerContainerType=" + containerType);
+        AbstractMessageListenerContainer container = container(endpoint);
+
+        // with the admin of the listener container
+        endpoint.declareElements(container);
+
+        Queue queue = declaredQueue(admin);
+        assertArrayEquals(new String[] { queue.getName() }, container.getQueueNames());
+        // the admin declares it on another connection than the one of the consumers
+        assertFalse(queue.isExclusive());
+        assertTrue(queue.isDurable());
+        assertTrue(queue.isAutoDelete());
+    }
+
+    @Test
+    void generatedQueueIsNotExclusiveButDurableWithAnAdminThatIsNotARabbitAdmin() {
+        // the connection of a custom AmqpAdmin is not known
+        AmqpAdmin admin = admin();
+        SpringRabbitMQEndpoint endpoint = endpoint("spring-rabbitmq:orders");
+
+        endpoint.declareElements(container(endpoint), admin);
+
+        Queue queue = declaredQueue(admin);
+        assertFalse(queue.isExclusive());
+        assertTrue(queue.isDurable());
+        assertTrue(queue.isAutoDelete());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "quorum", "stream" })
+    void generatedQuorumOrStreamQueueIsDurableNotExclusiveAndNotAutoDelete(String queueType) {
+        SpringRabbitMQEndpoint endpoint = endpoint("spring-rabbitmq:orders?arg.queue.x-queue-type=" + queueType);
+        AmqpAdmin admin = rabbitAdmin(endpoint);
+
+        endpoint.declareElements(container(endpoint), admin);
+
+        // RabbitMQ declares a quorum or stream queue only with these flags
+        Queue queue = declaredQueue(admin);
+        assertTrue(queue.getName().startsWith("spring.gen-"), queue.getName());
+        assertEquals(queueType, queue.getArguments().get("x-queue-type"));
+        assertTrue(queue.isDurable());
+        assertFalse(queue.isAutoDelete());
+        assertFalse(queue.isExclusive());
+    }
+
+    @Test
+    void generatedQuorumQueueFromComponentArgsIsDurableNotExclusiveAndNotAutoDelete() {
+        context.getComponent("spring-rabbitmq", SpringRabbitMQComponent.class)
+                .setArgs(Map.of("queue.x-queue-type", "quorum"));
+        SpringRabbitMQEndpoint endpoint = endpoint("spring-rabbitmq:orders?autoDeclareProducer=true");
+        AmqpAdmin admin = rabbitAdmin(endpoint);
+
+        endpoint.declareElements(null, admin);
+
+        Queue queue = declaredQueue(admin);
+        assertEquals("quorum", queue.getArguments().get("x-queue-type"));
+        assertTrue(queue.isDurable());
+        assertFalse(queue.isAutoDelete());
+        assertFalse(queue.isExclusive());
+    }
+
+    @Test
+    void generatedClassicQueueIsNotDurableExclusiveAndAutoDelete() {
+        SpringRabbitMQEndpoint endpoint = endpoint("spring-rabbitmq:orders?arg.queue.x-queue-type=classic");
+        AmqpAdmin admin = rabbitAdmin(endpoint);
+
+        endpoint.declareElements(container(endpoint), admin);
+
+        Queue queue = declaredQueue(admin);
+        assertFalse(queue.isDurable());
+        assertTrue(queue.isAutoDelete());
+        assertTrue(queue.isExclusive());
     }
 
     @Test
@@ -307,6 +394,28 @@ public class SpringRabbitMQEndpointDeclareTest extends CamelTestSupport {
 
     private static AmqpAdmin admin() {
         AmqpAdmin admin = mock(AmqpAdmin.class);
+        when(admin.declareQueue(any(Queue.class))).thenAnswer(invocation -> invocation.getArgument(0, Queue.class).getName());
+        return admin;
+    }
+
+    /**
+     * A RabbitAdmin on the connection factory of the endpoint (a mock when the endpoint has none).
+     */
+    private static RabbitAdmin rabbitAdmin(SpringRabbitMQEndpoint endpoint) {
+        if (endpoint.getConnectionFactory() == null) {
+            endpoint.setConnectionFactory(mock(ConnectionFactory.class));
+        }
+        return rabbitAdmin(endpoint.getConnectionFactory());
+    }
+
+    /**
+     * A RabbitAdmin that declares on a connection of the given connection factory.
+     */
+    private static RabbitAdmin rabbitAdmin(ConnectionFactory cf) {
+        RabbitTemplate template = mock(RabbitTemplate.class);
+        when(template.getConnectionFactory()).thenReturn(cf);
+        RabbitAdmin admin = mock(RabbitAdmin.class);
+        when(admin.getRabbitTemplate()).thenReturn(template);
         when(admin.declareQueue(any(Queue.class))).thenAnswer(invocation -> invocation.getArgument(0, Queue.class).getName());
         return admin;
     }

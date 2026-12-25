@@ -32,11 +32,13 @@ import java.util.regex.Pattern;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.component.springrabbit.SpringRabbitMQComponent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import static org.awaitility.Awaitility.await;
@@ -46,7 +48,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Without the queues option, the consumer consumes a queue with a generated name, which is not durable, exclusive and
  * auto-delete: RabbitMQ deletes it when the consumer stops, and the consumer declares it again when it is resumed. With
- * a CachingConnectionFactory in CONNECTION cache mode, it is durable, not exclusive and auto-delete.
+ * a CachingConnectionFactory in CONNECTION cache mode, or an AmqpAdmin on another connection factory, it is durable,
+ * not exclusive and auto-delete. A quorum queue is durable, not exclusive and not auto-delete.
  */
 public class RabbitMQConsumerGeneratedQueueIT extends RabbitMQITSupport {
 
@@ -149,6 +152,98 @@ public class RabbitMQConsumerGeneratedQueueIT extends RabbitMQITSupport {
                 context.getRouteController().stopRoute("connection");
             }
             connectionCache.destroy();
+        }
+    }
+
+    @Test
+    public void testGeneratedQueueWithAdminOnAnotherConnectionFactory() throws Exception {
+        String exchange = uniqueName("news") + "-admin";
+        // the AmqpAdmin of the component (such as the RabbitAdmin of Spring Boot) is on another connection factory than
+        // the one of the endpoint
+        CachingConnectionFactory adminConnectionFactory = (CachingConnectionFactory) createConnectionFactory(false);
+        CachingConnectionFactory endpointConnectionFactory = (CachingConnectionFactory) createConnectionFactory(false);
+        try {
+            context.getComponent("spring-rabbitmq", SpringRabbitMQComponent.class)
+                    .setAmqpAdmin(new RabbitAdmin(adminConnectionFactory));
+            context.getRegistry().bind("endpointConnectionFactory", endpointConnectionFactory);
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("spring-rabbitmq:" + exchange
+                         + "?exchangeType=fanout&concurrentConsumers=2&connectionFactory=#endpointConnectionFactory")
+                            .routeId("admin")
+                            .to("mock:admin");
+                }
+            });
+            testConnectionFactory = (CachingConnectionFactory) createConnectionFactory(false);
+            RabbitTemplate rabbitTemplate = new RabbitTemplate(testConnectionFactory);
+
+            MockEndpoint mock = getMockEndpoint("mock:admin");
+            mock.expectedBodiesReceived("news 1");
+
+            // not exclusive, as the admin declares it on another connection than the one of the consumers
+            String queue = await().atMost(30, TimeUnit.SECONDS).until(() -> boundQueue(exchange), q -> q != null);
+            assertTrue(queue.startsWith("spring.gen-"), queue);
+            String json = queueJson(queue);
+            assertTrue(json.contains("\"durable\":true"), json);
+            assertTrue(json.contains("\"exclusive\":false"), json);
+            assertTrue(json.contains("\"auto_delete\":true"), json);
+            await().atMost(30, TimeUnit.SECONDS).until(() -> queueJson(queue).contains("\"consumers\":2"));
+
+            rabbitTemplate.convertAndSend(exchange, "", "news 1");
+            MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
+
+            // the consumers are cancelled: RabbitMQ deletes the auto-delete queue
+            context.getRouteController().stopRoute("admin");
+            await().atMost(30, TimeUnit.SECONDS).until(() -> queueJson(queue) == null);
+        } finally {
+            if (context.getRoute("admin") != null) {
+                context.getRouteController().stopRoute("admin");
+            }
+            adminConnectionFactory.destroy();
+            endpointConnectionFactory.destroy();
+        }
+    }
+
+    @Test
+    public void testGeneratedQuorumQueue() throws Exception {
+        String exchange = uniqueName("news") + "-quorum";
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("spring-rabbitmq:" + exchange + "?exchangeType=fanout&arg.queue.x-queue-type=quorum")
+                        .routeId("quorum")
+                        .to("mock:quorum");
+            }
+        });
+        testConnectionFactory = (CachingConnectionFactory) createConnectionFactory(false);
+        RabbitTemplate rabbitTemplate = new RabbitTemplate(testConnectionFactory);
+        String queue = null;
+        try {
+            MockEndpoint mock = getMockEndpoint("mock:quorum");
+            mock.expectedBodiesReceived("news 1");
+
+            // RabbitMQ declares a quorum queue only as durable, not exclusive and not auto-delete
+            queue = await().atMost(30, TimeUnit.SECONDS).until(() -> boundQueue(exchange), q -> q != null);
+            assertTrue(queue.startsWith("spring.gen-"), queue);
+            String json = queueJson(queue);
+            assertTrue(json.contains("\"type\":\"quorum\""), json);
+            assertTrue(json.contains("\"durable\":true"), json);
+            assertTrue(json.contains("\"exclusive\":false"), json);
+            assertTrue(json.contains("\"auto_delete\":false"), json);
+            String declared = queue;
+            await().atMost(30, TimeUnit.SECONDS).until(() -> queueJson(declared).contains("\"consumers\":1"));
+
+            rabbitTemplate.convertAndSend(exchange, "", "news 1");
+            MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
+        } finally {
+            if (context.getRoute("quorum") != null) {
+                context.getRouteController().stopRoute("quorum");
+            }
+            // a durable queue that is not auto-delete stays
+            if (queue != null) {
+                new RabbitAdmin(testConnectionFactory).deleteQueue(queue);
+            }
         }
     }
 
