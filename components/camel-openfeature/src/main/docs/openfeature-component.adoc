@@ -100,9 +100,22 @@ another value than the provider of the domain was created from. Use another
 domain for a different provider.
 
 When the last endpoint of a domain is removed while the CamelContext runs (for
-example when its route is reloaded or removed), the domain releases its provider
-and forgets the provider options of its endpoints, so the next endpoint of the
-domain creates a new provider with its own options.
+example when its routes are reloaded or removed), the domain releases its
+provider and keeps the provider options of its endpoints. The endpoints that
+are added again are created one at a time, and each one starts at once, so:
+
+* An endpoint that defines a provider itself (with `provider`, `flags`,
+  `flagsResource` or `host`) creates the provider from its own options.
+* An endpoint that does not, such as the endpoint of the `direct:b` route in the
+  example below, creates the provider with the kept options, so a reload works
+  whichever route comes first.
+* A later endpoint that defines a provider, or that sets a provider option to
+  another value that no other endpoint of the domain sets, replaces the provider
+  of the domain. The new provider is created from the options of the endpoints
+  that were added again, without the kept options, so an option that the
+  reloaded routes no longer set goes back to its default.
+* Endpoints of the domain that set the same provider option to different values
+  still fail.
 
 For example, the provider of the `checkout` domain below is a flagd provider
 for the host `flagd`, with a deadline of 1000 milliseconds, for both endpoints:

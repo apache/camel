@@ -60,14 +60,26 @@ public class OpenFeatureComponent extends DefaultComponent {
     // does not depend on which endpoint starts first; removed when the last endpoint of the domain stops while the
     // CamelContext runs
     private final Map<String, Map<String, String>> domainProviderOptions = new ConcurrentHashMap<>();
+    // per domain, the provider options of the endpoints of the domain when its last endpoint stopped while the
+    // CamelContext runs (route reload, or removeRoute): the endpoints added again are created one at a time, and each
+    // starts at once, so an endpoint that defines no provider uses them until an endpoint that does is added
+    private final Map<String, Map<String, String>> removedDomainProviderOptions = new ConcurrentHashMap<>();
 
     private static class DomainBinding {
         final FeatureProvider provider;
         final boolean owned;
         int refCount;
         File tempFlagFile;
-        // the provider options of the endpoint that created the provider
+        // the provider options that the provider was created from
         Map<String, String> providerOptions = Map.of();
+        // the provider options that the endpoints of the domain set on their URIs
+        Map<String, String> explicitOptions = Map.of();
+        // the provider options of the removed endpoints of the domain that the provider was created with, as no
+        // endpoint of the domain defines a provider yet
+        Map<String, String> removedOptions = Map.of();
+        // created after the last endpoint of the domain was removed while the CamelContext runs: an endpoint added
+        // later replaces the provider when it sets an option that no endpoint of the domain set to another value
+        boolean afterRemoval;
         private final AtomicBoolean shutdownCalled = new AtomicBoolean();
 
         DomainBinding(FeatureProvider provider, boolean owned) {
@@ -217,6 +229,7 @@ public class OpenFeatureComponent extends DefaultComponent {
         domainBindings.clear();
         domainLocks.clear();
         domainProviderOptions.clear();
+        removedDomainProviderOptions.clear();
         try {
             // shuts down every provider of the API: the providers that the component does not own are registered
             // through a SharedFeatureProvider, whose shutdown does nothing
@@ -249,43 +262,112 @@ public class OpenFeatureComponent extends DefaultComponent {
             }
 
             DomainBinding existing = domainBindings.get(domain);
-            if (existing != null) {
+            if (existing != null && !existing.afterRemoval) {
                 checkProviderOptions(domain, existing.providerOptions, explicitProviderOptions);
+                existing.explicitOptions = merge(existing.explicitOptions, explicitProviderOptions);
                 existing.refCount++;
+                return localApi.getClient(domain);
+            }
+            if (existing != null) {
+                // the provider was created after the last endpoint of the domain was removed while the CamelContext
+                // runs, from the options of the endpoints added since, and maybe the options of the removed endpoints
+                checkDomainProviderOptions(domain, existing.explicitOptions, explicitProviderOptions);
+                Map<String, String> explicit = merge(existing.explicitOptions, explicitProviderOptions);
+                Map<String, String> removed = definesProvider(explicit) ? Map.of() : existing.removedOptions;
+                if (merge(removed, explicit).equals(merge(existing.removedOptions, existing.explicitOptions))) {
+                    existing.explicitOptions = explicit;
+                    existing.removedOptions = removed;
+                    existing.refCount++;
+                    return localApi.getClient(domain);
+                }
+                // this endpoint sets an option that the provider was created with another value of, and that no
+                // endpoint of the domain sets, or it is the first endpoint that defines the provider: replace the
+                // provider, the clients of the domain use the provider of the domain at each evaluation
+                DomainBinding binding = bind(localApi, domain, merge(removed, explicit), providerSupplier);
+                binding.explicitOptions = explicit;
+                binding.removedOptions = removed;
+                binding.afterRemoval = true;
+                binding.refCount = existing.refCount + 1;
+                domainBindings.put(domain, binding);
+                existing.shutdown();
+                LOG.info("Domain {}: replaced the provider created with {} by a provider created with {}", domain,
+                        displayOptions(existing.providerOptions), displayOptions(binding.providerOptions));
                 return localApi.getClient(domain);
             }
 
             Map<String, String> recorded = domainProviderOptions.getOrDefault(domain, Map.of());
             // an endpoint created after the CamelContext started is not recorded
             checkDomainProviderOptions(domain, recorded, explicitProviderOptions);
-            ProviderRegistration reg = providerSupplier.get(recorded);
-            FeatureProvider apiProvider = reg.owned
-                    ? reg.provider : sharedProviders.computeIfAbsent(reg.provider, SharedFeatureProvider::new);
-            try {
-                localApi.setProviderAndWait(domain, apiProvider);
-            } catch (Exception e) {
-                if (reg.owned) {
-                    try {
-                        reg.provider.shutdown();
-                    } catch (Exception suppressed) {
-                        e.addSuppressed(suppressed);
-                    }
-                }
-                if (reg.tempFlagFile != null) {
-                    try {
-                        Files.deleteIfExists(reg.tempFlagFile.toPath());
-                    } catch (IOException suppressed) {
-                        e.addSuppressed(suppressed);
-                    }
-                }
-                throw e;
-            }
-            DomainBinding binding = new DomainBinding(reg.provider, reg.owned);
-            binding.tempFlagFile = reg.tempFlagFile;
-            binding.providerOptions = reg.providerOptions;
+            Map<String, String> explicit = merge(recorded, explicitProviderOptions);
+            Map<String, String> removedOptions = removedDomainProviderOptions.get(domain);
+            Map<String, String> removed = removedOptions == null || definesProvider(explicit) ? Map.of() : removedOptions;
+            DomainBinding binding = bind(localApi, domain, merge(removed, explicit), providerSupplier);
+            binding.explicitOptions = explicit;
+            binding.removedOptions = removed;
+            binding.afterRemoval = removedOptions != null;
             domainBindings.put(domain, binding);
+            removedDomainProviderOptions.remove(domain);
             return localApi.getClient(domain);
         }
+    }
+
+    /**
+     * Creates the provider with the given provider options applied over the configuration of the endpoint, and sets it
+     * as the provider of the domain.
+     */
+    private DomainBinding bind(
+            OpenFeatureAPI localApi, String domain, Map<String, String> providerOptions, ProviderSupplier providerSupplier)
+            throws Exception {
+        ProviderRegistration reg = providerSupplier.get(providerOptions);
+        FeatureProvider apiProvider = reg.owned
+                ? reg.provider : sharedProviders.computeIfAbsent(reg.provider, SharedFeatureProvider::new);
+        try {
+            localApi.setProviderAndWait(domain, apiProvider);
+        } catch (Exception e) {
+            if (reg.owned) {
+                try {
+                    reg.provider.shutdown();
+                } catch (Exception suppressed) {
+                    e.addSuppressed(suppressed);
+                }
+            }
+            if (reg.tempFlagFile != null) {
+                try {
+                    Files.deleteIfExists(reg.tempFlagFile.toPath());
+                } catch (IOException suppressed) {
+                    e.addSuppressed(suppressed);
+                }
+            }
+            throw e;
+        }
+        DomainBinding binding = new DomainBinding(reg.provider, reg.owned);
+        binding.tempFlagFile = reg.tempFlagFile;
+        binding.providerOptions = reg.providerOptions;
+        return binding;
+    }
+
+    private static Map<String, String> merge(Map<String, String> options, Map<String, String> overrides) {
+        Map<String, String> answer = new LinkedHashMap<>(options);
+        answer.putAll(overrides);
+        return answer;
+    }
+
+    /**
+     * Whether the provider options define the provider: a provider bean, inline flags, a flags resource or a host.
+     */
+    private static boolean definesProvider(Map<String, String> options) {
+        return options.get("provider") != null || options.get("flags") != null || options.get("flagsResource") != null
+                || options.get("host") != null;
+    }
+
+    private static String displayOptions(Map<String, String> options) {
+        List<String> answer = new ArrayList<>();
+        options.forEach((name, value) -> {
+            if (value != null) {
+                answer.add(name + "=" + displayValue(name, value, false));
+            }
+        });
+        return String.join(", ", answer);
     }
 
     private static void checkProviderOptions(
@@ -338,9 +420,16 @@ public class OpenFeatureComponent extends DefaultComponent {
                     binding.shutdown();
                     if (getCamelContext().isStarted()) {
                         // the last endpoint of the domain is removed while the CamelContext runs (route reload, or
-                        // removeRoute): the endpoints added later are not recorded, so the options of the removed
-                        // endpoints must not apply to them
+                        // removeRoute): the endpoints added later are not recorded, and each starts when it is
+                        // created, so keep the options of the removed endpoints for an endpoint that defines no
+                        // provider (such as the endpoint of the language) until an endpoint that does is added
                         domainProviderOptions.remove(domain);
+                        Map<String, String> removed = merge(binding.removedOptions, binding.explicitOptions);
+                        if (removed.isEmpty()) {
+                            removedDomainProviderOptions.remove(domain);
+                        } else {
+                            removedDomainProviderOptions.put(domain, removed);
+                        }
                     }
                 }
             }
