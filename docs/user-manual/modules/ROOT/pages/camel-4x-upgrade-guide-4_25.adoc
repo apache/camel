@@ -5112,3 +5112,13 @@ With the default `autoReconnect=false`, a connection to the PLC that cannot be o
 consumer without a `trigger`, of the producer and of the polling consumer, as it already did for the consumer with a
 `trigger`. Before, the route started, and the consumer never read the tags and every write failed. Set
 `autoReconnect=true` to start anyway and connect when reading or writing.
+
+=== camel-dapr - an unknown httpExtension fails, the pubSub consumer requires pubSubName and topic
+
+A text value of the `httpExtension` option or of the `CamelDaprHttpExtension` header that is not an HTTP method
+(`GET`, `POST`, `PUT`, `DELETE`, `PATCH`, `HEAD`, `CONNECT`, `OPTIONS`, `TRACE` or `NONE`, in any case) now fails with an
+`IllegalArgumentException`, so an endpoint with such an `httpExtension` option fails to start. Before, it was
+converted to `HttpExtension.NONE` without a warning, and `PATCH` was converted to `NONE` too.
+
+The `pubSub` consumer now fails to start without the `pubSubName` or the `topic` option also when the `previewClient`
+option is set. Before, it subscribed with a `null` name or topic.
