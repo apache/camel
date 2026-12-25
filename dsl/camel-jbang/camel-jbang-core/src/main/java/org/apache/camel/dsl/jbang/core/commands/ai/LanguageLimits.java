@@ -66,6 +66,11 @@ final class LanguageLimits {
     // what simple has not: a lambda, a stream, a projection or a sum of a list
     private static final Pattern SIMPLE_CALCULATES = Pattern.compile("->|\\.stream\\(|\\.sum\\(|\\.!\\[|\\.\\{");
 
+    // a calculation of numbers inside a function, ${round(3 * 12.5, 2)}: not a negative number after a comma, nor the
+    // exponent of a number (1.4E-8), nor a date or a path
+    private static final Pattern LITERAL_ARITHMETIC
+            = Pattern.compile("(?<![\\w.])\\d+(?:\\.\\d+)?\\s*[-+*/]\\s*-?\\d+(?:\\.\\d+)?(?![\\w.])");
+
     private static final Pattern LAST_NAME = Pattern.compile("([A-Za-z_]\\w*)['\"\\]]*$");
 
     // a step of a path from the body: .lines, [lines], ['lines'], [0]
@@ -138,7 +143,7 @@ final class LanguageLimits {
                 ? JsonPathChecks.calculation(expression) != null
                 : multiplies && !isNumber(m.group(1)) || SIMPLE_CALCULATES.matcher(expression).find();
         if (!calculates) {
-            return null;
+            return "simple".equals(language) ? literalArithmetic(expression) : null;
         }
         String groovy = groovyForm(expression, multiplies ? m : null);
         return ("jsonpath".equals(language)
@@ -146,6 +151,39 @@ final class LanguageLimits {
                 : "simple cannot calculate over a list (no lambdas, streams or sums of fields)")
                + ": groovy can, on the body as a route has it after unmarshal: json, such as " + groovy
                + " (evaluate it with language groovy; in a route, a groovy expression computes it)";
+    }
+
+    /**
+     * Arithmetic of numbers inside a simple function, such as ${round(3 * 12.5, 2)}: simple has no arithmetic
+     * operators, and the math functions fail as the argument is not a number. In the local-model benchmark (q4t, Dec
+     * 2026, transform-order-mapping step 1) a model tried round() with * and + 20 times. There is no list to sum here,
+     * so the hint is the calculation in groovy as it is (CAMEL-28826).
+     */
+    private static String literalArithmetic(String expression) {
+        Matcher m = LITERAL_ARITHMETIC.matcher(expression);
+        while (m.find()) {
+            if (insideFunction(expression, m.start())) {
+                return "simple has no arithmetic operators (+ - * /), so " + m.group() + " is not calculated: groovy"
+                       + " can, such as " + m.group() + " (evaluate it with language groovy; in a route, a groovy"
+                       + " expression computes it)";
+            }
+        }
+        return null;
+    }
+
+    /** Whether the index of the text is inside a function, ${...}: the text between functions is plain text. */
+    private static boolean insideFunction(String expression, int index) {
+        int depth = 0;
+        for (int i = 0; i < index; i++) {
+            char c = expression.charAt(i);
+            if (c == '$' && i + 1 < index && expression.charAt(i + 1) == '{') {
+                depth++;
+                i++;
+            } else if (c == '}' && depth > 0) {
+                depth--;
+            }
+        }
+        return depth > 0;
     }
 
     /** The groovy expression that sums a product over the list the expression reads, as near to its names as can be. */
@@ -256,6 +294,10 @@ final class LanguageLimits {
         // id is the id of the node in a route, and expression the text itself
         names.remove("id");
         names.remove("expression");
+        if (names.contains(m.group(1))) {
+            // the language has the option, but not the value given: the error says why (CAMEL-28823)
+            return null;
+        }
         return language + " has no option " + m.group(1)
                + (names.isEmpty() ? "" : "; its options are " + String.join(", ", names))
                + (BodyKinds.reader(language) == BodyKinds.Reader.DATA

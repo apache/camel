@@ -64,7 +64,7 @@ public class JiraConfiguration implements Cloneable {
                             + " username option is set.")
     private String password;
 
-    @UriParam(defaultValue = "6000",
+    @UriParam(label = "consumer,scheduler", defaultValue = "6000",
               description = "The time between two polls of the consumer, in milliseconds unless the timeUnit option sets"
                             + " another unit. The producer does not use it.")
     private Integer delay = 6000;

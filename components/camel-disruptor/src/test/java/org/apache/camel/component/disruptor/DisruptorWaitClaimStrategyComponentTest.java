@@ -45,7 +45,10 @@ public class DisruptorWaitClaimStrategyComponentTest extends CamelTestSupport {
     public static void initDisruptorUris() {
         for (final DisruptorWaitStrategy waitStrategy : DisruptorWaitStrategy.values()) {
             for (final DisruptorProducerType producerType : DisruptorProducerType.values()) {
-                String disruptorUri = "disruptor:test?waitStrategy=" + waitStrategy + "&producerType=" + producerType;
+                // a name per combination: the endpoints of a name share one ring buffer, which uses the strategies
+                // of the first endpoint, and only one of them may have a consumer without multipleConsumers
+                String disruptorUri = "disruptor:test-" + waitStrategy + "-" + producerType + "?waitStrategy=" + waitStrategy
+                                      + "&producerType=" + producerType;
                 DISRUPTOR_URIS.add(disruptorUri);
                 MOCK_URIS.add("mock:result-" + waitStrategy + "-" + producerType);
             }

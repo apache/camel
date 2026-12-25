@@ -71,7 +71,7 @@ public class DaprPubSubConsumer extends DefaultConsumer {
     protected void doInit() throws Exception {
         super.doInit();
 
-        if (client == null && (ObjectHelper.isEmpty(pubSubName) || ObjectHelper.isEmpty(topic))) {
+        if (ObjectHelper.isEmpty(pubSubName) || ObjectHelper.isEmpty(topic)) {
             throw new IllegalArgumentException("pubSubName and topic are mandatory for subscribe operation");
         }
     }

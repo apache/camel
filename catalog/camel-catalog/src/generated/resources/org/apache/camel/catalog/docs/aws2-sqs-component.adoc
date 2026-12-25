@@ -173,6 +173,49 @@ YAML::
 ----
 ====
 
+=== JSON data type transformer
+
+The `aws2-sqs:application-json` data type transformer converts AWS SQS response payloads to JSON strings. It accepts:
+
+* An AWS SDK v2 response or model object, such as `SendMessageResponse`, `SendMessageBatchResponse`,
+  `DeleteMessageResponse`, `ListQueuesResponse`, `PurgeQueueResponse`, `DeleteQueueResponse` or a `Message` --
+  serializes it to JSON with the AWS member names of its fields.
+* A `List` of AWS SDK v2 model objects -- serializes it to a JSON array.
+* A `String`, `byte[]` or stream body -- passes through unchanged. The consumer sets the body of each message to its
+  `body()` string, and the default send operation leaves the body as the message text.
+* Other body types pass through unchanged without setting a `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
+remove the header when the body passes through.
+
+The JSON keys are the AWS member names of the SDK model fields (`MessageId`, `Body`, `MD5OfMessageBody`, ...),
+the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the
+lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`.
+Binary values (`SdkBytes`) are written as Base64 strings and enum members as their AWS string value (for example
+`running` or `STANDARD_IA`). The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not a modeled field
+and is left out.
+
+Note that the default send operation sets the response fields as headers (`CamelAwsSqsMessageId`,
+`CamelAwsSqsMD5OfBody`, `CamelAwsSqsSequenceNumber`) and leaves the body unchanged; `sendBatchMessage` sets the body
+to `SendMessageBatchResponse`, and `deleteMessage`, `listQueues`, `purgeQueue` and `deleteQueue` set their response
+objects as body.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:listQueues
+      steps:
+        - to:
+            uri: aws2-sqs://myQueue
+            parameters:
+              operation: listQueues
+        - transformDataType:
+            toType: aws2-sqs:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
 == Examples
 
 === Advanced AmazonSQS configuration
@@ -344,7 +387,7 @@ YAML::
 
 === Send Batch Message
 
-You can set a `SendMessageBatchRequest` or an `Iterable`
+You can set a `SendMessageBatchRequest`, an `Iterable`, or a `String` that the `batchSeparator` option splits into the messages. A body of bytes or a stream is read as a `String` and split in the same way.
 
 ._Java-only: requires constructing a `List` body programmatically for batch messages_
 [source,java]
@@ -365,6 +408,9 @@ from("direct:start")
 An element of the `Iterable` that is not a `String` is converted to a `String`.
 
 SQS accepts at most 10 entries in a request, so a batch of more than 10 entries (from an `Iterable` or a `String` split with the `batchSeparator` option) is sent in requests of 10.
+
+A `SendMessageBatchRequest` body is sent as it is, in one request: the producer only fills in the queue URL of the endpoint when the request has none. It does not split it into requests of 10, and it does not apply the delay and FIFO options of the endpoint to its entries.
+Any other body fails the exchange with an `InvalidPayloadException`.
 
 As result, you'll get an exchange containing one `SendMessageBatchResponse` instance with the successful and the failed entries of all the requests, that you can examine to check what messages were successful and what not.
 The `CamelAwsSqsSuccessfulMessageCount` and `CamelAwsSqsFailedMessageCount` headers hold the number of successful and failed entries.
@@ -542,6 +588,27 @@ The first one will use a ExchangeIdMessageDeduplicationIdStrategy, that will use
 The other one will use a NullMessageDeduplicationIdStrategy, that will use the body as a deduplication element.
 
 With `useExchangeId`, each message of a send batch message operation gets the Exchange ID followed by `-` and its position in the batch, so that the messages of one batch are not duplicates of each other. With `useContentBasedDeduplication`, the queue must have the `content based deduplication` option enabled.
+
+=== Producer health check
+
+When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see
+xref:manual::health-check.adoc[Health Check]),
+each `aws2-sqs` producer has a health check with the id `producer:aws2-sqs-<endpoint id>`. It reads the `QueueArn`
+attribute of the queue that the producer sends to, with `GetQueueAttributes`, which checks the credentials, the
+connection to Amazon SQS and that the queue exists. The check is DOWN on any SQS service error, and when the queue is
+not found (for example when it does not exist and `autoCreateQueue` is `false`).
+
+The `listQueues` and `deleteQueue` operations do not need the queue of the endpoint to exist: `listQueues` works on the
+account, and the queue is gone once `deleteQueue` has run. When the `operation` option of the endpoint is one of them,
+the check calls `ListQueues` with `MaxResults` 1 instead, which checks the credentials and the connection only, and needs
+the `sqs:ListQueues` permission. The check goes by the `operation` option of the endpoint, as it cannot know the
+operation that a message selects with the `CamelAwsSqsOperation` header: a route that only lists queues through the
+header should set `operation=listQueues` on the endpoint as well.
+
+`GetQueueAttributes` needs the `sqs:GetQueueAttributes` permission on the queue, which `sqs:SendMessage` does not imply.
+With a policy that grants only the sending actions, the check is DOWN with an `AccessDenied` error although the route
+sends messages. Either grant `sqs:GetQueueAttributes` as well, or disable the check on the component, for example with
+`camel.component.aws2-sqs.healthCheckProducerEnabled=false`.
 
 === FIFO queues and the message group id
 

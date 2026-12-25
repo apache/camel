@@ -736,8 +736,9 @@ public interface XsltEndpointBuilderFactory {
         /**
          * The URI of a stylesheet to use for this message instead of the one of
          * the endpoint, in the same format as the resourceUri option. Used only
-         * when allowTemplateFromHeader is enabled. It takes precedence over
-         * CamelXsltStylesheet, and it is removed from the message.
+         * when allowTemplateFromHeader is enabled. It is removed from the
+         * message. When the CamelXsltStylesheet header is set as well, that
+         * header wins.
          * 
          * The option is a: {@code String} type.
          * 
@@ -751,7 +752,8 @@ public interface XsltEndpointBuilderFactory {
         /**
          * The stylesheet (the XSLT text) to use for this message instead of the
          * one of the endpoint. It is compiled for each message. Used only when
-         * allowTemplateFromHeader is enabled.
+         * allowTemplateFromHeader is enabled. It wins over the
+         * CamelXsltResourceUri header.
          * 
          * The option is a: {@code String} type.
          * 

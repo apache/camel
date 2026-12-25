@@ -121,18 +121,22 @@ public class BindyCsvFactory extends BindyAbstractFactory implements BindyFactor
                                 cl.getName(), dataField.pos(), dataField);
                     }
 
+                    int pos = dataField.pos();
+                    Field existing = annotatedFields.get(pos);
+                    if (existing != null) {
+                        throw new IllegalArgumentException(
+                                "Invalid model: @DataField(pos = " + pos + ") is used by both field '" + existing.getName()
+                                                           + "' in class " + existing.getDeclaringClass().getName()
+                                                           + " and field '" + field.getName() + "' in class "
+                                                           + cl.getName() + "; each position must be unique");
+                    }
+
                     if (dataField.required()) {
                         ++numberMandatoryFields;
                     } else {
                         ++numberOptionalFields;
                     }
 
-                    int pos = dataField.pos();
-                    if (annotatedFields.containsKey(pos)) {
-                        Field f = annotatedFields.get(pos);
-                        LOG.warn("Potentially invalid model: existing @DataField '{}' replaced by '{}'", f.getName(),
-                                field.getName());
-                    }
                     dataFields.put(pos, dataField);
                     annotatedFields.put(pos, field);
                     maxpos = Math.max(maxpos, pos);
@@ -198,8 +202,10 @@ public class BindyCsvFactory extends BindyAbstractFactory implements BindyFactor
             throw new IllegalArgumentException("Some mandatory fields are missing, line: " + line);
         }
 
-        if (pos < totalFields) {
-            setDefaultValuesForFields(model);
+        // pos is now the number of tokens + 1: when the line ends before the highest declared position,
+        // the fields that were not in the line get their default values
+        if (pos <= maxpos) {
+            setDefaultValuesForFields(model, pos);
         }
 
     }
@@ -208,8 +214,14 @@ public class BindyCsvFactory extends BindyAbstractFactory implements BindyFactor
             CamelContext camelContext, Map<String, Object> model, int line, int pos, int counterMandatoryFields, String data,
             DataField dataField)
             throws Exception {
-        org.apache.camel.util.ObjectHelper.notNull(dataField,
-                "No position " + pos + " defined for the field: " + data + ", line: " + line);
+        if (dataField == null) {
+            throw new IllegalArgumentException(
+                    "Line " + line + " has a value at position " + pos + " (" + data + "), but the model has no @DataField"
+                                               + " at position " + pos
+                                               + ": the line has more values than the model, or a value in a gap"
+                                               + " between the positions. Set @CsvRecord(skipField = true) to ignore"
+                                               + " the values that have no @DataField.");
+        }
 
         if (dataField.trim()) {
             data = data.trim();
@@ -714,29 +726,32 @@ public class BindyCsvFactory extends BindyAbstractFactory implements BindyFactor
     }
 
     /**
-     * Set the default values for the non defined fields.
+     * Sets the default values of the fields at the declared positions from {@code firstMissingPos} on, which the line
+     * does not have. The values that come from the line are kept, and a primitive field gets its default value too, as
+     * it is never null.
      *
-     * @param  model                  the model which has its default fields set.
-     * @throws IllegalAccessException if the underlying fields are inaccessible
-     * @throws Exception              In case the field cannot be parsed
+     * @param  model           the model which has its default fields set
+     * @param  firstMissingPos the first position that the line does not have
+     * @throws Exception       In case the field cannot be parsed
      */
-    private void setDefaultValuesForFields(final Map<String, Object> model)
+    private void setDefaultValuesForFields(final Map<String, Object> model, int firstMissingPos)
             throws Exception {
-        // Set the default values, if defined
-        for (int i = 1; i <= dataFields.size(); i++) {
-            Field field = annotatedFields.get(i);
-            field.setAccessible(true);
-            DataField dataField = dataFields.get(i);
-            Object modelField = model.get(field.getDeclaringClass().getName());
-            if (field.get(modelField) == null && !dataField.defaultValue().isEmpty()) {
-                FormattingOptions formattingOptions = ConverterUtils.convert(dataField,
-                        field.getType(),
-                        field.getAnnotation(BindyConverter.class),
-                        getLocale());
-                Format<?> format = formatFactory.getFormat(formattingOptions);
-                Object value = format.parse(dataField.defaultValue());
-                field.set(modelField, value);
+        // iterate the declared positions, as they can have gaps (for example 1, 2, 4)
+        for (Entry<Integer, DataField> entry : dataFields.entrySet()) {
+            DataField dataField = entry.getValue();
+            if (entry.getKey() < firstMissingPos || dataField.defaultValue().isEmpty()) {
+                continue;
             }
+            Field field = annotatedFields.get(entry.getKey());
+            field.setAccessible(true);
+            Object modelField = model.get(field.getDeclaringClass().getName());
+            FormattingOptions formattingOptions = ConverterUtils.convert(dataField,
+                    field.getType(),
+                    field.getAnnotation(BindyConverter.class),
+                    getLocale());
+            Format<?> format = formatFactory.getFormat(formattingOptions);
+            Object value = format.parse(dataField.defaultValue());
+            field.set(modelField, value);
         }
     }
 

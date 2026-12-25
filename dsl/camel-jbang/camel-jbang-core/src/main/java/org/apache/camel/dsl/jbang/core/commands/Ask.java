@@ -155,8 +155,14 @@ public class Ask extends CamelCommand {
         }
 
         if (!client.detectEndpoint()) {
-            printer().printErr("LLM service is not reachable.");
-            printer().printErr("Options: --url=<endpoint>, --api-type=anthropic, or start Ollama with: camel infra run ollama");
+            String rejected = client.keyRejectedMessage();
+            if (rejected != null) {
+                printer().printErr(rejected);
+            } else {
+                printer().printErr("LLM service is not reachable.");
+                printer().printErr(
+                        "Options: --url=<endpoint>, --api-type=anthropic, or start Ollama with: camel infra run ollama");
+            }
             return 1;
         }
         warnSmallModel(client.model, client.ollamaParameterBillions());

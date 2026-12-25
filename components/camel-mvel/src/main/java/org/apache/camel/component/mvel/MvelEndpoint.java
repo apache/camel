@@ -62,8 +62,8 @@ public class MvelEndpoint extends ResourceEndpoint {
                             + " the template of the CamelMvelTemplate header, which is already text.")
     private String encoding;
 
-    private volatile String template;
-    private volatile CompiledTemplate compiled;
+    // the template text and its compiled form, kept together so concurrent exchanges never see one without the other
+    private volatile CachedTemplate cachedTemplate;
 
     public MvelEndpoint(String uri, MvelComponent component, String resourceUri) {
         super(uri, component, resourceUri);
@@ -77,8 +77,7 @@ public class MvelEndpoint extends ResourceEndpoint {
     @Override
     public void clearContentCache() {
         super.clearContentCache();
-        this.template = null;
-        this.compiled = null;
+        this.cachedTemplate = null;
     }
 
     @Override
@@ -162,11 +161,12 @@ public class MvelEndpoint extends ResourceEndpoint {
                     ? new InputStreamReader(getResourceAsInputStream(), getEncoding())
                     : new InputStreamReader(getResourceAsInputStream());
             String template = IOHelper.toString(reader);
-            if (!template.equals(this.template)) {
-                this.template = template;
-                this.compiled = TemplateCompiler.compileTemplate(template, mvelContext);
+            CachedTemplate cached = this.cachedTemplate;
+            if (cached == null || !template.equals(cached.template())) {
+                cached = new CachedTemplate(template, TemplateCompiler.compileTemplate(template, mvelContext));
+                this.cachedTemplate = cached;
             }
-            compiled = this.compiled;
+            compiled = cached.compiled();
         }
 
         // let mvel parse and execute the template
@@ -181,6 +181,9 @@ public class MvelEndpoint extends ResourceEndpoint {
         String newUri = uri.replace(getResourceUri(), newResourceUri);
         log.debug("Getting endpoint with URI: {}", newUri);
         return getCamelContext().getEndpoint(newUri, MvelEndpoint.class);
+    }
+
+    private record CachedTemplate(String template, CompiledTemplate compiled) {
     }
 
 }

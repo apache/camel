@@ -40,6 +40,12 @@ public class VertxHttpEndpointConfigurer extends PropertyConfigurerSupport imple
         case "httpMethod": target.getConfiguration().setHttpMethod(property(camelContext, io.vertx.core.http.HttpMethod.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
+        case "maxpoollifetime":
+        case "maxPoolLifetime": target.getConfiguration().setMaxPoolLifetime(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "maxpoolsize":
+        case "maxPoolSize": target.getConfiguration().setMaxPoolSize(property(camelContext, int.class, value)); return true;
+        case "maxwaitqueuesize":
+        case "maxWaitQueueSize": target.getConfiguration().setMaxWaitQueueSize(property(camelContext, int.class, value)); return true;
         case "multipartupload":
         case "multipartUpload": target.getConfiguration().setMultipartUpload(property(camelContext, boolean.class, value)); return true;
         case "multipartuploadname":
@@ -102,6 +108,12 @@ public class VertxHttpEndpointConfigurer extends PropertyConfigurerSupport imple
         case "httpMethod": return io.vertx.core.http.HttpMethod.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
+        case "maxpoollifetime":
+        case "maxPoolLifetime": return long.class;
+        case "maxpoolsize":
+        case "maxPoolSize": return int.class;
+        case "maxwaitqueuesize":
+        case "maxWaitQueueSize": return int.class;
         case "multipartupload":
         case "multipartUpload": return boolean.class;
         case "multipartuploadname":
@@ -165,6 +177,12 @@ public class VertxHttpEndpointConfigurer extends PropertyConfigurerSupport imple
         case "httpMethod": return target.getConfiguration().getHttpMethod();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
+        case "maxpoollifetime":
+        case "maxPoolLifetime": return target.getConfiguration().getMaxPoolLifetime();
+        case "maxpoolsize":
+        case "maxPoolSize": return target.getConfiguration().getMaxPoolSize();
+        case "maxwaitqueuesize":
+        case "maxWaitQueueSize": return target.getConfiguration().getMaxWaitQueueSize();
         case "multipartupload":
         case "multipartUpload": return target.getConfiguration().isMultipartUpload();
         case "multipartuploadname":

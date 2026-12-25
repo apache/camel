@@ -45,6 +45,7 @@ import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -218,9 +219,14 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             isXml = contentType.toLowerCase(Locale.ENGLISH).contains("xml");
             isJson = contentType.toLowerCase(Locale.ENGLISH).contains("json");
         }
+        boolean form = isForm(contentType);
+        if (form) {
+            isXml = false;
+            isJson = false;
+        }
         // if content type could not tell us if it was json or xml, then fallback to if the binding was configured with
         // that information in the consumes
-        if (!isXml && !isJson) {
+        if (!form && !isXml && !isJson) {
             isXml = consumes != null && consumes.toLowerCase(Locale.ENGLISH).contains("xml");
             isJson = consumes != null && consumes.toLowerCase(Locale.ENGLISH).contains("json");
         }
@@ -260,6 +266,12 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, error.statusCode());
             exchange.getMessage().setBody(error.body());
             exchange.setRouteStop(true);
+            return;
+        }
+
+        if (form) {
+            // a form is not json or xml, so keep the body as the consumer set it, and only bind the answer
+            state.put(STATE_KEY_DO_MARSHAL, jsonUnmarshal == null && xmlUnmarshal != null ? STATE_XML : STATE_JSON);
             return;
         }
 
@@ -357,6 +369,14 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
 
     }
 
+    private static boolean isForm(String contentType) {
+        if (contentType == null) {
+            return false;
+        }
+        String type = contentType.trim().toLowerCase(Locale.ENGLISH);
+        return type.startsWith("multipart/") || type.startsWith("application/x-www-form-urlencoded");
+    }
+
     private void marshal(Exchange exchange, Map<String, Object> state) {
         doMarshal(exchange, state);
 
@@ -423,6 +443,15 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
         if (isXml && isJson) {
             isXml = state.get(STATE_KEY_DO_MARSHAL).equals(STATE_XML);
             isJson = !isXml;
+        }
+
+        // the format the client named may be one this service does not answer with
+        if (isXml && useOtherFormat(exchange, state, accept, STATE_XML, xmlMarshal, STATE_JSON, jsonMarshal)) {
+            isXml = false;
+            isJson = true;
+        } else if (isJson && useOtherFormat(exchange, state, accept, STATE_JSON, jsonMarshal, STATE_XML, xmlMarshal)) {
+            isJson = false;
+            isXml = true;
         }
 
         // need to prepare exchange first
@@ -553,12 +582,56 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
         if (isJson && type.contains("json") || isXml && type.contains("xml")) {
             return;
         }
-        Object body = exchange.getMessage().getBody();
-        if (body instanceof CharSequence || body instanceof byte[] || body instanceof InputStream
-                || body instanceof Reader || body instanceof StreamCache || body instanceof ByteBuffer) {
+        if (isTextOrBinary(exchange.getMessage().getBody())) {
             return;
         }
         exchange.getMessage().removeHeader(Exchange.CONTENT_TYPE);
+    }
+
+    private static boolean isTextOrBinary(Object body) {
+        return body instanceof CharSequence || body instanceof byte[] || body instanceof InputStream
+                || body instanceof Reader || body instanceof StreamCache || body instanceof ByteBuffer;
+    }
+
+    /**
+     * Whether to answer an object (a Map, a List, a POJO) in the other format than the selected one, because the
+     * selected format cannot be used: there is no data format for it and the client accepts any type, or the rest
+     * operation produces only the other format. A browser accepts xml and any type (<code>*&#47;*</code>), so without
+     * this it gets no JSON from a service that only has JSON. A Content-Type of the selected format that the route set
+     * is kept, and so is a body that is already text, bytes or a stream.
+     */
+    private boolean useOtherFormat(
+            Exchange exchange, Map<String, Object> state, String accept, String format, AsyncProcessor marshal,
+            String otherFormat, AsyncProcessor otherMarshal) {
+        // only when the binding mode allows both formats
+        boolean both = bindingMode != null
+                && (bindingMode.equals("auto") || bindingMode.contains(format) && bindingMode.contains(otherFormat));
+        if (!both || otherMarshal == null || isTextOrBinary(exchange.getMessage().getBody())) {
+            return false;
+        }
+        String contentType = ExchangeHelper.getContentType(exchange);
+        // the Content-Type of the request describes its body, not the answer
+        if (contentType != null && !contentType.equals(state.get(STATE_KEY_REQUEST_CONTENT_TYPE))
+                && contentType.toLowerCase(Locale.ENGLISH).contains(format)) {
+            return false;
+        }
+        String types = produces != null ? produces.toLowerCase(Locale.ENGLISH) : "";
+        if (types.contains(otherFormat) && !types.contains(format) && !types.contains("*")) {
+            return true;
+        }
+        return marshal == null && acceptsAnyType(accept) && (types.contains(otherFormat) || !types.contains(format));
+    }
+
+    private static boolean acceptsAnyType(String accept) {
+        if (accept != null) {
+            for (String type : accept.split(",")) {
+                type = StringHelper.before(type, ";", type).trim();
+                if (type.equals("*/*") || type.equalsIgnoreCase("application/*")) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void ensureHeaderContentType(String contentType, boolean isXml, boolean isJson, Exchange exchange) {

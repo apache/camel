@@ -35,6 +35,8 @@ public class HiveMQComponentConfigurer extends PropertyConfigurerSupport impleme
         case "cleanStart": getOrCreateConfiguration(target).setCleanStart(property(camelContext, boolean.class, value)); return true;
         case "clientid":
         case "clientId": getOrCreateConfiguration(target).setClientId(property(camelContext, java.lang.String.class, value)); return true;
+        case "concurrentconsumers":
+        case "concurrentConsumers": getOrCreateConfiguration(target).setConcurrentConsumers(property(camelContext, int.class, value)); return true;
         case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.hivemq.HiveMQConfiguration.class, value)); return true;
         case "host": getOrCreateConfiguration(target).setHost(property(camelContext, java.lang.String.class, value)); return true;
         case "lazystartproducer":
@@ -45,6 +47,8 @@ public class HiveMQComponentConfigurer extends PropertyConfigurerSupport impleme
         case "port": getOrCreateConfiguration(target).setPort(property(camelContext, int.class, value)); return true;
         case "qos": getOrCreateConfiguration(target).setQos(property(camelContext, com.hivemq.client.mqtt.datatypes.MqttQos.class, value)); return true;
         case "retained": getOrCreateConfiguration(target).setRetained(property(camelContext, boolean.class, value)); return true;
+        case "sessionexpiryinterval":
+        case "sessionExpiryInterval": getOrCreateConfiguration(target).setSessionExpiryInterval(property(camelContext, long.class, value)); return true;
         case "ssl": getOrCreateConfiguration(target).setSsl(property(camelContext, boolean.class, value)); return true;
         case "username": getOrCreateConfiguration(target).setUsername(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
@@ -62,6 +66,8 @@ public class HiveMQComponentConfigurer extends PropertyConfigurerSupport impleme
         case "cleanStart": return boolean.class;
         case "clientid":
         case "clientId": return java.lang.String.class;
+        case "concurrentconsumers":
+        case "concurrentConsumers": return int.class;
         case "configuration": return org.apache.camel.component.hivemq.HiveMQConfiguration.class;
         case "host": return java.lang.String.class;
         case "lazystartproducer":
@@ -72,6 +78,8 @@ public class HiveMQComponentConfigurer extends PropertyConfigurerSupport impleme
         case "port": return int.class;
         case "qos": return com.hivemq.client.mqtt.datatypes.MqttQos.class;
         case "retained": return boolean.class;
+        case "sessionexpiryinterval":
+        case "sessionExpiryInterval": return long.class;
         case "ssl": return boolean.class;
         case "username": return java.lang.String.class;
         default: return null;
@@ -90,6 +98,8 @@ public class HiveMQComponentConfigurer extends PropertyConfigurerSupport impleme
         case "cleanStart": return getOrCreateConfiguration(target).isCleanStart();
         case "clientid":
         case "clientId": return getOrCreateConfiguration(target).getClientId();
+        case "concurrentconsumers":
+        case "concurrentConsumers": return getOrCreateConfiguration(target).getConcurrentConsumers();
         case "configuration": return target.getConfiguration();
         case "host": return getOrCreateConfiguration(target).getHost();
         case "lazystartproducer":
@@ -100,6 +110,8 @@ public class HiveMQComponentConfigurer extends PropertyConfigurerSupport impleme
         case "port": return getOrCreateConfiguration(target).getPort();
         case "qos": return getOrCreateConfiguration(target).getQos();
         case "retained": return getOrCreateConfiguration(target).isRetained();
+        case "sessionexpiryinterval":
+        case "sessionExpiryInterval": return getOrCreateConfiguration(target).getSessionExpiryInterval();
         case "ssl": return getOrCreateConfiguration(target).isSsl();
         case "username": return getOrCreateConfiguration(target).getUsername();
         default: return null;

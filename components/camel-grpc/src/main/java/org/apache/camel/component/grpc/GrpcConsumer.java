@@ -174,7 +174,6 @@ public class GrpcConsumer extends DefaultConsumer {
 
         server = serverBuilder.addService(ServerInterceptors.intercept(bindableService, headerInterceptor))
                 .maxInboundMessageSize(configuration.getMaxMessageSize())
-                .flowControlWindow(configuration.getFlowControlWindow())
                 .maxConcurrentCallsPerConnection(configuration.getMaxConcurrentCallsPerConnection())
                 .initialFlowControlWindow(configuration.getInitialFlowControlWindow())
                 .keepAliveTime(configuration.getKeepAliveTime(), TimeUnit.MILLISECONDS)
@@ -213,6 +212,8 @@ public class GrpcConsumer extends DefaultConsumer {
 
     private boolean doSend(Exchange exchange, AsyncCallback callback) {
         if (this.isRunAllowed()) {
+            GrpcUtils.setHeadersFromMetadata(GrpcHeaderInterceptor.METADATA_CONTEXT_KEY.get(), exchange,
+                    configuration.getHeaderFilterStrategy());
             this.getAsyncProcessor().process(exchange, doneSync -> {
                 if (exchange.getException() != null) {
                     getExceptionHandler().handleException("Error processing exchange", exchange, exchange.getException());

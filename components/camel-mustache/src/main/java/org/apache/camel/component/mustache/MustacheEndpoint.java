@@ -149,6 +149,11 @@ public class MustacheEndpoint extends ResourceEndpoint {
         String newResourceUri = null;
         if (allowTemplateFromHeader) {
             newResourceUri = exchange.getIn().getHeader(MUSTACHE_RESOURCE_URI, String.class);
+            if (newResourceUri != null && exchange.getIn().getHeader(MUSTACHE_TEMPLATE) != null) {
+                // the template header wins over the resource URI header
+                exchange.getIn().removeHeader(MUSTACHE_RESOURCE_URI);
+                newResourceUri = null;
+            }
         }
         if (newResourceUri != null) {
             exchange.getIn().removeHeader(MustacheConstants.MUSTACHE_RESOURCE_URI);

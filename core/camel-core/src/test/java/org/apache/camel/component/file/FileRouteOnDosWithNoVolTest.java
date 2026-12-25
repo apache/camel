@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.file;
 
+import java.io.File;
+import java.nio.file.Path;
 import java.util.UUID;
 
 import org.apache.camel.ContextTestSupport;
@@ -39,13 +41,20 @@ public class FileRouteOnDosWithNoVolTest extends ContextTestSupport {
     @Override
     @BeforeEach
     public void setUp() throws Exception {
-        path = testDirectory("dosnovol").toAbsolutePath().toString();
+        // the directory is below target, as a path without the volume name is on the drive of the working directory
+        path = Path.of("target", "dosnovol-" + UUID.randomUUID()).toAbsolutePath().toString();
         if (FileUtil.isWindows()) {
-            path = StringHelper.after(path, ":\\", path)
-                    .replace('\\', '/');
+            // keep the separator after the volume name, as the path is relative without it
+            path = StringHelper.after(path, ":", path).replace('\\', '/');
         }
 
         super.setUp();
+    }
+
+    @Override
+    protected void doPostTearDown() {
+        // the directory is below target, so no @TempDir removes it
+        FileUtil.removeDir(new File(path));
     }
 
     @Test

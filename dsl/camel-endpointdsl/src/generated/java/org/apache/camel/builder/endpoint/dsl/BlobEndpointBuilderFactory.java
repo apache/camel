@@ -97,9 +97,9 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.blob.BlobServiceClient that this endpoint uses.
+         * It takes precedence over the serviceClient option. If neither is set,
+         * the endpoint creates a client from the other options when it starts.
          * 
          * The option is a:
          * <code>com.azure.storage.blob.BlobServiceClient</code> type.
@@ -114,9 +114,9 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.blob.BlobServiceClient that this endpoint uses.
+         * It takes precedence over the serviceClient option. If neither is set,
+         * the endpoint creates a client from the other options when it starts.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.blob.BlobServiceClient</code> type.
@@ -358,9 +358,9 @@ public interface BlobEndpointBuilderFactory {
          * createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and
          * releases it afterwards, so that no other client writes the blob in
          * the meantime. No lease is acquired when the
-         * CamelAzureStorageBlobRequestCondition header holds a lease ID. The
-         * blob must exist. The CamelAzureStorageBlobLeaseBlob header replaces
-         * this option.
+         * CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob
+         * that does not exist yet is written without a lease. The
+         * CamelAzureStorageBlobLeaseBlob header replaces this option.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -380,9 +380,9 @@ public interface BlobEndpointBuilderFactory {
          * createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and
          * releases it afterwards, so that no other client writes the blob in
          * the meantime. No lease is acquired when the
-         * CamelAzureStorageBlobRequestCondition header holds a lease ID. The
-         * blob must exist. The CamelAzureStorageBlobLeaseBlob header replaces
-         * this option.
+         * CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob
+         * that does not exist yet is written without a lease. The
+         * CamelAzureStorageBlobLeaseBlob header replaces this option.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1745,9 +1745,9 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.blob.BlobServiceClient that this endpoint uses.
+         * It takes precedence over the serviceClient option. If neither is set,
+         * the endpoint creates a client from the other options when it starts.
          * 
          * The option is a:
          * <code>com.azure.storage.blob.BlobServiceClient</code> type.
@@ -1762,9 +1762,9 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.blob.BlobServiceClient that this endpoint uses.
+         * It takes precedence over the serviceClient option. If neither is set,
+         * the endpoint creates a client from the other options when it starts.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.blob.BlobServiceClient</code> type.
@@ -2006,9 +2006,9 @@ public interface BlobEndpointBuilderFactory {
          * createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and
          * releases it afterwards, so that no other client writes the blob in
          * the meantime. No lease is acquired when the
-         * CamelAzureStorageBlobRequestCondition header holds a lease ID. The
-         * blob must exist. The CamelAzureStorageBlobLeaseBlob header replaces
-         * this option.
+         * CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob
+         * that does not exist yet is written without a lease. The
+         * CamelAzureStorageBlobLeaseBlob header replaces this option.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2028,9 +2028,9 @@ public interface BlobEndpointBuilderFactory {
          * createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and
          * releases it afterwards, so that no other client writes the blob in
          * the meantime. No lease is acquired when the
-         * CamelAzureStorageBlobRequestCondition header holds a lease ID. The
-         * blob must exist. The CamelAzureStorageBlobLeaseBlob header replaces
-         * this option.
+         * CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob
+         * that does not exist yet is written without a lease. The
+         * CamelAzureStorageBlobLeaseBlob header replaces this option.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2542,7 +2542,8 @@ public interface BlobEndpointBuilderFactory {
         /**
          * Whether uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob and
          * uploadPageBlob close the input stream of the message body after the
-         * upload.
+         * upload. A stream that they open themselves, such as for a file body,
+         * is always closed.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2559,7 +2560,8 @@ public interface BlobEndpointBuilderFactory {
         /**
          * Whether uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob and
          * uploadPageBlob close the input stream of the message body after the
-         * upload.
+         * upload. A stream that they open themselves, such as for a file body,
+         * is always closed.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2825,9 +2827,9 @@ public interface BlobEndpointBuilderFactory {
         /**
          * The size in bytes of the page blob that createPageBlob creates, or
          * that resizePageBlob sets: a multiple of 512, up to 8 TiB. When the
-         * CamelAzureStorageBlobPageBlobRange header is set, the length of that
-         * range is the size instead. The CamelAzureStorageBlobPageBlobSize
-         * header replaces this option.
+         * CamelAzureStorageBlobPageBlobRange header is set, the end of that
+         * range plus 1 is the size instead. The
+         * CamelAzureStorageBlobPageBlobSize header replaces this option.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -2844,9 +2846,9 @@ public interface BlobEndpointBuilderFactory {
         /**
          * The size in bytes of the page blob that createPageBlob creates, or
          * that resizePageBlob sets: a multiple of 512, up to 8 TiB. When the
-         * CamelAzureStorageBlobPageBlobRange header is set, the length of that
-         * range is the size instead. The CamelAzureStorageBlobPageBlobSize
-         * header replaces this option.
+         * CamelAzureStorageBlobPageBlobRange header is set, the end of that
+         * range plus 1 is the size instead. The
+         * CamelAzureStorageBlobPageBlobSize header replaces this option.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -3082,9 +3084,9 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.blob.BlobServiceClient that this endpoint uses.
+         * It takes precedence over the serviceClient option. If neither is set,
+         * the endpoint creates a client from the other options when it starts.
          * 
          * The option is a:
          * <code>com.azure.storage.blob.BlobServiceClient</code> type.
@@ -3099,9 +3101,9 @@ public interface BlobEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: when the endpoint starts, it replaces this client with the
-         * serviceClient option, or with a client that it creates from the other
-         * options. Use serviceClient to set the client.
+         * The com.azure.storage.blob.BlobServiceClient that this endpoint uses.
+         * It takes precedence over the serviceClient option. If neither is set,
+         * the endpoint creates a client from the other options when it starts.
          * 
          * The option will be converted to a
          * <code>com.azure.storage.blob.BlobServiceClient</code> type.
@@ -3343,9 +3345,9 @@ public interface BlobEndpointBuilderFactory {
          * createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and
          * releases it afterwards, so that no other client writes the blob in
          * the meantime. No lease is acquired when the
-         * CamelAzureStorageBlobRequestCondition header holds a lease ID. The
-         * blob must exist. The CamelAzureStorageBlobLeaseBlob header replaces
-         * this option.
+         * CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob
+         * that does not exist yet is written without a lease. The
+         * CamelAzureStorageBlobLeaseBlob header replaces this option.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3365,9 +3367,9 @@ public interface BlobEndpointBuilderFactory {
          * createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and
          * releases it afterwards, so that no other client writes the blob in
          * the meantime. No lease is acquired when the
-         * CamelAzureStorageBlobRequestCondition header holds a lease ID. The
-         * blob must exist. The CamelAzureStorageBlobLeaseBlob header replaces
-         * this option.
+         * CamelAzureStorageBlobRequestCondition header holds a lease ID. A blob
+         * that does not exist yet is written without a lease. The
+         * CamelAzureStorageBlobLeaseBlob header replaces this option.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3953,9 +3955,10 @@ public interface BlobEndpointBuilderFactory {
          * operations to the hash the service returns. For uploadBlockBlob,
          * stageBlockBlobList, commitAppendBlob and uploadPageBlob, the service
          * checks the uploaded content against it and the request fails if they
-         * differ. For getBlob with an OutputStream body and downloadBlobToFile,
-         * any value makes the service return the MD5 hash of the range read,
-         * which must then be at most 4 MiB.
+         * differ; stageBlockBlobList only sends it when it stages one block.
+         * For getBlob with an OutputStream body and downloadBlobToFile, any
+         * value makes the service return the MD5 hash of the range read, which
+         * must then be at most 4 MiB.
          * 
          * The option is a: {@code byte[]} type.
          * 
@@ -4079,7 +4082,8 @@ public interface BlobEndpointBuilderFactory {
          * Whether the producer acquires a lease on the blob before
          * uploadBlockBlob, uploadBlockBlobChunked, commitAppendBlob,
          * createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and
-         * releases it afterwards. It replaces the leaseBlob option.
+         * releases it afterwards. A blob that does not exist yet is written
+         * without a lease. It replaces the leaseBlob option.
          * 
          * The option is a: {@code boolean} type.
          * 
@@ -4433,9 +4437,10 @@ public interface BlobEndpointBuilderFactory {
         }
         /**
          * A com.azure.storage.blob.models.ListBlobsOptions for listBlobs and
-         * listBlobVersions. In effect it is not used: they replace its details,
-         * prefix and page size with the CamelAzureStorageBlobListDetails
-         * header, the prefix option and the maxResultsPerPage option.
+         * listBlobVersions. The CamelAzureStorageBlobListDetails header, the
+         * prefix and the page size headers or options replace its details,
+         * prefix and page size when they are set. When a regex is set, no
+         * prefix is used.
          * 
          * The option is a: {@code
          * com.azure.storage.blob.models.ListBlobsOptions} type.
@@ -4619,9 +4624,10 @@ public interface BlobEndpointBuilderFactory {
          * 512 and whose end is a multiple of 512 minus 1, such as 0-511 or
          * 512-1023. uploadPageBlob writes, and clearPageBlob clears, this
          * range, and both require it. For createPageBlob and resizePageBlob the
-         * length of the range is the size of the blob. With blobType pageblob,
-         * it is the range that getBlob, downloadBlobToFile and
-         * getPageBlobRanges read, instead of blobOffset and dataCount.
+         * blob ends with the range: its size is the end of the range plus 1.
+         * With blobType pageblob, it is the range that getBlob,
+         * downloadBlobToFile and getPageBlobRanges read, instead of blobOffset
+         * and dataCount.
          * 
          * The option is a: {@code com.azure.storage.blob.models.PageRange}
          * type.

@@ -74,6 +74,7 @@ import static org.hamcrest.CoreMatchers.instanceOf;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.CoreMatchers.nullValue;
+import static org.hamcrest.CoreMatchers.sameInstance;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -136,6 +137,41 @@ public class QuickfixjEngineTest {
         assertThat(quickfixjEngine.getInitiator(), instanceOf(SocketInitiator.class));
         assertThat(quickfixjEngine.getAcceptor(), nullValue());
         assertDefaultConfiguration(quickfixjEngine);
+    }
+
+    @Test
+    public void engineIsInitializedOnlyOnceWhenStarted() throws Exception {
+        settings.setString(sessionID, SessionFactory.SETTING_CONNECTION_TYPE, SessionFactory.INITIATOR_CONNECTION_TYPE);
+        settings.setLong(sessionID, Initiator.SETTING_SOCKET_CONNECT_PORT, 1234);
+
+        writeSettings();
+
+        quickfixjEngine = new QuickfixjEngine(camelContext, "quickfix:test", settingsFile.getName());
+        Initiator initiator = quickfixjEngine.getInitiator();
+        assertThat(initiator, notNullValue());
+
+        quickfixjEngine.start();
+
+        // the initiator created in the constructor is the one that is started, not a second one
+        assertThat(quickfixjEngine.getInitiator(), sameInstance(initiator));
+    }
+
+    @Test
+    public void lazyEngineIsInitializedOnlyOnceWhenStarted() throws Exception {
+        settings.setString(sessionID, SessionFactory.SETTING_CONNECTION_TYPE, SessionFactory.INITIATOR_CONNECTION_TYPE);
+        settings.setLong(sessionID, Initiator.SETTING_SOCKET_CONNECT_PORT, 1234);
+
+        quickfixjEngine = new QuickfixjEngine("quickfix:test", settings, null, null, null, true);
+        assertFalse(quickfixjEngine.isInitialized());
+
+        // as QuickfixjEndpoint.ensureInitialized does: initialize then start
+        quickfixjEngine.initializeEngine();
+        Initiator initiator = quickfixjEngine.getInitiator();
+        assertThat(initiator, notNullValue());
+
+        quickfixjEngine.start();
+
+        assertThat(quickfixjEngine.getInitiator(), sameInstance(initiator));
     }
 
     @Test

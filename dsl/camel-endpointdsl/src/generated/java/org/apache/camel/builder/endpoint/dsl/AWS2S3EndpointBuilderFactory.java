@@ -649,12 +649,11 @@ public interface AWS2S3EndpointBuilderFactory {
         }
         /**
          * Whether moveAfterRead removes the value of the prefix option from the
-         * start of the key in the destinationBucket. The prefix is removed from
-         * the key built from destinationBucketPrefix, the object key and
-         * destinationBucketSuffix, so it is removed only when that key starts
-         * with it, in practice when destinationBucketPrefix is not set: with
-         * the prefix demo/notify/, the object demo/notify/example.txt is copied
-         * as example.txt.
+         * start of the object key, before it adds destinationBucketPrefix and
+         * destinationBucketSuffix: with the prefix demo/notify/ and the
+         * destinationBucketPrefix demo/archive/, the object
+         * demo/notify/example.txt is copied as demo/archive/example.txt, and
+         * without destinationBucketPrefix as example.txt.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -670,12 +669,11 @@ public interface AWS2S3EndpointBuilderFactory {
         }
         /**
          * Whether moveAfterRead removes the value of the prefix option from the
-         * start of the key in the destinationBucket. The prefix is removed from
-         * the key built from destinationBucketPrefix, the object key and
-         * destinationBucketSuffix, so it is removed only when that key starts
-         * with it, in practice when destinationBucketPrefix is not set: with
-         * the prefix demo/notify/, the object demo/notify/example.txt is copied
-         * as example.txt.
+         * start of the object key, before it adds destinationBucketPrefix and
+         * destinationBucketSuffix: with the prefix demo/notify/ and the
+         * destinationBucketPrefix demo/archive/, the object
+         * demo/notify/example.txt is copied as demo/archive/example.txt, and
+         * without destinationBucketPrefix as example.txt.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1594,12 +1592,13 @@ public interface AWS2S3EndpointBuilderFactory {
          * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
          * customerAlgorithm options. The key is sent with the get of each
          * consumed object, and by the producer with PutObject, multipart
-         * uploads (also in streaming upload mode), getObject, getObjectRange
-         * and copyObject (for the source and the copy). S3 needs the same key
-         * to read an object stored with it. Amazon S3 blocks SSE-C by default
-         * on the general purpose buckets created since April 2026 and rejects
-         * the uploads with a 403 AccessDenied: allow it on the bucket first,
-         * with PutBucketEncryption and BlockedEncryptionTypes set to NONE.
+         * uploads (also in streaming upload mode), getObject, getObjectRange,
+         * headObject and copyObject (for the source and the copy). S3 needs the
+         * same key to read an object stored with it. Amazon S3 blocks SSE-C by
+         * default on the general purpose buckets created since April 2026 and
+         * rejects the uploads with a 403 AccessDenied: allow it on the bucket
+         * first, with PutBucketEncryption and BlockedEncryptionTypes set to
+         * NONE.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1618,12 +1617,13 @@ public interface AWS2S3EndpointBuilderFactory {
          * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
          * customerAlgorithm options. The key is sent with the get of each
          * consumed object, and by the producer with PutObject, multipart
-         * uploads (also in streaming upload mode), getObject, getObjectRange
-         * and copyObject (for the source and the copy). S3 needs the same key
-         * to read an object stored with it. Amazon S3 blocks SSE-C by default
-         * on the general purpose buckets created since April 2026 and rejects
-         * the uploads with a 403 AccessDenied: allow it on the bucket first,
-         * with PutBucketEncryption and BlockedEncryptionTypes set to NONE.
+         * uploads (also in streaming upload mode), getObject, getObjectRange,
+         * headObject and copyObject (for the source and the copy). S3 needs the
+         * same key to read an object stored with it. Amazon S3 blocks SSE-C by
+         * default on the general purpose buckets created since April 2026 and
+         * rejects the uploads with a 403 AccessDenied: allow it on the bucket
+         * first, with PutBucketEncryption and BlockedEncryptionTypes set to
+         * NONE.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3164,12 +3164,13 @@ public interface AWS2S3EndpointBuilderFactory {
          * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
          * customerAlgorithm options. The key is sent with the get of each
          * consumed object, and by the producer with PutObject, multipart
-         * uploads (also in streaming upload mode), getObject, getObjectRange
-         * and copyObject (for the source and the copy). S3 needs the same key
-         * to read an object stored with it. Amazon S3 blocks SSE-C by default
-         * on the general purpose buckets created since April 2026 and rejects
-         * the uploads with a 403 AccessDenied: allow it on the bucket first,
-         * with PutBucketEncryption and BlockedEncryptionTypes set to NONE.
+         * uploads (also in streaming upload mode), getObject, getObjectRange,
+         * headObject and copyObject (for the source and the copy). S3 needs the
+         * same key to read an object stored with it. Amazon S3 blocks SSE-C by
+         * default on the general purpose buckets created since April 2026 and
+         * rejects the uploads with a 403 AccessDenied: allow it on the bucket
+         * first, with PutBucketEncryption and BlockedEncryptionTypes set to
+         * NONE.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3188,12 +3189,13 @@ public interface AWS2S3EndpointBuilderFactory {
          * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
          * customerAlgorithm options. The key is sent with the get of each
          * consumed object, and by the producer with PutObject, multipart
-         * uploads (also in streaming upload mode), getObject, getObjectRange
-         * and copyObject (for the source and the copy). S3 needs the same key
-         * to read an object stored with it. Amazon S3 blocks SSE-C by default
-         * on the general purpose buckets created since April 2026 and rejects
-         * the uploads with a 403 AccessDenied: allow it on the bucket first,
-         * with PutBucketEncryption and BlockedEncryptionTypes set to NONE.
+         * uploads (also in streaming upload mode), getObject, getObjectRange,
+         * headObject and copyObject (for the source and the copy). S3 needs the
+         * same key to read an object stored with it. Amazon S3 blocks SSE-C by
+         * default on the general purpose buckets created since April 2026 and
+         * rejects the uploads with a 403 AccessDenied: allow it on the bucket
+         * first, with PutBucketEncryption and BlockedEncryptionTypes set to
+         * NONE.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -3310,9 +3312,8 @@ public interface AWS2S3EndpointBuilderFactory {
          * Whether to encrypt the uploaded objects with SSE-KMS (server-side
          * encryption with AWS KMS keys), with the KMS key of the awsKMSKeyId
          * option. It applies to PutObject, multipart uploads (also in streaming
-         * upload mode) and the copy of copyObject. Set awsKMSKeyId too: without
-         * it, PutObject and copyObject do not ask for SSE-KMS, while a
-         * multipart upload uses the AWS managed key aws/s3.
+         * upload mode) and the copy of copyObject. Without awsKMSKeyId, S3 uses
+         * the AWS managed key aws/s3.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3330,9 +3331,8 @@ public interface AWS2S3EndpointBuilderFactory {
          * Whether to encrypt the uploaded objects with SSE-KMS (server-side
          * encryption with AWS KMS keys), with the KMS key of the awsKMSKeyId
          * option. It applies to PutObject, multipart uploads (also in streaming
-         * upload mode) and the copy of copyObject. Set awsKMSKeyId too: without
-         * it, PutObject and copyObject do not ask for SSE-KMS, while a
-         * multipart upload uses the AWS managed key aws/s3.
+         * upload mode) and the copy of copyObject. Without awsKMSKeyId, S3 uses
+         * the AWS managed key aws/s3.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4117,12 +4117,13 @@ public interface AWS2S3EndpointBuilderFactory {
          * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
          * customerAlgorithm options. The key is sent with the get of each
          * consumed object, and by the producer with PutObject, multipart
-         * uploads (also in streaming upload mode), getObject, getObjectRange
-         * and copyObject (for the source and the copy). S3 needs the same key
-         * to read an object stored with it. Amazon S3 blocks SSE-C by default
-         * on the general purpose buckets created since April 2026 and rejects
-         * the uploads with a 403 AccessDenied: allow it on the bucket first,
-         * with PutBucketEncryption and BlockedEncryptionTypes set to NONE.
+         * uploads (also in streaming upload mode), getObject, getObjectRange,
+         * headObject and copyObject (for the source and the copy). S3 needs the
+         * same key to read an object stored with it. Amazon S3 blocks SSE-C by
+         * default on the general purpose buckets created since April 2026 and
+         * rejects the uploads with a 403 AccessDenied: allow it on the bucket
+         * first, with PutBucketEncryption and BlockedEncryptionTypes set to
+         * NONE.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4141,12 +4142,13 @@ public interface AWS2S3EndpointBuilderFactory {
          * (SSE-C), the key of the customerKeyId, customerKeyMD5 and
          * customerAlgorithm options. The key is sent with the get of each
          * consumed object, and by the producer with PutObject, multipart
-         * uploads (also in streaming upload mode), getObject, getObjectRange
-         * and copyObject (for the source and the copy). S3 needs the same key
-         * to read an object stored with it. Amazon S3 blocks SSE-C by default
-         * on the general purpose buckets created since April 2026 and rejects
-         * the uploads with a 403 AccessDenied: allow it on the bucket first,
-         * with PutBucketEncryption and BlockedEncryptionTypes set to NONE.
+         * uploads (also in streaming upload mode), getObject, getObjectRange,
+         * headObject and copyObject (for the source and the copy). S3 needs the
+         * same key to read an object stored with it. Amazon S3 blocks SSE-C by
+         * default on the general purpose buckets created since April 2026 and
+         * rejects the uploads with a 403 AccessDenied: allow it on the bucket
+         * first, with PutBucketEncryption and BlockedEncryptionTypes set to
+         * NONE.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

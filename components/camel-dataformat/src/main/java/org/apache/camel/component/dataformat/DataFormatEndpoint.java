@@ -55,9 +55,11 @@ public class DataFormatEndpoint extends DefaultEndpoint {
     private DataFormat dataFormat;
 
     @UriPath(description = "The name of the data format, for example jaxb, csv or jackson. The endpoint gets its own instance"
-                           + " of the data format, configured first from the global camel.dataformat properties of this data"
-                           + " format and then from the other URI parameters of the endpoint. If no data format of this name"
-                           + " can be created, the DataFormat bean of this name in the registry is used.")
+                           + " of the data format, configured first from the DataFormat bean of this name in the registry or"
+                           + " the global camel.dataformat properties of this data format, and then from the other URI"
+                           + " parameters of the endpoint. If no data format of this name can be created, the DataFormat bean"
+                           + " of this name in the registry is used, and the URI parameters are set on that bean, which is"
+                           + " shared with the other users of the bean.")
     @Metadata(required = true)
     private String name;
     @UriPath(enums = "marshal,unmarshal",
@@ -85,9 +87,10 @@ public class DataFormatEndpoint extends DefaultEndpoint {
 
     /**
      * The name of the data format, for example jaxb, csv or jackson. The endpoint gets its own instance of the data
-     * format, configured first from the global camel.dataformat properties of this data format and then from the other
-     * URI parameters of the endpoint. If no data format of this name can be created, the DataFormat bean of this name
-     * in the registry is used.
+     * format, configured first from the DataFormat bean of this name in the registry or the global camel.dataformat
+     * properties of this data format, and then from the other URI parameters of the endpoint. If no data format of this
+     * name can be created, the DataFormat bean of this name in the registry is used, and the URI parameters are set on
+     * that bean, which is shared with the other users of the bean.
      */
     public void setName(String name) {
         this.name = name;

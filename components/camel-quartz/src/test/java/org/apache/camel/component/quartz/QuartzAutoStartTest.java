@@ -24,6 +24,7 @@ import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class QuartzAutoStartTest extends BaseQuartzTest {
 
@@ -33,6 +34,9 @@ public class QuartzAutoStartTest extends BaseQuartzTest {
         mock.expectedMessageCount(0);
 
         QuartzComponent quartz = context.getComponent("quartz", QuartzComponent.class);
+        // the deprecated endpoint option still sets the option of the component
+        assertFalse(quartz.isAutoStartScheduler(), "The endpoint option should set the component option");
+        assertTrue(context.getRouteController().getRouteStatus("quartzRoute").isStarted(), "Route should have started");
         assertFalse(quartz.getScheduler().isStarted(), "Should not have started scheduler");
 
         Awaitility.await().atMost(2, TimeUnit.SECONDS)
@@ -55,7 +59,8 @@ public class QuartzAutoStartTest extends BaseQuartzTest {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from("quartz://myGroup/myTimerName?cron=0/1+*+*+*+*+?&autoStartScheduler=false").to("mock:one");
+                from("quartz://myGroup/myTimerName?cron=0/1+*+*+*+*+?&autoStartScheduler=false").routeId("quartzRoute")
+                        .to("mock:one");
             }
         };
     }

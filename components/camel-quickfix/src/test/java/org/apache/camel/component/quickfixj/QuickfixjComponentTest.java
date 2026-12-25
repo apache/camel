@@ -66,6 +66,7 @@ import quickfix.mina.ProtocolFactory;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.CoreMatchers.nullValue;
+import static org.hamcrest.CoreMatchers.sameInstance;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -285,6 +286,29 @@ public class QuickfixjComponentTest {
         assertThat(component.getEngines().get(settingsFile2.getName()).isInitialized(), is(true));
         assertThat(component.getEngines().get(settingsFile2.getName()).isStarted(), is(true));
         assertThat(component.getEngines().get(settingsFile2.getName()).isLazy(), is(false));
+    }
+
+    @Test
+    public void lazyCreateEngineOfEndpointForExistingEngineIsNotReported() throws Exception {
+        setUpComponent();
+        component.setLazyCreateEngines(false);
+
+        settings.setString(sessionID, SessionFactory.SETTING_CONNECTION_TYPE, SessionFactory.INITIATOR_CONNECTION_TYPE);
+        settings.setLong(sessionID, Initiator.SETTING_SOCKET_CONNECT_PORT, 1234);
+
+        writeSettings();
+
+        camelContext.start();
+
+        QuickfixjEndpoint e1 = (QuickfixjEndpoint) component.createEndpoint(getEndpointUri(settingsFile.getName(), null));
+        assertThat(e1.isLazyCreateEngine(), is(false));
+
+        // the engine of the configuration exists already, so the option cannot apply to it
+        QuickfixjEndpoint e2 = (QuickfixjEndpoint) component
+                .createEndpoint(getEndpointUri(settingsFile.getName(), sessionID) + "&lazyCreateEngine=true");
+        assertThat(e2.getEngine(), sameInstance(e1.getEngine()));
+        assertThat(e2.getEngine().isLazy(), is(false));
+        assertThat(e2.isLazyCreateEngine(), is(false));
     }
 
     @Test

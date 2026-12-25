@@ -43,7 +43,9 @@ public class UserListConsumerHandler extends AbstractStatusConsumerHandler {
 
     @Override
     protected List<Status> doDirect() throws TwitterException {
-        Paging paging = Paging.ofSinceId(getLastId());
+        // a direct consumer reads without a since id
+        Paging paging = getLastIdPaging();
+        log.trace("doDirect.getUserListStatuses(user={}, list={})", user, list);
         return getTwitter().v1().list().getUserListStatuses(user, list, paging);
     }
 }

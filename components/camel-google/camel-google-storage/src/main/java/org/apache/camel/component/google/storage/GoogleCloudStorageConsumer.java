@@ -17,6 +17,9 @@
 package org.apache.camel.component.google.storage;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -429,6 +432,7 @@ public class GoogleCloudStorageConsumer extends ScheduledBatchPollingConsumer {
                         = evaluateFileExpression(exchange, getConfiguration().getDownloadFileName(), blob.getName());
                 if (result != null) {
                     File file = new File(result);
+                    createParentDirectories(file);
                     blob.downloadTo(file.toPath());
                     message.setBody(file);
                 }
@@ -471,6 +475,21 @@ public class GoogleCloudStorageConsumer extends ScheduledBatchPollingConsumer {
         message.setHeader(GoogleCloudStorageConstants.METADATA_STORAGE_CLASS, blob.getStorageClass());
         message.setHeader(GoogleCloudStorageConstants.METADATA_CREATE_TIME, blob.getCreateTime());
         message.setHeader(GoogleCloudStorageConstants.METADATA_LAST_UPDATE, new Date(blob.getUpdateTime()));
+    }
+
+    /**
+     * Creates the directories of the file the object is downloaded to, as the download itself creates none (such as a
+     * date folder of downloadFileName, or the folders of an object name with a slash).
+     */
+    private static void createParentDirectories(File file) {
+        Path parent = file.toPath().toAbsolutePath().getParent();
+        if (parent != null) {
+            try {
+                Files.createDirectories(parent);
+            } catch (IOException e) {
+                throw new RuntimeCamelException("Cannot create the directory " + parent + " to download to", e);
+            }
+        }
     }
 
     protected String evaluateFileExpression(Exchange exchange, String downloadFileName, String blogName) {

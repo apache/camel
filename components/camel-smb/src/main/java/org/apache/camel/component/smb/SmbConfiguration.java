@@ -147,7 +147,9 @@ public class SmbConfiguration extends GenericFileConfiguration {
               description = "Whether to rename files by copying them on the server (SMB server-side copy) and deleting"
                             + " the original, instead of the SMB rename. It applies to every rename: the move, preMove and"
                             + " moveFailed options and the rename read lock of the consumer, and the tempFileName option and"
-                            + " fileExist=Move of the producer. It takes precedence over copyAndDeleteOnRenameFail.",
+                            + " fileExist=Move of the producer. It takes precedence over copyAndDeleteOnRenameFail."
+                            + " With readLock=rename, each read lock attempt copies the whole file twice (to the lock"
+                            + " name and back), so use another read lock for large files.",
               defaultValue = "false")
     private boolean renameUsingCopy = false;
 
@@ -487,7 +489,8 @@ public class SmbConfiguration extends GenericFileConfiguration {
      * Whether to rename files by copying them on the server (SMB server-side copy) and deleting the original, instead
      * of the SMB rename. It applies to every rename: the move, preMove and moveFailed options and the rename read lock
      * of the consumer, and the tempFileName option and fileExist=Move of the producer. It takes precedence over
-     * copyAndDeleteOnRenameFail.
+     * copyAndDeleteOnRenameFail. With readLock=rename, each read lock attempt copies the whole file twice (to the lock
+     * name and back), so use another read lock for large files.
      */
     public void setRenameUsingCopy(boolean renameUsingCopy) {
         this.renameUsingCopy = renameUsingCopy;

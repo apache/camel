@@ -45,38 +45,6 @@ public interface GrpcEndpointBuilderFactory {
             return (AdvancedGrpcEndpointConsumerBuilder) this;
         }
         /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointConsumerBuilder flowControlWindow(int flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointConsumerBuilder flowControlWindow(String flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
          * Whether to route an exchange without a body, with the
          * CamelGrpcEventType header set to onCompleted, when a stream
          * completes. The consumer does it for client and bidirectional
@@ -1176,6 +1144,48 @@ public interface GrpcEndpointBuilderFactory {
             return this;
         }
         /**
+         * To use a custom HeaderFilterStrategy to filter the headers that the
+         * producer sends as the metadata of the call, and the metadata of the
+         * call that the consumer sets as headers. The default
+         * GrpcHeaderFilterStrategy filters, in both directions, the headers
+         * whose names start with Camel or camel, in any case, and the jwt and
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param headerFilterStrategy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedGrpcEndpointConsumerBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
+            doSetProperty("headerFilterStrategy", headerFilterStrategy);
+            return this;
+        }
+        /**
+         * To use a custom HeaderFilterStrategy to filter the headers that the
+         * producer sends as the metadata of the call, and the metadata of the
+         * call that the consumer sets as headers. The default
+         * GrpcHeaderFilterStrategy filters, in both directions, the headers
+         * whose names start with Camel or camel, in any case, and the jwt and
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param headerFilterStrategy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedGrpcEndpointConsumerBuilder headerFilterStrategy(String headerFilterStrategy) {
+            doSetProperty("headerFilterStrategy", headerFilterStrategy);
+            return this;
+        }
+        /**
          * Whether to process synchronously. The producer then calls the method
          * with a blocking stub and waits for the response, which methods with a
          * stream request do not support. The consumer then routes unary and
@@ -1223,38 +1233,6 @@ public interface GrpcEndpointBuilderFactory {
             return (AdvancedGrpcEndpointProducerBuilder) this;
         }
 
-        /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointProducerBuilder flowControlWindow(int flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointProducerBuilder flowControlWindow(String flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
         /**
          * Whether to route an exchange without a body, with the
          * CamelGrpcEventType header set to onCompleted, when a stream
@@ -1395,6 +1373,38 @@ public interface GrpcEndpointBuilderFactory {
          */
         default GrpcEndpointProducerBuilder autoDiscoverClientInterceptors(String autoDiscoverClientInterceptors) {
             doSetProperty("autoDiscoverClientInterceptors", autoDiscoverClientInterceptors);
+            return this;
+        }
+        /**
+         * The HTTP/2 flow control window size in bytes of the producer. The
+         * consumer uses initialFlowControlWindow instead.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: producer
+         * 
+         * @param flowControlWindow the value to set
+         * @return the dsl builder
+         */
+        default GrpcEndpointProducerBuilder flowControlWindow(int flowControlWindow) {
+            doSetProperty("flowControlWindow", flowControlWindow);
+            return this;
+        }
+        /**
+         * The HTTP/2 flow control window size in bytes of the producer. The
+         * consumer uses initialFlowControlWindow instead.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: producer
+         * 
+         * @param flowControlWindow the value to set
+         * @return the dsl builder
+         */
+        default GrpcEndpointProducerBuilder flowControlWindow(String flowControlWindow) {
+            doSetProperty("flowControlWindow", flowControlWindow);
             return this;
         }
         /**
@@ -1919,6 +1929,48 @@ public interface GrpcEndpointBuilderFactory {
             return this;
         }
         /**
+         * To use a custom HeaderFilterStrategy to filter the headers that the
+         * producer sends as the metadata of the call, and the metadata of the
+         * call that the consumer sets as headers. The default
+         * GrpcHeaderFilterStrategy filters, in both directions, the headers
+         * whose names start with Camel or camel, in any case, and the jwt and
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param headerFilterStrategy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedGrpcEndpointProducerBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
+            doSetProperty("headerFilterStrategy", headerFilterStrategy);
+            return this;
+        }
+        /**
+         * To use a custom HeaderFilterStrategy to filter the headers that the
+         * producer sends as the metadata of the call, and the metadata of the
+         * call that the consumer sets as headers. The default
+         * GrpcHeaderFilterStrategy filters, in both directions, the headers
+         * whose names start with Camel or camel, in any case, and the jwt and
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param headerFilterStrategy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedGrpcEndpointProducerBuilder headerFilterStrategy(String headerFilterStrategy) {
+            doSetProperty("headerFilterStrategy", headerFilterStrategy);
+            return this;
+        }
+        /**
          * Whether to process synchronously. The producer then calls the method
          * with a blocking stub and waits for the response, which methods with a
          * stream request do not support. The consumer then routes unary and
@@ -1967,38 +2019,6 @@ public interface GrpcEndpointBuilderFactory {
             return (AdvancedGrpcEndpointBuilder) this;
         }
 
-        /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointBuilder flowControlWindow(int flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointBuilder flowControlWindow(String flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
         /**
          * Whether to route an exchange without a body, with the
          * CamelGrpcEventType header set to onCompleted, when a stream
@@ -2384,6 +2404,48 @@ public interface GrpcEndpointBuilderFactory {
         }
 
         /**
+         * To use a custom HeaderFilterStrategy to filter the headers that the
+         * producer sends as the metadata of the call, and the metadata of the
+         * call that the consumer sets as headers. The default
+         * GrpcHeaderFilterStrategy filters, in both directions, the headers
+         * whose names start with Camel or camel, in any case, and the jwt and
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param headerFilterStrategy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedGrpcEndpointBuilder headerFilterStrategy(org.apache.camel.spi.HeaderFilterStrategy headerFilterStrategy) {
+            doSetProperty("headerFilterStrategy", headerFilterStrategy);
+            return this;
+        }
+        /**
+         * To use a custom HeaderFilterStrategy to filter the headers that the
+         * producer sends as the metadata of the call, and the metadata of the
+         * call that the consumer sets as headers. The default
+         * GrpcHeaderFilterStrategy filters, in both directions, the headers
+         * whose names start with Camel or camel, in any case, and the jwt and
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param headerFilterStrategy the value to set
+         * @return the dsl builder
+         */
+        default AdvancedGrpcEndpointBuilder headerFilterStrategy(String headerFilterStrategy) {
+            doSetProperty("headerFilterStrategy", headerFilterStrategy);
+            return this;
+        }
+        /**
          * Whether to process synchronously. The producer then calls the method
          * with a blocking stub and waits for the response, which methods with a
          * stream request do not support. The consumer then routes unary and
@@ -2567,7 +2629,7 @@ public interface GrpcEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code GrpcEventType}.
          */

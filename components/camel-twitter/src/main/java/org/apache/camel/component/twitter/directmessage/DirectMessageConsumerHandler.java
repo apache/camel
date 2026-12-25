@@ -90,6 +90,10 @@ public class DirectMessageConsumerHandler extends AbstractTwitterConsumerHandler
     @Override
     public List<Exchange> directConsume() throws TwitterException {
         DirectMessageList directMessages = directMessages(null, null);
+        if (!directMessages.isEmpty()) {
+            // the polls that follow skip these direct messages when filterOld is on
+            setLastId(directMessages.get(0).getId());
+        }
         return TwitterEventType.DIRECT_MESSAGE.createExchangeList(endpoint, directMessages);
     }
 }

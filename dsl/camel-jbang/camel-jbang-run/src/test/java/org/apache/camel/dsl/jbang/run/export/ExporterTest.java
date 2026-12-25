@@ -16,11 +16,14 @@
  */
 package org.apache.camel.dsl.jbang.run.export;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -83,6 +86,23 @@ class ExporterTest {
                 .containsEntry("groupId", "org.apache.camel")
                 .containsEntry("artifactId", "camel-kafka")
                 .containsEntry("version", null);
+    }
+
+    @Test
+    public void shouldAddJasyptWhenConfigured(@TempDir Path dir) throws Exception {
+        ExportRequest request = new ExportRequest();
+        request.camelVersion = "4.24.0";
+        request.kameletsVersion = "4.24.0";
+        request.skipPlugins = true;
+        Path settings = Files.writeString(dir.resolve("settings.properties"), "");
+        Path profile = Files.writeString(dir.resolve("application.properties"),
+                "camel.security.jasypt.password=sysenv:CAMEL_ENCRYPTION_PASSWORD\n");
+
+        TestableExporter exporter = new TestableExporter(request);
+        assertThat(exporter.resolveDependencies(settings, profile)).contains("camel:jasypt");
+
+        Files.writeString(profile, "my.secret=ENC(foo)\n");
+        assertThat(exporter.resolveDependencies(settings, profile)).doesNotContain("camel:jasypt");
     }
 
     private static class TestableExporter extends Exporter {

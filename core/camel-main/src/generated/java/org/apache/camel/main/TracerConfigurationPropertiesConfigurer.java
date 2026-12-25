@@ -25,6 +25,7 @@ public class TracerConfigurationPropertiesConfigurer extends org.apache.camel.su
         map.put("BodyIncludeStreams", boolean.class);
         map.put("BodyMaxChars", int.class);
         map.put("Enabled", boolean.class);
+        map.put("IncludeAttachments", boolean.class);
         map.put("IncludeException", boolean.class);
         map.put("IncludeExchangeProperties", boolean.class);
         map.put("IncludeExchangeVariables", boolean.class);
@@ -50,6 +51,8 @@ public class TracerConfigurationPropertiesConfigurer extends org.apache.camel.su
         case "bodymaxchars":
         case "bodyMaxChars": target.setBodyMaxChars(property(camelContext, int.class, value)); return true;
         case "enabled": target.setEnabled(property(camelContext, boolean.class, value)); return true;
+        case "includeattachments":
+        case "includeAttachments": target.setIncludeAttachments(property(camelContext, boolean.class, value)); return true;
         case "includeexception":
         case "includeException": target.setIncludeException(property(camelContext, boolean.class, value)); return true;
         case "includeexchangeproperties":
@@ -88,6 +91,8 @@ public class TracerConfigurationPropertiesConfigurer extends org.apache.camel.su
         case "bodymaxchars":
         case "bodyMaxChars": return int.class;
         case "enabled": return boolean.class;
+        case "includeattachments":
+        case "includeAttachments": return boolean.class;
         case "includeexception":
         case "includeException": return boolean.class;
         case "includeexchangeproperties":
@@ -122,6 +127,8 @@ public class TracerConfigurationPropertiesConfigurer extends org.apache.camel.su
         case "bodymaxchars":
         case "bodyMaxChars": return target.getBodyMaxChars();
         case "enabled": return target.isEnabled();
+        case "includeattachments":
+        case "includeAttachments": return target.isIncludeAttachments();
         case "includeexception":
         case "includeException": return target.isIncludeException();
         case "includeexchangeproperties":

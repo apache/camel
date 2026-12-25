@@ -85,6 +85,11 @@ public class SpringBatchEndpointTest extends CamelTestSupport {
             @Override
             public void configure() throws Exception {
                 from("direct:start").to("spring-batch:mockJob").to("mock:test");
+                from("direct:keepMessage")
+                        .process(e -> e.setProperty("messageBefore", e.getMessage()))
+                        .to("spring-batch:mockJob")
+                        .process(e -> e.setProperty("sameMessage", e.getMessage() == e.getProperty("messageBefore")))
+                        .to("mock:test");
             }
         };
     }
@@ -127,6 +132,23 @@ public class SpringBatchEndpointTest extends CamelTestSupport {
 
         // Then
         mockEndpoint.expectedBodiesReceived(jobExecution);
+    }
+
+    @Test
+    public void shouldKeepMessageAndSetJobExecutionAsBody() throws Exception {
+        // Given
+        JobExecution jobExecution = mock(JobExecution.class);
+        when(jobLauncher.run(eq(job), any(JobParameters.class))).thenReturn(jobExecution);
+        mockEndpoint.expectedBodiesReceived(jobExecution);
+        mockEndpoint.expectedHeaderReceived("foo", "bar");
+
+        // When
+        TestSupport.sendBody(template, "direct:keepMessage", "Start the job, please.", Map.of("foo", "bar"));
+
+        // Then
+        mockEndpoint.assertIsSatisfied();
+        // the producer sets the body on the message, instead of replacing the message with a new one
+        assertEquals(Boolean.TRUE, mockEndpoint.getReceivedExchanges().get(0).getProperty("sameMessage"));
     }
 
     @Test

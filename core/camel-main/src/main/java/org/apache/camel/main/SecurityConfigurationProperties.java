@@ -81,6 +81,9 @@ public class SecurityConfigurationProperties implements BootstrapCloseable {
                             + " to allow specific properties regardless of the configured policy.")
     private String allowedProperties;
 
+    // the nested camel.security.jasypt options
+    private JasyptConfigurationProperties jasypt;
+
     public SecurityConfigurationProperties(MainConfigurationProperties parent) {
         this.parent = parent;
     }
@@ -92,6 +95,26 @@ public class SecurityConfigurationProperties implements BootstrapCloseable {
     @Override
     public void close() {
         parent = null;
+        if (jasypt != null) {
+            jasypt.close();
+        }
+    }
+
+    /**
+     * To configure camel-jasypt (the camel.security.jasypt options), which decrypts the encrypted values (ENC(...)).
+     */
+    public JasyptConfigurationProperties jasypt() {
+        if (jasypt == null) {
+            jasypt = new JasyptConfigurationProperties(parent);
+        }
+        return jasypt;
+    }
+
+    /**
+     * Whether camel-jasypt has been configured (the camel.security.jasypt options).
+     */
+    public boolean hasJasyptConfiguration() {
+        return jasypt != null;
     }
 
     public String getPolicy() {

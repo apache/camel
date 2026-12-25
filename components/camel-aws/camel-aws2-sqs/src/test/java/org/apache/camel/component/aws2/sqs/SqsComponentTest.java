@@ -39,7 +39,8 @@ public class SqsComponentTest extends CamelTestSupport {
     private MockEndpoint result;
 
     @BindToRegistry("amazonSQSClient")
-    private AmazonSQSClientMock client = new AmazonSQSClientMock();
+    // the queue exists, so the endpoint can set its queue attributes
+    private AmazonSQSClientMock client = new AmazonSQSClientMock("MyQueue");
 
     @Test
     public void sendInOnly() throws Exception {

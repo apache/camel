@@ -46,22 +46,6 @@ public interface IAMEndpointBuilderFactory {
         }
 
         /**
-         * The access key ID (AK) of the Huawei Cloud credentials. Not used when
-         * the serviceKeys option is set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Required: true
-         * Group: producer
-         * 
-         * @param accessKey the value to set
-         * @return the dsl builder
-         */
-        default IAMEndpointBuilder accessKey(String accessKey) {
-            doSetProperty("accessKey", accessKey);
-            return this;
-        }
-        /**
          * The ID of the user group for getGroupUsers and updateGroup, which
          * fail without it. The CamelHwCloudIamGroupId exchange property
          * replaces this option.
@@ -78,84 +62,9 @@ public interface IAMEndpointBuilderFactory {
             return this;
         }
         /**
-         * The host name or IP address of the proxy server. The producer uses a
-         * proxy only when this option and the proxyPort option are set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
-         */
-        default IAMEndpointBuilder proxyHost(String proxyHost) {
-            doSetProperty("proxyHost", proxyHost);
-            return this;
-        }
-        /**
-         * The password to authenticate with the proxy server. It is used only
-         * when the proxyHost, proxyPort and proxyUser options are set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyPassword the value to set
-         * @return the dsl builder
-         */
-        default IAMEndpointBuilder proxyPassword(String proxyPassword) {
-            doSetProperty("proxyPassword", proxyPassword);
-            return this;
-        }
-        /**
-         * The port of the proxy server. The producer uses a proxy only when
-         * this option is above 0 and the proxyHost option is set.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
-         */
-        default IAMEndpointBuilder proxyPort(int proxyPort) {
-            doSetProperty("proxyPort", proxyPort);
-            return this;
-        }
-        /**
-         * The port of the proxy server. The producer uses a proxy only when
-         * this option is above 0 and the proxyHost option is set.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
-         */
-        default IAMEndpointBuilder proxyPort(String proxyPort) {
-            doSetProperty("proxyPort", proxyPort);
-            return this;
-        }
-        /**
-         * The user name to authenticate with the proxy server. It is used only
-         * when the proxyHost and proxyPort options are set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyUser the value to set
-         * @return the dsl builder
-         */
-        default IAMEndpointBuilder proxyUser(String proxyUser) {
-            doSetProperty("proxyUser", proxyUser);
-            return this;
-        }
-        /**
          * The region ID of IAM, for example cn-north-4. The producer uses it to
-         * find the endpoint of IAM, and fails to start the client when the
-         * Huawei Cloud SDK does not know the region for IAM.
+         * find the endpoint of IAM, and fails to start when the Huawei Cloud
+         * SDK does not know the region for IAM.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -167,58 +76,6 @@ public interface IAMEndpointBuilderFactory {
          */
         default IAMEndpointBuilder region(String region) {
             doSetProperty("region", region);
-            return this;
-        }
-        /**
-         * The secret access key (SK) of the Huawei Cloud credentials. Not used
-         * when the serviceKeys option is set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Required: true
-         * Group: producer
-         * 
-         * @param secretKey the value to set
-         * @return the dsl builder
-         */
-        default IAMEndpointBuilder secretKey(String secretKey) {
-            doSetProperty("secretKey", secretKey);
-            return this;
-        }
-        /**
-         * The AK/SK pair as an
-         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys.
-         * When set, its accessKey and its secretKey replace the accessKey and
-         * secretKey options.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param serviceKeys the value to set
-         * @return the dsl builder
-         */
-        default IAMEndpointBuilder serviceKeys(org.apache.camel.component.huaweicloud.common.models.ServiceKeys serviceKeys) {
-            doSetProperty("serviceKeys", serviceKeys);
-            return this;
-        }
-        /**
-         * The AK/SK pair as an
-         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys.
-         * When set, its accessKey and its secretKey replace the accessKey and
-         * secretKey options.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param serviceKeys the value to set
-         * @return the dsl builder
-         */
-        default IAMEndpointBuilder serviceKeys(String serviceKeys) {
-            doSetProperty("serviceKeys", serviceKeys);
             return this;
         }
         /**
@@ -234,6 +91,97 @@ public interface IAMEndpointBuilderFactory {
          */
         default IAMEndpointBuilder userId(String userId) {
             doSetProperty("userId", userId);
+            return this;
+        }
+        /**
+         * The host name or IP address of the proxy server. The producer uses a
+         * proxy when this option and the proxyPort option are set, and fails to
+         * start when this option is set without the proxyPort option.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyHost the value to set
+         * @return the dsl builder
+         */
+        default IAMEndpointBuilder proxyHost(String proxyHost) {
+            doSetProperty("proxyHost", proxyHost);
+            return this;
+        }
+        /**
+         * The password to authenticate with the proxy server. It is used only
+         * when the proxyHost, proxyPort and proxyUser options are set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyPassword the value to set
+         * @return the dsl builder
+         */
+        default IAMEndpointBuilder proxyPassword(String proxyPassword) {
+            doSetProperty("proxyPassword", proxyPassword);
+            return this;
+        }
+        /**
+         * The port of the proxy server. The producer uses a proxy only when
+         * this option is above 0 and the proxyHost option is set.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyPort the value to set
+         * @return the dsl builder
+         */
+        default IAMEndpointBuilder proxyPort(int proxyPort) {
+            doSetProperty("proxyPort", proxyPort);
+            return this;
+        }
+        /**
+         * The port of the proxy server. The producer uses a proxy only when
+         * this option is above 0 and the proxyHost option is set.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyPort the value to set
+         * @return the dsl builder
+         */
+        default IAMEndpointBuilder proxyPort(String proxyPort) {
+            doSetProperty("proxyPort", proxyPort);
+            return this;
+        }
+        /**
+         * The user name to authenticate with the proxy server. It is used only
+         * when the proxyHost and proxyPort options are set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyUser the value to set
+         * @return the dsl builder
+         */
+        default IAMEndpointBuilder proxyUser(String proxyUser) {
+            doSetProperty("proxyUser", proxyUser);
+            return this;
+        }
+        /**
+         * The access key ID (AK) of the Huawei Cloud credentials. Not used when
+         * the serviceKeys option is set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param accessKey the value to set
+         * @return the dsl builder
+         */
+        default IAMEndpointBuilder accessKey(String accessKey) {
+            doSetProperty("accessKey", accessKey);
             return this;
         }
         /**
@@ -266,6 +214,57 @@ public interface IAMEndpointBuilderFactory {
          */
         default IAMEndpointBuilder ignoreSslVerification(String ignoreSslVerification) {
             doSetProperty("ignoreSslVerification", ignoreSslVerification);
+            return this;
+        }
+        /**
+         * The secret access key (SK) of the Huawei Cloud credentials. Not used
+         * when the serviceKeys option is set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param secretKey the value to set
+         * @return the dsl builder
+         */
+        default IAMEndpointBuilder secretKey(String secretKey) {
+            doSetProperty("secretKey", secretKey);
+            return this;
+        }
+        /**
+         * The AK/SK pair as an
+         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys.
+         * When set, its accessKey and its secretKey replace the accessKey and
+         * secretKey options.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
+         * 
+         * Group: security
+         * 
+         * @param serviceKeys the value to set
+         * @return the dsl builder
+         */
+        default IAMEndpointBuilder serviceKeys(org.apache.camel.component.huaweicloud.common.models.ServiceKeys serviceKeys) {
+            doSetProperty("serviceKeys", serviceKeys);
+            return this;
+        }
+        /**
+         * The AK/SK pair as an
+         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys.
+         * When set, its accessKey and its secretKey replace the accessKey and
+         * secretKey options.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
+         * 
+         * Group: security
+         * 
+         * @param serviceKeys the value to set
+         * @return the dsl builder
+         */
+        default IAMEndpointBuilder serviceKeys(String serviceKeys) {
+            doSetProperty("serviceKeys", serviceKeys);
             return this;
         }
     }
@@ -344,6 +343,8 @@ public interface IAMEndpointBuilderFactory {
          * The operation that the producer performs: listUsers, getUser,
          * updateUser, listGroups, getGroupUsers or updateGroup. The
          * CamelHwCloudIamOperation exchange property replaces this option.
+         * There are 6 enums and the value can be one of: listUsers, getUser,
+         * updateUser, listGroups, getGroupUsers, updateGroup
          * 
          * @param path operation
          * @return the dsl builder
@@ -366,6 +367,8 @@ public interface IAMEndpointBuilderFactory {
          * The operation that the producer performs: listUsers, getUser,
          * updateUser, listGroups, getGroupUsers or updateGroup. The
          * CamelHwCloudIamOperation exchange property replaces this option.
+         * There are 6 enums and the value can be one of: listUsers, getUser,
+         * updateUser, listGroups, getGroupUsers, updateGroup
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name

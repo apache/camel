@@ -116,6 +116,25 @@ public class AWS2S3ProducerHeadOperationsTest {
     }
 
     @Test
+    public void headObjectSendsTheCustomerKey() throws Exception {
+        when(configuration.getOperation()).thenReturn(AWS2S3Operations.headObject);
+        when(configuration.getKeyName()).thenReturn("a.txt");
+        when(configuration.isUseCustomerKey()).thenReturn(true);
+        when(configuration.getCustomerKeyId()).thenReturn("a2V5");
+        when(configuration.getCustomerKeyMD5()).thenReturn("bWQ1");
+        when(configuration.getCustomerAlgorithm()).thenReturn("AES256");
+        when(s3Client.headObject(any(HeadObjectRequest.class))).thenReturn(HeadObjectResponse.builder().build());
+
+        producer.process(new DefaultExchange(camelContext));
+
+        ArgumentCaptor<HeadObjectRequest> captor = ArgumentCaptor.forClass(HeadObjectRequest.class);
+        verify(s3Client).headObject(captor.capture());
+        assertEquals("a2V5", captor.getValue().sseCustomerKey());
+        assertEquals("bWQ1", captor.getValue().sseCustomerKeyMD5());
+        assertEquals("AES256", captor.getValue().sseCustomerAlgorithm());
+    }
+
+    @Test
     public void headObjectWithoutKeyNamesTheKey() {
         when(configuration.getOperation()).thenReturn(AWS2S3Operations.headObject);
 

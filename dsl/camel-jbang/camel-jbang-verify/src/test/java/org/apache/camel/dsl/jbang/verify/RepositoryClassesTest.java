@@ -161,10 +161,11 @@ class RepositoryClassesTest {
 
     @Test
     void knowsWhichAggregationRepositoriesRecover() {
-        // every aggregation repository class of the list is a RecoverableAggregationRepository but JCache
+        // every aggregation repository class of the list is a RecoverableAggregationRepository but Memory and JCache
         assertThat(RepositoryClasses.entries().stream()
                 .filter(e -> e.kind() == RepositoryClasses.Kind.AGGREGATION && !e.recoverable())
-                .map(RepositoryClasses.Entry::simpleName)).containsExactly("JCacheAggregationRepository");
+                .map(RepositoryClasses.Entry::simpleName))
+                .containsExactly("MemoryAggregationRepository", "JCacheAggregationRepository");
         List<DeclaredBean> beans = List.of(
                 BeanReader.xmlBean("jcache",
                         "org.apache.camel.component.jcache.processor.aggregate.JCacheAggregationRepository"),
@@ -172,6 +173,9 @@ class RepositoryClassesTest {
         assertThat(RepositoryClasses.repository("jcache", beans).recovers()).isFalse();
         assertThat(RepositoryClasses.repository("jdbc", beans).recovers()).isTrue();
         assertThat(RepositoryClasses.repository("#class:JCacheAggregationRepository", beans).recovers()).isFalse();
+        // a crash empties a memory repository, which has nothing to recover: no "no recover task" assumption
+        assertThat(RepositoryClasses.repository("#class:MemoryAggregationRepository", List.of()))
+                .isEqualTo(Repository.memory("#class:MemoryAggregationRepository"));
     }
 
     @Test

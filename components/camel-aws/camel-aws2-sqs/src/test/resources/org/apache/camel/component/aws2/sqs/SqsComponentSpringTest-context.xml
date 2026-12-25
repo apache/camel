@@ -47,5 +47,8 @@
         </route>
     </camelContext>
 
-    <bean id="amazonSQSClient" class="org.apache.camel.component.aws2.sqs.AmazonSQSClientMock"/>
+    <!-- the queue exists, so the endpoint can set its queue attributes -->
+    <bean id="amazonSQSClient" class="org.apache.camel.component.aws2.sqs.AmazonSQSClientMock">
+        <constructor-arg value="MyQueue"/>
+    </bean>
 </beans>

@@ -19,7 +19,7 @@ public class Web3jProducerInvokeOnHeaderFactory implements InvokeOnHeaderStrateg
         Web3jProducer target = (Web3jProducer) obj;
         switch (key) {
         case "camelweb3jethhashrate":
-        case "CamelWeb3jEthHashrate": target.ethHashrate(exchange.getMessage()); return null;
+        case "CamelWeb3jEthHashrate": target.ethHashrateAlias(exchange.getMessage()); return null;
         case "db_get_hex":
         case "DB_GET_HEX": target.dbGetHex(exchange.getMessage()); return null;
         case "db_get_string":
@@ -88,6 +88,8 @@ public class Web3jProducerInvokeOnHeaderFactory implements InvokeOnHeaderStrateg
         case "ETH_GET_UNCLE_COUNT_BY_BLOCK_NUMBER": target.ethGetUncleCountByBlockNumber(exchange.getMessage()); return null;
         case "eth_get_work":
         case "ETH_GET_WORK": target.ethGetWork(exchange.getMessage()); return null;
+        case "eth_hashrate":
+        case "ETH_HASHRATE": target.ethHashrate(exchange.getMessage()); return null;
         case "eth_mining":
         case "ETH_MINING": target.ethMining(exchange.getMessage()); return null;
         case "eth_new_block_filter":
@@ -96,6 +98,8 @@ public class Web3jProducerInvokeOnHeaderFactory implements InvokeOnHeaderStrateg
         case "ETH_NEW_FILTER": target.ethNewFilter(exchange.getMessage()); return null;
         case "eth_new_pending_transaction_filter":
         case "ETH_NEW_PENDING_TRANSACTION_FILTER": target.ethNewPendingTransactionFilter(exchange.getMessage()); return null;
+        case "eth_protocol_version":
+        case "ETH_PROTOCOL_VERSION": target.ethProtocolVersion(exchange.getMessage()); return null;
         case "eth_send_raw_transaction":
         case "ETH_SEND_RAW_TRANSACTION": target.ethSendRawTransaction(exchange.getMessage()); return null;
         case "eth_send_transaction":
@@ -147,7 +151,7 @@ public class Web3jProducerInvokeOnHeaderFactory implements InvokeOnHeaderStrateg
         case "web3_sha3":
         case "WEB3_SHA3": target.web3Sha3(exchange.getMessage()); return null;
         case "ethprotocolversion":
-        case "ethProtocolVersion": target.ethProtocolVersion(exchange.getMessage()); return null;
+        case "ethProtocolVersion": target.ethProtocolVersionAlias(exchange.getMessage()); return null;
         default: return InvokeOnHeaderStrategy.NO_METHOD;
         }
     }

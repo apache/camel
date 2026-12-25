@@ -19,6 +19,7 @@ package org.apache.camel.component.hivemq;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -30,6 +31,7 @@ import com.hivemq.client.mqtt.mqtt5.Mqtt5AsyncClient;
 import com.hivemq.client.mqtt.mqtt5.Mqtt5ClientBuilder;
 import com.hivemq.client.mqtt.mqtt5.message.auth.Mqtt5SimpleAuth;
 import com.hivemq.client.mqtt.mqtt5.message.auth.Mqtt5SimpleAuthBuilder;
+import com.hivemq.client.mqtt.mqtt5.message.connect.Mqtt5Connect;
 import com.hivemq.client.mqtt.mqtt5.message.publish.Mqtt5Publish;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,8 +42,10 @@ final class Mqtt5ClientAdapter implements HiveMQClientAdapter {
 
     private final Mqtt5AsyncClient client;
     private final AtomicBoolean cancelReconnect = new AtomicBoolean();
+    private final long sessionExpiryInterval;
 
     Mqtt5ClientAdapter(HiveMQConfiguration configuration) {
+        sessionExpiryInterval = configuration.getSessionExpiryInterval();
         AtomicReference<Mqtt5AsyncClient> clientRef = new AtomicReference<>();
         Mqtt5ClientBuilder builder = MqttReconnectCancellation.apply(
                 MqttClient.builder()
@@ -74,7 +78,14 @@ final class Mqtt5ClientAdapter implements HiveMQClientAdapter {
 
     @Override
     public CompletableFuture<?> connect(boolean cleanStart) {
-        return client.connectWith().cleanStart(cleanStart).send();
+        return client.connect(connectMessage(cleanStart));
+    }
+
+    Mqtt5Connect connectMessage(boolean cleanStart) {
+        return Mqtt5Connect.builder()
+                .cleanStart(cleanStart)
+                .sessionExpiryInterval(sessionExpiryInterval)
+                .build();
     }
 
     @Override
@@ -101,11 +112,20 @@ final class Mqtt5ClientAdapter implements HiveMQClientAdapter {
     }
 
     @Override
-    public CompletableFuture<?> subscribe(String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback) {
+    public CompletableFuture<?> subscribe(
+            String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback, Executor executor) {
+        if (executor == null) {
+            return client.subscribeWith()
+                    .topicFilter(topicFilter)
+                    .qos(qos)
+                    .callback(publish -> callback.accept(toMessage(publish)))
+                    .send();
+        }
         return client.subscribeWith()
                 .topicFilter(topicFilter)
                 .qos(qos)
                 .callback(publish -> callback.accept(toMessage(publish)))
+                .executor(executor)
                 .send();
     }
 

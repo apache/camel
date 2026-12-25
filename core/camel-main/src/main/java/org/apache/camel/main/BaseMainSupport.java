@@ -29,6 +29,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.security.KeyStore;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -51,6 +52,7 @@ import org.apache.camel.Component;
 import org.apache.camel.Configuration;
 import org.apache.camel.ExtendedCamelContext;
 import org.apache.camel.NoSuchLanguageException;
+import org.apache.camel.NoSuchServiceException;
 import org.apache.camel.NonManagedService;
 import org.apache.camel.PropertiesLookupListener;
 import org.apache.camel.PropertyBindingException;
@@ -58,6 +60,7 @@ import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.Service;
 import org.apache.camel.StartupStep;
 import org.apache.camel.cluster.CamelClusterService;
+import org.apache.camel.component.properties.PropertiesParser;
 import org.apache.camel.console.DevConsole;
 import org.apache.camel.console.DevConsoleRegistry;
 import org.apache.camel.health.HealthCheck;
@@ -165,6 +168,8 @@ public abstract class BaseMainSupport extends BaseService {
     private static final String PREFIX_ERROR_REGISTRY = "camel.errorRegistry.";
     private static final String PREFIX_AI_OBSERVABILITY = "camel.aiObservability.";
     private static final String PREFIX_CHAOS = "camel.chaos.";
+    private static final String PREFIX_JASYPT = "camel.security.jasypt.";
+    private static final String OPTION_FILE_CONFIGURATIONS = "camel.main.fileConfigurations";
     // the plugin of camel-chaos, which reads the camel.chaos options (camel-main does not depend on camel-chaos)
     private static final String CHAOS_PLUGIN = "org.apache.camel.component.chaos.ChaosContextServicePlugin";
     private static final String PREFIX_SANITIZER = "camel.sanitizer.";
@@ -630,8 +635,13 @@ public abstract class BaseMainSupport extends BaseService {
         // gathers the properties (key=value) that was auto-configured
         final OrderedLocationProperties autoConfiguredProperties = new OrderedLocationProperties();
 
+        // jasypt is first, as the options of the others (such as the vault) may have encrypted values
+        StartupStep step = recorder.beginStep(BaseMainSupport.class, "configureJasypt", "Configure Jasypt");
+        doConfigureJasypt(camelContext, autoConfiguredProperties);
+        recorder.endStep(step);
+
         // need to pre-load vault configuration as they are used eager during property placeholder resolutions
-        StartupStep step = recorder.beginStep(BaseMainSupport.class, "configureVault", "Configure Vault");
+        step = recorder.beginStep(BaseMainSupport.class, "configureVault", "Configure Vault");
         doConfigureVaultFromMainConfiguration(camelContext, mainConfigurationProperties, autoConfiguredProperties);
         recorder.endStep(step);
 
@@ -1445,6 +1455,128 @@ public abstract class BaseMainSupport extends BaseService {
         }
     }
 
+    /**
+     * Configures camel-jasypt from the camel.security.jasypt options (the same options as with Spring Boot), which
+     * decrypts the encrypted values, written as ENC(...), of property placeholders and of the options that are bound.
+     */
+    protected void doConfigureJasypt(CamelContext camelContext, OrderedLocationProperties autoConfiguredProperties)
+            throws Exception {
+        OrderedLocationProperties prop = (OrderedLocationProperties) camelContext.getPropertiesComponent()
+                .loadProperties(name -> startsWithIgnoreCase(name, PREFIX_JASYPT), MainHelper::optionKey);
+        // the files of camel.main.fileConfigurations (such as a mounted Kubernetes secret) are loaded later, as the
+        // options of camel-main are bound after jasypt, so their jasypt options are read here (override existing)
+        overrideWithJasyptFileConfigurations(camelContext, prop);
+        // load properties from ENV and JVM (override existing)
+        overrideWithEnvironmentAndSystemProperties(prop, PREFIX_JASYPT);
+        boolean configuredInJava = mainConfigurationProperties.hasSecurityConfiguration()
+                && mainConfigurationProperties.securityConfig().hasJasyptConfiguration();
+        if (prop.isEmpty() && !configuredInJava) {
+            return;
+        }
+
+        OrderedLocationProperties properties = new OrderedLocationProperties();
+        for (String key : prop.stringPropertyNames()) {
+            String option = key.substring(PREFIX_JASYPT.length());
+            String value = prop.getProperty(key);
+            validateOptionAndValue(key, option, value);
+            properties.put(prop.getLocation(key), optionKey(option), value);
+        }
+        JasyptConfigurationProperties config = mainConfigurationProperties.securityConfig().jasypt();
+        setPropertiesOnTarget(camelContext, config, properties, PREFIX_JASYPT,
+                mainConfigurationProperties.isAutoConfigurationFailFast(), true, autoConfiguredProperties);
+        if (!config.isEnabled()) {
+            LOG.debug("Jasypt is disabled with {}enabled=false", PREFIX_JASYPT);
+            return;
+        }
+
+        PropertiesParser parser;
+        try {
+            parser = ResolverHelper.resolveMandatoryBootstrapService(camelContext, "jasypt-properties-parser",
+                    PropertiesParser.class, "camel-jasypt");
+        } catch (NoSuchServiceException e) {
+            throw new IllegalArgumentException(
+                    "The options " + PREFIX_JASYPT + "* need camel-jasypt on the classpath", e);
+        }
+        // enabled and earlyDecryptionEnabled are options of camel-main (as with Spring Boot), and not of the parser
+        OrderedLocationProperties parserProperties = new OrderedLocationProperties();
+        addJasyptParserOption(parserProperties, "password", config.getPassword());
+        addJasyptParserOption(parserProperties, "algorithm", config.getAlgorithm());
+        addJasyptParserOption(parserProperties, "randomSaltGeneratorAlgorithm", config.getRandomSaltGeneratorAlgorithm());
+        addJasyptParserOption(parserProperties, "randomIvGeneratorAlgorithm", config.getRandomIvGeneratorAlgorithm());
+        addJasyptParserOption(parserProperties, "saltGeneratorClassName", config.getSaltGeneratorClassName());
+        addJasyptParserOption(parserProperties, "ivGeneratorClassName", config.getIvGeneratorClassName());
+        addJasyptParserOption(parserProperties, "providerName", config.getProviderName());
+        // the options are already in the summary of the configuration, as they were bound to the configuration above
+        setPropertiesOnTarget(camelContext, parser, parserProperties, PREFIX_JASYPT, true, true,
+                new OrderedLocationProperties());
+
+        if (!MainPropertyValueDecryptor.installParser(camelContext, parser)) {
+            return;
+        }
+        if (config.isEarlyDecryptionEnabled()) {
+            camelContext.getCamelContextExtension().addContextPlugin(MainPropertyValueDecryptor.class,
+                    new MainPropertyValueDecryptor(parser));
+        }
+    }
+
+    private static void addJasyptParserOption(OrderedLocationProperties properties, String name, String value) {
+        if (value != null) {
+            properties.put("camel-main", name, value);
+        }
+    }
+
+    /**
+     * The camel.security.jasypt options in the files of camel.main.fileConfigurations, which override the existing.
+     */
+    private void overrideWithJasyptFileConfigurations(CamelContext camelContext, OrderedLocationProperties prop)
+            throws IOException {
+        String locations = mainConfigurationProperties.getFileConfigurations();
+        if (locations == null) {
+            // not set in Java, and the options of camel-main are not bound yet
+            OrderedLocationProperties main = (OrderedLocationProperties) camelContext.getPropertiesComponent()
+                    .loadProperties(name -> startsWithIgnoreCase(name, "camel.main."), MainHelper::optionKey);
+            overrideWithEnvironmentAndSystemProperties(main, "camel.main.");
+            String key = findKeyIgnoreCase(main, OPTION_FILE_CONFIGURATIONS);
+            locations = key != null
+                    ? main.getProperty(key) : getInitialProperties().getProperty(OPTION_FILE_CONFIGURATIONS);
+            if (ObjectHelper.isNotEmpty(locations)) {
+                locations = CamelContextHelper.parseText(camelContext, locations);
+            }
+        }
+        if (ObjectHelper.isEmpty(locations)) {
+            return;
+        }
+        for (File file : fileConfigurations(locations)) {
+            Properties props = loadFileConfiguration(file);
+            Properties jasypt = new OrderedProperties();
+            for (String key : props.stringPropertyNames()) {
+                if (startsWithIgnoreCase(key, PREFIX_JASYPT)) {
+                    jasypt.put(key, props.getProperty(key));
+                }
+            }
+            if (!jasypt.isEmpty()) {
+                LOG.debug("Loaded {} {}* options from file: {}", jasypt.size(), PREFIX_JASYPT, file);
+                putAllOverride(prop, file.getPath(), jasypt);
+            }
+        }
+    }
+
+    /**
+     * Whether the value of a secret option is protected by camel-jasypt, and therefore not a plain-text secret: the
+     * master password looked up from an OS environment variable (sysenv:) or a JVM system property (sys:), and an
+     * encrypted value (ENC(...)) when the options are decrypted.
+     */
+    private static boolean isProtectedByJasypt(String key, Object value, boolean optionsDecrypted) {
+        if (value == null) {
+            return false;
+        }
+        String v = value.toString();
+        if ((PREFIX_JASYPT + "password").equalsIgnoreCase(key) && (v.startsWith("sysenv:") || v.startsWith("sys:"))) {
+            return true;
+        }
+        return optionsDecrypted && v.startsWith("ENC(") && v.endsWith(")");
+    }
+
     protected void doConfigureVaultFromMainConfiguration(
             CamelContext camelContext, MainConfigurationProperties config,
             OrderedLocationProperties autoConfiguredProperties)
@@ -1480,34 +1612,47 @@ public abstract class BaseMainSupport extends BaseService {
 
     protected void doInitFileConfigurations(CamelContext camelContext, MainConfigurationProperties config) throws Exception {
         if (ObjectHelper.isNotEmpty(config.getFileConfigurations())) {
-            String[] locs = config.getFileConfigurations().split(",");
-            for (String loc : locs) {
-                String path = FileUtil.onlyPath(loc);
-                if (path != null) {
-                    String pattern = loc.length() > path.length() ? loc.substring(path.length() + 1) : null;
-                    LOG.debug("Discovering file configurations from directory: {} (pattern: {})", path, pattern);
-                    File[] files = new File(path).listFiles(f -> matches(pattern, f.getName()));
-                    if (files != null) {
-                        for (File file : files) {
-                            Properties props = new Properties();
-                            try (FileInputStream is = new FileInputStream(file)) {
-                                props.load(is);
-                            }
-                            if (!props.isEmpty()) {
-                                if (overrideProperties == null) {
-                                    // setup override properties on properties component
-                                    overrideProperties = new Properties();
-                                    PropertiesComponent pc = camelContext.getPropertiesComponent();
-                                    pc.setOverrideProperties(overrideProperties);
-                                }
-                                LOG.info("Loaded additional {} properties from file: {}", props.size(), file);
-                                overrideProperties.putAll(props);
-                            }
-                        }
+            for (File file : fileConfigurations(config.getFileConfigurations())) {
+                Properties props = loadFileConfiguration(file);
+                if (!props.isEmpty()) {
+                    if (overrideProperties == null) {
+                        // setup override properties on properties component
+                        overrideProperties = new Properties();
+                        PropertiesComponent pc = camelContext.getPropertiesComponent();
+                        pc.setOverrideProperties(overrideProperties);
                     }
+                    LOG.info("Loaded additional {} properties from file: {}", props.size(), file);
+                    overrideProperties.putAll(props);
                 }
             }
         }
+    }
+
+    /**
+     * The files of the file configurations (a comma separated list of a directory with an optional file name pattern).
+     */
+    private static List<File> fileConfigurations(String locations) {
+        List<File> answer = new ArrayList<>();
+        for (String loc : locations.split(",")) {
+            String path = FileUtil.onlyPath(loc);
+            if (path != null) {
+                String pattern = loc.length() > path.length() ? loc.substring(path.length() + 1) : null;
+                LOG.debug("Discovering file configurations from directory: {} (pattern: {})", path, pattern);
+                File[] files = new File(path).listFiles(f -> matches(pattern, f.getName()));
+                if (files != null) {
+                    answer.addAll(Arrays.asList(files));
+                }
+            }
+        }
+        return answer;
+    }
+
+    private static Properties loadFileConfiguration(File file) throws IOException {
+        Properties props = new Properties();
+        try (FileInputStream is = new FileInputStream(file)) {
+            props.load(is);
+        }
+        return props;
     }
 
     /**
@@ -1704,6 +1849,9 @@ public abstract class BaseMainSupport extends BaseService {
                 String option = key.substring(10);
                 validateOptionAndValue(key, option, value);
                 sslProperties.put(loc, optionKey(option), value);
+            } else if (startsWithIgnoreCase(key, PREFIX_JASYPT)) {
+                // already configured first (see doConfigureJasypt), as the other options may have encrypted values
+                continue;
             } else if (startsWithIgnoreCase(key, PREFIX_SECURITY)) {
                 // grab the value
                 String value = prop.getProperty(key);
@@ -2808,6 +2956,7 @@ public abstract class BaseMainSupport extends BaseService {
         tracer.setBodyIncludeFiles(config.isBodyIncludeFiles());
         tracer.setIncludeExchangeProperties(config.isIncludeExchangeProperties());
         tracer.setIncludeExchangeVariables(config.isIncludeExchangeVariables());
+        tracer.setIncludeAttachments(config.isIncludeAttachments());
         tracer.setIncludeException(config.isIncludeException());
         tracer.setTraceRests(config.isTraceRests());
         tracer.setTraceTemplates(config.isTraceTemplates());
@@ -3645,7 +3794,10 @@ public abstract class BaseMainSupport extends BaseService {
             propsMap.put(entry.getKey().toString(), entry.getValue());
         }
 
-        SECURITY_POLICY_ENFORCER.enforce(camelContext, detectSecurityViolations(camelContext, propsMap));
+        // the options are decrypted when they are bound, when camel-jasypt is configured with early decryption
+        boolean optionsDecrypted
+                = camelContext.getCamelContextExtension().getContextPlugin(MainPropertyValueDecryptor.class) != null;
+        SECURITY_POLICY_ENFORCER.enforce(camelContext, detectSecurityViolations(camelContext, propsMap, optionsDecrypted));
     }
 
     /**
@@ -3669,7 +3821,8 @@ public abstract class BaseMainSupport extends BaseService {
             return;
         }
 
-        SECURITY_POLICY_ENFORCER.enforceAdditional(camelContext, detectSecurityViolations(camelContext, propsMap));
+        // the bean properties of the routes are not decrypted (only the values of property placeholders)
+        SECURITY_POLICY_ENFORCER.enforceAdditional(camelContext, detectSecurityViolations(camelContext, propsMap, false));
     }
 
     private static void collectBeanProperties(Map<String, Object> answer, String prefix, Map<?, ?> properties) {
@@ -3684,7 +3837,8 @@ public abstract class BaseMainSupport extends BaseService {
         }
     }
 
-    private List<SecurityViolation> detectSecurityViolations(CamelContext camelContext, Map<String, Object> properties) {
+    private List<SecurityViolation> detectSecurityViolations(
+            CamelContext camelContext, Map<String, Object> properties, boolean optionsDecrypted) {
         SecurityConfigurationProperties securityConfig = mainConfigurationProperties.securityConfig();
 
         // build the allowed keys set
@@ -3693,7 +3847,8 @@ public abstract class BaseMainSupport extends BaseService {
         // detect all violations using the shared utility
         return SecurityUtils.detectViolations(
                 properties,
-                (k, v) -> MainHelper.containsSensitive(camelContext, k, v),
+                (k, v) -> MainHelper.containsSensitive(camelContext, k, v)
+                        && !isProtectedByJasypt(k, v, optionsDecrypted),
                 securityConfig::resolvePolicy,
                 allowedKeys);
     }

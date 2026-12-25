@@ -96,7 +96,7 @@ public interface DisruptorVmEndpointBuilderFactory {
          * sequence modulo concurrentConsumers is its index, so the exchanges
          * are spread round-robin over the threads. With multipleConsumers, each
          * consumer has this number of threads. A value greater than 500 is
-         * rejected.
+         * rejected, and a consumer with a value less than 1 fails to start.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -117,7 +117,7 @@ public interface DisruptorVmEndpointBuilderFactory {
          * sequence modulo concurrentConsumers is its index, so the exchanges
          * are spread round-robin over the threads. With multipleConsumers, each
          * consumer has this number of threads. A value greater than 500 is
-         * rejected.
+         * rejected, and a consumer with a value less than 1 fails to start.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -136,8 +136,12 @@ public interface DisruptorVmEndpointBuilderFactory {
          * endpoint, for publish-subscribe messaging: each consumer receives its
          * own copy of every exchange. A producer that waits for the reply waits
          * until all the consumers are done, and gets the failure of a consumer
-         * that failed (the results are not aggregated). When false, starting a
-         * second consumer on this endpoint fails.
+         * that failed (the results are not aggregated). All the endpoints of
+         * the same name share one ring buffer, so the consumers of all the
+         * endpoints of a name receive every exchange: set it to true on every
+         * endpoint of the name that has a consumer. When false, starting a
+         * second consumer on this endpoint, or on another endpoint of the same
+         * name (with disruptor-vm, also of another CamelContext), fails.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -156,8 +160,12 @@ public interface DisruptorVmEndpointBuilderFactory {
          * endpoint, for publish-subscribe messaging: each consumer receives its
          * own copy of every exchange. A producer that waits for the reply waits
          * until all the consumers are done, and gets the failure of a consumer
-         * that failed (the results are not aggregated). When false, starting a
-         * second consumer on this endpoint fails.
+         * that failed (the results are not aggregated). All the endpoints of
+         * the same name share one ring buffer, so the consumers of all the
+         * endpoints of a name receive every exchange: set it to true on every
+         * endpoint of the name that has a consumer. When false, starting a
+         * second consumer on this endpoint, or on another endpoint of the same
+         * name (with disruptor-vm, also of another CamelContext), fails.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

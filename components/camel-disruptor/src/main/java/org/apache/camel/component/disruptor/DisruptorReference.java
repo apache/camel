@@ -43,6 +43,8 @@ import com.lmax.disruptor.dsl.Disruptor;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.RuntimeCamelException;
+import org.apache.camel.util.URISupport;
+import org.apache.camel.util.function.ThrowingRunnable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -641,6 +643,34 @@ public class DisruptorReference {
                 startPublishingBufferedExchanges();
             }
             LOGGER.debug("Endpoint added: {}, new total endpoints {}", disruptorEndpoint, endpoints.size());
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Runs the action that registers a consumer of the given endpoint (and reconfigures this Disruptor), under the lock
+     * of this Disruptor, so that consumers that start at the same time on endpoints of this name see each other. All
+     * the endpoints of the name share this Disruptor, whose consumers all receive every exchange: a consumer may start
+     * next to the consumers of another endpoint (the consumers of a suspended route count) only when multipleConsumers
+     * is true on both endpoints.
+     */
+    void addConsumer(final DisruptorEndpoint endpoint, final ThrowingRunnable<Exception> action) throws Exception {
+        lock.lock();
+        try {
+            for (DisruptorEndpoint other : endpoints) {
+                if (other != endpoint && other.hasConsumers()
+                        && !(endpoint.isMultipleConsumers() && other.isMultipleConsumers())) {
+                    String where = other.getCamelContext() != null && other.getCamelContext() != endpoint.getCamelContext()
+                            ? " of CamelContext " + other.getCamelContext().getName() : "";
+                    throw new IllegalStateException(
+                            "Disruptor " + name + " already has a consumer (endpoint "
+                                                    + URISupport.sanitizeUri(other.getEndpointUri()) + where
+                                                    + "); set multipleConsumers=true on all the endpoints of this name"
+                                                    + " to let several consumers receive every exchange");
+                }
+            }
+            action.run();
         } finally {
             lock.unlock();
         }

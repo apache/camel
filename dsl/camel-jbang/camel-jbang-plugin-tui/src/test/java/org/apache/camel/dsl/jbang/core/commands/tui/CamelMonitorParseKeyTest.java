@@ -32,7 +32,7 @@ class CamelMonitorParseKeyTest {
         KeyEvent ke = McpFacade.parseKey("a");
         assertNotNull(ke);
         assertEquals(KeyCode.CHAR, ke.code());
-        assertEquals('a', ke.character());
+        assertEquals('a', ke.codePoint());
     }
 
     @Test
@@ -40,10 +40,10 @@ class CamelMonitorParseKeyTest {
         KeyEvent ke = McpFacade.parseKey("+");
         assertNotNull(ke);
         assertEquals(KeyCode.CHAR, ke.code());
-        assertEquals('+', ke.character());
+        assertEquals('+', ke.codePoint());
         ke = McpFacade.parseKey("Ctrl++");
         assertNotNull(ke);
-        assertEquals('+', ke.character());
+        assertEquals('+', ke.codePoint());
         assertTrue(ke.hasCtrl());
     }
 
@@ -137,7 +137,7 @@ class CamelMonitorParseKeyTest {
         KeyEvent ke = McpFacade.parseKey("space");
         assertNotNull(ke);
         assertEquals(KeyCode.CHAR, ke.code());
-        assertEquals(' ', ke.character());
+        assertEquals(' ', ke.codePoint());
     }
 
     @Test
@@ -145,7 +145,7 @@ class CamelMonitorParseKeyTest {
         KeyEvent ke = McpFacade.parseKey("Ctrl+c");
         assertNotNull(ke);
         assertEquals(KeyCode.CHAR, ke.code());
-        assertEquals('c', ke.character());
+        assertEquals('c', ke.codePoint());
         assertTrue(ke.hasCtrl());
     }
 

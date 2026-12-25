@@ -85,6 +85,10 @@ final class PropertiesChecks {
             return null; // a catalog without the main model: the key goes to the catalog as is
         }
         String prefix = "camel." + group + ".";
+        MainModel.MainGroupModel nested = mm.findGroup(prefix + rest);
+        if (nested != null && nested.getName().length() > prefix.length()) {
+            return null; // a group nested in the group, such as camel.security.jasypt: the catalog checks the key
+        }
         List<String> options = new ArrayList<>();
         for (var o : mm.getOptions()) {
             if (o.getName().startsWith(prefix) && !o.getName().substring(prefix.length()).contains(".")) {

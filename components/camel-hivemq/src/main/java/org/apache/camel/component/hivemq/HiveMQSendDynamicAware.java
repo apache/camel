@@ -48,7 +48,25 @@ public class HiveMQSendDynamicAware extends SendDynamicAwareSupport {
             String originalTopic = parseTopicName(entry.getOriginalUri());
             if (!topic.equals(originalTopic)) {
                 // topic was dynamic: reuse the original URI (with placeholders) as the static endpoint
-                return StringHelper.replaceFirst(entry.getUri(), topic, originalTopic);
+                return replaceTopic(entry.getUri(), topic, originalTopic);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Replaces the topic path that follows the scheme, so a topic that is also part of the scheme (such as hivemq or
+     * mq) does not replace the scheme.
+     */
+    private String replaceTopic(String uri, String topic, String newTopic) {
+        String prefix = getScheme() + "://";
+        if (!uri.startsWith(prefix)) {
+            prefix = getScheme() + ":";
+        }
+        if (uri.startsWith(prefix)) {
+            String remainder = uri.substring(prefix.length());
+            if (remainder.startsWith(topic)) {
+                return prefix + newTopic + remainder.substring(topic.length());
             }
         }
         return null;

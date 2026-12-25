@@ -23,7 +23,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.flink.api.common.RuntimeExecutionMode;
 import org.apache.flink.configuration.ExecutionOptions;
-import org.apache.flink.streaming.api.CheckpointingMode;
+import org.apache.flink.core.execution.CheckpointingMode;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.DataStreamSource;
 import org.apache.flink.streaming.api.environment.CheckpointConfig;
@@ -60,17 +60,6 @@ public class DataStreamConfigurationIT extends CamelTestSupport {
     @BindToRegistry("fullConfigDataStream")
     public DataStreamSource<String> createFullConfigDataStream() {
         return Flinks.createStreamExecutionEnvironment().fromElements("config1", "config2");
-    }
-
-    @BindToRegistry("captureEnvCallback")
-    public DataStreamCallback captureEnvCallback() {
-        return new VoidDataStreamCallback() {
-            @Override
-            public void doOnDataStream(DataStream ds, Object... payloads) throws Exception {
-                // Just capture the environment for testing
-                ds.print();
-            }
-        };
     }
 
     @Test
@@ -146,7 +135,7 @@ public class DataStreamConfigurationIT extends CamelTestSupport {
         Assertions.assertThat(config.getCheckpointInterval()).isEqualTo(5000L);
 
         // Verify checkpointing mode
-        Assertions.assertThat(config.getCheckpointingMode()).isEqualTo(CheckpointingMode.EXACTLY_ONCE);
+        Assertions.assertThat(config.getCheckpointingConsistencyMode()).isEqualTo(CheckpointingMode.EXACTLY_ONCE);
 
         // Verify checkpoint timeout
         Assertions.assertThat(config.getCheckpointTimeout()).isEqualTo(30000L);
@@ -214,41 +203,25 @@ public class DataStreamConfigurationIT extends CamelTestSupport {
 
         // Verify checkpointing
         Assertions.assertThat(checkpointConfig.getCheckpointInterval()).isEqualTo(10000L);
-        Assertions.assertThat(checkpointConfig.getCheckpointingMode()).isEqualTo(CheckpointingMode.AT_LEAST_ONCE);
+        Assertions.assertThat(checkpointConfig.getCheckpointingConsistencyMode())
+                .isEqualTo(CheckpointingMode.AT_LEAST_ONCE);
         Assertions.assertThat(checkpointConfig.getCheckpointTimeout()).isEqualTo(60000L);
         Assertions.assertThat(checkpointConfig.getMinPauseBetweenCheckpoints()).isEqualTo(5000L);
     }
 
     @Test
-    public void testInvalidExecutionModeHandling() {
-        // Should not throw exception, just log warning
-        template.sendBodyAndHeader(
-                "direct:invalidMode",
-                null,
-                FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER,
-                new VoidDataStreamCallback() {
-                    @Override
-                    public void doOnDataStream(DataStream ds, Object... payloads) throws Exception {
-                        // Should execute without error despite invalid mode
-                        Assertions.assertThat(ds).isNotNull();
-                    }
-                });
+    public void testInvalidExecutionModeFailsEndpoint() {
+        Assertions.assertThatThrownBy(() -> context.getEndpoint("flink:datastream?dataStream=#batchDataStream"
+                                                                + "&executionMode=INVALID_MODE"))
+                .hasStackTraceContaining("Invalid executionMode: INVALID_MODE");
     }
 
     @Test
-    public void testInvalidCheckpointingModeHandling() {
-        // Should not throw exception, just log warning
-        template.sendBodyAndHeader(
-                "direct:invalidCheckpointMode",
-                null,
-                FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER,
-                new VoidDataStreamCallback() {
-                    @Override
-                    public void doOnDataStream(DataStream ds, Object... payloads) throws Exception {
-                        // Should execute without error despite invalid checkpoint mode
-                        Assertions.assertThat(ds).isNotNull();
-                    }
-                });
+    public void testInvalidCheckpointingModeFailsEndpoint() {
+        Assertions.assertThatThrownBy(() -> context.getEndpoint("flink:datastream?dataStream=#checkpointDataStream"
+                                                                + "&checkpointInterval=5000"
+                                                                + "&checkpointingMode=INVALID_CHECKPOINT_MODE"))
+                .hasStackTraceContaining("Invalid checkpointingMode: INVALID_CHECKPOINT_MODE");
     }
 
     @Test
@@ -309,17 +282,6 @@ public class DataStreamConfigurationIT extends CamelTestSupport {
                             + "&parallelism=8"
                             + "&maxParallelism=128"
                             + "&jobName=FullConfigTest");
-
-                from("direct:invalidMode")
-                        .to("flink:datastream?dataStream=#batchDataStream"
-                            + "&executionMode=INVALID_MODE"
-                            + "&dataStreamCallback=#captureEnvCallback");
-
-                from("direct:invalidCheckpointMode")
-                        .to("flink:datastream?dataStream=#checkpointDataStream"
-                            + "&checkpointInterval=5000"
-                            + "&checkpointingMode=INVALID_CHECKPOINT_MODE"
-                            + "&dataStreamCallback=#captureEnvCallback");
 
                 from("direct:routeConfig")
                         .to("flink:datastream?dataStream=#parallelismDataStream"

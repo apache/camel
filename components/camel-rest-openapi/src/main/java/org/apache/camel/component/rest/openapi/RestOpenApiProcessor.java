@@ -58,6 +58,7 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
     private final String apiContextPath;
     private final List<RestConsumerContextPathMatcher.ConsumerPath<Operation>> paths = new ArrayList<>();
     private final RestOpenapiProcessorStrategy restOpenapiProcessorStrategy;
+    private final boolean ownsStrategy;
     private RestUnmatchedRequestHandler unmatchedRequestHandler = new DefaultRestUnmatchedRequestHandler();
     private PlatformHttpConsumerAware platformHttpConsumer;
     private Consumer consumer;
@@ -69,12 +70,23 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
 
     public RestOpenApiProcessor(RestOpenApiEndpoint endpoint, OpenAPI openAPI, String basePath, String apiContextPath,
                                 RestOpenapiProcessorStrategy restOpenapiProcessorStrategy) {
+        this(endpoint, openAPI, basePath, apiContextPath, restOpenapiProcessorStrategy, true);
+    }
+
+    /**
+     * @param ownsStrategy whether this processor initializes, starts and stops the strategy. A custom strategy
+     *                     configured on the component is shared by every endpoint, so the component starts and stops it
+     *                     instead.
+     */
+    public RestOpenApiProcessor(RestOpenApiEndpoint endpoint, OpenAPI openAPI, String basePath, String apiContextPath,
+                                RestOpenapiProcessorStrategy restOpenapiProcessorStrategy, boolean ownsStrategy) {
         this.endpoint = endpoint;
         this.basePath = basePath;
         // ensure starts with leading slash
         this.apiContextPath = apiContextPath != null && !apiContextPath.startsWith("/") ? "/" + apiContextPath : apiContextPath;
         this.openAPI = openAPI;
         this.restOpenapiProcessorStrategy = restOpenapiProcessorStrategy;
+        this.ownsStrategy = ownsStrategy;
     }
 
     @Override
@@ -257,9 +269,15 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
             }
         }
 
-        restOpenapiProcessorStrategy.setMissingOperation(endpoint.getMissingOperation());
-        restOpenapiProcessorStrategy.setMockIncludePattern(endpoint.getMockIncludePattern());
-        ServiceHelper.initService(restOpenapiProcessorStrategy);
+        if (endpoint.getMissingOperation() != null) {
+            restOpenapiProcessorStrategy.setMissingOperation(endpoint.getMissingOperation());
+        }
+        if (endpoint.getMockIncludePattern() != null) {
+            restOpenapiProcessorStrategy.setMockIncludePattern(endpoint.getMockIncludePattern());
+        }
+        if (ownsStrategy) {
+            ServiceHelper.initService(restOpenapiProcessorStrategy);
+        }
 
         try {
             // validate openapi contract
@@ -268,7 +286,9 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
             throw new RuntimeException(ex);
         }
 
-        ServiceHelper.startService(restOpenapiProcessorStrategy);
+        if (ownsStrategy) {
+            ServiceHelper.startService(restOpenapiProcessorStrategy);
+        }
 
         // the platform-http component (if used) decides whether the HTTP layer performs preliminary
         // request validation of the Content-Type/Accept headers against the consumes/produces of the
@@ -351,10 +371,17 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
         return bc;
     }
 
+    RestOpenapiProcessorStrategy getRestOpenapiProcessorStrategy() {
+        return restOpenapiProcessorStrategy;
+    }
+
     @Override
     protected void doStop() throws Exception {
         super.doStop();
-        ServiceHelper.stopService(restOpenapiProcessorStrategy);
+        // a shared strategy is still in use by the other endpoints of the component, which stops it
+        if (ownsStrategy) {
+            ServiceHelper.stopService(restOpenapiProcessorStrategy);
+        }
         for (var p : paths) {
             if (p instanceof RestOpenApiConsumerPath rcp) {
                 ServiceHelper.stopService(rcp.getBinding());

@@ -94,7 +94,6 @@ public final class SensitiveUtils {
                     "oauthclientid",
                     "oauthclientsecret",
                     "oauthtoken",
-                    "oauthtokenurl",
                     "p12filename",
                     "passphrase",
                     "passphrasebyte",
@@ -103,7 +102,6 @@ public final class SensitiveUtils {
                     "postmanapikey",
                     "privatekey",
                     "privatekeyfile",
-                    "privatekeyname",
                     "privatekeypassword",
                     "proxyauthpassword",
                     "proxyauthusername",
@@ -126,7 +124,6 @@ public final class SensitiveUtils {
                     "secret",
                     "secretid",
                     "secretkey",
-                    "securerandom",
                     "serviceinstanceid",
                     "sessiontoken",
                     "sharedaccesskey",
@@ -164,6 +161,7 @@ public final class SensitiveUtils {
             "camel.cluster.infinispan.password",
             "camel.lra.callbacksecret",
             "camel.management.jwtkeystorepassword",
+            "camel.security.jasypt.password",
             "camel.server.jwtkeystorepassword",
             "camel.ssl.keystorepassword",
             "camel.ssl.truststorepassword",
@@ -255,7 +253,6 @@ public final class SensitiveUtils {
                                                     + "|\\Qoauthclientid\\E"
                                                     + "|\\Qoauthclientsecret\\E"
                                                     + "|\\Qoauthtoken\\E"
-                                                    + "|\\Qoauthtokenurl\\E"
                                                     + "|\\Qp12filename\\E"
                                                     + "|\\Qpassphrase\\E"
                                                     + "|\\Qpassphrasebyte\\E"
@@ -264,7 +261,6 @@ public final class SensitiveUtils {
                                                     + "|\\Qpostmanapikey\\E"
                                                     + "|\\Qprivatekey\\E"
                                                     + "|\\Qprivatekeyfile\\E"
-                                                    + "|\\Qprivatekeyname\\E"
                                                     + "|\\Qprivatekeypassword\\E"
                                                     + "|\\Qproxyauthpassword\\E"
                                                     + "|\\Qproxyauthusername\\E"
@@ -287,7 +283,6 @@ public final class SensitiveUtils {
                                                     + "|\\Qsecret\\E"
                                                     + "|\\Qsecretid\\E"
                                                     + "|\\Qsecretkey\\E"
-                                                    + "|\\Qsecurerandom\\E"
                                                     + "|\\Qserviceinstanceid\\E"
                                                     + "|\\Qsessiontoken\\E"
                                                     + "|\\Qsharedaccesskey\\E"

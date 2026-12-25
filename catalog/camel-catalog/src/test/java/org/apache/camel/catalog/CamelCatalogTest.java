@@ -19,6 +19,7 @@ package org.apache.camel.catalog;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.HashMap;
@@ -27,10 +28,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.camel.Exchange;
+import org.apache.camel.spi.CircuitBreakerConstants;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.tooling.model.ApiReferenceModel;
 import org.apache.camel.tooling.model.ArtifactModel;
 import org.apache.camel.tooling.model.ComponentModel;
@@ -318,6 +324,34 @@ public class CamelCatalogTest {
         assertEquals(List.of("chunking", "text-splitter", "document-splitter"), chunker.getAliases());
         // the Split EIP keeps its chunk alias
         assertTrue(catalog.eipModel("split").getAliases().contains("chunk"));
+    }
+
+    @Test
+    public void testEipExchangePropertiesAreConstantValues() throws Exception {
+        // users copy these names into their routes, so they must be the names Camel sets on the exchange
+        Map<String, Set<String>> expected = new TreeMap<>();
+        for (Class<?> clazz : List.of(Exchange.class, CircuitBreakerConstants.class)) {
+            for (Field field : clazz.getFields()) {
+                Metadata metadata = field.getAnnotation(Metadata.class);
+                if (metadata != null) {
+                    for (String label : metadata.label().split(",")) {
+                        expected.computeIfAbsent(label, k -> new TreeSet<>()).add((String) field.get(null));
+                    }
+                }
+            }
+        }
+        // the only labels that are not the name of an EIP, so that a misspelled label fails the test
+        expected.remove("");
+        expected.remove("consumer");
+        assertTrue(expected.get("circuitBreaker").contains("CamelCircuitBreakerState"));
+
+        Map<String, Set<String>> actual = new TreeMap<>();
+        for (String name : catalog.findModelNames()) {
+            for (EipModel.EipOptionModel property : catalog.eipModel(name).getExchangeProperties()) {
+                actual.computeIfAbsent(name, k -> new TreeSet<>()).add(property.getName());
+            }
+        }
+        assertEquals(expected, actual);
     }
 
     @Test
@@ -1049,26 +1083,26 @@ public class CamelCatalogTest {
         assertTrue(result.getUnknown().contains("foo"));
 
         // lenient off consumer only
-        result = catalog.validateEndpointProperties("netty-http:http://myserver?foo=bar", false, true, false);
+        result = catalog.validateEndpointProperties("undertow:http://myserver?foo=bar", false, true, false);
         assertFalse(result.isSuccess());
         // consumer should still fail because we cannot use lenient option in consumer mode
         assertEquals("foo", result.getUnknown().iterator().next());
         assertNull(result.getLenient());
         // lenient off producer only
-        result = catalog.validateEndpointProperties("netty-http:http://myserver?foo=bar", false, false, true);
+        result = catalog.validateEndpointProperties("undertow:http://myserver?foo=bar", false, false, true);
         assertTrue(result.isSuccess());
         // foo is the lenient option
         assertEquals(1, result.getLenient().size());
         assertEquals("foo", result.getLenient().iterator().next());
 
         // lenient on consumer only
-        result = catalog.validateEndpointProperties("netty-http:http://myserver?foo=bar", true, true, false);
+        result = catalog.validateEndpointProperties("undertow:http://myserver?foo=bar", true, true, false);
         assertFalse(result.isSuccess());
         // consumer should still fail because we cannot use lenient option in consumer mode
         assertEquals("foo", result.getUnknown().iterator().next());
         assertNull(result.getLenient());
         // lenient on producer only
-        result = catalog.validateEndpointProperties("netty-http:http://myserver?foo=bar", true, false, true);
+        result = catalog.validateEndpointProperties("undertow:http://myserver?foo=bar", true, false, true);
         assertFalse(result.isSuccess());
         assertEquals("foo", result.getUnknown().iterator().next());
         assertNull(result.getLenient());
@@ -2391,6 +2425,40 @@ public class CamelCatalogTest {
     }
 
     @Test
+    public void testValidateConfigurationPropertyNestedGroupInGroup() {
+        // camel.security.jasypt.* is a group nested in the group camel.security, so the most specific group is used
+        String text = "camel.security.jasypt.password=sysenv:CAMEL_ENCRYPTION_PASSWORD";
+        ConfigurationPropertiesValidationResult result = catalog.validateConfigurationProperty(text);
+        assertTrue(result.isSuccess());
+        assertTrue(result.isAccepted());
+
+        text = "camel.security.jasypt.random-iv-generator-algorithm=SHA1PRNG";
+        result = catalog.validateConfigurationProperty(text);
+        assertTrue(result.isSuccess());
+
+        text = "camel.security.jasypt.earlyDecryptionEnabled=abc";
+        result = catalog.validateConfigurationProperty(text);
+        assertFalse(result.isSuccess());
+        assertEquals("abc", result.getInvalidBoolean().get("camel.security.jasypt.earlyDecryptionEnabled"));
+
+        text = "camel.security.jasypt.pasword=secret";
+        result = catalog.validateConfigurationProperty(text);
+        assertFalse(result.isSuccess());
+        assertTrue(result.isAccepted());
+        assertTrue(result.getUnknown().contains("camel.security.jasypt.pasword"));
+
+        // the options of camel.security itself
+        text = "camel.security.policy=fail";
+        result = catalog.validateConfigurationProperty(text);
+        assertTrue(result.isSuccess());
+
+        text = "camel.security.inventedOption=foo";
+        result = catalog.validateConfigurationProperty(text);
+        assertFalse(result.isSuccess());
+        assertTrue(result.getUnknown().contains("camel.security.inventedOption"));
+    }
+
+    @Test
     public void testValidateConfigurationPropertyDashedGroupName() {
         // The metadata group is "camel.errorRegistry" — the dashed form
         // "camel.error-registry" must be accepted and validated.
@@ -2429,10 +2497,10 @@ public class CamelCatalogTest {
     @Test
     public void validateEnvVariableInSyntax() {
         EndpointValidationResult result
-                = catalog.validateEndpointProperties("netty-http:http://foo-bar.{{env:NAMESPACE}}.svc.cluster.local/samples");
+                = catalog.validateEndpointProperties("ftp:foo-bar.{{env:NAMESPACE}}.svc.cluster.local/samples");
         assertTrue(result.isSuccess());
 
-        result = catalog.validateEndpointProperties("netty-http:http://foo-bar/?requestTimeout={{env:TIMEOUT}}");
+        result = catalog.validateEndpointProperties("ftp:foo-bar/samples?connectTimeout={{env:TIMEOUT}}");
         assertTrue(result.isSuccess());
     }
 
