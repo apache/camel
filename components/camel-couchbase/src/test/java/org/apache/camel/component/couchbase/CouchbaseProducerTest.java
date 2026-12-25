@@ -16,9 +16,6 @@
  */
 package org.apache.camel.component.couchbase;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import com.couchbase.client.java.Bucket;
 import com.couchbase.client.java.Collection;
 import com.couchbase.client.java.Scope;
@@ -126,11 +123,8 @@ public class CouchbaseProducerTest {
     public void testExpiryTimeIsSet() throws Exception {
         // Mock out some headers so we can set an expiry
         int expiry = 5000;
-        Map<String, Object> testHeaders = new HashMap<>();
-        testHeaders.put(HEADER_TTL, Integer.toString(expiry));
-        when(msg.getHeaders()).thenReturn(testHeaders);
         when(collection.upsert(anyString(), any(), any())).thenReturn(response);
-        when(msg.getHeader(HEADER_TTL, String.class)).thenReturn(Integer.toString(expiry));
+        when(msg.getHeader(HEADER_TTL, Integer.class)).thenReturn(expiry);
 
         when(msg.getHeader(HEADER_ID, String.class)).thenReturn("123");
         when(endpoint.getOperation()).thenReturn("CCB_PUT");

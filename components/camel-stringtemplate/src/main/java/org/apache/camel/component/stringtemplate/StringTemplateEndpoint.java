@@ -151,9 +151,10 @@ public class StringTemplateEndpoint extends ResourceEndpoint {
                 log.debug("{} set to {} creating new endpoint to handle exchange",
                         StringTemplateConstants.STRINGTEMPLATE_RESOURCE_URI,
                         newResourceUri);
-                try (StringTemplateEndpoint newEndpoint = findOrCreateEndpoint(getEndpointUri(), newResourceUri)) {
-                    newEndpoint.onExchange(exchange);
-                }
+                // the endpoint is shared in the endpoint registry (also with routes that use the same uri),
+                // so it must not be stopped after use
+                StringTemplateEndpoint newEndpoint = findOrCreateEndpoint(getEndpointUri(), newResourceUri);
+                newEndpoint.onExchange(exchange);
                 return;
             }
             variableMap = exchange.getIn().getHeader(StringTemplateConstants.STRINGTEMPLATE_VARIABLE_MAP, Map.class);

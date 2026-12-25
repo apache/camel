@@ -27,11 +27,15 @@ public class RssDateComparator implements Comparator<SyndEntry> {
     public int compare(SyndEntry s1, SyndEntry s2) {
         Date d1 = getUpdatedDate(s1);
         Date d2 = getUpdatedDate(s2);
-        if (d2 != null && d1 != null) {
-            return d2.compareTo(d1);
-        } else {
-            return 0;
+        // an entry without a date comes first, so it is routed last (the entries are routed from the end of the
+        // sorted list), as the Atom component sorts it; returning 0 for it is not a consistent ordering for List.sort
+        if (d1 == null) {
+            return d2 == null ? 0 : -1;
         }
+        if (d2 == null) {
+            return 1;
+        }
+        return d2.compareTo(d1);
     }
 
     private Date getUpdatedDate(SyndEntry entry) {

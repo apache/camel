@@ -28,7 +28,7 @@ public final class DropboxHelper {
     public static String getRemotePath(DropboxConfiguration configuration, Exchange exchange) {
         return ObjectHelper.isNotEmpty(
                 exchange.getIn().getHeader(DropboxConstants.HEADER_REMOTE_PATH))
-                        ? exchange.getIn().getHeader(DropboxConstants.HEADER_REMOTE_PATH, String.class).replaceAll("\\s", "+")
+                        ? exchange.getIn().getHeader(DropboxConstants.HEADER_REMOTE_PATH, String.class)
                         : configuration.getRemotePath();
     }
 

@@ -21,15 +21,14 @@ import org.apache.camel.spi.Metadata;
 public final class PdfHeaderConstants {
     /**
      * The PDFBox ProtectionPolicy to encrypt the PDF document of the create and append operations with, such as a
-     * StandardProtectionPolicy (owner password, user password and AccessPermission). The create operation uses only a
-     * StandardProtectionPolicy and ignores any other type; append also takes a PublicKeyProtectionPolicy (encryption
-     * for the certificates of the recipients). Not used by the extractText and merge operations.
+     * StandardProtectionPolicy (owner password, user password and AccessPermission) or a PublicKeyProtectionPolicy
+     * (encryption for the certificates of the recipients). Not used by the extractText and merge operations.
      */
     @Metadata(description = """
             The PDFBox ProtectionPolicy to encrypt the PDF document of the create and append operations with, such as a \
-            StandardProtectionPolicy (owner password, user password and AccessPermission). The create operation uses \
-            only a StandardProtectionPolicy and ignores any other type; append also takes a PublicKeyProtectionPolicy \
-            (encryption for the certificates of the recipients). Not used by the extractText and merge operations.""",
+            StandardProtectionPolicy (owner password, user password and AccessPermission) or a \
+            PublicKeyProtectionPolicy (encryption for the certificates of the recipients). Not used by the extractText \
+            and merge operations.""",
               javaType = "org.apache.pdfbox.pdmodel.encryption.ProtectionPolicy")
     public static final String PROTECTION_POLICY_HEADER_NAME = "CamelPdfProtectionPolicy";
     /**

@@ -28,7 +28,6 @@ import com.google.cloud.storage.Storage;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.google.storage.GoogleCloudStorageComponent;
 import org.apache.camel.component.google.storage.GoogleCloudStorageConfiguration;
-import org.apache.camel.component.google.storage.GoogleCloudStorageConstants;
 import org.apache.camel.component.google.storage.GoogleCloudStorageEndpoint;
 import org.apache.camel.component.google.storage.GoogleCloudStorageProducer;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -70,7 +69,6 @@ class ProducerUploadStreamCloseTest {
             GoogleCloudStorageProducer producer = producer(context, new AtomicReference<>(), failure);
             Exchange exchange = new DefaultExchange(context);
             exchange.getIn().setBody(stream);
-            exchange.getIn().setHeader(GoogleCloudStorageConstants.CONTENT_LENGTH, 7);
 
             assertThatThrownBy(() -> producer.process(exchange)).isSameAs(failure);
             assertThat(stream.closed).isTrue();
@@ -86,7 +84,6 @@ class ProducerUploadStreamCloseTest {
             GoogleCloudStorageProducer producer = producer(context, uploaded, null);
             Exchange exchange = new DefaultExchange(context);
             exchange.getIn().setBody(stream);
-            exchange.getIn().setHeader(GoogleCloudStorageConstants.CONTENT_LENGTH, 7);
 
             producer.process(exchange);
 

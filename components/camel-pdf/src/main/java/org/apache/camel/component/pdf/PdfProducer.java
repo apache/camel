@@ -39,7 +39,6 @@ import org.apache.pdfbox.io.RandomAccessStreamCacheImpl;
 import org.apache.pdfbox.multipdf.PDFMergerUtility;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.encryption.ProtectionPolicy;
-import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -153,8 +152,8 @@ public class PdfProducer extends DefaultProducer {
                 pdfConfiguration.getOperation());
         String body = exchange.getIn().getMandatoryBody(String.class);
         try (PDDocument document = new PDDocument()) {
-            StandardProtectionPolicy protectionPolicy = exchange.getIn().getHeader(
-                    PROTECTION_POLICY_HEADER_NAME, StandardProtectionPolicy.class);
+            ProtectionPolicy protectionPolicy = exchange.getIn().getHeader(
+                    PROTECTION_POLICY_HEADER_NAME, ProtectionPolicy.class);
             appendToPdfDocument(body, document, protectionPolicy);
             OutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             document.save(byteArrayOutputStream);
@@ -168,7 +167,7 @@ public class PdfProducer extends DefaultProducer {
             Collection<String> lines = lineBuilderStrategy.buildLines(words);
             writeStrategy.write(lines, document);
         } catch (IllegalArgumentException e) {
-            if (pdfConfiguration.getFontFile() == null) {
+            if (pdfConfiguration.getFontFile() == null && isCharacterNotInFont(e)) {
                 // PDFBox fails on a character that the standard font cannot show, such as Cyrillic or Chinese
                 throw new IllegalArgumentException(
                         e.getMessage() + ". The standard fonts of the font option cover only Latin text:"
@@ -180,6 +179,14 @@ public class PdfProducer extends DefaultProducer {
         if (protectionPolicy != null) {
             document.protect(protectionPolicy);
         }
+    }
+
+    /**
+     * Whether PDFBox failed because the font does not have a character of the text, as PDType1Font.encode reports it.
+     */
+    static boolean isCharacterNotInFont(IllegalArgumentException e) {
+        String msg = e.getMessage();
+        return msg != null && (msg.contains("is not available in the font") || msg.startsWith("No glyph for U+"));
     }
 
     private TextProcessingAbstractFactory createTextProcessingFactory(PdfConfiguration pdfConfiguration) {

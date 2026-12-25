@@ -38,14 +38,12 @@ public class IAMEndpointUriFactory extends org.apache.camel.support.component.En
         props.add("serviceKeys");
         props.add("userId");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
-        Set<String> secretProps = new HashSet<>(7);
+        Set<String> secretProps = new HashSet<>(5);
         secretProps.add("accessKey");
-        secretProps.add("groupId");
         secretProps.add("proxyPassword");
         secretProps.add("proxyUser");
         secretProps.add("secretKey");
         secretProps.add("serviceKeys");
-        secretProps.add("userId");
         SECRET_PROPERTY_NAMES = Collections.unmodifiableSet(secretProps);
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();
         MULTI_VALUE_PREFIXES = Collections.emptyMap();

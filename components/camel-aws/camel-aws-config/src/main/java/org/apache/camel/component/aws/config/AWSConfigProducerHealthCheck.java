@@ -25,7 +25,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.config.ConfigClient;
-import software.amazon.awssdk.services.config.model.ListDiscoveredResourcesRequest;
+import software.amazon.awssdk.services.config.model.DescribeConfigRulesRequest;
 
 public class AWSConfigProducerHealthCheck extends AbstractHealthCheck {
 
@@ -49,7 +49,9 @@ public class AWSConfigProducerHealthCheck extends AbstractHealthCheck {
         }
         try {
             ConfigClient configClient = configEndpoint.getConfigClient();
-            configClient.listDiscoveredResources(ListDiscoveredResourcesRequest.builder().build());
+            // a call without required input: listDiscoveredResources needs a resource type and
+            // would answer with a ValidationException when it is missing
+            configClient.describeConfigRules(DescribeConfigRulesRequest.builder().build());
         } catch (AwsServiceException e) {
             builder.message(e.getMessage());
             builder.error(e);

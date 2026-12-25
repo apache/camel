@@ -48,8 +48,8 @@ public interface Plc4XEndpointBuilderFactory {
          * Whether to open a new connection to the PLC before a read or write
          * request, when the connection is lost or could not be opened when
          * starting. When false, a lost connection stops the endpoint and the
-         * later requests fail, and a connection that could not be opened when
-         * starting is not tried again.
+         * later requests fail, and a connection that cannot be opened when
+         * starting fails the start of the consumer or producer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -67,8 +67,8 @@ public interface Plc4XEndpointBuilderFactory {
          * Whether to open a new connection to the PLC before a read or write
          * request, when the connection is lost or could not be opened when
          * starting. When false, a lost connection stops the endpoint and the
-         * later requests fail, and a connection that could not be opened when
-         * starting is not tried again.
+         * later requests fail, and a connection that cannot be opened when
+         * starting fails the start of the consumer or producer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -325,8 +325,8 @@ public interface Plc4XEndpointBuilderFactory {
          * Whether to open a new connection to the PLC before a read or write
          * request, when the connection is lost or could not be opened when
          * starting. When false, a lost connection stops the endpoint and the
-         * later requests fail, and a connection that could not be opened when
-         * starting is not tried again.
+         * later requests fail, and a connection that cannot be opened when
+         * starting fails the start of the consumer or producer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -344,8 +344,8 @@ public interface Plc4XEndpointBuilderFactory {
          * Whether to open a new connection to the PLC before a read or write
          * request, when the connection is lost or could not be opened when
          * starting. When false, a lost connection stops the endpoint and the
-         * later requests fail, and a connection that could not be opened when
-         * starting is not tried again.
+         * later requests fail, and a connection that cannot be opened when
+         * starting fails the start of the consumer or producer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -432,8 +432,8 @@ public interface Plc4XEndpointBuilderFactory {
          * Whether to open a new connection to the PLC before a read or write
          * request, when the connection is lost or could not be opened when
          * starting. When false, a lost connection stops the endpoint and the
-         * later requests fail, and a connection that could not be opened when
-         * starting is not tried again.
+         * later requests fail, and a connection that cannot be opened when
+         * starting fails the start of the consumer or producer.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -451,8 +451,8 @@ public interface Plc4XEndpointBuilderFactory {
          * Whether to open a new connection to the PLC before a read or write
          * request, when the connection is lost or could not be opened when
          * starting. When false, a lost connection stops the endpoint and the
-         * later requests fail, and a connection that could not be opened when
-         * starting is not tried again.
+         * later requests fail, and a connection that cannot be opened when
+         * starting fails the start of the consumer or producer.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

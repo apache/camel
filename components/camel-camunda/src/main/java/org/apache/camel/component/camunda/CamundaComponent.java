@@ -57,7 +57,7 @@ public class CamundaComponent extends DefaultComponent {
               description = "The gRPC address of the Camunda gateway of a self-managed cluster, such as"
                             + " http://localhost:26500 (https:// for TLS). Ignored when clusterId is set. By default the"
                             + " Camunda client sends its commands over the REST API (restAddress) instead. With oAuthAPI,"
-                            + " this address is also the audience of the token request.",
+                            + " this address is also the audience of the token request, unless oAuthAudience is set.",
               defaultValue = "http://localhost:26500")
     String grpcAddress = "http://localhost:26500";
 
@@ -74,6 +74,11 @@ public class CamundaComponent extends DefaultComponent {
                             + " it with the client credentials grant of clientId and clientSecret. Only used when clientId"
                             + " is also set and clusterId is not set.")
     String oAuthAPI;
+
+    @Metadata(label = "security",
+              description = "The audience of the token request to oAuthAPI, such as the client id of the Camunda API in"
+                            + " the identity provider. By default the grpcAddress. Only used together with oAuthAPI.")
+    String oAuthAudience;
 
     private CamundaService camundaService;
 
@@ -143,7 +148,8 @@ public class CamundaComponent extends DefaultComponent {
     /**
      * The gRPC address of the Camunda gateway of a self-managed cluster, such as http://localhost:26500 (https:// for
      * TLS). Ignored when clusterId is set. By default the Camunda client sends its commands over the REST API
-     * (restAddress) instead. With oAuthAPI, this address is also the audience of the token request.
+     * (restAddress) instead. With oAuthAPI, this address is also the audience of the token request, unless
+     * oAuthAudience is set.
      */
     public void setGrpcAddress(String grpcAddress) {
         this.grpcAddress = grpcAddress;
@@ -173,6 +179,25 @@ public class CamundaComponent extends DefaultComponent {
      */
     public void setOAuthAPI(String oAuthAPI) {
         this.oAuthAPI = oAuthAPI;
+    }
+
+    public String getOAuthAudience() {
+        return oAuthAudience;
+    }
+
+    /**
+     * The audience of the token request to oAuthAPI, such as the client id of the Camunda API in the identity provider.
+     * By default the grpcAddress. Only used together with oAuthAPI.
+     */
+    public void setOAuthAudience(String oAuthAudience) {
+        this.oAuthAudience = oAuthAudience;
+    }
+
+    /**
+     * The audience of the token request to oAuthAPI: oAuthAudience, or else the gRPC address.
+     */
+    String tokenAudience() {
+        return oAuthAudience != null ? oAuthAudience : grpcAddress;
     }
 
     @Override
@@ -213,7 +238,7 @@ public class CamundaComponent extends DefaultComponent {
             builder.credentialsProvider(
                     new OAuthCredentialsProviderBuilder()
                             .authorizationServerUrl(oAuthAPI)
-                            .audience(grpcAddress)
+                            .audience(tokenAudience())
                             .clientId(clientId)
                             .clientSecret(clientSecret)
                             .build());

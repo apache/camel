@@ -64,8 +64,9 @@ public interface ExecEndpointBuilderFactory {
         }
         /**
          * The logging level of the log lines that show the command before it
-         * runs and its exit value after it ran. A non-zero exit value is also
-         * logged at ERROR level, whatever this level is.
+         * runs and its exit value after it ran. A non-zero exit value that
+         * exitValues does not list, and a timeout, are also logged at ERROR
+         * level, whatever this level is.
          * 
          * The option is a: <code>org.apache.camel.LoggingLevel</code> type.
          * 
@@ -81,8 +82,9 @@ public interface ExecEndpointBuilderFactory {
         }
         /**
          * The logging level of the log lines that show the command before it
-         * runs and its exit value after it ran. A non-zero exit value is also
-         * logged at ERROR level, whatever this level is.
+         * runs and its exit value after it ran. A non-zero exit value that
+         * exitValues does not list, and a timeout, are also logged at ERROR
+         * level, whatever this level is.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.LoggingLevel</code> type.
@@ -138,10 +140,10 @@ public interface ExecEndpointBuilderFactory {
         /**
          * The timeout, in milliseconds, for the command to finish. When the
          * timeout is reached, the process is destroyed (Process.destroy()) and
-         * the message continues with the exit value of the destroyed process:
-         * no exception is raised unless exitValues is set and does not contain
-         * that value. The value must be positive. When not set, there is no
-         * timeout.
+         * the message continues with the exit value of the destroyed process
+         * and the CamelExecTimedOut header set to true: no exception is raised
+         * unless exitValues is set and does not contain that value. The value
+         * must be positive. When not set, there is no timeout.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -157,10 +159,10 @@ public interface ExecEndpointBuilderFactory {
         /**
          * The timeout, in milliseconds, for the command to finish. When the
          * timeout is reached, the process is destroyed (Process.destroy()) and
-         * the message continues with the exit value of the destroyed process:
-         * no exception is raised unless exitValues is set and does not contain
-         * that value. The value must be positive. When not set, there is no
-         * timeout.
+         * the message continues with the exit value of the destroyed process
+         * and the CamelExecTimedOut header set to true: no exception is raised
+         * unless exitValues is set and does not contain that value. The value
+         * must be positive. When not set, there is no timeout.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -597,6 +599,21 @@ public interface ExecEndpointBuilderFactory {
          */
         public String execExitValue() {
             return "CamelExecExitValue";
+        }
+        /**
+         * Whether the command did not finish within the timeout and was
+         * destroyed. The CamelExecExitValue header then holds the exit value of
+         * the destroyed process (for example 143 on Linux), not a value that
+         * the command returned.
+         * 
+         * The option is a: {@code boolean} type.
+         * 
+         * Group: out
+         * 
+         * @return the name of the header {@code ExecTimedOut}.
+         */
+        public String execTimedOut() {
+            return "CamelExecTimedOut";
         }
         /**
          * Whether the ExecResult in the message body converts to the standard
