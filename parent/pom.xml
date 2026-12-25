@@ -549,7 +549,7 @@
         <testcontainers-version>2.0.5</testcontainers-version>
         <thymeleaf-version>3.1.7.RELEASE</thymeleaf-version>
         <tika-version>4.3.0</tika-version>
-        <twilio-version>13.1.0</twilio-version>
+        <twilio-version>13.3.1</twilio-version>
         <twitter4j-version>4.1.2</twitter4j-version>
         <undertow-ee-version>2.0.3.Final</undertow-ee-version>
         <undertow-version>2.4.4.Final</undertow-version>
