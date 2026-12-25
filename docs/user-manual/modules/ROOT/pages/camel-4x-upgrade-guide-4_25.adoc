@@ -5483,3 +5483,20 @@ and `INVALIDATE_ALL` convert each key of the `CamelCaffeineKeys` header to a `St
 put into a shared cache with a key of another type (such as an `Integer`) is no longer found or removed by these
 actions, and the `CacheLoader` of `caffeine-loadcache` gets `String` keys on `GET_ALL`. Use `String` keys for entries
 that routes read or remove.
+
+=== camel-openfeature - different provider options for one domain fail, a provider bean is not shut down
+
+The endpoints of a domain share one provider. Before, when two endpoints of the same domain set a provider option
+(`provider`, `host`, `port`, `tls`, `certPath`, `deadline`, `flags` or `flagsResource`) to different values, the
+options of the endpoint that started second were silently ignored. Now this fails: when the endpoint is created, or,
+for an endpoint created after the CamelContext started (such as a dynamic endpoint of `toD`), when it starts. Use
+another domain for a different provider. When the CamelContext starts, the provider options that the endpoints of a
+domain set now apply to the provider whichever endpoint starts first. When routes are reloaded, or removed and added
+again, while the CamelContext runs, the first endpoint of the domain that starts still creates the provider from its own
+options, as before, but an endpoint that starts after it and sets a provider option to another value now fails instead
+of being ignored: set the provider options of a domain in the component configuration (`camel.component.openfeature.*`)
+or the same on every endpoint of the domain when you reload routes.
+
+Stopping the CamelContext (or the component) no longer shuts down a `FeatureProvider` bean from the registry (set with
+the `provider` option, or the bean named `flags`), as it belongs to the application. Camel still shuts down the flagd
+providers that it creates from `flags`, `flagsResource` or `host`.
