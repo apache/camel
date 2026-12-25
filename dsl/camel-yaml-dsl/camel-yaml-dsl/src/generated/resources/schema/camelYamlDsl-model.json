@@ -12211,13 +12211,23 @@
         "index" : 6,
         "group" : "common"
       }, {
+        "name" : "failOnError",
+        "type" : "boolean",
+        "description" : "Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the result. The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors.",
+        "title" : "Fail On Error",
+        "default" : "false",
+        "displayName" : "Fail On Error",
+        "kind" : "attribute",
+        "index" : 7,
+        "group" : "common"
+      }, {
         "name" : "textQualifier",
         "type" : "string",
         "description" : "If the text is qualified with a character. Uses quote character by default.",
         "title" : "Text Qualifier",
         "displayName" : "Text Qualifier",
         "kind" : "attribute",
-        "index" : 7,
+        "index" : 8,
         "group" : "advanced",
         "label" : "advanced"
       }, {
@@ -12227,7 +12237,7 @@
         "title" : "Parser Factory",
         "displayName" : "Parser Factory",
         "kind" : "attribute",
-        "index" : 8,
+        "index" : 9,
         "group" : "advanced",
         "label" : "advanced"
       } ]

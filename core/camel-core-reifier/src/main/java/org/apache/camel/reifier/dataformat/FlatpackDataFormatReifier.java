@@ -38,6 +38,7 @@ public class FlatpackDataFormatReifier extends DataFormatReifier<FlatpackDataFor
         properties.put("delimiter", definition.getDelimiter());
         properties.put("allowShortLines", definition.getAllowShortLines());
         properties.put("ignoreExtraColumns", definition.getIgnoreExtraColumns());
+        properties.put("failOnError", definition.getFailOnError());
     }
 
 }

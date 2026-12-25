@@ -5010,3 +5010,14 @@ persistent job store can therefore be different. Set `prefixJobNameWithEndpointI
 prefix the names of all the endpoints.
 
 The endpoint option `autoStartScheduler` is deprecated: the scheduler is shared by all quartz endpoints, so it always set the option of the component; configure `autoStartScheduler` on the quartz component instead.
+
+=== camel-flatpack - allowShortLines and ignoreExtraColumns no longer hide the other parse warnings
+
+With `allowShortLines` or `ignoreExtraColumns`, the `flatpack` producer used to turn off all the parse warnings of
+FlatPack. A line that FlatPack leaves out with a warning, such as a delimited line with an odd number of text
+qualifiers, was then dropped without notice. The producer now fails with a `FlatpackException` on such a line, as it
+does without these options. The lines that these options pad or truncate are still accepted, and their warnings are now
+in the errors of the `DataSet`.
+
+The mapping of a `flatpack:fixed` endpoint is now read with the charset of the exchange (the `CamelCharsetName` header
+or property), as the mapping of a `flatpack:delim` endpoint, instead of the default charset of the JVM.
