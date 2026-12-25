@@ -212,6 +212,8 @@ public class GrpcConsumer extends DefaultConsumer {
 
     private boolean doSend(Exchange exchange, AsyncCallback callback) {
         if (this.isRunAllowed()) {
+            GrpcUtils.setHeadersFromMetadata(GrpcHeaderInterceptor.METADATA_CONTEXT_KEY.get(), exchange,
+                    configuration.getHeaderFilterStrategy());
             this.getAsyncProcessor().process(exchange, doneSync -> {
                 if (exchange.getException() != null) {
                     getExceptionHandler().handleException("Error processing exchange", exchange, exchange.getException());

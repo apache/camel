@@ -46,6 +46,20 @@ include::partial$component-endpoint-headers.adoc[]
 
 The result body is a `Map<String, Object>` object.
 
+=== Threads and connections
+
+The consumer runs a Netty TCP server. The `workerCount` option (16 by default) sets the number of Netty I/O threads,
+which read and decode the frames of the connections. The `maximumPoolSize` option (16 by default) sets the number of
+threads that route the messages, so the I/O threads do not block while a message is routed; the messages of a
+connection stay in order. The `backlog` option (100 by default) sets the maximum number of incoming connections that
+wait to be accepted (`SO_BACKLOG`). All three must be at least 1, otherwise the route fails to start.
+
+[source,java]
+----
+from("lumberjack:0.0.0.0?workerCount=8&maximumPoolSize=32&backlog=500")
+    .to("log:beats");
+----
+
 == Examples
 
 Lumberjack usage samples.
