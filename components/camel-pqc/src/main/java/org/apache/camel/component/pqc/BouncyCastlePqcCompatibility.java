@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pqc;
 
+import java.security.Key;
 import java.security.PrivateKey;
 import java.security.spec.AlgorithmParameterSpec;
 import java.util.Locale;
@@ -29,6 +30,11 @@ import org.bouncycastle.jcajce.spec.LMSKeyGenParameterSpec;
 import org.bouncycastle.jcajce.spec.SLHDSAParameterSpec;
 import org.bouncycastle.jcajce.spec.XMSSMTParameterSpec;
 import org.bouncycastle.jcajce.spec.XMSSParameterSpec;
+import org.bouncycastle.pqc.jcajce.interfaces.BIKEKey;
+import org.bouncycastle.pqc.jcajce.interfaces.NTRUKey;
+import org.bouncycastle.pqc.jcajce.interfaces.NTRULPRimeKey;
+import org.bouncycastle.pqc.jcajce.interfaces.SABERKey;
+import org.bouncycastle.pqc.jcajce.interfaces.SNTRUPrimeKey;
 import org.bouncycastle.pqc.jcajce.spec.BIKEParameterSpec;
 import org.bouncycastle.pqc.jcajce.spec.FalconParameterSpec;
 import org.bouncycastle.pqc.jcajce.spec.HQCParameterSpec;
@@ -71,6 +77,29 @@ public final class BouncyCastlePqcCompatibility {
 
     public static AlgorithmParameterSpec namedParameterSpec(String algorithm, String parameterName) {
         return resolveParameterSpec(algorithm, parameterName);
+    }
+
+    /**
+     * The name of the parameter set of a public or private key. Most Bouncy Castle keys report it as their algorithm,
+     * for example {@code ML-DSA-87}; the others report only the algorithm family there.
+     */
+    public static String parameterSetName(Key pqcKey) {
+        if (pqcKey instanceof NTRUKey key) {
+            return key.getParameterSpec().getName();
+        }
+        if (pqcKey instanceof NTRULPRimeKey key) {
+            return key.getParameterSpec().getName();
+        }
+        if (pqcKey instanceof SNTRUPrimeKey key) {
+            return key.getParameterSpec().getName();
+        }
+        if (pqcKey instanceof BIKEKey key) {
+            return key.getParameterSpec().getName();
+        }
+        if (pqcKey instanceof SABERKey key) {
+            return key.getParameterSpec().getName();
+        }
+        return pqcKey.getAlgorithm();
     }
 
     enum StatefulApi {

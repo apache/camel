@@ -115,6 +115,20 @@ class KeyRotationSchedulerTest {
     }
 
     @Test
+    void testRotationKeepsTheParameterSet() throws Exception {
+        newManager();
+        keyManager.generateKeyPair("MLDSA", "app-key", MLDSAParameterSpec.ml_dsa_87);
+        KeyMetadata metadata = keyManager.getKeyMetadata("app-key");
+        metadata.setStatus(KeyMetadata.KeyStatus.PENDING_ROTATION);
+        keyManager.updateKeyMetadata("app-key", metadata);
+
+        scheduler = new KeyRotationScheduler(keyManager).setKeyIdStrategy(m -> m.getKeyId() + "-v2");
+
+        assertEquals(1, scheduler.checkAndRotate());
+        assertEquals("ML-DSA-87", keyManager.getKey("app-key-v2").getPublic().getAlgorithm());
+    }
+
+    @Test
     void testDoesNotRotateWhenPolicyNotBreached() throws Exception {
         newManager();
         generateKeyWithUsage("app-key", 10);

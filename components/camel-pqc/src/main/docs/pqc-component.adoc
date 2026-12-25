@@ -109,7 +109,8 @@ BouncyCastle constants (`ml_dsa_87`) is accepted as an alias of the canonical na
 |===
 
 The `parameterSpec` option is also honoured by the `generateKeyPair` lifecycle operation, which then generates the key
-at the configured security level.
+at the configured security level. The `rotateKey` operation does not use the option: the new key gets the parameter set
+of the key it replaces.
 
 NOTE: `parameterSpec` is not supported for the stateful hash-based signature algorithms (XMSS, XMSSMT, LMS, HSS) nor
 for the hybrid operations: those either have no name-addressable BouncyCastle parameter set, or pair a fixed classical

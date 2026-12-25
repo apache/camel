@@ -162,7 +162,8 @@ public class FileBasedKeyLifecycleManager implements KeyLifecycleManager {
         }
 
         // Generate new key before deprecating the old one so a failed generation leaves the old key active
-        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId);
+        KeyPair newKeyPair = generateKeyPair(algorithm, newKeyId,
+                KeyAlgorithmSupport.getRotationParameterSpec(algorithm, oldMetadata.getAlgorithm(), getKey(oldKeyId)));
 
         // Mark old key as deprecated
         oldMetadata.setStatus(KeyMetadata.KeyStatus.DEPRECATED);
