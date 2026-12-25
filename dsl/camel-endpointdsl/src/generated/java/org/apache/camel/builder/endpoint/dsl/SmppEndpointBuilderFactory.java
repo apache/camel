@@ -151,52 +151,6 @@ public interface SmppEndpointBuilderFactory {
             return this;
         }
         /**
-         * What the producer does with a SubmitSm or SubmitMulti whose body does
-         * not fit in one short message: ALLOW sends it in several segments,
-         * TRUNCATE sends only its first part, and REJECT fails the exchange
-         * with an SmppException caused by a NegativeResponseException with
-         * status 1. Some carriers drop the segments after the first, which
-         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
-         * it.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.smpp.SmppSplittingPolicy</code>
-         * type.
-         * 
-         * Default: ALLOW
-         * Group: common
-         * 
-         * @param splittingPolicy the value to set
-         * @return the dsl builder
-         */
-        default SmppEndpointConsumerBuilder splittingPolicy(org.apache.camel.component.smpp.SmppSplittingPolicy splittingPolicy) {
-            doSetProperty("splittingPolicy", splittingPolicy);
-            return this;
-        }
-        /**
-         * What the producer does with a SubmitSm or SubmitMulti whose body does
-         * not fit in one short message: ALLOW sends it in several segments,
-         * TRUNCATE sends only its first part, and REJECT fails the exchange
-         * with an SmppException caused by a NegativeResponseException with
-         * status 1. Some carriers drop the segments after the first, which
-         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
-         * it.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.smpp.SmppSplittingPolicy</code>
-         * type.
-         * 
-         * Default: ALLOW
-         * Group: common
-         * 
-         * @param splittingPolicy the value to set
-         * @return the dsl builder
-         */
-        default SmppEndpointConsumerBuilder splittingPolicy(String splittingPolicy) {
-            doSetProperty("splittingPolicy", splittingPolicy);
-            return this;
-        }
-        /**
          * The system_type of the bind request, which tells the SMSC the type of
          * ESME (External Short Message Entity) that binds. SMPP 3.4 allows at
          * most 13 octets, the NULL terminator included. Empty by default.
@@ -240,6 +194,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param alphabet the value to set
@@ -260,6 +215,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param alphabet the value to set
@@ -281,6 +237,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param dataCoding the value to set
@@ -302,6 +259,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param dataCoding the value to set
@@ -1055,52 +1013,6 @@ public interface SmppEndpointBuilderFactory {
             return this;
         }
         /**
-         * What the producer does with a SubmitSm or SubmitMulti whose body does
-         * not fit in one short message: ALLOW sends it in several segments,
-         * TRUNCATE sends only its first part, and REJECT fails the exchange
-         * with an SmppException caused by a NegativeResponseException with
-         * status 1. Some carriers drop the segments after the first, which
-         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
-         * it.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.smpp.SmppSplittingPolicy</code>
-         * type.
-         * 
-         * Default: ALLOW
-         * Group: common
-         * 
-         * @param splittingPolicy the value to set
-         * @return the dsl builder
-         */
-        default SmppEndpointProducerBuilder splittingPolicy(org.apache.camel.component.smpp.SmppSplittingPolicy splittingPolicy) {
-            doSetProperty("splittingPolicy", splittingPolicy);
-            return this;
-        }
-        /**
-         * What the producer does with a SubmitSm or SubmitMulti whose body does
-         * not fit in one short message: ALLOW sends it in several segments,
-         * TRUNCATE sends only its first part, and REJECT fails the exchange
-         * with an SmppException caused by a NegativeResponseException with
-         * status 1. Some carriers drop the segments after the first, which
-         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
-         * it.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.smpp.SmppSplittingPolicy</code>
-         * type.
-         * 
-         * Default: ALLOW
-         * Group: common
-         * 
-         * @param splittingPolicy the value to set
-         * @return the dsl builder
-         */
-        default SmppEndpointProducerBuilder splittingPolicy(String splittingPolicy) {
-            doSetProperty("splittingPolicy", splittingPolicy);
-            return this;
-        }
-        /**
          * The system_type of the bind request, which tells the SMSC the type of
          * ESME (External Short Message Entity) that binds. SMPP 3.4 allows at
          * most 13 octets, the NULL terminator included. Empty by default.
@@ -1142,6 +1054,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param destAddrNpi the value to set
@@ -1159,6 +1072,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param destAddrNpi the value to set
@@ -1176,6 +1090,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param destAddrTon the value to set
@@ -1193,6 +1108,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param destAddrTon the value to set
@@ -1267,6 +1183,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param numberingPlanIndicator the value to set
@@ -1284,6 +1201,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param numberingPlanIndicator the value to set
@@ -1300,6 +1218,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 1
          * Group: producer
          * 
          * @param priorityFlag the value to set
@@ -1316,6 +1235,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 1
          * Group: producer
          * 
          * @param priorityFlag the value to set
@@ -1332,6 +1252,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param protocolId the value to set
@@ -1348,6 +1269,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param protocolId the value to set
@@ -1366,6 +1288,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 1
          * Group: producer
          * 
          * @param registeredDelivery the value to set
@@ -1384,6 +1307,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 1
          * Group: producer
          * 
          * @param registeredDelivery the value to set
@@ -1402,6 +1326,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param replaceIfPresentFlag the value to set
@@ -1420,6 +1345,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param replaceIfPresentFlag the value to set
@@ -1475,6 +1401,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param sourceAddrNpi the value to set
@@ -1493,6 +1420,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param sourceAddrNpi the value to set
@@ -1511,6 +1439,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param sourceAddrTon the value to set
@@ -1529,6 +1458,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param sourceAddrTon the value to set
@@ -1539,12 +1469,59 @@ public interface SmppEndpointBuilderFactory {
             return this;
         }
         /**
+         * What the producer does with a SubmitSm or SubmitMulti whose body does
+         * not fit in one short message: ALLOW sends it in several segments,
+         * TRUNCATE sends only its first part, and REJECT fails the exchange
+         * with an SmppException caused by a NegativeResponseException with
+         * status 1. Some carriers drop the segments after the first, which
+         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
+         * it.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.smpp.SmppSplittingPolicy</code>
+         * type.
+         * 
+         * Default: ALLOW
+         * Group: producer
+         * 
+         * @param splittingPolicy the value to set
+         * @return the dsl builder
+         */
+        default SmppEndpointProducerBuilder splittingPolicy(org.apache.camel.component.smpp.SmppSplittingPolicy splittingPolicy) {
+            doSetProperty("splittingPolicy", splittingPolicy);
+            return this;
+        }
+        /**
+         * What the producer does with a SubmitSm or SubmitMulti whose body does
+         * not fit in one short message: ALLOW sends it in several segments,
+         * TRUNCATE sends only its first part, and REJECT fails the exchange
+         * with an SmppException caused by a NegativeResponseException with
+         * status 1. Some carriers drop the segments after the first, which
+         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
+         * it.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.smpp.SmppSplittingPolicy</code>
+         * type.
+         * 
+         * Default: ALLOW
+         * Group: producer
+         * 
+         * @param splittingPolicy the value to set
+         * @return the dsl builder
+         */
+        default SmppEndpointProducerBuilder splittingPolicy(String splittingPolicy) {
+            doSetProperty("splittingPolicy", splittingPolicy);
+            return this;
+        }
+        /**
          * The type of number (TON) that the producer sends in the addr_ton
          * field of its bind request, with the values of the sourceAddrTon
          * option. The consumer binds with 0 (unknown). The default is 0.
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param typeOfNumber the value to set
@@ -1561,6 +1538,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param typeOfNumber the value to set
@@ -1581,6 +1559,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param alphabet the value to set
@@ -1601,6 +1580,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param alphabet the value to set
@@ -1622,6 +1602,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param dataCoding the value to set
@@ -1643,6 +1624,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param dataCoding the value to set
@@ -2369,52 +2351,6 @@ public interface SmppEndpointBuilderFactory {
             return this;
         }
         /**
-         * What the producer does with a SubmitSm or SubmitMulti whose body does
-         * not fit in one short message: ALLOW sends it in several segments,
-         * TRUNCATE sends only its first part, and REJECT fails the exchange
-         * with an SmppException caused by a NegativeResponseException with
-         * status 1. Some carriers drop the segments after the first, which
-         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
-         * it.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.smpp.SmppSplittingPolicy</code>
-         * type.
-         * 
-         * Default: ALLOW
-         * Group: common
-         * 
-         * @param splittingPolicy the value to set
-         * @return the dsl builder
-         */
-        default SmppEndpointBuilder splittingPolicy(org.apache.camel.component.smpp.SmppSplittingPolicy splittingPolicy) {
-            doSetProperty("splittingPolicy", splittingPolicy);
-            return this;
-        }
-        /**
-         * What the producer does with a SubmitSm or SubmitMulti whose body does
-         * not fit in one short message: ALLOW sends it in several segments,
-         * TRUNCATE sends only its first part, and REJECT fails the exchange
-         * with an SmppException caused by a NegativeResponseException with
-         * status 1. Some carriers drop the segments after the first, which
-         * TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces
-         * it.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.smpp.SmppSplittingPolicy</code>
-         * type.
-         * 
-         * Default: ALLOW
-         * Group: common
-         * 
-         * @param splittingPolicy the value to set
-         * @return the dsl builder
-         */
-        default SmppEndpointBuilder splittingPolicy(String splittingPolicy) {
-            doSetProperty("splittingPolicy", splittingPolicy);
-            return this;
-        }
-        /**
          * The system_type of the bind request, which tells the SMSC the type of
          * ESME (External Short Message Entity) that binds. SMPP 3.4 allows at
          * most 13 octets, the NULL terminator included. Empty by default.
@@ -2441,6 +2377,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param alphabet the value to set
@@ -2461,6 +2398,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param alphabet the value to set
@@ -2482,6 +2420,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param dataCoding the value to set
@@ -2503,6 +2442,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>byte</code> type.
          * 
+         * Default: 0
          * Group: codec
          * 
          * @param dataCoding the value to set
@@ -3151,7 +3091,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code SmppCommand}.
          */
@@ -3193,7 +3133,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: {@code Byte} type.
          * 
-         * Group: producer
+         * Group: common
          * 
          * @return the name of the header {@code SmppDataCoding}.
          */
@@ -3232,9 +3172,10 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * For the producer, the destination address for SubmitSm, CancelSm and
-         * DataSm, or a list of destination addresses for SubmitMulti, which
-         * replaces the destAddr option. The consumer sets it to the destination
-         * address of a received DeliverSm or DataSm.
+         * DataSm, or a list of destination addresses for SubmitMulti (a List,
+         * or a String with the addresses separated by comma), which replaces
+         * the destAddr option. The consumer sets it to the destination address
+         * of a received DeliverSm or DataSm.
          * 
          * The option is a: {@code List or String} type.
          * 
@@ -3313,7 +3254,7 @@ public interface SmppEndpointBuilderFactory {
          * the response. The consumer sets it to the err field of a delivery
          * receipt, a network or SMSC specific error code, when it is not 000.
          * 
-         * The option is a: {@code String or Map<String, List<Map<String,
+         * The option is a: {@code String, Byte or Map<String, List<Map<String,
          * Object>>>} type.
          * 
          * Group: common
@@ -3509,9 +3450,10 @@ public interface SmppEndpointBuilderFactory {
          * The replace_if_present_flag to send with SubmitSm and SubmitMulti,
          * which replaces the replaceIfPresentFlag option: 1 asks the SMSC to
          * replace a message that is still pending delivery and has the same
-         * source address, destination address and service type, 0 does not.
+         * source address, destination address and service type, 0 does not. A
+         * Boolean is sent as 1 (true) or 0 (false).
          * 
-         * The option is a: {@code Boolean} type.
+         * The option is a: {@code Byte} type.
          * 
          * Group: producer
          * 
@@ -3522,13 +3464,13 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * For the producer, the time at which the SMSC first tries to deliver
-         * the message, for SubmitSm, SubmitMulti and ReplaceSm, as a
-         * java.util.Date that is sent in the absolute time format of the SMPP
-         * 3.4 specification, section 7.1.1. The consumer sets it to the
-         * schedule_delivery_time of a received DeliverSm, as the String in that
-         * format.
+         * the message, for SubmitSm, SubmitMulti and ReplaceSm: a
+         * java.util.Date is sent in the absolute time format, and a String as
+         * it is, so it can hold a relative time (SMPP 3.4 specification,
+         * section 7.1.1). The consumer sets it to the schedule_delivery_time of
+         * a received DeliverSm, as a String.
          * 
-         * The option is a: {@code Date} type.
+         * The option is a: {@code String or Date} type.
          * 
          * Group: common
          * 
@@ -3709,7 +3651,7 @@ public interface SmppEndpointBuilderFactory {
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code SmppOptionalParameters}.
          */

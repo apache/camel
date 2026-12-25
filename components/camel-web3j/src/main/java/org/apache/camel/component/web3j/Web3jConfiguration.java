@@ -37,22 +37,25 @@ public class Web3jConfiguration implements Cloneable {
     private String operation = Web3jConstants.TRANSACTION.toLowerCase(); // TODO: Make this an enum
 
     @UriParam(label = "common", defaultValue = "latest",
-              description = "The first block of the range: a block number in decimal, or a block tag: earliest, latest, "
-                            + "pending, safe, finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS "
+              description = "The first block of the range: a block number in decimal or in hex with the 0x prefix, "
+                            + "or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by the "
+                            + "ETH_NEW_FILTER and ETH_GET_LOGS "
                             + "operations of the producer, and the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and "
                             + "REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.")
     private String fromBlock = "latest";
 
     @UriParam(label = "common", defaultValue = "latest",
-              description = "The last block of the range: a block number in decimal, or a block tag: earliest, latest, "
-                            + "pending, safe, finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS "
+              description = "The last block of the range: a block number in decimal or in hex with the 0x prefix, "
+                            + "or a block tag: earliest, latest, pending, safe, finalized or accepted. Used by the "
+                            + "ETH_NEW_FILTER and ETH_GET_LOGS "
                             + "operations of the producer, and the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and "
                             + "REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.")
     private String toBlock = "latest";
 
     @UriParam(label = "producer", defaultValue = "latest",
-              description = "The block that the operation reads the state at: a block number in decimal, or a block "
-                            + "tag: earliest, latest, pending, safe, finalized or accepted. Used by ETH_GET_BALANCE, "
+              description = "The block that the operation reads the state at: a block number in decimal or in "
+                            + "hex with the 0x prefix, or a block tag: earliest, latest, pending, safe, finalized or "
+                            + "accepted. Used by ETH_GET_BALANCE, "
                             + "ETH_GET_STORAGE_AT, ETH_GET_TRANSACTION_COUNT, ETH_GET_CODE, ETH_CALL, "
                             + "ETH_GET_BLOCK_BY_NUMBER, ETH_GET_BLOCK_TRANSACTION_COUNT_BY_NUMBER, "
                             + "ETH_GET_UNCLE_COUNT_BY_BLOCK_NUMBER, ETH_GET_TRANSACTION_BY_BLOCK_NUMBER_AND_INDEX and "
@@ -61,8 +64,8 @@ public class Web3jConfiguration implements Cloneable {
 
     @UriParam(label = "common",
               description = "A comma separated list of the contract addresses whose logs the ETH_LOG_OBSERVABLE "
-                            + "consumer receives. The ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer ignore "
-                            + "this option: they take the addresses only from the CamelWeb3jAddresses header, as a List.")
+                            + "consumer receives, and that the ETH_NEW_FILTER and ETH_GET_LOGS operations of the "
+                            + "producer filter on.")
     private String addresses;
 
     @UriParam(label = "producer",
@@ -74,9 +77,9 @@ public class Web3jConfiguration implements Cloneable {
     @UriParam(label = "common", javaType = "java.lang.String",
               description = "A comma separated list of the log topics that the ETH_LOG_OBSERVABLE consumer filters on, "
                             + "matched by position: the first entry matches the first topic of a log, and so on, and an "
-                            + "empty entry matches any topic at its position. The ETH_NEW_FILTER, ETH_GET_LOGS, SHH_POST "
-                            + "and SHH_NEW_FILTER operations of the producer ignore this option: they take the topics "
-                            + "only from the CamelWeb3jTopics header, as a List.")
+                            + "empty entry matches any topic at its position. Also the topics of the ETH_NEW_FILTER, "
+                            + "ETH_GET_LOGS and SHH_NEW_FILTER operations of the producer, and the topics of the "
+                            + "Whisper message that SHH_POST sends.")
     private String topics;
 
     @UriParam(label = "producer",
@@ -133,7 +136,8 @@ public class Web3jConfiguration implements Cloneable {
 
     @UriParam(label = "producer",
               description = "The nonce. For ETH_SEND_TRANSACTION, ETH_CALL and QUORUM_ETH_SEND_TRANSACTION, the nonce "
-                            + "of the transaction as a decimal number; when not set, the node chooses it. For "
+                            + "of the transaction in decimal or in hex with the 0x prefix; when not set, the node "
+                            + "chooses it. For "
                             + "ETH_SUBMIT_WORK, the proof-of-work nonce found (64 bits), as a hex string.")
     private String nonce;
 
@@ -160,7 +164,7 @@ public class Web3jConfiguration implements Cloneable {
     @UriParam(label = "common",
               description = "The address that the transaction is sent to, for ETH_SEND_TRANSACTION, ETH_CALL, "
                             + "ETH_ESTIMATE_GAS and QUORUM_ETH_SEND_TRANSACTION (not set for a contract creation), or the "
-                            + "Whisper identity of the receiver for SHH_POST.")
+                            + "Whisper identity of the receiver for SHH_POST and SHH_NEW_FILTER.")
     private String toAddress;
 
     @UriParam(label = "producer",
@@ -181,8 +185,8 @@ public class Web3jConfiguration implements Cloneable {
               description = "The data, as a hex string. For ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and "
                             + "QUORUM_ETH_SEND_TRANSACTION, the data of the transaction: the compiled code of a contract "
                             + "to create, or the hash of the method signature and the encoded parameters of a contract "
-                            + "call. For SHH_POST, the payload of the Whisper message. For SHH_NEW_FILTER, the Whisper "
-                            + "identity that the messages are sent to.")
+                            + "call. For SHH_POST, the payload of the Whisper message. SHH_NEW_FILTER reads it as the "
+                            + "Whisper identity when toAddress is not set, for compatibility.")
     private String data;
 
     @UriParam(label = "producer", description = "The priority of the Whisper message that SHH_POST sends.")
@@ -323,8 +327,8 @@ public class Web3jConfiguration implements Cloneable {
     /**
      * The data, as a hex string. For ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and QUORUM_ETH_SEND_TRANSACTION,
      * the data of the transaction: the compiled code of a contract to create, or the hash of the method signature and
-     * the encoded parameters of a contract call. For SHH_POST, the payload of the Whisper message. For SHH_NEW_FILTER,
-     * the Whisper identity that the messages are sent to.
+     * the encoded parameters of a contract call. For SHH_POST, the payload of the Whisper message. SHH_NEW_FILTER reads
+     * it as the Whisper identity when toAddress is not set, for compatibility.
      */
     public void setData(String data) {
         this.data = data;
@@ -349,7 +353,7 @@ public class Web3jConfiguration implements Cloneable {
     /**
      * The address that the transaction is sent to, for ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and
      * QUORUM_ETH_SEND_TRANSACTION (not set for a contract creation), or the Whisper identity of the receiver for
-     * SHH_POST.
+     * SHH_POST and SHH_NEW_FILTER.
      */
     public void setToAddress(String toAddress) {
         this.toAddress = toAddress;
@@ -404,9 +408,9 @@ public class Web3jConfiguration implements Cloneable {
     }
 
     /**
-     * The nonce. For ETH_SEND_TRANSACTION, ETH_CALL and QUORUM_ETH_SEND_TRANSACTION, the nonce of the transaction as a
-     * decimal number; when not set, the node chooses it. For ETH_SUBMIT_WORK, the proof-of-work nonce found (64 bits),
-     * as a hex string.
+     * The nonce. For ETH_SEND_TRANSACTION, ETH_CALL and QUORUM_ETH_SEND_TRANSACTION, the nonce of the transaction in
+     * decimal or in hex with the 0x prefix; when not set, the node chooses it. For ETH_SUBMIT_WORK, the proof-of-work
+     * nonce found (64 bits), as a hex string.
      */
     public void setNonce(String nonce) {
         this.nonce = nonce;
@@ -536,18 +540,20 @@ public class Web3jConfiguration implements Cloneable {
     }
 
     /**
-     * The first block of the range: a block number in decimal, or a block tag: earliest, latest, pending, safe,
-     * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and the
-     * ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+     * The first block of the range: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest,
+     * latest, pending, safe, finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS operations of the
+     * producer, and the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE operations of
+     * the consumer.
      */
     public void setFromBlock(String fromBlock) {
         this.fromBlock = fromBlock;
     }
 
     /**
-     * The last block of the range: a block number in decimal, or a block tag: earliest, latest, pending, safe,
-     * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and the
-     * ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+     * The last block of the range: a block number in decimal or in hex with the 0x prefix, or a block tag: earliest,
+     * latest, pending, safe, finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS operations of the
+     * producer, and the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE operations of
+     * the consumer.
      */
     public void setToBlock(String toBlock) {
         this.toBlock = toBlock;
@@ -562,11 +568,11 @@ public class Web3jConfiguration implements Cloneable {
     }
 
     /**
-     * The block that the operation reads the state at: a block number in decimal, or a block tag: earliest, latest,
-     * pending, safe, finalized or accepted. Used by ETH_GET_BALANCE, ETH_GET_STORAGE_AT, ETH_GET_TRANSACTION_COUNT,
-     * ETH_GET_CODE, ETH_CALL, ETH_GET_BLOCK_BY_NUMBER, ETH_GET_BLOCK_TRANSACTION_COUNT_BY_NUMBER,
-     * ETH_GET_UNCLE_COUNT_BY_BLOCK_NUMBER, ETH_GET_TRANSACTION_BY_BLOCK_NUMBER_AND_INDEX and
-     * ETH_GET_UNCLE_BY_BLOCK_NUMBER_AND_INDEX.
+     * The block that the operation reads the state at: a block number in decimal or in hex with the 0x prefix, or a
+     * block tag: earliest, latest, pending, safe, finalized or accepted. Used by ETH_GET_BALANCE, ETH_GET_STORAGE_AT,
+     * ETH_GET_TRANSACTION_COUNT, ETH_GET_CODE, ETH_CALL, ETH_GET_BLOCK_BY_NUMBER,
+     * ETH_GET_BLOCK_TRANSACTION_COUNT_BY_NUMBER, ETH_GET_UNCLE_COUNT_BY_BLOCK_NUMBER,
+     * ETH_GET_TRANSACTION_BY_BLOCK_NUMBER_AND_INDEX and ETH_GET_UNCLE_BY_BLOCK_NUMBER_AND_INDEX.
      */
     public void setAtBlock(String atBlock) {
         this.atBlock = atBlock;
@@ -585,9 +591,8 @@ public class Web3jConfiguration implements Cloneable {
     }
 
     /**
-     * A comma separated list of the contract addresses whose logs the ETH_LOG_OBSERVABLE consumer receives. The
-     * ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer ignore this option: they take the addresses only from
-     * the CamelWeb3jAddresses header, as a List.
+     * A comma separated list of the contract addresses whose logs the ETH_LOG_OBSERVABLE consumer receives, and that
+     * the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer filter on.
      */
     public void setAddresses(String addresses) {
         this.addresses = addresses;
@@ -608,8 +613,8 @@ public class Web3jConfiguration implements Cloneable {
     /**
      * A comma separated list of the log topics that the ETH_LOG_OBSERVABLE consumer filters on, matched by position:
      * the first entry matches the first topic of a log, and so on, and an empty entry matches any topic at its
-     * position. The ETH_NEW_FILTER, ETH_GET_LOGS, SHH_POST and SHH_NEW_FILTER operations of the producer ignore this
-     * option: they take the topics only from the CamelWeb3jTopics header, as a List.
+     * position. Also the topics of the ETH_NEW_FILTER, ETH_GET_LOGS and SHH_NEW_FILTER operations of the producer, and
+     * the topics of the Whisper message that SHH_POST sends.
      */
     public void setTopics(String topics) {
         this.topics = topics;

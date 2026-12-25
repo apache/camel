@@ -16,6 +16,10 @@
  */
 package org.apache.camel.component.aws2.eventbridge;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
@@ -23,12 +27,15 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import software.amazon.awssdk.services.eventbridge.EventBridgeClient;
 import software.amazon.awssdk.services.eventbridge.model.PutEventsRequest;
+import software.amazon.awssdk.services.eventbridge.model.PutEventsRequestEntry;
 import software.amazon.awssdk.services.eventbridge.model.PutEventsResponse;
 import software.amazon.awssdk.services.eventbridge.model.PutEventsResultEntry;
 import software.amazon.awssdk.services.eventbridge.model.PutRuleRequest;
+import software.amazon.awssdk.services.eventbridge.model.PutRuleResponse;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -126,6 +133,41 @@ class EventbridgeProducerTest {
         verify(client).putEvents(captor.capture());
         assertThat(captor.getValue().entries().get(0).resources())
                 .containsExactly("arn:aws:sqs:eu-west-1:1:a", "arn:aws:sqs:eu-west-1:1:b");
+    }
+
+    @Test
+    void putEventWithoutResourcesArn() throws Exception {
+        putEventHeaders(null);
+        exchange.getIn().setBody("{\"id\": 1}");
+        when(client.putEvents(any(PutEventsRequest.class))).thenReturn(PutEventsResponse.builder()
+                .failedEntryCount(0)
+                .build());
+
+        producer.process(exchange);
+
+        ArgumentCaptor<PutEventsRequest> captor = ArgumentCaptor.forClass(PutEventsRequest.class);
+        verify(client).putEvents(captor.capture());
+        PutEventsRequestEntry entry = captor.getValue().entries().get(0);
+        assertThat(entry.hasResources()).isFalse();
+        assertThat(entry.detailType()).isEqualTo("order");
+        assertThat(entry.source()).isEqualTo("shop");
+    }
+
+    @Test
+    void putRuleReadsTheEventPatternFileAsUtf8(@TempDir Path dir) throws Exception {
+        String pattern = "{\"source\": [\"caf\u00e9\"], \"detail\": {\"city\": [\"K\u00f8benhavn\"]}}";
+        Path file = dir.resolve("pattern.json");
+        Files.writeString(file, pattern, StandardCharsets.UTF_8);
+        configuration.setOperation(EventbridgeOperations.putRule);
+        configuration.setEventPatternFile("file:" + file);
+        exchange.getIn().setHeader(EventbridgeConstants.RULE_NAME, "firstrule");
+        when(client.putRule(any(PutRuleRequest.class))).thenReturn(PutRuleResponse.builder().ruleArn("arn").build());
+
+        producer.process(exchange);
+
+        ArgumentCaptor<PutRuleRequest> captor = ArgumentCaptor.forClass(PutRuleRequest.class);
+        verify(client).putRule(captor.capture());
+        assertThat(captor.getValue().eventPattern()).isEqualTo(pattern);
     }
 
     @Test
