@@ -80,9 +80,18 @@ public class NetWeaverProducer extends DefaultProducer {
     @Override
     protected void doStart() throws Exception {
         String url = getEndpoint().getUrl();
+        String username = getEndpoint().getUsername();
+        String password = getEndpoint().getPassword();
+        if (username == null || password == null) {
+            // never send the text null as the missing username or password
+            String missing = username == null && password == null
+                    ? "username and password" : username == null ? "username" : "password";
+            throw new IllegalArgumentException(
+                    "The username and password options of sap-netweaver must be set (missing: " + missing + ")");
+        }
         // the url may already have query parameters, and the credentials use RAW so characters such as & and + are kept
         url += (url.indexOf('?') != -1 ? "&" : "?")
-               + "authUsername=" + raw(getEndpoint().getUsername()) + "&authPassword=" + raw(getEndpoint().getPassword())
+               + "authUsername=" + raw(username) + "&authPassword=" + raw(password)
                + "&authMethod=Basic";
         if (LOG.isInfoEnabled()) {
             LOG.info("Creating NetWeaverProducer using url: {}", URISupport.sanitizeUri(url));

@@ -44,7 +44,7 @@ public class IBMCOSConfiguration implements Cloneable {
     @UriParam(description = "The location (region) of the bucket, such as us-south or eu-gb. Only reported in the service metadata of the endpoint (for example in the services dev console): the client is not configured with it, its region comes from endpointUrl.")
     private String location;
     @UriParam(label = "consumer",
-              description = "The key of a single object to consume. The consumer then gets only this object on every poll (prefix, delimiter and maxMessagesPerPoll are not used), and the endpoint does not check or create the bucket when it starts.")
+              description = "The key of a single object to consume. The consumer then gets only this object on every poll (prefix, delimiter and maxMessagesPerPoll are not used), and the endpoint does not check or create the bucket when it starts. While the object does not exist, such as after deleteAfterRead or moveAfterRead removed it, a poll consumes nothing.")
     private String fileName;
     @UriParam(description = "Only consume the objects whose key starts with this prefix, such as inbox/. Only used by the consumer: the listObjects operation takes its prefix from the CamelIBMCOSPrefix header.")
     private String prefix;
@@ -56,7 +56,8 @@ public class IBMCOSConfiguration implements Cloneable {
     @UriParam(label = "consumer",
               description = "Whether to move the object to the destinationBucket after its exchange has been processed successfully: it is copied to that bucket and then deleted from this one. Takes precedence over deleteAfterRead.")
     private boolean moveAfterRead;
-    @UriParam(label = "consumer", description = "The bucket that moveAfterRead moves the objects to.")
+    @UriParam(label = "consumer",
+              description = "The bucket that moveAfterRead moves the objects to. Required when moveAfterRead is true.")
     private String destinationBucket;
     @UriParam(label = "consumer",
               description = "A prefix to add to the key of the object when moveAfterRead copies it to the destination bucket.")
@@ -183,7 +184,8 @@ public class IBMCOSConfiguration implements Cloneable {
 
     /**
      * The key of a single object to consume. The consumer then gets only this object on every poll (prefix, delimiter
-     * and maxMessagesPerPoll are not used), and the endpoint does not check or create the bucket when it starts.
+     * and maxMessagesPerPoll are not used), and the endpoint does not check or create the bucket when it starts. While
+     * the object does not exist, such as after deleteAfterRead or moveAfterRead removed it, a poll consumes nothing.
      */
     public void setFileName(String fileName) {
         this.fileName = fileName;
@@ -245,7 +247,7 @@ public class IBMCOSConfiguration implements Cloneable {
     }
 
     /**
-     * The bucket that moveAfterRead moves the objects to.
+     * The bucket that moveAfterRead moves the objects to. Required when moveAfterRead is true.
      */
     public void setDestinationBucket(String destinationBucket) {
         this.destinationBucket = destinationBucket;

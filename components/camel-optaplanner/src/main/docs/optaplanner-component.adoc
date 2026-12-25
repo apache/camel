@@ -68,6 +68,8 @@ When no `SolverManager` is given, neither with the `solverManager` option nor wi
 on first use, and closes it when the endpoint stops. As the exchanges of the endpoint share this
 `SolverManager`, a `ProblemChange` sent to the same endpoint reaches the problem being solved, and
 solving a problem while another one with the same `problemId` is still being solved fails.
+To solve several problems at the same time on one endpoint, set a different problem id on each
+exchange with the `CamelOptaPlannerProblemId` header, which overrides the `problemId` option.
 
 
 === Examples

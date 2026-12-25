@@ -40,10 +40,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.component.exec.ExecBinding.EXEC_COMMAND_ARGS;
 import static org.apache.camel.component.exec.ExecBinding.EXEC_COMMAND_EXECUTABLE;
+import static org.apache.camel.component.exec.ExecBinding.EXEC_COMMAND_EXIT_VALUES;
 import static org.apache.camel.component.exec.ExecBinding.EXEC_COMMAND_TIMEOUT;
 import static org.apache.camel.component.exec.ExecBinding.EXEC_COMMAND_WORKING_DIR;
 import static org.apache.camel.component.exec.ExecBinding.EXEC_EXIT_VALUE;
 import static org.apache.camel.component.exec.ExecBinding.EXEC_STDERR;
+import static org.apache.camel.component.exec.ExecBinding.EXEC_TIMED_OUT;
 import static org.apache.camel.component.exec.ExecBinding.EXEC_USE_STDERR_ON_EMPTY_STDOUT;
 import static org.apache.camel.component.exec.ExecEndpoint.NO_TIMEOUT;
 import static org.apache.camel.component.exec.ExecTestUtils.buildJavaExecutablePath;
@@ -56,6 +58,7 @@ import static org.apache.camel.component.exec.internal.ExecutableJavaProgram.REA
 import static org.apache.camel.component.exec.internal.ExecutableJavaProgram.SLEEP_WITH_TIMEOUT;
 import static org.apache.camel.component.exec.internal.ExecutableJavaProgram.THREADS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -93,6 +96,7 @@ public class ExecJavaProcessTest extends CamelTestSupport {
 
         output.setExpectedMessageCount(1);
         output.expectedHeaderReceived(EXEC_EXIT_VALUE, 0);
+        output.expectedHeaderReceived(EXEC_TIMED_OUT, false);
 
         sendExchange(EXIT_WITH_VALUE_0, NO_TIMEOUT);
         output.assertIsSatisfied();
@@ -374,6 +378,30 @@ public class ExecJavaProcessTest extends CamelTestSupport {
         output.setResultWaitTime(30000);
 
         sendExchange(SLEEP_WITH_TIMEOUT, killAfterMillis);
+        output.assertIsSatisfied();
+        // the exit value of a destroyed process is not 0 and depends on the OS, the header tells it was a timeout
+        assertEquals(Boolean.TRUE, output.getReceivedExchanges().get(0).getIn().getHeader(EXEC_TIMED_OUT));
+    }
+
+    /**
+     * Test that a timeout with exitValues set fails with an ExecException that tells it was a timeout
+     */
+    @Test
+    public void testExecJavaProcessTimeoutWithExitValues() throws Exception {
+        context.start();
+
+        output.setExpectedMessageCount(0);
+
+        final List<String> args = buildArgs(SLEEP_WITH_TIMEOUT);
+        Exchange out = producerTemplate.send(exchange -> {
+            exchange.getIn().setHeader(EXEC_COMMAND_EXECUTABLE, buildJavaExecutablePath());
+            exchange.getIn().setHeader(EXEC_COMMAND_TIMEOUT, 1000L);
+            exchange.getIn().setHeader(EXEC_COMMAND_ARGS, args);
+            exchange.getIn().setHeader(EXEC_COMMAND_EXIT_VALUES, "0");
+        });
+
+        ExecException ee = assertInstanceOf(ExecException.class, out.getException());
+        assertTrue(ee.getMessage().contains("did not finish within the timeout of 1000 millis"), ee.getMessage());
         output.assertIsSatisfied();
     }
 

@@ -104,8 +104,10 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * Whether the EventBridge client sends the requests to the URI of the
          * uriEndpointOverride option instead of the EventBridge endpoint of the
-         * region. The SQS client of the consumer then sends its requests to
-         * that URI too. It has no effect when uriEndpointOverride is not set.
+         * region. The SQS client of the consumer then sends its requests to the
+         * URI of the sqsUriEndpointOverride option, or to the URI of
+         * uriEndpointOverride when sqsUriEndpointOverride is not set. It has no
+         * effect when neither URI is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -122,8 +124,10 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * Whether the EventBridge client sends the requests to the URI of the
          * uriEndpointOverride option instead of the EventBridge endpoint of the
-         * region. The SQS client of the consumer then sends its requests to
-         * that URI too. It has no effect when uriEndpointOverride is not set.
+         * region. The SQS client of the consumer then sends its requests to the
+         * URI of the sqsUriEndpointOverride option, or to the URI of
+         * uriEndpointOverride when sqsUriEndpointOverride is not set. It has no
+         * effect when neither URI is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -199,8 +203,9 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * The URI that the EventBridge client sends the requests to, for
          * example http://localhost:4566 for a local emulator. The SQS client of
-         * the consumer uses it too, so it must serve SQS as well. It is used
-         * only when overrideEndpoint is true.
+         * the consumer uses it too, so it must serve SQS as well, unless the
+         * sqsUriEndpointOverride option is set. It is used only when
+         * overrideEndpoint is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1451,13 +1456,35 @@ public interface EventbridgeEndpointBuilderFactory {
             return this;
         }
         /**
+         * The URI that the SQS client of the consumer sends the requests to,
+         * instead of the URI of the uriEndpointOverride option. Set it when the
+         * EventBridge endpoint does not serve SQS, for example with a private
+         * endpoint (VPC endpoint) of EventBridge, which needs the private
+         * endpoint of SQS for the SQS client. It is used only when
+         * overrideEndpoint is true. If not set, the SQS client uses the URI of
+         * uriEndpointOverride.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: consumer (advanced)
+         * 
+         * @param sqsUriEndpointOverride the value to set
+         * @return the dsl builder
+         */
+        default AdvancedEventbridgeEndpointConsumerBuilder sqsUriEndpointOverride(String sqsUriEndpointOverride) {
+            doSetProperty("sqsUriEndpointOverride", sqsUriEndpointOverride);
+            return this;
+        }
+        /**
          * To use a custom
          * software.amazon.awssdk.services.eventbridge.EventBridgeClient, which
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -1477,8 +1504,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -1564,8 +1593,10 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * Whether the EventBridge client sends the requests to the URI of the
          * uriEndpointOverride option instead of the EventBridge endpoint of the
-         * region. The SQS client of the consumer then sends its requests to
-         * that URI too. It has no effect when uriEndpointOverride is not set.
+         * region. The SQS client of the consumer then sends its requests to the
+         * URI of the sqsUriEndpointOverride option, or to the URI of
+         * uriEndpointOverride when sqsUriEndpointOverride is not set. It has no
+         * effect when neither URI is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1582,8 +1613,10 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * Whether the EventBridge client sends the requests to the URI of the
          * uriEndpointOverride option instead of the EventBridge endpoint of the
-         * region. The SQS client of the consumer then sends its requests to
-         * that URI too. It has no effect when uriEndpointOverride is not set.
+         * region. The SQS client of the consumer then sends its requests to the
+         * URI of the sqsUriEndpointOverride option, or to the URI of
+         * uriEndpointOverride when sqsUriEndpointOverride is not set. It has no
+         * effect when neither URI is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1659,8 +1692,9 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * The URI that the EventBridge client sends the requests to, for
          * example http://localhost:4566 for a local emulator. The SQS client of
-         * the consumer uses it too, so it must serve SQS as well. It is used
-         * only when overrideEndpoint is true.
+         * the consumer uses it too, so it must serve SQS as well, unless the
+         * sqsUriEndpointOverride option is set. It is used only when
+         * overrideEndpoint is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2036,8 +2070,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -2057,8 +2093,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -2145,8 +2183,10 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * Whether the EventBridge client sends the requests to the URI of the
          * uriEndpointOverride option instead of the EventBridge endpoint of the
-         * region. The SQS client of the consumer then sends its requests to
-         * that URI too. It has no effect when uriEndpointOverride is not set.
+         * region. The SQS client of the consumer then sends its requests to the
+         * URI of the sqsUriEndpointOverride option, or to the URI of
+         * uriEndpointOverride when sqsUriEndpointOverride is not set. It has no
+         * effect when neither URI is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2163,8 +2203,10 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * Whether the EventBridge client sends the requests to the URI of the
          * uriEndpointOverride option instead of the EventBridge endpoint of the
-         * region. The SQS client of the consumer then sends its requests to
-         * that URI too. It has no effect when uriEndpointOverride is not set.
+         * region. The SQS client of the consumer then sends its requests to the
+         * URI of the sqsUriEndpointOverride option, or to the URI of
+         * uriEndpointOverride when sqsUriEndpointOverride is not set. It has no
+         * effect when neither URI is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2240,8 +2282,9 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * The URI that the EventBridge client sends the requests to, for
          * example http://localhost:4566 for a local emulator. The SQS client of
-         * the consumer uses it too, so it must serve SQS as well. It is used
-         * only when overrideEndpoint is true.
+         * the consumer uses it too, so it must serve SQS as well, unless the
+         * sqsUriEndpointOverride option is set. It is used only when
+         * overrideEndpoint is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2574,8 +2617,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -2595,8 +2640,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -2785,7 +2832,8 @@ public interface EventbridgeEndpointBuilderFactory {
         }
         /**
          * For putEvent: the ARNs of the AWS resources that the event concerns,
-         * as a comma-separated list. Required.
+         * as a comma-separated list. Optional: without it the event has no
+         * resources.
          * 
          * The option is a: {@code String} type.
          * 

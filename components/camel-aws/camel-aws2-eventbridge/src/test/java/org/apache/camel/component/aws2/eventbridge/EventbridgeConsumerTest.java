@@ -335,6 +335,8 @@ public class EventbridgeConsumerTest extends CamelTestSupport {
         assertEquals(5, captor.getValue().maxNumberOfMessages());
         assertEquals(10, captor.getValue().waitTimeSeconds());
         assertEquals(60, captor.getValue().visibilityTimeout());
+        // the consumer does not map the system attributes of the SQS messages, so it does not ask for them
+        assertFalse(captor.getValue().hasMessageSystemAttributeNames());
 
         consumer.stop();
     }

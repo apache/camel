@@ -65,8 +65,10 @@ public class SplunkHECEndpoint extends DefaultEndpoint implements EndpointServic
     @Metadata(required = true)
     private String splunkURL;
     @UriParam(description = "The SSL configuration (such as the trust store) for the HTTPS connection to Splunk. It"
-                            + " overrides the sslContextParameters of the component. Without either, the default SSL"
-                            + " context of the JVM is used. Ignored when skipTlsVerify is true.")
+                            + " overrides the sslContextParameters of the component. Without either, the global SSL"
+                            + " context parameters are used when useGlobalSslContextParameters is enabled on the"
+                            + " component, otherwise the default SSL context of the JVM. Ignored when skipTlsVerify is"
+                            + " true.")
     private SSLContextParameters sslContextParameters;
 
     @UriParam
@@ -158,8 +160,9 @@ public class SplunkHECEndpoint extends DefaultEndpoint implements EndpointServic
 
     /**
      * The SSL configuration (such as the trust store) for the HTTPS connection to Splunk. It overrides the
-     * sslContextParameters of the component. Without either, the default SSL context of the JVM is used. Ignored when
-     * skipTlsVerify is true.
+     * sslContextParameters of the component. Without either, the global SSL context parameters are used when
+     * useGlobalSslContextParameters is enabled on the component, otherwise the default SSL context of the JVM. Ignored
+     * when skipTlsVerify is true.
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
@@ -168,10 +171,11 @@ public class SplunkHECEndpoint extends DefaultEndpoint implements EndpointServic
     SSLContext provideSSLContext() throws GeneralSecurityException, IOException {
         if (sslContextParameters != null) {
             return sslContextParameters.createSSLContext(getCamelContext());
-        } else if (getComponent().getSslContextParameters() != null) {
-            return getComponent().getSslContextParameters().createSSLContext(getCamelContext());
-        } else {
-            return null;
         }
+        SSLContextParameters scp = getComponent().getSslContextParameters();
+        if (scp == null) {
+            scp = getComponent().retrieveGlobalSslContextParameters();
+        }
+        return scp != null ? scp.createSSLContext(getCamelContext()) : null;
     }
 }

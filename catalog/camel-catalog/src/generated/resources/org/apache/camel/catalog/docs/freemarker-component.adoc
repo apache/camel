@@ -113,7 +113,7 @@ caches the content. If you set `contentCache=false`, then Camel does not cache t
 reloading is thus enabled. This scenario can be used in development.
 
 A `resourceUri` without a scheme is loaded by FreeMarker itself, which checks whether the template has changed
-at most every `templateUpdateDelay` seconds (5 by default), also with `contentCache=true`.
+at most every `templateUpdateDelay` seconds (5 by default, 0 checks on every use), also with `contentCache=true`.
 
 === Large output
 

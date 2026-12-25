@@ -61,10 +61,18 @@ public class ExecProducer extends DefaultProducer {
         ObjectHelper.notNull(result, "The command executor must return a not-null result");
         logger.log(String.format("The command %s had exit value %s", execCommand, result.getExitValue()),
                 execCommand.getCommandLogLevel());
-        if (result.getExitValue() != 0) {
+        if (result.isTimedOut()) {
+            log.error("The command {} did not finish within the timeout of {} millis and was destroyed, exit value {}",
+                    execCommand, execCommand.getTimeout(), result.getExitValue());
+        } else if (result.getExitValue() != 0 && !isAllowedExitValue(execCommand, result.getExitValue())) {
+            // an exit value listed in exitValues is a success, and is logged at the command log level above
             log.error("The command {} returned exit value {}", execCommand, result.getExitValue());
         }
         getBinding().writeOutput(exchange, result);
+    }
+
+    private static boolean isAllowedExitValue(ExecCommand execCommand, int exitValue) {
+        return execCommand.getExitValues() != null && execCommand.getExitValues().contains(exitValue);
     }
 
     private ExecBinding getBinding() {

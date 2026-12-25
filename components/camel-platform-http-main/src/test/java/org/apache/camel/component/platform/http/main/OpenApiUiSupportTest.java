@@ -47,7 +47,37 @@ class OpenApiUiSupportTest {
     }
 
     @Test
-    void resolveSwaggerUiWebjarVersionMatchesClasspathArtifact() {
-        assertThat(OpenApiUiSupport.resolveSwaggerUiWebjarVersion()).matches("\\d+\\.\\d+\\.\\d+");
+    void resolveSwaggerUiWebjarMatchesClasspathArtifact() {
+        // without a CamelContext: the webjar of the test classpath
+        assertThat(OpenApiUiSupport.resolveSwaggerUiWebjar(null).version()).matches("\\d+\\.\\d+\\.\\d+");
+    }
+
+    @Test
+    void assetNameIsTheNameInTheWebjar() {
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars/swagger-ui.css")).isEqualTo("swagger-ui.css");
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars/swagger-ui-bundle.js.map"))
+                .isEqualTo("swagger-ui-bundle.js.map");
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars/sub/dir/file_1.png")).isEqualTo("sub/dir/file_1.png");
+    }
+
+    @Test
+    void assetNameRejectsPathsOutsideTheWebjar() {
+        assertThat(OpenApiUiSupport.assetName(null)).isNull();
+        assertThat(OpenApiUiSupport.assetName("/q/openapi")).isNull();
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars/")).isNull();
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars/../../pom.properties")).isNull();
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars/a/../b.css")).isNull();
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars/.hidden")).isNull();
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars//etc/passwd")).isNull();
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars/a\\b.css")).isNull();
+        assertThat(OpenApiUiSupport.assetName("/q/openapi/webjars/c:/b.css")).isNull();
+    }
+
+    @Test
+    void contentTypeFromTheFileExtension() {
+        assertThat(OpenApiUiSupport.contentType("swagger-ui.css")).isEqualTo("text/css;charset=utf-8");
+        assertThat(OpenApiUiSupport.contentType("swagger-ui-bundle.js")).isEqualTo("text/javascript;charset=utf-8");
+        assertThat(OpenApiUiSupport.contentType("favicon-32x32.png")).isEqualTo("image/png");
+        assertThat(OpenApiUiSupport.contentType("noextension")).isEqualTo("application/octet-stream");
     }
 }

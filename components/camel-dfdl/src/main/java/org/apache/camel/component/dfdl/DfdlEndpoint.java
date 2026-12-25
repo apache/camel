@@ -17,7 +17,6 @@
 package org.apache.camel.component.dfdl;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.nio.channels.Channels;
 
 import org.w3c.dom.Document;
@@ -28,15 +27,11 @@ import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.Metadata;
-import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.ProcessorEndpoint;
-import org.apache.camel.support.ResourceHelper;
-import org.apache.daffodil.japi.Daffodil;
 import org.apache.daffodil.japi.DataProcessor;
-import org.apache.daffodil.japi.Diagnostic;
 import org.apache.daffodil.japi.ParseResult;
 import org.apache.daffodil.japi.ProcessorFactory;
 import org.apache.daffodil.japi.UnparseResult;
@@ -83,14 +78,14 @@ public class DfdlEndpoint extends ProcessorEndpoint {
                             + " DfdlParseException or DfdlUnparseException that holds the Daffodil diagnostics.")
     private ParseDirection parseDirection;
 
-    @UriParam(description = "The name of the global element of the DFDL schema to use as the root of the infoset. It"
-                            + " takes effect only when rootNamespace is set as well; otherwise Apache Daffodil uses the first"
-                            + " global element declaration of the schema.",
+    @UriParam(description = "The name of the global element of the DFDL schema to use as the root of the infoset. When"
+                            + " not set, Apache Daffodil uses the first global element declaration of the schema.",
               label = "advanced", defaultValue = "")
     private String rootElement = "";
 
-    @UriParam(description = "The namespace of the root element set by rootElement. It takes effect only when rootElement"
-                            + " is set as well, so a root element in no namespace cannot be selected.",
+    @UriParam(description = "The namespace of the root element set by rootElement. When not set, Apache Daffodil infers"
+                            + " the namespace from the schema, which works when only one global element has that name"
+                            + " (in a namespace or in no namespace). It is used only when rootElement is set.",
               label = "advanced", defaultValue = "")
     private String rootNamespace = "";
 
@@ -104,23 +99,8 @@ public class DfdlEndpoint extends ProcessorEndpoint {
     @Override
     public void doInit() throws Exception {
         super.doInit();
-        ProcessorFactory processorFactory;
-        Resource schemaResource = ResourceHelper.resolveMandatoryResource(getCamelContext(), getSchemaUri());
-        if (getRootElement() != null && !getRootElement().isEmpty() &&
-                getRootNamespace() != null && !getRootNamespace().isEmpty()) {
-            processorFactory
-                    = Daffodil.compiler().compileSource(schemaResource.getURI(), getRootElement(), getRootNamespace());
-        } else {
-            processorFactory = Daffodil.compiler().compileSource(schemaResource.getURI());
-        }
-        if (processorFactory.isError()) {
-            StringBuilder buf = new StringBuilder("Failed to initialize dfdl endpoint: [");
-            for (Diagnostic d : processorFactory.getDiagnostics()) {
-                buf.append(d.getMessage()).append("; ");
-            }
-            buf.append("]");
-            throw new IOException(buf.toString());
-        }
+        ProcessorFactory processorFactory = DfdlHelper.compileSchema(getCamelContext(), getSchemaUri(), getRootElement(),
+                getRootNamespace(), "Failed to initialize dfdl endpoint");
         this.daffodilProcessor = processorFactory.onPath("/");
     }
 
@@ -181,8 +161,8 @@ public class DfdlEndpoint extends ProcessorEndpoint {
     }
 
     /**
-     * The name of the global element of the DFDL schema to use as the root of the infoset. It takes effect only when
-     * rootNamespace is set as well; otherwise Apache Daffodil uses the first global element declaration of the schema.
+     * The name of the global element of the DFDL schema to use as the root of the infoset. When not set, Apache
+     * Daffodil uses the first global element declaration of the schema.
      */
     public void setRootElement(String rootElement) {
         this.rootElement = rootElement;
@@ -193,8 +173,9 @@ public class DfdlEndpoint extends ProcessorEndpoint {
     }
 
     /**
-     * The namespace of the root element set by rootElement. It takes effect only when rootElement is set as well, so a
-     * root element in no namespace cannot be selected.
+     * The namespace of the root element set by rootElement. When not set, Apache Daffodil infers the namespace from the
+     * schema, which works when only one global element has that name (in a namespace or in no namespace). It is used
+     * only when rootElement is set.
      */
     public void setRootNamespace(String rootNamespace) {
         this.rootNamespace = rootNamespace;

@@ -213,6 +213,8 @@ public class Export extends CamelCommand {
     protected ExportRequest toRequest() {
         ExportRequest request = exportOptions.toRequest(files, exportBaseDir);
         request.packaging = this.packaging;
+        // the options given on the command line win over application.properties (CAMEL-28004)
+        request.givenOptions = givenOptions();
         return request;
     }
 

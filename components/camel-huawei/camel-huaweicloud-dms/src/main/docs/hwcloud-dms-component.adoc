@@ -76,7 +76,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 |`CamelHwCloudDmsSubnetId` |`String` | The subnet ID
 
-|`CamelHwCloudDmsAvailableZones` |`List<String>` | The ID of an available zone
+|`CamelHwCloudDmsAvailableZones` |`List<String>` or `String` | The IDs of the availability zones, as a list or as text separated by commas
 
 |`CamelHwCloudDmsProductId` |`String` | The product ID
 

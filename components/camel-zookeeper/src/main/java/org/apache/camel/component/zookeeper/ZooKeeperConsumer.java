@@ -273,13 +273,14 @@ public class ZooKeeperConsumer extends DefaultConsumer {
 
         /**
          * Waits for the backoff, then starts the sequence of operations again on the current connection, which is a new
-         * one when the session of the previous one expired.
+         * one when the session of the previous one expired. When the connection cannot be made within connectTimeout
+         * (the servers are down), it waits for the backoff and tries again, until it connects or the consumer stops.
          *
          * @return true when the sequence was started again
          */
         private boolean backoffAndThenRestart() {
-            try {
-                if (isRunning()) {
+            while (isRunning() && !Thread.currentThread().isInterrupted()) {
+                try {
                     // Use Camel's task API for reconnection backoff delay instead of Thread.sleep()
                     // We use initialDelay for the actual delay, and maxIterations(1) to run once
                     Tasks.backgroundTask()
@@ -294,23 +295,27 @@ public class ZooKeeperConsumer extends DefaultConsumer {
                             .build()
                             .run(getEndpoint().getCamelContext(), () -> true);
 
-                    if (isRunning()) {
-                        connection = zkm.getConnection();
-                        if (!isRunning()) {
-                            // stopped while the connection was created: doStop may already have closed the holder,
-                            // so close the new handle (and its client threads) here, unless the consumer was started
-                            // again and uses it
-                            if (!isRunAllowed()) {
-                                zkm.shutdown();
-                            }
-                            return false;
+                    if (!isRunning()) {
+                        return false;
+                    }
+                    connection = zkm.getConnection();
+                    if (!isRunning()) {
+                        // stopped while the connection was created: doStop may already have closed the holder,
+                        // so close the new handle (and its client threads) here, unless the consumer was started
+                        // again and uses it
+                        if (!isRunAllowed()) {
+                            zkm.shutdown();
                         }
-                        initializeConsumer();
-                        return true;
+                        return false;
+                    }
+                    initializeConsumer();
+                    return true;
+                } catch (Exception e) {
+                    if (isRunning()) {
+                        LOG.warn("Cannot connect to ZooKeeper for the consumer of '{}': {}. Trying again in {} ms.",
+                                configuration.getPath(), e.getMessage(), configuration.getBackoff());
                     }
                 }
-            } catch (Exception e) {
-                // ignore
             }
             return false;
         }

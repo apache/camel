@@ -235,6 +235,9 @@ public class Main {
         }
         if (randomIvGeneratorAlgorithm != null) {
             encryptor.setIvGenerator(new RandomIvGenerator(randomIvGeneratorAlgorithm));
+        } else if (JasyptPropertiesParser.isIvNeeded(algorithm)) {
+            // the same as the properties parser
+            encryptor.setIvGenerator(new RandomIvGenerator());
         }
         if ("encrypt".equals(command)) {
             System.out.println("Encrypted text: " + encryptor.encrypt(input));
