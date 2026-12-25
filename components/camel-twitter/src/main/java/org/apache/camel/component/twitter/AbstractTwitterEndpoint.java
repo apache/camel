@@ -25,6 +25,7 @@ import org.apache.camel.support.DefaultPollingEndpoint;
 /**
  * The base Twitter Endpoint.
  */
+@Deprecated(since = "4.25")
 public abstract class AbstractTwitterEndpoint extends DefaultPollingEndpoint implements TwitterEndpoint {
 
     public static final long DEFAULT_CONSUMER_DELAY = 30 * 1000L;

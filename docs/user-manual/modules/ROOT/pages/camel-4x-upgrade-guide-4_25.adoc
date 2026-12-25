@@ -4697,6 +4697,37 @@ dependencies, using Flink 2.3.1; Camel Flink does not include this connector at 
 Remove `collect=false` from `flink:datastream` URIs. The `collect` option is no longer supported, so leaving it in the
 URI causes an unknown-parameter error.
 
+=== camel-twitter - deprecated
+
+The `camel-twitter` component (`twitter-directmessage`, `twitter-search` and `twitter-timeline`) is deprecated, and
+will be removed in a future release. It uses the twitter4j library, which has had no release since October 2022 and
+supports only version 1.1 of the X API. X lists v1.1 as legacy and recommends
+https://docs.x.com/x-api/fundamentals/versioning[version 2]; since August 2023 many v1.1 endpoints are retired, so the
+search, timeline and direct message endpoints are not expected to work for most users. To use the X API, call
+version 2 with the xref:components::http-component.adoc[HTTP] component and an OAuth 2.0 token.
+
+=== camel-grpc - message headers are sent and received as gRPC metadata
+
+The `grpc` producer now sends the headers of the message as the metadata of the call, and the `grpc` consumer sets the
+metadata of the call as headers, through the new `headerFilterStrategy` option. Before, the producer sent no headers
+and the consumer only set `CamelGrpcMethodName`, `CamelGrpcUserAgent`, `Content-Type` and `CamelGrpcEventType`. The
+default `GrpcHeaderFilterStrategy` filters the headers whose names start with `Camel` or `camel` and the `jwt` and
+`authorization` credentials in both directions, and the `host` and HTTP/1 connection headers on the producer.
+
+A proxy route from a `grpc` consumer to a `grpc` producer now sends the metadata of the client call to the remote
+server. A route that sends large headers can fail the call, as a gRPC server limits the size of the metadata it accepts
+(8 KiB by default for gRPC Java). To keep the previous behaviour, set a strategy that filters all headers:
+
+[source,java]
+----
+DefaultHeaderFilterStrategy noHeaders = new DefaultHeaderFilterStrategy();
+noHeaders.setOutFilterPattern(".*");
+noHeaders.setInFilterPattern(".*");
+context.getRegistry().bind("noHeaders", noHeaders);
+----
+
+and add `headerFilterStrategy=#noHeaders` to the `grpc` endpoints.
+
 === camel-disruptor - concurrentConsumers must be at least 1
 
 A consumer of `camel-disruptor` or `camel-disruptor-vm` with `concurrentConsumers` (or the component
