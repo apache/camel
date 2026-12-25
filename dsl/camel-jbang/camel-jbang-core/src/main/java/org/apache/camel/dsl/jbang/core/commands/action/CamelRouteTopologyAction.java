@@ -135,6 +135,8 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
     ActionTimeoutMixin timeoutOption;
 
     private long pid;
+    // the external endpoints of a topology of source files: a source dump always has them
+    private boolean sourceExternal = true;
 
     @Override
     public Integer doCall() throws Exception {
@@ -165,6 +167,50 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
         return renderTopology(jo);
     }
 
+    /**
+     * Used BY MCP tools
+     *
+     * Renders the topology of the given source files, without looking for a running integration of the same name: as
+     * JSON (the nodes and edges) printed to the printer, as text with a text theme (ascii, unicode) printed to the
+     * printer or written to the output file, or as a PNG image written to the output file.
+     *
+     * @param  sourceFiles        the route source files (YAML, XML, Java, ...)
+     * @param  outputFile         the file to write the text or image to; required for an image theme
+     * @param  theme              ascii, unicode, an image theme (light, dark, transparent or custom), or null for JSON
+     * @param  external           whether to include the external endpoints
+     * @param  errors             whether to draw the error handling in a frame below the routes
+     * @param  description        whether to prefer the route description over the route id
+     * @param  zoom               detailed, compact, bare or fit (text themes); null for detailed
+     * @param  rows               with fit, the rows the topology should fit in; 0 for the default
+     * @param  ignoreLoadingError whether to ignore route loading and compilation errors
+     * @return                    exit code; 0 on success, non-zero otherwise
+     * @throws Exception          if the source cannot be read or the topology cannot be rendered
+     */
+    public Integer renderSourceTopology(
+            List<String> sourceFiles, String outputFile, String theme, boolean external, boolean errors,
+            boolean description, String zoom, int rows, boolean ignoreLoadingError)
+            throws Exception {
+        this.files = new ArrayList<>(sourceFiles);
+        this.output = outputFile;
+        this.theme = theme != null && !theme.isBlank() ? theme : null;
+        this.jsonOutput = this.theme == null;
+        this.sourceExternal = external;
+        this.errors = errors;
+        this.description = description;
+        if (zoom != null && !zoom.isBlank()) {
+            this.zoom = zoom;
+        }
+        // never the height of a terminal: there is none
+        this.rows = rows > 0 ? rows : TopologyText.DEFAULT_FIT_ROWS;
+        this.ignoreLoadingError = ignoreLoadingError;
+        String zoomError = checkZoom();
+        if (zoomError != null) {
+            printer().printErr(zoomError);
+            return CliExitCode.USAGE;
+        }
+        return doCallSource(this.files);
+    }
+
     private int doCallSource(List<String> sourceFiles) throws Exception {
         SourceDump dump = dumpRoutesFromSource(sourceFiles, "route-topology-source-", ignoreLoadingError, compile);
         if (dump == null) {
@@ -183,6 +229,9 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
                                            + " the timeout; try --ignore-loading-error or check the logs)");
             }
 
+            if (!sourceExternal) {
+                jo.remove("externalEndpoints");
+            }
             return renderTopology(jo);
         } finally {
             PathUtils.deleteDirectory(dump.workDir());

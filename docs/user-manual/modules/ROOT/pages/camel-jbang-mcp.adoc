@@ -868,7 +868,7 @@ reported as errors. No value of a property is repeated in `summary`, `notChecked
   no equivalent on the other runtimes.
 |===
 
-=== Route Diagram
+=== Route Diagram and Topology
 
 [cols="1,3",options="header"]
 |===
@@ -880,6 +880,13 @@ reported as errors. No value of a property is repeated in `summary`, `notChecked
   (`compact`, `bare`, `overview`, or `fit` with `rows` for text and `height` for an image) to draw a large route
   smaller, so it fits in an answer. Useful
   for visualizing route structure for review, documentation, or troubleshooting.
+
+| `camel_render_route_topology`
+| Draw the topology of the routes of source files (one or more, or a folder), without running them: which routes
+  call which, and the external systems they consume from and produce to. Returns the nodes and edges as JSON by
+  default, the most reliable form for an agent, a text topology with the `ascii` and `unicode` themes (at a `zoom`
+  level, such as `fit` with `rows`), or writes a PNG with an image theme. `errors` adds the routes reached only on
+  error. For a running integration use `camel_runtime_route_topology`.
 |===
 
 === OpenAPI Contract-First
