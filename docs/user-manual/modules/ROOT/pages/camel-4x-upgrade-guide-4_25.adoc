@@ -4944,3 +4944,9 @@ the endpoint is used as is.
 
 The `proxyHost` option without a `proxyPort` above 0 now fails at startup with an `IllegalArgumentException`. Before,
 the proxy was not used, and IAM was called directly.
+
+=== camel-graphql - the queryFile is read when the endpoint starts
+
+The `queryFile` option of `camel-graphql` is now read when the endpoint starts, not on the first message, and a resource
+that does not exist makes the route fail to start. Before, such a route started, and then every exchange failed with a
+`NullPointerException`. A `queryFile` with a remote prefix, such as `http:`, must now be reachable at startup.
