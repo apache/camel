@@ -11341,13 +11341,7 @@ public class StaticEndpointBuilders {
      * Since: 1.5
      * Maven coordinates: org.apache.camel:camel-jt400
      * 
-     * Syntax: <code>jt400:userID:password@systemName/objectPath</code>
-     * 
-     * Path parameter: userID (required)
-     * The user profile to sign on to the IBM i system with.
-     * 
-     * Path parameter: password (required)
-     * The password of the user profile.
+     * Syntax: <code>jt400:systemName/objectPath</code>
      * 
      * Path parameter: systemName (required)
      * The host name or IP address of the IBM i system.
@@ -11359,7 +11353,7 @@ public class StaticEndpointBuilders {
      * .MSGQ a message queue, .PGM a program call and .SRVPGM a service program
      * call. A program or service program call is a producer only.
      * 
-     * @param path userID:password@systemName/objectPath
+     * @param path systemName/objectPath
      * @return the dsl builder
      */
     public static Jt400EndpointBuilderFactory.Jt400EndpointBuilder jt400(String path) {
@@ -11375,13 +11369,7 @@ public class StaticEndpointBuilders {
      * Since: 1.5
      * Maven coordinates: org.apache.camel:camel-jt400
      * 
-     * Syntax: <code>jt400:userID:password@systemName/objectPath</code>
-     * 
-     * Path parameter: userID (required)
-     * The user profile to sign on to the IBM i system with.
-     * 
-     * Path parameter: password (required)
-     * The password of the user profile.
+     * Syntax: <code>jt400:systemName/objectPath</code>
      * 
      * Path parameter: systemName (required)
      * The host name or IP address of the IBM i system.
@@ -11395,7 +11383,7 @@ public class StaticEndpointBuilders {
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
-     * @param path userID:password@systemName/objectPath
+     * @param path systemName/objectPath
      * @return the dsl builder
      */
     public static Jt400EndpointBuilderFactory.Jt400EndpointBuilder jt400(String componentName, String path) {

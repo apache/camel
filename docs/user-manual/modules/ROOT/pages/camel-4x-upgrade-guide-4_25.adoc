@@ -4692,6 +4692,12 @@ the producer does. Before, the consumer ignored the option and always used `BINA
 `exchangeProtocol=BINARY` (the default) to keep serving binary clients. With `negotiationType=SSL`, `compressionType=ZLIB`
 or `exchangeProtocol=SJSON` the consumer still uses `BINARY`.
 
+=== camel-jt400 - the component no longer closes the connection pool set on it
+
+When a connection pool is set on the jt400 component (the `connectionPool` component option), the component no
+longer closes it when it shuts down: the application that created the pool closes it. The default pool that the
+component creates when the option is not set is still closed by the component.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
