@@ -4994,3 +4994,9 @@ the port to the URI, such as `coap://0.0.0.0:5684/sensors`, to keep it on 5684.
 
 The `configurationFile` of the component no longer replaces the JVM-wide standard configuration of Californium
 (`Configuration.getStandard()`): it is only used by the servers and clients that the component creates.
+
+=== camel-exec - an invalid exitValues fails at startup
+
+An `exitValues` option that is not a comma-separated list of integers now fails the endpoint at startup. Before, the
+endpoint started and every message failed with a `NumberFormatException`. Spaces around the values are allowed now,
+for example `exitValues=0, 1`.
