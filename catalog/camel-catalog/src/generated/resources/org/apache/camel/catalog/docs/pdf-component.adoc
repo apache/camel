@@ -119,7 +119,8 @@ The `font` option selects one of the 14 standard fonts of PDF (default `HELVETIC
 the document. All of them except `SYMBOL` and `ZAPF_DINGBATS` cover only the Western European Latin characters of
 `WinAnsiEncoding` (Windows-1252); `SYMBOL` has Greek letters and mathematical symbols, and `ZAPF_DINGBATS` has dingbats.
 A character the font does not have, such as Cyrillic, Chinese or an emoji, fails the `create` or `append` operation
-with an `IllegalArgumentException` that names the character.
+with an `IllegalArgumentException` that names the character. An unknown `font` name fails when the `create` or
+`append` endpoint is created.
 
 To write such characters, set the `fontFile` option to a TrueType font file (`.ttf`) that has them. The font file is
 loaded as a resource when the endpoint is created, so it can be prefixed with `classpath:` (the default), `file:` or

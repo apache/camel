@@ -41,6 +41,8 @@ public class HiveMQEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "port": target.getConfiguration().setPort(property(camelContext, int.class, value)); return true;
         case "qos": target.getConfiguration().setQos(property(camelContext, com.hivemq.client.mqtt.datatypes.MqttQos.class, value)); return true;
         case "retained": target.getConfiguration().setRetained(property(camelContext, boolean.class, value)); return true;
+        case "sessionexpiryinterval":
+        case "sessionExpiryInterval": target.getConfiguration().setSessionExpiryInterval(property(camelContext, long.class, value)); return true;
         case "ssl": target.getConfiguration().setSsl(property(camelContext, boolean.class, value)); return true;
         case "username": target.getConfiguration().setUsername(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
@@ -71,6 +73,8 @@ public class HiveMQEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "port": return int.class;
         case "qos": return com.hivemq.client.mqtt.datatypes.MqttQos.class;
         case "retained": return boolean.class;
+        case "sessionexpiryinterval":
+        case "sessionExpiryInterval": return long.class;
         case "ssl": return boolean.class;
         case "username": return java.lang.String.class;
         default: return null;
@@ -102,6 +106,8 @@ public class HiveMQEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "port": return target.getConfiguration().getPort();
         case "qos": return target.getConfiguration().getQos();
         case "retained": return target.getConfiguration().isRetained();
+        case "sessionexpiryinterval":
+        case "sessionExpiryInterval": return target.getConfiguration().getSessionExpiryInterval();
         case "ssl": return target.getConfiguration().isSsl();
         case "username": return target.getConfiguration().getUsername();
         default: return null;

@@ -1,0 +1,35 @@
+{
+  "transformer": {
+    "kind": "transformer",
+    "name": "salesforce:application-json",
+    "title": "Salesforce (Application Json)",
+    "description": "Transforms Salesforce DTO payloads to JSON",
+    "deprecated": false,
+    "javaType": "org.apache.camel.component.salesforce.transform.SalesforceJsonDataTypeTransformer",
+    "groupId": "org.apache.camel",
+    "artifactId": "camel-salesforce",
+    "version": "4.25.0-SNAPSHOT"
+  },
+  "bodyTypes": {
+    "transformerIn": {
+      "carriers": [
+        "text",
+        "bytes",
+        "stream",
+        "list",
+        "map",
+        "pojo"
+      ],
+      "description": "A Salesforce DTO, a List or Iterable of DTOs or values, a Map, a String, a byte array or an InputStream"
+    },
+    "transformerOut": {
+      "carriers": [
+        "text"
+      ],
+      "javaType": "java.lang.String",
+      "format": "json",
+      "description": "JSON as a String, with the Content-Type application\/json"
+    }
+  }
+}
+

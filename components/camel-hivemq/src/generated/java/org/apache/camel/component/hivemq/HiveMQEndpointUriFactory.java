@@ -23,7 +23,7 @@ public class HiveMQEndpointUriFactory extends org.apache.camel.support.component
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(16);
+        Set<String> props = new HashSet<>(17);
         props.add("bridgeErrorHandler");
         props.add("cleanStart");
         props.add("clientId");
@@ -37,6 +37,7 @@ public class HiveMQEndpointUriFactory extends org.apache.camel.support.component
         props.add("port");
         props.add("qos");
         props.add("retained");
+        props.add("sessionExpiryInterval");
         props.add("ssl");
         props.add("topic");
         props.add("username");

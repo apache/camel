@@ -93,8 +93,10 @@ public interface CouchbaseEndpointBuilderFactory {
         /**
          * The name of the scope of the collection option. When not set, the
          * default scope. The consumer also runs its SQL++ queries on this
-         * scope. Without the collection option the documents are read from and
-         * written to the default collection of the bucket, whatever the scope.
+         * scope. When scope is set, collection must be set too for the
+         * producer, and for the consumer when it reads (fullDocument=true) or
+         * removes (consumerProcessedStrategy=delete) documents: it fails to
+         * start otherwise.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -110,8 +112,10 @@ public interface CouchbaseEndpointBuilderFactory {
         /**
          * What the consumer does with a document after its message is
          * processed: delete removes it from the collection when the exchange
-         * completes (a failed exchange keeps it for the next poll); none and
-         * filter leave it in place, so the next poll reads it again.
+         * completes (a failed exchange keeps it for the next poll); none leaves
+         * it in place, so the next poll reads it again. filter does not filter
+         * anything: it behaves as none. The value is not case sensitive;
+         * another value fails when the consumer is created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1243,16 +1247,16 @@ public interface CouchbaseEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds of CCB_GET and of the read of a document
-         * by the consumer. It is also the shortest timeout of CCB_PUT, CCB_DEL
-         * and the remove of the consumer (see producerRetryAttempts). A value
-         * other than 2500 also sets the SQL++ query timeout of the SDK; with
-         * 2500 the SDK default of 75 seconds applies. View queries always use
-         * the SDK default.
+         * The timeout in milliseconds of the SQL++ queries and the view queries
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 2500
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
@@ -1263,16 +1267,16 @@ public interface CouchbaseEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds of CCB_GET and of the read of a document
-         * by the consumer. It is also the shortest timeout of CCB_PUT, CCB_DEL
-         * and the remove of the consumer (see producerRetryAttempts). A value
-         * other than 2500 also sets the SQL++ query timeout of the SDK; with
-         * 2500 the SDK default of 75 seconds applies. View queries always use
-         * the SDK default.
+         * The timeout in milliseconds of the SQL++ queries and the view queries
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 2500
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
@@ -1343,8 +1347,10 @@ public interface CouchbaseEndpointBuilderFactory {
         /**
          * The name of the scope of the collection option. When not set, the
          * default scope. The consumer also runs its SQL++ queries on this
-         * scope. Without the collection option the documents are read from and
-         * written to the default collection of the bucket, whatever the scope.
+         * scope. When scope is set, collection must be set too for the
+         * producer, and for the consumer when it reads (fullDocument=true) or
+         * removes (consumerProcessedStrategy=delete) documents: it fails to
+         * start otherwise.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1746,16 +1752,16 @@ public interface CouchbaseEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds of CCB_GET and of the read of a document
-         * by the consumer. It is also the shortest timeout of CCB_PUT, CCB_DEL
-         * and the remove of the consumer (see producerRetryAttempts). A value
-         * other than 2500 also sets the SQL++ query timeout of the SDK; with
-         * 2500 the SDK default of 75 seconds applies. View queries always use
-         * the SDK default.
+         * The timeout in milliseconds of the SQL++ queries and the view queries
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 2500
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
@@ -1766,16 +1772,16 @@ public interface CouchbaseEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds of CCB_GET and of the read of a document
-         * by the consumer. It is also the shortest timeout of CCB_PUT, CCB_DEL
-         * and the remove of the consumer (see producerRetryAttempts). A value
-         * other than 2500 also sets the SQL++ query timeout of the SDK; with
-         * 2500 the SDK default of 75 seconds applies. View queries always use
-         * the SDK default.
+         * The timeout in milliseconds of the SQL++ queries and the view queries
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 2500
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
@@ -1847,8 +1853,10 @@ public interface CouchbaseEndpointBuilderFactory {
         /**
          * The name of the scope of the collection option. When not set, the
          * default scope. The consumer also runs its SQL++ queries on this
-         * scope. Without the collection option the documents are read from and
-         * written to the default collection of the bucket, whatever the scope.
+         * scope. When scope is set, collection must be set too for the
+         * producer, and for the consumer when it reads (fullDocument=true) or
+         * removes (consumerProcessedStrategy=delete) documents: it fails to
+         * start otherwise.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1969,16 +1977,16 @@ public interface CouchbaseEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds of CCB_GET and of the read of a document
-         * by the consumer. It is also the shortest timeout of CCB_PUT, CCB_DEL
-         * and the remove of the consumer (see producerRetryAttempts). A value
-         * other than 2500 also sets the SQL++ query timeout of the SDK; with
-         * 2500 the SDK default of 75 seconds applies. View queries always use
-         * the SDK default.
+         * The timeout in milliseconds of the SQL++ queries and the view queries
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 2500
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
@@ -1989,16 +1997,16 @@ public interface CouchbaseEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds of CCB_GET and of the read of a document
-         * by the consumer. It is also the shortest timeout of CCB_PUT, CCB_DEL
-         * and the remove of the consumer (see producerRetryAttempts). A value
-         * other than 2500 also sets the SQL++ query timeout of the SDK; with
-         * 2500 the SDK default of 75 seconds applies. View queries always use
-         * the SDK default.
+         * The timeout in milliseconds of the SQL++ queries and the view queries
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 2500
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
@@ -2146,7 +2154,7 @@ public interface CouchbaseEndpointBuilderFactory {
          * The expiry of the document that CCB_PUT stores, in seconds. 0, the
          * default, means the document does not expire.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code Integer} type.
          * 
          * Group: producer
          * 

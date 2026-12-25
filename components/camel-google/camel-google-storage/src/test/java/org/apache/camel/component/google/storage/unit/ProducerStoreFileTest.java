@@ -16,13 +16,16 @@
  */
 package org.apache.camel.component.google.storage.unit;
 
+import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Map;
 
 import com.google.cloud.storage.Blob;
 import org.apache.camel.EndpointInject;
@@ -36,6 +39,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ProducerStoreFileTest extends GoogleCloudStorageBaseTest {
@@ -73,7 +77,7 @@ public class ProducerStoreFileTest extends GoogleCloudStorageBaseTest {
         Blob fileBlob = storeFileExchange.getMessage().getBody(Blob.class);
         assertNotNull(fileBlob);
         assertEquals(FILE_NAME, fileBlob.getName());
-        assertEquals(Files.size(filePath), Long.valueOf(fileBlob.getMetadata().get("Content-Length")));
+        assertNoContentLengthMetadata(fileBlob);
         byte[] blobContents = fileBlob.getContent();
         assertNotNull(blobContents);
         assertEquals(Files.readString(filePath), new String(blobContents));
@@ -93,7 +97,7 @@ public class ProducerStoreFileTest extends GoogleCloudStorageBaseTest {
         Blob fileBlob = storeFileExchange.getMessage().getBody(Blob.class);
         assertNotNull(fileBlob);
         assertEquals(FILE_NAME, fileBlob.getName());
-        assertEquals(Files.size(filePath), Long.valueOf(fileBlob.getMetadata().get("Content-Length")));
+        assertNoContentLengthMetadata(fileBlob);
         byte[] blobContents = fileBlob.getContent();
         assertNotNull(blobContents);
         assertEquals(Files.readString(filePath), new String(blobContents));
@@ -112,9 +116,33 @@ public class ProducerStoreFileTest extends GoogleCloudStorageBaseTest {
         Blob fileBlob = storeFileExchange.getMessage().getBody(Blob.class);
         assertNotNull(fileBlob);
         assertEquals(FILE_NAME, fileBlob.getName());
-        assertEquals(payload.length, Integer.valueOf(fileBlob.getMetadata().get("Content-Length")));
+        assertNoContentLengthMetadata(fileBlob);
         byte[] blobContents = fileBlob.getContent();
         assertTrue(Arrays.equals(payload, blobContents));
+    }
+
+    @Test
+    public void testStoreFromStreamOfUnknownLength() {
+        byte[] payload = "A stream that does not know its length".getBytes();
+        // not a ByteArrayInputStream, so the length of the content is not known up front
+        InputStream stream = new BufferedInputStream(new ByteArrayInputStream(payload));
+        Exchange storeFileExchange = template.request("direct:fromFile", exchange -> {
+            exchange.getIn().setHeader(GoogleCloudStorageConstants.OBJECT_NAME, "unknownLength.txt");
+            exchange.getIn().setBody(stream);
+        });
+        assertNotNull(storeFileExchange);
+        assertNull(storeFileExchange.getException());
+        Blob fileBlob = storeFileExchange.getMessage().getBody(Blob.class);
+        assertNotNull(fileBlob);
+        assertNoContentLengthMetadata(fileBlob);
+        assertEquals(payload.length, fileBlob.getSize());
+        assertTrue(Arrays.equals(payload, fileBlob.getContent()));
+    }
+
+    private static void assertNoContentLengthMetadata(Blob blob) {
+        Map<String, String> metadata = blob.getMetadata();
+        assertTrue(metadata == null || !metadata.containsKey("Content-Length"),
+                "the object must not have a custom Content-Length metadata entry: " + metadata);
     }
 
     @Test

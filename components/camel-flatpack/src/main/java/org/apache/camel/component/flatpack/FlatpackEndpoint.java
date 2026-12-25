@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.Charset;
 import java.nio.file.Path;
 
 import net.sf.flatpack.DataSet;
@@ -95,16 +96,15 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
     private boolean splitRows = true;
     @UriParam(description = "Whether a line that is shorter than the mapping defines is padded instead of being a parse"
                             + " error: a fixed-length line is padded with spaces to the record length, and a delimited line"
-                            + " gets empty values for the missing columns. On a parse error the producer fails with a"
-                            + " FlatpackException before it sends any row. Enabling it also sets ignoreParseWarnings of the"
-                            + " FlatPack parser, so a delimited line with an odd number of text qualifiers is then left out"
-                            + " without failing.")
+                            + " gets empty values for the missing columns. On a parse error, or a line that FlatPack leaves"
+                            + " out, such as a delimited line with an odd number of text qualifiers, the producer fails"
+                            + " with a FlatpackException before it sends any row.")
     private boolean allowShortLines;
     @UriParam(description = "Whether a line that is longer than the mapping defines is truncated instead of being a parse"
                             + " error: a fixed-length line is cut to the record length, and the extra columns of a"
-                            + " delimited line are dropped. On a parse error the producer fails with a FlatpackException"
-                            + " before it sends any row. Enabling it also sets ignoreParseWarnings of the FlatPack parser,"
-                            + " so a delimited line with an odd number of text qualifiers is then left out without failing.")
+                            + " delimited line are dropped. On a parse error, or a line that FlatPack leaves out, such as"
+                            + " a delimited line with an odd number of text qualifiers, the producer fails with a"
+                            + " FlatpackException before it sends any row.")
     private boolean ignoreExtraColumns;
 
     // delimited
@@ -160,58 +160,67 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
     }
 
     public Parser createParser(Exchange exchange) throws Exception {
-        Reader bodyReader = null;
-        try {
-            if (FlatpackType.fixed == type) {
-                bodyReader = getBodyReader(exchange);
-                return createFixedParser(resourceUri, bodyReader);
-            } else {
-                return createDelimitedParser(exchange);
+        if (FlatpackType.fixed == type) {
+            Reader bodyReader = getBodyReader(exchange);
+            try {
+                return createFixedParser(resourceUri, bodyReader, ExchangeHelper.getCharsetName(exchange));
+            } catch (Exception e) {
+                // must close reader in case of some exception
+                IOHelper.close(bodyReader);
+                throw e;
             }
-        } catch (Exception e) {
-            // must close reader in case of some exception
-            IOHelper.close(bodyReader);
-            throw e;
+        } else {
+            return createDelimitedParser(exchange);
         }
     }
 
+    /**
+     * @deprecated use {@link #createParser(Exchange)}, which reads the mapping with the charset of the exchange
+     */
+    @Deprecated
     protected Parser createFixedParser(String resourceUri, Reader bodyReader) throws IOException {
+        return createFixedParser(resourceUri, bodyReader, Charset.defaultCharset().name());
+    }
+
+    private Parser createFixedParser(String resourceUri, Reader bodyReader, String charsetName) throws IOException {
         InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), resourceUri);
-        InputStreamReader reader = new InputStreamReader(is);
+        // the mapping is read with the same charset as the mapping of delimited data
+        InputStreamReader reader = new InputStreamReader(is, charsetName);
         Parser parser = getParserFactory().newFixedLengthParser(reader, bodyReader);
-        if (isAllowShortLines()) {
-            parser.setHandlingShortLines(true);
-            parser.setIgnoreParseWarnings(true);
-        }
-        if (isIgnoreExtraColumns()) {
-            parser.setIgnoreExtraColumns(true);
-            parser.setIgnoreParseWarnings(true);
-        }
+        configureParser(parser);
         return parser;
     }
 
     public Parser createDelimitedParser(Exchange exchange) throws InvalidPayloadException, IOException {
         Reader bodyReader = getBodyReader(exchange);
-
-        Parser parser;
-        if (ObjectHelper.isEmpty(getResourceUri())) {
-            parser = getParserFactory().newDelimitedParser(bodyReader, delimiter, textQualifier);
-        } else {
-            InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), resourceUri);
-            InputStreamReader reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
-            parser = getParserFactory().newDelimitedParser(reader, bodyReader, delimiter, textQualifier, ignoreFirstRecord);
+        try {
+            Parser parser;
+            if (ObjectHelper.isEmpty(getResourceUri())) {
+                parser = getParserFactory().newDelimitedParser(bodyReader, delimiter, textQualifier);
+            } else {
+                InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), resourceUri);
+                InputStreamReader reader = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
+                parser = getParserFactory().newDelimitedParser(reader, bodyReader, delimiter, textQualifier,
+                        ignoreFirstRecord);
+            }
+            configureParser(parser);
+            return parser;
+        } catch (IOException | RuntimeException e) {
+            // must close reader in case of some exception, such as a missing mapping
+            IOHelper.close(bodyReader);
+            throw e;
         }
+    }
 
+    private void configureParser(Parser parser) {
+        // ignoreParseWarnings is not set, as it would hide every warning, such as a delimited line with an odd number
+        // of text qualifiers that FlatPack leaves out; the producer accepts the warnings of padded and truncated lines
         if (isAllowShortLines()) {
             parser.setHandlingShortLines(true);
-            parser.setIgnoreParseWarnings(true);
         }
         if (isIgnoreExtraColumns()) {
             parser.setIgnoreExtraColumns(true);
-            parser.setIgnoreParseWarnings(true);
         }
-
-        return parser;
     }
 
     private static Reader getBodyReader(Exchange exchange) throws InvalidPayloadException {
@@ -268,9 +277,8 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
     /**
      * Whether a line that is shorter than the mapping defines is padded instead of being a parse error: a fixed-length
      * line is padded with spaces to the record length, and a delimited line gets empty values for the missing columns.
-     * On a parse error the producer fails with a FlatpackException before it sends any row. Enabling it also sets
-     * ignoreParseWarnings of the FlatPack parser, so a delimited line with an odd number of text qualifiers is then
-     * left out without failing.
+     * On a parse error, or a line that FlatPack leaves out, such as a delimited line with an odd number of text
+     * qualifiers, the producer fails with a FlatpackException before it sends any row.
      */
     public void setAllowShortLines(boolean allowShortLines) {
         this.allowShortLines = allowShortLines;
@@ -279,9 +287,8 @@ public class FlatpackEndpoint extends DefaultPollingEndpoint {
     /**
      * Whether a line that is longer than the mapping defines is truncated instead of being a parse error: a
      * fixed-length line is cut to the record length, and the extra columns of a delimited line are dropped. On a parse
-     * error the producer fails with a FlatpackException before it sends any row. Enabling it also sets
-     * ignoreParseWarnings of the FlatPack parser, so a delimited line with an odd number of text qualifiers is then
-     * left out without failing.
+     * error, or a line that FlatPack leaves out, such as a delimited line with an odd number of text qualifiers, the
+     * producer fails with a FlatpackException before it sends any row.
      */
     public void setIgnoreExtraColumns(boolean ignoreExtraColumns) {
         this.ignoreExtraColumns = ignoreExtraColumns;

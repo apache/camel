@@ -165,6 +165,24 @@ class ZooKeeperProducerTest extends CamelTestSupport {
     }
 
     @Test
+    void unknownCreateModeHeaderFailsAndCreatesNoNode() throws Exception {
+        Exchange exchange = send(ExchangePattern.InOnly, uri(MISSING) + "?create=true", "two",
+                Map.of(ZooKeeperMessage.ZOOKEEPER_CREATE_MODE, "DOESNOTEXIST"));
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertNull(client.exists(MISSING, false), "a znode was created with an unknown create mode");
+    }
+
+    @Test
+    void createModeHeaderIsUsed() throws Exception {
+        Exchange exchange = send(ExchangePattern.InOnly, uri(MISSING) + "?create=true", "two",
+                Map.of(ZooKeeperMessage.ZOOKEEPER_CREATE_MODE, "PERSISTENT"));
+
+        assertNull(exchange.getException());
+        assertEquals(0, client.exists(MISSING, false).getEphemeralOwner(), "the znode must be PERSISTENT");
+    }
+
+    @Test
     void inOnlyDeleteOfMissingNodeFails() {
         Exchange exchange = send(ExchangePattern.InOnly, uri(MISSING), "two", delete());
 
