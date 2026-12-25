@@ -4707,6 +4707,12 @@ it again.
 An endpoint without a `cosClient` now fails to start when `endpointUrl` is not set. Before, the client looked up an
 AWS region instead, and failed with "Unable to find a region" or sent the requests to AWS.
 
+=== camel-jslt - the CamelJsltString header is removed after use
+
+The producer now removes the `CamelJsltString` header after it has used it (with `allowTemplateFromHeader=true`),
+as it already did with `CamelJsltResourceUri`, and as the other template components do with their template header.
+Set the header again if a later step of the route needs it.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
