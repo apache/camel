@@ -156,14 +156,14 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
             throw new IllegalArgumentException("domain must not be blank");
         }
 
-        client = getComponent().acquireOrRegister(domain, explicitProviderOptionValues(), this::resolveProvider);
+        client = getComponent().acquireOrRegister(this, domain, explicitProviderOptionValues(), this::resolveProvider);
     }
 
     @Override
     protected void doStop() throws Exception {
         if (client != null) {
             client = null;
-            getComponent().unregisterEndpoint(domain);
+            getComponent().unregisterEndpoint(this, domain);
         }
         super.doStop();
     }
@@ -223,6 +223,8 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         if (c == null) {
             throw new IllegalStateException("OpenFeature endpoint is not started");
         }
+        // after the routes of the domain were added again, the provider is created at the first evaluation
+        getComponent().ensureProvider(domain);
 
         if (isBooleanEvaluation(evaluationType)) {
             boolean defaultVal = Boolean.parseBoolean(configuration.getDefaultValue());

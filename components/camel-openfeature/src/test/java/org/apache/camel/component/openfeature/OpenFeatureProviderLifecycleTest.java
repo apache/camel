@@ -102,13 +102,13 @@ class OpenFeatureProviderLifecycleTest {
             context.start();
             OpenFeatureComponent component = context.getComponent("openfeature", OpenFeatureComponent.class);
 
-            component.acquireOrRegister("restart", Map.of(),
+            component.acquireOrRegister(new Object(), "restart", Map.of(),
                     options -> new OpenFeatureComponent.ProviderRegistration(provider, false));
             component.stop();
             assertThat(provider.shutdown).hasValue(0);
 
             component.start();
-            assertThat(component.acquireOrRegister("restart", Map.of(),
+            assertThat(component.acquireOrRegister(new Object(), "restart", Map.of(),
                     options -> new OpenFeatureComponent.ProviderRegistration(provider, false))
                     .getBooleanValue("feature-x", false)).isTrue();
             component.stop();
@@ -124,7 +124,7 @@ class OpenFeatureProviderLifecycleTest {
             context.start();
             OpenFeatureComponent component = context.getComponent("openfeature", OpenFeatureComponent.class);
 
-            component.acquireOrRegister("created", Map.of(),
+            component.acquireOrRegister(new Object(), "created", Map.of(),
                     options -> new OpenFeatureComponent.ProviderRegistration(created, true));
             component.stop();
             assertThat(created.shutdown.get()).isPositive();

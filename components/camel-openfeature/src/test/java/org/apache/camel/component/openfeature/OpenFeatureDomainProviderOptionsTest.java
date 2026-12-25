@@ -132,11 +132,13 @@ class OpenFeatureDomainProviderOptionsTest {
                 }
             });
 
-            // the new endpoint gets its own options (another deadline, no host), not those of the removed endpoint
+            // the provider is created at the first evaluation, from the options of the new endpoint (another deadline,
+            // no host), not those of the removed endpoint
+            assertThat(component(context).providerOptions("checkout")).isNull();
+            assertThat(context.createProducerTemplate().requestBody("direct:creator", "ignored")).isEqualTo(true);
             assertThat(component(context).providerOptions("checkout"))
                     .containsEntry("deadline", "4000")
                     .containsEntry("host", null);
-            assertThat(context.createProducerTemplate().requestBody("direct:creator", "ignored")).isEqualTo(true);
         }
     }
 
@@ -171,21 +173,27 @@ class OpenFeatureDomainProviderOptionsTest {
         String a = "openfeature:checkout?flagKey=enrichment-enabled&deadline=1000&flagsResource=" + FLAGS_RESOURCE;
         String b = "openfeature:checkout?flagKey=disabled-flag";
         try (CamelContext context = startTwoRoutes(a, b)) {
-            // the endpoint without options is created (and started) first, and uses the options of the removed
-            // endpoints of the domain until the endpoint with the options is added again
+            // the endpoint without options is created (and started) first: the provider is created at the first
+            // evaluation, with the options of both endpoints
             reloadBFirst(context, a, b);
-            assertThat(component(context).providerOptions("checkout"))
-                    .containsEntry("deadline", "1000")
-                    .containsEntry("flagsResource", FLAGS_RESOURCE);
+            assertThat(context.createProducerTemplate().requestBody("direct:b", "ignored")).isEqualTo(false);
             assertThat(context.createProducerTemplate().requestBody("direct:a", "ignored")).isEqualTo(true);
-            assertThat(context.createProducerTemplate().requestBody("direct:b", "ignored")).isEqualTo(false);
-
-            // and again
-            reloadBFirst(context, a, b);
             assertThat(component(context).providerOptions("checkout"))
                     .containsEntry("deadline", "1000")
                     .containsEntry("flagsResource", FLAGS_RESOURCE);
+
+            // and again, with the other route first
+            new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:a").routeId("a").to(a);
+                    from("direct:b").routeId("b").to(b);
+                }
+            }.updateRoutesToCamelContext(context);
             assertThat(context.createProducerTemplate().requestBody("direct:b", "ignored")).isEqualTo(false);
+            assertThat(component(context).providerOptions("checkout"))
+                    .containsEntry("deadline", "1000")
+                    .containsEntry("flagsResource", FLAGS_RESOURCE);
         }
     }
 
@@ -209,33 +217,31 @@ class OpenFeatureDomainProviderOptionsTest {
             context.start();
 
             routes.updateRoutesToCamelContext(context);
+            assertThat(context.createProducerTemplate().requestBody("direct:language", "ignored")).isEqualTo("enabled");
+            assertThat(context.createProducerTemplate().requestBody("direct:endpoint", "ignored")).isEqualTo(true);
             assertThat(component(context).providerOptions("flags"))
                     .containsEntry("deadline", "5000")
                     .containsEntry("flagsResource", FLAGS_RESOURCE);
-            assertThat(context.createProducerTemplate().requestBody("direct:language", "ignored")).isEqualTo("enabled");
-            assertThat(context.createProducerTemplate().requestBody("direct:endpoint", "ignored")).isEqualTo(true);
         }
     }
 
     @Test
-    void testReloadWithChangedOptionsReplacesProvider() throws Exception {
+    void testReloadWithChangedOptions() throws Exception {
         String b = "openfeature:checkout?flagKey=disabled-flag";
         try (CamelContext context = startTwoRoutes(
                 "openfeature:checkout?flagKey=enrichment-enabled&deadline=1000&flagsResource=" + FLAGS_RESOURCE, b)) {
             assertThat(context.createProducerTemplate().requestBody("direct:b", "ignored")).isEqualTo(false);
 
-            // a now sets inline flags (where disabled-flag is enabled) and another deadline: b, created first, gets a
-            // provider from the old options, which is replaced when a is added
+            // a now sets inline flags (where disabled-flag is enabled) and another deadline, and b is added first
             String flags = "{\"flags\":{\"disabled-flag\":{\"state\":\"ENABLED\",\"variants\":{\"on\":true,"
                            + "\"off\":false},\"defaultVariant\":\"on\"}}}";
             reloadBFirst(context, "openfeature:checkout?flagKey=disabled-flag&deadline=2000&flags=" + flags, b);
+            assertThat(context.createProducerTemplate().requestBody("direct:b", "ignored")).isEqualTo(true);
+            assertThat(context.createProducerTemplate().requestBody("direct:a", "ignored")).isEqualTo(true);
             assertThat(component(context).providerOptions("checkout"))
                     .containsEntry("deadline", "2000")
                     .containsEntry("flagsResource", null)
                     .containsKey("flags");
-            // the endpoint of b uses the new provider
-            assertThat(context.createProducerTemplate().requestBody("direct:b", "ignored")).isEqualTo(true);
-            assertThat(context.createProducerTemplate().requestBody("direct:a", "ignored")).isEqualTo(true);
         }
     }
 
@@ -245,12 +251,43 @@ class OpenFeatureDomainProviderOptionsTest {
         try (CamelContext context = startTwoRoutes(
                 "openfeature:checkout?flagKey=enrichment-enabled&deadline=1000&flagsResource=" + FLAGS_RESOURCE, b)) {
             reloadBFirst(context, "openfeature:checkout?flagKey=enrichment-enabled&flagsResource=" + FLAGS_RESOURCE, b);
+            assertThat(context.createProducerTemplate().requestBody("direct:b", "ignored")).isEqualTo(false);
+            assertThat(context.createProducerTemplate().requestBody("direct:a", "ignored")).isEqualTo(true);
             // no endpoint of the domain sets deadline any longer
             assertThat(component(context).providerOptions("checkout"))
                     .containsEntry("deadline", "500")
                     .containsEntry("flagsResource", FLAGS_RESOURCE);
+        }
+    }
+
+    @Test
+    void testReloadWithProviderFromComponentConfiguration() throws Exception {
+        String b = "openfeature:checkout?flagKey=disabled-flag";
+        try (CamelContext context = new DefaultCamelContext()) {
+            // no endpoint sets a provider option: the provider comes from the component configuration
+            component(context).getConfiguration().setFlagsResource(FLAGS_RESOURCE);
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:a").routeId("a").to("openfeature:checkout?flagKey=enrichment-enabled");
+                    from("direct:b").routeId("b").to(b);
+                }
+            });
+            context.start();
             assertThat(context.createProducerTemplate().requestBody("direct:a", "ignored")).isEqualTo(true);
+
+            // a now sets a deadline, and b is added first
+            reloadBFirst(context, "openfeature:checkout?flagKey=enrichment-enabled&deadline=2000", b);
             assertThat(context.createProducerTemplate().requestBody("direct:b", "ignored")).isEqualTo(false);
+            assertThat(context.createProducerTemplate().requestBody("direct:a", "ignored")).isEqualTo(true);
+            assertThat(component(context).providerOptions("checkout"))
+                    .containsEntry("deadline", "2000")
+                    .containsEntry("flagsResource", FLAGS_RESOURCE);
+
+            // and a no longer sets it
+            reloadBFirst(context, "openfeature:checkout?flagKey=enrichment-enabled", b);
+            assertThat(context.createProducerTemplate().requestBody("direct:a", "ignored")).isEqualTo(true);
+            assertThat(component(context).providerOptions("checkout")).containsEntry("deadline", "500");
         }
     }
 
@@ -267,6 +304,66 @@ class OpenFeatureDomainProviderOptionsTest {
                     .hasMessage("Domain checkout: another endpoint of the domain sets deadline=2000, and this endpoint"
                                 + " sets deadline=1000. The endpoints of a domain share one provider: use another domain"
                                 + " for a different provider.");
+        }
+    }
+
+    @Test
+    void testDynamicEndpointAfterReloadWithDifferentOptionFails() throws Exception {
+        String a = "openfeature:checkout?flagKey=enrichment-enabled&flagsResource=" + FLAGS_RESOURCE;
+        try (CamelContext context = new DefaultCamelContext()) {
+            RouteBuilder routes = new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:a").routeId("a").to(a);
+                    from("direct:dynamic").routeId("dynamic")
+                            .toD("openfeature:checkout?flagKey=enrichment-enabled&deadline=${header.deadline}");
+                }
+            };
+            context.addRoutes(routes);
+            context.start();
+            routes.updateRoutesToCamelContext(context);
+
+            // the endpoint of toD is not created by a route: it creates the provider of the domain from the routes,
+            // as no flag was evaluated since the reload, and is checked against it, as before any reload
+            assertThatThrownBy(() -> context.createProducerTemplate().requestBodyAndHeader("direct:dynamic", "ignored",
+                    "deadline", "2000"))
+                    .rootCause()
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Domain checkout already uses a provider created with deadline=500; this endpoint sets"
+                                + " deadline=2000. Use another domain for a different provider.");
+            assertThat(component(context).providerOptions("checkout")).containsEntry("deadline", "500");
+            assertThat(context.createProducerTemplate().requestBodyAndHeader("direct:dynamic", "ignored", "deadline",
+                    "500")).isEqualTo(true);
+            assertThat(context.createProducerTemplate().requestBody("direct:a", "ignored")).isEqualTo(true);
+        }
+    }
+
+    @Test
+    void testRoutesAddedAgainOneAtATimeWithChangedOption() throws Exception {
+        try (CamelContext context = startTwoRoutes(
+                "openfeature:checkout?flagKey=enrichment-enabled&deadline=1000&flagsResource=" + FLAGS_RESOURCE,
+                "openfeature:checkout?flagKey=disabled-flag&deadline=1000")) {
+            // remove both routes, add b back with another deadline, then a with the same one
+            for (String id : new String[] { "a", "b" }) {
+                context.getRouteController().stopRoute(id);
+                context.removeRoute(id);
+            }
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:b").routeId("b").to("openfeature:checkout?flagKey=disabled-flag&deadline=2000");
+                }
+            });
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:a").routeId("a")
+                            .to("openfeature:checkout?flagKey=enrichment-enabled&deadline=2000&flagsResource="
+                                + FLAGS_RESOURCE);
+                }
+            });
+            assertThat(context.createProducerTemplate().requestBody("direct:a", "ignored")).isEqualTo(true);
+            assertThat(component(context).providerOptions("checkout")).containsEntry("deadline", "2000");
         }
     }
 
