@@ -842,6 +842,106 @@ public interface VertxHttpEndpointBuilderFactory {
             return this;
         }
         /**
+         * The maximum lifetime of a connection in the pool, in milliseconds; 0
+         * disables the maximum lifetime. Applied also when webClientOptions is
+         * set.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: producer (advanced)
+         * 
+         * @param maxPoolLifetime the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxHttpEndpointBuilder maxPoolLifetime(long maxPoolLifetime) {
+            doSetProperty("maxPoolLifetime", maxPoolLifetime);
+            return this;
+        }
+        /**
+         * The maximum lifetime of a connection in the pool, in milliseconds; 0
+         * disables the maximum lifetime. Applied also when webClientOptions is
+         * set.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: producer (advanced)
+         * 
+         * @param maxPoolLifetime the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxHttpEndpointBuilder maxPoolLifetime(String maxPoolLifetime) {
+            doSetProperty("maxPoolLifetime", maxPoolLifetime);
+            return this;
+        }
+        /**
+         * The maximum number of HTTP/1.x connections per host in the connection
+         * pool of the endpoint. More requests wait for a free connection.
+         * Applied also when webClientOptions is set.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 5
+         * Group: producer (advanced)
+         * 
+         * @param maxPoolSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxHttpEndpointBuilder maxPoolSize(int maxPoolSize) {
+            doSetProperty("maxPoolSize", maxPoolSize);
+            return this;
+        }
+        /**
+         * The maximum number of HTTP/1.x connections per host in the connection
+         * pool of the endpoint. More requests wait for a free connection.
+         * Applied also when webClientOptions is set.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 5
+         * Group: producer (advanced)
+         * 
+         * @param maxPoolSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxHttpEndpointBuilder maxPoolSize(String maxPoolSize) {
+            doSetProperty("maxPoolSize", maxPoolSize);
+            return this;
+        }
+        /**
+         * The maximum number of requests that wait for a free connection of the
+         * pool, -1 for no limit. Applied also when webClientOptions is set.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: -1
+         * Group: producer (advanced)
+         * 
+         * @param maxWaitQueueSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxHttpEndpointBuilder maxWaitQueueSize(int maxWaitQueueSize) {
+            doSetProperty("maxWaitQueueSize", maxWaitQueueSize);
+            return this;
+        }
+        /**
+         * The maximum number of requests that wait for a free connection of the
+         * pool, -1 for no limit. Applied also when webClientOptions is set.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: -1
+         * Group: producer (advanced)
+         * 
+         * @param maxWaitQueueSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxHttpEndpointBuilder maxWaitQueueSize(String maxWaitQueueSize) {
+            doSetProperty("maxWaitQueueSize", maxWaitQueueSize);
+            return this;
+        }
+        /**
          * Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied
          * when deserializing Java objects from HTTP responses with Content-Type
          * application/x-java-serialized-object. This is used when

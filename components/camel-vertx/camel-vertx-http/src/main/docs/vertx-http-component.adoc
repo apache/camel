@@ -172,6 +172,23 @@ configure form parameter names and values.
 
 You can upload text or binary files by setting the message body as a https://vertx.io/docs/apidocs/io/vertx/ext/web/multipart/MultipartForm.html[MultipartForm].
 
+=== Connection pool
+
+Vert.x 5 uses a default maximum of 5 HTTP/1.x connections per host. The `vertx-http` producer provides endpoint
+options to configure the connection pool:
+
+- `maxPoolSize` sets the maximum number of HTTP/1.x connections per host (5 by default).
+- `maxWaitQueueSize` sets the maximum number of requests waiting for a free connection (-1 means no limit).
+- `maxPoolLifetime` sets the maximum lifetime of a pooled connection in milliseconds (0 means no limit).
+
+These options are applied even when `webClientOptions` is configured. For example:
+
+[source,java]
+----
+from("direct:start")
+    .to("vertx-http:http://localhost:8080?maxPoolSize=100");
+----
+
 === Customizing Vert.x Web Client options
 
 When finer control of the Vert.x Web Client configuration is required, you can bind a custom https://vertx.io/docs/apidocs/io/vertx/ext/web/client/WebClientOptions.html[WebClientOptions]

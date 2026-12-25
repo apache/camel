@@ -19,9 +19,11 @@ package org.apache.camel.component.vertx.http;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.vertx.core.Vertx;
+import io.vertx.core.http.PoolOptions;
 import io.vertx.core.net.ClientOptionsBase;
 import io.vertx.core.net.ProxyOptions;
 import io.vertx.ext.web.client.WebClient;
@@ -158,7 +160,12 @@ public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServic
                 warnIfHttpAddressWithSsl();
             }
 
-            webClient = WebClient.create(getVertx(), options);
+            PoolOptions poolOptions = new PoolOptions()
+                    .setHttp1MaxSize(configuration.getMaxPoolSize())
+                    .setMaxWaitQueueSize(configuration.getMaxWaitQueueSize())
+                    .setMaxLifetime((int) Math.min(configuration.getMaxPoolLifetime(), Integer.MAX_VALUE))
+                    .setMaxLifetimeUnit(TimeUnit.MILLISECONDS);
+            webClient = WebClient.create(getVertx(), options, poolOptions);
             if (configuration.isSessionManagement()) {
                 CookieStore cookieStore
                         = configuration.getCookieStore() == null ? CookieStore.build() : configuration.getCookieStore();
