@@ -85,7 +85,8 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
               description = "Allows using a custom multipart filter. Note: setting multipartFilter forces the value of enableMultipartFilter to true.")
     private Filter multipartFilter;
     @UriParam(label = "security",
-              description = "To configure security using SSLContextParameters")
+              description = "To configure security using SSLContextParameters. All consumers on the same host and port share one"
+                            + " connector, so they must use the same SSLContextParameters instance, or none.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "consumer,security", displayName = "OAuth Profile",
               description = "OAuth profile name for validating incoming Authorization: Bearer tokens. "
@@ -261,7 +262,8 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
     }
 
     /**
-     * To configure security using SSLContextParameters
+     * To configure security using SSLContextParameters. All consumers on the same host and port share one connector, so
+     * they must use the same SSLContextParameters instance, or none.
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
