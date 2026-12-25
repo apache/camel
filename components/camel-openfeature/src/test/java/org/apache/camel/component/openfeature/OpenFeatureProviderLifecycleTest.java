@@ -96,19 +96,46 @@ class OpenFeatureProviderLifecycleTest {
     }
 
     @Test
+    void testRemovingLastRouteOfDomainDoesNotShutDownProviderBean() throws Exception {
+        CountingProvider provider = new CountingProvider();
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.getRegistry().bind("myProvider", provider);
+            RouteBuilder routes = new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:explicit").routeId("explicit")
+                            .to("openfeature:beans?flagKey=feature-x&provider=#myProvider");
+                }
+            };
+            context.addRoutes(routes);
+            context.start();
+            assertThat(context.createProducerTemplate().requestBody("direct:explicit", "ignored")).isEqualTo(true);
+
+            // like a route reload: the last endpoint of the domain is removed, and added again
+            routes.updateRoutesToCamelContext(context);
+            assertThat(provider.shutdown).hasValue(0);
+            assertThat(context.createProducerTemplate().requestBody("direct:explicit", "ignored")).isEqualTo(true);
+
+            context.getRouteController().stopRoute("explicit");
+            context.removeRoute("explicit");
+            assertThat(provider.shutdown).hasValue(0);
+        }
+    }
+
+    @Test
     void testComponentRestartWithSameProviderBean() throws Exception {
         CountingProvider provider = new CountingProvider();
         try (CamelContext context = new DefaultCamelContext()) {
             context.start();
             OpenFeatureComponent component = context.getComponent("openfeature", OpenFeatureComponent.class);
 
-            component.acquireOrRegister(new Object(), "restart", Map.of(),
+            component.acquireOrRegister("restart", Map.of(),
                     options -> new OpenFeatureComponent.ProviderRegistration(provider, false));
             component.stop();
             assertThat(provider.shutdown).hasValue(0);
 
             component.start();
-            assertThat(component.acquireOrRegister(new Object(), "restart", Map.of(),
+            assertThat(component.acquireOrRegister("restart", Map.of(),
                     options -> new OpenFeatureComponent.ProviderRegistration(provider, false))
                     .getBooleanValue("feature-x", false)).isTrue();
             component.stop();
@@ -124,7 +151,7 @@ class OpenFeatureProviderLifecycleTest {
             context.start();
             OpenFeatureComponent component = context.getComponent("openfeature", OpenFeatureComponent.class);
 
-            component.acquireOrRegister(new Object(), "created", Map.of(),
+            component.acquireOrRegister("created", Map.of(),
                     options -> new OpenFeatureComponent.ProviderRegistration(created, true));
             component.stop();
             assertThat(created.shutdown.get()).isPositive();
