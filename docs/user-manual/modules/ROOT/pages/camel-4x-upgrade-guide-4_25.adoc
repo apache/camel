@@ -4670,6 +4670,14 @@ or `jte:classpath:pages/welcome.jte`, now fails to start with an `IllegalArgumen
 the `resourceUri` is the name of a precompiled template, such as `pages/welcome.jte`. Before, the endpoint started, and
 each message failed with a `NullPointerException`.
 
+=== camel-aws2-eventbridge - the SQS client of the consumer takes the region and credentials of a custom client
+
+When a custom `eventbridgeClient` is set (or autowired), the SQS client of the consumer now takes the region and the
+credentials of that client, unless the `region` option or the credentials options (`accessKey`, `secretKey`,
+`useDefaultCredentialsProvider`, `useProfileCredentialsProvider`, `useSessionCredentials`) are set. Before, the SQS
+client used the region and the credentials chain of the AWS SDK default, which could be another region or account than
+the EventBridge client. Set these options on the endpoint if the SQS client must use other ones.
+
 === camel-pg-replication-slot - a negative statusInterval fails at startup
 
 The endpoint now fails to start with an `IllegalArgumentException` when the `statusInterval` option is negative, such
