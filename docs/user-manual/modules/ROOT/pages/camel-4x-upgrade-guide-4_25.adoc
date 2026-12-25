@@ -4698,6 +4698,15 @@ When a connection pool is set on the jt400 component (the `connectionPool` compo
 longer closes it when it shuts down: the application that created the pool closes it. The default pool that the
 component creates when the option is not set is still closed by the component.
 
+=== camel-ibm-cos - moveAfterRead needs destinationBucket, endpointUrl is required
+
+A consumer with `moveAfterRead=true` and no `destinationBucket` now fails to start with an `IllegalArgumentException`.
+Before, it started, but the move failed after every exchange: the object was never deleted, and later polls consumed
+it again.
+
+An endpoint without a `cosClient` now fails to start when `endpointUrl` is not set. Before, the client looked up an
+AWS region instead, and failed with "Unable to find a region" or sent the requests to AWS.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
