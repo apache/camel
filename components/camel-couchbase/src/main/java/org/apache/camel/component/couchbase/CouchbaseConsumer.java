@@ -17,6 +17,7 @@
 package org.apache.camel.component.couchbase;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.Set;
@@ -118,6 +119,12 @@ public class CouchbaseConsumer extends ScheduledBatchPollingConsumer implements 
             viewOptions.order(ViewOrdering.DESCENDING);
         }
 
+        // the SQL++ query timeout is set on the cluster environment; a view query takes its own
+        long queryTimeout = endpoint.getQueryTimeout();
+        if (queryTimeout > 0) {
+            viewOptions.timeout(Duration.ofMillis(queryTimeout));
+        }
+
         String rangeStartKey = endpoint.getRangeStartKey();
         String rangeEndKey = endpoint.getRangeEndKey();
         if (rangeStartKey == null || rangeStartKey.isEmpty() || rangeEndKey == null || rangeEndKey.isEmpty()) {
@@ -200,7 +207,7 @@ public class CouchbaseConsumer extends ScheduledBatchPollingConsumer implements 
 
             Object doc;
             if (endpoint.isFullDocument()) {
-                doc = CouchbaseCollectionOperation.getDocument(collection, id, endpoint.getQueryTimeout(),
+                doc = CouchbaseCollectionOperation.getDocument(collection, id, endpoint.getKeyValueReadTimeout(),
                         endpoint.getConsumerRetryPause());
             } else {
                 doc = row.toString();
@@ -253,7 +260,7 @@ public class CouchbaseConsumer extends ScheduledBatchPollingConsumer implements 
                 continue;
             }
             if (id != null && endpoint.isFullDocument()) {
-                doc = CouchbaseCollectionOperation.getDocument(collection, id, endpoint.getQueryTimeout(),
+                doc = CouchbaseCollectionOperation.getDocument(collection, id, endpoint.getKeyValueReadTimeout(),
                         endpoint.getConsumerRetryPause());
             } else {
                 // the SDK returns the value as an Optional, which is empty when the view emitted no value (null)
