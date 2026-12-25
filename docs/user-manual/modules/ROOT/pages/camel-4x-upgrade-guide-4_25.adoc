@@ -5072,3 +5072,13 @@ without a password). Before, a user name without a password was dropped, and the
 
 The `executorServiceTimeout` option of `camel-paho` is deprecated. It never had an effect, because the Paho MQTT 3
 client does not read it. Remove it from your endpoints and from the component configuration.
+
+=== camel-pgevent - the channel is the whole last segment of the URI path
+
+The channel of a `pgevent` endpoint is now the whole last segment of the URI path. Before, the channel ended at the
+first character that is not a letter, digit or underscore, so `pgevent://myhost/mydb/my-channel` used the channel `my`.
+Now the producer sends to `my-channel`, and the consumer fails to start, as it accepts only letters, digits and
+underscores.
+
+The short form `pgevent:mydb/mychannel` now connects to the database `mydb` on localhost and uses the channel
+`mychannel`. Before, it used the channel `mydb`.

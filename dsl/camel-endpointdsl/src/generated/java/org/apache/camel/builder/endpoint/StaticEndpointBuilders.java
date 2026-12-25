@@ -16112,10 +16112,11 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: channel (required)
      * The name of the channel that the consumer listens on (LISTEN) and that
-     * the producer sends the notifications to (pg_notify). The consumer accepts
-     * only letters, digits and underscores, not starting with a digit, and
-     * PostgreSQL folds the name to lower case when it listens; the producer
-     * sends to the name as it is given, so use a lower case name.
+     * the producer sends the notifications to (pg_notify). The name is
+     * case-sensitive: the consumer and the producer both use it as it is given
+     * (a NOTIFY with an unquoted name from another client is folded to lower
+     * case by PostgreSQL). The consumer accepts only letters, digits and
+     * underscores, not starting with a digit.
      * 
      * @param path host:port/database/channel
      * @return the dsl builder
@@ -16148,10 +16149,11 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: channel (required)
      * The name of the channel that the consumer listens on (LISTEN) and that
-     * the producer sends the notifications to (pg_notify). The consumer accepts
-     * only letters, digits and underscores, not starting with a digit, and
-     * PostgreSQL folds the name to lower case when it listens; the producer
-     * sends to the name as it is given, so use a lower case name.
+     * the producer sends the notifications to (pg_notify). The name is
+     * case-sensitive: the consumer and the producer both use it as it is given
+     * (a NOTIFY with an unquoted name from another client is folded to lower
+     * case by PostgreSQL). The consumer accepts only letters, digits and
+     * underscores, not starting with a digit.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
