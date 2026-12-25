@@ -524,7 +524,7 @@ public interface DebeziumDb2ComponentBuilderFactory {
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Default:
-         * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
+         * .*secret$|.*password$|.*token$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$|.*authorization$
          * Group: db2
          * 
          * &#64;param customSanitizePattern the value to set
@@ -1160,6 +1160,23 @@ public interface DebeziumDb2ComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The complete value of the Authorization header sent with every HTTP
+         * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'.
+         * Omitted when unset.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: db2
+         * 
+         * &#64;param notificationHttpAuthorization the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumDb2ComponentBuilder notificationHttpAuthorization(java.lang.String notificationHttpAuthorization) {
+            doSetProperty("notificationHttpAuthorization", notificationHttpAuthorization);
+            return this;
+        }
+    
         
         /**
          * Number of retries after the first failed HTTP notification delivery
@@ -1589,6 +1606,24 @@ public interface DebeziumDb2ComponentBuilderFactory {
          */
         default DebeziumDb2ComponentBuilder signalDataCollection(java.lang.String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
+            return this;
+        }
+    
+        
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: db2
+         * 
+         * &#64;param signalDataCollectionValidationEnabled the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumDb2ComponentBuilder signalDataCollectionValidationEnabled(boolean signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
             return this;
         }
     
@@ -2124,6 +2159,25 @@ public interface DebeziumDb2ComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Group: db2
+         * 
+         * &#64;param tableFilterExcludedCacheSize the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumDb2ComponentBuilder tableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
+            return this;
+        }
+    
         
         /**
          * Flag specifying whether built-in tables should be ignored.
@@ -2488,6 +2542,7 @@ public interface DebeziumDb2ComponentBuilderFactory {
             case "messageKeyColumns": getOrCreateConfiguration((DebeziumDb2Component) component).setMessageKeyColumns((java.lang.String) value); return true;
             case "notificationEnabledChannels": getOrCreateConfiguration((DebeziumDb2Component) component).setNotificationEnabledChannels((java.lang.String) value); return true;
             case "notificationHttpAllowPrivateNetworks": getOrCreateConfiguration((DebeziumDb2Component) component).setNotificationHttpAllowPrivateNetworks((boolean) value); return true;
+            case "notificationHttpAuthorization": getOrCreateConfiguration((DebeziumDb2Component) component).setNotificationHttpAuthorization((java.lang.String) value); return true;
             case "notificationHttpRetries": getOrCreateConfiguration((DebeziumDb2Component) component).setNotificationHttpRetries((int) value); return true;
             case "notificationHttpTimeoutMs": getOrCreateConfiguration((DebeziumDb2Component) component).setNotificationHttpTimeoutMs((int) value); return true;
             case "notificationHttpUrl": getOrCreateConfiguration((DebeziumDb2Component) component).setNotificationHttpUrl((java.lang.String) value); return true;
@@ -2512,6 +2567,7 @@ public interface DebeziumDb2ComponentBuilderFactory {
             case "schemaHistoryInternalStoreOnlyCapturedTablesDdl": getOrCreateConfiguration((DebeziumDb2Component) component).setSchemaHistoryInternalStoreOnlyCapturedTablesDdl((boolean) value); return true;
             case "schemaNameAdjustmentMode": getOrCreateConfiguration((DebeziumDb2Component) component).setSchemaNameAdjustmentMode((java.lang.String) value); return true;
             case "signalDataCollection": getOrCreateConfiguration((DebeziumDb2Component) component).setSignalDataCollection((java.lang.String) value); return true;
+            case "signalDataCollectionValidationEnabled": getOrCreateConfiguration((DebeziumDb2Component) component).setSignalDataCollectionValidationEnabled((boolean) value); return true;
             case "signalEmitFailureBackoffMs": getOrCreateConfiguration((DebeziumDb2Component) component).setSignalEmitFailureBackoffMs((long) value); return true;
             case "signalEmitFailureMaxRetries": getOrCreateConfiguration((DebeziumDb2Component) component).setSignalEmitFailureMaxRetries((int) value); return true;
             case "signalEnabledChannels": getOrCreateConfiguration((DebeziumDb2Component) component).setSignalEnabledChannels((java.lang.String) value); return true;
@@ -2539,6 +2595,7 @@ public interface DebeziumDb2ComponentBuilderFactory {
             case "streamingDelayMs": getOrCreateConfiguration((DebeziumDb2Component) component).setStreamingDelayMs((long) value); return true;
             case "streamingQueryTimespanSeconds": getOrCreateConfiguration((DebeziumDb2Component) component).setStreamingQueryTimespanSeconds((int) value); return true;
             case "tableExcludeList": getOrCreateConfiguration((DebeziumDb2Component) component).setTableExcludeList((java.lang.String) value); return true;
+            case "tableFilterExcludedCacheSize": getOrCreateConfiguration((DebeziumDb2Component) component).setTableFilterExcludedCacheSize((int) value); return true;
             case "tableIgnoreBuiltin": getOrCreateConfiguration((DebeziumDb2Component) component).setTableIgnoreBuiltin((boolean) value); return true;
             case "tableIncludeList": getOrCreateConfiguration((DebeziumDb2Component) component).setTableIncludeList((java.lang.String) value); return true;
             case "timePrecisionMode": getOrCreateConfiguration((DebeziumDb2Component) component).setTimePrecisionMode((java.lang.String) value); return true;

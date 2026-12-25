@@ -33,8 +33,8 @@ import org.junit.jupiter.api.parallel.Isolated;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * CAMEL-22347: the camel.component.jasypt options from OS environment variables, where the options of more than one
- * word have underscores between the words (CAMEL_COMPONENT_JASYPT_RANDOM_IV_GENERATOR_ALGORITHM).
+ * CAMEL-22347: the camel.security.jasypt options from OS environment variables, where the options of more than one word
+ * have underscores between the words (CAMEL_SECURITY_JASYPT_RANDOM_IV_GENERATOR_ALGORITHM).
  */
 @Isolated
 @DisabledOnOs(OS.WINDOWS)
@@ -61,11 +61,11 @@ class JasyptMainEnvTest {
     @Test
     public void testOptionsOfMoreThanOneWord() {
         String algorithm = "PBEWITHHMACSHA256ANDAES_256";
-        setEnv("CAMEL_COMPONENT_JASYPT_PASSWORD", "secret");
-        setEnv("CAMEL_COMPONENT_JASYPT_ALGORITHM", algorithm);
-        setEnv("CAMEL_COMPONENT_JASYPT_RANDOM_IV_GENERATOR_ALGORITHM", "SHA1PRNG");
-        setEnv("CAMEL_COMPONENT_JASYPT_RANDOM_SALT_GENERATOR_ALGORITHM", "SHA1PRNG");
-        setEnv("CAMEL_COMPONENT_JASYPT_EARLY_DECRYPTION_ENABLED", "false");
+        setEnv("CAMEL_SECURITY_JASYPT_PASSWORD", "secret");
+        setEnv("CAMEL_SECURITY_JASYPT_ALGORITHM", algorithm);
+        setEnv("CAMEL_SECURITY_JASYPT_RANDOM_IV_GENERATOR_ALGORITHM", "SHA1PRNG");
+        setEnv("CAMEL_SECURITY_JASYPT_RANDOM_SALT_GENERATOR_ALGORITHM", "SHA1PRNG");
+        setEnv("CAMEL_SECURITY_JASYPT_EARLY_DECRYPTION_ENABLED", "false");
 
         main = new Main();
         main.addInitialProperty("camel.beans.myBean", "#class:" + JasyptMainBean.class.getName());

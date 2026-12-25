@@ -60,6 +60,8 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
     private String snapshotTablesOrderByRowCount = "disabled";
     @UriParam(label = LABEL_NAME, description = " This property contains a comma-separated list of fully-qualified tables (DB_NAME.TABLE_NAME) or (SCHEMA_NAME.TABLE_NAME), depending on the specific connectors. Select statements for the individual tables are specified in further configuration properties, one for each table, identified by the id 'snapshot.select.statement.overrides.[DB_NAME].[TABLE_NAME]' or 'snapshot.select.statement.overrides.[SCHEMA_NAME].[TABLE_NAME]', respectively. The value of those properties is the select statement to use when retrieving data from the specific table during snapshotting. A possible use case for large append-only tables is setting a specific point where to start (resume) snapshotting, in case a previous snapshotting was interrupted.")
     private String snapshotSelectStatementOverrides;
+    @UriParam(label = LABEL_NAME, description = "Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count and sizing.", defaultValue = "false")
+    private boolean signalDataCollectionValidationEnabled = false;
     @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from monitoring")
     private String tableExcludeList;
     @UriParam(label = LABEL_NAME, description = "A comma-separated list of regular expressions that match database names to be excluded from monitoring")
@@ -106,6 +108,8 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
     private String cdcControlSchema = "ASNCDC";
     @UriParam(label = LABEL_NAME, description = "Flag specifying whether built-in tables should be ignored.", defaultValue = "true")
     private boolean tableIgnoreBuiltin = true;
+    @UriParam(label = LABEL_NAME, description = "The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is fastest, but takes memory in proportion to the number of excluded tables on the server.", defaultValue = "0")
+    private int tableFilterExcludedCacheSize = 0;
     @UriParam(label = LABEL_NAME, description = "This setting must be set to specify a list of tables/collections whose snapshot must be taken on creating or restarting the connector.")
     private String snapshotIncludeCollectionList;
     @UriParam(label = LABEL_NAME, description = "When 'snapshot.mode' is set as configuration_based, this setting permits to specify whenever the stream should start or not after snapshot.", defaultValue = "false")
@@ -158,6 +162,8 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
     private int guardrailCollectionsMax = 0;
     @UriParam(label = LABEL_NAME, description = "The prefix that is used to name heartbeat topics.Defaults to __debezium-heartbeat.", defaultValue = "__debezium-heartbeat")
     private String heartbeatTopicsPrefix = "__debezium-heartbeat";
+    @UriParam(label = LABEL_NAME, description = "The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}' or 'Basic {base64}'. Omitted when unset.", secret = true)
+    private String notificationHttpAuthorization;
     @UriParam(label = LABEL_NAME, description = "The apply_qual name that represents the apply agent (this instance) to the subscription set.")
     private String updateCaptureTablePruneApplyQual;
     @UriParam(label = LABEL_NAME, description = "Name of the database user to be used when connecting to the database.")
@@ -191,8 +197,8 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
     private int maxQueueSize = 8192;
     @UriParam(label = LABEL_NAME, description = "Specify the action to take when a guardrail collections limit is exceeded: 'warn' (the default) logs a warning message and continues processing; 'fail' stops the connector with an error.", defaultValue = "warn")
     private String guardrailCollectionsLimitAction = "warn";
-    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$")
-    private String customSanitizePattern = ".*secret$|.*password$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$";
+    @UriParam(label = LABEL_NAME, description = "Regular expression identifying configuration keys whose values should be masked. When set, this custom pattern replaces Debeziums default password masking pattern.", defaultValue = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$")
+    private String customSanitizePattern = ".*secret$|.*password$|.*token$|.*sasl\\.jaas\\.config$|.*basic\\.auth\\.user\\.info|.*registry\\.auth\\.client-secret|.*credentials\\.json$|.*connectionstring$|.*connection\\.string$|.*authorization$";
     @UriParam(label = LABEL_NAME, description = "Enables transaction metadata extraction together with event counting", defaultValue = "false")
     private boolean provideTransactionMetadata = false;
     @UriParam(label = LABEL_NAME, description = "Controls what DDL will Debezium store in database schema history. By default (false) Debezium will store all incoming DDL statements. If set to true, then only DDL that manipulates a captured table will be stored.", defaultValue = "false")
@@ -521,6 +527,19 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
     }
 
     /**
+     * Enables validation of 'signal.data.collection': existence, accepted shape, and (where applicable) column count
+     * and sizing.
+     */
+    public void setSignalDataCollectionValidationEnabled(
+            boolean signalDataCollectionValidationEnabled) {
+        this.signalDataCollectionValidationEnabled = signalDataCollectionValidationEnabled;
+    }
+
+    public boolean isSignalDataCollectionValidationEnabled() {
+        return signalDataCollectionValidationEnabled;
+    }
+
+    /**
      * A comma-separated list of regular expressions that match the fully-qualified names of tables to be excluded from
      * monitoring
      */
@@ -800,6 +819,19 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
 
     public boolean isTableIgnoreBuiltin() {
         return tableIgnoreBuiltin;
+    }
+
+    /**
+     * The maximum number of excluded tables whose filter decision is cached. Beyond it the least recently used
+     * decisions are evicted and evaluated again when asked for. The default of 0 keeps every decision, which is
+     * fastest, but takes memory in proportion to the number of excluded tables on the server.
+     */
+    public void setTableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+        this.tableFilterExcludedCacheSize = tableFilterExcludedCacheSize;
+    }
+
+    public int getTableFilterExcludedCacheSize() {
+        return tableFilterExcludedCacheSize;
     }
 
     /**
@@ -1131,6 +1163,19 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
 
     public String getHeartbeatTopicsPrefix() {
         return heartbeatTopicsPrefix;
+    }
+
+    /**
+     * The complete value of the Authorization header sent with every HTTP notification request, e.g. 'Bearer {token}'
+     * or 'Basic {base64}'. Omitted when unset.
+     */
+    public void setNotificationHttpAuthorization(
+            String notificationHttpAuthorization) {
+        this.notificationHttpAuthorization = notificationHttpAuthorization;
+    }
+
+    public String getNotificationHttpAuthorization() {
+        return notificationHttpAuthorization;
     }
 
     /**
@@ -1619,6 +1664,7 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "database.dbname", databaseDbname);
         addPropertyIfNotNull(configBuilder, "snapshot.tables.order.by.row.count", snapshotTablesOrderByRowCount);
         addPropertyIfNotNull(configBuilder, "snapshot.select.statement.overrides", snapshotSelectStatementOverrides);
+        addPropertyIfNotNull(configBuilder, "signal.data.collection.validation.enabled", signalDataCollectionValidationEnabled);
         addPropertyIfNotNull(configBuilder, "table.exclude.list", tableExcludeList);
         addPropertyIfNotNull(configBuilder, "database.exclude.list", databaseExcludeList);
         addPropertyIfNotNull(configBuilder, "notification.http.url", notificationHttpUrl);
@@ -1642,6 +1688,7 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "openlineage.integration.dataset.kafka.bootstrap.servers", openlineageIntegrationDatasetKafkaBootstrapServers);
         addPropertyIfNotNull(configBuilder, "cdc.control.schema", cdcControlSchema);
         addPropertyIfNotNull(configBuilder, "table.ignore.builtin", tableIgnoreBuiltin);
+        addPropertyIfNotNull(configBuilder, "table.filter.excluded.cache.size", tableFilterExcludedCacheSize);
         addPropertyIfNotNull(configBuilder, "snapshot.include.collection.list", snapshotIncludeCollectionList);
         addPropertyIfNotNull(configBuilder, "snapshot.mode.configuration.based.start.stream", snapshotModeConfigurationBasedStartStream);
         addPropertyIfNotNull(configBuilder, "statistics.metrics.enabled", statisticsMetricsEnabled);
@@ -1668,6 +1715,7 @@ public class Db2ConnectorEmbeddedDebeziumConfiguration
         addPropertyIfNotNull(configBuilder, "poll.interval.ms", pollIntervalMs);
         addPropertyIfNotNull(configBuilder, "guardrail.collections.max", guardrailCollectionsMax);
         addPropertyIfNotNull(configBuilder, "heartbeat.topics.prefix", heartbeatTopicsPrefix);
+        addPropertyIfNotNull(configBuilder, "notification.http.authorization", notificationHttpAuthorization);
         addPropertyIfNotNull(configBuilder, "update.capture.table.prune.apply.qual", updateCaptureTablePruneApplyQual);
         addPropertyIfNotNull(configBuilder, "database.user", databaseUser);
         addPropertyIfNotNull(configBuilder, "datatype.propagate.source.type", datatypePropagateSourceType);

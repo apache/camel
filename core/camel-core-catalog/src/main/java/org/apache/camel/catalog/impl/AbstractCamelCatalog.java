@@ -1433,21 +1433,12 @@ public abstract class AbstractCamelCatalog {
      * against the full group name (including the {@code camel.} prefix).
      */
     private MainModel.MainGroupModel matchMainModelGroup(String key, MainModel cachedModel) {
-        MainModel model = cachedModel;
-        if (model == null) {
+        if (cachedModel == null) {
             return null;
         }
-        // Normalise the incoming key once (full key, e.g. "camel.errorregistry.enabled")
-        String normKey = key.replace("-", "").toLowerCase(Locale.ENGLISH);
-        for (MainModel.MainGroupModel group : model.getGroups()) {
-            // group name is e.g. "camel.errorRegistry" — normalise the whole name (including "camel." prefix)
-            // to match the full key; do NOT strip "camel." here, because normKey still carries it.
-            String normGroupName = group.getName().replace("-", "").toLowerCase(Locale.ENGLISH);
-            if (normKey.startsWith(normGroupName + ".")) {
-                return group;
-            }
-        }
-        return null;
+        // the most specific group, such as camel.security.jasypt (and not camel.security) for
+        // camel.security.jasypt.password, as the option starts after the name of the group
+        return cachedModel.findGroup(key);
     }
 
     /**

@@ -26,10 +26,16 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "binaryHandlingMode": target.getConfiguration().setBinaryHandlingMode(property(camelContext, java.lang.String.class, value)); return true;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
-        case "capturemode":
-        case "captureMode": target.getConfiguration().setCaptureMode(property(camelContext, java.lang.String.class, value)); return true;
+        case "capturemodepostimage":
+        case "captureModePostImage": target.getConfiguration().setCaptureModePostImage(property(camelContext, java.lang.String.class, value)); return true;
+        case "capturemodepreimage":
+        case "captureModePreImage": target.getConfiguration().setCaptureModePreImage(property(camelContext, java.lang.String.class, value)); return true;
         case "capturescope":
         case "captureScope": target.getConfiguration().setCaptureScope(property(camelContext, java.lang.String.class, value)); return true;
+        case "capturestartoptime":
+        case "captureStartOpTime": target.getConfiguration().setCaptureStartOpTime(property(camelContext, long.class, value)); return true;
+        case "capturestarttimestamp":
+        case "captureStartTimestamp": target.getConfiguration().setCaptureStartTimestamp(property(camelContext, java.lang.String.class, value)); return true;
         case "capturetarget":
         case "captureTarget": target.getConfiguration().setCaptureTarget(property(camelContext, java.lang.String.class, value)); return true;
         case "collectionexcludelist":
@@ -39,8 +45,20 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": target.getConfiguration().setConnectionValidationTimeoutMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "converters": target.getConfiguration().setConverters(property(camelContext, java.lang.String.class, value)); return true;
+        case "cursorbuffermaxbytes":
+        case "cursorBufferMaxBytes": target.getConfiguration().setCursorBufferMaxBytes(property(camelContext, long.class, value)); return true;
+        case "cursorbuffermaxevents":
+        case "cursorBufferMaxEvents": target.getConfiguration().setCursorBufferMaxEvents(property(camelContext, int.class, value)); return true;
         case "cursormaxawaittimems":
         case "cursorMaxAwaitTimeMs": target.getConfiguration().setCursorMaxAwaitTimeMs(property(camelContext, int.class, value)); return true;
+        case "cursoroversizehandlingmode":
+        case "cursorOversizeHandlingMode": target.getConfiguration().setCursorOversizeHandlingMode(property(camelContext, java.lang.String.class, value)); return true;
+        case "cursoroversizeskipthreshold":
+        case "cursorOversizeSkipThreshold": target.getConfiguration().setCursorOversizeSkipThreshold(property(camelContext, int.class, value)); return true;
+        case "cursorpipeline":
+        case "cursorPipeline": target.getConfiguration().setCursorPipeline(property(camelContext, java.lang.String.class, value)); return true;
+        case "cursorpipelineorder":
+        case "cursorPipelineOrder": target.getConfiguration().setCursorPipelineOrder(property(camelContext, java.lang.String.class, value)); return true;
         case "custommetrictags":
         case "customMetricTags": target.getConfiguration().setCustomMetricTags(property(camelContext, java.lang.String.class, value)); return true;
         case "customsanitizepattern":
@@ -69,6 +87,8 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "fieldNameAdjustmentMode": target.getConfiguration().setFieldNameAdjustmentMode(property(camelContext, java.lang.String.class, value)); return true;
         case "fieldrenames":
         case "fieldRenames": target.getConfiguration().setFieldRenames(property(camelContext, java.lang.String.class, value)); return true;
+        case "filtersmatchmode":
+        case "filtersMatchMode": target.getConfiguration().setFiltersMatchMode(property(camelContext, java.lang.String.class, value)); return true;
         case "guardrailcollectionslimitaction":
         case "guardrailCollectionsLimitAction": target.getConfiguration().setGuardrailCollectionsLimitAction(property(camelContext, java.lang.String.class, value)); return true;
         case "guardrailcollectionsmax":
@@ -97,6 +117,8 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "maxQueueSize": target.getConfiguration().setMaxQueueSize(property(camelContext, int.class, value)); return true;
         case "maxqueuesizeinbytes":
         case "maxQueueSizeInBytes": target.getConfiguration().setMaxQueueSizeInBytes(property(camelContext, long.class, value)); return true;
+        case "mongodbauthenticationclass":
+        case "mongodbAuthenticationClass": target.getConfiguration().setMongodbAuthenticationClass(property(camelContext, java.lang.String.class, value)); return true;
         case "mongodbauthsource":
         case "mongodbAuthsource": target.getConfiguration().setMongodbAuthsource(property(camelContext, java.lang.String.class, value)); return true;
         case "mongodbconnecttimeoutms":
@@ -117,12 +139,26 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "mongodbSslEnabled": target.getConfiguration().setMongodbSslEnabled(property(camelContext, boolean.class, value)); return true;
         case "mongodbsslinvalidhostnameallowed":
         case "mongodbSslInvalidHostnameAllowed": target.getConfiguration().setMongodbSslInvalidHostnameAllowed(property(camelContext, boolean.class, value)); return true;
+        case "mongodbsslkeystore":
+        case "mongodbSslKeystore": target.getConfiguration().setMongodbSslKeystore(property(camelContext, java.lang.String.class, value)); return true;
+        case "mongodbsslkeystorepassword":
+        case "mongodbSslKeystorePassword": target.getConfiguration().setMongodbSslKeystorePassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "mongodbsslkeystoretype":
+        case "mongodbSslKeystoreType": target.getConfiguration().setMongodbSslKeystoreType(property(camelContext, java.lang.String.class, value)); return true;
+        case "mongodbssltruststore":
+        case "mongodbSslTruststore": target.getConfiguration().setMongodbSslTruststore(property(camelContext, java.lang.String.class, value)); return true;
+        case "mongodbssltruststorepassword":
+        case "mongodbSslTruststorePassword": target.getConfiguration().setMongodbSslTruststorePassword(property(camelContext, java.lang.String.class, value)); return true;
+        case "mongodbssltruststoretype":
+        case "mongodbSslTruststoreType": target.getConfiguration().setMongodbSslTruststoreType(property(camelContext, java.lang.String.class, value)); return true;
         case "mongodbuser":
         case "mongodbUser": target.getConfiguration().setMongodbUser(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationenabledchannels":
         case "notificationEnabledChannels": target.getConfiguration().setNotificationEnabledChannels(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": target.getConfiguration().setNotificationHttpAllowPrivateNetworks(property(camelContext, boolean.class, value)); return true;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": target.getConfiguration().setNotificationHttpAuthorization(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpretries":
         case "notificationHttpRetries": target.getConfiguration().setNotificationHttpRetries(property(camelContext, int.class, value)); return true;
         case "notificationhttptimeoutms":
@@ -181,6 +217,8 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "schemaNameAdjustmentMode": target.getConfiguration().setSchemaNameAdjustmentMode(property(camelContext, java.lang.String.class, value)); return true;
         case "signaldatacollection":
         case "signalDataCollection": target.getConfiguration().setSignalDataCollection(property(camelContext, java.lang.String.class, value)); return true;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": target.getConfiguration().setSignalDataCollectionValidationEnabled(property(camelContext, boolean.class, value)); return true;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": target.getConfiguration().setSignalEmitFailureBackoffMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "signalemitfailuremaxretries":
@@ -246,10 +284,16 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "binaryHandlingMode": return java.lang.String.class;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
-        case "capturemode":
-        case "captureMode": return java.lang.String.class;
+        case "capturemodepostimage":
+        case "captureModePostImage": return java.lang.String.class;
+        case "capturemodepreimage":
+        case "captureModePreImage": return java.lang.String.class;
         case "capturescope":
         case "captureScope": return java.lang.String.class;
+        case "capturestartoptime":
+        case "captureStartOpTime": return long.class;
+        case "capturestarttimestamp":
+        case "captureStartTimestamp": return java.lang.String.class;
         case "capturetarget":
         case "captureTarget": return java.lang.String.class;
         case "collectionexcludelist":
@@ -259,8 +303,20 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": return long.class;
         case "converters": return java.lang.String.class;
+        case "cursorbuffermaxbytes":
+        case "cursorBufferMaxBytes": return long.class;
+        case "cursorbuffermaxevents":
+        case "cursorBufferMaxEvents": return int.class;
         case "cursormaxawaittimems":
         case "cursorMaxAwaitTimeMs": return int.class;
+        case "cursoroversizehandlingmode":
+        case "cursorOversizeHandlingMode": return java.lang.String.class;
+        case "cursoroversizeskipthreshold":
+        case "cursorOversizeSkipThreshold": return int.class;
+        case "cursorpipeline":
+        case "cursorPipeline": return java.lang.String.class;
+        case "cursorpipelineorder":
+        case "cursorPipelineOrder": return java.lang.String.class;
         case "custommetrictags":
         case "customMetricTags": return java.lang.String.class;
         case "customsanitizepattern":
@@ -289,6 +345,8 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "fieldNameAdjustmentMode": return java.lang.String.class;
         case "fieldrenames":
         case "fieldRenames": return java.lang.String.class;
+        case "filtersmatchmode":
+        case "filtersMatchMode": return java.lang.String.class;
         case "guardrailcollectionslimitaction":
         case "guardrailCollectionsLimitAction": return java.lang.String.class;
         case "guardrailcollectionsmax":
@@ -317,6 +375,8 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "maxQueueSize": return int.class;
         case "maxqueuesizeinbytes":
         case "maxQueueSizeInBytes": return long.class;
+        case "mongodbauthenticationclass":
+        case "mongodbAuthenticationClass": return java.lang.String.class;
         case "mongodbauthsource":
         case "mongodbAuthsource": return java.lang.String.class;
         case "mongodbconnecttimeoutms":
@@ -337,12 +397,26 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "mongodbSslEnabled": return boolean.class;
         case "mongodbsslinvalidhostnameallowed":
         case "mongodbSslInvalidHostnameAllowed": return boolean.class;
+        case "mongodbsslkeystore":
+        case "mongodbSslKeystore": return java.lang.String.class;
+        case "mongodbsslkeystorepassword":
+        case "mongodbSslKeystorePassword": return java.lang.String.class;
+        case "mongodbsslkeystoretype":
+        case "mongodbSslKeystoreType": return java.lang.String.class;
+        case "mongodbssltruststore":
+        case "mongodbSslTruststore": return java.lang.String.class;
+        case "mongodbssltruststorepassword":
+        case "mongodbSslTruststorePassword": return java.lang.String.class;
+        case "mongodbssltruststoretype":
+        case "mongodbSslTruststoreType": return java.lang.String.class;
         case "mongodbuser":
         case "mongodbUser": return java.lang.String.class;
         case "notificationenabledchannels":
         case "notificationEnabledChannels": return java.lang.String.class;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return boolean.class;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return java.lang.String.class;
         case "notificationhttpretries":
         case "notificationHttpRetries": return int.class;
         case "notificationhttptimeoutms":
@@ -401,6 +475,8 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "schemaNameAdjustmentMode": return java.lang.String.class;
         case "signaldatacollection":
         case "signalDataCollection": return java.lang.String.class;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return boolean.class;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return long.class;
         case "signalemitfailuremaxretries":
@@ -467,10 +543,16 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "binaryHandlingMode": return target.getConfiguration().getBinaryHandlingMode();
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
-        case "capturemode":
-        case "captureMode": return target.getConfiguration().getCaptureMode();
+        case "capturemodepostimage":
+        case "captureModePostImage": return target.getConfiguration().getCaptureModePostImage();
+        case "capturemodepreimage":
+        case "captureModePreImage": return target.getConfiguration().getCaptureModePreImage();
         case "capturescope":
         case "captureScope": return target.getConfiguration().getCaptureScope();
+        case "capturestartoptime":
+        case "captureStartOpTime": return target.getConfiguration().getCaptureStartOpTime();
+        case "capturestarttimestamp":
+        case "captureStartTimestamp": return target.getConfiguration().getCaptureStartTimestamp();
         case "capturetarget":
         case "captureTarget": return target.getConfiguration().getCaptureTarget();
         case "collectionexcludelist":
@@ -480,8 +562,20 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "connectionvalidationtimeoutms":
         case "connectionValidationTimeoutMs": return target.getConfiguration().getConnectionValidationTimeoutMs();
         case "converters": return target.getConfiguration().getConverters();
+        case "cursorbuffermaxbytes":
+        case "cursorBufferMaxBytes": return target.getConfiguration().getCursorBufferMaxBytes();
+        case "cursorbuffermaxevents":
+        case "cursorBufferMaxEvents": return target.getConfiguration().getCursorBufferMaxEvents();
         case "cursormaxawaittimems":
         case "cursorMaxAwaitTimeMs": return target.getConfiguration().getCursorMaxAwaitTimeMs();
+        case "cursoroversizehandlingmode":
+        case "cursorOversizeHandlingMode": return target.getConfiguration().getCursorOversizeHandlingMode();
+        case "cursoroversizeskipthreshold":
+        case "cursorOversizeSkipThreshold": return target.getConfiguration().getCursorOversizeSkipThreshold();
+        case "cursorpipeline":
+        case "cursorPipeline": return target.getConfiguration().getCursorPipeline();
+        case "cursorpipelineorder":
+        case "cursorPipelineOrder": return target.getConfiguration().getCursorPipelineOrder();
         case "custommetrictags":
         case "customMetricTags": return target.getConfiguration().getCustomMetricTags();
         case "customsanitizepattern":
@@ -510,6 +604,8 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "fieldNameAdjustmentMode": return target.getConfiguration().getFieldNameAdjustmentMode();
         case "fieldrenames":
         case "fieldRenames": return target.getConfiguration().getFieldRenames();
+        case "filtersmatchmode":
+        case "filtersMatchMode": return target.getConfiguration().getFiltersMatchMode();
         case "guardrailcollectionslimitaction":
         case "guardrailCollectionsLimitAction": return target.getConfiguration().getGuardrailCollectionsLimitAction();
         case "guardrailcollectionsmax":
@@ -538,6 +634,8 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "maxQueueSize": return target.getConfiguration().getMaxQueueSize();
         case "maxqueuesizeinbytes":
         case "maxQueueSizeInBytes": return target.getConfiguration().getMaxQueueSizeInBytes();
+        case "mongodbauthenticationclass":
+        case "mongodbAuthenticationClass": return target.getConfiguration().getMongodbAuthenticationClass();
         case "mongodbauthsource":
         case "mongodbAuthsource": return target.getConfiguration().getMongodbAuthsource();
         case "mongodbconnecttimeoutms":
@@ -558,12 +656,26 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "mongodbSslEnabled": return target.getConfiguration().isMongodbSslEnabled();
         case "mongodbsslinvalidhostnameallowed":
         case "mongodbSslInvalidHostnameAllowed": return target.getConfiguration().isMongodbSslInvalidHostnameAllowed();
+        case "mongodbsslkeystore":
+        case "mongodbSslKeystore": return target.getConfiguration().getMongodbSslKeystore();
+        case "mongodbsslkeystorepassword":
+        case "mongodbSslKeystorePassword": return target.getConfiguration().getMongodbSslKeystorePassword();
+        case "mongodbsslkeystoretype":
+        case "mongodbSslKeystoreType": return target.getConfiguration().getMongodbSslKeystoreType();
+        case "mongodbssltruststore":
+        case "mongodbSslTruststore": return target.getConfiguration().getMongodbSslTruststore();
+        case "mongodbssltruststorepassword":
+        case "mongodbSslTruststorePassword": return target.getConfiguration().getMongodbSslTruststorePassword();
+        case "mongodbssltruststoretype":
+        case "mongodbSslTruststoreType": return target.getConfiguration().getMongodbSslTruststoreType();
         case "mongodbuser":
         case "mongodbUser": return target.getConfiguration().getMongodbUser();
         case "notificationenabledchannels":
         case "notificationEnabledChannels": return target.getConfiguration().getNotificationEnabledChannels();
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return target.getConfiguration().isNotificationHttpAllowPrivateNetworks();
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return target.getConfiguration().getNotificationHttpAuthorization();
         case "notificationhttpretries":
         case "notificationHttpRetries": return target.getConfiguration().getNotificationHttpRetries();
         case "notificationhttptimeoutms":
@@ -622,6 +734,8 @@ public class DebeziumMongodbEndpointConfigurer extends PropertyConfigurerSupport
         case "schemaNameAdjustmentMode": return target.getConfiguration().getSchemaNameAdjustmentMode();
         case "signaldatacollection":
         case "signalDataCollection": return target.getConfiguration().getSignalDataCollection();
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return target.getConfiguration().isSignalDataCollectionValidationEnabled();
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return target.getConfiguration().getSignalEmitFailureBackoffMs();
         case "signalemitfailuremaxretries":

@@ -565,7 +565,7 @@ public interface DebeziumOracleComponentBuilderFactory {
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
          * Default:
-         * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
+         * .*secret$|.*password$|.*token$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$|.*authorization$
          * Group: oracle
          * 
          * &#64;param customSanitizePattern the value to set
@@ -1239,6 +1239,51 @@ public interface DebeziumOracleComponentBuilderFactory {
     
         
         /**
+         * The size in bytes of the chunks in which the transaction buffer
+         * stores the redo SQL and other values of the consecutive events of a
+         * transaction. A full chunk is compressed as
+         * log.mining.buffer.compression specifies, and stored on the heap for
+         * the memory buffer type, or in the events cache for the Ehcache and
+         * Infinispan buffer types.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Default: 65536
+         * Group: oracle
+         * 
+         * &#64;param logMiningBufferChunkSize the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumOracleComponentBuilder logMiningBufferChunkSize(int logMiningBufferChunkSize) {
+            doSetProperty("logMiningBufferChunkSize", logMiningBufferChunkSize);
+            return this;
+        }
+    
+        
+        /**
+         * Specifies how the transaction buffer compresses a payload chunk once
+         * it is full. Compression reduces the space that a transaction's redo
+         * SQL occupies, on the heap or in the events cache, at the cost of
+         * compressing each chunk while mining and decompressing it when the
+         * transaction commits. lz4 - Chunks are compressed with LZ4. none -
+         * Chunks are not compressed, for use where space is plentiful or the
+         * stored data does not compress well.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: lz4
+         * Group: oracle
+         * 
+         * &#64;param logMiningBufferCompression the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumOracleComponentBuilder logMiningBufferCompression(java.lang.String logMiningBufferCompression) {
+            doSetProperty("logMiningBufferCompression", logMiningBufferCompression);
+            return this;
+        }
+    
+        
+        /**
          * Duration in milliseconds to retain deferred transaction metadata for
          * transactions that never emit a DML event. By default, deferred
          * transaction metadata is retained for 24 hours. This is independent of
@@ -1284,7 +1329,8 @@ public interface DebeziumOracleComponentBuilderFactory {
         /**
          * When set to true the underlying buffer cache is not retained when the
          * connector is stopped. When set to false (the default), the buffer
-         * cache is retained across restarts.
+         * cache is left in place when the connector stops, and the connector
+         * clears it when it starts again.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -1333,55 +1379,26 @@ public interface DebeziumOracleComponentBuilderFactory {
             return this;
         }
     
+        
         /**
-         * Specifies the inner body the Ehcache 'cache' tag for the processed
-         * transaction cache, but should not include the 'key-type' nor the
-         * 'value-type' attributes as these are managed by Debezium.
+         * The most event slots by which the transaction buffer grows the
+         * per-event arrays of a transaction at a time. The arrays double until
+         * a step reaches this value and grow by this value from then on, which
+         * bounds the unused slots of a large transaction. Every buffer type
+         * keeps these arrays on the heap. The arrays are copied each time they
+         * grow, so a lower value copies the events of a large transaction more
+         * often. The value must be at least 1024.
          * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: 65536
          * Group: oracle
          * 
-         * &#64;param logMiningBufferEhcacheProcessedtransactionsConfig the
-         * value to set
+         * &#64;param logMiningBufferGrowthMax the value to set
          * &#64;return the dsl builder
          */
-        default DebeziumOracleComponentBuilder logMiningBufferEhcacheProcessedtransactionsConfig(java.lang.String logMiningBufferEhcacheProcessedtransactionsConfig) {
-            doSetProperty("logMiningBufferEhcacheProcessedtransactionsConfig", logMiningBufferEhcacheProcessedtransactionsConfig);
-            return this;
-        }
-    
-        /**
-         * Specifies the inner body the Ehcache 'cache' tag for the schema
-         * changes cache, but should not include the 'key-type' nor the
-         * 'value-type' attributes as these are managed by Debezium.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: oracle
-         * 
-         * &#64;param logMiningBufferEhcacheSchemachangesConfig the value to set
-         * &#64;return the dsl builder
-         */
-        default DebeziumOracleComponentBuilder logMiningBufferEhcacheSchemachangesConfig(java.lang.String logMiningBufferEhcacheSchemachangesConfig) {
-            doSetProperty("logMiningBufferEhcacheSchemachangesConfig", logMiningBufferEhcacheSchemachangesConfig);
-            return this;
-        }
-    
-        /**
-         * Specifies the inner body the Ehcache 'cache' tag for the transaction
-         * cache, but should not include the 'key-type' nor the 'value-type'
-         * attributes as these are managed by Debezium.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: oracle
-         * 
-         * &#64;param logMiningBufferEhcacheTransactionsConfig the value to set
-         * &#64;return the dsl builder
-         */
-        default DebeziumOracleComponentBuilder logMiningBufferEhcacheTransactionsConfig(java.lang.String logMiningBufferEhcacheTransactionsConfig) {
-            doSetProperty("logMiningBufferEhcacheTransactionsConfig", logMiningBufferEhcacheTransactionsConfig);
+        default DebeziumOracleComponentBuilder logMiningBufferGrowthMax(int logMiningBufferGrowthMax) {
+            doSetProperty("logMiningBufferGrowthMax", logMiningBufferGrowthMax);
             return this;
         }
     
@@ -1416,57 +1433,6 @@ public interface DebeziumOracleComponentBuilderFactory {
             return this;
         }
     
-        /**
-         * Specifies the XML configuration for the Infinispan
-         * 'processed-transactions' cache.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: oracle
-         * 
-         * &#64;param logMiningBufferInfinispanCacheProcessedTransactions the
-         * value to set
-         * &#64;return the dsl builder
-         */
-        default DebeziumOracleComponentBuilder logMiningBufferInfinispanCacheProcessedTransactions(java.lang.String logMiningBufferInfinispanCacheProcessedTransactions) {
-            doSetProperty("logMiningBufferInfinispanCacheProcessedTransactions", logMiningBufferInfinispanCacheProcessedTransactions);
-            return this;
-        }
-    
-        /**
-         * Specifies the XML configuration for the Infinispan 'schema-changes'
-         * cache.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: oracle
-         * 
-         * &#64;param logMiningBufferInfinispanCacheSchemaChanges the value to
-         * set
-         * &#64;return the dsl builder
-         */
-        default DebeziumOracleComponentBuilder logMiningBufferInfinispanCacheSchemaChanges(java.lang.String logMiningBufferInfinispanCacheSchemaChanges) {
-            doSetProperty("logMiningBufferInfinispanCacheSchemaChanges", logMiningBufferInfinispanCacheSchemaChanges);
-            return this;
-        }
-    
-        /**
-         * Specifies the XML configuration for the Infinispan 'transactions'
-         * cache.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: oracle
-         * 
-         * &#64;param logMiningBufferInfinispanCacheTransactions the value to
-         * set
-         * &#64;return the dsl builder
-         */
-        default DebeziumOracleComponentBuilder logMiningBufferInfinispanCacheTransactions(java.lang.String logMiningBufferInfinispanCacheTransactions) {
-            doSetProperty("logMiningBufferInfinispanCacheTransactions", logMiningBufferInfinispanCacheTransactions);
-            return this;
-        }
-    
         
         /**
          * Controls whether transaction start events are deferred when using
@@ -1486,6 +1452,31 @@ public interface DebeziumOracleComponentBuilderFactory {
          */
         default DebeziumOracleComponentBuilder logMiningBufferMemoryLegacyTransactionStart(boolean logMiningBufferMemoryLegacyTransactionStart) {
             doSetProperty("logMiningBufferMemoryLegacyTransactionStart", logMiningBufferMemoryLegacyTransactionStart);
+            return this;
+        }
+    
+        
+        /**
+         * Controls whether each mining step re-reads buffered transactions from
+         * the start of the oldest in-flight transaction while the transaction
+         * buffer is not empty. When enabled (the default), changes that
+         * LogMiner returns after a mining step with a lower SCN than rows
+         * already read are captured. When disabled, the read position advances
+         * to the last processed SCN when 'lob.enabled' is false or when
+         * 'log.mining.buffer.deferred.transaction.start' is enabled, which
+         * reduces re-reads but can silently lose changes to tables with
+         * out-of-line LOB or XML columns.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: true
+         * Group: oracle
+         * 
+         * &#64;param logMiningBufferRereadTransactions the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumOracleComponentBuilder logMiningBufferRereadTransactions(boolean logMiningBufferRereadTransactions) {
+            doSetProperty("logMiningBufferRereadTransactions", logMiningBufferRereadTransactions);
             return this;
         }
     
@@ -1599,9 +1590,10 @@ public interface DebeziumOracleComponentBuilderFactory {
         /**
          * The number of events a transaction can include before the transaction
          * is discarded. This is useful for managing buffer memory and/or space
-         * when dealing with very large transactions. Defaults to 0, meaning
-         * that no threshold is applied and transactions can have unlimited
-         * events.
+         * when dealing with very large transactions. Changes undone by a
+         * rollback to a savepoint count toward the threshold until the
+         * transaction commits. Defaults to 0, meaning that no threshold is
+         * applied and transactions can have unlimited events.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
@@ -1758,6 +1750,25 @@ public interface DebeziumOracleComponentBuilderFactory {
          */
         default DebeziumOracleComponentBuilder logMiningPathDictionary(java.lang.String logMiningPathDictionary) {
             doSetProperty("logMiningPathDictionary", logMiningPathDictionary);
+            return this;
+        }
+    
+        
+        /**
+         * The interval in milliseconds that the connector waits between each
+         * LogMiner mining pass. Increase this value to reduce how frequently
+         * the connector polls the database for changes.
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Default: 1s
+         * Group: oracle
+         * 
+         * &#64;param logMiningPollIntervalMs the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumOracleComponentBuilder logMiningPollIntervalMs(long logMiningPollIntervalMs) {
+            doSetProperty("logMiningPollIntervalMs", logMiningPollIntervalMs);
             return this;
         }
     
@@ -2101,6 +2112,23 @@ public interface DebeziumOracleComponentBuilderFactory {
          */
         default DebeziumOracleComponentBuilder notificationHttpAllowPrivateNetworks(boolean notificationHttpAllowPrivateNetworks) {
             doSetProperty("notificationHttpAllowPrivateNetworks", notificationHttpAllowPrivateNetworks);
+            return this;
+        }
+    
+        /**
+         * The complete value of the Authorization header sent with every HTTP
+         * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'.
+         * Omitted when unset.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: oracle
+         * 
+         * &#64;param notificationHttpAuthorization the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumOracleComponentBuilder notificationHttpAuthorization(java.lang.String notificationHttpAuthorization) {
+            doSetProperty("notificationHttpAuthorization", notificationHttpAuthorization);
             return this;
         }
     
@@ -2663,6 +2691,24 @@ public interface DebeziumOracleComponentBuilderFactory {
     
         
         /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: oracle
+         * 
+         * &#64;param signalDataCollectionValidationEnabled the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumOracleComponentBuilder signalDataCollectionValidationEnabled(boolean signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
+            return this;
+        }
+    
+        
+        /**
          * Duration to sleep for after encountering an error emitting a window
          * event, given in milliseconds. Defaults to 10 seconds.
          * 
@@ -3181,6 +3227,25 @@ public interface DebeziumOracleComponentBuilderFactory {
         }
     
         /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Group: oracle
+         * 
+         * &#64;param tableFilterExcludedCacheSize the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumOracleComponentBuilder tableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
+            return this;
+        }
+    
+        /**
          * The tables for which changes are to be captured.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
@@ -3420,20 +3485,18 @@ public interface DebeziumOracleComponentBuilderFactory {
             case "lobEnabled": getOrCreateConfiguration((DebeziumOracleComponent) component).setLobEnabled((boolean) value); return true;
             case "logMiningArchiveLogOnlyMode": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningArchiveLogOnlyMode((boolean) value); return true;
             case "logMiningArchiveLogOnlyScnPollIntervalMs": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningArchiveLogOnlyScnPollIntervalMs((long) value); return true;
+            case "logMiningBufferChunkSize": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferChunkSize((int) value); return true;
+            case "logMiningBufferCompression": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferCompression((java.lang.String) value); return true;
             case "logMiningBufferDeferredTransactionRetentionMs": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferDeferredTransactionRetentionMs((long) value); return true;
             case "logMiningBufferDeferredTransactionStart": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferDeferredTransactionStart((boolean) value); return true;
             case "logMiningBufferDropOnStop": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferDropOnStop((boolean) value); return true;
             case "logMiningBufferEhcacheEventsConfig": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferEhcacheEventsConfig((java.lang.String) value); return true;
             case "logMiningBufferEhcacheGlobalConfig": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferEhcacheGlobalConfig((java.lang.String) value); return true;
-            case "logMiningBufferEhcacheProcessedtransactionsConfig": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferEhcacheProcessedtransactionsConfig((java.lang.String) value); return true;
-            case "logMiningBufferEhcacheSchemachangesConfig": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferEhcacheSchemachangesConfig((java.lang.String) value); return true;
-            case "logMiningBufferEhcacheTransactionsConfig": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferEhcacheTransactionsConfig((java.lang.String) value); return true;
+            case "logMiningBufferGrowthMax": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferGrowthMax((int) value); return true;
             case "logMiningBufferInfinispanCacheEvents": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferInfinispanCacheEvents((java.lang.String) value); return true;
             case "logMiningBufferInfinispanCacheGlobal": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferInfinispanCacheGlobal((java.lang.String) value); return true;
-            case "logMiningBufferInfinispanCacheProcessedTransactions": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferInfinispanCacheProcessedTransactions((java.lang.String) value); return true;
-            case "logMiningBufferInfinispanCacheSchemaChanges": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferInfinispanCacheSchemaChanges((java.lang.String) value); return true;
-            case "logMiningBufferInfinispanCacheTransactions": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferInfinispanCacheTransactions((java.lang.String) value); return true;
             case "logMiningBufferMemoryLegacyTransactionStart": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferMemoryLegacyTransactionStart((boolean) value); return true;
+            case "logMiningBufferRereadTransactions": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferRereadTransactions((boolean) value); return true;
             case "logMiningBufferTrackClientId": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferTrackClientId((boolean) value); return true;
             case "logMiningBufferTrackCommitTimestamp": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferTrackCommitTimestamp((boolean) value); return true;
             case "logMiningBufferTrackRsId": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningBufferTrackRsId((boolean) value); return true;
@@ -3448,6 +3511,7 @@ public interface DebeziumOracleComponentBuilderFactory {
             case "logMiningLogCountGrowthMax": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningLogCountGrowthMax((int) value); return true;
             case "logMiningLogCountMin": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningLogCountMin((int) value); return true;
             case "logMiningPathDictionary": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningPathDictionary((java.lang.String) value); return true;
+            case "logMiningPollIntervalMs": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningPollIntervalMs((long) value); return true;
             case "logMiningQueryFilterMode": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningQueryFilterMode((java.lang.String) value); return true;
             case "logMiningReadOnly": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningReadOnly((boolean) value); return true;
             case "logMiningReadonlyHostname": getOrCreateConfiguration((DebeziumOracleComponent) component).setLogMiningReadonlyHostname((java.lang.String) value); return true;
@@ -3466,6 +3530,7 @@ public interface DebeziumOracleComponentBuilderFactory {
             case "messageKeyColumns": getOrCreateConfiguration((DebeziumOracleComponent) component).setMessageKeyColumns((java.lang.String) value); return true;
             case "notificationEnabledChannels": getOrCreateConfiguration((DebeziumOracleComponent) component).setNotificationEnabledChannels((java.lang.String) value); return true;
             case "notificationHttpAllowPrivateNetworks": getOrCreateConfiguration((DebeziumOracleComponent) component).setNotificationHttpAllowPrivateNetworks((boolean) value); return true;
+            case "notificationHttpAuthorization": getOrCreateConfiguration((DebeziumOracleComponent) component).setNotificationHttpAuthorization((java.lang.String) value); return true;
             case "notificationHttpRetries": getOrCreateConfiguration((DebeziumOracleComponent) component).setNotificationHttpRetries((int) value); return true;
             case "notificationHttpTimeoutMs": getOrCreateConfiguration((DebeziumOracleComponent) component).setNotificationHttpTimeoutMs((int) value); return true;
             case "notificationHttpUrl": getOrCreateConfiguration((DebeziumOracleComponent) component).setNotificationHttpUrl((java.lang.String) value); return true;
@@ -3498,6 +3563,7 @@ public interface DebeziumOracleComponentBuilderFactory {
             case "secondaryPort": getOrCreateConfiguration((DebeziumOracleComponent) component).setSecondaryPort((int) value); return true;
             case "secondaryUrl": getOrCreateConfiguration((DebeziumOracleComponent) component).setSecondaryUrl((java.lang.String) value); return true;
             case "signalDataCollection": getOrCreateConfiguration((DebeziumOracleComponent) component).setSignalDataCollection((java.lang.String) value); return true;
+            case "signalDataCollectionValidationEnabled": getOrCreateConfiguration((DebeziumOracleComponent) component).setSignalDataCollectionValidationEnabled((boolean) value); return true;
             case "signalEmitFailureBackoffMs": getOrCreateConfiguration((DebeziumOracleComponent) component).setSignalEmitFailureBackoffMs((long) value); return true;
             case "signalEmitFailureMaxRetries": getOrCreateConfiguration((DebeziumOracleComponent) component).setSignalEmitFailureMaxRetries((int) value); return true;
             case "signalEnabledChannels": getOrCreateConfiguration((DebeziumOracleComponent) component).setSignalEnabledChannels((java.lang.String) value); return true;
@@ -3524,6 +3590,7 @@ public interface DebeziumOracleComponentBuilderFactory {
             case "statisticsMetricsEnabled": getOrCreateConfiguration((DebeziumOracleComponent) component).setStatisticsMetricsEnabled((boolean) value); return true;
             case "streamingDelayMs": getOrCreateConfiguration((DebeziumOracleComponent) component).setStreamingDelayMs((long) value); return true;
             case "tableExcludeList": getOrCreateConfiguration((DebeziumOracleComponent) component).setTableExcludeList((java.lang.String) value); return true;
+            case "tableFilterExcludedCacheSize": getOrCreateConfiguration((DebeziumOracleComponent) component).setTableFilterExcludedCacheSize((int) value); return true;
             case "tableIncludeList": getOrCreateConfiguration((DebeziumOracleComponent) component).setTableIncludeList((java.lang.String) value); return true;
             case "timePrecisionMode": getOrCreateConfiguration((DebeziumOracleComponent) component).setTimePrecisionMode((java.lang.String) value); return true;
             case "tombstonesOnDelete": getOrCreateConfiguration((DebeziumOracleComponent) component).setTombstonesOnDelete((boolean) value); return true;

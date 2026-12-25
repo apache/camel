@@ -121,6 +121,8 @@ public class DebeziumDb2ComponentConfigurer extends PropertyConfigurerSupport im
         case "notificationEnabledChannels": getOrCreateConfiguration(target).setNotificationEnabledChannels(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": getOrCreateConfiguration(target).setNotificationHttpAllowPrivateNetworks(property(camelContext, boolean.class, value)); return true;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": getOrCreateConfiguration(target).setNotificationHttpAuthorization(property(camelContext, java.lang.String.class, value)); return true;
         case "notificationhttpretries":
         case "notificationHttpRetries": getOrCreateConfiguration(target).setNotificationHttpRetries(property(camelContext, int.class, value)); return true;
         case "notificationhttptimeoutms":
@@ -189,6 +191,8 @@ public class DebeziumDb2ComponentConfigurer extends PropertyConfigurerSupport im
         case "schemaNameAdjustmentMode": getOrCreateConfiguration(target).setSchemaNameAdjustmentMode(property(camelContext, java.lang.String.class, value)); return true;
         case "signaldatacollection":
         case "signalDataCollection": getOrCreateConfiguration(target).setSignalDataCollection(property(camelContext, java.lang.String.class, value)); return true;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": getOrCreateConfiguration(target).setSignalDataCollectionValidationEnabled(property(camelContext, boolean.class, value)); return true;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": getOrCreateConfiguration(target).setSignalEmitFailureBackoffMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "signalemitfailuremaxretries":
@@ -243,6 +247,8 @@ public class DebeziumDb2ComponentConfigurer extends PropertyConfigurerSupport im
         case "streamingQueryTimespanSeconds": getOrCreateConfiguration(target).setStreamingQueryTimespanSeconds(property(camelContext, int.class, value)); return true;
         case "tableexcludelist":
         case "tableExcludeList": getOrCreateConfiguration(target).setTableExcludeList(property(camelContext, java.lang.String.class, value)); return true;
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": getOrCreateConfiguration(target).setTableFilterExcludedCacheSize(property(camelContext, int.class, value)); return true;
         case "tableignorebuiltin":
         case "tableIgnoreBuiltin": getOrCreateConfiguration(target).setTableIgnoreBuiltin(property(camelContext, boolean.class, value)); return true;
         case "tableincludelist":
@@ -374,6 +380,8 @@ public class DebeziumDb2ComponentConfigurer extends PropertyConfigurerSupport im
         case "notificationEnabledChannels": return java.lang.String.class;
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return boolean.class;
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return java.lang.String.class;
         case "notificationhttpretries":
         case "notificationHttpRetries": return int.class;
         case "notificationhttptimeoutms":
@@ -442,6 +450,8 @@ public class DebeziumDb2ComponentConfigurer extends PropertyConfigurerSupport im
         case "schemaNameAdjustmentMode": return java.lang.String.class;
         case "signaldatacollection":
         case "signalDataCollection": return java.lang.String.class;
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return boolean.class;
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return long.class;
         case "signalemitfailuremaxretries":
@@ -496,6 +506,8 @@ public class DebeziumDb2ComponentConfigurer extends PropertyConfigurerSupport im
         case "streamingQueryTimespanSeconds": return int.class;
         case "tableexcludelist":
         case "tableExcludeList": return java.lang.String.class;
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": return int.class;
         case "tableignorebuiltin":
         case "tableIgnoreBuiltin": return boolean.class;
         case "tableincludelist":
@@ -628,6 +640,8 @@ public class DebeziumDb2ComponentConfigurer extends PropertyConfigurerSupport im
         case "notificationEnabledChannels": return getOrCreateConfiguration(target).getNotificationEnabledChannels();
         case "notificationhttpallowprivatenetworks":
         case "notificationHttpAllowPrivateNetworks": return getOrCreateConfiguration(target).isNotificationHttpAllowPrivateNetworks();
+        case "notificationhttpauthorization":
+        case "notificationHttpAuthorization": return getOrCreateConfiguration(target).getNotificationHttpAuthorization();
         case "notificationhttpretries":
         case "notificationHttpRetries": return getOrCreateConfiguration(target).getNotificationHttpRetries();
         case "notificationhttptimeoutms":
@@ -696,6 +710,8 @@ public class DebeziumDb2ComponentConfigurer extends PropertyConfigurerSupport im
         case "schemaNameAdjustmentMode": return getOrCreateConfiguration(target).getSchemaNameAdjustmentMode();
         case "signaldatacollection":
         case "signalDataCollection": return getOrCreateConfiguration(target).getSignalDataCollection();
+        case "signaldatacollectionvalidationenabled":
+        case "signalDataCollectionValidationEnabled": return getOrCreateConfiguration(target).isSignalDataCollectionValidationEnabled();
         case "signalemitfailurebackoffms":
         case "signalEmitFailureBackoffMs": return getOrCreateConfiguration(target).getSignalEmitFailureBackoffMs();
         case "signalemitfailuremaxretries":
@@ -750,6 +766,8 @@ public class DebeziumDb2ComponentConfigurer extends PropertyConfigurerSupport im
         case "streamingQueryTimespanSeconds": return getOrCreateConfiguration(target).getStreamingQueryTimespanSeconds();
         case "tableexcludelist":
         case "tableExcludeList": return getOrCreateConfiguration(target).getTableExcludeList();
+        case "tablefilterexcludedcachesize":
+        case "tableFilterExcludedCacheSize": return getOrCreateConfiguration(target).getTableFilterExcludedCacheSize();
         case "tableignorebuiltin":
         case "tableIgnoreBuiltin": return getOrCreateConfiguration(target).isTableIgnoreBuiltin();
         case "tableincludelist":

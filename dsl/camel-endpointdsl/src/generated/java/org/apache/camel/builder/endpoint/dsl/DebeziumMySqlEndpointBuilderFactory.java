@@ -490,6 +490,52 @@ public interface DebeziumMySqlEndpointBuilderFactory {
             return this;
         }
         /**
+         * When 'true', the streaming table schema is reconstructed on the fly
+         * from the column metadata carried by binlog TABLE_MAP events instead
+         * of from a persisted schema history topic. This is an opt-in mode that
+         * requires the source server to run with 'binlog_row_metadata=FULL' so
+         * that column names, types, charsets, enum/set values and the primary
+         * key are present in every TABLE_MAP event. When enabled, no external
+         * schema history topic is created or required. Each captured table must
+         * have a primary key available in the binlog metadata or a matching
+         * 'message.key.columns' configuration. Defaults to 'false'.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: mysql
+         * 
+         * @param binlogMetadataBasedSchema the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder binlogMetadataBasedSchema(boolean binlogMetadataBasedSchema) {
+            doSetProperty("binlogMetadataBasedSchema", binlogMetadataBasedSchema);
+            return this;
+        }
+        /**
+         * When 'true', the streaming table schema is reconstructed on the fly
+         * from the column metadata carried by binlog TABLE_MAP events instead
+         * of from a persisted schema history topic. This is an opt-in mode that
+         * requires the source server to run with 'binlog_row_metadata=FULL' so
+         * that column names, types, charsets, enum/set values and the primary
+         * key are present in every TABLE_MAP event. When enabled, no external
+         * schema history topic is created or required. Each captured table must
+         * have a primary key available in the binlog metadata or a matching
+         * 'message.key.columns' configuration. Defaults to 'false'.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: mysql
+         * 
+         * @param binlogMetadataBasedSchema the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder binlogMetadataBasedSchema(String binlogMetadataBasedSchema) {
+            doSetProperty("binlogMetadataBasedSchema", binlogMetadataBasedSchema);
+            return this;
+        }
+        /**
          * The number of seconds to wait for a read from the binlog connection
          * to complete before the server times out. A value of 0 means use the
          * MySQL server default. May need to be increased in high-latency
@@ -815,7 +861,7 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          * The option is a: <code>java.lang.String</code> type.
          * 
          * Default:
-         * .*secret$|.*password$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$
+         * .*secret$|.*password$|.*token$|.*sasl\.jaas\.config$|.*basic\.auth\.user\.info|.*registry\.auth\.client-secret|.*credentials\.json$|.*connectionstring$|.*connection\.string$|.*authorization$
          * Group: mysql
          * 
          * @param customSanitizePattern the value to set
@@ -2144,6 +2190,22 @@ public interface DebeziumMySqlEndpointBuilderFactory {
             return this;
         }
         /**
+         * The complete value of the Authorization header sent with every HTTP
+         * notification request, e.g. 'Bearer {token}' or 'Basic {base64}'.
+         * Omitted when unset.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: mysql
+         * 
+         * @param notificationHttpAuthorization the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder notificationHttpAuthorization(String notificationHttpAuthorization) {
+            doSetProperty("notificationHttpAuthorization", notificationHttpAuthorization);
+            return this;
+        }
+        /**
          * Number of retries after the first failed HTTP notification delivery
          * attempt. Terminal notifications (COMPLETED/ABORTED/SKIPPED) are
          * always retried at least 3 times.
@@ -2474,6 +2536,24 @@ public interface DebeziumMySqlEndpointBuilderFactory {
             return this;
         }
         /**
+         * Specify how REAL columns should be represented in change events,
+         * including: 'float' represents values using single-precision (32-bit)
+         * floating-point values; 'double' (the default) represents values using
+         * double-precision (64-bit) floating-point values.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: double
+         * Group: mysql
+         * 
+         * @param realHandlingMode the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder realHandlingMode(String realHandlingMode) {
+            doSetProperty("realHandlingMode", realHandlingMode);
+            return this;
+        }
+        /**
          * When a CREATE TABLE ... LIKE statement reference a table whose schema
          * is not in the internal cache(e.g., excluded by table filters),
          * automatically fetch the reference table's schema via SHOW CREATE
@@ -2739,6 +2819,38 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          */
         default DebeziumMySqlEndpointBuilder signalDataCollection(String signalDataCollection) {
             doSetProperty("signalDataCollection", signalDataCollection);
+            return this;
+        }
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: mysql
+         * 
+         * @param signalDataCollectionValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder signalDataCollectionValidationEnabled(boolean signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
+            return this;
+        }
+        /**
+         * Enables validation of 'signal.data.collection': existence, accepted
+         * shape, and (where applicable) column count and sizing.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: mysql
+         * 
+         * @param signalDataCollectionValidationEnabled the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder signalDataCollectionValidationEnabled(String signalDataCollectionValidationEnabled) {
+            doSetProperty("signalDataCollectionValidationEnabled", signalDataCollectionValidationEnabled);
             return this;
         }
         /**
@@ -3517,6 +3629,44 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          */
         default DebeziumMySqlEndpointBuilder tableExcludeList(String tableExcludeList) {
             doSetProperty("tableExcludeList", tableExcludeList);
+            return this;
+        }
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 0
+         * Group: mysql
+         * 
+         * @param tableFilterExcludedCacheSize the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder tableFilterExcludedCacheSize(int tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
+            return this;
+        }
+        /**
+         * The maximum number of excluded tables whose filter decision is
+         * cached. Beyond it the least recently used decisions are evicted and
+         * evaluated again when asked for. The default of 0 keeps every
+         * decision, which is fastest, but takes memory in proportion to the
+         * number of excluded tables on the server.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 0
+         * Group: mysql
+         * 
+         * @param tableFilterExcludedCacheSize the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder tableFilterExcludedCacheSize(String tableFilterExcludedCacheSize) {
+            doSetProperty("tableFilterExcludedCacheSize", tableFilterExcludedCacheSize);
             return this;
         }
         /**

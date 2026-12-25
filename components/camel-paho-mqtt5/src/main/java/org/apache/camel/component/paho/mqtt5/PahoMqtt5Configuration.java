@@ -95,9 +95,9 @@ public class PahoMqtt5Configuration implements Cloneable {
     private boolean willRetained;
     @UriParam(description = "The MQTT 5 properties of the will message (an "
                             + "org.eclipse.paho.mqttv5.common.packet.MqttProperties), such as the Will Delay Interval, the "
-                            + "Message Expiry Interval, the Content Type or user properties. They are not sent to the broker: "
-                            + "the component sets them on the will message, while the Paho client sends only the will "
-                            + "properties of its connection options, so the broker publishes the will message without them.")
+                            + "Message Expiry Interval, the Content Type or user properties. They are sent with the will "
+                            + "message when the client connects, so they apply only when willTopic and willPayload are set "
+                            + "too.")
     private MqttProperties willMqttProperties;
     @UriParam(label = "security",
               description = "The user name for authentication with the MQTT broker.")
@@ -178,8 +178,9 @@ public class PahoMqtt5Configuration implements Cloneable {
     private Map<String, String> customWebSocketHeaders;
     @UriParam(label = "advanced", defaultValue = "1",
               description = "The time in seconds that the Paho client waits for its executor service to terminate when it "
-                            + "shuts down. It has no effect: the Paho client version that this component uses does not read "
-                            + "it.")
+                            + "shuts down.")
+    @Metadata(deprecationNote = "Not used: the Paho MQTT 5 client does not read this option, so setting it has no effect")
+    @Deprecated
     private int executorServiceTimeout = 1;
     @UriParam(defaultValue = "-1",
               description = "The MQTT 5 Session Expiry Interval in seconds that the client sends when it connects: how long "
@@ -387,9 +388,8 @@ public class PahoMqtt5Configuration implements Cloneable {
 
     /**
      * The MQTT 5 properties of the will message (an org.eclipse.paho.mqttv5.common.packet.MqttProperties), such as the
-     * Will Delay Interval, the Message Expiry Interval, the Content Type or user properties. They are not sent to the
-     * broker: the component sets them on the will message, while the Paho client sends only the will properties of its
-     * connection options, so the broker publishes the will message without them.
+     * Will Delay Interval, the Message Expiry Interval, the Content Type or user properties. They are sent with the
+     * will message when the client connects, so they apply only when willTopic and willPayload are set too.
      */
     public void setWillMqttProperties(MqttProperties properties) {
         this.willMqttProperties = properties;
@@ -537,14 +537,15 @@ public class PahoMqtt5Configuration implements Cloneable {
         this.customWebSocketHeaders = customWebSocketHeaders;
     }
 
+    @Deprecated
     public int getExecutorServiceTimeout() {
         return executorServiceTimeout;
     }
 
     /**
-     * The time in seconds that the Paho client waits for its executor service to terminate when it shuts down. It has
-     * no effect: the Paho client version that this component uses does not read it.
+     * The time in seconds that the Paho client waits for its executor service to terminate when it shuts down.
      */
+    @Deprecated
     public void setExecutorServiceTimeout(int executorServiceTimeout) {
         this.executorServiceTimeout = executorServiceTimeout;
     }

@@ -46,7 +46,7 @@ import org.apache.kafka.connect.source.SourceRecord;
                                    dependsOn = "additionalProperties",
                                    description = "The document after the change as a JSON String (MongoDB extended JSON):"
                                                  + " unmarshal it to work with its fields. No body for a delete or a tombstone,"
-                                                 + " nor for an update when captureMode does not look up the full document or the"
+                                                 + " nor for an update when captureModePostImage is off or the"
                                                  + " document is gone by then;"
                                                  + " the operation and the key are in headers, and the changed fields of an"
                                                  + " update in the CamelDebeziumUpdateDescription header"))
@@ -96,8 +96,7 @@ public final class DebeziumMongodbEndpoint extends DebeziumEndpoint<MongoDbConne
     @Override
     public Exchange createDbzExchange(final DebeziumConsumer consumer, final SourceRecord sourceRecord) {
         final Exchange exchange = super.createDbzExchange(consumer, sourceRecord);
-        // an update has the changed fields in updateDescription, and no `after` value unless captureMode looks up the
-        // full document
+        // an update has the changed fields in updateDescription, and no `after` value when captureModePostImage is off
         final Object updateDescription = extractValueFromValueStruct(sourceRecord.valueSchema(), sourceRecord.value(),
                 MongoDbFieldName.UPDATE_DESCRIPTION);
         if (updateDescription instanceof Struct struct) {

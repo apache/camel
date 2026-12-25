@@ -540,11 +540,6 @@ public final class MainHelper {
             if ("properties".equals(name)) {
                 return;
             }
-            // skip jasypt, as it is not a component, but configures the properties parser of camel-jasypt
-            // (with the same options as with Spring Boot), which is done before the components are configured
-            if ("camel.component.".equals(keyPrefix) && "jasypt".equals(name)) {
-                return;
-            }
 
             // determine if the service is enabled or not by taking into account two options:
             //

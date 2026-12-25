@@ -23,20 +23,22 @@ public final class XsltConstants {
 
     /**
      * The URI of a stylesheet to use for this message instead of the one of the endpoint, in the same format as the
-     * resourceUri option. Used only when allowTemplateFromHeader is enabled. It takes precedence over
-     * CamelXsltStylesheet, and it is removed from the message.
+     * resourceUri option. Used only when allowTemplateFromHeader is enabled. It is removed from the message. When the
+     * CamelXsltStylesheet header is set as well, that header wins.
      */
     @Metadata(description = "The URI of a stylesheet to use for this message instead of the one of the endpoint, in the"
                             + " same format as the resourceUri option. Used only when allowTemplateFromHeader is enabled. It"
-                            + " takes precedence over CamelXsltStylesheet, and it is removed from the message.",
+                            + " is removed from the message. When the CamelXsltStylesheet header is set as well, that header"
+                            + " wins.",
               javaType = "String")
     public static final String XSLT_RESOURCE_URI = "CamelXsltResourceUri";
     /**
      * The stylesheet (the XSLT text) to use for this message instead of the one of the endpoint. It is compiled for
-     * each message. Used only when allowTemplateFromHeader is enabled.
+     * each message. Used only when allowTemplateFromHeader is enabled. It wins over the CamelXsltResourceUri header.
      */
     @Metadata(description = "The stylesheet (the XSLT text) to use for this message instead of the one of the endpoint."
-                            + " It is compiled for each message. Used only when allowTemplateFromHeader is enabled.",
+                            + " It is compiled for each message. Used only when allowTemplateFromHeader is enabled. It wins"
+                            + " over the CamelXsltResourceUri header.",
               javaType = "String")
     public static final String XSLT_STYLESHEET = "CamelXsltStylesheet";
     /**

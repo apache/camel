@@ -136,7 +136,6 @@ public class PahoMqtt5Endpoint extends DefaultEndpoint implements EndpointServic
         options.setAutomaticReconnect(config.isAutomaticReconnect());
         options.setCleanStart(config.isCleanStart());
         options.setConnectionTimeout(config.getConnectionTimeout());
-        options.setExecutorServiceTimeout(config.getExecutorServiceTimeout());
         if (ObjectHelper.isNotEmpty(config.getCustomWebSocketHeaders())) {
             options.setCustomWebSocketHeaders(config.getCustomWebSocketHeaders());
         }
@@ -154,6 +153,10 @@ public class PahoMqtt5Endpoint extends DefaultEndpoint implements EndpointServic
                     config.isWillRetained(),
                     config.getWillMqttProperties());
             options.setWill(config.getWillTopic(), message);
+            if (config.getWillMqttProperties() != null) {
+                // the Paho client writes the will properties of the CONNECT packet from the connection options only
+                options.setWillMessageProperties(config.getWillMqttProperties());
+            }
         }
         if (config.getServerURIs() != null) {
             options.setServerURIs(config.getServerURIs().split(","));

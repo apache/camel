@@ -87,9 +87,8 @@ https://debezium.io/documentation/reference/stable/development/engine.html#engin
 https://debezium.io/documentation/reference/stable/connectors/mongodb.html#mongodb-connector-properties[Debezium MongoDB connector properties]
 
 *Note*: The `CamelDebeziumBefore` header holds the document before the change only when the connector captures
-pre-images, that is with `captureMode` set to `change_streams_with_pre_image` or
-`change_streams_update_full_with_pre_image` (MongoDB 6.0 or later, with pre-images enabled on the collection). With the
-other capture modes, such as the default `change_streams_update_full`, the header is `null`.
+pre-images, that is with `captureModePreImage` set to `when_available` or `required` (MongoDB 6.0 or later, with
+pre-images enabled on the collection). With the default `off`, the header is `null`.
 
 
 == Usage
@@ -98,9 +97,9 @@ other capture modes, such as the default `change_streams_update_full`, the heade
 
 If the message body is not `null` (in case of tombstones), it contains the state of the row after the event occurred. It is in `String` JSON format, and you can unmarshal using Camel JSON Data Format.
 
-An update has no body when `captureMode` does not look up the full document (such as `change_streams`). The changed
-fields of an update are in the `CamelDebeziumUpdateDescription` header, as a `Map` with `updatedFields` (the changed
-fields as a JSON String), `removedFields` (the names of the removed fields) and `truncatedArrays`.
+An update has no body when `captureModePostImage` is `off`, or when the document is gone by the time it is looked up.
+The changed fields of an update are in the `CamelDebeziumUpdateDescription` header, as a `Map` with `updatedFields`
+(the changed fields as a JSON String), `removedFields` (the names of the removed fields) and `truncatedArrays`.
 
 With the Debezium `ExtractNewDocumentState` single message transformation (`additionalProperties.transforms=unwrap` and
 `additionalProperties.transforms.unwrap.type=io.debezium.connector.mongodb.transforms.ExtractNewDocumentState`), the

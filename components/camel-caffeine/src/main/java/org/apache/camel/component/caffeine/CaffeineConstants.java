@@ -65,24 +65,31 @@ public interface CaffeineConstants {
                             + ", which takes precedence over the key option. The key is converted to a String.")
     String KEY = "CamelCaffeineKey";
     /**
-     * The Set of the keys to get for GET_ALL, which gets no entries without it, and of the keys to invalidate for
-     * INVALIDATE_ALL, which invalidates all the entries without it. AS_MAP sets it to the keys of the cache.
+     * The keys to get for GET_ALL, which gets no entries without it, and the keys to invalidate for INVALIDATE_ALL,
+     * which invalidates all the entries without it: a Set, any other Iterable or array, or a comma separated String of
+     * keys. Each key is converted to a String, as the CamelCaffeineKey header. A value of another type fails the
+     * exchange. AS_MAP sets it to the Set of the keys of the cache.
      */
-    @Metadata(description = "The Set of the keys to get for " + ACTION_GET_ALL + ", which gets no entries without it, and"
-                            + " of the keys to invalidate for " + ACTION_INVALIDATE_ALL + ", which invalidates all the"
-                            + " entries without it. " + ACTION_AS_MAP + " sets it to the keys of the cache.",
+    @Metadata(description = "The keys to get for " + ACTION_GET_ALL + ", which gets no entries without it, and the keys"
+                            + " to invalidate for " + ACTION_INVALIDATE_ALL + ", which invalidates all the entries"
+                            + " without it: a Set, any other Iterable or array, or a comma separated String of keys. Each"
+                            + " key is converted to a String, as the " + KEY + " header. A value of another type fails"
+                            + " the exchange. " + ACTION_AS_MAP + " sets it to the Set of"
+                            + " the keys of the cache.",
               javaType = "Set")
     String KEYS = "CamelCaffeineKeys";
     /**
-     * The value to store for PUT, or a Map of the entries to store for PUT_ALL. When not set, the message body is used.
+     * The value to store for PUT, or a Map of the entries to store for PUT_ALL, whose keys are converted to a String,
+     * as the CamelCaffeineKey header. When not set, the message body is used.
      */
     @Metadata(description = "The value to store for " + ACTION_PUT + ", or a Map of the entries to store for "
-                            + ACTION_PUT_ALL + ". When not set, the message body is used.")
+                            + ACTION_PUT_ALL + ", whose keys are converted to a String, as the " + KEY + " header."
+                            + " When not set, the message body is used.")
     String VALUE = "CamelCaffeineValue";
     /**
-     * Not set by any action of this component.
+     * The value that PUT has replaced. Not set when the key had no value.
      */
-    @Metadata(description = "Not set by any action of this component.")
+    @Metadata(description = "The value that " + ACTION_PUT + " has replaced. Not set when the key had no value.")
     String OLD_VALUE = "CamelCaffeineOldValue";
 
 }

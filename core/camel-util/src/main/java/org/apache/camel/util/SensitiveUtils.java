@@ -91,6 +91,9 @@ public final class SensitiveUtils {
                     "keystorepassword",
                     "knownhosts",
                     "mongodbpassword",
+                    "mongodbsslkeystorepassword",
+                    "mongodbssltruststorepassword",
+                    "notificationhttpauthorization",
                     "oauthclientid",
                     "oauthclientsecret",
                     "oauthtoken",
@@ -161,6 +164,7 @@ public final class SensitiveUtils {
             "camel.cluster.infinispan.password",
             "camel.lra.callbacksecret",
             "camel.management.jwtkeystorepassword",
+            "camel.security.jasypt.password",
             "camel.server.jwtkeystorepassword",
             "camel.ssl.keystorepassword",
             "camel.ssl.truststorepassword",
@@ -249,6 +253,9 @@ public final class SensitiveUtils {
                                                     + "|\\Qkeystorepassword\\E"
                                                     + "|\\Qknownhosts\\E"
                                                     + "|\\Qmongodbpassword\\E"
+                                                    + "|\\Qmongodbsslkeystorepassword\\E"
+                                                    + "|\\Qmongodbssltruststorepassword\\E"
+                                                    + "|\\Qnotificationhttpauthorization\\E"
                                                     + "|\\Qoauthclientid\\E"
                                                     + "|\\Qoauthclientsecret\\E"
                                                     + "|\\Qoauthtoken\\E"
