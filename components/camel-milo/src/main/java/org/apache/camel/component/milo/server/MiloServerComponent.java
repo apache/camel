@@ -60,6 +60,7 @@ import org.eclipse.milo.opcua.stack.core.UaException;
 import org.eclipse.milo.opcua.stack.core.security.*;
 import org.eclipse.milo.opcua.stack.core.transport.TransportProfile;
 import org.eclipse.milo.opcua.stack.core.types.builtin.LocalizedText;
+import org.eclipse.milo.opcua.stack.core.types.builtin.NodeId;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.MessageSecurityMode;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.UserTokenType;
 import org.eclipse.milo.opcua.stack.core.types.structured.BuildInfo;
@@ -80,6 +81,18 @@ public class MiloServerComponent extends DefaultComponent {
     private static final Logger LOG = LoggerFactory.getLogger(MiloServerComponent.class);
 
     private static final String URL_CHARSET = "UTF-8";
+
+    // the certificate types that the certificate group of defaultCertificateValidator can hold: every application
+    // certificate type that Milo infers from the key of a certificate
+    private static final List<NodeId> SERVER_CERTIFICATE_TYPE_IDS = List.of(
+            NodeIds.RsaSha256ApplicationCertificateType,
+            NodeIds.RsaMinApplicationCertificateType,
+            NodeIds.EccNistP256ApplicationCertificateType,
+            NodeIds.EccNistP384ApplicationCertificateType,
+            NodeIds.EccBrainpoolP256r1ApplicationCertificateType,
+            NodeIds.EccBrainpoolP384r1ApplicationCertificateType,
+            NodeIds.EccCurve25519ApplicationCertificateType,
+            NodeIds.EccCurve448ApplicationCertificateType);
 
     private final List<Runnable> runOnStop = new LinkedList<>();
 
@@ -556,11 +569,28 @@ public class MiloServerComponent extends DefaultComponent {
     }
 
     private void updateServerCertificate(final CertificateGroup group) {
+        // the group holds the key pair with the certificate type of its key, an EC key pair is not an RSA one
+        final NodeId certificateTypeId = serverCertificateTypeId(serverCertificateChain[0]);
         try {
-            group.updateCertificate(NodeIds.RsaSha256ApplicationCertificateType, serverKeyPair, serverCertificateChain);
+            group.updateCertificate(certificateTypeId, serverKeyPair, serverCertificateChain);
         } catch (Exception e) {
             throw new RuntimeCamelException(e);
         }
+    }
+
+    private static NodeId serverCertificateTypeId(final X509Certificate certificate) {
+        final NodeId certificateTypeId = CertificateCompatibility.inferCertificateTypeId(certificate)
+                .filter(SERVER_CERTIFICATE_TYPE_IDS::contains)
+                .orElse(null);
+        if (certificateTypeId == null) {
+            final String message = "The option defaultCertificateValidator of the milo-server component cannot use the"
+                                   + " certificate of the server: Eclipse Milo has no application certificate type for its "
+                                   + certificate.getPublicKey().getAlgorithm()
+                                   + " key. Use an RSA key, an EC key of the curve P-256, P-384, brainpoolP256r1 or"
+                                   + " brainpoolP384r1, or an Ed25519 or Ed448 key.";
+            throw new IllegalArgumentException(message);
+        }
+        return certificateTypeId;
     }
 
     /**
@@ -767,13 +797,13 @@ public class MiloServerComponent extends DefaultComponent {
                     trustListManager,
                     new MemoryCertificateStore(), // alternative is KeyStoreCertificateStore
                     certificateQuarantine,
-                    trustListCertificateValidator);
-            if (serverKeyPair != null) {
-                updateServerCertificate(this.certificateGroup);
-            }
-
+                    trustListCertificateValidator,
+                    SERVER_CERTIFICATE_TYPE_IDS);
         } catch (Exception e) {
             throw new RuntimeCamelException(e);
+        }
+        if (serverKeyPair != null) {
+            updateServerCertificate(this.certificateGroup);
         }
     }
 

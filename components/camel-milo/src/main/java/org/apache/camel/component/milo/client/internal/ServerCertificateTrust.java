@@ -46,8 +46,12 @@ final class ServerCertificateTrust implements Closeable {
 
     /**
      * The checks of the trust list validator besides the chain of trust. As OPC UA requires, a certificate issued by a
-     * CA is refused when the trust list holds no revocation list of that CA. A self-signed certificate of the trust
-     * list is not checked for revocation.
+     * CA is refused when its revocation status cannot be established. When the trust list holds no revocation list of
+     * that CA, the JDK revocation checker first tries to download one from the CRL distribution point of the
+     * certificate (Milo cannot turn this off): the certificate is accepted when that list does not revoke it, and an
+     * unreachable distribution point stalls the event loop of the channel for up to com.sun.security.crl.timeout plus
+     * com.sun.security.crl.readtimeout (15 seconds each by default). A self-signed certificate of the trust list is not
+     * checked for revocation.
      */
     static final Set<ValidationCheck> TRUST_LIST_CHECKS
             = Set.of(ValidationCheck.APPLICATION_URI, ValidationCheck.VALIDITY, ValidationCheck.REVOCATION_LISTS);

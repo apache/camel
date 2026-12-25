@@ -5322,8 +5322,12 @@ Certificate validation, by the `milo-client` (`trustListDirectory`) as well as b
 * The `pathLenConstraint` of a root CA is enforced.
 * Revocation is checked with the JDK. The JVM option
   `--add-opens java.base/sun.security.provider.certpath=ALL-UNNAMED` is no longer needed. When the trust list has no
-  CRL for an issuer, the JDK may fetch one from the distribution point of the certificate. As before, the trust list
-  of `milo-client` refuses a certificate issued by a CA when it holds no CRL of that CA.
+  CRL of the CA that issued a certificate, the JDK first tries to download one from the CRL distribution point of the
+  certificate, and this cannot be turned off. The trust list of `milo-client` refuses such a certificate, as before,
+  only when its revocation status cannot be established: when the download works, the certificate is accepted unless
+  that CRL revokes it. When the host cannot be reached, the validation waits up to `com.sun.security.crl.timeout` plus
+  `com.sun.security.crl.readtimeout` (15 seconds each by default) per distribution point, on the event loop of the
+  channel. Put a CRL of each CA in the trust list to avoid the download (an empty CRL signed by the CA is enough).
 * The client reports a server certificate that it does not trust with `Bad_CertificateUntrusted`,
   `Bad_CertificateChainIncomplete` or `Bad_CertificateTimeInvalid` instead of `Bad_SecurityChecksFailed`.
 
@@ -5333,5 +5337,10 @@ The `milo-server` component also changes:
   to the next multiple of 25 ms. A client that asks for an interval of 0 gets 25 ms.
 * With `defaultCertificateValidator`, the server certificate is the one of `loadServerCertificate`, whether that is
   called before or after `setDefaultCertificateValidator`. When `loadServerCertificate` is not called, the secure
-  endpoints have no certificate. Before, Milo created a key pair that did not match the server certificate.
-* `usernameSecurityPolicyUri` also accepts the ECC and `RSA_DH` security policies of Milo 1.2.0.
+  endpoints have no certificate. Before, Milo created a key pair that did not match the server certificate. The
+  certificate can have an RSA or an ECC key. A certificate whose key Milo has no application certificate type for, such
+  as an EC key of the curve P-521, is refused with an `IllegalArgumentException`.
+* `usernameSecurityPolicyUri` also accepts the ECC and `RSA_DH` security policies of Milo 1.2.0. Milo refuses a user
+  name token whose security policy uses another public key algorithm (RSA or ECC) than the secure channel, and an ECC
+  or `RSA_DH` one on an endpoint with the security policy `None`. An ECC policy therefore needs an ECC server
+  certificate and ECC `securityPolicies`, and the default `Basic256Sha256` does not work on ECC endpoints.

@@ -401,8 +401,14 @@ With `trustListDirectory`, the client refuses a server certificate that:
 * does not chain up to a certificate in `trusted/certs`, possibly through the certificates in `issuer/certs`,
 * is outside its validity period,
 * is revoked by a certificate revocation list in `trusted/crl` or `issuer/crl`. A certificate issued by a CA is also
-refused, with `Bad_CertificateRevocationUnknown`, when the trust list holds no revocation list of that CA. An empty
-CRL signed by the CA is enough. A self-signed certificate in `trusted/certs` is not checked for revocation,
+refused, with `Bad_CertificateRevocationUnknown`, when its revocation status cannot be established. When the trust list
+holds no revocation list of that CA, the JDK first tries to download one from the CRL distribution point named in the
+certificate, and this cannot be turned off. When the download works, that list decides, so the certificate is
+accepted when it is not revoked. When the host cannot be reached, the validation waits up to
+`com.sun.security.crl.timeout` plus `com.sun.security.crl.readtimeout` (15 seconds each by default) per distribution
+point, and it runs on the event loop of the channel, which stalls the other connections of that loop meanwhile. To
+avoid the download, put a revocation list of each CA in the trust list: an empty CRL signed by the CA is enough. A
+self-signed certificate in `trusted/certs` is not checked for revocation,
 * or holds an application URI that differs from the one the server announces in its endpoint description.
 
 A failed host name, key usage or extended key usage check is only logged. A certificate that does not chain up to a
