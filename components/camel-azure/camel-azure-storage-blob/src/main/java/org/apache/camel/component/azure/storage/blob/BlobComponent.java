@@ -53,13 +53,19 @@ public class BlobComponent extends HealthCheckComponent {
 
         final BlobConfiguration config = this.configuration != null ? this.configuration.copy() : new BlobConfiguration();
 
-        final String[] parts = remaining.split("/");
+        // accountName/containerName, a trailing slash is ignored but extra path segments are not supported
+        final String[] parts = remaining.split("/", 3);
+        if (parts.length > 2 && !stripSlashes(parts[2]).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "The URI path must be accountName/containerName; extra path segments [" + stripSlashes(parts[2])
+                                               + "] are not supported, set the blob name with the blobName option");
+        }
 
         // only account name is being set
         config.setAccountName(parts[0]);
 
         // also container name is being set
-        if (parts.length > 1) {
+        if (parts.length > 1 && !parts[1].isEmpty()) {
             config.setContainerName(parts[1]);
         }
 
@@ -70,6 +76,14 @@ public class BlobComponent extends HealthCheckComponent {
         validateConfigurations(config);
 
         return endpoint;
+    }
+
+    private static String stripSlashes(String segments) {
+        int end = segments.length();
+        while (end > 0 && segments.charAt(end - 1) == '/') {
+            end--;
+        }
+        return segments.substring(0, end);
     }
 
     public BlobConfiguration getConfiguration() {

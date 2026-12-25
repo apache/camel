@@ -741,6 +741,8 @@ public interface JCacheEndpointBuilderFactory {
         /**
          * Not used: the component does not read this option, so it has no
          * effect. The caching provider is chosen by cachingProvider.
+         * Deprecation note: The option has no effect: the caching provider is
+         * chosen by cachingProvider.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -750,6 +752,7 @@ public interface JCacheEndpointBuilderFactory {
          * @param lookupProviders the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedJCacheEndpointConsumerBuilder lookupProviders(boolean lookupProviders) {
             doSetProperty("lookupProviders", lookupProviders);
             return this;
@@ -757,6 +760,8 @@ public interface JCacheEndpointBuilderFactory {
         /**
          * Not used: the component does not read this option, so it has no
          * effect. The caching provider is chosen by cachingProvider.
+         * Deprecation note: The option has no effect: the caching provider is
+         * chosen by cachingProvider.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -766,6 +771,7 @@ public interface JCacheEndpointBuilderFactory {
          * @param lookupProviders the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedJCacheEndpointConsumerBuilder lookupProviders(String lookupProviders) {
             doSetProperty("lookupProviders", lookupProviders);
             return this;
@@ -1298,6 +1304,8 @@ public interface JCacheEndpointBuilderFactory {
         /**
          * Not used: the component does not read this option, so it has no
          * effect. The caching provider is chosen by cachingProvider.
+         * Deprecation note: The option has no effect: the caching provider is
+         * chosen by cachingProvider.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1307,6 +1315,7 @@ public interface JCacheEndpointBuilderFactory {
          * @param lookupProviders the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedJCacheEndpointProducerBuilder lookupProviders(boolean lookupProviders) {
             doSetProperty("lookupProviders", lookupProviders);
             return this;
@@ -1314,6 +1323,8 @@ public interface JCacheEndpointBuilderFactory {
         /**
          * Not used: the component does not read this option, so it has no
          * effect. The caching provider is chosen by cachingProvider.
+         * Deprecation note: The option has no effect: the caching provider is
+         * chosen by cachingProvider.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1323,6 +1334,7 @@ public interface JCacheEndpointBuilderFactory {
          * @param lookupProviders the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedJCacheEndpointProducerBuilder lookupProviders(String lookupProviders) {
             doSetProperty("lookupProviders", lookupProviders);
             return this;
@@ -1795,6 +1807,8 @@ public interface JCacheEndpointBuilderFactory {
         /**
          * Not used: the component does not read this option, so it has no
          * effect. The caching provider is chosen by cachingProvider.
+         * Deprecation note: The option has no effect: the caching provider is
+         * chosen by cachingProvider.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1804,6 +1818,7 @@ public interface JCacheEndpointBuilderFactory {
          * @param lookupProviders the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedJCacheEndpointBuilder lookupProviders(boolean lookupProviders) {
             doSetProperty("lookupProviders", lookupProviders);
             return this;
@@ -1811,6 +1826,8 @@ public interface JCacheEndpointBuilderFactory {
         /**
          * Not used: the component does not read this option, so it has no
          * effect. The caching provider is chosen by cachingProvider.
+         * Deprecation note: The option has no effect: the caching provider is
+         * chosen by cachingProvider.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1820,6 +1837,7 @@ public interface JCacheEndpointBuilderFactory {
          * @param lookupProviders the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default AdvancedJCacheEndpointBuilder lookupProviders(String lookupProviders) {
             doSetProperty("lookupProviders", lookupProviders);
             return this;
@@ -1994,8 +2012,9 @@ public interface JCacheEndpointBuilderFactory {
         }
         /**
          * The arguments for the EntryProcessor of the INVOKE operation, as a
-         * Collection. The EntryProcessor gets the Collection itself as its only
-         * argument, not its elements.
+         * Collection. The EntryProcessor gets the elements of the Collection as
+         * its arguments, in their order. Without it, the EntryProcessor gets no
+         * arguments.
          * 
          * The option is a: {@code Collection<Object>} type.
          * 

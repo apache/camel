@@ -50,8 +50,7 @@ public interface LuceneEndpointBuilderFactory {
          * analyze the fields of the documents it adds, and query uses it to
          * analyze the query text, so use the same analyzer for both. Refer to
          * an org.apache.lucene.analysis.Analyzer bean in the registry, such as
-         * #myAnalyzer. When not set, the Lucene StandardAnalyzer is used. Set
-         * it on the endpoint: a value set on the component is not used.
+         * #myAnalyzer. When not set, the Lucene StandardAnalyzer is used.
          * 
          * The option is a: <code>org.apache.lucene.analysis.Analyzer</code>
          * type.
@@ -70,8 +69,7 @@ public interface LuceneEndpointBuilderFactory {
          * analyze the fields of the documents it adds, and query uses it to
          * analyze the query text, so use the same analyzer for both. Refer to
          * an org.apache.lucene.analysis.Analyzer bean in the registry, such as
-         * #myAnalyzer. When not set, the Lucene StandardAnalyzer is used. Set
-         * it on the endpoint: a value set on the component is not used.
+         * #myAnalyzer. When not set, the Lucene StandardAnalyzer is used.
          * 
          * The option will be converted to a
          * <code>org.apache.lucene.analysis.Analyzer</code> type.
@@ -90,9 +88,8 @@ public interface LuceneEndpointBuilderFactory {
          * index there (the directory is created when missing) and query
          * searches the index there. Refer to a java.io.File bean in the
          * registry, such as #myIndexDir: a plain path is looked up as a bean
-         * name. When not set, the relative path file:/indexDirectory is used,
-         * that is a directory named file: in the current working directory. Set
-         * it on the endpoint: a value set on the component is not used.
+         * name. When not set, the directory indexDirectory in the current
+         * working directory is used.
          * 
          * The option is a: <code>java.io.File</code> type.
          * 
@@ -110,9 +107,8 @@ public interface LuceneEndpointBuilderFactory {
          * index there (the directory is created when missing) and query
          * searches the index there. Refer to a java.io.File bean in the
          * registry, such as #myIndexDir: a plain path is looked up as a bean
-         * name. When not set, the relative path file:/indexDirectory is used,
-         * that is a directory named file: in the current working directory. Set
-         * it on the endpoint: a value set on the component is not used.
+         * name. When not set, the directory indexDirectory in the current
+         * working directory is used.
          * 
          * The option will be converted to a <code>java.io.File</code> type.
          * 
@@ -127,13 +123,13 @@ public interface LuceneEndpointBuilderFactory {
         }
         /**
          * The maximum number of hits that the query operation returns, the
-         * documents with the highest score first. Must be greater than 0,
-         * otherwise each query fails. When not set, 10 hits are returned. Not
-         * used by the insert operation. Set it on the endpoint: a value set on
-         * the component is not used.
+         * documents with the highest score first. Must be greater than 0: a
+         * query endpoint with a lower value fails to start. Not used by the
+         * insert operation.
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 10
          * Group: producer
          * 
          * @param maxHits the value to set
@@ -145,13 +141,13 @@ public interface LuceneEndpointBuilderFactory {
         }
         /**
          * The maximum number of hits that the query operation returns, the
-         * documents with the highest score first. Must be greater than 0,
-         * otherwise each query fails. When not set, 10 hits are returned. Not
-         * used by the insert operation. Set it on the endpoint: a value set on
-         * the component is not used.
+         * documents with the highest score first. Must be greater than 0: a
+         * query endpoint with a lower value fails to start. Not used by the
+         * insert operation.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 10
          * Group: producer
          * 
          * @param maxHits the value to set
@@ -168,8 +164,7 @@ public interface LuceneEndpointBuilderFactory {
          * field and the file path in the path field; the document of a path
          * that is already in the index is replaced. Not used by the query
          * operation. Refer to a java.io.File bean in the registry, such as
-         * #mySourceDir: a plain path is looked up as a bean name. Set it on the
-         * endpoint: a value set on the component is not used.
+         * #mySourceDir: a plain path is looked up as a bean name.
          * 
          * The option is a: <code>java.io.File</code> type.
          * 
@@ -189,8 +184,7 @@ public interface LuceneEndpointBuilderFactory {
          * field and the file path in the path field; the document of a path
          * that is already in the index is replaced. Not used by the query
          * operation. Refer to a java.io.File bean in the registry, such as
-         * #mySourceDir: a plain path is looked up as a bean name. Set it on the
-         * endpoint: a value set on the component is not used.
+         * #mySourceDir: a plain path is looked up as a bean name.
          * 
          * The option will be converted to a <code>java.io.File</code> type.
          * 

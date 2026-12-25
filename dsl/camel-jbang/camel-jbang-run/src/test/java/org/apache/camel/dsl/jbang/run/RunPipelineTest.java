@@ -45,6 +45,44 @@ class RunPipelineTest {
         return request;
     }
 
+    /**
+     * CAMEL-28577: camel run --dev without files, the routes named in application.properties: those files are watched
+     * as the files given to the run, else saving a route did nothing.
+     */
+    @Test
+    void devRunWithoutFilesWatchesTheRoutesOfTheApplicationProperties() throws Exception {
+        Path route = Files.writeString(dir.resolve("sample2.camel.yaml"), "- from:\n    uri: timer:x\n");
+        RunRequest request = new RunRequest();
+        request.workDir = dir.resolve("work");
+        request.baseDir = dir;
+        request.dev = true;
+        Properties profile = new Properties();
+        profile.setProperty("camel.main.routesIncludePattern", "file:" + route.toAbsolutePath());
+        KameletMain main = new KameletMain("jbang");
+
+        assertThat(new RunPipeline(request).configure(main, profile)).isZero();
+
+        Properties initial = main.getInitialProperties();
+        assertThat(initial.getProperty("camel.main.routesReloadEnabled")).isEqualTo("true");
+        assertThat(Path.of(initial.getProperty("camel.main.routesReloadDirectory")).toAbsolutePath().normalize())
+                .isEqualTo(dir.toAbsolutePath().normalize());
+        assertThat(initial.getProperty("camel.main.routesReloadPattern")).isEqualTo("sample2.camel.yaml");
+    }
+
+    @Test
+    void theLocalRouteFilesOfTheRoutesIncludePattern() {
+        Properties profile = new Properties();
+        profile.setProperty("camel.main.routesIncludePattern",
+                "file:sample2.camel.yaml, routes/b.xml,classpath:camel/c.yaml,"
+                                                               + "github:apache:camel-kamelets-examples:main:x.yaml,"
+                                                               + "file:routes/*.yaml,file:dir/**?optional=true");
+
+        // the files without a scheme or of file:, but no wildcard pattern, nor a route of the classpath or GitHub
+        assertThat(RunPipeline.routesIncludePatternFiles(profile)).containsExactly("sample2.camel.yaml", "routes/b.xml");
+        assertThat(RunPipeline.routesIncludePatternFiles(new Properties())).isEmpty();
+        assertThat(RunPipeline.routesIncludePatternFiles(null)).isEmpty();
+    }
+
     @Test
     void anOptionGivenOnTheCommandLineWinsOverTheApplicationProperties() {
         // with camel.main.tracing=false in the file, --trace printed nothing (CAMEL-26930)

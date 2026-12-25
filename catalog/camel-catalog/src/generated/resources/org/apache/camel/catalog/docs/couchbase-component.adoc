@@ -127,7 +127,9 @@ This generates: `SELECT META().id AS \__id, * FROM \`myBucket\`.\`_default\`.\`_
 
 The query runs on the scope of the endpoint (the default scope when `scope` is not set). With the `collection`
 option, the query reads that collection of the scope (`FROM \`myCollection\``). Without it, the query reads the
-default collection of the bucket, which is the collection the consumer fetches the documents from.
+default collection of the bucket, which is the collection the consumer fetches the documents from. When `scope` is
+set, set `collection` as well: a consumer that reads the documents (`fullDocument=true`, the default) or removes them
+(`consumerProcessedStrategy=delete`) fails to start with `scope` but without `collection`, and so does a producer.
 
 ==== Explicit SQL++ statements
 

@@ -17,7 +17,6 @@
 package org.apache.camel.component.aws.secretsmanager;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.StringJoiner;
 
@@ -142,6 +141,10 @@ public class SecretsManagerProducer extends DefaultProducer {
                 int maxRes = exchange.getIn().getHeader(SecretsManagerConstants.MAX_RESULTS, Integer.class);
                 builder.maxResults(maxRes);
             }
+            String nextToken = exchange.getIn().getHeader(SecretsManagerConstants.NEXT_TOKEN, String.class);
+            if (ObjectHelper.isNotEmpty(nextToken)) {
+                builder.nextToken(nextToken);
+            }
             request = builder.build();
         }
         try {
@@ -152,6 +155,8 @@ public class SecretsManagerProducer extends DefaultProducer {
         }
         Message message = getMessageForResponse(exchange);
         message.setBody(result);
+        message.setHeader(SecretsManagerConstants.NEXT_TOKEN, result.nextToken());
+        message.setHeader(SecretsManagerConstants.IS_TRUNCATED, ObjectHelper.isNotEmpty(result.nextToken()));
     }
 
     private void createSecret(SecretsManagerClient secretsManagerClient, Exchange exchange)
@@ -258,9 +263,15 @@ public class SecretsManagerProducer extends DefaultProducer {
             } else {
                 throw new IllegalArgumentException("Secret Id must be specified");
             }
-            if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(SecretsManagerConstants.SECRET_FORCE_DELETION))) {
+            Object forceDeletion = exchange.getIn().getHeader(SecretsManagerConstants.SECRET_FORCE_DELETION);
+            if (ObjectHelper.isNotEmpty(forceDeletion)) {
                 Boolean secretForceDeletion
                         = exchange.getIn().getHeader(SecretsManagerConstants.SECRET_FORCE_DELETION, Boolean.class);
+                if (secretForceDeletion == null) {
+                    throw new IllegalArgumentException(
+                            "The " + SecretsManagerConstants.SECRET_FORCE_DELETION + " header must be true or false, was: "
+                                                       + forceDeletion);
+                }
                 if (secretForceDeletion) {
                     builder.forceDeleteWithoutRecovery(true);
                 }
@@ -326,10 +337,17 @@ public class SecretsManagerProducer extends DefaultProducer {
                 String descr = exchange.getIn().getHeader(SecretsManagerConstants.SECRET_DESCRIPTION, String.class);
                 builder.description(descr);
             }
-            if (getConfiguration().isBinaryPayload()) {
-                builder.secretBinary(SdkBytes.fromByteArray(exchange.getIn().getMandatoryBody(byte[].class)));
-            } else {
-                builder.secretString(exchange.getIn().getMandatoryBody(String.class));
+            // without a body, only the description is updated, and no new version of the secret value is created
+            if (exchange.getIn().getBody() != null) {
+                if (getConfiguration().isBinaryPayload()) {
+                    builder.secretBinary(SdkBytes.fromByteArray(exchange.getIn().getMandatoryBody(byte[].class)));
+                } else {
+                    builder.secretString(exchange.getIn().getMandatoryBody(String.class));
+                }
+            } else if (ObjectHelper.isEmpty(exchange.getIn().getHeader(SecretsManagerConstants.SECRET_DESCRIPTION))) {
+                throw new IllegalArgumentException(
+                        "updateSecret needs the new secret value in the message body, or the "
+                                                   + SecretsManagerConstants.SECRET_DESCRIPTION + " header");
             }
             request = builder.build();
         }
@@ -359,12 +377,16 @@ public class SecretsManagerProducer extends DefaultProducer {
             }
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(SecretsManagerConstants.SECRET_REPLICATION_REGIONS))) {
                 String regions = exchange.getIn().getHeader(SecretsManagerConstants.SECRET_REPLICATION_REGIONS, String.class);
-                String[] s = regions.split(",");
-                for (String region : s) {
-                    ReplicaRegionType.Builder regionType = ReplicaRegionType.builder();
-                    regionType.region(region);
-                    builder.addReplicaRegions(regionType.build());
+                List<String> regionList = splitList(regions);
+                if (regionList.isEmpty()) {
+                    throw new IllegalArgumentException("Replica Regions must be specified");
                 }
+                // addReplicaRegions is the setter of the AddReplicaRegions list: call it once with every region
+                List<ReplicaRegionType> replicaRegions = new ArrayList<>();
+                for (String region : regionList) {
+                    replicaRegions.add(ReplicaRegionType.builder().region(region).build());
+                }
+                builder.addReplicaRegions(replicaRegions);
             } else {
                 throw new IllegalArgumentException("Replica Regions must be specified");
             }
@@ -416,8 +438,10 @@ public class SecretsManagerProducer extends DefaultProducer {
             BatchGetSecretValueRequest.Builder builder = BatchGetSecretValueRequest.builder();
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(SecretsManagerConstants.SECRET_IDS))) {
                 List<String> secretIds
-                        = Arrays.asList(
-                                exchange.getIn().getHeader(SecretsManagerConstants.SECRET_IDS, String.class).split(","));
+                        = splitList(exchange.getIn().getHeader(SecretsManagerConstants.SECRET_IDS, String.class));
+                if (secretIds.isEmpty()) {
+                    throw new IllegalArgumentException("Secret Ids must be specified");
+                }
                 builder.secretIdList(secretIds);
             } else {
                 throw new IllegalArgumentException("Secret Ids must be specified");
@@ -478,6 +502,20 @@ public class SecretsManagerProducer extends DefaultProducer {
         }
         Message message = getMessageForResponse(exchange);
         message.setBody(result);
+    }
+
+    /**
+     * The parts of a comma-separated header value, without the spaces around them, skipping empty parts
+     */
+    private static List<String> splitList(String value) {
+        List<String> answer = new ArrayList<>();
+        for (String part : value.split(",")) {
+            String trimmed = part.trim();
+            if (!trimmed.isEmpty()) {
+                answer.add(trimmed);
+            }
+        }
+        return answer;
     }
 
     /**

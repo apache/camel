@@ -117,7 +117,7 @@ public final class EndpointChecks {
 
             // the uri as YAML reads it: a uri in quotes is unquoted, in single quotes too (CAMEL-28477); a placeholder
             // ({{my.uri}}) is not a uri
-            String uri = YamlLines.endpointUri(line);
+            String uri = YamlLines.endpointUri(lines, i);
             if (uri == null) {
                 continue;
             }
@@ -467,7 +467,7 @@ public final class EndpointChecks {
             checkDynamicDirectory(errors, fullUri, lineIdx, eipName);
             checkSimplePlaceholders(errors, fullUri, lineIdx, optionLineMap, dynamicUri, uriForm);
             checkRequiredPathOptions(errors, fullUri, catalog, lineIdx, eipName, uriForm);
-            checkSqlNamedParameters(errors, fullUri, rawLine, lineIdx, optionLineMap);
+            checkSqlNamedParameters(errors, fullUri, lineIdx, optionLineMap);
         } catch (Exception e) {
             // ignore validation errors
         }
@@ -986,7 +986,7 @@ public final class EndpointChecks {
     private static final Pattern BODY_FIELD = Pattern.compile("^body\\.(\\w+)$");
 
     static void checkSqlNamedParameters(
-            List<String> errors, String fullUri, String rawLine, int uriLineIdx, Map<String, Integer> optionLineMap) {
+            List<String> errors, String fullUri, int uriLineIdx, Map<String, Integer> optionLineMap) {
         int colon = fullUri.indexOf(':');
         int q = fullUri.indexOf('?');
         String scheme = colon < 0 ? (q < 0 ? fullUri : fullUri.substring(0, q)) : fullUri.substring(0, colon);
@@ -1000,17 +1000,8 @@ public final class EndpointChecks {
         String query = null;
         int line = uriLineIdx;
         if (colon >= 0 && (q < 0 || colon < q)) {
-            // a YAML uri in quotes is read whole and unquoted (CAMEL-28477); one without quotes is read up to its first
-            // space, so take the statement from the line itself
-            int at = rawLine.indexOf("sql:");
-            boolean quoted = at > 0 && YamlLines.isQuoted(rawLine.substring(at - 1));
+            // a YAML uri is read whole, in quotes (CAMEL-28477) or not (CAMEL-28555)
             String path = fullUri.substring(colon + 1);
-            if (at >= 0 && !quoted) {
-                path = rawLine.substring(at + 4).trim();
-                if (path.endsWith("\"") || path.endsWith("'")) {
-                    path = path.substring(0, path.length() - 1);
-                }
-            }
             Matcher options = Pattern.compile("\\?\\w+=").matcher(path);
             query = options.find() ? path.substring(0, options.start()) : path;
         }

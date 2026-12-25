@@ -18,6 +18,8 @@ package org.apache.camel.component.aws.parameterstore;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
@@ -71,7 +73,13 @@ public class ParameterStoreProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
-        switch (determineOperation(exchange)) {
+        ParameterStoreOperations operation = determineOperation(exchange);
+        if (operation == null) {
+            throw new IllegalArgumentException(
+                    "Operation must be specified, as the operation option or the " + ParameterStoreConstants.OPERATION
+                                               + " header");
+        }
+        switch (operation) {
             case getParameter:
                 getParameter(getEndpoint().getSsmClient(), exchange);
                 break;
@@ -251,7 +259,7 @@ public class ParameterStoreProducer extends DefaultProducer {
             builder.value(payload);
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_TYPE))) {
                 String type = exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_TYPE, String.class);
-                builder.type(ParameterType.fromValue(type));
+                builder.type(toParameterType(type));
             }
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_DESCRIPTION))) {
                 String description = exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_DESCRIPTION, String.class);
@@ -267,7 +275,7 @@ public class ParameterStoreProducer extends DefaultProducer {
             }
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_TIER))) {
                 String tier = exchange.getIn().getHeader(ParameterStoreConstants.PARAMETER_TIER, String.class);
-                builder.tier(ParameterTier.fromValue(tier));
+                builder.tier(toParameterTier(tier));
             }
             request = builder.build();
         }
@@ -282,6 +290,40 @@ public class ParameterStoreProducer extends DefaultProducer {
         if (ObjectHelper.isNotEmpty(result.version())) {
             exchange.getMessage().setHeader(ParameterStoreConstants.PARAMETER_VERSION, result.version());
         }
+    }
+
+    /**
+     * The type of the parameter, ignoring the case. An unknown type fails, instead of being sent to Parameter Store as
+     * "null" (the value of ParameterType.UNKNOWN_TO_SDK_VERSION).
+     */
+    static ParameterType toParameterType(String type) {
+        for (ParameterType known : ParameterType.knownValues()) {
+            if (known.toString().equalsIgnoreCase(type.trim())) {
+                return known;
+            }
+        }
+        throw new IllegalArgumentException(
+                "Unknown parameter type " + type + " in the " + ParameterStoreConstants.PARAMETER_TYPE
+                                           + " header. Valid values are: " + names(ParameterType.knownValues()));
+    }
+
+    /**
+     * The tier of the parameter, ignoring the case. An unknown tier fails, instead of being sent to Parameter Store as
+     * "null" (the value of ParameterTier.UNKNOWN_TO_SDK_VERSION).
+     */
+    static ParameterTier toParameterTier(String tier) {
+        for (ParameterTier known : ParameterTier.knownValues()) {
+            if (known.toString().equalsIgnoreCase(tier.trim())) {
+                return known;
+            }
+        }
+        throw new IllegalArgumentException(
+                "Unknown parameter tier " + tier + " in the " + ParameterStoreConstants.PARAMETER_TIER
+                                           + " header. Valid values are: " + names(ParameterTier.knownValues()));
+    }
+
+    private static String names(Set<?> values) {
+        return values.stream().map(Object::toString).sorted().collect(Collectors.joining(", "));
     }
 
     private void deleteParameter(SsmClient ssmClient, Exchange exchange)

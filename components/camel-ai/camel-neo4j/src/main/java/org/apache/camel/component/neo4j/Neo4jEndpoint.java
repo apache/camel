@@ -35,6 +35,8 @@ import org.neo4j.driver.AuthToken;
 import org.neo4j.driver.AuthTokens;
 import org.neo4j.driver.Driver;
 import org.neo4j.driver.GraphDatabase;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Create, find and delete nodes in a Neo4j graph database, run Cypher queries, and store and search vector embeddings
@@ -110,6 +112,8 @@ import org.neo4j.driver.GraphDatabase;
                                                  + " headers"))
 public class Neo4jEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
+    private static final Logger LOG = LoggerFactory.getLogger(Neo4jEndpoint.class);
+
     @Metadata(required = true)
     @UriPath(description = "The name of the Neo4j database that the queries run in, such as neo4j")
     private final String name;
@@ -117,6 +121,8 @@ public class Neo4jEndpoint extends DefaultEndpoint implements EndpointServiceLoc
     private Neo4jConfiguration configuration;
 
     private volatile Driver driver;
+    // whether the endpoint created the driver (from databaseUrl and the credentials), so it closes it on stop
+    private boolean driverCreated;
 
     public Neo4jEndpoint(String endpointUri,
                          Component component,
@@ -158,8 +164,24 @@ public class Neo4jEndpoint extends DefaultEndpoint implements EndpointServiceLoc
     @Override
     public void doStop() throws Exception {
         super.doStop();
-        if (this.driver != null) {
+        Driver created = null;
+        lock.lock();
+        try {
+            if (driverCreated) {
+                created = this.driver;
+            }
             this.driver = null;
+            this.driverCreated = false;
+        } finally {
+            lock.unlock();
+        }
+        // only the driver the endpoint created is closed: a driver of the option or the registry is left open
+        if (created != null) {
+            try {
+                created.close();
+            } catch (Exception e) {
+                LOG.warn("Error closing the Neo4j driver of endpoint {}. This exception is ignored.", this, e);
+            }
         }
     }
 
@@ -170,6 +192,7 @@ public class Neo4jEndpoint extends DefaultEndpoint implements EndpointServiceLoc
                 this.driver = this.configuration.getDriver();
                 if (this.driver == null) {
                     this.driver = createDriver();
+                    this.driverCreated = true;
                 }
             }
 
@@ -186,8 +209,6 @@ public class Neo4jEndpoint extends DefaultEndpoint implements EndpointServiceLoc
         ObjectHelper.notNull(dbUri, "dbUri");
 
         AuthToken authToken = createAuthToken();
-        // check that Authentication isn't null
-        ObjectHelper.notNull(authToken, "authentication credentials");
 
         // create driver
         return GraphDatabase.driver(dbUri, authToken);
@@ -212,7 +233,14 @@ public class Neo4jEndpoint extends DefaultEndpoint implements EndpointServiceLoc
             }
             return AuthTokens.basic(this.configuration.getUsername(), this.configuration.getPassword());
         }
+        if (this.configuration.getUsername() != null || this.configuration.getPassword() != null) {
+            throw new IllegalArgumentException(
+                    "Basic authentication needs both username and password, but only "
+                                               + (this.configuration.getUsername() != null ? "username" : "password")
+                                               + " is set");
+        }
 
-        return null;
+        // no credentials: a server with authentication disabled
+        return AuthTokens.none();
     }
 }

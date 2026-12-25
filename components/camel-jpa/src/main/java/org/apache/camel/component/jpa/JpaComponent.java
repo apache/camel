@@ -52,8 +52,9 @@ public class JpaComponent extends HealthCheckComponent {
     private TransactionStrategy transactionStrategy;
     @Metadata(defaultValue = "true",
               description = "Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) "
-                            + "before each operation. Turn it off if this does not work with your JPA provider, for "
-                            + "example with a RESOURCE_LOCAL persistence unit. This sets the default of all endpoints.")
+                            + "before each operation. Turn it off only together with sharedEntityManager=true, for example "
+                            + "for a RESOURCE_LOCAL EntityManagerFactory that was not built by Spring: otherwise the "
+                            + "EntityManager has no transaction. This sets the default of all endpoints.")
     private boolean joinTransaction = true;
     @Metadata(description = "Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the "
                             + "EntityManager of the current Spring-managed transaction, instead of creating an "
@@ -100,8 +101,9 @@ public class JpaComponent extends HealthCheckComponent {
 
     /**
      * Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation.
-     * Turn it off if this does not work with your JPA provider, for example with a RESOURCE_LOCAL persistence unit.
-     * This sets the default of all endpoints.
+     * Turn it off only together with sharedEntityManager=true, for example for a RESOURCE_LOCAL EntityManagerFactory
+     * that was not built by Spring: otherwise the EntityManager has no transaction. This sets the default of all
+     * endpoints.
      */
     public void setJoinTransaction(boolean joinTransaction) {
         this.joinTransaction = joinTransaction;

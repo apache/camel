@@ -54,7 +54,9 @@ public interface DoclingEndpointBuilderFactory {
          * input), the conversion fails because the output would be placed in
          * the temp input directory, which is deleted when the exchange
          * completes. Use contentInBody=true or set the
-         * CamelDoclingOutputFilePath header instead. With the chunking
+         * CamelDoclingOutputFilePath header instead. CONVERT_TO_JSON,
+         * EXTRACT_STRUCTURED_DATA and EXTRACT_METADATA do not use it: they
+         * always read the JSON output and delete the file. With the chunking
          * operations, whether the body is the List of chunks instead of the
          * ChunkDocumentResponse. The other docling-serve operations always
          * return the content.
@@ -80,7 +82,9 @@ public interface DoclingEndpointBuilderFactory {
          * input), the conversion fails because the output would be placed in
          * the temp input directory, which is deleted when the exchange
          * completes. Use contentInBody=true or set the
-         * CamelDoclingOutputFilePath header instead. With the chunking
+         * CamelDoclingOutputFilePath header instead. CONVERT_TO_JSON,
+         * EXTRACT_STRUCTURED_DATA and EXTRACT_METADATA do not use it: they
+         * always read the JSON output and delete the file. With the chunking
          * operations, whether the body is the List of chunks instead of the
          * ChunkDocumentResponse. The other docling-serve operations always
          * return the content.
@@ -154,7 +158,9 @@ public interface DoclingEndpointBuilderFactory {
          * Whether to pass --show-layout to the docling CLI, which draws the
          * bounding boxes of the items on the page images. The docling CLI
          * applies it only to the html_split_page output, which this component
-         * does not request. Not used with useDoclingServe.
+         * does not request. Not used with useDoclingServe. Deprecation note: No
+         * effect: the docling CLI draws the layout only for the html_split_page
+         * output, which this component does not request.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -164,6 +170,7 @@ public interface DoclingEndpointBuilderFactory {
          * @param includeLayoutInfo the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DoclingEndpointConsumerBuilder includeLayoutInfo(boolean includeLayoutInfo) {
             doSetProperty("includeLayoutInfo", includeLayoutInfo);
             return this;
@@ -172,7 +179,9 @@ public interface DoclingEndpointBuilderFactory {
          * Whether to pass --show-layout to the docling CLI, which draws the
          * bounding boxes of the items on the page images. The docling CLI
          * applies it only to the html_split_page output, which this component
-         * does not request. Not used with useDoclingServe.
+         * does not request. Not used with useDoclingServe. Deprecation note: No
+         * effect: the docling CLI draws the layout only for the html_split_page
+         * output, which this component does not request.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -182,6 +191,7 @@ public interface DoclingEndpointBuilderFactory {
          * @param includeLayoutInfo the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DoclingEndpointConsumerBuilder includeLayoutInfo(String includeLayoutInfo) {
             doSetProperty("includeLayoutInfo", includeLayoutInfo);
             return this;
@@ -2729,7 +2739,9 @@ public interface DoclingEndpointBuilderFactory {
          * input), the conversion fails because the output would be placed in
          * the temp input directory, which is deleted when the exchange
          * completes. Use contentInBody=true or set the
-         * CamelDoclingOutputFilePath header instead. With the chunking
+         * CamelDoclingOutputFilePath header instead. CONVERT_TO_JSON,
+         * EXTRACT_STRUCTURED_DATA and EXTRACT_METADATA do not use it: they
+         * always read the JSON output and delete the file. With the chunking
          * operations, whether the body is the List of chunks instead of the
          * ChunkDocumentResponse. The other docling-serve operations always
          * return the content.
@@ -2755,7 +2767,9 @@ public interface DoclingEndpointBuilderFactory {
          * input), the conversion fails because the output would be placed in
          * the temp input directory, which is deleted when the exchange
          * completes. Use contentInBody=true or set the
-         * CamelDoclingOutputFilePath header instead. With the chunking
+         * CamelDoclingOutputFilePath header instead. CONVERT_TO_JSON,
+         * EXTRACT_STRUCTURED_DATA and EXTRACT_METADATA do not use it: they
+         * always read the JSON output and delete the file. With the chunking
          * operations, whether the body is the List of chunks instead of the
          * ChunkDocumentResponse. The other docling-serve operations always
          * return the content.
@@ -2829,7 +2843,9 @@ public interface DoclingEndpointBuilderFactory {
          * Whether to pass --show-layout to the docling CLI, which draws the
          * bounding boxes of the items on the page images. The docling CLI
          * applies it only to the html_split_page output, which this component
-         * does not request. Not used with useDoclingServe.
+         * does not request. Not used with useDoclingServe. Deprecation note: No
+         * effect: the docling CLI draws the layout only for the html_split_page
+         * output, which this component does not request.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2839,6 +2855,7 @@ public interface DoclingEndpointBuilderFactory {
          * @param includeLayoutInfo the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DoclingEndpointProducerBuilder includeLayoutInfo(boolean includeLayoutInfo) {
             doSetProperty("includeLayoutInfo", includeLayoutInfo);
             return this;
@@ -2847,7 +2864,9 @@ public interface DoclingEndpointBuilderFactory {
          * Whether to pass --show-layout to the docling CLI, which draws the
          * bounding boxes of the items on the page images. The docling CLI
          * applies it only to the html_split_page output, which this component
-         * does not request. Not used with useDoclingServe.
+         * does not request. Not used with useDoclingServe. Deprecation note: No
+         * effect: the docling CLI draws the layout only for the html_split_page
+         * output, which this component does not request.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2857,6 +2876,7 @@ public interface DoclingEndpointBuilderFactory {
          * @param includeLayoutInfo the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DoclingEndpointProducerBuilder includeLayoutInfo(String includeLayoutInfo) {
             doSetProperty("includeLayoutInfo", includeLayoutInfo);
             return this;
@@ -4744,7 +4764,9 @@ public interface DoclingEndpointBuilderFactory {
          * input), the conversion fails because the output would be placed in
          * the temp input directory, which is deleted when the exchange
          * completes. Use contentInBody=true or set the
-         * CamelDoclingOutputFilePath header instead. With the chunking
+         * CamelDoclingOutputFilePath header instead. CONVERT_TO_JSON,
+         * EXTRACT_STRUCTURED_DATA and EXTRACT_METADATA do not use it: they
+         * always read the JSON output and delete the file. With the chunking
          * operations, whether the body is the List of chunks instead of the
          * ChunkDocumentResponse. The other docling-serve operations always
          * return the content.
@@ -4770,7 +4792,9 @@ public interface DoclingEndpointBuilderFactory {
          * input), the conversion fails because the output would be placed in
          * the temp input directory, which is deleted when the exchange
          * completes. Use contentInBody=true or set the
-         * CamelDoclingOutputFilePath header instead. With the chunking
+         * CamelDoclingOutputFilePath header instead. CONVERT_TO_JSON,
+         * EXTRACT_STRUCTURED_DATA and EXTRACT_METADATA do not use it: they
+         * always read the JSON output and delete the file. With the chunking
          * operations, whether the body is the List of chunks instead of the
          * ChunkDocumentResponse. The other docling-serve operations always
          * return the content.
@@ -4844,7 +4868,9 @@ public interface DoclingEndpointBuilderFactory {
          * Whether to pass --show-layout to the docling CLI, which draws the
          * bounding boxes of the items on the page images. The docling CLI
          * applies it only to the html_split_page output, which this component
-         * does not request. Not used with useDoclingServe.
+         * does not request. Not used with useDoclingServe. Deprecation note: No
+         * effect: the docling CLI draws the layout only for the html_split_page
+         * output, which this component does not request.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -4854,6 +4880,7 @@ public interface DoclingEndpointBuilderFactory {
          * @param includeLayoutInfo the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DoclingEndpointBuilder includeLayoutInfo(boolean includeLayoutInfo) {
             doSetProperty("includeLayoutInfo", includeLayoutInfo);
             return this;
@@ -4862,7 +4889,9 @@ public interface DoclingEndpointBuilderFactory {
          * Whether to pass --show-layout to the docling CLI, which draws the
          * bounding boxes of the items on the page images. The docling CLI
          * applies it only to the html_split_page output, which this component
-         * does not request. Not used with useDoclingServe.
+         * does not request. Not used with useDoclingServe. Deprecation note: No
+         * effect: the docling CLI draws the layout only for the html_split_page
+         * output, which this component does not request.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -4872,6 +4901,7 @@ public interface DoclingEndpointBuilderFactory {
          * @param includeLayoutInfo the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DoclingEndpointBuilder includeLayoutInfo(String includeLayoutInfo) {
             doSetProperty("includeLayoutInfo", includeLayoutInfo);
             return this;
@@ -6828,7 +6858,9 @@ public interface DoclingEndpointBuilderFactory {
             return "CamelDoclingOutputFilePath";
         }
         /**
-         * Not used by the component.
+         * Not used by the component. Deprecation note: Not used: configure the
+         * conversion on the endpoint, or per message with the
+         * CamelDoclingEnableOCR and CamelDoclingOCRLanguage headers.
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 
@@ -6836,6 +6868,7 @@ public interface DoclingEndpointBuilderFactory {
          * 
          * @return the name of the header {@code DoclingProcessingOptions}.
          */
+        @Deprecated
         public String doclingProcessingOptions() {
             return "CamelDoclingProcessingOptions";
         }
@@ -6892,6 +6925,9 @@ public interface DoclingEndpointBuilderFactory {
         }
         /**
          * Not used by the component: the asyncPollInterval option applies.
+         * Deprecation note: Not used: the asyncPollInterval option applies to
+         * every message, as the docling-serve client is created with it when
+         * the producer starts.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -6899,11 +6935,15 @@ public interface DoclingEndpointBuilderFactory {
          * 
          * @return the name of the header {@code DoclingAsyncPollInterval}.
          */
+        @Deprecated
         public String doclingAsyncPollInterval() {
             return "CamelDoclingAsyncPollInterval";
         }
         /**
          * Not used by the component: the asyncTimeout option applies.
+         * Deprecation note: Not used: the asyncTimeout option applies to every
+         * message, as the docling-serve client is created with it when the
+         * producer starts.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -6911,6 +6951,7 @@ public interface DoclingEndpointBuilderFactory {
          * 
          * @return the name of the header {@code DoclingAsyncTimeout}.
          */
+        @Deprecated
         public String doclingAsyncTimeout() {
             return "CamelDoclingAsyncTimeout";
         }
@@ -7066,7 +7107,8 @@ public interface DoclingEndpointBuilderFactory {
             return "CamelDoclingMetadataTitle";
         }
         /**
-         * Not set by the component.
+         * Not set by the component. Deprecation note: Not set: docling does not
+         * tell the language of a document.
          * 
          * The option is a: {@code String} type.
          * 
@@ -7074,6 +7116,7 @@ public interface DoclingEndpointBuilderFactory {
          * 
          * @return the name of the header {@code DoclingMetadataLanguage}.
          */
+        @Deprecated
         public String doclingMetadataLanguage() {
             return "CamelDoclingMetadataLanguage";
         }

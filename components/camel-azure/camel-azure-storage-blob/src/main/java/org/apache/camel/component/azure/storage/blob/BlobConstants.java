@@ -79,14 +79,16 @@ public final class BlobConstants {
     /**
      * The MD5 hash of the content. The consumer, getBlob and downloadBlobToFile set it to the MD5 hash of the blob, and
      * the upload operations to the hash the service returns. For uploadBlockBlob, stageBlockBlobList, commitAppendBlob
-     * and uploadPageBlob, the service checks the uploaded content against it and the request fails if they differ. For
-     * getBlob with an OutputStream body and downloadBlobToFile, any value makes the service return the MD5 hash of the
-     * range read, which must then be at most 4 MiB.
+     * and uploadPageBlob, the service checks the uploaded content against it and the request fails if they differ;
+     * stageBlockBlobList only sends it when it stages one block. For getBlob with an OutputStream body and
+     * downloadBlobToFile, any value makes the service return the MD5 hash of the range read, which must then be at most
+     * 4 MiB.
      */
     @Metadata(description = "The MD5 hash of the content. The consumer, getBlob and downloadBlobToFile set it to the MD5 hash of"
                             + " the blob, and the upload operations to the hash the service returns. For uploadBlockBlob,"
                             + " stageBlockBlobList, commitAppendBlob and uploadPageBlob, the service checks the uploaded content"
-                            + " against it and the request fails if they differ. For getBlob with an OutputStream body and"
+                            + " against it and the request fails if they differ; stageBlockBlobList only sends it when it stages"
+                            + " one block. For getBlob with an OutputStream body and"
                             + " downloadBlobToFile, any value makes the service return the MD5 hash of the range read, which must"
                             + " then be at most 4 MiB.",
               javaType = "byte[]")
@@ -148,13 +150,14 @@ public final class BlobConstants {
     public static final String BLOB_TYPE = HEADER_PREFIX + "BlobType";
     /**
      * Whether the producer acquires a lease on the blob before uploadBlockBlob, uploadBlockBlobChunked,
-     * commitAppendBlob, createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and releases it afterwards.
-     * It replaces the leaseBlob option.
+     * commitAppendBlob, createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and releases it afterwards. A
+     * blob that does not exist yet is written without a lease. It replaces the leaseBlob option.
      */
     @Metadata(label = "common",
               description = "Whether the producer acquires a lease on the blob before uploadBlockBlob, uploadBlockBlobChunked,"
                             + " commitAppendBlob, createPageBlob, uploadPageBlob, resizePageBlob and clearPageBlob, and releases it"
-                            + " afterwards. It replaces the leaseBlob option.",
+                            + " afterwards. A blob that does not exist yet is written without a lease. It replaces the leaseBlob"
+                            + " option.",
               javaType = "boolean")
     public static final String LEASE_BLOB = HEADER_PREFIX + "LeaseBlob";
     /**
@@ -339,14 +342,14 @@ public final class BlobConstants {
     public static final String DOWNLOAD_LINK = HEADER_PREFIX + "DownloadLink";
     // headers to be retrieved
     /**
-     * A com.azure.storage.blob.models.ListBlobsOptions for listBlobs and listBlobVersions. In effect it is not used:
-     * they replace its details, prefix and page size with the CamelAzureStorageBlobListDetails header, the prefix
-     * option and the maxResultsPerPage option.
+     * A com.azure.storage.blob.models.ListBlobsOptions for listBlobs and listBlobVersions. The
+     * CamelAzureStorageBlobListDetails header, the prefix and the page size headers or options replace its details,
+     * prefix and page size when they are set. When a regex is set, no prefix is used.
      */
     @Metadata(label = "producer",
-              description = "A com.azure.storage.blob.models.ListBlobsOptions for listBlobs and listBlobVersions. In effect it is"
-                            + " not used: they replace its details, prefix and page size with the CamelAzureStorageBlobListDetails"
-                            + " header, the prefix option and the maxResultsPerPage option.",
+              description = "A com.azure.storage.blob.models.ListBlobsOptions for listBlobs and listBlobVersions. The"
+                            + " CamelAzureStorageBlobListDetails header, the prefix and the page size headers or options replace"
+                            + " its details, prefix and page size when they are set. When a regex is set, no prefix is used.",
               javaType = "com.azure.storage.blob.models.ListBlobsOptions")
     public static final String LIST_BLOB_OPTIONS = HEADER_PREFIX + "ListBlobOptions";
     /**
@@ -452,15 +455,16 @@ public final class BlobConstants {
     /**
      * A range of bytes of the page blob, as a com.azure.storage.blob.models.PageRange, whose start is a multiple of 512
      * and whose end is a multiple of 512 minus 1, such as 0-511 or 512-1023. uploadPageBlob writes, and clearPageBlob
-     * clears, this range, and both require it. For createPageBlob and resizePageBlob the length of the range is the
-     * size of the blob. With blobType pageblob, it is the range that getBlob, downloadBlobToFile and getPageBlobRanges
-     * read, instead of blobOffset and dataCount.
+     * clears, this range, and both require it. For createPageBlob and resizePageBlob the blob ends with the range: its
+     * size is the end of the range plus 1. With blobType pageblob, it is the range that getBlob, downloadBlobToFile and
+     * getPageBlobRanges read, instead of blobOffset and dataCount.
      */
     @Metadata(label = "producer",
               description = "A range of bytes of the page blob, as a com.azure.storage.blob.models.PageRange, whose start is a"
                             + " multiple of 512 and whose end is a multiple of 512 minus 1, such as 0-511 or 512-1023."
                             + " uploadPageBlob writes, and clearPageBlob clears, this range, and both require it. For createPageBlob"
-                            + " and resizePageBlob the length of the range is the size of the blob. With blobType pageblob, it is"
+                            + " and resizePageBlob the blob ends with the range: its size is the end of the range plus 1. With"
+                            + " blobType pageblob, it is"
                             + " the range that getBlob, downloadBlobToFile and getPageBlobRanges read, instead of blobOffset and"
                             + " dataCount.",
               javaType = "com.azure.storage.blob.models.PageRange")

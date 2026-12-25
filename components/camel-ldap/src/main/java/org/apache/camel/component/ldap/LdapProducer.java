@@ -30,6 +30,7 @@ import javax.naming.directory.InitialDirContext;
 import javax.naming.directory.SearchControls;
 import javax.naming.directory.SearchResult;
 import javax.naming.ldap.Control;
+import javax.naming.ldap.InitialLdapContext;
 import javax.naming.ldap.LdapContext;
 import javax.naming.ldap.PagedResultsControl;
 import javax.naming.ldap.PagedResultsResponseControl;
@@ -61,13 +62,29 @@ public class LdapProducer extends DefaultProducer {
 
         this.searchControls = new SearchControls();
         this.searchControls.setSearchScope(scope);
-        if (returnedAttributes != null) {
-            String[] atts = returnedAttributes.split(",");
+        String[] atts = parseReturnedAttributes(returnedAttributes);
+        if (atts != null) {
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Setting returning Attributes to searchControls: {}", Arrays.toString(atts));
             }
             searchControls.setReturningAttributes(atts);
         }
+    }
+
+    /**
+     * Splits the comma-separated attribute names, trims each name and drops the empty ones, as the server ignores a
+     * name it does not know (such as " cn"). Returns null when no name is left, so the server returns all the user
+     * attributes.
+     */
+    static String[] parseReturnedAttributes(String returnedAttributes) {
+        if (returnedAttributes == null) {
+            return null;
+        }
+        String[] atts = Arrays.stream(returnedAttributes.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toArray(String[]::new);
+        return atts.length > 0 ? atts : null;
     }
 
     @Override
@@ -108,15 +125,15 @@ public class LdapProducer extends DefaultProducer {
         // On the other hand if you have a DirContext that is able to support concurrency
         // then using the default singleton scope is entirely sufficient. Most DirContext
         // classes will require prototype scope though.
-        // if its a Map/Hashtable then we create a new context per time
+        // if its a Map/Hashtable then we create a new context per time, an InitialLdapContext when paging, as the
+        // paged results control needs an LdapContext
 
         DirContext answer = null;
         Object context = getEndpoint().getCamelContext().getRegistry().lookupByName(remaining);
         if (context instanceof Hashtable) {
-            answer = new InitialDirContext((Hashtable<?, ?>) context);
+            answer = createDirContext((Hashtable<?, ?>) context);
         } else if (context instanceof Map) {
-            Hashtable hash = new Hashtable((Map) context);
-            answer = new InitialDirContext(hash);
+            answer = createDirContext(new Hashtable<>((Map<?, ?>) context));
         } else if (context instanceof DirContext) {
             if (context == lastClosedContext) {
                 throw new IllegalStateException(
@@ -134,6 +151,13 @@ public class LdapProducer extends DefaultProducer {
             throw new NoSuchBeanException(remaining, DirContext.class.getName());
         }
         return answer;
+    }
+
+    private DirContext createDirContext(Hashtable<?, ?> environment) throws NamingException {
+        if (pageSize != null) {
+            return new InitialLdapContext(environment, null);
+        }
+        return new InitialDirContext(environment);
     }
 
     private List<SearchResult> simpleSearch(DirContext ldapContext, String searchFilter) throws NamingException {

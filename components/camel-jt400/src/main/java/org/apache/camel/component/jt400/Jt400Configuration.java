@@ -106,13 +106,19 @@ public class Jt400Configuration {
 
     private final AS400ConnectionPool connectionPool;
 
-    @UriPath(label = "security", description = "The user profile to sign on to the IBM i system with.")
-    @Metadata(required = true, security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The user profile to sign on to the IBM i system with. It can also be given in the user info"
+                            + " of the endpoint URI, as in jt400://userID:password@systemName/objectPath.")
     private String userID;
 
-    @UriPath(label = "security", description = "The password of the user profile.")
-    @Metadata(required = true, security = "secret")
+    @UriParam(label = "security", security = "secret",
+              description = "The password of the user profile. It can also be given in the user info of the endpoint URI,"
+                            + " as in jt400://userID:password@systemName/objectPath.")
     private String password;
+
+    // the user profile and the password given in the user info of the endpoint URI (the alternative syntax), if any
+    private final String userInfoUserID;
+    private final String userInfoPassword;
 
     @UriPath(label = "security", description = "The host name or IP address of the IBM i system.")
     @Metadata(required = true)
@@ -221,13 +227,62 @@ public class Jt400Configuration {
         ObjectHelper.notNull(connectionPool, "connectionPool", this);
 
         URI uri = new URI(endpointUri);
-        String[] credentials = uri.getUserInfo().split(":", 2);
+        // the user info is optional: the user profile and the password can be given as the userID and password options
+        // instead, which Camel sets after this constructor (see validateCredentials)
+        String userInfo = uri.getUserInfo();
+        String user = null;
+        String pwd = null;
+        if (userInfo != null) {
+            int idx = userInfo.indexOf(':');
+            if (idx < 0) {
+                user = userInfo;
+            } else {
+                user = userInfo.substring(0, idx);
+                pwd = userInfo.substring(idx + 1);
+            }
+        }
+        userInfoUserID = ObjectHelper.isEmpty(user) ? null : user;
+        userInfoPassword = ObjectHelper.isEmpty(pwd) ? null : pwd;
+        userID = userInfoUserID;
+        password = userInfoPassword;
         systemName = uri.getHost();
-        userID = credentials[0];
-        password = credentials[1];
         objectPath = uri.getPath();
 
         this.connectionPool = connectionPool;
+    }
+
+    /**
+     * Checks the user profile and the password, after the options of the endpoint are set: each is taken from the
+     * userID and password options, or from the user info of the endpoint URI. Fails when neither gives one, or when
+     * both give a different value.
+     *
+     * @throws IllegalArgumentException if the user profile or the password is missing or given twice with different
+     *                                  values
+     */
+    public void validateCredentials() {
+        checkSameValue("userID", userInfoUserID, userID);
+        checkSameValue("password", userInfoPassword, password);
+        if (ObjectHelper.isEmpty(userID)) {
+            throw new IllegalArgumentException(
+                    "The jt400 endpoint needs the user profile to sign on with: set the userID option, as in"
+                                               + " jt400://systemName/objectPath?userID=...&password=..., or give it before"
+                                               + " the system name, as in jt400://userID:password@systemName/objectPath");
+        }
+        if (ObjectHelper.isEmpty(password)) {
+            throw new IllegalArgumentException(
+                    "The jt400 endpoint needs the password of the user profile: set the password option, as in"
+                                               + " jt400://systemName/objectPath?userID=...&password=..., or give it before"
+                                               + " the system name, as in jt400://userID:password@systemName/objectPath");
+        }
+    }
+
+    private static void checkSameValue(String name, String fromUserInfo, String value) {
+        // never include the values in the message, as one of them can be the password
+        if (fromUserInfo != null && !fromUserInfo.equals(value)) {
+            throw new IllegalArgumentException(
+                    "The jt400 endpoint has two different values for " + name + ": one in the user info before the system"
+                                               + " name and another in the " + name + " option. Give it only once.");
+        }
     }
 
     public Jt400Type getType() {
@@ -258,7 +313,8 @@ public class Jt400Configuration {
     }
 
     /**
-     * The user profile to sign on to the IBM i system with.
+     * The user profile to sign on to the IBM i system with. It can also be given in the user info of the endpoint URI,
+     * as in jt400://userID:password@systemName/objectPath.
      */
     public void setUserID(String userID) {
         this.userID = userID;
@@ -269,7 +325,8 @@ public class Jt400Configuration {
     }
 
     /**
-     * The password of the user profile.
+     * The password of the user profile. It can also be given in the user info of the endpoint URI, as in
+     * jt400://userID:password@systemName/objectPath.
      */
     public void setPassword(String password) {
         this.password = password;
@@ -537,7 +594,9 @@ public class Jt400Configuration {
                 system = connectionPool.getConnection(systemName, userID, password);
             }
 
-            if (ccsid != DEFAULT_SYSTEM_CCSID) {
+            // the CCSID cannot be changed once the AS400 object has connected (its properties are then frozen),
+            // which is the case for an object that is reused from the pool: it got the CCSID on its first use
+            if (ccsid != DEFAULT_SYSTEM_CCSID && !system.arePropertiesFrozen()) {
                 system.setCcsid(ccsid);
             }
             try {

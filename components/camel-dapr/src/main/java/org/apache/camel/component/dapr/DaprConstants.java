@@ -40,11 +40,11 @@ public class DaprConstants {
               javaType = "String")
     public static final String METHOD_TO_INVOKE = HEADER_PREFIX + "MethodToInvoke";
     /**
-     * The HTTP method of the invokeService operation, in upper case, such as GET or POST. Not used when an
-     * HttpExtension is set.
+     * The HTTP method of the invokeService operation, such as GET or POST (any case). Not used when an HttpExtension is
+     * set.
      */
-    @Metadata(label = "producer", description = "The HTTP method of the invokeService operation, in upper case, such"
-                                                + " as GET or POST. Not used when an HttpExtension is set.",
+    @Metadata(label = "producer", description = "The HTTP method of the invokeService operation, such as GET or POST"
+                                                + " (any case). Not used when an HttpExtension is set.",
               javaType = "String")
     public static final String VERB = HEADER_PREFIX + "Verb";
     /**

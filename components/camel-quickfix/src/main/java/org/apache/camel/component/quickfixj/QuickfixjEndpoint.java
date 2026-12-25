@@ -283,7 +283,8 @@ public class QuickfixjEndpoint extends DefaultEndpoint implements QuickfixjEvent
                 && isMatching(this.sid.getSenderLocationID(), sessionID.getSenderLocationID())
                 && isMatching(this.sid.getTargetCompID(), sessionID.getTargetCompID())
                 && isMatching(this.sid.getTargetSubID(), sessionID.getTargetSubID())
-                && isMatching(this.sid.getTargetLocationID(), sessionID.getTargetLocationID());
+                && isMatching(this.sid.getTargetLocationID(), sessionID.getTargetLocationID())
+                && isMatching(this.sid.getSessionQualifier(), sessionID.getSessionQualifier());
     }
 
     private boolean isMatching(String s1, String s2) {

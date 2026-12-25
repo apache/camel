@@ -358,6 +358,41 @@ explicitly configure a JPA component that references the
 </bean>
 ----
 
+==== TransactionRequiredException, or nothing is written
+
+A `jakarta.persistence.TransactionRequiredException` (such as `No active transaction`, or `no transaction is in progress`
+with older Hibernate versions) means that the `EntityManager` is not in a transaction of the `TransactionStrategy`.
+When a JPA endpoint fails with it, the message names the `TransactionStrategy`, and the transaction manager of a `DefaultTransactionStrategy`.
+
+The usual cause is a `RESOURCE_LOCAL` `EntityManagerFactory` that was built outside Spring, with
+`Persistence.createEntityManagerFactory` or the bootstrap API of Hibernate: its `EntityManager` cannot join a Spring transaction,
+not even one of a `JpaTransactionManager` for the same `EntityManagerFactory`. The symptom depends on the JPA provider:
+
+* Hibernate fails with the `TransactionRequiredException` when the `EntityManager` is flushed. With `flushOnSend=false`,
+the producer may not fail at all: nothing is written, and there is no exception.
+* OpenJPA fails with an `InvalidStateException`: `This broker is not configured to use managed transactions`.
+
+To fix it, do one of the following:
+
+* Let Spring build the `EntityManagerFactory`, with Spring Boot, a `LocalContainerEntityManagerFactoryBean` or a
+`LocalEntityManagerFactoryBean`, and keep `joinTransaction=true` (the default).
+* Set `sharedEntityManager=true` and `joinTransaction=false`. This needs a `JpaTransactionManager` for the same
+`EntityManagerFactory`: with another transaction manager, such as a `DataSourceTransactionManager`, it fails too.
+It also does not work for a producer with an update or delete query.
+
+With a `RESOURCE_LOCAL` `EntityManagerFactory`, do not set only `joinTransaction=false`: without `sharedEntityManager=true`,
+the `EntityManager` then has no transaction.
+
+If the single `PlatformTransactionManager` in the Registry belongs to something else, set the `transactionStrategy` option of
+the component to a `DefaultTransactionStrategy` that does not look in the Registry (no `CamelContext`), and so creates a
+`JpaTransactionManager` for the `EntityManagerFactory`:
+
+._Java-only: a transaction strategy that does not use the transaction manager from the Registry_
+[source,java]
+----
+jpa.setTransactionStrategy(new DefaultTransactionStrategy(null, entityManagerFactory));
+----
+
 === Entity enhancement
 
 JPA providers such as OpenJPA need to enhance (byte-code weave) your `@Entity` classes so they

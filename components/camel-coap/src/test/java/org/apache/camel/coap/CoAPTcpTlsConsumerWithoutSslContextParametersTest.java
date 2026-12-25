@@ -14,41 +14,32 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.parser.java;
+package org.apache.camel.coap;
 
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.test.junit6.CamelTestSupport;
-import org.junit.jupiter.api.Disabled;
+import org.apache.camel.util.ObjectHelper;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Disabled // on purpose to ignore
-public class MyNettyTest extends CamelTestSupport {
-
-    public int getNextPort() {
-        return 8080;
-    }
+/**
+ * A coaps+tcp consumer without sslContextParameters fails to start with a clear message.
+ */
+public class CoAPTcpTlsConsumerWithoutSslContextParametersTest extends CoAPTestSupport {
 
     @Test
-    void testFoo() {
-        assertTrue(context.isStarted());
-    }
-
-    @Override
-    protected RouteBuilder createRouteBuilder() {
-        return new RouteBuilder() {
-            int port2 = getNextPort();
-
+    void consumerWithoutSslContextParametersFailsToStart() {
+        Exception e = assertThrows(Exception.class, () -> context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("netty-http:http://0.0.0.0:{{port}}/foo")
-                        .to("mock:input1")
-                        .to("netty-http:http://0.0.0.0:" + port2 + "/bar");
-                from("netty-http:http://0.0.0.0:" + port2 + "/bar")
-                        .to("mock:input2")
-                        .transform().constant("Bye World");
+                fromF("coaps+tcp://localhost:%d/hello", PORT.getPort()).setBody(constant("Hello"));
             }
-        };
+        }));
+        IllegalStateException cause = ObjectHelper.getException(IllegalStateException.class, e);
+        assertNotNull(cause, "Expected an IllegalStateException, got: " + e);
+        assertTrue(cause.getMessage().startsWith("The sslContextParameters option must be configured for a coaps+tcp"),
+                cause.getMessage());
     }
 }

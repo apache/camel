@@ -184,6 +184,9 @@ public class Harden extends CamelCommand {
     // whether the answer for the current file was printed as it came (reset per file)
     private boolean streamed;
 
+    // a probe that the LLM answered with 401 or 403: it is there, but the API key is missing or rejected
+    private LlmClient.KeyRejection keyRejection;
+
     // created on first use: the CLI creates all its commands at startup, and the selector thread of a client makes the
     // JVM wait up to 300 ms when it exits
     private HttpClient httpClient;
@@ -212,7 +215,11 @@ public class Harden extends CamelCommand {
 
         String endpoint = detectEndpoint();
         if (endpoint == null) {
-            printUsageHelp();
+            if (keyRejection != null) {
+                printer().printErr(keyRejection.message());
+            } else {
+                printUsageHelp();
+            }
             return 1;
         }
 
@@ -285,10 +292,12 @@ public class Harden extends CamelCommand {
         if (url == null || url.isBlank()) {
             return Optional.empty();
         }
-        if (isEndpointReachable(url)) {
+        if (isEndpointReachable(url, resolveApiKey())) {
             return Optional.of(url);
         }
-        printer().printErr("Cannot connect to LLM service at: " + url);
+        if (keyRejection == null) {
+            printer().printErr("Cannot connect to LLM service at: " + url);
+        }
         return Optional.empty();
     }
 
@@ -297,7 +306,7 @@ public class Harden extends CamelCommand {
             Map<Long, Path> pids = findOllamaPids();
             for (Path pidFile : pids.values()) {
                 String baseUrl = readBaseUrlFromPidFile(pidFile);
-                if (baseUrl != null && isEndpointReachable(baseUrl)) {
+                if (baseUrl != null && isEndpointReachable(baseUrl, null)) {
                     apiType = ApiType.ollama;
                     return Optional.of(baseUrl);
                 }
@@ -315,7 +324,7 @@ public class Harden extends CamelCommand {
     }
 
     private Optional<String> tryDefaultOllama() {
-        if (isEndpointReachable(DEFAULT_OLLAMA_URL)) {
+        if (isEndpointReachable(DEFAULT_OLLAMA_URL, null)) {
             apiType = ApiType.ollama;
             return Optional.of(DEFAULT_OLLAMA_URL);
         }
@@ -364,21 +373,35 @@ public class Harden extends CamelCommand {
         }
     }
 
-    private boolean isEndpointReachable(String endpoint) {
-        return tryHealthCheck(endpoint + "/api/tags")
-                || tryHealthCheck(endpoint + "/v1/models")
-                || tryHealthCheck(endpoint);
+    /**
+     * Probes the endpoint as Ollama, as an OpenAI-compatible server and at its root. The API key goes only on the
+     * OpenAI-compatible probe of the URL that the user gave, so an OpenAI server that requires a key answers it.
+     */
+    private boolean isEndpointReachable(String endpoint, String key) {
+        return tryHealthCheck(endpoint + "/api/tags", null)
+                || tryHealthCheck(endpoint + "/v1/models", key)
+                || tryHealthCheck(endpoint, null);
     }
 
-    private boolean tryHealthCheck(String healthUrl) {
+    private boolean tryHealthCheck(String healthUrl, String key) {
         try {
-            HttpRequest request = HttpRequest.newBuilder()
+            HttpRequest.Builder builder = HttpRequest.newBuilder()
                     .uri(URI.create(healthUrl))
                     .timeout(Duration.ofSeconds(HEALTH_CHECK_TIMEOUT_SECONDS))
-                    .GET()
-                    .build();
-            HttpResponse<String> response = httpClient().send(request, HttpResponse.BodyHandlers.ofString());
-            return response.statusCode() == 200;
+                    .GET();
+            boolean withKey = key != null && !key.isBlank();
+            if (withKey) {
+                builder.header("Authorization", "Bearer " + key);
+            }
+            HttpResponse<String> response = httpClient().send(builder.build(), HttpResponse.BodyHandlers.ofString());
+            int status = response.statusCode();
+            if (status == 401 || status == 403) {
+                // the server is there, but wants a (valid) key: the refusal of the key says more than one without it
+                if (keyRejection == null || withKey && !keyRejection.withKey()) {
+                    keyRejection = new LlmClient.KeyRejection(healthUrl, status, withKey);
+                }
+            }
+            return status == 200;
         } catch (Exception e) {
             return false;
         }

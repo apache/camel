@@ -33,9 +33,12 @@ import org.apache.camel.component.dynamicrouter.filter.PrioritizedFilter;
 import org.apache.camel.component.dynamicrouter.filter.PrioritizedFilterStatistics;
 import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.service.ServiceSupport;
+import org.apache.camel.util.ObjectHelper;
 
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_INVALID_PREDICATE_EXPRESSION;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_NO_PREDICATE_BEAN_FOUND;
+import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_NO_SUBSCRIBE_CHANNEL;
+import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_NO_SUBSCRIPTION_ID;
 import static org.apache.camel.component.dynamicrouter.control.DynamicRouterControlConstants.ERROR_PREDICATE_CLASS;
 
 /**
@@ -114,16 +117,51 @@ public class DynamicRouterControlService extends ServiceSupport {
     }
 
     /**
+     * Returns the subscription ID to use. A new subscription without an ID gets a generated unique ID, while an update
+     * needs the ID of the subscription to update.
+     *
+     * @param  subscriptionId the subscription ID, if any
+     * @param  update         whether the subscription is updated (true) or added (false)
+     * @return                the subscription ID to use
+     */
+    String subscriptionIdToUse(final String subscriptionId, final boolean update) {
+        if (ObjectHelper.isNotEmpty(subscriptionId)) {
+            return subscriptionId;
+        }
+        if (update) {
+            throw new IllegalArgumentException(String.format(ERROR_NO_SUBSCRIPTION_ID, "update"));
+        }
+        return camelContext.getUuidGenerator().generateUuid();
+    }
+
+    /**
+     * Returns the subscribe channel of a subscription to add or update, which is required.
+     *
+     * @param  subscribeChannel the subscribe channel
+     * @param  update           whether the subscription is updated (true) or added (false)
+     * @return                  the subscribe channel
+     */
+    static String subscribeChannelToUse(final String subscribeChannel, final boolean update) {
+        if (ObjectHelper.isEmpty(subscribeChannel)) {
+            throw new IllegalArgumentException(
+                    String.format(ERROR_NO_SUBSCRIBE_CHANNEL, update ? "update" : "add"));
+        }
+        return subscribeChannel;
+    }
+
+    /**
      * Subscribes for dynamic routing with a predicate expression.
      *
-     * @param  subscribeChannel   the subscribe channel
-     * @param  subscriptionId     the subscription ID
-     * @param  destinationUri     the destination URI
-     * @param  priority           the priority
-     * @param  predicate          the predicate
-     * @param  expressionLanguage the expression language
-     * @param  update             whether to update the subscription if it already exists, or add a new one
-     * @return                    the subscription ID for the added/updated subscription
+     * @param  subscribeChannel         the subscribe channel
+     * @param  subscriptionId           the subscription ID, or null to generate one for a new subscription
+     * @param  destinationUri           the destination URI
+     * @param  priority                 the priority
+     * @param  predicate                the predicate
+     * @param  expressionLanguage       the expression language
+     * @param  update                   whether to update the subscription if it already exists, or add a new one
+     * @return                          the subscription ID for the added/updated subscription
+     * @throws IllegalArgumentException if a subscription with this ID already exists on the channel when adding, or no
+     *                                  subscription with this ID exists on the channel when updating
      */
     @ManagedOperation(description = "Subscribe for dynamic routing with a predicate expression")
     public String subscribeWithPredicateExpression(
@@ -134,21 +172,23 @@ public class DynamicRouterControlService extends ServiceSupport {
             String predicate,
             String expressionLanguage,
             boolean update) {
-        return filterService.addFilterForChannel(subscriptionId, priority,
+        return filterService.addFilterForChannel(subscriptionIdToUse(subscriptionId, update), priority,
                 obtainPredicateFromExpression(camelContext, predicate, expressionLanguage),
-                destinationUri, subscribeChannel, update);
+                destinationUri, subscribeChannelToUse(subscribeChannel, update), update);
     }
 
     /**
      * Subscribes for dynamic routing with the name of a predicate bean in the registry.
      *
-     * @param  subscribeChannel the subscribe channel
-     * @param  subscriptionId   the subscription ID
-     * @param  destinationUri   the destination URI
-     * @param  priority         the priority
-     * @param  predicateBean    the predicate bean name
-     * @param  update           whether to update the subscription if it already exists, or add a new one
-     * @return                  the subscription ID for the added/updated subscription
+     * @param  subscribeChannel         the subscribe channel
+     * @param  subscriptionId           the subscription ID, or null to generate one for a new subscription
+     * @param  destinationUri           the destination URI
+     * @param  priority                 the priority
+     * @param  predicateBean            the predicate bean name
+     * @param  update                   whether to update the subscription if it already exists, or add a new one
+     * @return                          the subscription ID for the added/updated subscription
+     * @throws IllegalArgumentException if a subscription with this ID already exists on the channel when adding, or no
+     *                                  subscription with this ID exists on the channel when updating
      */
     @ManagedOperation(description = "Subscribe for dynamic routing with the name of a predicate bean in the registry")
     public String subscribeWithPredicateBean(
@@ -158,21 +198,23 @@ public class DynamicRouterControlService extends ServiceSupport {
             int priority,
             String predicateBean,
             boolean update) {
-        return filterService.addFilterForChannel(subscriptionId, priority,
+        return filterService.addFilterForChannel(subscriptionIdToUse(subscriptionId, update), priority,
                 obtainPredicateFromBeanName(predicateBean, camelContext),
-                destinationUri, subscribeChannel, update);
+                destinationUri, subscribeChannelToUse(subscribeChannel, update), update);
     }
 
     /**
      * Subscribes for dynamic routing with a predicate instance.
      *
-     * @param  subscribeChannel the subscribe channel
-     * @param  subscriptionId   the subscription ID
-     * @param  destinationUri   the destination URI
-     * @param  priority         the priority
-     * @param  predicate        the predicate instance
-     * @param  update           whether to update the subscription if it already exists, or add a new one
-     * @return                  the subscription ID for the added/updated subscription
+     * @param  subscribeChannel         the subscribe channel
+     * @param  subscriptionId           the subscription ID, or null to generate one for a new subscription
+     * @param  destinationUri           the destination URI
+     * @param  priority                 the priority
+     * @param  predicate                the predicate instance
+     * @param  update                   whether to update the subscription if it already exists, or add a new one
+     * @return                          the subscription ID for the added/updated subscription
+     * @throws IllegalArgumentException if a subscription with this ID already exists on the channel when adding, or no
+     *                                  subscription with this ID exists on the channel when updating
      */
     @ManagedOperation(description = "Subscribe for dynamic routing with a predicate instance")
     public String subscribeWithPredicateInstance(
@@ -182,21 +224,28 @@ public class DynamicRouterControlService extends ServiceSupport {
             int priority,
             Object predicate,
             boolean update) {
-        return filterService.addFilterForChannel(subscriptionId, priority, obtainPredicateFromInstance(predicate),
-                destinationUri, subscribeChannel, update);
+        return filterService.addFilterForChannel(subscriptionIdToUse(subscriptionId, update), priority,
+                obtainPredicateFromInstance(predicate),
+                destinationUri, subscribeChannelToUse(subscribeChannel, update), update);
     }
 
     /**
-     * Subscribes for dynamic routing with a predicate expression.
+     * Unsubscribes from dynamic routing: removes the subscription with the supplied ID from the channel.
      *
-     * @param  subscribeChannel the subscribe channel
-     * @param  subscriptionId   the subscription ID
-     * @return                  true if the subscription was removed, false otherwise
+     * @param  subscribeChannel         the subscribe channel, or null or empty to remove the subscription from the
+     *                                  channel that has it
+     * @param  subscriptionId           the subscription ID
+     * @return                          true when the subscription was removed
+     * @throws IllegalArgumentException if the subscription ID is missing, or no subscription with this ID exists on the
+     *                                  channel
      */
     @ManagedOperation(description = "Unsubscribe for dynamic routing on a channel by subscription ID")
     public boolean removeSubscription(
             String subscribeChannel,
             String subscriptionId) {
+        if (ObjectHelper.isEmpty(subscriptionId)) {
+            throw new IllegalArgumentException(String.format(ERROR_NO_SUBSCRIPTION_ID, "remove"));
+        }
         return filterService.removeFilterById(subscriptionId, subscribeChannel);
     }
 

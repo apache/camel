@@ -711,8 +711,8 @@ public interface SecretsManagerEndpointBuilderFactory {
         /**
          * The maximum number of secrets that listSecrets returns, from 1 to
          * 100. The producer returns one page only: when there are more secrets,
-         * the ListSecretsResponse in the body has a next token, which the
-         * producer does not follow.
+         * the CamelAwsSecretsManagerNextToken header has the token of the next
+         * page.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -722,6 +722,34 @@ public interface SecretsManagerEndpointBuilderFactory {
          */
         public String awsSecretsManagerMaxResults() {
             return "CamelAwsSecretsManagerMaxResults";
+        }
+        /**
+         * The token of a page of listSecrets. listSecrets reads it to return
+         * that page instead of the first one, and sets it to the token of the
+         * next page, which has no value on the last page.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsSecretsManagerNextToken}.
+         */
+        public String awsSecretsManagerNextToken() {
+            return "CamelAwsSecretsManagerNextToken";
+        }
+        /**
+         * Whether listSecrets has more secrets after the returned page, that is
+         * whether the CamelAwsSecretsManagerNextToken header has a value. The
+         * producer sets this header and does not read it.
+         * 
+         * The option is a: {@code Boolean} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsSecretsManagerIsTruncated}.
+         */
+        public String awsSecretsManagerIsTruncated() {
+            return "CamelAwsSecretsManagerIsTruncated";
         }
         /**
          * The name of the secret to create, required by createSecret. Secrets
@@ -739,6 +767,7 @@ public interface SecretsManagerEndpointBuilderFactory {
         }
         /**
          * The description of the secret, for createSecret and updateSecret.
+         * updateSecret without a message body updates only the description.
          * 
          * The option is a: {@code String} type.
          * 
@@ -765,8 +794,8 @@ public interface SecretsManagerEndpointBuilderFactory {
         }
         /**
          * The names or ARNs of the secrets that batchGetSecret gets, separated
-         * by commas without spaces, up to 20 secrets. Required by
-         * batchGetSecret.
+         * by commas, up to 20 secrets. Spaces around the names are removed.
+         * Required by batchGetSecret.
          * 
          * The option is a: {@code String} type.
          * 
@@ -825,9 +854,9 @@ public interface SecretsManagerEndpointBuilderFactory {
         }
         /**
          * The AWS regions to replicate the secret to, as region IDs such as
-         * eu-west-1 separated by commas without spaces. Required by
-         * replicateSecretToRegions. Each replica is encrypted with the AWS
-         * managed key aws/secretsmanager of its region.
+         * eu-west-1 separated by commas. Spaces around the region IDs are
+         * removed. Required by replicateSecretToRegions. Each replica is
+         * encrypted with the AWS managed key aws/secretsmanager of its region.
          * 
          * The option is a: {@code String} type.
          * 
@@ -843,7 +872,8 @@ public interface SecretsManagerEndpointBuilderFactory {
          * Whether deleteSecret deletes the secret at once, without a recovery
          * window, so that it cannot be restored. If not true, Secrets Manager
          * schedules the deletion after a recovery window of 30 days, during
-         * which restoreSecret can cancel it.
+         * which restoreSecret can cancel it. A value other than true or false
+         * fails the exchange.
          * 
          * The option is a: {@code Boolean} type.
          * 

@@ -17,6 +17,7 @@
 package org.apache.camel.component.zookeeper;
 
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.RuntimeCamelException;
 import org.apache.zookeeper.WatchedEvent;
@@ -85,7 +86,18 @@ public class ConnectionHolder implements Watcher {
             }
         }
         // wait on the latch of this handle: another thread may already have replaced the field
-        awaitConnection(latch);
+        if (!awaitConnection(latch, configuration.getConnectTimeout())) {
+            synchronized (this) {
+                // close the handle that did not connect, so that the next call creates a new one
+                if (zookeeper == created) {
+                    zookeeper = null;
+                }
+            }
+            closeQuietly(created);
+            throw new RuntimeCamelException(
+                    "Could not connect to ZooKeeper at " + configuration.getConnectString() + " within "
+                                            + configuration.getConnectTimeout() + " ms (connectTimeout)");
+        }
         return created;
     }
 
@@ -103,6 +115,22 @@ public class ConnectionHolder implements Watcher {
         }
         try {
             latch.await();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw RuntimeCamelException.wrapRuntimeCamelException(e);
+        }
+    }
+
+    /**
+     * @return false when the handle did not connect within the timeout
+     */
+    private boolean awaitConnection(CountDownLatch latch, long timeoutMillis) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Awaiting Connection event from Zookeeper cluster {} for at most {} ms",
+                    configuration.getConnectString(), timeoutMillis);
+        }
+        try {
+            return latch.await(timeoutMillis, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw RuntimeCamelException.wrapRuntimeCamelException(e);

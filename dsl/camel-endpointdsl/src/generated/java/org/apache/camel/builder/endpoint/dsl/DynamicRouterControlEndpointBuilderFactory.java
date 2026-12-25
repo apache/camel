@@ -80,7 +80,7 @@ public interface DynamicRouterControlEndpointBuilderFactory {
         /**
          * The predicate expression of the subscription, in the language of
          * expressionLanguage, which the Dynamic Router evaluates against each
-         * exchange on the channel. Without a predicate and without the
+         * exchange on the channel. Without a predicate, predicateBean and the
          * CamelDynamicRouterPredicateBean header, the message body must be the
          * Predicate.
          * 
@@ -97,9 +97,8 @@ public interface DynamicRouterControlEndpointBuilderFactory {
         }
         /**
          * The name of a Predicate bean in the registry to use as the predicate
-         * of the subscription. It is only applied when the endpoint is called
-         * with toD, which passes it on as the CamelDynamicRouterPredicateBean
-         * header; with to, set that header instead.
+         * of the subscription. It takes precedence over the predicate option.
+         * The CamelDynamicRouterPredicateBean header overrides it.
          * 
          * The option is a: <code>org.apache.camel.Predicate</code> type.
          * 
@@ -114,9 +113,8 @@ public interface DynamicRouterControlEndpointBuilderFactory {
         }
         /**
          * The name of a Predicate bean in the registry to use as the predicate
-         * of the subscription. It is only applied when the endpoint is called
-         * with toD, which passes it on as the CamelDynamicRouterPredicateBean
-         * header; with to, set that header instead.
+         * of the subscription. It takes precedence over the predicate option.
+         * The CamelDynamicRouterPredicateBean header overrides it.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.Predicate</code> type.
@@ -189,8 +187,9 @@ public interface DynamicRouterControlEndpointBuilderFactory {
         }
         /**
          * The ID of the subscription to add, update or remove, unique within
-         * its channel. Subscribe and update return it as the message body. The
-         * CamelDynamicRouterSubscriptionId header overrides it.
+         * its channel. Subscribe and update return it as the message body. When
+         * subscribe has no ID, a unique ID is generated; update and unsubscribe
+         * need it. The CamelDynamicRouterSubscriptionId header overrides it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

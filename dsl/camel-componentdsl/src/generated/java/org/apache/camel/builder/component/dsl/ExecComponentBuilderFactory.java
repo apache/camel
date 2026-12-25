@@ -78,10 +78,10 @@ public interface ExecComponentBuilderFactory {
         /**
          * The timeout, in milliseconds, for the command to finish. When the
          * timeout is reached, the process is destroyed (Process.destroy()) and
-         * the message continues with the exit value of the destroyed process:
-         * no exception is raised unless exitValues is set and does not contain
-         * that value. The value must be positive. When not set, there is no
-         * timeout.
+         * the message continues with the exit value of the destroyed process
+         * and the CamelExecTimedOut header set to true: no exception is raised
+         * unless exitValues is set and does not contain that value. The value
+         * must be positive. When not set, there is no timeout.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 

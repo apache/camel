@@ -124,6 +124,17 @@ public interface ExecBinding {
     String EXEC_EXIT_VALUE = "CamelExecExitValue";
 
     /**
+     * Whether the command did not finish within the timeout and was destroyed. The CamelExecExitValue header then holds
+     * the exit value of the destroyed process (for example 143 on Linux), not a value that the command returned.
+     */
+    @Metadata(label = "out", description = """
+            Whether the command did not finish within the timeout and was destroyed. The CamelExecExitValue
+            header then holds the exit value of the destroyed process (for example 143 on Linux), not a value
+            that the command returned.""",
+              javaType = "boolean")
+    String EXEC_TIMED_OUT = "CamelExecTimedOut";
+
+    /**
      * Whether the ExecResult in the message body converts to the standard error (stderr) when the command wrote nothing
      * to the standard output (stdout), instead of the useStderrOnEmptyStdout option. Requires allowControlHeaders=true
      * on the endpoint or component (the default is false since Camel 4.20); otherwise the header is ignored.

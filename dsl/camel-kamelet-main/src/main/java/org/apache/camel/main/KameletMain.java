@@ -85,6 +85,7 @@ import org.apache.camel.main.stub.StubEipReifier;
 import org.apache.camel.main.util.ClipboardReloadStrategy;
 import org.apache.camel.main.util.ExtraClassesClassLoader;
 import org.apache.camel.main.util.ExtraFilesClassLoader;
+import org.apache.camel.main.util.ThirdPartyVersions;
 import org.apache.camel.model.OnExceptionDefinition;
 import org.apache.camel.reifier.OnExceptionReifier;
 import org.apache.camel.reifier.ProcessorReifier;
@@ -709,6 +710,13 @@ public class KameletMain extends MainCommandLineSupport {
             if (dependencies != null) {
                 answer.addService(
                         new CommandLineDependencyDownloader(answer, dependencies.toString(), requiredDependencies));
+            }
+            // Swagger UI serves its assets from the swagger-ui webjar, an optional dependency of camel-platform-http-main
+            // (CAMEL-28785)
+            if (openapiUi && !silent) {
+                answer.addService(new CommandLineDependencyDownloader(
+                        answer, "mvn:org.webjars:swagger-ui:" + ThirdPartyVersions.SWAGGER_UI_VERSION,
+                        requiredDependencies));
             }
 
             String springBootVersion = (String) getInitialProperties().get(getInstanceType() + ".springBootVersion");

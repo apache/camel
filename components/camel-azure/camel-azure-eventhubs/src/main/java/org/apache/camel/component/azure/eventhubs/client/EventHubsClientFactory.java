@@ -123,6 +123,7 @@ public final class EventHubsClientFactory {
                 .initialPartitionEventPosition(configuration.getEventPosition())
                 .checkpointStore(createCheckpointStore(configuration))
                 .consumerGroup(configuration.getConsumerGroupName())
+                .prefetchCount(configuration.getPrefetchCount())
                 .retryOptions(configuration.getAmqpRetryOptions())
                 .transportType(configuration.getAmqpTransportType())
                 .processError(processError)
