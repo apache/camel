@@ -28,6 +28,7 @@ import io.grpc.netty.NegotiationType;
 import io.grpc.netty.NettyChannelBuilder;
 import io.grpc.netty.NettyServerBuilder;
 import org.apache.camel.component.grpc.auth.jwt.JwtAlgorithm;
+import org.apache.camel.spi.HeaderFilterStrategy;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
@@ -218,6 +219,14 @@ public class GrpcConfiguration {
               description = "Whether the producer intercepts the outgoing calls with all the io.grpc.ClientInterceptor beans of"
                             + " the registry.")
     private boolean autoDiscoverClientInterceptors = true;
+
+    @UriParam(label = "advanced",
+              description = "To use a custom HeaderFilterStrategy to filter the headers that the producer sends as the metadata"
+                            + " of the call, and the metadata of the call that the consumer sets as headers. The default"
+                            + " GrpcHeaderFilterStrategy filters, in both directions, the headers whose names start with Camel or"
+                            + " camel, in any case, and the jwt and authorization credentials, and on the producer the host header"
+                            + " and the HTTP/1 connection headers that a gRPC server rejects.")
+    private HeaderFilterStrategy headerFilterStrategy = new GrpcHeaderFilterStrategy();
 
     @UriParam(defaultValue = "false", label = "advanced",
               description = "Whether to process synchronously. The producer then calls the method with a blocking stub and waits"
@@ -689,6 +698,20 @@ public class GrpcConfiguration {
      */
     public void setAutoDiscoverClientInterceptors(boolean autoDiscoverClientInterceptors) {
         this.autoDiscoverClientInterceptors = autoDiscoverClientInterceptors;
+    }
+
+    public HeaderFilterStrategy getHeaderFilterStrategy() {
+        return headerFilterStrategy;
+    }
+
+    /**
+     * To use a custom HeaderFilterStrategy to filter the headers that the producer sends as the metadata of the call,
+     * and the metadata of the call that the consumer sets as headers. The default GrpcHeaderFilterStrategy filters, in
+     * both directions, the headers whose names start with Camel or camel, in any case, and the jwt and authorization
+     * credentials, and on the producer the host header and the HTTP/1 connection headers that a gRPC server rejects.
+     */
+    public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
+        this.headerFilterStrategy = headerFilterStrategy;
     }
 
     public boolean isSynchronous() {
