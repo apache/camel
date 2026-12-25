@@ -1126,9 +1126,6 @@ public final class MessageHelper {
     }
 
     /**
-     * Serializes a map of entries into a JsonArray, with optional important header marking and key skipping.
-     */
-    /**
      * The metadata of the attachments of the message (name, content type, file name and headers), sorted by name. The
      * data of the attachments is not read.
      */
@@ -1181,6 +1178,9 @@ public final class MessageHelper {
         return arr;
     }
 
+    /**
+     * Serializes a map of entries into a JsonArray, with optional important header marking and key skipping.
+     */
     private static JsonArray serializeMapSection(
             Map<String, Object> entries, Message message,
             boolean allowCachedStreams, boolean allowStreams, boolean allowFiles, int maxChars,
