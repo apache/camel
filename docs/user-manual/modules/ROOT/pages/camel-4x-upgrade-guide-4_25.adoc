@@ -2556,6 +2556,12 @@ now returns `true` only when a schema was used.
 
 A route that sets the header to choose the schema for each message must enable `allowSchemaFromHeader`.
 
+=== camel-seda - browseLimit is deprecated
+
+The `browseLimit` option of a SEDA endpoint is deprecated because it has no effect: browsing returns all exchanges
+waiting in the queue. The option remains available through `BrowsableEndpoint` for compatibility, and its value is
+only shown as the browse limit in JMX. Remove `browseLimit` from SEDA endpoint URIs.
+
 === camel-seda - a non-empty queue is retained when its last producer stops
 
 When all producers of a SEDA endpoint stop, the endpoint's queue reference is now kept as long as it still holds
