@@ -204,6 +204,11 @@ public class FallbackTypeConverter {
                     } catch (Exception ex) {
                         // There is some issue on the StaxStreamReader to CXFPayload message body with different namespaces
                         LOG.debug("Cannot use StaxStreamReader to unmarshal the message, due to {}", ex.getMessage(), ex);
+                    } finally {
+                        if (!JaxbHelper.isStreamOfCaller(value)) {
+                            // the type converter gave the reader to this method, so this method closes it
+                            JaxbHelper.close(xmlReader, LOG);
+                        }
                     }
                 }
             }

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.converter.jaxb;
 
+import java.io.Closeable;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -345,18 +346,22 @@ public class JaxbDataFormat extends ServiceSupport
 
     @Override
     public Object unmarshal(Exchange exchange, Object body) throws Exception {
+        // the finally block closes both, unless the body belongs to the caller
+        XMLStreamReader xmlReader = null;
+        Closeable input = null;
         try {
             Object answer;
 
-            XMLStreamReader xmlReader;
             if (needFiltering(exchange)) {
-                xmlReader
-                        = typeConverter.convertTo(XMLStreamReader.class, exchange, createNonXmlFilterReader(exchange, body));
+                NonXmlFilterReader filterReader = createNonXmlFilterReader(exchange, body);
+                input = filterReader;
+                xmlReader = typeConverter.convertTo(XMLStreamReader.class, exchange, filterReader);
             } else {
                 xmlReader = typeConverter.tryConvertTo(XMLStreamReader.class, exchange, body);
                 if (xmlReader == null) {
                     // fallback to input stream
                     InputStream is = getCamelContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
+                    input = is;
                     xmlReader = typeConverter.convertTo(XMLStreamReader.class, exchange, is);
                 }
             }
@@ -383,6 +388,15 @@ public class JaxbDataFormat extends ServiceSupport
             return answer;
         } catch (JAXBException e) {
             throw new IOException(e);
+        } finally {
+            if (!JaxbHelper.isStreamOfCaller(body)) {
+                // this closes what the type converter gave to this method
+                try {
+                    JaxbHelper.close(xmlReader, LOG);
+                } finally {
+                    IOHelper.close(input, "input of the XMLStreamReader", LOG);
+                }
+            }
         }
     }
 

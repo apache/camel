@@ -16,13 +16,20 @@
  */
 package org.apache.camel.converter.jaxb;
 
+import java.io.InputStream;
+import java.io.Reader;
 import java.lang.reflect.Method;
 import java.util.Map;
 
 import jakarta.xml.bind.annotation.XmlElementDecl;
 
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
+import javax.xml.transform.Source;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.support.LRUCacheFactory;
+import org.slf4j.Logger;
 
 public final class JaxbHelper {
 
@@ -68,6 +75,28 @@ public final class JaxbHelper {
             return camelContext.getClassResolver().resolveClass(objectFactoryClassName);
         }
         return null;
+    }
+
+    /**
+     * Whether the object to unmarshal is an {@link InputStream}, a {@link Reader}, an {@link XMLStreamReader} or a
+     * {@link Source}. Such an object belongs to the caller.
+     */
+    static boolean isStreamOfCaller(Object body) {
+        return body instanceof InputStream || body instanceof Reader || body instanceof XMLStreamReader
+                || body instanceof Source;
+    }
+
+    /**
+     * Closes the reader, and logs a failure at DEBUG level, as IOHelper does for a stream.
+     */
+    static void close(XMLStreamReader reader, Logger log) {
+        if (reader != null) {
+            try {
+                reader.close();
+            } catch (XMLStreamException e) {
+                log.debug("Cannot close: XMLStreamReader. Reason: {}", e.getMessage(), e);
+            }
+        }
     }
 
 }
