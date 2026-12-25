@@ -157,6 +157,72 @@ class JBangRunnerTest {
     }
 
     @Test
+    void aJavaFileWithAMainMethodEndsTheRunWithAHint() throws Exception {
+        // camel run does not call main, so the route builder that main adds is never seen (CAMEL-28762)
+        Path app = dir.resolve("MyApp.java");
+        Files.writeString(app, """
+                import org.apache.camel.builder.RouteBuilder;
+                import org.apache.camel.main.Main;
+
+                public class MyApp {
+
+                    public static void main(String[] args) throws Exception {
+                        Main main = new Main();
+                        main.configure().addRoutesBuilder(new RouteBuilder() {
+                            @Override
+                            public void configure() {
+                                from("timer:tick").log("hi");
+                            }
+                        });
+                        main.run(args);
+                    }
+                }
+                """);
+        RunRequest request = request();
+        request.files.clear();
+        request.files.add(app.toString());
+
+        RunningIntegration integration = new ProjectRunner(context).start(request);
+
+        assertThat(integration.waitFor()).as(printer.getOutput()).isEqualTo(KameletMainIntegration.FAILURE);
+        assertThat(printer.getOutput()).contains("No routes found in: " + app)
+                .contains(" (camel run does not call the main method of: " + app
+                          + "; put the routes in a class that extends RouteBuilder or EndpointRouteBuilder)");
+    }
+
+    @Test
+    void aDirectoryWithAJavaFileWithAMainMethodEndsTheRunWithAHint() throws Exception {
+        Path folder = Files.createDirectories(dir.resolve("mainonly"));
+        Files.writeString(folder.resolve("MyApp.java"), """
+                public class MyApp {
+                    public static void main(String... args) {
+                        System.out.println("hi");
+                    }
+                }
+                """);
+        // no main method: only in a comment
+        Files.writeString(folder.resolve("Helper.java"), """
+                public class Helper {
+                    // public static void main(String[] args) {}
+                    public String greet() {
+                        return "hi";
+                    }
+                }
+                """);
+        RunRequest request = request();
+        request.baseDir = null;
+        request.files.clear();
+        request.files.add(folder.toString());
+
+        RunningIntegration integration = new ProjectRunner(context).start(request);
+
+        assertThat(integration.waitFor()).as(printer.getOutput()).isEqualTo(KameletMainIntegration.FAILURE);
+        assertThat(printer.getOutput()).contains("No routes found in: " + folder)
+                .contains(" (camel run does not call the main method of: MyApp.java; put the routes in a class")
+                .doesNotContain("Helper.java");
+    }
+
+    @Test
     void nothingToRunEndsTheRun() throws Exception {
         RunRequest request = request();
         request.files.clear();

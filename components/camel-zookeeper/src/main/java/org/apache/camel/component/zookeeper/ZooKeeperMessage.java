@@ -67,11 +67,12 @@ public class ZooKeeperMessage extends DefaultMessage {
     public static final String ZOOKEEPER_ACL = "CamelZookeeperAcl";
     /**
      * The create mode of a znode that the producer creates (see the create option), as a CreateMode or its name, such
-     * as PERSISTENT. Only used when the createMode option is not set; an unknown name, or no header, means EPHEMERAL.
+     * as PERSISTENT. Only used when the createMode option is not set; no header means EPHEMERAL, and an unknown name
+     * fails the exchange.
      */
     @Metadata(description = "The create mode of a znode that the producer creates (see the create option), as a"
                             + " CreateMode or its name, such as PERSISTENT. Only used when the createMode option is not"
-                            + " set; an unknown name, or no header, means EPHEMERAL.",
+                            + " set; no header means EPHEMERAL, and an unknown name fails the exchange.",
               javaType = "org.apache.zookeeper.CreateMode or String")
     public static final String ZOOKEEPER_CREATE_MODE = "CamelZookeeperCreateMode";
     /**

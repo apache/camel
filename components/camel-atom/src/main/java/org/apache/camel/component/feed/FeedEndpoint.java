@@ -91,9 +91,7 @@ public abstract class FeedEndpoint extends DefaultPollingEndpoint {
             answer = createPollingConsumer(this, processor);
         }
 
-        // ScheduledPollConsumer default delay is 500 millis and that is too often for polling a feed,
-        // so we override with a new default value. End user can override this value by providing a consumer.delay parameter
-        answer.setDelay(FeedPollingConsumer.DEFAULT_CONSUMER_DELAY);
+        // the delay option of the endpoint (default 500 millis) sets the delay of the consumer
         configureConsumer(answer);
         return answer;
     }

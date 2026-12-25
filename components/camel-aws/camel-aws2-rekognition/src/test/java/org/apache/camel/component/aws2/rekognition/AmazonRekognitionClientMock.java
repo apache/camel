@@ -97,6 +97,7 @@ public class AmazonRekognitionClientMock implements RekognitionClient {
 
     volatile CompareFacesRequest lastCompareFacesRequest;
     volatile DetectFacesRequest lastDetectFacesRequest;
+    volatile DetectLabelsRequest lastDetectLabelsRequest;
     volatile IndexFacesRequest lastIndexFacesRequest;
 
     public AmazonRekognitionClientMock() {
@@ -178,6 +179,7 @@ public class AmazonRekognitionClientMock implements RekognitionClient {
 
     @Override
     public DetectLabelsResponse detectLabels(DetectLabelsRequest detectLabelsRequest) {
+        lastDetectLabelsRequest = detectLabelsRequest;
         DetectLabelsResponse.Builder result = DetectLabelsResponse.builder();
         Label label = Label.builder()
                 .name("TestLabel")

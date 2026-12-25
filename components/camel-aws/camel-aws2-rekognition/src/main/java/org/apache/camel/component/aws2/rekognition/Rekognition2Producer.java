@@ -170,6 +170,14 @@ public class Rekognition2Producer extends DefaultProducer {
      * collection (or array) of String or {@link Attribute} values, or a comma separated String.
      */
     private static List<String> getAttributeNames(Exchange exchange, String header) {
+        return getEnumNames(exchange, header, Attribute.class);
+    }
+
+    /**
+     * The values of a header, as the names of an enum of the AWS SDK. The header can hold a collection (or array) of
+     * String or enum values, or a comma separated String.
+     */
+    private static List<String> getEnumNames(Exchange exchange, String header, Class<? extends Enum<?>> type) {
         Object value = exchange.getIn().getHeader(header);
         Collection<?> elements;
         if (value instanceof Collection<?> collection) {
@@ -183,15 +191,15 @@ public class Rekognition2Producer extends DefaultProducer {
         }
         List<String> answer = new ArrayList<>();
         for (Object element : elements) {
-            if (element instanceof Attribute attribute) {
-                answer.add(attribute.toString());
+            if (type.isInstance(element)) {
+                answer.add(element.toString());
             } else if (element instanceof String name) {
                 if (!name.isBlank()) {
                     answer.add(name.trim());
                 }
             } else if (element != null) {
                 throw new IllegalArgumentException(
-                        "The " + header + " header must hold String or " + Attribute.class.getName()
+                        "The " + header + " header must hold String or " + type.getName()
                                                    + " values, but holds a " + element.getClass().getName());
             }
         }
@@ -616,9 +624,8 @@ public class Rekognition2Producer extends DefaultProducer {
                 builder.minConfidence(minConfidence);
             }
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(Rekognition2Constants.FEATURES))) {
-                Collection<DetectLabelsFeatureName> features
-                        = exchange.getIn().getHeader(Rekognition2Constants.FEATURES, Collection.class);
-                builder.features(features);
+                builder.featuresWithStrings(
+                        getEnumNames(exchange, Rekognition2Constants.FEATURES, DetectLabelsFeatureName.class));
             }
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(Rekognition2Constants.DETECT_LABELS_SETTINGS))) {
                 DetectLabelsSettings detectLabelsSettings

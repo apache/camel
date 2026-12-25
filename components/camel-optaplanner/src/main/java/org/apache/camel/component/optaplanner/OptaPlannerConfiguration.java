@@ -33,10 +33,13 @@ public class OptaPlannerConfiguration {
     @UriParam(label = "common", defaultValue = "DEFAULT_SOLVER",
               description = "Not in use: the producer solves with a SolverManager, which builds a new Solver for each"
                             + " problem.")
+    @Metadata(deprecationNote = "It has no effect, and will be removed in a future release")
+    @Deprecated(since = "4.25")
     private String solverId = OptaPlannerConstants.DEFAULT_SOLVER_ID;
     @UriParam(label = "producer", defaultValue = "10",
-              description = "The number of threads of the thread pool that the producer creates when async is true. Each"
-                            + " async exchange holds a thread until its problem is solved.")
+              description = "The number of threads of the thread pool that the producer creates when async is true, or on"
+                            + " the first exchange with the CamelOptaPlannerIsAsync header true. Each async exchange holds a"
+                            + " thread until its problem is solved.")
     private int threadPoolSize = 10;
     @UriParam(label = "producer",
               description = "Whether to wait for the final best solution on a thread of the producer's thread pool instead"
@@ -49,7 +52,8 @@ public class OptaPlannerConfiguration {
                             + " ProblemChange to it, and of which the consumer receives the best solution events. A"
                             + " SolverManager solves only one problem per problem id at a time: solving a problem while"
                             + " another one with the same problem id is still being solved fails, and a ProblemChange fails"
-                            + " when no problem with this problem id is being solved.")
+                            + " when no problem with this problem id is being solved. The CamelOptaPlannerProblemId header"
+                            + " overrides it per exchange, so one endpoint can solve several problems at the same time.")
     private long problemId = 1;
     @UriParam(label = "common",
               description = "The classpath resource of the OptaPlanner solver config XML file (without a leading slash),"
@@ -78,6 +82,7 @@ public class OptaPlannerConfiguration {
         this.configFile = configFile;
     }
 
+    @Deprecated(since = "4.25")
     public String getSolverId() {
         return solverId;
     }
@@ -97,6 +102,7 @@ public class OptaPlannerConfiguration {
     /**
      * Not in use: the producer solves with a SolverManager, which builds a new Solver for each problem.
      */
+    @Deprecated(since = "4.25")
     public void setSolverId(String solverId) {
         this.solverId = solverId;
     }
@@ -106,8 +112,8 @@ public class OptaPlannerConfiguration {
     }
 
     /**
-     * The number of threads of the thread pool that the producer creates when async is true. Each async exchange holds
-     * a thread until its problem is solved.
+     * The number of threads of the thread pool that the producer creates when async is true, or on the first exchange
+     * with the CamelOptaPlannerIsAsync header true. Each async exchange holds a thread until its problem is solved.
      */
     public void setThreadPoolSize(int threadPoolSize) {
         this.threadPoolSize = threadPoolSize;
@@ -134,7 +140,8 @@ public class OptaPlannerConfiguration {
      * The problem id that the producer passes to the SolverManager to solve the problem or to add a ProblemChange to
      * it, and of which the consumer receives the best solution events. A SolverManager solves only one problem per
      * problem id at a time: solving a problem while another one with the same problem id is still being solved fails,
-     * and a ProblemChange fails when no problem with this problem id is being solved.
+     * and a ProblemChange fails when no problem with this problem id is being solved. The CamelOptaPlannerProblemId
+     * header overrides it per exchange, so one endpoint can solve several problems at the same time.
      */
     public void setProblemId(long problemId) {
         this.problemId = problemId;

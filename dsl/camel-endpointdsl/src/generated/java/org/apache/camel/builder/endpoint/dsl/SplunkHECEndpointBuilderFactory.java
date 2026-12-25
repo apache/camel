@@ -200,8 +200,10 @@ public interface SplunkHECEndpointBuilderFactory {
         /**
          * The SSL configuration (such as the trust store) for the HTTPS
          * connection to Splunk. It overrides the sslContextParameters of the
-         * component. Without either, the default SSL context of the JVM is
-         * used. Ignored when skipTlsVerify is true.
+         * component. Without either, the global SSL context parameters are used
+         * when useGlobalSslContextParameters is enabled on the component,
+         * otherwise the default SSL context of the JVM. Ignored when
+         * skipTlsVerify is true.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -218,8 +220,10 @@ public interface SplunkHECEndpointBuilderFactory {
         /**
          * The SSL configuration (such as the trust store) for the HTTPS
          * connection to Splunk. It overrides the sslContextParameters of the
-         * component. Without either, the default SSL context of the JVM is
-         * used. Ignored when skipTlsVerify is true.
+         * component. Without either, the global SSL context parameters are used
+         * when useGlobalSslContextParameters is enabled on the component,
+         * otherwise the default SSL context of the JVM. Ignored when
+         * skipTlsVerify is true.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.

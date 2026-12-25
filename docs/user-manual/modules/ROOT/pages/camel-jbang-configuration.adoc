@@ -56,7 +56,7 @@ The camel.jbang supports 54 options, which are listed below.
 | `camel.jbang.readmeFiles` | README files of the integration, comma separated, which the Camel CLI shows for the running integration. camel run fills it with the given files whose name starts with readme, and puts them on the classpath too. |  | String
 | `camel.jbang.repos` | Additional Maven repositories (URLs, comma separated) to download dependencies from. camel export also adds them to the pom.xml of the project. |  | String
 | `camel.jbang.resourceDirs` | Resource directories, comma separated: camel run adds their files to the classpath with their directory structure, and camel export copies each directory with its structure into src/main/resources. Set by the --resource-dir option of camel run and camel export. |  | String
-| `camel.jbang.runtime` | Runtime of the project that camel export creates: camel-main, spring-boot or quarkus. camel run does not read it, it runs with its --runtime option. |  | String
+| `camel.jbang.runtime` | Runtime of the project that camel export creates: camel-main, spring-boot or quarkus (main, camel, spring, camel-spring-boot and camel-quarkus are accepted too). camel run does not read it, it runs with its --runtime option. |  | String
 | `camel.jbang.scriptFiles` | Shell script files, comma separated, that camel export copies to src/main/scripts of the project. camel run fills it with the given .sh files. |  | String
 | `camel.jbang.sourceDir` | Directory that camel run loads and runs all the Camel files of, subdirectories included, instead of files given one by one (the two cannot be combined). Its application.properties is used, and files of other kinds in it are ignored. Set by the --source-dir option of camel run. |  | String
 | `camel.jbang.springBootVersion` | Spring Boot version for the spring-boot runtime: the version of the Spring Boot parent POM and BOM in the project that camel export creates. By default the Spring Boot version that this Camel release is built with. |  | String
@@ -72,7 +72,7 @@ Store frequently used CLI options so you don't have to specify them each time:
 
 [source,bash]
 ----
-camel config set camel-version=3.18.4
+camel config set camel-version=4.18.0
 camel run *
 ----
 
@@ -85,6 +85,9 @@ Camel CLI uses two configuration files:
 
 The local file is laid over the global one: a key of the local file wins, and the other keys of the global file
 still apply. With `repos` in the global file and `runtime` in the local one, a command in that directory uses both.
+
+The values of these files are defaults of the options. An option given on the command line wins over them, and so does
+the same `camel.jbang` setting in the `application.properties` of the project with `camel run` and `camel export`.
 
 Commands target global by default. Use `--global=false` for local configuration.
 
