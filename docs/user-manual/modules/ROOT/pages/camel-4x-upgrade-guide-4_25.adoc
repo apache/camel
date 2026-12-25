@@ -4740,6 +4740,12 @@ in the path and the index with the `vectorIndexName` option.
 The `CamelAwsS3VectorsIndexStatus` header is deprecated. The component never set it, and an S3 Vectors index has no
 status.
 
+=== camel-sap-netweaver - username and password are required
+
+An `sap-netweaver` endpoint without the `username` or `password` option now fails at startup with an
+`IllegalArgumentException` that names the missing option. Before, the producer sent the text `null` as the missing
+username or password. Set both options on the endpoint.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
