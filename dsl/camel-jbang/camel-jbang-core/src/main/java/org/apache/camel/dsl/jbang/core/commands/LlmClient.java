@@ -290,6 +290,29 @@ public class LlmClient {
     private OpenAiAuthMode openAiAuthMode = OpenAiAuthMode.bearer;
     private String azureApiVersion = DEFAULT_AZURE_API_VERSION;
 
+    // a probe the server answered with 401 or 403 during the last detectEndpoint(): it is there, but wants a key
+    private KeyRejection keyRejection;
+
+    /**
+     * A probe of the endpoint that the server answered with 401 or 403: the server is reachable, but the API key is
+     * missing or rejected.
+     *
+     * @param url     the URL of the probe
+     * @param status  the HTTP status
+     * @param withKey whether the probe sent an API key
+     */
+    record KeyRejection(String url, int status, boolean withKey) {
+
+        String message() {
+            if (withKey) {
+                return "The LLM at " + url + " answers, but rejects the API key (HTTP " + status
+                       + "). Check the key given with --api-key or in the environment.";
+            }
+            return "The LLM at " + url + " answers, but needs an API key (HTTP " + status
+                   + "). Give it with --api-key or in the environment.";
+        }
+    }
+
     public String model() {
         return model;
     }
@@ -406,6 +429,7 @@ public class LlmClient {
     // -- Auto-detection --
 
     public boolean detectEndpoint() {
+        keyRejection = null;
         boolean found;
         if (url != null && !url.isBlank()) {
             // the endpoint the user named, and only that one: never another provider, which may be a hosted one the
@@ -437,6 +461,14 @@ public class LlmClient {
             applyDefaultModel();
         }
         return found;
+    }
+
+    /**
+     * Why {@link #detectEndpoint()} found no endpoint when a server answered, but refused the request with 401 or 403:
+     * the API key is missing or rejected. Null when no server refused the key, as when nothing answers.
+     */
+    public String keyRejectedMessage() {
+        return keyRejection != null ? keyRejection.message() : null;
     }
 
     /**
@@ -2706,9 +2738,25 @@ public class LlmClient {
                 return true;
             }
             // Azure returns 401 without a valid key; treat as reachable when probing explicit URLs with a key configured
-            return azureEndpoint && status == 401 && !headers.isEmpty();
+            if (azureEndpoint && status == 401 && !headers.isEmpty()) {
+                return true;
+            }
+            if (status == 401 || status == 403) {
+                noteKeyRejection(new KeyRejection(healthUrl, status, !headers.isEmpty()));
+            }
+            return false;
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    /**
+     * Keeps the first refusal, unless a later probe that sent a key is refused: an Ollama or root probe goes without
+     * the key, so its 401 says less than the refusal of the key itself.
+     */
+    private void noteKeyRejection(KeyRejection rejection) {
+        if (keyRejection == null || rejection.withKey() && !keyRejection.withKey()) {
+            keyRejection = rejection;
         }
     }
 
