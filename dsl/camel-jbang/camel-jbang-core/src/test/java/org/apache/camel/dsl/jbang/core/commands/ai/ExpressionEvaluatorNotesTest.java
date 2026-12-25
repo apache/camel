@@ -171,6 +171,51 @@ class ExpressionEvaluatorNotesTest {
                            + " the document");
     }
 
+    /**
+     * CAMEL-28827: an XPath whose prefixes are bound, with a resultType that cannot hold the nodes, is null; the note
+     * says so, and not that each step needs a prefix.
+     */
+    @Test
+    void aResultTypeThatCannotHoldTheNodesSaysSo() {
+        String body = "<stock xmlns=\"urn:acme:stock\" date=\"2026-12-19\"><item sku=\"CAMEL-MUG\">"
+                      + "<available>42</available></item><item sku=\"CAMEL-CAP\"><available>0</available></item></stock>";
+        Map<String, Object> options = Map.of("namespace", Map.of("s", "urn:acme:stock"));
+        for (String type : List.of("java.util.ArrayList", "java.util.Collection", "org.w3c.dom.Node[]")) {
+            JsonObject r = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                    "xpath", "//s:item", body, null, null, null, type, options));
+            assertThat(r.getString("status")).as(type).isEqualTo("ok");
+            assertThat(r.get("nullResult")).as(type).isEqualTo(true);
+            assertThat(r.getString("note")).as(type)
+                    .isEqualTo("evaluated to null: the expression finds nodes, which the resultType " + type
+                               + " cannot hold; org.w3c.dom.NodeList or java.util.List gives the nodes, java.lang.String"
+                               + " the text of the first, and no resultType the nodes as XML")
+                    .doesNotContain("prefix");
+        }
+
+        // a List holds them, and shows the XML of each node
+        JsonObject list = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "//s:item", body, null, null, null, "java.util.List", options));
+        assertThat(list.getString("result")).startsWith("[<item").contains("sku=\"CAMEL-MUG\"", "sku=\"CAMEL-CAP\"")
+                .doesNotContain("[item: null]");
+        assertThat(list.get("note")).isNull();
+
+        // a prefix that is not bound still gets what the body has
+        JsonObject unbound = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "//item", body, null, null, null, "java.util.ArrayList", options));
+        assertThat(unbound.getString("note")).doesNotContain("cannot hold");
+    }
+
+    /** CAMEL-28827: the same for another language: the resultType cannot hold the text of the header. */
+    @Test
+    void aResultTypeThatCannotHoldTheValueSaysSo() {
+        JsonObject r = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "simple", "${header.sku}", null, Map.of("sku", "CAMEL-MUG"), null, null, "java.util.Locale"));
+        assertThat(r.get("nullResult")).isEqualTo(true);
+        assertThat(r.getString("note")).isEqualTo("evaluated to null: the resultType java.util.Locale cannot hold what"
+                                                  + " the expression gives, a java.lang.String; java.lang.String or no"
+                                                  + " resultType gives a value");
+    }
+
     /** CAMEL-28604: an XPath that finds nothing gives empty text and no error; the note says why. */
     @Test
     void anXPathThatFindsNothingSaysWhatTheBodyHas() {
