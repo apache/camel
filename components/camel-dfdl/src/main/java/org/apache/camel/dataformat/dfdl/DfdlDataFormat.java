@@ -16,7 +16,6 @@
  */
 package org.apache.camel.dataformat.dfdl;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.channels.Channels;
@@ -26,19 +25,16 @@ import org.w3c.dom.Document;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.Exchange;
+import org.apache.camel.component.dfdl.DfdlHelper;
 import org.apache.camel.component.dfdl.DfdlParseException;
 import org.apache.camel.component.dfdl.DfdlUnparseException;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.DataFormat;
-import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.annotations.Dataformat;
-import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.support.service.ServiceSupport;
-import org.apache.daffodil.japi.Daffodil;
 import org.apache.daffodil.japi.DataProcessor;
-import org.apache.daffodil.japi.Diagnostic;
 import org.apache.daffodil.japi.ParseResult;
 import org.apache.daffodil.japi.ProcessorFactory;
 import org.apache.daffodil.japi.UnparseResult;
@@ -89,23 +85,8 @@ public class DfdlDataFormat extends ServiceSupport implements DataFormat, CamelC
     @Override
     public void doInit() throws Exception {
         super.doInit();
-        ProcessorFactory processorFactory;
-        Resource schemaResource = ResourceHelper.resolveMandatoryResource(getCamelContext(), getSchemaUri());
-        if (getRootElement() != null && !getRootElement().isEmpty() &&
-                getRootNamespace() != null && !getRootNamespace().isEmpty()) {
-            processorFactory
-                    = Daffodil.compiler().compileSource(schemaResource.getURI(), getRootElement(), getRootNamespace());
-        } else {
-            processorFactory = Daffodil.compiler().compileSource(schemaResource.getURI());
-        }
-        if (processorFactory.isError()) {
-            StringBuilder buf = new StringBuilder("Failed to start dfdl dataformat: [");
-            for (Diagnostic d : processorFactory.getDiagnostics()) {
-                buf.append(d.getMessage()).append("; ");
-            }
-            buf.append("]");
-            throw new IOException(buf.toString());
-        }
+        ProcessorFactory processorFactory = DfdlHelper.compileSchema(getCamelContext(), getSchemaUri(), getRootElement(),
+                getRootNamespace(), "Failed to start dfdl dataformat");
         this.daffodilProcessor = processorFactory.onPath("/");
     }
 
