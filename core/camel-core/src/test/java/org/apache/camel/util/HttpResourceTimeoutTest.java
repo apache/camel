@@ -16,7 +16,10 @@
  */
 package org.apache.camel.util;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -178,6 +181,13 @@ class HttpResourceTimeoutTest {
         try (ServerSocket notFound = new ServerSocket(0)) {
             Thread responder = new Thread(() -> {
                 try (Socket socket = notFound.accept()) {
+                    // read the request first: the client can lose the answer when its request arrives after the close
+                    InputStream in = socket.getInputStream();
+                    BufferedReader request = new BufferedReader(new InputStreamReader(in, StandardCharsets.US_ASCII));
+                    String line = request.readLine();
+                    while (line != null && !line.isEmpty()) {
+                        line = request.readLine();
+                    }
                     socket.getOutputStream()
                             .write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                                     .getBytes(StandardCharsets.US_ASCII));

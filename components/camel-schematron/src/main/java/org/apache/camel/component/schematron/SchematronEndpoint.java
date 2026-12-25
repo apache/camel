@@ -19,6 +19,7 @@ package org.apache.camel.component.schematron;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.net.URL;
 
 import javax.xml.XMLConstants;
 import javax.xml.transform.Templates;
@@ -38,11 +39,13 @@ import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.Metadata;
+import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.ResourceHelper;
+import org.apache.camel.util.IOHelper;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,8 +82,8 @@ public class SchematronEndpoint extends DefaultEndpoint {
     private String path;
     @UriParam(description = "Whether to throw a SchematronValidationException, which fails the exchange, when the SVRL"
                             + " report has a failed assert (svrl:failed-assert). By default, the validation status and the"
-                            + " report are set as headers and routing continues. A successful report (svrl:successful-report)"
-                            + " is not a failure.")
+                            + " report are set as headers and routing continues. The headers are also set when the exception"
+                            + " is thrown. A successful report (svrl:successful-report) is not a failure.")
     private boolean abort;
     @UriParam(description = "The compiled Schematron rules to use instead of loading the rules from the path: a"
                             + " javax.xml.transform.Templates of the XSLT stylesheet that the ISO Schematron pipeline produces"
@@ -89,10 +92,11 @@ public class SchematronEndpoint extends DefaultEndpoint {
     @UriParam(label = "advanced",
               description = "A custom javax.xml.transform.URIResolver that resolves the files referenced by the rules, such"
                             + " as sch:include, when the rules are compiled. The component first looks up each URI among the"
-                            + " ISO Schematron XSLT stylesheets it ships, and calls this resolver for the others. The rules are"
-                            + " read without a base URI, so an sch:include of another file fails unless this resolver"
-                            + " resolves it.")
+                            + " ISO Schematron XSLT stylesheets it ships, and calls this resolver for the others, with the"
+                            + " location of the rules as the base URI. Without this resolver, an sch:include of another file"
+                            + " fails, as the hardened XSLT transformer refuses to load external files.")
     private URIResolver uriResolver;
+    private volatile boolean rulesLoadedFromPath;
 
     public SchematronEndpoint() {
     }
@@ -133,7 +137,8 @@ public class SchematronEndpoint extends DefaultEndpoint {
     /**
      * Whether to throw a SchematronValidationException, which fails the exchange, when the SVRL report has a failed
      * assert (svrl:failed-assert). By default, the validation status and the report are set as headers and routing
-     * continues. A successful report (svrl:successful-report) is not a failure.
+     * continues. The headers are also set when the exception is thrown. A successful report (svrl:successful-report) is
+     * not a failure.
      */
     public void setAbort(boolean abort) {
         this.abort = abort;
@@ -159,8 +164,8 @@ public class SchematronEndpoint extends DefaultEndpoint {
     /**
      * A custom javax.xml.transform.URIResolver that resolves the files referenced by the rules, such as sch:include,
      * when the rules are compiled. The component first looks up each URI among the ISO Schematron XSLT stylesheets it
-     * ships, and calls this resolver for the others. The rules are read without a base URI, so an sch:include of
-     * another file fails unless this resolver resolves it.
+     * ships, and calls this resolver for the others, with the location of the rules as the base URI. Without this
+     * resolver, an sch:include of another file fails, as the hardened XSLT transformer refuses to load external files.
      */
     public void setUriResolver(URIResolver uriResolver) {
         this.uriResolver = uriResolver;
@@ -182,14 +187,23 @@ public class SchematronEndpoint extends DefaultEndpoint {
             try {
                 // Attempt to read the schematron rules from the class path first.
                 LOG.debug("Reading schematron rules from class path {}", path);
-                InputStream schRules = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), path);
-                rules = TemplatesFactory.newInstance().getTemplates(schRules, transformerFactory);
+                Resource resource = ResourceHelper.resolveMandatoryResource(getCamelContext(), path);
+                InputStream schRules = resource.getInputStream();
+                if (schRules == null) {
+                    throw new FileNotFoundException("Cannot find resource: " + path);
+                }
+                try {
+                    rules = TemplatesFactory.newInstance().getTemplates(schRules, systemIdOf(resource), transformerFactory);
+                } finally {
+                    IOHelper.close(schRules);
+                }
             } catch (Exception classPathException) {
                 // Attempts from the file system.
                 LOG.debug("Error loading schematron rules from class path, attempting file system {}", path);
-                try {
-                    InputStream schRules = FileUtils.openInputStream(new File(path));
-                    rules = TemplatesFactory.newInstance().getTemplates(schRules, transformerFactory);
+                File file = new File(path);
+                try (InputStream schRules = FileUtils.openInputStream(file)) {
+                    rules = TemplatesFactory.newInstance().getTemplates(schRules, file.toURI().toString(),
+                            transformerFactory);
                 } catch (FileNotFoundException e) {
                     LOG.debug("Schematron rules not found in the file system {}", path);
                     throw classPathException; // Can be more meaningful, for example, xslt compilation error.
@@ -201,6 +215,31 @@ public class SchematronEndpoint extends DefaultEndpoint {
                 LOG.error("Failed to load schematron rules {}", path);
                 throw new SchematronConfigException("Failed to load schematron rules: " + path);
             }
+            rulesLoadedFromPath = true;
+        }
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+
+        // compile the rules again when the endpoint starts again, to pick up a changed rules file
+        if (rulesLoadedFromPath) {
+            rules = null;
+            rulesLoadedFromPath = false;
+        }
+    }
+
+    /**
+     * The URI of the rules resource, which is the base URI of the files that the rules include, or null if it has none
+     */
+    private static String systemIdOf(Resource resource) {
+        try {
+            URL url = resource.getURL();
+            return url != null ? url.toExternalForm() : null;
+        } catch (Exception e) {
+            LOG.debug("Cannot compute the URL of the schematron rules {}", resource.getLocation(), e);
+            return null;
         }
     }
 

@@ -205,10 +205,7 @@ public class SmppSubmitSmCommand extends SmppSmCommand {
             submitSm.setPriorityFlag(config.getPriorityFlag());
         }
 
-        if (in.getHeaders().containsKey(SmppConstants.SCHEDULE_DELIVERY_TIME)) {
-            submitSm.setScheduleDeliveryTime(
-                    SmppUtils.formatTime(in.getHeader(SmppConstants.SCHEDULE_DELIVERY_TIME, Date.class)));
-        }
+        submitSm.setScheduleDeliveryTime(getScheduleDeliveryTime(in));
 
         if (in.getHeaders().containsKey(SmppConstants.VALIDITY_PERIOD)) {
             Object validityPeriod = in.getHeader(SmppConstants.VALIDITY_PERIOD);
@@ -219,11 +216,7 @@ public class SmppSubmitSmCommand extends SmppSmCommand {
             }
         }
 
-        if (in.getHeaders().containsKey(SmppConstants.REPLACE_IF_PRESENT_FLAG)) {
-            submitSm.setReplaceIfPresent(in.getHeader(SmppConstants.REPLACE_IF_PRESENT_FLAG, Byte.class));
-        } else {
-            submitSm.setReplaceIfPresent(config.getReplaceIfPresentFlag());
-        }
+        submitSm.setReplaceIfPresent(getReplaceIfPresentFlag(in));
 
         submitSm.setEsmClass(new ESMClass().value());
 

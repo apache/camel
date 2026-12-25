@@ -18,12 +18,16 @@ package org.apache.camel.converter.jaxp;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringReader;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Stream;
 
 import javax.xml.stream.XMLEventReader;
 import javax.xml.stream.XMLEventWriter;
@@ -33,9 +37,13 @@ import javax.xml.stream.XMLStreamWriter;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
+import org.apache.camel.TypeConversionException;
+import org.apache.camel.TypeConverter;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -249,6 +257,85 @@ public class StaxConverterTest extends ContextTestSupport {
             if (in != null) {
                 in.close();
             }
+        }
+    }
+
+    @Test
+    @EnabledOnOs({ OS.LINUX, OS.WINDOWS })
+    public void testClosingTheXmlStreamReaderOfAFileClosesTheFile() throws Exception {
+        File file = createFile("stream.xml", TEST_XML_WITH_XML_HEADER);
+
+        XMLStreamReader reader = context.getTypeConverter().mandatoryConvertTo(XMLStreamReader.class, file);
+        reader.nextTag();
+        reader.close();
+
+        assertFileIsClosed(file);
+    }
+
+    @Test
+    @EnabledOnOs({ OS.LINUX, OS.WINDOWS })
+    public void testClosingTheXmlEventReaderOfAFileClosesTheFile() throws Exception {
+        File file = createFile("event.xml", TEST_XML_WITH_XML_HEADER);
+
+        XMLEventReader reader = context.getTypeConverter().mandatoryConvertTo(XMLEventReader.class, file);
+        reader.nextEvent();
+        reader.close();
+
+        assertFileIsClosed(file);
+    }
+
+    @Test
+    @EnabledOnOs({ OS.LINUX, OS.WINDOWS })
+    public void testAFileIsClosedWhenCreatingTheXmlStreamReaderFails() throws Exception {
+        File file = createFileWithUnknownEncoding("stream-unknown-encoding.xml");
+        TypeConverter converter = context.getTypeConverter();
+
+        assertThrows(TypeConversionException.class, () -> converter.mandatoryConvertTo(XMLStreamReader.class, file));
+
+        assertFileIsClosed(file);
+    }
+
+    @Test
+    @EnabledOnOs({ OS.LINUX, OS.WINDOWS })
+    public void testAFileIsClosedWhenCreatingTheXmlEventReaderFails() throws Exception {
+        File file = createFileWithUnknownEncoding("event-unknown-encoding.xml");
+        TypeConverter converter = context.getTypeConverter();
+
+        assertThrows(TypeConversionException.class, () -> converter.mandatoryConvertTo(XMLEventReader.class, file));
+
+        assertFileIsClosed(file);
+    }
+
+    private File createFile(String name, String xml) throws IOException {
+        return Files.writeString(testFile(name), xml).toFile();
+    }
+
+    private File createFileWithUnknownEncoding(String name) throws IOException {
+        return createFile(name, "<?xml version=\"1.0\" encoding=\"no-such-encoding\"?><test/>");
+    }
+
+    /**
+     * Fails on Linux and on Windows if a FileInputStream of this JVM still has the file open. Linux lists the open
+     * files of this process in /proc/self/fd. The helper then deletes the file, which Windows refuses while a
+     * FileInputStream has it open. It has no check for other systems, so its tests run on Linux and on Windows only.
+     */
+    private static void assertFileIsClosed(File file) throws IOException {
+        Path path = file.toPath().toRealPath();
+        Path descriptors = Path.of("/proc/self/fd");
+        if (Files.isDirectory(descriptors)) {
+            try (Stream<Path> open = Files.list(descriptors)) {
+                assertFalse(open.anyMatch(descriptor -> isLinkTo(descriptor, path)), "The file is still open: " + path);
+            }
+        }
+        assertDoesNotThrow(() -> Files.delete(path), "The file is still open: " + path);
+    }
+
+    private static boolean isLinkTo(Path descriptor, Path file) {
+        try {
+            return Files.readSymbolicLink(descriptor).equals(file);
+        } catch (IOException e) {
+            // the descriptor was closed while listing
+            return false;
         }
     }
 }

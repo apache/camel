@@ -19,6 +19,7 @@ package org.apache.camel.component.exec;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.camel.Exchange;
@@ -34,6 +35,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DefaultExecBindingTest extends CamelTestSupport {
 
@@ -150,6 +153,59 @@ class DefaultExecBindingTest extends CamelTestSupport {
 
         assertEquals("whoami", command.getExecutable());
         assertNull(exchange.getIn().getHeader(ExecBinding.EXEC_COMMAND_EXECUTABLE));
+    }
+
+    @Test
+    void shouldTrimExitValuesHeader() throws Exception {
+        DefaultExecBinding binding = new DefaultExecBinding();
+        ExecEndpoint execEndpoint = createExecEndpoint("exec:hostname", true);
+        Exchange exchange = execEndpoint.createExchange();
+        exchange.getIn().setHeader(ExecBinding.EXEC_COMMAND_EXIT_VALUES, "0, 1");
+
+        ExecCommand command = binding.readInput(exchange, execEndpoint);
+
+        assertEquals(Set.of(0, 1), command.getExitValues());
+    }
+
+    @Test
+    void shouldRejectTimeoutHeaderThatIsNotPositive() throws Exception {
+        DefaultExecBinding binding = new DefaultExecBinding();
+        ExecEndpoint execEndpoint = createExecEndpoint("exec:hostname", true);
+
+        for (long timeout : new long[] { 0, -2 }) {
+            Exchange exchange = execEndpoint.createExchange();
+            exchange.getIn().setHeader(ExecBinding.EXEC_COMMAND_TIMEOUT, timeout);
+
+            IllegalArgumentException e
+                    = assertThrows(IllegalArgumentException.class, () -> binding.readInput(exchange, execEndpoint));
+            assertTrue(e.getMessage().contains(ExecBinding.EXEC_COMMAND_TIMEOUT), e.getMessage());
+        }
+    }
+
+    @Test
+    void shouldReadTimeoutHeaderMinusOneAsNoTimeout() throws Exception {
+        DefaultExecBinding binding = new DefaultExecBinding();
+        ExecEndpoint execEndpoint = createExecEndpoint("exec:hostname?timeout=5000", true);
+        Exchange exchange = execEndpoint.createExchange();
+        exchange.getIn().setHeader(ExecBinding.EXEC_COMMAND_TIMEOUT, -1);
+
+        ExecCommand command = binding.readInput(exchange, execEndpoint);
+
+        assertEquals(ExecEndpoint.NO_TIMEOUT, command.getTimeout());
+    }
+
+    @Test
+    void shouldWriteTimedOutHeader() throws Exception {
+        DefaultExecBinding binding = new DefaultExecBinding();
+        ExecEndpoint execEndpoint = createExecEndpoint("exec:hostname", false);
+        Exchange exchange = execEndpoint.createExchange();
+        ExecCommand command = binding.readInput(exchange, execEndpoint);
+
+        binding.writeOutput(exchange, new ExecResult(command, null, null, 143, true));
+        assertEquals(Boolean.TRUE, exchange.getMessage().getHeader(ExecBinding.EXEC_TIMED_OUT));
+
+        binding.writeOutput(exchange, new ExecResult(command, null, null, 0));
+        assertEquals(Boolean.FALSE, exchange.getMessage().getHeader(ExecBinding.EXEC_TIMED_OUT));
     }
 
     private ExecCommand readInput(String execEndpointUri, Object args, boolean allowControlHeaders) throws Exception {

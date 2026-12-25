@@ -49,7 +49,8 @@ public interface SchematronEndpointBuilderFactory {
          * Whether to throw a SchematronValidationException, which fails the
          * exchange, when the SVRL report has a failed assert
          * (svrl:failed-assert). By default, the validation status and the
-         * report are set as headers and routing continues. A successful report
+         * report are set as headers and routing continues. The headers are also
+         * set when the exception is thrown. A successful report
          * (svrl:successful-report) is not a failure.
          * 
          * The option is a: <code>boolean</code> type.
@@ -68,7 +69,8 @@ public interface SchematronEndpointBuilderFactory {
          * Whether to throw a SchematronValidationException, which fails the
          * exchange, when the SVRL report has a failed assert
          * (svrl:failed-assert). By default, the validation status and the
-         * report are set as headers and routing continues. A successful report
+         * report are set as headers and routing continues. The headers are also
+         * set when the exception is thrown. A successful report
          * (svrl:successful-report) is not a failure.
          * 
          * The option will be converted to a <code>boolean</code> type.
@@ -181,8 +183,9 @@ public interface SchematronEndpointBuilderFactory {
          * referenced by the rules, such as sch:include, when the rules are
          * compiled. The component first looks up each URI among the ISO
          * Schematron XSLT stylesheets it ships, and calls this resolver for the
-         * others. The rules are read without a base URI, so an sch:include of
-         * another file fails unless this resolver resolves it.
+         * others, with the location of the rules as the base URI. Without this
+         * resolver, an sch:include of another file fails, as the hardened XSLT
+         * transformer refuses to load external files.
          * 
          * The option is a: <code>javax.xml.transform.URIResolver</code> type.
          * 
@@ -200,8 +203,9 @@ public interface SchematronEndpointBuilderFactory {
          * referenced by the rules, such as sch:include, when the rules are
          * compiled. The component first looks up each URI among the ISO
          * Schematron XSLT stylesheets it ships, and calls this resolver for the
-         * others. The rules are read without a base URI, so an sch:include of
-         * another file fails unless this resolver resolves it.
+         * others, with the location of the rules as the base URI. Without this
+         * resolver, an sch:include of another file fails, as the hardened XSLT
+         * transformer refuses to load external files.
          * 
          * The option will be converted to a
          * <code>javax.xml.transform.URIResolver</code> type.
@@ -300,9 +304,9 @@ public interface SchematronEndpointBuilderFactory {
 
         /**
          * Set by the producer after it validated the body: FAILED when the
-         * report has a failed assertion (failed-assert), otherwise SUCCESS.
-         * When the abort option is true, a failed validation throws a
-         * SchematronValidationException instead.
+         * report has a failed assertion (an svrl:failed-assert element),
+         * otherwise SUCCESS. When the abort option is true, a failed validation
+         * also throws a SchematronValidationException.
          * 
          * The option is a: {@code String} type.
          * 

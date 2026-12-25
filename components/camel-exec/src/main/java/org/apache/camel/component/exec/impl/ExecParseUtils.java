@@ -47,7 +47,18 @@ public final class ExecParseUtils {
         List<Integer> exitValues = new ArrayList<>();
         StringTokenizer st = new StringTokenizer(commaSeparatedInts, ",");
         while (st.hasMoreTokens()) {
-            exitValues.add(Integer.valueOf(st.nextToken()));
+            String token = st.nextToken().trim();
+            if (token.isEmpty()) {
+                continue;
+            }
+            try {
+                exitValues.add(Integer.valueOf(token));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(
+                        "The exit values must be a comma-separated list of integers, but " + token + " is not an integer in: "
+                                                   + commaSeparatedInts,
+                        e);
+            }
         }
         return exitValues;
     }

@@ -24,6 +24,8 @@ public class SpringBatchEndpointConfigurer extends PropertyConfigurerSupport imp
         case "jobFromHeader": target.setJobFromHeader(property(camelContext, boolean.class, value)); return true;
         case "joblauncher":
         case "jobLauncher": target.setJobLauncher(property(camelContext, org.springframework.batch.core.launch.JobLauncher.class, value)); return true;
+        case "joboperator":
+        case "jobOperator": target.setJobOperator(property(camelContext, org.springframework.batch.core.launch.JobOperator.class, value)); return true;
         case "jobregistry":
         case "jobRegistry": target.setJobRegistry(property(camelContext, org.springframework.batch.core.configuration.JobRegistry.class, value)); return true;
         case "lazystartproducer":
@@ -39,6 +41,8 @@ public class SpringBatchEndpointConfigurer extends PropertyConfigurerSupport imp
         case "jobFromHeader": return boolean.class;
         case "joblauncher":
         case "jobLauncher": return org.springframework.batch.core.launch.JobLauncher.class;
+        case "joboperator":
+        case "jobOperator": return org.springframework.batch.core.launch.JobOperator.class;
         case "jobregistry":
         case "jobRegistry": return org.springframework.batch.core.configuration.JobRegistry.class;
         case "lazystartproducer":
@@ -55,6 +59,8 @@ public class SpringBatchEndpointConfigurer extends PropertyConfigurerSupport imp
         case "jobFromHeader": return target.isJobFromHeader();
         case "joblauncher":
         case "jobLauncher": return target.getJobLauncher();
+        case "joboperator":
+        case "jobOperator": return target.getJobOperator();
         case "jobregistry":
         case "jobRegistry": return target.getJobRegistry();
         case "lazystartproducer":

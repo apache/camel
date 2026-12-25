@@ -23,7 +23,7 @@ public class DropboxEndpointUriFactory extends org.apache.camel.support.componen
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(18);
+        Set<String> props = new HashSet<>(19);
         props.add("accessToken");
         props.add("allowLocalPathFromHeader");
         props.add("apiKey");
@@ -39,6 +39,7 @@ public class DropboxEndpointUriFactory extends org.apache.camel.support.componen
         props.add("newRemotePath");
         props.add("operation");
         props.add("query");
+        props.add("recursive");
         props.add("refreshToken");
         props.add("remotePath");
         props.add("uploadMode");
