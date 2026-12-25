@@ -42,7 +42,7 @@ public class LumberjackChannelInitializerTest {
         EmbeddedChannel channel = new EmbeddedChannel(new LumberjackChannelInitializer(null, null, (payload, callback) -> {
             messages.add(payload);
             callback.onComplete(true);
-        }, 0, 0));
+        }, 0, 0, null));
 
         // When writing the stream byte per byte in order to ensure that we support splits everywhere
         // It contains 2 windows with compressed messages

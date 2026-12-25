@@ -42,7 +42,8 @@ class GrpcSimpleExchangeForwarder implements GrpcExchangeForwarder {
     public boolean forward(Exchange exchange, StreamObserver<Object> responseObserver, AsyncCallback callback) {
         Message message = exchange.getIn();
         try {
-            GrpcUtils.invokeAsyncMethod(grpcStub, configuration.getMethod(), message.getBody(), responseObserver);
+            GrpcUtils.invokeAsyncMethod(GrpcUtils.addClientHeaders(grpcStub, exchange, configuration.getHeaderFilterStrategy()),
+                    configuration.getMethod(), message.getBody(), responseObserver);
         } catch (Exception e) {
             exchange.setException(e);
             callback.done(true);
@@ -54,7 +55,9 @@ class GrpcSimpleExchangeForwarder implements GrpcExchangeForwarder {
     @Override
     public void forward(Exchange exchange) {
         Message message = exchange.getIn();
-        Object outBody = GrpcUtils.invokeSyncMethod(grpcStub, configuration.getMethod(), message.getBody());
+        Object outBody = GrpcUtils.invokeSyncMethod(
+                GrpcUtils.addClientHeaders(grpcStub, exchange, configuration.getHeaderFilterStrategy()),
+                configuration.getMethod(), message.getBody());
         exchange.getMessage().setHeaders(exchange.getIn().getHeaders());
         exchange.getMessage().setBody(outBody);
     }
