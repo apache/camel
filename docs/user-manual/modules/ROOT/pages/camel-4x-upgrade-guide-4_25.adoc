@@ -5054,3 +5054,13 @@ The wait for the connection to the ZooKeeper servers is now bounded by the new `
 ms). When no server can be reached, the start of the route now fails after `connectTimeout`, and so does an exchange of
 the producer that needs a new session after the previous one expired. Before, both waited forever. A `connectTimeout`
 of 0 or less fails the start of the endpoint.
+
+=== camel-jcache - INVOKE passes the elements of CamelJCacheEntryArgs as arguments, lookupProviders is deprecated
+
+The `INVOKE` operation now passes the elements of the `CamelJCacheEntryArgs` header (a `Collection`) as the arguments
+of the `EntryProcessor`, in their order. Before, the `EntryProcessor` got the `Collection` itself as its only argument,
+and without the header it got one empty `List` as argument. An `EntryProcessor` that read `arguments[0]` as the
+`Collection` must now read the arguments directly.
+
+The `lookupProviders` option is deprecated: nothing reads it, so it never had an effect. The caching provider is chosen
+by the `cachingProvider` option.
