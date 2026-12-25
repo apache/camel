@@ -308,6 +308,10 @@ YAML::
 
 ==== Configuration Options Reference
 
+These options are set on the `StreamExecutionEnvironment` of the DataStream when the first message with that environment
+is processed, also for a DataStream of another environment in the `CamelFlinkDataStream` header. An invalid value fails
+the start of the endpoint.
+
 [cols="1,1,1,3", options="header"]
 |===
 |Parameter |Type |Default |Description
@@ -350,7 +354,8 @@ YAML::
 |jobName
 |String
 |null
-|Name for the Flink job. Not used by the component: the callback names the job when it calls `execute(jobName)`.
+|Name of the Flink job when the callback calls `execute()` without a name (set as `pipeline.name` on the environment).
+A name given to `execute(jobName)` takes precedence.
 |===
 
 

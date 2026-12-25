@@ -270,9 +270,13 @@ public interface GoogleCloudVisionEndpointBuilderFactory {
          * faceDetection, landmarkDetection, logoDetection, safeSearchDetection,
          * imagePropertiesDetection, webDetection, objectLocalization or
          * cropHintsDetection. The name is case-sensitive, and an unknown name
-         * fails the exchange, not the start of the route. The
-         * CamelGoogleCloudVisionOperation header overrides it, and with
-         * pojoRequest=true it is ignored.
+         * fails the start of the route. The CamelGoogleCloudVisionOperation
+         * header overrides it, and with pojoRequest=true it is ignored (and not
+         * checked).
+         * There are 11 enums and the value can be one of: labelDetection,
+         * textDetection, faceDetection, landmarkDetection, logoDetection,
+         * safeSearchDetection, imagePropertiesDetection, webDetection,
+         * objectLocalization, cropHintsDetection, documentTextDetection
          * 
          * @param path operation
          * @return the dsl builder
@@ -297,9 +301,13 @@ public interface GoogleCloudVisionEndpointBuilderFactory {
          * faceDetection, landmarkDetection, logoDetection, safeSearchDetection,
          * imagePropertiesDetection, webDetection, objectLocalization or
          * cropHintsDetection. The name is case-sensitive, and an unknown name
-         * fails the exchange, not the start of the route. The
-         * CamelGoogleCloudVisionOperation header overrides it, and with
-         * pojoRequest=true it is ignored.
+         * fails the start of the route. The CamelGoogleCloudVisionOperation
+         * header overrides it, and with pojoRequest=true it is ignored (and not
+         * checked).
+         * There are 11 enums and the value can be one of: labelDetection,
+         * textDetection, faceDetection, landmarkDetection, logoDetection,
+         * safeSearchDetection, imagePropertiesDetection, webDetection,
+         * objectLocalization, cropHintsDetection, documentTextDetection
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name

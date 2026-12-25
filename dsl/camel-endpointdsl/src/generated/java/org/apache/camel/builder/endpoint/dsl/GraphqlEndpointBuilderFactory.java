@@ -61,10 +61,11 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The HTTP proxy to send the requests through, as hostname:port (the
-         * port is required). The connection to the proxy is plain HTTP, and an
-         * https request is tunneled through it with CONNECT. Proxy
-         * authentication cannot be configured with this option.
+         * The HTTP proxy to send the requests through, as hostname:port, such
+         * as proxy:3128. Without a port, port 80 is used. An IPv6 address is
+         * written in brackets, such as [::1]:3128. The connection to the proxy
+         * is plain HTTP, and an https request is tunneled through it with
+         * CONNECT. Proxy authentication cannot be configured with this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -94,10 +95,11 @@ public interface GraphqlEndpointBuilderFactory {
             return this;
         }
         /**
-         * The resource with the GraphQL document to send, read once on the
-         * first message. A name without a prefix is loaded from the classpath;
-         * use the file: prefix for the file system, or another resource prefix
-         * such as http:. Not used when query is set; it takes precedence over
+         * The resource with the GraphQL document to send, read once when the
+         * endpoint starts; the endpoint fails to start when the resource does
+         * not exist. A name without a prefix is loaded from the classpath; use
+         * the file: prefix for the file system, or another resource prefix such
+         * as http:. Not used when query is set; it takes precedence over
          * queryHeader and the message body.
          * 
          * The option is a: <code>java.lang.String</code> type.

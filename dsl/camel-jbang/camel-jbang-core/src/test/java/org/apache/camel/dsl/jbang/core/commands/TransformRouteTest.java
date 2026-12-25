@@ -18,12 +18,16 @@ package org.apache.camel.dsl.jbang.core.commands;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
+import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -75,7 +79,8 @@ class TransformRouteTest extends CamelCommandBaseTestSupport {
 
         assertThat(command(List.of(java.toString())).doCall()).isZero();
 
-        assertThat(printer.getOutput()).contains("- route:", "id: hello", "uri: timer", "Hello Camel");
+        assertThat(printer.getOutput()).contains("- route:", "id: hello", "uri: timer", "Hello Camel")
+                .doesNotContain("Transformed:");
     }
 
     @Test
@@ -120,7 +125,10 @@ class TransformRouteTest extends CamelCommandBaseTestSupport {
         try (var files = Files.list(out)) {
             assertThat(files.map(f -> f.getFileName().toString()).toList()).hasSize(2).allMatch(n -> n.endsWith(".java"));
         }
-        assertThat(printer.getOutput()).isEmpty();
+        // CAMEL-20858: it said nothing about the files it wrote
+        assertThat(printer.getOutput()).containsSubsequence(
+                "Transformed: " + one + " -> " + out.resolve("Hello.java"),
+                "Transformed: " + two + " -> " + out.resolve("Bye.java"));
     }
 
     @Test
@@ -131,6 +139,45 @@ class TransformRouteTest extends CamelCommandBaseTestSupport {
         assertThat(command(List.of(java.toString()), "--format=xml", "--output=" + out).doCall()).isZero();
 
         assertThat(Files.readString(out)).contains("<route", "id=\"hello\"", "timer:tick");
+        // CAMEL-20858: it said nothing about the file it wrote
+        assertThat(printer.getOutput()).isEqualToIgnoringNewLines("Transformed: " + java + " -> " + out);
+    }
+
+    @Test
+    void anOutputFileThatIsThereIsOverwritten() throws Exception {
+        Path java = Files.writeString(dir.resolve("Hello.java"), JAVA);
+        Path out = Files.writeString(dir.resolve("hello.yaml"), "old");
+
+        assertThat(command(List.of(java.toString()), "--format=yaml", "--output=" + out).doCall()).isZero();
+
+        assertThat(Files.readString(out)).contains("- route:").doesNotContain("old");
+        assertThat(printer.getOutput()).isEqualToIgnoringNewLines("Transformed: " + java + " -> " + out + " (overwritten)");
+    }
+
+    @Test
+    void routesThatRunToTransformThemAreWrittenToADirectoryAgain() throws Exception {
+        // the YAML routes run to transform them, and the route dumper of that run writes the file
+        Path yaml = Files.writeString(dir.resolve("hello.camel.yaml"), YAML);
+        Path out = dir.resolve("xml");
+        Path written = out.resolve("hello.camel.xml");
+
+        assertThat(command(List.of(yaml.toString()), "--format=xml", "--output=" + out).doCall()).isZero();
+
+        assertThat(Files.readString(written)).contains("<route", "id=\"hello\"");
+        assertThat(printer.getOutput()).isEqualToIgnoringNewLines("Transformed: " + yaml + " -> " + written);
+
+        // a file of the directory that is not written is not named
+        Path notes = Files.writeString(out.resolve("notes.txt"), "mine");
+        Files.setLastModifiedTime(notes, FileTime.from(Instant.now().minus(1, ChronoUnit.HOURS)));
+        printer = new StringPrinter();
+
+        // a directory with files failed with DirectoryNotEmptyException and the stack trace
+        assertThat(command(List.of(yaml.toString()), "--format=xml", "--output=" + out).doCall()).isZero();
+
+        assertThat(Files.readString(written)).contains("<route", "id=\"hello\"");
+        assertThat(Files.readString(notes)).isEqualTo("mine");
+        assertThat(printer.getOutput())
+                .isEqualToIgnoringNewLines("Transformed: " + yaml + " -> " + written + " (overwritten)");
     }
 
     @Test

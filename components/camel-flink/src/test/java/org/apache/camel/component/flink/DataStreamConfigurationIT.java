@@ -62,17 +62,6 @@ public class DataStreamConfigurationIT extends CamelTestSupport {
         return Flinks.createStreamExecutionEnvironment().fromElements("config1", "config2");
     }
 
-    @BindToRegistry("captureEnvCallback")
-    public DataStreamCallback captureEnvCallback() {
-        return new VoidDataStreamCallback() {
-            @Override
-            public void doOnDataStream(DataStream ds, Object... payloads) throws Exception {
-                // Just capture the environment for testing
-                ds.print();
-            }
-        };
-    }
-
     @Test
     public void testBatchExecutionModeConfiguration() {
         AtomicReference<StreamExecutionEnvironment> envRef = new AtomicReference<>();
@@ -221,35 +210,18 @@ public class DataStreamConfigurationIT extends CamelTestSupport {
     }
 
     @Test
-    public void testInvalidExecutionModeHandling() {
-        // Should not throw exception, just log warning
-        template.sendBodyAndHeader(
-                "direct:invalidMode",
-                null,
-                FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER,
-                new VoidDataStreamCallback() {
-                    @Override
-                    public void doOnDataStream(DataStream ds, Object... payloads) throws Exception {
-                        // Should execute without error despite invalid mode
-                        Assertions.assertThat(ds).isNotNull();
-                    }
-                });
+    public void testInvalidExecutionModeFailsEndpoint() {
+        Assertions.assertThatThrownBy(() -> context.getEndpoint("flink:datastream?dataStream=#batchDataStream"
+                                                                + "&executionMode=INVALID_MODE"))
+                .hasStackTraceContaining("Invalid executionMode: INVALID_MODE");
     }
 
     @Test
-    public void testInvalidCheckpointingModeHandling() {
-        // Should not throw exception, just log warning
-        template.sendBodyAndHeader(
-                "direct:invalidCheckpointMode",
-                null,
-                FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER,
-                new VoidDataStreamCallback() {
-                    @Override
-                    public void doOnDataStream(DataStream ds, Object... payloads) throws Exception {
-                        // Should execute without error despite invalid checkpoint mode
-                        Assertions.assertThat(ds).isNotNull();
-                    }
-                });
+    public void testInvalidCheckpointingModeFailsEndpoint() {
+        Assertions.assertThatThrownBy(() -> context.getEndpoint("flink:datastream?dataStream=#checkpointDataStream"
+                                                                + "&checkpointInterval=5000"
+                                                                + "&checkpointingMode=INVALID_CHECKPOINT_MODE"))
+                .hasStackTraceContaining("Invalid checkpointingMode: INVALID_CHECKPOINT_MODE");
     }
 
     @Test
@@ -310,17 +282,6 @@ public class DataStreamConfigurationIT extends CamelTestSupport {
                             + "&parallelism=8"
                             + "&maxParallelism=128"
                             + "&jobName=FullConfigTest");
-
-                from("direct:invalidMode")
-                        .to("flink:datastream?dataStream=#batchDataStream"
-                            + "&executionMode=INVALID_MODE"
-                            + "&dataStreamCallback=#captureEnvCallback");
-
-                from("direct:invalidCheckpointMode")
-                        .to("flink:datastream?dataStream=#checkpointDataStream"
-                            + "&checkpointInterval=5000"
-                            + "&checkpointingMode=INVALID_CHECKPOINT_MODE"
-                            + "&dataStreamCallback=#captureEnvCallback");
 
                 from("direct:routeConfig")
                         .to("flink:datastream?dataStream=#parallelismDataStream"

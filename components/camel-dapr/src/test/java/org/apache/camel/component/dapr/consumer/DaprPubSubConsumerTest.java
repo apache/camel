@@ -48,6 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -100,6 +101,24 @@ public class DaprPubSubConsumerTest extends CamelTestSupport {
                 any(TypeRef.class));
 
         consumer = new DaprPubSubConsumer(endpoint, processor);
+    }
+
+    @Test
+    void testTopicIsMandatoryAlsoWithPreviewClient() {
+        when(configuration.getTopic()).thenReturn(null);
+        DaprPubSubConsumer noTopic = new DaprPubSubConsumer(endpoint, processor);
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, noTopic::doInit);
+        assertEquals("pubSubName and topic are mandatory for subscribe operation", e.getMessage());
+        verify(mockClient, never()).subscribeToEvents(any(), any(), any(), any(TypeRef.class));
+    }
+
+    @Test
+    void testPubSubNameIsMandatoryAlsoWithPreviewClient() {
+        when(configuration.getPubSubName()).thenReturn(null);
+        DaprPubSubConsumer noPubSubName = new DaprPubSubConsumer(endpoint, processor);
+
+        assertThrows(IllegalArgumentException.class, noPubSubName::doInit);
     }
 
     @Test

@@ -55,7 +55,7 @@ public class MSK2Component extends HealthCheckComponent {
                 && configuration.getMskClient() == null
                 && (configuration.getAccessKey() == null || configuration.getSecretKey() == null)) {
             throw new IllegalArgumentException(
-                    "useDefaultCredentialsProvider is set to false, useProfileCredentialsProvider is set to false, Amazon msk client or accessKey and secretKey must be specified");
+                    "useDefaultCredentialsProvider is set to false, useProfileCredentialsProvider is set to false, useSessionCredentials is set to false, Amazon msk client or accessKey and secretKey must be specified");
         }
         return endpoint;
     }

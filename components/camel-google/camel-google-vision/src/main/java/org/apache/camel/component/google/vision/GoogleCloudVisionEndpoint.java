@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.google.vision;
 
+import java.util.Arrays;
+
 import com.google.cloud.vision.v1.ImageAnnotatorClient;
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
@@ -121,6 +123,31 @@ public class GoogleCloudVisionEndpoint extends DefaultEndpoint implements Endpoi
      */
     public void setConfiguration(GoogleCloudVisionConfiguration configuration) {
         this.configuration = configuration;
+    }
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        // the operation is not used with pojoRequest=true, so only a name that would be used is checked
+        if (!configuration.isPojoRequest()) {
+            resolveOperation(configuration.getOperation());
+        }
+    }
+
+    /**
+     * Resolves the name of an operation, which is case-sensitive.
+     *
+     * @throws IllegalArgumentException if the name is not an operation of the component
+     */
+    static GoogleCloudVisionOperations resolveOperation(String name) {
+        for (GoogleCloudVisionOperations operation : GoogleCloudVisionOperations.values()) {
+            if (operation.name().equals(name)) {
+                return operation;
+            }
+        }
+        throw new IllegalArgumentException(
+                "Unknown operation: " + name + " for the google-vision endpoint. The supported operations are: "
+                                           + Arrays.toString(GoogleCloudVisionOperations.values()));
     }
 
     @Override

@@ -6129,6 +6129,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "allowShortLines", type = "boolean", defaultValue = "false", description = "Allows for lines to be shorter than expected and ignores the extra characters.", displayName = "Allow Short Lines"),
                     @YamlProperty(name = "definition", type = "string", description = "The flatpack pzmap configuration file. Can be omitted in simpler situations, but its preferred to use the pzmap.", displayName = "Definition"),
                     @YamlProperty(name = "delimiter", type = "string", defaultValue = ",", description = "The delimiter char (could be ; , or similar).", displayName = "Delimiter"),
+                    @YamlProperty(name = "failOnError", type = "boolean", defaultValue = "false", description = "Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the result. The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors.", displayName = "Fail On Error"),
                     @YamlProperty(name = "fixed", type = "boolean", defaultValue = "false", description = "Delimited or fixed. Is by default false = delimited.", displayName = "Fixed"),
                     @YamlProperty(name = "id", type = "string", description = "The id of this node", displayName = "Id"),
                     @YamlProperty(name = "ignoreExtraColumns", type = "boolean", defaultValue = "false", description = "Allows for lines to be longer than expected and ignores the extra characters.", displayName = "Ignore Extra Columns"),
@@ -6165,6 +6166,11 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "delimiter": {
                     String val = asText(node);
                     target.setDelimiter(val);
+                    break;
+                }
+                case "failOnError": {
+                    String val = asText(node);
+                    target.setFailOnError(val);
                     break;
                 }
                 case "fixed": {

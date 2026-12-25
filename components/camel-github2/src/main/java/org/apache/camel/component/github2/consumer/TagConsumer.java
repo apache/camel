@@ -40,12 +40,15 @@ public class TagConsumer extends AbstractGitHub2Consumer {
 
     @Override
     protected void doStart() throws Exception {
-        super.doStart();
-
-        LOG.info("GitHub TagConsumer: Indexing current tags...");
-        for (GHTag tag : getRepository().listTags()) {
-            tagNames.add(tag.getName());
+        // start from clean, and index before super.doStart() starts the scheduler, so no poll runs before the index
+        tagNames.clear();
+        if (!getEndpoint().isStartFromBeginning()) {
+            LOG.info("GitHub TagConsumer: Indexing current tags...");
+            for (GHTag tag : getRepository().listTags()) {
+                tagNames.add(tag.getName());
+            }
         }
+        super.doStart();
     }
 
     @Override
