@@ -1083,26 +1083,26 @@ public class CamelCatalogTest {
         assertTrue(result.getUnknown().contains("foo"));
 
         // lenient off consumer only
-        result = catalog.validateEndpointProperties("netty-http:http://myserver?foo=bar", false, true, false);
+        result = catalog.validateEndpointProperties("undertow:http://myserver?foo=bar", false, true, false);
         assertFalse(result.isSuccess());
         // consumer should still fail because we cannot use lenient option in consumer mode
         assertEquals("foo", result.getUnknown().iterator().next());
         assertNull(result.getLenient());
         // lenient off producer only
-        result = catalog.validateEndpointProperties("netty-http:http://myserver?foo=bar", false, false, true);
+        result = catalog.validateEndpointProperties("undertow:http://myserver?foo=bar", false, false, true);
         assertTrue(result.isSuccess());
         // foo is the lenient option
         assertEquals(1, result.getLenient().size());
         assertEquals("foo", result.getLenient().iterator().next());
 
         // lenient on consumer only
-        result = catalog.validateEndpointProperties("netty-http:http://myserver?foo=bar", true, true, false);
+        result = catalog.validateEndpointProperties("undertow:http://myserver?foo=bar", true, true, false);
         assertFalse(result.isSuccess());
         // consumer should still fail because we cannot use lenient option in consumer mode
         assertEquals("foo", result.getUnknown().iterator().next());
         assertNull(result.getLenient());
         // lenient on producer only
-        result = catalog.validateEndpointProperties("netty-http:http://myserver?foo=bar", true, false, true);
+        result = catalog.validateEndpointProperties("undertow:http://myserver?foo=bar", true, false, true);
         assertFalse(result.isSuccess());
         assertEquals("foo", result.getUnknown().iterator().next());
         assertNull(result.getLenient());
@@ -2463,10 +2463,10 @@ public class CamelCatalogTest {
     @Test
     public void validateEnvVariableInSyntax() {
         EndpointValidationResult result
-                = catalog.validateEndpointProperties("netty-http:http://foo-bar.{{env:NAMESPACE}}.svc.cluster.local/samples");
+                = catalog.validateEndpointProperties("ftp:foo-bar.{{env:NAMESPACE}}.svc.cluster.local/samples");
         assertTrue(result.isSuccess());
 
-        result = catalog.validateEndpointProperties("netty-http:http://foo-bar/?requestTimeout={{env:TIMEOUT}}");
+        result = catalog.validateEndpointProperties("ftp:foo-bar/samples?connectTimeout={{env:TIMEOUT}}");
         assertTrue(result.isSuccess());
     }
 
