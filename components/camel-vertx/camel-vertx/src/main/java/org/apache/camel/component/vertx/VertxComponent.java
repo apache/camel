@@ -179,20 +179,24 @@ public class VertxComponent extends DefaultComponent {
 
             boolean clustered = false;
 
-            if (vertxOptions == null) {
-                vertxOptions = new VertxOptions();
+            // the derived options and builder are kept in local variables, so the options of the user are left as
+            // they were configured, and a restart of the component builds its Vert.x from them again
+            VertxOptions options = vertxOptions;
+            if (options == null) {
+                options = new VertxOptions();
                 if (ObjectHelper.isNotEmpty(host)) {
-                    vertxOptions.getEventBusOptions().setHost(host);
+                    options.getEventBusOptions().setHost(host);
                     clustered = true;
                 }
                 if (port > 0) {
-                    vertxOptions.getEventBusOptions().setPort(port);
+                    options.getEventBusOptions().setPort(port);
                     clustered = true;
                 }
             }
 
-            if (vertxFactory == null) {
-                vertxFactory = Vertx.builder().with(vertxOptions);
+            VertxBuilder builder = vertxFactory;
+            if (builder == null) {
+                builder = Vertx.builder().with(options);
             }
 
             // we are creating vertx so we should handle its lifecycle
@@ -212,10 +216,10 @@ public class VertxComponent extends DefaultComponent {
                             "The timeout option must be a positive number of seconds, was: " + timeout);
                 }
 
-                LOG.info("Creating Clustered Vertx {}:{}", vertxOptions.getEventBusOptions().getHost(),
-                        vertxOptions.getEventBusOptions().getPort());
+                LOG.info("Creating Clustered Vertx {}:{}", options.getEventBusOptions().getHost(),
+                        options.getEventBusOptions().getPort());
                 // use the async api as we want to wait for the eventbus to be ready before we are in started state
-                clusteredVertx = vertxFactory.buildClustered();
+                clusteredVertx = builder.buildClustered();
                 clusteredVertx.onComplete(event -> {
                     if (event.cause() != null) {
                         failure.set(event.cause());
@@ -227,7 +231,7 @@ public class VertxComponent extends DefaultComponent {
                 });
             } else {
                 LOG.info("Creating Non-Clustered Vertx");
-                created.set(vertxFactory.build());
+                created.set(builder.build());
                 latch.countDown();
             }
 
@@ -269,9 +273,16 @@ public class VertxComponent extends DefaultComponent {
     protected void doStop() throws Exception {
         super.doStop();
 
-        if (createdVertx && vertx != null) {
-            LOG.info("Stopping Vertx {}", vertx);
-            vertx.close();
+        if (createdVertx) {
+            // the component created this Vert.x, so it forgets it again: the next start creates a new one
+            // instead of reusing the closed instance
+            Vertx created = vertx;
+            vertx = null;
+            createdVertx = false;
+            if (created != null) {
+                LOG.info("Stopping Vertx {}", created);
+                created.close();
+            }
         }
     }
 }

@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutorService;
 import com.google.gson.JsonParser;
 import com.ibm.cloud.cloudant.v1.model.ChangesResult;
 import com.ibm.cloud.cloudant.v1.model.ChangesResultItem;
+import com.ibm.cloud.cloudant.v1.model.PostChangesOptions;
 import com.ibm.cloud.sdk.core.http.Response;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -48,8 +49,13 @@ public class CouchDbConsumer extends ScheduledBatchPollingConsumer implements Re
         super(endpoint, processor);
         this.couchClient = couchClient;
         this.endpoint = endpoint;
+    }
 
-        since = couchClient.getLatestUpdateSequence();
+    /**
+     * The sequence of the _changes feed after which the next poll reads, or null before the consumer is started.
+     */
+    public String getSince() {
+        return since;
     }
 
     @Override
@@ -75,7 +81,7 @@ public class CouchDbConsumer extends ScheduledBatchPollingConsumer implements Re
     @Override
     protected int poll() throws Exception {
         Response<ChangesResult> changesResultResponse
-                = couchClient.pollChanges(endpoint.getStyle(), since, endpoint.getHeartbeat(), getMaxMessagesPerPoll());
+                = couchClient.pollChanges(endpoint.getStyle(), since, getMaxMessagesPerPoll());
 
         for (ChangesResultItem changesResultItem : changesResultResponse.getResult().getResults()) {
             // CouchDB sets deleted only on the changes of deleted documents
@@ -109,11 +115,34 @@ public class CouchDbConsumer extends ScheduledBatchPollingConsumer implements Re
     }
 
     @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+
+        String style = endpoint.getStyle();
+        if (!PostChangesOptions.Style.MAIN_ONLY.equals(style) && !PostChangesOptions.Style.ALL_DOCS.equals(style)) {
+            throw new IllegalArgumentException(
+                    "Invalid style: " + style + ". The style of the _changes feed must be main_only or all_docs.");
+        }
+    }
+
+    @Override
     protected void doStart() throws Exception {
         ResumeStrategyHelper.resume(getEndpoint().getCamelContext(), this, resumeStrategy, COUCHDB_RESUME_ACTION);
 
-        super.doStart();
+        if (since == null) {
+            // read the start point when the consumer starts, not when it is created, so the changes in between are
+            // not skipped; on a restart, go on after the last change read
+            String configured = endpoint.getSince();
+            if (configured == null || configured.isBlank() || "now".equals(configured)) {
+                // since=now would be sent again on each poll that reads no change, and never move on
+                since = couchClient.getLatestUpdateSequence();
+            } else {
+                since = configured;
+            }
+            LOG.debug("Reading the changes of database {} after sequence {}", endpoint.getDatabase(), since);
+        }
 
+        super.doStart();
     }
 
     @Override

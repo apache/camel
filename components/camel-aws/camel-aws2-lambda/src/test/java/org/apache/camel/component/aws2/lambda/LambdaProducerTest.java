@@ -64,6 +64,7 @@ import software.amazon.awssdk.services.lambda.model.UpdateFunctionConfigurationR
 import software.amazon.awssdk.services.lambda.model.UpdateFunctionUrlConfigResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -437,6 +438,27 @@ public class LambdaProducerTest extends CamelTestSupport {
         assertNotNull(result);
         assertNotNull(result.functionUrl());
         assertTrue(result.functionUrl().contains("lambda-url"));
+    }
+
+    @Test
+    public void createFunctionUrlConfigUnknownAuthTypeTest() {
+        Exchange exchange = template.send("direct:createFunctionUrlConfig", ExchangePattern.InOut,
+                e -> e.getIn().setHeader(Lambda2Constants.FUNCTION_URL_AUTH_TYPE, "aws_iam"));
+
+        Exception cause = exchange.getException();
+        assertInstanceOf(IllegalArgumentException.class, cause);
+        assertTrue(cause.getMessage().contains("Unknown function URL auth type: aws_iam"), cause.getMessage());
+        assertTrue(cause.getMessage().contains("AWS_IAM"), cause.getMessage());
+    }
+
+    @Test
+    public void updateFunctionUrlConfigUnknownAuthTypeTest() {
+        Exchange exchange = template.send("direct:updateFunctionUrlConfig", ExchangePattern.InOut,
+                e -> e.getIn().setHeader(Lambda2Constants.FUNCTION_URL_AUTH_TYPE, "PUBLIC"));
+
+        Exception cause = exchange.getException();
+        assertInstanceOf(IllegalArgumentException.class, cause);
+        assertTrue(cause.getMessage().contains("Unknown function URL auth type: PUBLIC"), cause.getMessage());
     }
 
     @Test

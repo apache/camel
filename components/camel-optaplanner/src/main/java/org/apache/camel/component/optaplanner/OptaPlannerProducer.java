@@ -134,8 +134,11 @@ public class OptaPlannerProducer extends DefaultAsyncProducer {
         var solverManager = exchange.getIn().getHeader(OptaPlannerConstants.SOLVER_MANAGER, SolverManager.class);
         // if no SolverManager, check if configFile exists and create one based on it
         if (solverManager == null) {
-            if (configuration.getConfigFile() == null) {
-                return null;
+            if (configuration.getConfigFile() == null || configuration.getConfigFile().isBlank()) {
+                throw new IllegalArgumentException(
+                        "A SolverManager or the configFile option is required: set the solverManager option, the "
+                                                   + OptaPlannerConstants.SOLVER_MANAGER
+                                                   + " header, or the configFile option");
             }
             // created once per endpoint, which closes it when it stops
             solverManager = endpoint.getOrCreateSolverManager();

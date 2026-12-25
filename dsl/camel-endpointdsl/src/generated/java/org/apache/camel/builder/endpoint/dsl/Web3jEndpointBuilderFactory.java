@@ -46,9 +46,8 @@ public interface Web3jEndpointBuilderFactory {
         }
         /**
          * A comma separated list of the contract addresses whose logs the
-         * ETH_LOG_OBSERVABLE consumer receives. The ETH_NEW_FILTER and
-         * ETH_GET_LOGS operations of the producer ignore this option: they take
-         * the addresses only from the CamelWeb3jAddresses header, as a List.
+         * ETH_LOG_OBSERVABLE consumer receives, and that the ETH_NEW_FILTER and
+         * ETH_GET_LOGS operations of the producer filter on.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -79,11 +78,12 @@ public interface Web3jEndpointBuilderFactory {
             return this;
         }
         /**
-         * The first block of the range: a block number in decimal, or a block
-         * tag: earliest, latest, pending, safe, finalized or accepted. Used by
-         * the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and
-         * the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and
-         * REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+         * The first block of the range: a block number in decimal or in hex
+         * with the 0x prefix, or a block tag: earliest, latest, pending, safe,
+         * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS
+         * operations of the producer, and the ETH_LOG_OBSERVABLE,
+         * REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE
+         * operations of the consumer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -243,7 +243,7 @@ public interface Web3jEndpointBuilderFactory {
          * The address that the transaction is sent to, for
          * ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and
          * QUORUM_ETH_SEND_TRANSACTION (not set for a contract creation), or the
-         * Whisper identity of the receiver for SHH_POST.
+         * Whisper identity of the receiver for SHH_POST and SHH_NEW_FILTER.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -257,11 +257,12 @@ public interface Web3jEndpointBuilderFactory {
             return this;
         }
         /**
-         * The last block of the range: a block number in decimal, or a block
-         * tag: earliest, latest, pending, safe, finalized or accepted. Used by
-         * the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and
-         * the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and
-         * REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+         * The last block of the range: a block number in decimal or in hex with
+         * the 0x prefix, or a block tag: earliest, latest, pending, safe,
+         * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS
+         * operations of the producer, and the ETH_LOG_OBSERVABLE,
+         * REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE
+         * operations of the consumer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -279,9 +280,9 @@ public interface Web3jEndpointBuilderFactory {
          * A comma separated list of the log topics that the ETH_LOG_OBSERVABLE
          * consumer filters on, matched by position: the first entry matches the
          * first topic of a log, and so on, and an empty entry matches any topic
-         * at its position. The ETH_NEW_FILTER, ETH_GET_LOGS, SHH_POST and
-         * SHH_NEW_FILTER operations of the producer ignore this option: they
-         * take the topics only from the CamelWeb3jTopics header, as a List.
+         * at its position. Also the topics of the ETH_NEW_FILTER, ETH_GET_LOGS
+         * and SHH_NEW_FILTER operations of the producer, and the topics of the
+         * Whisper message that SHH_POST sends.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -473,9 +474,8 @@ public interface Web3jEndpointBuilderFactory {
 
         /**
          * A comma separated list of the contract addresses whose logs the
-         * ETH_LOG_OBSERVABLE consumer receives. The ETH_NEW_FILTER and
-         * ETH_GET_LOGS operations of the producer ignore this option: they take
-         * the addresses only from the CamelWeb3jAddresses header, as a List.
+         * ETH_LOG_OBSERVABLE consumer receives, and that the ETH_NEW_FILTER and
+         * ETH_GET_LOGS operations of the producer filter on.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -506,11 +506,12 @@ public interface Web3jEndpointBuilderFactory {
             return this;
         }
         /**
-         * The first block of the range: a block number in decimal, or a block
-         * tag: earliest, latest, pending, safe, finalized or accepted. Used by
-         * the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and
-         * the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and
-         * REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+         * The first block of the range: a block number in decimal or in hex
+         * with the 0x prefix, or a block tag: earliest, latest, pending, safe,
+         * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS
+         * operations of the producer, and the ETH_LOG_OBSERVABLE,
+         * REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE
+         * operations of the consumer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -670,7 +671,7 @@ public interface Web3jEndpointBuilderFactory {
          * The address that the transaction is sent to, for
          * ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and
          * QUORUM_ETH_SEND_TRANSACTION (not set for a contract creation), or the
-         * Whisper identity of the receiver for SHH_POST.
+         * Whisper identity of the receiver for SHH_POST and SHH_NEW_FILTER.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -684,11 +685,12 @@ public interface Web3jEndpointBuilderFactory {
             return this;
         }
         /**
-         * The last block of the range: a block number in decimal, or a block
-         * tag: earliest, latest, pending, safe, finalized or accepted. Used by
-         * the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and
-         * the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and
-         * REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+         * The last block of the range: a block number in decimal or in hex with
+         * the 0x prefix, or a block tag: earliest, latest, pending, safe,
+         * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS
+         * operations of the producer, and the ETH_LOG_OBSERVABLE,
+         * REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE
+         * operations of the consumer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -706,9 +708,9 @@ public interface Web3jEndpointBuilderFactory {
          * A comma separated list of the log topics that the ETH_LOG_OBSERVABLE
          * consumer filters on, matched by position: the first entry matches the
          * first topic of a log, and so on, and an empty entry matches any topic
-         * at its position. The ETH_NEW_FILTER, ETH_GET_LOGS, SHH_POST and
-         * SHH_NEW_FILTER operations of the producer ignore this option: they
-         * take the topics only from the CamelWeb3jTopics header, as a List.
+         * at its position. Also the topics of the ETH_NEW_FILTER, ETH_GET_LOGS
+         * and SHH_NEW_FILTER operations of the producer, and the topics of the
+         * Whisper message that SHH_POST sends.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -777,10 +779,11 @@ public interface Web3jEndpointBuilderFactory {
         }
         /**
          * The block that the operation reads the state at: a block number in
-         * decimal, or a block tag: earliest, latest, pending, safe, finalized
-         * or accepted. Used by ETH_GET_BALANCE, ETH_GET_STORAGE_AT,
-         * ETH_GET_TRANSACTION_COUNT, ETH_GET_CODE, ETH_CALL,
-         * ETH_GET_BLOCK_BY_NUMBER, ETH_GET_BLOCK_TRANSACTION_COUNT_BY_NUMBER,
+         * decimal or in hex with the 0x prefix, or a block tag: earliest,
+         * latest, pending, safe, finalized or accepted. Used by
+         * ETH_GET_BALANCE, ETH_GET_STORAGE_AT, ETH_GET_TRANSACTION_COUNT,
+         * ETH_GET_CODE, ETH_CALL, ETH_GET_BLOCK_BY_NUMBER,
+         * ETH_GET_BLOCK_TRANSACTION_COUNT_BY_NUMBER,
          * ETH_GET_UNCLE_COUNT_BY_BLOCK_NUMBER,
          * ETH_GET_TRANSACTION_BY_BLOCK_NUMBER_AND_INDEX and
          * ETH_GET_UNCLE_BY_BLOCK_NUMBER_AND_INDEX.
@@ -835,8 +838,9 @@ public interface Web3jEndpointBuilderFactory {
          * ETH_ESTIMATE_GAS and QUORUM_ETH_SEND_TRANSACTION, the data of the
          * transaction: the compiled code of a contract to create, or the hash
          * of the method signature and the encoded parameters of a contract
-         * call. For SHH_POST, the payload of the Whisper message. For
-         * SHH_NEW_FILTER, the Whisper identity that the messages are sent to.
+         * call. For SHH_POST, the payload of the Whisper message.
+         * SHH_NEW_FILTER reads it as the Whisper identity when toAddress is not
+         * set, for compatibility.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1026,8 +1030,8 @@ public interface Web3jEndpointBuilderFactory {
         }
         /**
          * The nonce. For ETH_SEND_TRANSACTION, ETH_CALL and
-         * QUORUM_ETH_SEND_TRANSACTION, the nonce of the transaction as a
-         * decimal number; when not set, the node chooses it. For
+         * QUORUM_ETH_SEND_TRANSACTION, the nonce of the transaction in decimal
+         * or in hex with the 0x prefix; when not set, the node chooses it. For
          * ETH_SUBMIT_WORK, the proof-of-work nonce found (64 bits), as a hex
          * string.
          * 
@@ -1296,9 +1300,8 @@ public interface Web3jEndpointBuilderFactory {
 
         /**
          * A comma separated list of the contract addresses whose logs the
-         * ETH_LOG_OBSERVABLE consumer receives. The ETH_NEW_FILTER and
-         * ETH_GET_LOGS operations of the producer ignore this option: they take
-         * the addresses only from the CamelWeb3jAddresses header, as a List.
+         * ETH_LOG_OBSERVABLE consumer receives, and that the ETH_NEW_FILTER and
+         * ETH_GET_LOGS operations of the producer filter on.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1329,11 +1332,12 @@ public interface Web3jEndpointBuilderFactory {
             return this;
         }
         /**
-         * The first block of the range: a block number in decimal, or a block
-         * tag: earliest, latest, pending, safe, finalized or accepted. Used by
-         * the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and
-         * the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and
-         * REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+         * The first block of the range: a block number in decimal or in hex
+         * with the 0x prefix, or a block tag: earliest, latest, pending, safe,
+         * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS
+         * operations of the producer, and the ETH_LOG_OBSERVABLE,
+         * REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE
+         * operations of the consumer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1493,7 +1497,7 @@ public interface Web3jEndpointBuilderFactory {
          * The address that the transaction is sent to, for
          * ETH_SEND_TRANSACTION, ETH_CALL, ETH_ESTIMATE_GAS and
          * QUORUM_ETH_SEND_TRANSACTION (not set for a contract creation), or the
-         * Whisper identity of the receiver for SHH_POST.
+         * Whisper identity of the receiver for SHH_POST and SHH_NEW_FILTER.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1507,11 +1511,12 @@ public interface Web3jEndpointBuilderFactory {
             return this;
         }
         /**
-         * The last block of the range: a block number in decimal, or a block
-         * tag: earliest, latest, pending, safe, finalized or accepted. Used by
-         * the ETH_NEW_FILTER and ETH_GET_LOGS operations of the producer, and
-         * the ETH_LOG_OBSERVABLE, REPLAY_BLOCKS_OBSERVABLE and
-         * REPLAY_TRANSACTIONS_OBSERVABLE operations of the consumer.
+         * The last block of the range: a block number in decimal or in hex with
+         * the 0x prefix, or a block tag: earliest, latest, pending, safe,
+         * finalized or accepted. Used by the ETH_NEW_FILTER and ETH_GET_LOGS
+         * operations of the producer, and the ETH_LOG_OBSERVABLE,
+         * REPLAY_BLOCKS_OBSERVABLE and REPLAY_TRANSACTIONS_OBSERVABLE
+         * operations of the consumer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1529,9 +1534,9 @@ public interface Web3jEndpointBuilderFactory {
          * A comma separated list of the log topics that the ETH_LOG_OBSERVABLE
          * consumer filters on, matched by position: the first entry matches the
          * first topic of a log, and so on, and an empty entry matches any topic
-         * at its position. The ETH_NEW_FILTER, ETH_GET_LOGS, SHH_POST and
-         * SHH_NEW_FILTER operations of the producer ignore this option: they
-         * take the topics only from the CamelWeb3jTopics header, as a List.
+         * at its position. Also the topics of the ETH_NEW_FILTER, ETH_GET_LOGS
+         * and SHH_NEW_FILTER operations of the producer, and the topics of the
+         * Whisper message that SHH_POST sends.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1709,8 +1714,9 @@ public interface Web3jEndpointBuilderFactory {
         }
         /**
          * The block that the operation reads the state at: a block number in
-         * decimal, or a block tag: earliest, latest, pending, safe, finalized
-         * or accepted. Overrides the atBlock option.
+         * decimal or in hex with the 0x prefix, or a block tag: earliest,
+         * latest, pending, safe, finalized or accepted. Overrides the atBlock
+         * option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1736,7 +1742,8 @@ public interface Web3jEndpointBuilderFactory {
         }
         /**
          * The contract addresses whose logs ETH_NEW_FILTER and ETH_GET_LOGS
-         * filter on, as a List of String. The producer ignores a String value.
+         * filter on, as a List of String or a comma separated String. Overrides
+         * the addresses option.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -1763,7 +1770,8 @@ public interface Web3jEndpointBuilderFactory {
         }
         /**
          * The address that the transaction is sent to, or the Whisper identity
-         * of the receiver for SHH_POST. Overrides the toAddress option.
+         * of the receiver for SHH_POST and SHH_NEW_FILTER. Overrides the
+         * toAddress option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1917,9 +1925,10 @@ public interface Web3jEndpointBuilderFactory {
             return "CamelWeb3jKeyName";
         }
         /**
-         * The nonce of the transaction as a number, or for ETH_SUBMIT_WORK the
-         * proof-of-work nonce found as a hex string. Overrides the nonce
-         * option.
+         * The nonce of the transaction, as a number or a String in decimal or
+         * in hex with the 0x prefix, or for ETH_SUBMIT_WORK the proof-of-work
+         * nonce found, as a hex string or a number (sent in hex). Overrides the
+         * nonce option.
          * 
          * The option is a: {@code java.math.BigInteger} type.
          * 
@@ -2008,9 +2017,10 @@ public interface Web3jEndpointBuilderFactory {
             return "CamelWeb3jValue";
         }
         /**
-         * The data of the transaction, the payload of the Whisper message for
-         * SHH_POST, or the Whisper identity for SHH_NEW_FILTER, as a hex
-         * string. Overrides the data option.
+         * The data of the transaction, or the payload of the Whisper message
+         * for SHH_POST, as a hex string. SHH_NEW_FILTER reads it as the Whisper
+         * identity when toAddress is not set, for compatibility. Overrides the
+         * data option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2022,9 +2032,9 @@ public interface Web3jEndpointBuilderFactory {
             return "CamelWeb3jData";
         }
         /**
-         * The first block of the range: a block number in decimal, or a block
-         * tag: earliest, latest, pending, safe, finalized or accepted.
-         * Overrides the fromBlock option.
+         * The first block of the range: a block number in decimal or in hex
+         * with the 0x prefix, or a block tag: earliest, latest, pending, safe,
+         * finalized or accepted. Overrides the fromBlock option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2036,9 +2046,9 @@ public interface Web3jEndpointBuilderFactory {
             return "CamelWeb3jFromBlock";
         }
         /**
-         * The last block of the range: a block number in decimal, or a block
-         * tag: earliest, latest, pending, safe, finalized or accepted.
-         * Overrides the toBlock option.
+         * The last block of the range: a block number in decimal or in hex with
+         * the 0x prefix, or a block tag: earliest, latest, pending, safe,
+         * finalized or accepted. Overrides the toBlock option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2052,8 +2062,8 @@ public interface Web3jEndpointBuilderFactory {
         /**
          * The topics, as a List of String: for ETH_NEW_FILTER, ETH_GET_LOGS and
          * SHH_NEW_FILTER matched by position, where an empty entry matches any
-         * topic, and for SHH_POST the topics of the Whisper message. The
-         * producer ignores a String value.
+         * topic, and for SHH_POST the topics of the Whisper message. A comma
+         * separated String is accepted too. Overrides the topics option.
          * 
          * The option is a: {@code List<String>} type.
          * 
@@ -2093,7 +2103,7 @@ public interface Web3jEndpointBuilderFactory {
         /**
          * The public keys of the Quorum nodes that receive the private
          * transaction that QUORUM_ETH_SEND_TRANSACTION sends, as a List of
-         * String. Overrides the privateFor option.
+         * String or a comma separated String. Overrides the privateFor option.
          * 
          * The option is a: {@code List<String>} type.
          * 

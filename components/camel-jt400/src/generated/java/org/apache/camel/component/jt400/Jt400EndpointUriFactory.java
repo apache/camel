@@ -17,7 +17,7 @@ import org.apache.camel.spi.EndpointUriFactory;
 @Generated("org.apache.camel.maven.packaging.GenerateEndpointUriFactoryMojo")
 public class Jt400EndpointUriFactory extends org.apache.camel.support.component.EndpointUriFactorySupport implements EndpointUriFactory {
 
-    private static final String BASE = ":userID:password@systemName/objectPath";
+    private static final String BASE = ":systemName/objectPath";
 
     private static final Set<String> PROPERTY_NAMES;
     private static final Set<String> SECRET_PROPERTY_NAMES;
@@ -87,8 +87,6 @@ public class Jt400EndpointUriFactory extends org.apache.camel.support.component.
 
         Map<String, Object> copy = copyParameters(properties);
 
-        uri = buildPathParameter(syntax, uri, "userID", null, true, copy);
-        uri = buildPathParameter(syntax, uri, "password", null, true, copy);
         uri = buildPathParameter(syntax, uri, "systemName", null, true, copy);
         uri = buildPathParameter(syntax, uri, "objectPath", null, true, copy);
         uri = buildQueryParameters(uri, copy, encode);
