@@ -5362,6 +5362,30 @@ HEAD of an object stored with SSE-C without the key, and a HEAD of an object not
 The presigner of `createDownloadLink` and `createUploadLink` now uses `uriEndpointOverride` only when
 `overrideEndpoint=true`, as the S3 client does.
 
+=== camel-spring-rabbitmq - retryDelay 0 retries without a delay, a negative retryDelay fails at startup
+
+The consumer now retries a failed message without a delay when `retryDelay` is `0`. Before, a `retryDelay` of `0` or
+less used the default delay of Spring, a fixed 1000 milliseconds between the retries. A negative
+`retryDelay` now fails the start of the consumer with an `IllegalArgumentException`: remove the option to use the
+default delay of 1000 milliseconds.
+
+=== camel-spring-rabbitmq - a queue with a generated name is not durable, exclusive and auto-delete
+
+Without the `queues` option, a consumer consumes a queue with a generated name, and a producer with
+`autoDeclareProducer=true` declares one. Auto-declare now declares such a queue as not durable, exclusive and
+auto-delete (as a Spring AMQP `AnonymousQueue`), so that RabbitMQ deletes it when the consumer stops or the connection
+closes. Before, it was durable and not auto-delete: as the name is new on every start, each start left a queue behind
+that stayed bound to the exchange and collected messages. The queue is exclusive only when the `amqpAdmin` is a
+`RabbitAdmin` on the connection factory of the consumer. With a `CachingConnectionFactory` in `CONNECTION` cache mode, or
+an `amqpAdmin` on another connection factory (such as the `RabbitAdmin` of Spring Boot, when the endpoint has its own
+`connectionFactory`), the queue is not exclusive, and so durable and auto-delete, as RabbitMQ 4.3 denies queues that are
+neither durable nor exclusive by default (the deprecated feature `transient_nonexcl_queues`); the same applies with
+`arg.queue.exclusive=false`. A queue with a generated name and `queue.x-queue-type=quorum` or `stream` in the `args`
+keeps the old flags by default, as RabbitMQ declares quorum and stream queues only as durable, not exclusive and not
+auto-delete (`arg.queue.exclusive=false`, `arg.queue.durable=true` and `arg.queue.autoDelete=false`). Set
+`arg.queue.durable=true`, `arg.queue.autoDelete=false` and `arg.queue.exclusive=false` for the old behaviour. The queues
+of the `queues` option are not changed: they are still durable by default.
+
 === camel-paho-mqtt5 - willMqttProperties are sent, executorServiceTimeout is deprecated
 
 The `willMqttProperties` option of `camel-paho-mqtt5` is now sent to the broker with the will message when the client

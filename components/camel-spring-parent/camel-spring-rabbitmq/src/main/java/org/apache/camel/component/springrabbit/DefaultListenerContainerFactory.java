@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.springrabbit;
 
+import java.time.Duration;
 import java.util.Arrays;
 
 import org.springframework.amqp.core.AmqpAdmin;
@@ -76,7 +77,13 @@ public class DefaultListenerContainerFactory implements ListenerContainerFactory
             } else if (endpoint.getMaximumRetryAttempts() > 0) {
                 builder.maxRetries(endpoint.getMaximumRetryAttempts());
             }
-            if (endpoint.getRetryDelay() > 0) {
+            if (endpoint.getRetryDelay() < 0) {
+                throw new IllegalArgumentException(
+                        "The retryDelay option must be 0 or positive, was: " + endpoint.getRetryDelay());
+            } else if (endpoint.getRetryDelay() == 0) {
+                // retry without a delay (backOffOptions does not accept a max delay of 0)
+                builder.configureRetryPolicy(b -> b.delay(Duration.ZERO).multiplier(1));
+            } else {
                 builder.backOffOptions(endpoint.getRetryDelay(), 1, endpoint.getRetryDelay());
             }
             if (endpoint.isRejectAndDontRequeue()) {
