@@ -26,10 +26,11 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.seda.BlockingQueueFactory;
 import org.apache.camel.component.seda.SedaComponent;
-import org.apache.camel.spi.EndpointRegistry;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.EndpointHelper;
 import org.apache.camel.support.NormalizedUri;
+import org.apache.camel.support.PatternHelper;
+import org.apache.camel.util.StringHelper;
 
 /**
  * The stub component is for stubbing out endpoints while developing or testing.
@@ -47,8 +48,10 @@ public class StubComponent extends SedaComponent {
     @Metadata(label = "advanced",
               description = "The pattern that selects which stub endpoints shadow is applied to. It is matched against the"
                             + " whole endpoint URI including the stub: prefix, as an exact URI, a wildcard with a trailing *"
-                            + " (such as stub:kafka*), or a regular expression. If not set, shadow applies to all stub"
-                            + " endpoints.")
+                            + " (such as stub:kafka*), or a regular expression. Several patterns can be separated by comma."
+                            + " A pattern can also be the name of the stubbed component, optionally with a component: prefix"
+                            + " (such as kafka, component:kafka or jms*), which matches every stub endpoint of that component."
+                            + " If not set, shadow applies to all stub endpoints.")
     private String shadowPattern;
 
     // guards making room in a queue without consumers, as the endpoints of a queue may have several producers
@@ -115,7 +118,9 @@ public class StubComponent extends SedaComponent {
     /**
      * The pattern that selects which stub endpoints shadow is applied to. It is matched against the whole endpoint URI
      * including the stub: prefix, as an exact URI, a wildcard with a trailing * (such as stub:kafka*), or a regular
-     * expression. If not set, shadow applies to all stub endpoints.
+     * expression. Several patterns can be separated by comma. A pattern can also be the name of the stubbed component,
+     * optionally with a component: prefix (such as kafka, component:kafka or jms*), which matches every stub endpoint
+     * of that component. If not set, shadow applies to all stub endpoints.
      */
     public void setShadowPattern(String shadowPattern) {
         this.shadowPattern = shadowPattern;
@@ -130,20 +135,49 @@ public class StubComponent extends SedaComponent {
         super.doInit();
 
         if (shadow) {
-            final EndpointRegistry registry = getCamelContext().getEndpointRegistry();
             getCamelContext().getCamelContextExtension().registerEndpointCallback((uri, endpoint) -> {
-                boolean match = shadowPattern == null || EndpointHelper.matchEndpoint(getCamelContext(), uri, shadowPattern);
-                if (match) {
-                    String shadowUri = resolveShadowUri(uri);
-                    if (!uri.equals(shadowUri)) {
-                        NormalizedUri nuri = NormalizedUri.newNormalizedUri(shadowUri, false);
-                        // put the shadow uri directly into the endpoint registry,
-                        // so we can lookup the stubbed endpoint using its actual uri
-                        registry.put(nuri, endpoint);
-                    }
+                String shadowUri = resolveShadowUri(uri);
+                if (!uri.equals(shadowUri) && matchShadowPattern(uri, shadowUri)) {
+                    NormalizedUri nuri = NormalizedUri.newNormalizedUri(shadowUri, false);
+                    // put the shadow uri directly into the endpoint registry,
+                    // so we can lookup the stubbed endpoint using its actual uri
+                    // (look up the registry each time, as the context replaces its registry when it starts)
+                    getCamelContext().getEndpointRegistry().put(nuri, endpoint);
                 }
                 return endpoint;
             });
         }
+    }
+
+    /**
+     * Whether the shadow pattern selects the stub endpoint
+     *
+     * @param uri       the stub endpoint uri (with the stub: prefix)
+     * @param shadowUri the uri of the stubbed endpoint (without the stub: prefix)
+     */
+    protected boolean matchShadowPattern(String uri, String shadowUri) {
+        if (shadowPattern == null) {
+            return true;
+        }
+        // the whole pattern first, as a regular expression may contain a comma
+        if (EndpointHelper.matchEndpoint(getCamelContext(), uri, shadowPattern)) {
+            return true;
+        }
+        String scheme = StringHelper.before(shadowUri, ":");
+        for (String part : shadowPattern.split(",")) {
+            part = part.trim();
+            if (part.isEmpty()) {
+                continue;
+            }
+            if (EndpointHelper.matchEndpoint(getCamelContext(), uri, part)) {
+                return true;
+            }
+            // the name of the stubbed component, such as kafka or component:kafka (as camel run --stub uses)
+            String name = part.startsWith("component:") ? part.substring(10) : part;
+            if (scheme != null && PatternHelper.matchPattern(scheme, name)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

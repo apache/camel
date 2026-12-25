@@ -88,6 +88,7 @@ public class DependencyList extends CamelCommand {
         }
 
         ExportRequest request = exportOptions.toRequest(files, exportBaseDir);
+        request.givenOptions = givenOptions();
         ProjectDependencies dependencies = new ProjectDependencies(exportContext());
         Path baseDir = dependencies.prepare(request);
         // the options that the preparation takes from application.properties, as subclasses read them

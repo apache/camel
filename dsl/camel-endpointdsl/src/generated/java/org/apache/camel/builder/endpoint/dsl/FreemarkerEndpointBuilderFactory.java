@@ -154,10 +154,11 @@ public interface FreemarkerEndpointBuilderFactory {
          * The name of the character encoding (charset) that FreeMarker uses to
          * read the template of resourceUri, for example UTF-8. If not set,
          * FreeMarker uses the default encoding of the Configuration, which is
-         * the default charset of the JVM unless set otherwise. Only used for a
-         * resourceUri without a scheme: the producer reads a resourceUri with a
-         * scheme, such as classpath: or file:, with the default charset of the
-         * JVM. Not used for the CamelFreemarkerTemplate header, which is
+         * the default charset of the JVM unless set otherwise. A resourceUri
+         * with a scheme, such as classpath: or file:, is read by the producer,
+         * with this encoding, or the default charset of the JVM if not set.
+         * Also used for the template that the CamelFreemarkerResourceUri header
+         * names, but not for the CamelFreemarkerTemplate header, which is
          * already text.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -174,37 +175,38 @@ public interface FreemarkerEndpointBuilderFactory {
         /**
          * The number of seconds after which FreeMarker checks again whether a
          * cached template changed, and reloads it if so (the template update
-         * delay of the Configuration). 0 or less keeps the delay of the
-         * Configuration, which is 5 seconds unless set otherwise. Only used
-         * when contentCache is true, and only for a resourceUri without a
-         * scheme: the producer reads a resourceUri with a scheme, such as
-         * classpath: or file:, once and does not check it for changes. Not
-         * applied to a Configuration that the configuration option of the
-         * endpoint sets.
+         * delay of the Configuration). 0 checks the template for changes on
+         * every use. If not set, or negative, the delay of the Configuration is
+         * kept, which is 5 seconds unless set otherwise. Only used when
+         * contentCache is true, and only for a resourceUri without a scheme:
+         * the producer reads a resourceUri with a scheme, such as classpath: or
+         * file:, once and does not check it for changes. Not applied to a
+         * Configuration that the configuration option of the endpoint sets.
          * 
-         * The option is a: <code>int</code> type.
+         * The option is a: <code>java.lang.Integer</code> type.
          * 
          * Group: producer
          * 
          * @param templateUpdateDelay the value to set
          * @return the dsl builder
          */
-        default FreemarkerEndpointBuilder templateUpdateDelay(int templateUpdateDelay) {
+        default FreemarkerEndpointBuilder templateUpdateDelay(Integer templateUpdateDelay) {
             doSetProperty("templateUpdateDelay", templateUpdateDelay);
             return this;
         }
         /**
          * The number of seconds after which FreeMarker checks again whether a
          * cached template changed, and reloads it if so (the template update
-         * delay of the Configuration). 0 or less keeps the delay of the
-         * Configuration, which is 5 seconds unless set otherwise. Only used
-         * when contentCache is true, and only for a resourceUri without a
-         * scheme: the producer reads a resourceUri with a scheme, such as
-         * classpath: or file:, once and does not check it for changes. Not
-         * applied to a Configuration that the configuration option of the
-         * endpoint sets.
+         * delay of the Configuration). 0 checks the template for changes on
+         * every use. If not set, or negative, the delay of the Configuration is
+         * kept, which is 5 seconds unless set otherwise. Only used when
+         * contentCache is true, and only for a resourceUri without a scheme:
+         * the producer reads a resourceUri with a scheme, such as classpath: or
+         * file:, once and does not check it for changes. Not applied to a
+         * Configuration that the configuration option of the endpoint sets.
          * 
-         * The option will be converted to a <code>int</code> type.
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
          * 
          * Group: producer
          * 

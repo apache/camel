@@ -55,16 +55,42 @@ public class LumberjackComponent extends DefaultComponent implements SSLContextP
 
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
-        // Extract host and port
+        // Extract host and port; an IPv6 address literal is enclosed in brackets, such as [::1]:5044
         String host;
-        int port;
-        int separatorIndex = remaining.indexOf(':');
-        if (separatorIndex >= 0) {
-            host = remaining.substring(0, separatorIndex);
-            port = Integer.parseInt(remaining.substring(separatorIndex + 1));
+        String portText = null;
+        if (remaining.startsWith("[")) {
+            int end = remaining.indexOf(']');
+            if (end < 0) {
+                throw new IllegalArgumentException(
+                        "Invalid Lumberjack endpoint " + uri + ": the IPv6 address has no closing bracket");
+            }
+            host = remaining.substring(1, end);
+            String rest = remaining.substring(end + 1);
+            if (rest.startsWith(":")) {
+                portText = rest.substring(1);
+            } else if (!rest.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Invalid Lumberjack endpoint " + uri + ": expected a colon and the port after the IPv6 address");
+            }
         } else {
-            host = remaining;
-            port = DEFAULT_PORT;
+            int separatorIndex = remaining.indexOf(':');
+            if (separatorIndex >= 0) {
+                host = remaining.substring(0, separatorIndex);
+                portText = remaining.substring(separatorIndex + 1);
+            } else {
+                host = remaining;
+            }
+        }
+        int port = DEFAULT_PORT;
+        if (portText != null) {
+            try {
+                port = Integer.parseInt(portText);
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(
+                        "Invalid Lumberjack endpoint " + uri + ": the port " + portText + " is not a number"
+                                                   + " (enclose an IPv6 address in brackets, such as [::1]:5044)",
+                        e);
+            }
         }
 
         // Create the endpoint

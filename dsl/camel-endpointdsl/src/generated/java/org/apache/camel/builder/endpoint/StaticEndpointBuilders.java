@@ -6946,8 +6946,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
-     * a callback that builds the job.
+     * Run Apache Flink DataStream jobs, passing the message body to a callback
+     * that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -6956,10 +6956,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flink:endpointType</code>
      * 
      * Path parameter: endpointType (required)
-     * The type of the endpoint: dataset calls the dataSetCallback with a
-     * DataSet (the DataSet API is deprecated in Apache Flink), datastream calls
-     * the dataStreamCallback with a DataStream.
-     * There are 2 enums and the value can be one of: dataset, datastream
+     * The type of the endpoint: datastream calls the dataStreamCallback with a
+     * DataStream.
+     * There are 1 enums and the value can be one of: datastream
      * 
      * @param path endpointType
      * @return the dsl builder
@@ -6969,8 +6968,8 @@ public class StaticEndpointBuilders {
     }
     /**
      * Flink (camel-flink)
-     * Run Apache Flink DataStream and DataSet jobs, passing the message body to
-     * a callback that builds the job.
+     * Run Apache Flink DataStream jobs, passing the message body to a callback
+     * that builds the job.
      * 
      * Category: transformation,bigdata
      * Since: 2.18
@@ -6979,10 +6978,9 @@ public class StaticEndpointBuilders {
      * Syntax: <code>flink:endpointType</code>
      * 
      * Path parameter: endpointType (required)
-     * The type of the endpoint: dataset calls the dataSetCallback with a
-     * DataSet (the DataSet API is deprecated in Apache Flink), datastream calls
-     * the dataStreamCallback with a DataStream.
-     * There are 2 enums and the value can be one of: dataset, datastream
+     * The type of the endpoint: datastream calls the dataStreamCallback with a
+     * DataStream.
+     * There are 1 enums and the value can be one of: datastream
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9307,6 +9305,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: createInstance, deleteInstance,
      * listInstances, queryInstance or updateInstance. The
      * CamelHwCloudDmsOperation exchange property replaces this option.
+     * There are 5 enums and the value can be one of: createInstance,
+     * deleteInstance, listInstances, queryInstance, updateInstance
      * 
      * @param path operation
      * @return the dsl builder
@@ -9329,6 +9329,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: createInstance, deleteInstance,
      * listInstances, queryInstance or updateInstance. The
      * CamelHwCloudDmsOperation exchange property replaces this option.
+     * There are 5 enums and the value can be one of: createInstance,
+     * deleteInstance, listInstances, queryInstance, updateInstance
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9449,6 +9451,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: listUsers, getUser, updateUser,
      * listGroups, getGroupUsers or updateGroup. The CamelHwCloudIamOperation
      * exchange property replaces this option.
+     * There are 6 enums and the value can be one of: listUsers, getUser,
+     * updateUser, listGroups, getGroupUsers, updateGroup
      * 
      * @param path operation
      * @return the dsl builder
@@ -9471,6 +9475,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: listUsers, getUser, updateUser,
      * listGroups, getGroupUsers or updateGroup. The CamelHwCloudIamOperation
      * exchange property replaces this option.
+     * There are 6 enums and the value can be one of: listUsers, getUser,
+     * updateUser, listGroups, getGroupUsers, updateGroup
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -13433,8 +13439,8 @@ public class StaticEndpointBuilders {
      * Path parameter: host (required)
      * The host name or IP address of the network interface to listen on for the
      * connections of the Lumberjack clients, such as 0.0.0.0 to listen on all
-     * the interfaces. An IPv6 address literal is not supported, as the first
-     * colon ends the host.
+     * the interfaces. Enclose an IPv6 address literal in brackets, such as
+     * [::1] or [::].
      * 
      * Path parameter: port
      * The TCP port to listen on for the connections of the Lumberjack clients.
@@ -13461,8 +13467,8 @@ public class StaticEndpointBuilders {
      * Path parameter: host (required)
      * The host name or IP address of the network interface to listen on for the
      * connections of the Lumberjack clients, such as 0.0.0.0 to listen on all
-     * the interfaces. An IPv6 address literal is not supported, as the first
-     * colon ends the host.
+     * the interfaces. Enclose an IPv6 address literal in brackets, such as
+     * [::1] or [::].
      * 
      * Path parameter: port
      * The TCP port to listen on for the connections of the Lumberjack clients.
@@ -20062,6 +20068,7 @@ public class StaticEndpointBuilders {
      * @param path user
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageEndpointBuilder twitterDirectmessage(String path) {
         return twitterDirectmessage("twitter-directmessage", path);
     }
@@ -20085,6 +20092,7 @@ public class StaticEndpointBuilders {
      * @param path user
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterDirectMessageEndpointBuilderFactory.TwitterDirectMessageEndpointBuilder twitterDirectmessage(String componentName, String path) {
         return TwitterDirectMessageEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
@@ -20106,6 +20114,7 @@ public class StaticEndpointBuilders {
      * @param path keywords
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchEndpointBuilder twitterSearch(String path) {
         return twitterSearch("twitter-search", path);
     }
@@ -20129,6 +20138,7 @@ public class StaticEndpointBuilders {
      * @param path keywords
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterSearchEndpointBuilderFactory.TwitterSearchEndpointBuilder twitterSearch(String componentName, String path) {
         return TwitterSearchEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
@@ -20154,6 +20164,7 @@ public class StaticEndpointBuilders {
      * @param path timelineType
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineEndpointBuilder twitterTimeline(String path) {
         return twitterTimeline("twitter-timeline", path);
     }
@@ -20181,6 +20192,7 @@ public class StaticEndpointBuilders {
      * @param path timelineType
      * @return the dsl builder
      */
+    @Deprecated
     public static TwitterTimelineEndpointBuilderFactory.TwitterTimelineEndpointBuilder twitterTimeline(String componentName, String path) {
         return TwitterTimelineEndpointBuilderFactory.endpointBuilder(componentName, path);
     }

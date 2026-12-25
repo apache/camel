@@ -16,6 +16,10 @@
  */
 package org.apache.camel.dsl.jbang.core.commands;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Option;
 import org.apache.camel.dsl.jbang.core.commands.config.BaseConfigTestSupport;
@@ -189,12 +193,33 @@ class UserConfigDefaultsTest extends BaseConfigTestSupport {
         assertThat(run("dev")).isEqualTo("dev=false");
     }
 
+    @Test
+    void optionsOfTheConfigurationAreNotGiven() throws Exception {
+        // the configuration is a default: it must not win over application.properties as the command line does
+        // (CAMEL-28004)
+        UserConfigHelper.createUserConfig("sort=name\nall=true");
+
+        assertThat(run("given")).isEqualTo("sort=name all=true brief=false given=[]");
+        assertThat(run("given", "--sort=age")).isEqualTo("sort=age all=true brief=false given=[sort]");
+        // the same value as the configuration, given on the command line
+        assertThat(run("given", "--sort", "name", "--all")).isEqualTo("sort=name all=true brief=false given=[all, sort]");
+    }
+
+    @Test
+    void groupedShortFlagsAreGiven() throws Exception {
+        UserConfigHelper.createUserConfig("");
+
+        // aesh marks only the first flag of a group as given
+        assertThat(run("given", "-ab")).isEqualTo("sort=pid all=true brief=true given=[all, brief]");
+    }
+
     private static String run(String... args) {
         StringPrinter out = new StringPrinter();
         CamelJBangMain main = new CamelJBangMain().withPrinter(out);
         CommandTree commandLine = new CommandTree(main)
                 .addSubcommand("echo", new CommandTree(main.command(new EchoCommand())))
                 .addSubcommand("other", new CommandTree(main.command(new EchoCommand())))
+                .addSubcommand("given", new CommandTree(main.command(new GivenCommand())))
                 .addSubcommand("dev", new CommandTree(main.command(new DevCommand())))
                 .addSubcommand("plugin", new CommandTree(main.command(new PluginCommand()))
                         .addSubcommand("echo", new CommandTree(main.command(new EchoCommand()))));
@@ -226,6 +251,33 @@ class UserConfigDefaultsTest extends BaseConfigTestSupport {
         @Override
         public Integer doCall() {
             printer().println("sort=" + sort + " repos=" + repos);
+            return 0;
+        }
+    }
+
+    // prints its options and the options given on the command line
+    @CommandDefinition(name = "given", description = "Prints its options and the options given")
+    static class GivenCommand extends CamelCommand {
+
+        @Option(name = "sort", defaultValue = "pid")
+        String sort;
+
+        @Option(name = "all", shortName = 'a', hasValue = false)
+        boolean all;
+
+        @Option(name = "brief", shortName = 'b', hasValue = false)
+        boolean brief;
+
+        @Override
+        protected boolean disarrangeLogging() {
+            return false;
+        }
+
+        @Override
+        public Integer doCall() {
+            List<String> given = new ArrayList<>(givenOptions());
+            Collections.sort(given);
+            printer().println("sort=" + sort + " all=" + all + " brief=" + brief + " given=" + given);
             return 0;
         }
     }
