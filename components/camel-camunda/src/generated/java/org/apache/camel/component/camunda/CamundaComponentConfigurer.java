@@ -36,6 +36,8 @@ public class CamundaComponentConfigurer extends PropertyConfigurerSupport implem
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "oauthapi":
         case "oAuthAPI": target.setOAuthAPI(property(camelContext, java.lang.String.class, value)); return true;
+        case "oauthaudience":
+        case "oAuthAudience": target.setOAuthAudience(property(camelContext, java.lang.String.class, value)); return true;
         case "region": target.setRegion(property(camelContext, java.lang.String.class, value)); return true;
         case "restaddress":
         case "restAddress": target.setRestAddress(property(camelContext, java.lang.String.class, value)); return true;
@@ -62,6 +64,8 @@ public class CamundaComponentConfigurer extends PropertyConfigurerSupport implem
         case "lazyStartProducer": return boolean.class;
         case "oauthapi":
         case "oAuthAPI": return java.lang.String.class;
+        case "oauthaudience":
+        case "oAuthAudience": return java.lang.String.class;
         case "region": return java.lang.String.class;
         case "restaddress":
         case "restAddress": return java.lang.String.class;
@@ -89,6 +93,8 @@ public class CamundaComponentConfigurer extends PropertyConfigurerSupport implem
         case "lazyStartProducer": return target.isLazyStartProducer();
         case "oauthapi":
         case "oAuthAPI": return target.getOAuthAPI();
+        case "oauthaudience":
+        case "oAuthAudience": return target.getOAuthAudience();
         case "region": return target.getRegion();
         case "restaddress":
         case "restAddress": return target.getRestAddress();

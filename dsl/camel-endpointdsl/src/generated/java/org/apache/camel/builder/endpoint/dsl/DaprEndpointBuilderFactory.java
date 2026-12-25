@@ -720,9 +720,9 @@ public interface DaprEndpointBuilderFactory {
          * The HttpExtension (HTTP method, query parameters and HTTP headers) of
          * the invokeService operation. A text value is converted to the
          * HttpExtension constant of that HTTP method, without query parameters
-         * or HTTP headers: GET, POST, PUT, DELETE, HEAD, CONNECT, OPTIONS or
-         * TRACE (any case), and NONE for any other value. When set, the verb
-         * option and the CamelDaprVerb, CamelDaprQueryParameters and
+         * or HTTP headers: GET, POST, PUT, DELETE, PATCH, HEAD, CONNECT,
+         * OPTIONS, TRACE or NONE (any case); any other value fails. When set,
+         * the verb option and the CamelDaprVerb, CamelDaprQueryParameters and
          * CamelDaprHttpHeaders headers are not used.
          * 
          * The option is a: <code>io.dapr.client.domain.HttpExtension</code>
@@ -741,9 +741,9 @@ public interface DaprEndpointBuilderFactory {
          * The HttpExtension (HTTP method, query parameters and HTTP headers) of
          * the invokeService operation. A text value is converted to the
          * HttpExtension constant of that HTTP method, without query parameters
-         * or HTTP headers: GET, POST, PUT, DELETE, HEAD, CONNECT, OPTIONS or
-         * TRACE (any case), and NONE for any other value. When set, the verb
-         * option and the CamelDaprVerb, CamelDaprQueryParameters and
+         * or HTTP headers: GET, POST, PUT, DELETE, PATCH, HEAD, CONNECT,
+         * OPTIONS, TRACE or NONE (any case); any other value fails. When set,
+         * the verb option and the CamelDaprVerb, CamelDaprQueryParameters and
          * CamelDaprHttpHeaders headers are not used.
          * 
          * The option will be converted to a
@@ -1060,8 +1060,8 @@ public interface DaprEndpointBuilderFactory {
             return this;
         }
         /**
-         * The HTTP method of the invokeService operation, in upper case: GET,
-         * POST, PUT, DELETE, PATCH, HEAD, CONNECT, OPTIONS or TRACE. Not used
+         * The HTTP method of the invokeService operation: GET, POST, PUT,
+         * DELETE, PATCH, HEAD, CONNECT, OPTIONS or TRACE (any case). Not used
          * when an HttpExtension is set with the httpExtension option or the
          * CamelDaprHttpExtension header.
          * 
@@ -1681,8 +1681,8 @@ public interface DaprEndpointBuilderFactory {
             return "CamelDaprMethodToInvoke";
         }
         /**
-         * The HTTP method of the invokeService operation, in upper case, such
-         * as GET or POST. Not used when an HttpExtension is set.
+         * The HTTP method of the invokeService operation, such as GET or POST
+         * (any case). Not used when an HttpExtension is set.
          * 
          * The option is a: {@code String} type.
          * 

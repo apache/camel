@@ -133,8 +133,9 @@ public interface Jt400ComponentBuilderFactory {
          * The AS400ConnectionPool for the connections to the IBM i system. An
          * endpoint can use another pool with the connectionPool URI parameter,
          * a reference to a bean in the registry such as #myPool. When not set,
-         * the component creates a default pool on first use. The component
-         * closes this pool when it shuts down.
+         * the component creates a default pool on first use, and closes it when
+         * it shuts down. A pool that is set here is not closed by the
+         * component.
          * 
          * The option is a:
          * &lt;code&gt;com.ibm.as400.access.AS400ConnectionPool&lt;/code&gt;

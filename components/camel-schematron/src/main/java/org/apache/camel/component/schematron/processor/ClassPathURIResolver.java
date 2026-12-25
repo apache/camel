@@ -52,7 +52,8 @@ public class ClassPathURIResolver implements URIResolver {
             if (clientUriResolver != null) {
                 return clientUriResolver.resolve(href, base);
             } else {
-                return new StreamSource(stream);
+                // let the transformer resolve the URI itself, relative to the base URI
+                return null;
             }
         }
     }

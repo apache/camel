@@ -457,11 +457,22 @@ YAML::
 ----
 ====
 
+With the `CamelCamundaJobKey` header (the consumer sets it on every exchange), the job is completed by the key of the
+header, and the output variables are taken from a `Map` body. A body of another type, such as the `InputStream` of the
+response of an HTTP call, gives no variables. Unmarshal a JSON body to a `Map` first, for example with the JSON data
+format (`unmarshal().json()`). A `String` body is read as the JSON of a `JobRequest` (with `jobKey` and `variables`
+properties), so a JSON `String` of another shape gives no variables either.
+
 [[Worker_Flow_Examples]]
 ==== Advanced Worker Flow Examples
 
 For advanced scenarios, you can explicitly call `completeJob`, `failJob`, or `throwError` in the route.
 When you do, the consumer skips auto-complete/auto-fail.
+
+When the body is still the job of the worker (a `JobWorkerMessage`, or its JSON with `formatJSON=true`), or a `Map` of
+variables, the `CamelCamundaErrorCode`, `CamelCamundaErrorMessage` and `CamelCamundaRetries` headers are used.
+`failJob` of the job of the worker sends one retry less than the job has, as the auto-fail does, unless
+`CamelCamundaRetries` is set; with retries `0` Camunda creates an incident.
 
 * *Throw a business error* — signals a BPMN error with an error code and message:
 

@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import io.dapr.client.DaprClient;
+import io.dapr.client.DaprHttp;
 import io.dapr.client.DaprPreviewClient;
 import io.dapr.client.domain.ConfigurationItem;
 import io.dapr.client.domain.GetBulkSecretRequest;
@@ -278,6 +279,60 @@ class DaprProducerTest extends CamelTestSupport {
         assertNull(exchange.getException());
         verify(client).invokeMethod(eq("myService"), eq("myMethod"), eq(body), any(HttpExtension.class),
                 eq(byte[].class));
+    }
+
+    @Test
+    void invokeServiceAcceptsVerbInLowerCase() {
+        when(client.invokeMethod(eq("myService"), eq("myMethod"), any(), any(HttpExtension.class), eq(byte[].class)))
+                .thenReturn(Mono.just("ok".getBytes(StandardCharsets.UTF_8)));
+
+        Exchange exchange = template.request(
+                "dapr:invokeService?serviceToInvoke=myService&methodToInvoke=myMethod&verb=get&" + CLIENTS,
+                e -> e.getIn().setHeader(DaprConstants.VERB, "patch"));
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<HttpExtension> extension = ArgumentCaptor.forClass(HttpExtension.class);
+        verify(client).invokeMethod(eq("myService"), eq("myMethod"), any(), extension.capture(), eq(byte[].class));
+        assertEquals(DaprHttp.HttpMethods.PATCH, extension.getValue().getMethod());
+    }
+
+    @Test
+    void invokeServiceUsesLowerCaseVerbOption() {
+        when(client.invokeMethod(eq("myService"), eq("myMethod"), any(), any(HttpExtension.class), eq(byte[].class)))
+                .thenReturn(Mono.just("ok".getBytes(StandardCharsets.UTF_8)));
+
+        Exchange exchange = template.request(
+                "dapr:invokeService?serviceToInvoke=myService&methodToInvoke=myMethod&verb=get&" + CLIENTS,
+                e -> e.getIn().setBody("hello"));
+
+        assertNull(exchange.getException());
+        ArgumentCaptor<HttpExtension> extension = ArgumentCaptor.forClass(HttpExtension.class);
+        verify(client).invokeMethod(eq("myService"), eq("myMethod"), any(), extension.capture(), eq(byte[].class));
+        assertEquals(DaprHttp.HttpMethods.GET, extension.getValue().getMethod());
+    }
+
+    @Test
+    void invokeServiceFailsOnUnknownVerb() {
+        Exchange exchange = template.request(
+                "dapr:invokeService?serviceToInvoke=myService&methodToInvoke=myMethod&verb=fetch&" + CLIENTS,
+                e -> e.getIn().setBody("hello"));
+
+        IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(cause.getMessage().contains("Unknown verb: fetch"), cause.getMessage());
+        verify(client, never()).invokeMethod(any(), any(), any(), any(HttpExtension.class), eq(byte[].class));
+    }
+
+    @Test
+    void invokeServiceUsesPatchHttpExtensionOption() {
+        when(client.invokeMethod(eq("myService"), eq("myMethod"), any(), any(HttpExtension.class), eq(byte[].class)))
+                .thenReturn(Mono.just("ok".getBytes(StandardCharsets.UTF_8)));
+
+        Exchange exchange = template.request(
+                "dapr:invokeService?serviceToInvoke=myService&methodToInvoke=myMethod&httpExtension=patch&" + CLIENTS,
+                e -> e.getIn().setBody("hello"));
+
+        assertNull(exchange.getException());
+        verify(client).invokeMethod(eq("myService"), eq("myMethod"), any(), eq(HttpExtension.PATCH), eq(byte[].class));
     }
 
     @Test

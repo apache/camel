@@ -190,6 +190,45 @@ public class SplunkHECProducerHttpTest extends CamelTestSupport {
     }
 
     @Test
+    void testGlobalSslContextParameters() throws Exception {
+        context.setSSLContextParameters(tlsV12());
+        context.getComponent("splunk-hec", SplunkHECComponent.class).setUseGlobalSslContextParameters(true);
+
+        SplunkHECEndpoint endpoint = context.getEndpoint("splunk-hec:localhost:8088?token=" + TOKEN, SplunkHECEndpoint.class);
+
+        assertEquals("TLSv1.2", endpoint.provideSSLContext().getProtocol());
+    }
+
+    @Test
+    void testGlobalSslContextParametersNotUsedWhenDisabled() throws Exception {
+        context.setSSLContextParameters(tlsV12());
+
+        SplunkHECEndpoint endpoint = context.getEndpoint("splunk-hec:localhost:8088?token=" + TOKEN, SplunkHECEndpoint.class);
+
+        assertNull(endpoint.provideSSLContext());
+    }
+
+    @Test
+    void testComponentSslContextParametersWinOverGlobal() throws Exception {
+        context.setSSLContextParameters(tlsV12());
+        SplunkHECComponent component = context.getComponent("splunk-hec", SplunkHECComponent.class);
+        component.setUseGlobalSslContextParameters(true);
+        SSLContextParameters tls13 = new SSLContextParameters();
+        tls13.setSecureSocketProtocol("TLSv1.3");
+        component.setSslContextParameters(tls13);
+
+        SplunkHECEndpoint endpoint = context.getEndpoint("splunk-hec:localhost:8088?token=" + TOKEN, SplunkHECEndpoint.class);
+
+        assertEquals("TLSv1.3", endpoint.provideSSLContext().getProtocol());
+    }
+
+    private static SSLContextParameters tlsV12() {
+        SSLContextParameters answer = new SSLContextParameters();
+        answer.setSecureSocketProtocol("TLSv1.2");
+        return answer;
+    }
+
+    @Test
     void testStartWithoutSslContextParameters() throws Exception {
         // https=true (the default) without sslContextParameters uses the default SSL context of the JVM
         Producer producer = context.getEndpoint("splunk-hec:localhost:8088?token=" + TOKEN).createProducer();

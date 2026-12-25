@@ -53,6 +53,7 @@ public class Jt400EndpointConfigurer extends PropertyConfigurerSupport implement
         case "messageAction": target.getConfiguration().setMessageAction(property(camelContext, org.apache.camel.component.jt400.Jt400Configuration.MessageAction.class, value)); return true;
         case "outputfieldsidx":
         case "outputFieldsIdx": target.getConfiguration().setOutputFieldsIdx(property(camelContext, java.lang.String.class, value)); return true;
+        case "password": target.getConfiguration().setPassword(property(camelContext, java.lang.String.class, value)); return true;
         case "pollstrategy":
         case "pollStrategy": target.setPollStrategy(property(camelContext, org.apache.camel.spi.PollingConsumerPollStrategy.class, value)); return true;
         case "procedurename":
@@ -83,6 +84,8 @@ public class Jt400EndpointConfigurer extends PropertyConfigurerSupport implement
         case "timeUnit": target.setTimeUnit(property(camelContext, java.util.concurrent.TimeUnit.class, value)); return true;
         case "usefixeddelay":
         case "useFixedDelay": target.setUseFixedDelay(property(camelContext, boolean.class, value)); return true;
+        case "userid":
+        case "userID": target.getConfiguration().setUserID(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
     }
@@ -123,6 +126,7 @@ public class Jt400EndpointConfigurer extends PropertyConfigurerSupport implement
         case "messageAction": return org.apache.camel.component.jt400.Jt400Configuration.MessageAction.class;
         case "outputfieldsidx":
         case "outputFieldsIdx": return java.lang.String.class;
+        case "password": return java.lang.String.class;
         case "pollstrategy":
         case "pollStrategy": return org.apache.camel.spi.PollingConsumerPollStrategy.class;
         case "procedurename":
@@ -153,6 +157,8 @@ public class Jt400EndpointConfigurer extends PropertyConfigurerSupport implement
         case "timeUnit": return java.util.concurrent.TimeUnit.class;
         case "usefixeddelay":
         case "useFixedDelay": return boolean.class;
+        case "userid":
+        case "userID": return java.lang.String.class;
         default: return null;
         }
     }
@@ -194,6 +200,7 @@ public class Jt400EndpointConfigurer extends PropertyConfigurerSupport implement
         case "messageAction": return target.getConfiguration().getMessageAction();
         case "outputfieldsidx":
         case "outputFieldsIdx": return target.getConfiguration().getOutputFieldsIdx();
+        case "password": return target.getConfiguration().getPassword();
         case "pollstrategy":
         case "pollStrategy": return target.getPollStrategy();
         case "procedurename":
@@ -224,6 +231,8 @@ public class Jt400EndpointConfigurer extends PropertyConfigurerSupport implement
         case "timeUnit": return target.getTimeUnit();
         case "usefixeddelay":
         case "useFixedDelay": return target.isUseFixedDelay();
+        case "userid":
+        case "userID": return target.getConfiguration().getUserID();
         default: return null;
         }
     }

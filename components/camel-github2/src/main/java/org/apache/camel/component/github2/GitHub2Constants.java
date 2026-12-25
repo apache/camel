@@ -31,12 +31,14 @@ public interface GitHub2Constants {
               javaType = "org.kohsuke.github.GHPullRequest or Integer")
     String GITHUB_PULLREQUEST = "CamelGitHubPullRequest";
     /**
-     * The id of a comment to reply to. Not used: the pullRequestComment producer always adds a new comment to the
-     * conversation of the pull request.
+     * The id of a review comment (a comment on the code) of the pull request to reply to. When it is set, the
+     * pullRequestComment producer replies to that review comment; otherwise it adds a comment to the conversation of
+     * the pull request.
      */
     @Metadata(label = "producer",
-              description = "The id of a comment to reply to. Not used: the pullRequestComment producer always adds a"
-                            + " new comment to the conversation of the pull request.",
+              description = "The id of a review comment (a comment on the code) of the pull request to reply to. When"
+                            + " it is set, the pullRequestComment producer replies to that review comment; otherwise it"
+                            + " adds a comment to the conversation of the pull request.",
               javaType = "Long")
     String GITHUB_INRESPONSETO = "CamelGitHubInResponseTo";
     /**
@@ -102,6 +104,6 @@ public interface GitHub2Constants {
     @Metadata(label = "consumer",
               description = "The org.kohsuke.github.GHEventInfo of the event, with its actor, repository and creation"
                             + " time; getPayload(Class) gives the payload of the event.",
-              javaType = "org.kohsuke.github.GHEventPayload")
+              javaType = "org.kohsuke.github.GHEventInfo")
     String GITHUB_EVENT_PAYLOAD = "CamelGitHubEventPayload";
 }

@@ -614,6 +614,21 @@ Output:
 
 TIP: When all input files share the same extension (e.g., `.yaml`), the target format defaults to the other DSL (XML) and vice versa.
 
+=== Writing to files
+
+With `--output` the routes are written to a file, or to a directory with one file per route file, instead of being
+printed. Each file written is listed with the file it is transformed from, and a file that was there before is
+overwritten:
+
+[source,bash]
+----
+$ camel transform route --format=xml --output=xml route.yaml orders.yaml
+Transformed: route.yaml -> xml/route.xml
+Transformed: orders.yaml -> xml/orders.xml (overwritten)
+----
+
+Use `--output=clipboard` to copy the routes into the clipboard.
+
 === Transforming Java routes
 
 Java DSL routes are transformed to YAML or XML the same way:

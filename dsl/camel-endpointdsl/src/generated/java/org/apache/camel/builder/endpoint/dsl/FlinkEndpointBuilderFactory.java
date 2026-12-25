@@ -138,11 +138,11 @@ public interface FlinkEndpointBuilderFactory {
         /**
          * The checkpointing mode: EXACTLY_ONCE, or AT_LEAST_ONCE (lower
          * latency, but records can be processed more than once after a
-         * recovery). When not set, Flink uses EXACTLY_ONCE. An invalid value is
-         * logged and ignored. Only applies when checkpointInterval is set. Only
-         * for the datastream endpoint type; set on the
-         * StreamExecutionEnvironment of the DataStream when the first message
-         * is processed.
+         * recovery). When not set, Flink uses EXACTLY_ONCE. An invalid value
+         * fails the start of the endpoint. Only applies when checkpointInterval
+         * is set. Only for the datastream endpoint type; set on the
+         * StreamExecutionEnvironment of a DataStream when the first message
+         * with that environment is processed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -157,12 +157,13 @@ public interface FlinkEndpointBuilderFactory {
         }
         /**
          * The interval in milliseconds between checkpoints. A value of 10 or
-         * more enables checkpointing, a value from 1 to 9 fails, and 0 or a
-         * negative value leaves checkpointing as the environment has it.
-         * checkpointingMode, checkpointTimeout and minPauseBetweenCheckpoints
-         * apply only when checkpointing is enabled by this option. Only for the
-         * datastream endpoint type; set on the StreamExecutionEnvironment of
-         * the DataStream when the first message is processed.
+         * more enables checkpointing, a value from 1 to 9 fails the start of
+         * the endpoint, and 0 or a negative value leaves checkpointing as the
+         * environment has it. checkpointingMode, checkpointTimeout and
+         * minPauseBetweenCheckpoints apply only when checkpointing is enabled
+         * by this option. Only for the datastream endpoint type; set on the
+         * StreamExecutionEnvironment of a DataStream when the first message
+         * with that environment is processed.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -177,12 +178,13 @@ public interface FlinkEndpointBuilderFactory {
         }
         /**
          * The interval in milliseconds between checkpoints. A value of 10 or
-         * more enables checkpointing, a value from 1 to 9 fails, and 0 or a
-         * negative value leaves checkpointing as the environment has it.
-         * checkpointingMode, checkpointTimeout and minPauseBetweenCheckpoints
-         * apply only when checkpointing is enabled by this option. Only for the
-         * datastream endpoint type; set on the StreamExecutionEnvironment of
-         * the DataStream when the first message is processed.
+         * more enables checkpointing, a value from 1 to 9 fails the start of
+         * the endpoint, and 0 or a negative value leaves checkpointing as the
+         * environment has it. checkpointingMode, checkpointTimeout and
+         * minPauseBetweenCheckpoints apply only when checkpointing is enabled
+         * by this option. Only for the datastream endpoint type; set on the
+         * StreamExecutionEnvironment of a DataStream when the first message
+         * with that environment is processed.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -197,10 +199,11 @@ public interface FlinkEndpointBuilderFactory {
         }
         /**
          * The time in milliseconds after which a checkpoint in progress is
-         * discarded, at least 10. When not set, Flink uses 10 minutes. Only
-         * applies when checkpointInterval is set. Only for the datastream
-         * endpoint type; set on the StreamExecutionEnvironment of the
-         * DataStream when the first message is processed.
+         * discarded, at least 10 (a lower value fails the start of the
+         * endpoint). When not set, Flink uses 10 minutes. Only applies when
+         * checkpointInterval is set. Only for the datastream endpoint type; set
+         * on the StreamExecutionEnvironment of a DataStream when the first
+         * message with that environment is processed.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -215,10 +218,11 @@ public interface FlinkEndpointBuilderFactory {
         }
         /**
          * The time in milliseconds after which a checkpoint in progress is
-         * discarded, at least 10. When not set, Flink uses 10 minutes. Only
-         * applies when checkpointInterval is set. Only for the datastream
-         * endpoint type; set on the StreamExecutionEnvironment of the
-         * DataStream when the first message is processed.
+         * discarded, at least 10 (a lower value fails the start of the
+         * endpoint). When not set, Flink uses 10 minutes. Only applies when
+         * checkpointInterval is set. Only for the datastream endpoint type; set
+         * on the StreamExecutionEnvironment of a DataStream when the first
+         * message with that environment is processed.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -235,9 +239,9 @@ public interface FlinkEndpointBuilderFactory {
          * The runtime execution mode of the job: STREAMING, BATCH (for bounded
          * streams) or AUTOMATIC (BATCH when all sources are bounded). When not
          * set, the environment keeps its own mode, STREAMING by default. An
-         * invalid value is logged and ignored. Only for the datastream endpoint
-         * type; set on the StreamExecutionEnvironment of the DataStream when
-         * the first message is processed.
+         * invalid value fails the start of the endpoint. Only for the
+         * datastream endpoint type; set on the StreamExecutionEnvironment of a
+         * DataStream when the first message with that environment is processed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -251,9 +255,12 @@ public interface FlinkEndpointBuilderFactory {
             return this;
         }
         /**
-         * A name for the Flink job. The component does not use this option: the
-         * dataStreamCallback names the job when it calls execute(jobName) on
-         * the StreamExecutionEnvironment.
+         * The name of the Flink job when the dataStreamCallback calls execute()
+         * without a name on the StreamExecutionEnvironment (set as its
+         * pipeline.name configuration); a name given to execute(jobName) takes
+         * precedence. Only for the datastream endpoint type; set on the
+         * StreamExecutionEnvironment of a DataStream when the first message
+         * with that environment is processed.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -313,11 +320,12 @@ public interface FlinkEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum parallelism of the job, from 1 to 32768: the upper limit
-         * for rescaling and the number of key groups of keyed state. When not
-         * set, Flink derives it from the parallelism (at least 128). Only for
-         * the datastream endpoint type; set on the StreamExecutionEnvironment
-         * of the DataStream when the first message is processed.
+         * The maximum parallelism of the job, from 1 to 32768 (another value
+         * fails the start of the endpoint): the upper limit for rescaling and
+         * the number of key groups of keyed state. When not set, Flink derives
+         * it from the parallelism (at least 128). Only for the datastream
+         * endpoint type; set on the StreamExecutionEnvironment of a DataStream
+         * when the first message with that environment is processed.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -331,11 +339,12 @@ public interface FlinkEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum parallelism of the job, from 1 to 32768: the upper limit
-         * for rescaling and the number of key groups of keyed state. When not
-         * set, Flink derives it from the parallelism (at least 128). Only for
-         * the datastream endpoint type; set on the StreamExecutionEnvironment
-         * of the DataStream when the first message is processed.
+         * The maximum parallelism of the job, from 1 to 32768 (another value
+         * fails the start of the endpoint): the upper limit for rescaling and
+         * the number of key groups of keyed state. When not set, Flink derives
+         * it from the parallelism (at least 128). Only for the datastream
+         * endpoint type; set on the StreamExecutionEnvironment of a DataStream
+         * when the first message with that environment is processed.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -351,10 +360,11 @@ public interface FlinkEndpointBuilderFactory {
         }
         /**
          * The minimum time in milliseconds between the end of a checkpoint and
-         * the start of the next one, 0 or more. When not set, Flink uses 0.
-         * Only applies when checkpointInterval is set. Only for the datastream
-         * endpoint type; set on the StreamExecutionEnvironment of the
-         * DataStream when the first message is processed.
+         * the start of the next one, 0 or more (a negative value fails the
+         * start of the endpoint). When not set, Flink uses 0. Only applies when
+         * checkpointInterval is set. Only for the datastream endpoint type; set
+         * on the StreamExecutionEnvironment of a DataStream when the first
+         * message with that environment is processed.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -369,10 +379,11 @@ public interface FlinkEndpointBuilderFactory {
         }
         /**
          * The minimum time in milliseconds between the end of a checkpoint and
-         * the start of the next one, 0 or more. When not set, Flink uses 0.
-         * Only applies when checkpointInterval is set. Only for the datastream
-         * endpoint type; set on the StreamExecutionEnvironment of the
-         * DataStream when the first message is processed.
+         * the start of the next one, 0 or more (a negative value fails the
+         * start of the endpoint). When not set, Flink uses 0. Only applies when
+         * checkpointInterval is set. Only for the datastream endpoint type; set
+         * on the StreamExecutionEnvironment of a DataStream when the first
+         * message with that environment is processed.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -387,10 +398,11 @@ public interface FlinkEndpointBuilderFactory {
         }
         /**
          * The default parallelism of the operators of the job: at least 1, or
-         * -1 for the default of the Flink configuration. When not set, the
-         * environment keeps its own parallelism. Only for the datastream
-         * endpoint type; set on the StreamExecutionEnvironment of the
-         * DataStream when the first message is processed.
+         * -1 for the default of the Flink configuration; another value fails
+         * the start of the endpoint. When not set, the environment keeps its
+         * own parallelism. Only for the datastream endpoint type; set on the
+         * StreamExecutionEnvironment of a DataStream when the first message
+         * with that environment is processed.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -405,10 +417,11 @@ public interface FlinkEndpointBuilderFactory {
         }
         /**
          * The default parallelism of the operators of the job: at least 1, or
-         * -1 for the default of the Flink configuration. When not set, the
-         * environment keeps its own parallelism. Only for the datastream
-         * endpoint type; set on the StreamExecutionEnvironment of the
-         * DataStream when the first message is processed.
+         * -1 for the default of the Flink configuration; another value fails
+         * the start of the endpoint. When not set, the environment keeps its
+         * own parallelism. Only for the datastream endpoint type; set on the
+         * StreamExecutionEnvironment of a DataStream when the first message
+         * with that environment is processed.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.

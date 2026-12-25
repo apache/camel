@@ -30,8 +30,12 @@ import org.apache.camel.component.github2.event.GitHub2EventFetchStrategy;
 import org.kohsuke.github.GHEventInfo;
 import org.kohsuke.github.GHRepository;
 import org.kohsuke.github.PagedIterable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class EventsConsumer extends AbstractGitHub2Consumer {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EventsConsumer.class);
 
     private final GitHub2EventFetchStrategy eventFetchStrategy;
     private long lastEventId;
@@ -45,6 +49,22 @@ public class EventsConsumer extends AbstractGitHub2Consumer {
         } else {
             this.eventFetchStrategy = new DefaultGitHub2EventFetchStrategy();
         }
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        // start from clean, and index before super.doStart() starts the scheduler, so no poll runs before the index
+        lastEventId = 0;
+        if (!getEndpoint().isStartFromBeginning()) {
+            // skip the events that already exist: only the events that arrive after the start are routed
+            LOG.info("GitHub EventsConsumer: Indexing current events...");
+            for (GHEventInfo event : eventFetchStrategy.fetchEvents(getRepository())) {
+                if (event.getId() > lastEventId) {
+                    lastEventId = event.getId();
+                }
+            }
+        }
+        super.doStart();
     }
 
     @Override

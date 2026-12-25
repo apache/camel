@@ -88,7 +88,9 @@ public class DeploymentProcessor extends AbstractBaseProcessor {
             }
         } else {
             exchange.getMessage().setHeader(CamundaConstants.ERROR_MESSAGE, resultMessage.getErrorMessage());
-            exchange.getMessage().setHeader(CamundaConstants.ERROR_CODE, resultMessage.getErrorCode());
+            if (resultMessage.getErrorCode() != null) {
+                exchange.getMessage().setHeader(CamundaConstants.ERROR_CODE, resultMessage.getErrorCode());
+            }
         }
         failIfNotSuccess(exchange, resultMessage);
     }
