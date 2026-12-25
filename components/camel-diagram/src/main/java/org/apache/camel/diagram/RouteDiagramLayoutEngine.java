@@ -37,7 +37,8 @@ public class RouteDiagramLayoutEngine {
     public static final int V_GAP = 40 * SCALE;
     public static final int PADDING = 30 * SCALE;
     public static final int SCOPE_BOX_PAD = 14 * SCALE;
-    private static final int LABEL_OFFSET = 24 * SCALE;
+    // the room for the label of a route above its steps
+    static final int LABEL_OFFSET = 24 * SCALE;
     private static final int MAX_WRAP_LINES = 3;
     public static final int DEFAULT_FONT_SIZE = 12;
     public static final int DEFAULT_BOX_WIDTH = 180;

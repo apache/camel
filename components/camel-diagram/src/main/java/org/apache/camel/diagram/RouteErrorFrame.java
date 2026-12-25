@@ -153,7 +153,8 @@ public record RouteErrorFrame(int topY, int bottomY, List<String> lines) {
      * does, its steps and the steps of its error handling placed on the rows of the density: a text diagram zooms out
      * with the error frame.
      *
-     * @param density the zoom level of a text diagram; an image is laid out detailed
+     * @param density the zoom level of a text diagram; an image is laid out at the density of the engine
+     *                ({@link RouteDiagramLayoutEngine#setDensity}), with {@link RouteDensity#DETAILED} here
      */
     public static LayoutRoute layout(
             RouteDiagramLayoutEngine engine, RouteInfo route, int startY, boolean errors, Set<String> highlighted,
@@ -216,8 +217,11 @@ public record RouteErrorFrame(int topY, int bottomY, List<String> lines) {
         if (blocks.isEmpty() && lines.isEmpty()) {
             return null;
         }
-        int top = lr.maxY + 2 * rowHeight;
-        int y = top + (lines.size() + 1) * rowHeight;
+        // an image zoomed out: the space of its steps around the frame, and no room for the label above each block
+        boolean zoomedImage = engine.isCardStyle() && engine.getDensity() != RouteDensity.DETAILED;
+        int space = zoomedImage ? Math.max(RouteDiagramLayoutEngine.gap(engine.getDensity()), rowHeight) : 2 * rowHeight;
+        int top = lr.maxY + space;
+        int y = top + (lines.size() + 1) * rowHeight - (zoomedImage ? RouteDiagramLayoutEngine.LABEL_OFFSET : 0);
         for (RouteInfo block : blocks) {
             LayoutRoute b = engine.layoutRoute(block, y);
             density.apply(b);
@@ -225,7 +229,7 @@ public record RouteErrorFrame(int topY, int bottomY, List<String> lines) {
             lr.maxX = Math.max(lr.maxX, b.maxX);
             // the body types of a block are drawn with those of the route
             lr.bodyTypes |= b.bodyTypes;
-            y = b.maxY + 2 * rowHeight;
+            y = b.maxY + space;
         }
         RouteErrorFrame frame = new RouteErrorFrame(top, y, lines);
         lr.maxY = y + rowHeight;

@@ -172,6 +172,29 @@ class RouteDiagramImageTest {
     }
 
     @Test
+    void theErrorFrameIsAsCloseAsTheSteps() {
+        RouteInfo route = straight();
+        route.nodes.add(RouteDiagramTextTest.step("onException", "onException1", null, 1));
+        route.nodes.add(RouteDiagramTextTest.step("log", "log2", null, 2));
+        int rowHeight = RouteDiagramRenderer.rowHeight(12);
+        for (RouteDensity density : List.of(RouteDensity.COMPACT, RouteDensity.BARE, RouteDensity.OVERVIEW)) {
+            RouteDiagramLayoutEngine engine = new RouteDiagramLayoutEngine(180, 12, NodeLabelMode.CODE);
+            engine.setCardStyle(true);
+            engine.setDensity(density);
+            LayoutRoute lr = RouteErrorFrame.layout(engine, route, PADDING, true, null, List.of(), LineStyle.TEXT,
+                    rowHeight, RouteDensity.DETAILED);
+            int stepsBottom = lr.nodes.stream().filter(n -> "to1".equals(n.id)).mapToInt(n -> n.y + n.height)
+                    .findFirst().orElseThrow();
+            int onException = lr.nodes.stream().filter(n -> "onException1".equals(n.id)).mapToInt(n -> n.y)
+                    .findFirst().orElseThrow();
+            // the gap of the steps above the frame, and the steps of the block a row below its lines (none here)
+            int space = Math.max(RouteDiagramLayoutEngine.gap(density), rowHeight);
+            assertThat(lr.errorFrame.topY() - stepsBottom).as(density.name()).isEqualTo(space);
+            assertThat(onException - lr.errorFrame.topY()).as(density.name()).isEqualTo(rowHeight);
+        }
+    }
+
+    @Test
     void anUnknownZoom() {
         assertThatThrownBy(() -> image("tiny", 0))
                 .isInstanceOf(IllegalArgumentException.class)
