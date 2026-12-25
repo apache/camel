@@ -5145,3 +5145,10 @@ When the body sent to `camunda:failJob` is still the job of the job worker (a `J
 `formatJSON=true`), `failJob` now sends one retry less than the job has, as the auto-fail of the consumer does. Before,
 it sent retries `0` (or, for the JSON, the retries of the job unchanged), so the job became an incident. Set the new
 `CamelCamundaRetries` header to choose the retries, for example `0` to create an incident right away.
+
+=== camel-flink - an invalid value of a datastream option fails at startup
+
+A `flink` endpoint with an invalid `executionMode` or `checkpointingMode` now fails to start. Before, the value was
+logged at WARN and ignored. The same applies to a `checkpointInterval` from 1 to 9, a `checkpointTimeout` below 10, a
+negative `minPauseBetweenCheckpoints`, a `parallelism` below 1 other than -1, and a `maxParallelism` outside 1 to 32768:
+before, Flink rejected these values when the first message was processed, and every message failed.
