@@ -67,6 +67,10 @@ final class FakeS3Server {
         objects.put(key, content.getBytes(StandardCharsets.UTF_8));
     }
 
+    boolean contains(String key) {
+        return objects.containsKey(key);
+    }
+
     int gets(String key) {
         AtomicInteger n = gets.get(key);
         return n != null ? n.get() : 0;

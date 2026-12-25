@@ -22,6 +22,7 @@ import java.util.Map;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.Constructor;
 import org.yaml.snakeyaml.constructor.CustomClassLoaderConstructor;
 import org.yaml.snakeyaml.introspector.Property;
 import org.yaml.snakeyaml.nodes.NodeTuple;
@@ -47,7 +48,9 @@ public final class YamlHelper {
      * additional classes have been downloaded via Maven for instance when loading a Camel CLI plugin.
      */
     public static Yaml yaml(ClassLoader classLoader) {
-        Representer representer = new Representer(new DumperOptions()) {
+        // the representer and the Yaml share the same dumper options, so the output is as with the default options
+        DumperOptions dumperOptions = new DumperOptions();
+        Representer representer = new Representer(dumperOptions) {
             @Override
             protected NodeTuple representJavaBeanProperty(
                     Object javaBean, Property property, Object propertyValue, Tag customTag) {
@@ -63,9 +66,9 @@ public final class YamlHelper {
         representer.getPropertyUtils().setSkipMissingProperties(true);
 
         if (classLoader != null) {
-            return new Yaml(new CustomClassLoaderConstructor(classLoader, new LoaderOptions()), representer);
+            return new Yaml(new CustomClassLoaderConstructor(classLoader, new LoaderOptions()), representer, dumperOptions);
         }
 
-        return new Yaml(representer);
+        return new Yaml(new Constructor(new LoaderOptions()), representer, dumperOptions);
     }
 }

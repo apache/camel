@@ -92,8 +92,9 @@ public class JpaKeyValueRepository extends ServiceSupport implements KeyValueRep
                             + " JpaTransactionManager is created from the entityManagerFactory.")
     private TransactionStrategy transactionStrategy;
     @Metadata(description = "Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before"
-                            + " each operation. Turn it off if this does not work with your JPA provider, for example with a"
-                            + " RESOURCE_LOCAL persistence unit.",
+                            + " each operation. Turn it off only together with sharedEntityManager=true, for example for a"
+                            + " RESOURCE_LOCAL EntityManagerFactory that was not built by Spring: otherwise the EntityManager"
+                            + " has no transaction.",
               defaultValue = "true")
     private boolean joinTransaction = true;
     @Metadata(description = "Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the"

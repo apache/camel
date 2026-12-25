@@ -180,10 +180,64 @@ expensive operation for a large set of rules and given that the process
 goes through three pipelines
 of http://www.schematron.com/implementation.html[XSLT transformations].
 So if you happen to store the rules in the file system, in the event of
-an update, all you need is to restart the route or the component. No
-harm in storing these rules in the class path though, but you will have
+an update, the endpoint must be started again to compile the changed rules,
+for example by restarting the CamelContext. Restarting a route is not
+enough, as the endpoints of a route keep running when the route stops.
+No harm in storing these rules in the class path though, but you will have
 to build and deploy the component to pick up the changes.
 ====
+
+=== Rules that include other rules
+
+The component does not load the files that the rules include with `sch:include` by itself.
+The XSLT transformer that compiles the rules is hardened, and refuses to load external stylesheets
+(`ACCESS_EXTERNAL_STYLESHEET` is empty), so an include of another file fails unless you resolve it.
+
+To use `sch:include`, set the `uriResolver` option to a custom `javax.xml.transform.URIResolver` bean.
+The component calls it for every URI that is not one of the ISO Schematron stylesheets it ships,
+with the `href` of the include and the location of the rules (a classpath URL or a file URI) as the `base` URI.
+
+The following resolver loads the included files from the classpath folder of the rules:
+
+[source,java]
+----
+public class ClasspathIncludeResolver implements URIResolver {
+
+    private final String folder;
+
+    public ClasspathIncludeResolver(String folder) {
+        this.folder = folder;
+    }
+
+    @Override
+    public Source resolve(String href, String base) throws TransformerException {
+        String name = folder + "/" + href;
+        URL url = ClasspathIncludeResolver.class.getClassLoader().getResource(name);
+        if (url == null) {
+            throw new TransformerException("Included rules not found on the classpath: " + name);
+        }
+        try {
+            return new StreamSource(url.openStream(), url.toExternalForm());
+        } catch (IOException e) {
+            throw new TransformerException(e);
+        }
+    }
+}
+----
+
+Bind it in the registry, and refer to it in the endpoint:
+
+[source,java]
+----
+context.getRegistry().bind("includeResolver", new ClasspathIncludeResolver("sch"));
+
+from("direct:start")
+    .to("schematron:sch/rules-with-include.sch?uriResolver=#includeResolver")
+    .to("mock:result");
+----
+
+When the rules are on the file system, you can instead resolve the `href` against the `base` URI,
+for example with `URI.create(base).resolve(href)`, and return a `StreamSource` for the result.
 
 === Schematron rules and report examples
 

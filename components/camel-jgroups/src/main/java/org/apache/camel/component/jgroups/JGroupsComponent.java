@@ -20,14 +20,19 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.jgroups.JChannel;
+import org.jgroups.Message;
+import org.jgroups.Receiver;
+import org.jgroups.View;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,8 +46,9 @@ public class JGroupsComponent extends DefaultComponent {
 
     @Metadata(description = "A JChannel that the application created, used by all the endpoints of the component instead of"
                             + " a JChannel that each endpoint creates, so channelProperties is not used. A JChannel joins one"
-                            + " cluster: the first endpoint that connects it chooses the cluster name. Camel connects and"
-                            + " disconnects this channel, but does not close it.")
+                            + " cluster: the first endpoint that connects it chooses the cluster name, and an endpoint with"
+                            + " another cluster name fails to start. The consumers of all the endpoints receive the messages"
+                            + " of the channel. Camel connects and disconnects this channel, but does not close it.")
     private JChannel channel;
     @Metadata(description = "The JGroups protocol stack configuration (XML) of the JChannel that each endpoint creates: a"
                             + " file, a URL, or a classpath resource whose name ends with xml. Not used when the channel option"
@@ -82,6 +88,11 @@ public class JGroupsComponent extends DefaultComponent {
     // this component), as several endpoints use such a channel
     private final Map<JChannel, Integer> sharedChannelUsers = new IdentityHashMap<>();
     private final Lock sharedChannelLock = new ReentrantLock();
+    // the consumers of each channel: a JChannel has one receiver, so it gets one that dispatches each message and view
+    // to the consumers of all the endpoints that use the channel (the channel of this component, a channel given to
+    // several endpoints, or the channel of an endpoint that several routes consume from)
+    private final Map<JChannel, DispatchingReceiver> channelReceivers = new IdentityHashMap<>();
+    private final Lock channelReceiversLock = new ReentrantLock();
 
     public JGroupsComponent() {
     }
@@ -102,7 +113,9 @@ public class JGroupsComponent extends DefaultComponent {
     /**
      * A JChannel that the application created, used by all the endpoints of the component instead of a JChannel that
      * each endpoint creates, so channelProperties is not used. A JChannel joins one cluster: the first endpoint that
-     * connects it chooses the cluster name. Camel connects and disconnects this channel, but does not close it.
+     * connects it chooses the cluster name, and an endpoint with another cluster name fails to start. The consumers of
+     * all the endpoints receive the messages of the channel. Camel connects and disconnects this channel, but does not
+     * close it.
      */
     public void setChannel(JChannel channel) {
         this.channel = channel;
@@ -174,9 +187,19 @@ public class JGroupsComponent extends DefaultComponent {
     /**
      * Connects a channel that several endpoints can use, for a producer or a consumer of one of them.
      */
-    void connectSharedChannel(JChannel sharedChannel, String clusterName) throws Exception {
+    void connectSharedChannel(JChannel sharedChannel, String clusterName, String endpointUri) throws Exception {
         sharedChannelLock.lock();
         try {
+            // a JChannel joins one cluster, and JGroups ignores a connect to another cluster name when it is connected
+            String connectedCluster = sharedChannel.isConnected() ? sharedChannel.getClusterName() : null;
+            if (connectedCluster != null && !connectedCluster.equals(clusterName)) {
+                throw new JGroupsException(
+                        "The endpoint " + endpointUri + " cannot join the cluster '" + clusterName
+                                           + "', as its JChannel (the channel option of the component or of the endpoint)"
+                                           + " is connected to the cluster '" + connectedCluster
+                                           + "'. A JChannel joins one cluster: use the same cluster name, or give the"
+                                           + " endpoint another channel.");
+            }
             sharedChannel.connect(clusterName);
             sharedChannelUsers.merge(sharedChannel, 1, Integer::sum);
         } finally {
@@ -205,9 +228,54 @@ public class JGroupsComponent extends DefaultComponent {
         }
     }
 
+    /**
+     * Adds the receiver of a consumer to the receivers of the channel.
+     */
+    void addReceiver(JChannel channel, Receiver receiver) {
+        channelReceiversLock.lock();
+        try {
+            DispatchingReceiver dispatcher = channelReceivers.computeIfAbsent(channel, k -> new DispatchingReceiver());
+            dispatcher.receivers.addIfAbsent(receiver);
+            if (channel.getReceiver() != dispatcher) {
+                channel.setReceiver(dispatcher);
+            }
+        } finally {
+            channelReceiversLock.unlock();
+        }
+    }
+
+    /**
+     * Removes the receiver of a consumer from the receivers of the channel, and the receiver of the channel when it was
+     * the last one.
+     */
+    void removeReceiver(JChannel channel, Receiver receiver) {
+        channelReceiversLock.lock();
+        try {
+            DispatchingReceiver dispatcher = channelReceivers.get(channel);
+            if (dispatcher == null) {
+                return;
+            }
+            dispatcher.receivers.remove(receiver);
+            if (dispatcher.receivers.isEmpty()) {
+                channelReceivers.remove(channel);
+                if (channel.getReceiver() == dispatcher) {
+                    channel.setReceiver(null);
+                }
+            }
+        } finally {
+            channelReceiversLock.unlock();
+        }
+    }
+
     @Override
     protected void doStop() throws Exception {
         super.doStop();
+        channelReceiversLock.lock();
+        try {
+            channelReceivers.clear();
+        } finally {
+            channelReceiversLock.unlock();
+        }
         List<JChannel> connected;
         sharedChannelLock.lock();
         try {
@@ -226,6 +294,44 @@ public class JGroupsComponent extends DefaultComponent {
                 sharedChannel.disconnect();
             } catch (Exception e) {
                 LOG.warn("Error disconnecting the JGroups channel {}: {}", sharedChannel, e.getMessage(), e);
+            }
+        }
+    }
+
+    /**
+     * The receiver of a channel, which passes each message and view to the receivers of all the consumers of the
+     * channel.
+     */
+    private static final class DispatchingReceiver implements Receiver {
+
+        private final CopyOnWriteArrayList<Receiver> receivers = new CopyOnWriteArrayList<>();
+
+        @Override
+        public void receive(Message message) {
+            dispatch(receiver -> receiver.receive(message));
+        }
+
+        @Override
+        public void viewAccepted(View view) {
+            dispatch(receiver -> receiver.viewAccepted(view));
+        }
+
+        private void dispatch(Consumer<Receiver> call) {
+            // a consumer that fails does not keep the message or the view from the other consumers
+            RuntimeException failure = null;
+            for (Receiver receiver : receivers) {
+                try {
+                    call.accept(receiver);
+                } catch (RuntimeException e) {
+                    if (failure == null) {
+                        failure = e;
+                    } else {
+                        failure.addSuppressed(e);
+                    }
+                }
+            }
+            if (failure != null) {
+                throw failure;
             }
         }
     }

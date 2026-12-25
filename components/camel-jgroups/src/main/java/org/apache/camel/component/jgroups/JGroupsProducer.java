@@ -23,6 +23,7 @@ import java.nio.file.Path;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
+import org.apache.camel.NoSuchHeaderException;
 import org.apache.camel.StreamCache;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.support.DefaultProducer;
@@ -83,8 +84,8 @@ public class JGroupsProducer extends DefaultProducer {
         Object body = exchange.getIn().getBody();
         if (body != null) {
             body = toSerializableBody(exchange, body);
-            Address destinationAddress = exchange.getIn().getHeader(JGroupsConstants.HEADER_JGROUPS_DEST, Address.class);
-            Address sourceAddress = exchange.getIn().getHeader(JGroupsConstants.HEADER_JGROUPS_SRC, Address.class);
+            Address destinationAddress = getAddressHeader(exchange, JGroupsConstants.HEADER_JGROUPS_DEST);
+            Address sourceAddress = getAddressHeader(exchange, JGroupsConstants.HEADER_JGROUPS_SRC);
 
             LOG.debug("Posting: {} to cluster: {}", body, clusterName);
             if (destinationAddress != null) {
@@ -99,6 +100,19 @@ public class JGroupsProducer extends DefaultProducer {
         } else {
             LOG.debug("Body is null, cannot post to channel.");
         }
+    }
+
+    private static Address getAddressHeader(Exchange exchange, String name) throws NoSuchHeaderException {
+        Object value = exchange.getIn().getHeader(name);
+        if (value == null) {
+            return null;
+        }
+        Address address = exchange.getContext().getTypeConverter().convertTo(Address.class, exchange, value);
+        if (address == null) {
+            // a header that is not an address must not turn a message to one member into a message to all of them
+            throw new NoSuchHeaderException(exchange, name, Address.class);
+        }
+        return address;
     }
 
     private static Object toSerializableBody(Exchange exchange, Object body) throws InvalidPayloadException {

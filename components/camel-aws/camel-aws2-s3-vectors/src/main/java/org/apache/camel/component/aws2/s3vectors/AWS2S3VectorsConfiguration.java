@@ -157,8 +157,7 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
     @UriParam(label = "consumer",
               description = "The query vector of the similarity search that the consumer runs at each poll, as numbers"
                             + " separated by commas, such as 0.1,0.2,0.3, as many as the dimension of the index. The"
-                            + " consumer skips a value that is not a number, with a warning. If not set, the polls consume"
-                            + " nothing.")
+                            + " consumer fails to start if a value is not a number. If not set, the polls consume nothing.")
     private String consumerQueryVector;
     @UriParam(label = "consumer",
               description = "The metadata filter of the similarity search of the consumer, as a JSON object with "
@@ -497,8 +496,8 @@ public class AWS2S3VectorsConfiguration implements Cloneable, AwsCommonConfigura
 
     /**
      * The query vector of the similarity search that the consumer runs at each poll, as numbers separated by commas,
-     * such as 0.1,0.2,0.3, as many as the dimension of the index. The consumer skips a value that is not a number, with
-     * a warning. If not set, the polls consume nothing.
+     * such as 0.1,0.2,0.3, as many as the dimension of the index. The consumer fails to start if a value is not a
+     * number. If not set, the polls consume nothing.
      */
     public void setConsumerQueryVector(String consumerQueryVector) {
         this.consumerQueryVector = consumerQueryVector;

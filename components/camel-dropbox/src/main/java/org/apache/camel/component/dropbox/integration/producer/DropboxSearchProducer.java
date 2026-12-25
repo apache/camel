@@ -39,6 +39,7 @@ public class DropboxSearchProducer extends DropboxProducer {
         String query = DropboxHelper.getQuery(configuration, exchange);
 
         DropboxConfigurationValidator.validateSearchOp(remotePath);
+        DropboxConfigurationValidator.validateSearchQuery(query);
 
         DropboxSearchResult result = new DropboxAPIFacade(configuration.getClient(), exchange)
                 .search(remotePath, query);

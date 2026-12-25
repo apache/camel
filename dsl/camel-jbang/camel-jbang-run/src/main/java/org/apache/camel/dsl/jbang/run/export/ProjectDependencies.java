@@ -91,9 +91,9 @@ public class ProjectDependencies {
     /**
      * Prepares the request: a single directory as the file is the directory of the files of the integration, and the
      * runtime, the GAV and the versions that the application.properties of that directory configure are set on the
-     * request, when it has none of its own (the versions of the file win). The export directory is the temporary
-     * project, and the runtime is Camel Main when none is set. System properties are not read: the caller sets what
-     * they configure on the request, after the preparation.
+     * request, when it has none of its own; an option given on the command line wins (CAMEL-28004). The export
+     * directory is the temporary project, and the runtime is Camel Main when none is set. System properties are not
+     * read: the caller sets what they configure on the request, after the preparation.
      *
      * @param  request the request, which is completed
      * @return         the base directory of the files of the integration
@@ -126,12 +126,16 @@ public class ProjectDependencies {
                 request.gav = prop.getProperty(GAV);
             }
             // allow configuring versions from profile
-            request.javaVersion = prop.getProperty(JAVA_VERSION, request.javaVersion);
-            request.camelVersion = prop.getProperty(CAMEL_VERSION, request.camelVersion);
-            request.kameletsVersion = prop.getProperty(KAMELETS_VERSION, request.kameletsVersion);
-            request.localKameletDir = prop.getProperty(LOCAL_KAMELET_DIR, request.localKameletDir);
+            request.javaVersion = ProjectExporter.value(request, "java-version", prop, JAVA_VERSION, request.javaVersion);
+            request.camelVersion
+                    = ProjectExporter.value(request, "camel-version", prop, CAMEL_VERSION, request.camelVersion);
+            request.kameletsVersion
+                    = ProjectExporter.value(request, "kamelets-version", prop, KAMELETS_VERSION, request.kameletsVersion);
+            request.localKameletDir = ProjectExporter.value(request, "local-kamelet-dir", prop, LOCAL_KAMELET_DIR,
+                    request.localKameletDir);
             request.quarkusPlatform = QuarkusPlatform.of(prop, request.quarkusPlatform);
-            request.springBootVersion = prop.getProperty(SPRING_BOOT_VERSION, request.springBootVersion);
+            request.springBootVersion = ProjectExporter.value(request, "spring-boot-version", prop, SPRING_BOOT_VERSION,
+                    request.springBootVersion);
         }
 
         // use temporary export dir

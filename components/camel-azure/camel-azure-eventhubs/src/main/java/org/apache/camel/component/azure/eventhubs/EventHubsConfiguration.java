@@ -83,8 +83,7 @@ public class EventHubsConfiguration implements Cloneable {
     private String consumerGroupName = "$Default";
     @UriParam(label = "consumer", defaultValue = "500",
               description = "The number of events that the Event Hubs client receives and queues locally for each"
-                            + " partition, ahead of their processing, from 1 to 8000. Note: the consumer does not"
-                            + " pass this option to its EventProcessorClient, which uses its own default of 500.")
+                            + " partition, ahead of their processing, from 1 to 8000.")
     private int prefetchCount = 500;
     @UriParam(label = "consumer", defaultValue = "BlobCheckpointStore",
               description = "The com.azure.messaging.eventhubs.CheckpointStore in which the EventProcessorClient of the"
@@ -279,8 +278,7 @@ public class EventHubsConfiguration implements Cloneable {
 
     /**
      * The number of events that the Event Hubs client receives and queues locally for each partition, ahead of their
-     * processing, from 1 to 8000. Note: the consumer does not pass this option to its EventProcessorClient, which uses
-     * its own default of 500.
+     * processing, from 1 to 8000.
      */
     public void setPrefetchCount(int prefetchCount) {
         this.prefetchCount = prefetchCount;

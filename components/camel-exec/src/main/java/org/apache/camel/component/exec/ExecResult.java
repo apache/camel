@@ -36,6 +36,8 @@ public class ExecResult implements Serializable {
 
     private final InputStream stderr;
 
+    private final boolean timedOut;
+
     /**
      * Creates a <code>ExecResult</code> instance.
      *
@@ -47,12 +49,28 @@ public class ExecResult implements Serializable {
      * @param exitValue the exit value of the command executable.
      */
     public ExecResult(ExecCommand command, InputStream stdout, InputStream stderr, int exitValue) {
+        this(command, stdout, stderr, exitValue, false);
+    }
+
+    /**
+     * Creates a <code>ExecResult</code> instance.
+     *
+     * @param command   A not-null reference of {@link ExecCommand}, that produced the result.
+     * @param stdout    InputStream with the stdout of the command executable. If there was no stdout, the value must be
+     *                  <code>null</code>.
+     * @param stderr    InputStream with the stderr of the command executable. If there was no stderr, the value must be
+     *                  <code>null</code>.
+     * @param exitValue the exit value of the command executable.
+     * @param timedOut  whether the command did not finish within the timeout and was destroyed.
+     */
+    public ExecResult(ExecCommand command, InputStream stdout, InputStream stderr, int exitValue, boolean timedOut) {
         notNull(command, "command");
         this.command = command;
 
         this.stdout = stdout;
         this.stderr = stderr;
         this.exitValue = exitValue;
+        this.timedOut = timedOut;
     }
 
     /**
@@ -71,6 +89,16 @@ public class ExecResult implements Serializable {
      */
     public int getExitValue() {
         return exitValue;
+    }
+
+    /**
+     * Whether the command did not finish within the timeout and was destroyed. The exit value is then the exit value of
+     * the destroyed process.
+     *
+     * @return <code>true</code> if the command timed out and was destroyed
+     */
+    public boolean isTimedOut() {
+        return timedOut;
     }
 
     /**
