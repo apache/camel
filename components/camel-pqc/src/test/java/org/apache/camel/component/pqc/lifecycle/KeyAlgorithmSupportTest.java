@@ -18,18 +18,23 @@ package org.apache.camel.component.pqc.lifecycle;
 
 import java.nio.file.Path;
 import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.security.Security;
 import java.security.spec.AlgorithmParameterSpec;
 
 import org.apache.camel.component.pqc.PQCKeyEncapsulationAlgorithms;
+import org.apache.camel.component.pqc.PQCParameterSpecResolver;
 import org.apache.camel.component.pqc.PQCSignatureAlgorithms;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -138,5 +143,73 @@ class KeyAlgorithmSupportTest {
         assertNotNull(snovaRotated);
         assertEquals(KeyMetadata.KeyStatus.DEPRECATED, keyManager.getKeyMetadata("fb-snova-1").getStatus());
         assertEquals(KeyMetadata.KeyStatus.ACTIVE, keyManager.getKeyMetadata("fb-snova-2").getStatus());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "MLDSA, ML-DSA-87",
+            "DILITHIUM, ML-DSA-65",
+            "SLHDSA, SLH-DSA-SHAKE-256F",
+            "SPHINCSPLUS, SLH-DSA-SHA2-192F",
+            "FALCON, FALCON-1024",
+            "MAYO, mayo3",
+            "SNOVA, SNOVA_24_5_4_ESK",
+            "MLKEM, ML-KEM-1024",
+            "KYBER, ML-KEM-512",
+            "NTRU, ntruhps4096821",
+            "NTRULPRime, ntrulpr857",
+            "SNTRUPrime, sntrup857",
+            "BIKE, bike192",
+            "HQC, hqc192",
+            "CMCE, mceliece6688128f",
+            "FRODO, frodokem1344shake",
+            "SABER, firesaberkem256r3" })
+    void rotationKeepsTheParameterSetOfTheOldKey(String algorithm, String parameterSet, @TempDir Path tempDir)
+            throws Exception {
+        AlgorithmParameterSpec parameterSpec = PQCParameterSpecResolver.resolve(algorithm, parameterSet);
+
+        InMemoryKeyLifecycleManager inMemory = new InMemoryKeyLifecycleManager();
+        KeyPair oldKey = inMemory.generateKeyPair(algorithm, "old-key", parameterSpec);
+        assertSameParameterSet(oldKey, inMemory.rotateKey("old-key", "new-key", algorithm));
+
+        // an imported private key has no public key
+        KeyPair imported = inMemory.importKey(
+                oldKey.getPrivate().getEncoded(), KeyLifecycleManager.KeyFormat.DER, algorithm);
+        assertNull(imported.getPublic());
+        inMemory.storeKey("imported", imported, new KeyMetadata("imported", algorithm));
+        assertSameParameterSet(oldKey, inMemory.rotateKey("imported", "imported-new", algorithm));
+
+        // a second manager, so the old key is read back from the files as after a restart
+        oldKey = new FileBasedKeyLifecycleManager(tempDir.toString()).generateKeyPair(algorithm, "old-key", parameterSpec);
+        assertSameParameterSet(oldKey,
+                new FileBasedKeyLifecycleManager(tempDir.toString()).rotateKey("old-key", "new-key", algorithm));
+    }
+
+    private static void assertSameParameterSet(KeyPair oldKey, KeyPair newKey) {
+        assertEquals(oldKey.getPublic().getAlgorithm(), newKey.getPublic().getAlgorithm());
+        assertEquals(oldKey.getPublic().getEncoded().length, newKey.getPublic().getEncoded().length);
+        assertNotEquals(oldKey.getPublic(), newKey.getPublic());
+    }
+
+    @Test
+    void rotationFailsWhenTheParameterSetIsUnknown() throws Exception {
+        InMemoryKeyLifecycleManager keyManager = new InMemoryKeyLifecycleManager();
+        KeyPair otherKey = KeyPairGenerator.getInstance("EC").generateKeyPair();
+        keyManager.storeKey("old-key", otherKey, new KeyMetadata("old-key", "MLDSA"));
+
+        assertThrows(IllegalArgumentException.class, () -> keyManager.rotateKey("old-key", "new-key", "MLDSA"));
+
+        assertEquals(KeyMetadata.KeyStatus.ACTIVE, keyManager.getKeyMetadata("old-key").getStatus());
+        assertNull(keyManager.getKeyMetadata("new-key"));
+    }
+
+    @Test
+    void rotationToAnotherAlgorithmUsesItsDefaultParameterSet() throws Exception {
+        InMemoryKeyLifecycleManager keyManager = new InMemoryKeyLifecycleManager();
+        keyManager.generateKeyPair("MLDSA", "old-key", PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-87"));
+
+        KeyPair newKey = keyManager.rotateKey("old-key", "new-key", "SLHDSA");
+
+        assertEquals("SLH-DSA-SHA2-128S", newKey.getPublic().getAlgorithm());
     }
 }
