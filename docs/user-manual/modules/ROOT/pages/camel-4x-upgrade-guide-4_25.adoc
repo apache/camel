@@ -4860,9 +4860,9 @@ also when another constructor has `@Autowired`.
 A custom `org.apache.camel.spi.Injector` can support this by implementing the new
 `newInstance(Class<T> type, Consumer<T> configurer)` method. By default, the bean is configured after it is created.
 
-=== camel-flink - upgraded to Apache Flink 2.3.1
+=== camel-flink - upgraded to Apache Flink 2.4.0
 
-The `camel-flink` component now uses Apache Flink 2.3.1, which no longer includes the DataSet API. The `flink:dataset`
+The `camel-flink` component now uses Apache Flink 2.4.0, which no longer includes the DataSet API. The `flink:dataset`
 endpoint, DataSet callback types, and `dataSet`, `dataSetCallback`, and `collect` options have been removed. The
 `CamelFlinkDataSet` and `CamelFlinkDataSetCallback` headers are also removed, as is the
 `Flinks.createExecutionEnvironment()` helper. Applications using these APIs must migrate to the DataStream API and
@@ -4875,7 +4875,7 @@ including migrating from the legacy `SinkFunction` API to Sink V2 and updating t
 
 `StreamExecutionEnvironment.readTextFile()` is no longer available. Replace it with a `FileSource` and
 `StreamExecutionEnvironment.fromSource()`, and add `org.apache.flink:flink-connector-files` to your application
-dependencies, using Flink 2.3.1; Camel Flink does not include this connector at runtime.
+dependencies, using the same Flink version (2.4.0); Camel Flink does not include this connector at runtime.
 
 Remove `collect=false` from `flink:datastream` URIs. The `collect` option is no longer supported, so leaving it in the
 URI causes an unknown-parameter error.
