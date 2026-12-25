@@ -23,6 +23,7 @@ import org.apache.camel.util.ObjectHelper;
 import twitter4j.Twitter;
 
 @UriParams
+@Deprecated(since = "4.25")
 public class TwitterConfiguration {
 
     @UriParam(label = "consumer", defaultValue = "polling", enums = "polling,direct",

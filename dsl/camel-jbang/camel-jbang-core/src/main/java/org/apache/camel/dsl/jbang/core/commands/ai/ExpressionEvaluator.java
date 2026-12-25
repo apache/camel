@@ -229,7 +229,8 @@ public final class ExpressionEvaluator {
         if ("error".equals(result.getString("status")) && !PARSED_BODY.equals(result.getString("evaluatedIn"))) {
             evaluateOnParsedBody(ctx, r, result, result.getString("error"));
         }
-        addNullAndElvisNotes(ctx, result, r);
+        String unheld = resultTypeNote(ctx, r, result, older == null && ctx.hasProcess());
+        addNullAndElvisNotes(ctx, result, r, unheld);
         addFilterNote(result, lang, expression);
         addXPathHint(result, lang, expression);
         addHints(ctx, r, result);
@@ -540,6 +541,50 @@ public final class ExpressionEvaluator {
     }
 
     /**
+     * That the resultType cannot hold what the expression gives: the type converter answers null when it has no
+     * conversion to it, so an XPath //s:item with the resultType java.util.ArrayList, java.util.Collection or
+     * org.w3c.dom.Node[] is null where org.w3c.dom.NodeList gives the elements. The null was answered with what the
+     * body has, that each step of an XPath needs a prefix for its namespace, which was not true as every prefix was
+     * bound, and a model asked the same XPath again and again (local-model benchmark, q4t, Dec 2026,
+     * transform-order-mapping step 3). The expression is evaluated again without the resultType, where the first one
+     * was, to tell.
+     *
+     * @param  inProcess whether the expression was evaluated in the integration
+     * @return           the note when the expression gave null with a resultType and gives a value without it, else
+     *                   null
+     */
+    private static String resultTypeNote(ToolContext ctx, Request r, JsonObject result, boolean inProcess) {
+        if (r.resultType() == null || r.isPredicate() || !"ok".equals(result.getString("status"))
+                || result.get("result") != null) {
+            return null;
+        }
+        Request without = new Request(
+                r.language(), r.expression(), r.body(), r.headers(), r.variables(), r.predicate(), null, r.options());
+        JsonObject again = new JsonObject();
+        try {
+            if (inProcess) {
+                evaluateInProcess(ctx, without, again);
+            } else {
+                evaluateLocally(ctx, without, again);
+            }
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (!"ok".equals(again.getString("status")) || again.get("result") == null) {
+            return null;
+        }
+        if ("xpath".equals(r.language())) {
+            return "evaluated to null: the expression finds nodes, which the resultType " + r.resultType()
+                   + " cannot hold; org.w3c.dom.NodeList or java.util.List gives the nodes, java.lang.String the text of the first,"
+                   + " and no resultType the nodes as XML";
+        }
+        String type = again.getString("resultClass");
+        String works = type == null || String.class.getName().equals(type) ? "java.lang.String" : type + ", java.lang.String";
+        return "evaluated to null: the resultType " + r.resultType() + " cannot hold what the expression gives"
+               + (type != null ? ", a " + type : "") + "; " + works + " or no resultType gives a value";
+    }
+
+    /**
      * Says that a value is null, and why it may be. An answer that leaves out null fields (the MCP server does) has no
      * result then, which a model read as a form that works: it wrote ${header.offset ?:0} into its SQL, which reads a
      * header named 'offset ?:0' (CAMEL-26401). An elvis operator inside ${...} that the Camel of the evaluation does
@@ -550,6 +595,15 @@ public final class ExpressionEvaluator {
      * body has there instead ({@link #pathNote(Request, JsonObject)}).
      */
     static void addNullAndElvisNotes(ToolContext ctx, JsonObject result, Request r) {
+        addNullAndElvisNotes(ctx, result, r, null);
+    }
+
+    /**
+     * As {@link #addNullAndElvisNotes(ToolContext, JsonObject, Request)}, with the note that the resultType cannot hold
+     * what the expression gives ({@link #resultTypeNote(ToolContext, Request, JsonObject, boolean)}), which says more
+     * than what else can be null.
+     */
+    static void addNullAndElvisNotes(ToolContext ctx, JsonObject result, Request r, String unheld) {
         String path = pathNote(r, result);
         boolean isNull = "ok".equals(result.getString("status")) && result.get("result") == null;
         if (isNull) {
@@ -561,6 +615,7 @@ public final class ExpressionEvaluator {
         String note = sum != null ? sum
                 : elvis != null ? elvis
                 : path != null ? path
+                : isNull && unheld != null ? unheld
                 : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
         String facts = NULL_NOTE.equals(note) && readsBody(r) ? BodyKinds.facts(r.language(), r.body()) : null;
         if (facts != null) {
@@ -973,6 +1028,11 @@ public final class ExpressionEvaluator {
     private static String text(Exchange exchange, Object value, Expression expression) {
         if (value == null) {
             return null;
+        }
+        // the nodes of an XPath as a List show their XML, not [item: null] (CAMEL-28827)
+        String elements = BodyFacts.elementsText(exchange, value);
+        if (elements != null) {
+            return elements;
         }
         String text = exchange.getContext().getTypeConverter().tryConvertTo(String.class, exchange, value);
         if (text == null || BodyFacts.shape(value) == null && BodyFacts.isOnlyToString(value, text)) {

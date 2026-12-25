@@ -14,25 +14,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.flink;
+package org.apache.camel.component.freemarker;
 
-import org.apache.flink.api.java.DataSet;
+import org.apache.camel.builder.RouteBuilder;
 
 /**
- * Void implementation of DataSetCallback for operations that don't return results.
- *
- * @deprecated The DataSet API is deprecated since Flink 1.12. Use the DataStream API with bounded streams instead. See
- *             the Flink migration guide for details on migrating from DataSet to DataStream API. This class will be
- *             maintained for backward compatibility but may be removed in future versions.
+ * The encoding option is used to read a resourceUri with a scheme.
  */
-@Deprecated(since = "4.16.0")
-public abstract class VoidDataSetCallback implements DataSetCallback<Void> {
-
-    public abstract void doOnDataSet(DataSet ds, Object... payloads);
+public class FreemarkerSchemeEncodingTest extends FreemarkerLetterTest {
 
     @Override
-    public Void onDataSet(DataSet ds, Object... payloads) {
-        doOnDataSet(ds, payloads);
-        return null;
+    protected RouteBuilder createRouteBuilder() {
+        return new RouteBuilder() {
+            public void configure() {
+                from("direct:a")
+                        .to("freemarker:classpath:org/apache/camel/component/freemarker/letter-utf16.ftl?encoding=UTF-16")
+                        .to("mock:result");
+            }
+        };
     }
 }
