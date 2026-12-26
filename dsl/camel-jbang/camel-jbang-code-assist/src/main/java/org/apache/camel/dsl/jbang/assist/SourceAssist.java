@@ -62,6 +62,7 @@ import org.apache.camel.util.json.Jsoner;
 public class SourceAssist {
 
     private final AssistProject project;
+    private volatile CitrusAssist citrusAssist;
     private volatile CamelCatalog defaultCatalog;
     private Path rootDir;
 
@@ -121,6 +122,19 @@ public class SourceAssist {
      */
     public SourceAssist(AssistProject project) {
         this.project = project;
+    }
+
+    /**
+     * What a Citrus test is completed and documented with (CAMEL-28887): the test schema and catalog of Citrus, which
+     * camel-jbang-core has. Without it a Citrus test is not completed: it is no route of the YAML DSL.
+     */
+    public void setCitrusAssist(CitrusAssist citrusAssist) {
+        this.citrusAssist = citrusAssist;
+    }
+
+    /** What a Citrus test is completed and documented with, or null. */
+    public CitrusAssist getCitrusAssist() {
+        return citrusAssist;
     }
 
     /**

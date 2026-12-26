@@ -57,6 +57,7 @@ import dev.tamboui.widgets.input.TextAreaState;
 import dev.tamboui.widgets.paragraph.Paragraph;
 import dev.tamboui.widgets.scrollbar.Scrollbar;
 import dev.tamboui.widgets.scrollbar.ScrollbarState;
+import org.apache.camel.dsl.jbang.assist.CitrusYamlContext;
 import org.apache.camel.dsl.jbang.assist.DocEntry;
 import org.apache.camel.dsl.jbang.core.commands.ai.QuickFixes;
 import org.apache.camel.support.LoggerHelper;
@@ -156,6 +157,11 @@ class SourceViewer {
         @Override
         public boolean isCamelYamlFile() {
             return SourceViewer.this.isCamelYamlFile();
+        }
+
+        @Override
+        public boolean isCitrusTest() {
+            return SourceViewer.this.isCitrusTest();
         }
 
         @Override
@@ -888,7 +894,8 @@ class SourceViewer {
             toggleComment(yamlListBlocks);
             return true;
         }
-        if (ke.hasCtrl() && ke.isCharIgnoreCase('r') && (isCamelYamlFile() || completion.routeDsl() != null)) {
+        if (ke.hasCtrl() && ke.isCharIgnoreCase('r')
+                && (isCamelYamlFile() && !isCitrusTest() || completion.routeDsl() != null)) {
             refactor.openRefactorPopup();
             return true;
         }
@@ -1159,6 +1166,14 @@ class SourceViewer {
         return name.endsWith(".yaml") || name.endsWith(".yml");
     }
 
+    /**
+     * Whether the file is a Citrus test (test/orders.citrus.it.yaml): YAML, edited as YAML, but no route; its checks
+     * and completions are those of Citrus (CAMEL-28887).
+     */
+    private boolean isCitrusTest() {
+        return editableFile != null && CitrusYamlContext.isCitrusTest(editableFile.getFileName().toString());
+    }
+
     private void saveEdit() {
         if (!editMode || editableFile == null) {
             return;
@@ -1227,7 +1242,10 @@ class SourceViewer {
 
     /** The kind of the file edited, for its checks. */
     private SourceChecks.Kind kind() {
-        return isCamelYamlFile() ? SourceChecks.Kind.YAML
+        // a Citrus test is checked by the Citrus checks SourceTab gives, not against the YAML DSL schema of Camel,
+        // which would refuse any test: as the checks of a Java route, its problems do not block the save
+        return isCitrusTest() ? SourceChecks.Kind.OTHER
+                : isCamelYamlFile() ? SourceChecks.Kind.YAML
                 : isPropertiesFile() ? SourceChecks.Kind.PROPERTIES
                 : isXmlFile() ? SourceChecks.Kind.XML : SourceChecks.Kind.OTHER;
     }
@@ -1237,7 +1255,8 @@ class SourceViewer {
         if (routeProblems.isEmpty()) {
             notifySave("Saved: " + file.getFileName(), false);
         } else {
-            notifySave("Saved: " + file.getFileName() + " with " + routeProblems.size() + " Camel problem"
+            notifySave("Saved: " + file.getFileName() + " with " + routeProblems.size()
+                       + (isCitrusTest() ? " Citrus problem" : " Camel problem")
                        + (routeProblems.size() > 1 ? "s" : "") + ": " + routeProblems.get(0),
                     true);
         }
@@ -2246,7 +2265,7 @@ class SourceViewer {
             if (canAskAiToFix(editState.cursorRow(), visibleInlineErrors())) {
                 TuiHelper.hint(spans, "Shift+F8", "fix with AI");
             }
-            if (isCamelYamlFile()) {
+            if (isCamelYamlFile() && !isCitrusTest()) {
                 TuiHelper.hint(spans, "Ctrl+R", "refactor");
             }
             return;
