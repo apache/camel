@@ -49,6 +49,7 @@
 ** xref:components::ai-llm-integration-guide.adoc[LLM Integration Guide]
 ** xref:next@components:eips:ai-patterns.adoc[AI Patterns]
 ** xref:governed-ai-agents.adoc[Governed AI Agents]
+** xref:exposing-routes-to-ai-agents.adoc[Exposing Routes to AI Agents]
 ** xref:camel-jbang-mcp.adoc[Camel CLI MCP Server]
 ** xref:camel-jbang-ai.adoc[Camel CLI AI Tools]
 *** xref:camel-jbang-ai-providers.adoc[AI Providers and Local Models]

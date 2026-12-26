@@ -6,7 +6,7 @@ from each section have the details.
 
 See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages.
 
-image::jbang/camel-tui-ai-ways.svg[Four ways to use AI with the Camel TUI: the built-in AI panel, a coding agent in the panel over ACP, your own agent driving the TUI over MCP, and the camel mcp server without the TUI]
+image::jbang/camel-tui-ai-ways.svg["Four ways to use AI with the Camel TUI: the built-in AI panel, a coding agent in the panel over ACP, your own agent driving the TUI over MCP, and the camel mcp server without the TUI"]
 
 == At a glance
 
@@ -56,7 +56,7 @@ tool set to keep prompts short.
 
 Pick this when you want answers inside the TUI with no other tool installed, or when you want to run a local model.
 
-image::jbang/camel-tui-fix-with-ai.gif[A local model fixes a failing route from the AI panel: Shift+F8, the diff, and dev mode reloading the route]
+image::jbang/camel-tui-fix-with-ai.gif["A local model fixes a failing route from the AI panel: Shift+F8, the diff, and dev mode reloading the route"]
 
 * xref:camel-jbang-tui-ai.adoc[Camel TUI AI Panel] -- providers, slash commands, AI project overview, AI log
 * xref:camel-jbang-tui-local-models.adoc[Camel TUI Local Models] -- Ollama, OpenAI-compatible servers, what a question costs
@@ -137,6 +137,9 @@ to the TUI; the agent then has both servers.
 An integration can call an LLM itself, for example with the `openai` or `langchain4j` components. That has nothing
 to do with the ways above, but the TUI shows it: with observability enabled on the integration, *Ctrl+U* in the AI
 panel lists those calls as *integration* next to the panel's own (*TUI ask*).
+
+The other way round, an integration can offer its routes to AI agents as MCP tools, resources and prompts, or as an
+A2A agent; see xref:exposing-routes-to-ai-agents.adoc[Exposing Routes to AI Agents].
 
 == Which one should I pick?
 
