@@ -164,4 +164,37 @@ class AWS2S3ConsumerFileNameTest extends CamelTestSupport {
         assertEquals(403, e.statusCode());
         assertFalse(endpoint.getInProgressRepository().contains("a.txt"), "a.txt is still in progress");
     }
+
+    @Test
+    void pollWithFileNameAndIgnoreBodyStillFailsOnNoSuchBucket() throws Exception {
+        AWS2S3Consumer consumer = startRoute("missing", "&startScheduler=false&fileName=a.txt&ignoreBody=true");
+        AWS2S3Endpoint endpoint = consumer.getEndpoint();
+
+        assertThrows(NoSuchBucketException.class, consumer::poll);
+        assertFalse(endpoint.getInProgressRepository().contains("a.txt"), "a.txt is still in progress");
+        assertEquals(1, s3.headBuckets("missing"));
+    }
+
+    @Test
+    void pollWithFileNameAndIgnoreBodyChecksBucketOnceWhenMissing() throws Exception {
+        AWS2S3Consumer consumer = startRoute("bkt", "&startScheduler=false&fileName=a.txt&ignoreBody=true");
+        AWS2S3Endpoint endpoint = consumer.getEndpoint();
+
+        assertEquals(0, consumer.poll());
+        assertEquals(0, consumer.poll());
+        assertFalse(endpoint.getInProgressRepository().contains("a.txt"), "a.txt is still in progress");
+        assertEquals(1, s3.headBuckets("bkt"));
+    }
+
+    @Test
+    void pollWithFileNameAndIgnoreBodyKeepsEmptyPollWhenHeadBucketIsForbidden() throws Exception {
+        s3.refuseHeadBucket("bkt");
+        AWS2S3Consumer consumer = startRoute("bkt", "&startScheduler=false&fileName=a.txt&ignoreBody=true");
+        AWS2S3Endpoint endpoint = consumer.getEndpoint();
+
+        assertEquals(0, consumer.poll());
+        assertEquals(0, consumer.poll());
+        assertFalse(endpoint.getInProgressRepository().contains("a.txt"), "a.txt is still in progress");
+        assertEquals(1, s3.headBuckets("bkt"));
+    }
 }

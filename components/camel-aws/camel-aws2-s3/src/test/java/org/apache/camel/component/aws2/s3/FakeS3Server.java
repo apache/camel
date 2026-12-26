@@ -48,6 +48,8 @@ final class FakeS3Server {
     private final NavigableMap<String, byte[]> objects = new ConcurrentSkipListMap<>();
     private final Map<String, AtomicInteger> gets = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> heads = new ConcurrentHashMap<>();
+    private final Map<String, AtomicInteger> headBuckets = new ConcurrentHashMap<>();
+    private final Set<String> refusedBuckets = ConcurrentHashMap.newKeySet();
     private final List<String> deletes = new CopyOnWriteArrayList<>();
     private final List<String> copies = new CopyOnWriteArrayList<>();
     private final Set<String> removedWhenListed = ConcurrentHashMap.newKeySet();
@@ -98,6 +100,21 @@ final class FakeS3Server {
 
     void allowGets(String key) {
         refused.remove(key);
+    }
+
+    /**
+     * Every head bucket request for the given bucket is refused with 403 (AccessDenied).
+     */
+    void refuseHeadBucket(String bucketName) {
+        refusedBuckets.add(bucketName);
+    }
+
+    /**
+     * The number of head bucket requests for the given bucket.
+     */
+    int headBuckets(String bucketName) {
+        AtomicInteger n = headBuckets.get(bucketName);
+        return n != null ? n.get() : 0;
     }
 
     /**
@@ -159,8 +176,17 @@ final class FakeS3Server {
         if (key == null) {
             if ("GET".equals(method) && query(http).containsKey("list-type")) {
                 list(http, query(http));
+            } else if ("HEAD".equals(method)) {
+                headBuckets.computeIfAbsent(requestBucket, k -> new AtomicInteger()).incrementAndGet();
+                if (refusedBuckets.contains(requestBucket)) {
+                    respond(http, 403, null, null);
+                } else if (!bucket.equals(requestBucket)) {
+                    respond(http, 404, null, null);
+                } else {
+                    respond(http, 200, null, null);
+                }
             } else {
-                // head bucket, location, ...
+                // location, ...
                 respond(http, 200, null, null);
             }
             return;
@@ -173,7 +199,9 @@ final class FakeS3Server {
         byte[] data = objects.get(key);
         switch (method) {
             case "HEAD" -> {
-                if (refused.contains(key)) {
+                if (!bucket.equals(requestBucket)) {
+                    respond(http, 404, null, null);
+                } else if (refused.contains(key)) {
                     // as S3 does, without an error body
                     refusedGets.computeIfAbsent(key, k -> new AtomicInteger()).incrementAndGet();
                     respond(http, 403, null, null);
