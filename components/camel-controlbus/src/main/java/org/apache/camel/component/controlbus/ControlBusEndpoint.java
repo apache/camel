@@ -73,7 +73,7 @@ public class ControlBusEndpoint extends DefaultEndpoint {
                            + " text and evaluated as an expression of this language on a copy of the exchange, and a result"
                            + " that is not null replaces the message body. The language must be listed in the"
                            + " allowedLanguages option, otherwise the endpoint fails when it is created.",
-             enums = "bean,constant,datasonnet,exchangeProperty,file,groovy,header,hl7terser,java,joor,jq,jsonpath,mvel,python,ref,simple,spel,tokenize,xpath,xquery,xtokenize")
+             enums = "bean,constant,datasonnet,exchangeProperty,file,groovy,header,hl7terser,java,jq,jsonpath,mvel,python,ref,simple,spel,tokenize,xpath,xquery,xtokenize")
     private Language language;
     @UriParam(description = "The id of the route that the route action applies to. The value current means the route that"
                             + " routes the message. Every action needs it, except stats, which gives the statistics of all the"

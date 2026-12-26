@@ -492,6 +492,19 @@ The check for duplicate node ids now also looks at the steps inside a `transacte
 were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of
 another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
 
+=== camel-core - java() of the bean factory DSL uses the java language
+
+The `java(String)` method that creates a bean with a script, such as
+`templateBean("myBean").java("new com.foo.MyBean()")` of a route template, set the script language `joor`. That
+language was removed in Camel 4.23, so the bean failed with `No language could be found for: joor`. It now uses the
+`java` language.
+
+The `joor(String)` method of the same DSL is deprecated: use `java(String)`.
+
+The catalog no longer has the `joor` model, and `joor` is no longer a value of the `languageName` option of the
+xref:components::language-component.adoc[Language] component and of the `language` option of the
+xref:components::controlbus-component.adoc[Control Bus] component. Use `java`.
+
 === camel-core - Saga EIP is a block, and only covers its own steps
 
 The `saga` EIP no longer applies to the entire route. It is now a block, as `circuitBreaker`: only the steps nested in
