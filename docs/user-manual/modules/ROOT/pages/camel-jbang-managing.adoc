@@ -47,7 +47,7 @@ through files in the `~/.camel` directory of your home directory, named after th
 
 The connector only works on the same machine and for the same user. It needs no port and no HTTP server.
 
-image::camel-cli-connector-files.svg[How the Camel CLI reaches a running integration through files in ~/.camel: the CLI connector writes the PID-status.json file every second, which camel ps, get, top and the TUI read; camel cmd writes a PID-action file that the connector reads and answers in a PID-output file; camel stop deletes the PID file, and the integration stops]
+image::camel-cli-connector-files.svg["How the Camel CLI reaches a running integration through files in ~/.camel: the CLI connector writes the PID-status.json file every second, which camel ps, get, top and the TUI read; camel cmd writes a PID-action file that the connector reads and answers in a PID-output file; camel stop deletes the PID file, and the integration stops"]
 
 == Controlling local Camel integrations
 

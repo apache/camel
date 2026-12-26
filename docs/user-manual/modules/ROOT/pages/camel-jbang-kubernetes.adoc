@@ -12,7 +12,7 @@ The `camel kubernetes` commands (or `camel k8s` for short) are provided by the `
 launcher, as the installer script installs it, has the plugin built in, and a Camel CLI installed with JBang adds it the
 first time you run `camel kubernetes`.
 
-image::camel-cli-export-flow.svg[camel kubernetes export turns the route files into a Maven project with Eclipse JKube (pom.xml, src/main/jkube) that builds the image and deploys it to a Kubernetes cluster as a Deployment and a Service; camel kubernetes run does all these steps in one command. Plain camel export makes a project for Camel Main, Spring Boot or Quarkus instead]
+image::camel-cli-export-flow.svg["camel kubernetes export turns the route files into a Maven project with Eclipse JKube (pom.xml, src/main/jkube) that builds the image and deploys it to a Kubernetes cluster as a Deployment and a Service; camel kubernetes run does all these steps in one command. Plain camel export makes a project for Camel Main, Spring Boot or Quarkus instead"]
 
 [cols="2m,3",options="header"]
 |===

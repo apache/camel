@@ -5,7 +5,7 @@ control, built by your CI/CD pipeline, and run on Spring Boot, Quarkus or Camel 
 files into such a project with `camel export`, and the commands that keep the project healthy afterwards: its
 dependencies, plugins, Camel versions and upgrades.
 
-image::camel-cli-export-flow.svg[From prototype to production: camel export turns the files that camel run ran into a Maven project for Camel Main, Spring Boot or Quarkus, which builds into a JAR or a container image; camel kubernetes export makes a Maven project with Eclipse JKube that deploys to a Kubernetes cluster, and camel kubernetes run does all these steps in one command]
+image::camel-cli-export-flow.svg["From prototype to production: camel export turns the files that camel run ran into a Maven project for Camel Main, Spring Boot or Quarkus, which builds into a JAR or a container image; camel kubernetes export makes a Maven project with Eclipse JKube that deploys to a Kubernetes cluster, and camel kubernetes run does all these steps in one command"]
 
 [cols="2m,3",options="header"]
 |===

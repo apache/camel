@@ -267,7 +267,7 @@ Each running integration has the CLI connector, which lets the other commands fi
 terminal: `camel ps`, `camel get`, `camel log`, `camel trace`, `camel cmd` and `camel stop`. The Camel TUI and the
 Camel CLI MCP Server reach the integrations the same way.
 
-image::camel-cli-overview.svg[How the Camel CLI fits together: your route files run with camel run --dev, which downloads the components the routes need and reloads on save; the Camel CLI (camel get, camel cmd), the Camel TUI and the MCP server manage the running integration through its CLI connector; when it works, camel export turns the same files into a Maven project for Camel Main, Spring Boot or Quarkus]
+image::camel-cli-overview.svg["How the Camel CLI fits together: your route files run with camel run --dev, which downloads the components the routes need and reloads on save; the Camel CLI (camel get, camel cmd), the Camel TUI and the MCP server manage the running integration through its CLI connector; when it works, camel export turns the same files into a Maven project for Camel Main, Spring Boot or Quarkus"]
 
 For Spring Boot and Quarkus applications, adding the `camel-cli-connector` dependency lets the
 CLI manage those applications the same way (see
