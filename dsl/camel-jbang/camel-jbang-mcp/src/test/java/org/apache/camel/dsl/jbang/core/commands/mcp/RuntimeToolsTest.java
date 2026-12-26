@@ -93,6 +93,7 @@ class RuntimeToolsTest {
             "  select id, updated_at, last_update from orders where status = 'open' ;\n",
             "(SELECT 1) UNION (SELECT 2)",
             "SELECT name FROM files WHERE name LIKE '50\\%'",
+            "SELECT * FROM orders WHERE created > '2026-01-01T10:00:00' AND total > 1e5 AND id = '3f2a-0b1c'",
             "SHOW TABLES",
             "DESCRIBE orders" })
     void aSingleSelectIsRun(String query) {
@@ -113,6 +114,12 @@ class RuntimeToolsTest {
             "SELECT 1 DROP TABLE t",
             "SELECT 1 SHUTDOWN WITH NOWAIT",
             "SELECT 1 KILL 53",
+            // SQL Server ends a number where the word starts
+            "SELECT 0xTRUNCATE TABLE t",
+            "SELECT 1eUPDATE t SET a = 1",
+            "SELECT 1.eDELETE t",
+            "SELECT .5eDELETE t",
+            "SELECT 0x1FINTO t",
             "SELECT 1 DISABLE TRIGGER audit ON orders",
             // a second statement that one dialect runs and another reads as a comment or a literal
             "SELECT '\\''; TRUNCATE t; -- '",

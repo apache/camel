@@ -66,9 +66,12 @@ public class RuntimeTools {
     /** One statement that starts as a query, with no ; but at its end. */
     private static final Pattern SINGLE_SELECT
             = Pattern.compile("[\\s(]*(?:select|show|describe|desc)\\b[^;]*;?\\s*", Pattern.CASE_INSENSITIVE);
-    /** A word that writes: SELECT INTO, a data change inside a query, or a second statement of SQL Server. */
+    /**
+     * A word that writes: SELECT INTO, a data change inside a query, or a second statement of SQL Server. It also
+     * counts right after a number, as SQL Server reads 0xTRUNCATE as 0x and TRUNCATE.
+     */
     private static final Pattern SQL_WRITE_WORD = Pattern.compile(
-            "(?<![a-z_])(?:into|insert|update|delete|merge|drop|alter|create|truncate|exec|execute|call|grant|revoke|deny"
+            "(?:(?<![a-z_])|(?<![a-z0-9_])[0-9][a-z0-9_.]*)(?:into|insert|update|delete|merge|drop|alter|create|truncate|exec|execute|call|grant|revoke|deny"
                                                                   + "|shutdown|kill|backup|restore|dbcc|reconfigure|disable|enable|writetext|updatetext|receive)"
                                                                   + "(?![a-z0-9_])",
             Pattern.CASE_INSENSITIVE);
