@@ -219,15 +219,8 @@ xref:test-infra.adoc[test infrastructure] for the external systems.
 See xref:integration-test.adoc[Integration Test] for the details and how to master common integration testing
 challenges.
 
-Camel users have found these third-party testing libraries useful for integration testing:
-
-[width="100%",cols="1,4",options="header",]
-|===
-|Name |Description
-|https://citrusframework.org/[Citrus Integration Testing] |Framework for automated integration tests, with a wide
-range of message protocols and data formats.
-|https://citrusframework.org/yaks/[YAKS] |Framework based on Citrus for cloud-native BDD testing on Kubernetes.
-|===
+For integration tests, Camel users often use https://citrusframework.org/[Citrus], a framework for automated
+integration tests with a wide range of message protocols and data formats.
 
 Citrus integrates well with Camel: it can start Camel routes and test infrastructure services, run integrations with
 the Camel CLI, and verify the messages they send. With the xref:camel-jbang-test.adoc[Camel CLI testing plugin] you can
