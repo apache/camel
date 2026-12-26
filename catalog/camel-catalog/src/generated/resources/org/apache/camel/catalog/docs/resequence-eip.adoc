@@ -209,6 +209,8 @@ It compares every other pair of values that both convert to a `Long` by these `L
 So it compares two `NodeList` values with `<id>9</id>` and `<id>10</id>` as the numbers 9 and 10.
 It compares the `String` values `9.5` and `10.5` as texts, and as a text `10.5` is less than `9.5`.
 To order such values as numbers, convert them in the expression, as in `header("price").convertTo(Double.class)`.
+In a batch that mixes numbers with `String` values, the result can depend on the order of arrival.
+So convert the values of such a batch to one number type in the expression.
 
 The default result type of an XPath expression is `NodeList`.
 The batch Resequencer compares two other `NodeList` values by their texts, when both have a text:
