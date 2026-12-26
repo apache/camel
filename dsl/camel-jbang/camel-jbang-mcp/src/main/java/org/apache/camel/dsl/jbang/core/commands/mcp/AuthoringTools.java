@@ -211,7 +211,7 @@ public class AuthoringTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
           description = "Writes the complete content of a file in the project directory. YAML and .properties "
                         + "content is validated first; invalid content is not written and the errors are returned. "
                         + "An integration running in dev mode reloads the change, otherwise restart it with "

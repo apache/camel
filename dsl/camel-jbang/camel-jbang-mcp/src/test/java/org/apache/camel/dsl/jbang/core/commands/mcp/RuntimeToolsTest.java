@@ -23,6 +23,8 @@ import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolCallException;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -67,6 +69,70 @@ class RuntimeToolsTest {
         assertThatThrownBy(() -> tools.camel_runtime_route_control(null, "myRoute", null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("command is required");
+    }
+
+    @Test
+    void routeResumeOnlyStartsAndResumes() {
+        RuntimeTools tools = createTools();
+        for (String command : List.of("stop", "suspend")) {
+            assertThatThrownBy(() -> tools.camel_runtime_route_resume(null, "myRoute", command))
+                    .isInstanceOf(ToolCallException.class)
+                    .hasMessageContaining("Use start or resume");
+        }
+        assertThatThrownBy(() -> tools.camel_runtime_route_resume(null, " ", "start"))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining("routeId is required");
+        assertThatThrownBy(() -> tools.camel_runtime_route_resume(null, "myRoute", null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining("command is required (start, resume)");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "SELECT * FROM orders",
+            "  select id, updated_at, last_update from orders where status = 'open' ;\n",
+            "(SELECT 1) UNION (SELECT 2)",
+            "SELECT name FROM files WHERE name LIKE '50\\%'",
+            "SELECT * FROM orders WHERE created > '2026-01-01T10:00:00' AND total > 1e5 AND id = '3f2a-0b1c'",
+            "SHOW TABLES",
+            "DESCRIBE orders" })
+    void aSingleSelectIsRun(String query) {
+        assertThat(RuntimeTools.isSingleSelect(query)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "UPDATE orders SET status = 'x'",
+            "SELECT 1; DROP TABLE t",
+            "SELECT * INTO backup FROM orders",
+            "SELECT 1INTO t",
+            "WITH d AS (DELETE FROM orders RETURNING *) SELECT * FROM d",
+            "EXPLAIN ANALYZE SELECT 1",
+            "SELECT * FROM FINAL TABLE (INSERT INTO t VALUES (1))",
+            "SELECT * FROM orders FOR UPDATE",
+            // SQL Server needs no ; between two statements
+            "SELECT 1 DROP TABLE t",
+            "SELECT 1 SHUTDOWN WITH NOWAIT",
+            "SELECT 1 KILL 53",
+            // SQL Server ends a number where the word starts
+            "SELECT 0xTRUNCATE TABLE t",
+            "SELECT 1eUPDATE t SET a = 1",
+            "SELECT 1.eDELETE t",
+            "SELECT .5eDELETE t",
+            "SELECT 0x1FINTO t",
+            "SELECT 1 DISABLE TRIGGER audit ON orders",
+            // a second statement that one dialect runs and another reads as a comment or a literal
+            "SELECT '\\''; TRUNCATE t; -- '",
+            "SELECT 1--1; SHUTDOWN",
+            "SELECT $$'$$; SHUTDOWN; --'",
+            "SELECT 1 # '\n; SHUTDOWN; -- '",
+            "/*!DELETE FROM t WHERE id IN (*/ SELECT 1 /*!)*/",
+            "SELECT 1 /*!INTO OUTFILE '/tmp/x'*/" })
+    void anythingElseIsRefusedBeforeItReachesTheApplication(String query) {
+        // with no such process, a statement that is let through fails on the process instead
+        assertThatThrownBy(() -> createTools().camel_runtime_sql_select("no-such-app-28594", query, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining("Use camel_runtime_sql for this statement");
     }
 
     @Test

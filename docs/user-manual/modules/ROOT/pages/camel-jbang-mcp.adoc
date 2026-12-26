@@ -460,7 +460,8 @@ passed as the file name, is answered with the argument the source goes in.
   The file stays inside the directory, and the subdirectories of the file are created (see above). Nobody is
   asked before the write: the MCP client (Claude Code,
   Cursor and the others ask before a tool that is not read-only runs) is where the human sits, and the
-  `read-only` access level of the security layer hides the tool altogether.
+  `read-only` and `read-write` access levels of the security layer hide the tool altogether. It is marked
+  destructive, as it replaces the whole file; `camel_edit_file` is not, and `read-write` offers it.
   With the security layer on, content longer than `camel.mcp.security.max-argument-length` is rejected, never cut,
   and with `camel.mcp.security.redaction.enabled=true` this tool and `camel_edit_file` refuse content containing
   the `+***REDACTED***+` mask that `camel_get_files` shows in place of a secret, so the mask never overwrites it.
@@ -1053,6 +1054,10 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | Control a route: start, stop, suspend, or resume it by route ID. Marked destructive for all four commands, as an
   MCP hint applies to a tool, not to one of its arguments, and stop and suspend take the route's consumer offline.
 
+| `camel_runtime_route_resume`
+| Start a stopped route, or resume a suspended one, by route ID. Not marked destructive, so a client at the
+  `read-write` access level can bring a route back.
+
 | `camel_runtime_route_topology`
 | Get the inter-route topology showing how routes connect to each other and to external endpoints.
   Returns nodes and edges describing the route graph.
@@ -1128,7 +1133,15 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | `camel_runtime_sql`
 | Execute a SQL statement against a DataSource of the running application: columns and rows for a SELECT,
   the update count otherwise. Lets the model look at the data a route reads or writes, or try a statement
-  before putting it in a route. `maxRows` is a number (default 100).
+  before putting it in a route. `maxRows` is a number (default 100). Marked destructive, as a statement can change
+  or drop data.
+
+| `camel_runtime_sql_select`
+| The same for a single SELECT, SHOW or DESCRIBE only, and not marked destructive, so a client at the `read-write`
+  access level can look at the data. A statement with a `;` inside it, `INTO`, or a word that changes data (such as
+  `UPDATE` or `DROP`) is refused, also when it is in a comment or a literal, as databases read those differently. A
+  SELECT can call a function that writes, so the tool is not read-only: use a database user with read access only
+  when the data must not change.
 
 | `camel_runtime_http_endpoints`
 | The HTTP endpoints the application serves (Rest DSL and platform-http): method, path, consumes/produces, route
@@ -1253,7 +1266,7 @@ that changes rules is refused. The list and the report read the chaos console fr
 Adding and changing a rule, loading a scenario, and an experiment are marked destructive: a rule makes messages fail, wait or get lost, and its
 `exception=` can name any exception class. So a client that honours `destructiveHint` asks before it runs them, and
 the `read-write` access level of the security layer (`camel.mcp.security.access-level`) does not offer them, as it does
-not offer `camel_runtime_route_control` or `camel_runtime_sql`; `read-only` offers the list, the report, what to try and the check. Removing
+not offer `camel_runtime_route_control`, `camel_runtime_sql`, `camel_runtime_send` or `camel_write_file`; `read-only` offers the list, the report, what to try and the check. Removing
 and clearing only take faults away, and the report keeps the removed rules, so they are not destructive. `camel ask`
 has the same tools (`chaos_add` and the others), and asks the user before it adds or changes a rule or loads a scenario (showing the rules of the scenario). It asks
 once for an exploration (`chaos_explore_start`), and not again for the experiments in it, as camel-chaos removes their

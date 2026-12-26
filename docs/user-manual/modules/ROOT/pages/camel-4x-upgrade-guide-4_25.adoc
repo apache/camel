@@ -2048,6 +2048,13 @@ and `detectedDependencies`: get them from `camel_dependency_check`.
 `camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and
 `detect_config_drift`.
 
+=== camel-jbang-mcp - camel_write_file is marked destructive
+
+The `camel_write_file` tool of the Camel CLI MCP server replaces a whole file, and is now marked destructive
+(`destructiveHint=true`). An MCP client may ask before it runs it. With the security layer enabled
+(`camel.mcp.security.enabled=true`), the `read-write` access level (`camel.mcp.security.access-level`) no longer offers
+it, only `admin` does. `camel_edit_file` is unchanged, and `read-write` still offers it to change an existing file.
+
 === camel-jbang-mcp - one format for headers and limits, typed arguments
 
 The tools of the Camel CLI MCP server (`camel mcp`) and of `camel ask` now read some arguments in one way. A script or

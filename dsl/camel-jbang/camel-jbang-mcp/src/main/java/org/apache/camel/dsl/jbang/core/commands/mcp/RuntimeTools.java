@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -61,6 +62,19 @@ public class RuntimeTools {
     private static final Set<String> MEMORY_LEAK_COMMANDS = Set.of("start", "stop", "status", "query", "compare");
     private static final int SINGLE_DEFAULT_DURATION = 60;
     private static final int DUAL_DEFAULT_DURATION = 30;
+
+    /** One statement that starts as a query, with no ; but at its end. */
+    private static final Pattern SINGLE_SELECT
+            = Pattern.compile("[\\s(]*(?:select|show|describe|desc)\\b[^;]*;?\\s*", Pattern.CASE_INSENSITIVE);
+    /**
+     * A word that writes: SELECT INTO, a data change inside a query, or a second statement of SQL Server. It also
+     * counts right after a number, as SQL Server reads 0xTRUNCATE as 0x and TRUNCATE.
+     */
+    private static final Pattern SQL_WRITE_WORD = Pattern.compile(
+            "(?:(?<![a-z_])|(?<![a-z0-9_])[0-9][a-z0-9_.]*)(?:into|insert|update|delete|merge|drop|alter|create|truncate|exec|execute|call|grant|revoke|deny"
+                                                                  + "|shutdown|kill|backup|restore|dbcc|reconfigure|disable|enable|writetext|updatetext|receive)"
+                                                                  + "(?![a-z0-9_])",
+            Pattern.CASE_INSENSITIVE);
 
     @Inject
     RuntimeService runtimeService;
@@ -324,7 +338,7 @@ public class RuntimeTools {
     }
 
     // one tool for the four commands, and the hint is per tool: destructive because stop and suspend take the route's
-    // consumer offline (the shared registry, with one tool per command, marks only stop_route destructive)
+    // consumer offline; camel_runtime_route_resume has the two commands that do not
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
           description = "Control a route: start, stop, suspend, or resume it.")
@@ -332,12 +346,7 @@ public class RuntimeTools {
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
             @ToolArg(description = "Route ID to control") String routeId,
             @ToolArg(description = "Command: start, stop, suspend, or resume") String command) {
-        if (routeId == null || routeId.isBlank()) {
-            throw new ToolCallException("routeId is required", null);
-        }
-        if (command == null || command.isBlank()) {
-            throw new ToolCallException("command is required (start, stop, suspend, resume)", null);
-        }
+        requireRouteCommand(routeId, command, "start, stop, suspend, resume");
         // Map the MCP command to the corresponding ToolRegistry tool
         String toolName = switch (command.toLowerCase()) {
             case "start" -> "start_route";
@@ -348,6 +357,36 @@ public class RuntimeTools {
                     "Unknown command: " + command + ". Use start, stop, suspend, or resume.", null);
         };
         return delegateToRegistry(toolName, nameOrPid, Map.of("routeId", routeId));
+    }
+
+    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+          description = """
+                  Bring a route back: start a stopped route, or resume a suspended one. \
+                  camel_runtime_route_control also stops and suspends.""")
+    public JsonObject camel_runtime_route_resume(
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "Route ID to start or resume") String routeId,
+            @ToolArg(description = "Command: start (a stopped route) or resume (a suspended route)") String command) {
+        requireRouteCommand(routeId, command, "start, resume");
+        String toolName = switch (command.toLowerCase(Locale.ROOT)) {
+            case "start" -> "start_route";
+            case "resume" -> "resume_route";
+            default -> throw new ToolCallException(
+                    "Unknown command: " + command + ". Use start or resume; camel_runtime_route_control stops and"
+                                                   + " suspends a route.",
+                    null);
+        };
+        return delegateToRegistry(toolName, nameOrPid, Map.of("routeId", routeId));
+    }
+
+    private static void requireRouteCommand(String routeId, String command, String commands) {
+        if (routeId == null || routeId.isBlank()) {
+            throw new ToolCallException("routeId is required", null);
+        }
+        if (command == null || command.isBlank()) {
+            throw new ToolCallException("command is required (" + commands + ")", null);
+        }
     }
 
     // ---- Data, resilience, metrics and analysis (CAMEL-24867: the rest of the shared runtime registry) ----
@@ -368,6 +407,41 @@ public class RuntimeTools {
             throw new ToolCallException("query is required", null);
         }
         return delegateToRegistry("execute_sql", nameOrPid, sqlArgs(query, datasource, maxRows));
+    }
+
+    // not read-only: a SELECT can call a function that writes, which no check of the text can tell
+    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+          description = """
+                  Query a DataSource of the running Camel application with a single SELECT, SHOW or DESCRIBE statement. \
+                  Returns columns, rows and metadata. Any other statement is refused: camel_runtime_sql runs those.""")
+    public JsonObject camel_runtime_sql_select(
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "The SELECT, SHOW or DESCRIBE statement to execute") String query,
+            @ToolArg(description = "Name of the DataSource bean (auto-detected if only one exists)",
+                     required = false) String datasource,
+            @ToolArg(description = "Maximum number of rows to return (default 100)", required = false) Integer maxRows) {
+        if (query == null || query.isBlank()) {
+            throw new ToolCallException("query is required", null);
+        }
+        if (!isSingleSelect(query)) {
+            throw new ToolCallException(
+                    "Only a single SELECT, SHOW or DESCRIBE is run, without a ; inside it and without INTO or a word"
+                                        + " that changes data (such as UPDATE or DROP), also in a comment or a literal."
+                                        + " Use camel_runtime_sql for this statement.",
+                    null);
+        }
+        return delegateToRegistry("execute_sql", nameOrPid, sqlArgs(query, datasource, maxRows));
+    }
+
+    /**
+     * Whether the text is one SELECT, SHOW or DESCRIBE. The SQL dialects disagree on what is a comment or a literal,
+     * and SQL Server runs two statements without a ; between them, so the text is checked as it stands: a harmless
+     * statement with such a word in a literal is refused rather than a harmful one accepted. It is no proof that
+     * nothing is written, as a SELECT can call a function that does.
+     */
+    static boolean isSingleSelect(String query) {
+        return SINGLE_SELECT.matcher(query).matches() && !SQL_WRITE_WORD.matcher(query).find();
     }
 
     static Map<String, String> sqlArgs(String query, String datasource, Integer maxRows) {
