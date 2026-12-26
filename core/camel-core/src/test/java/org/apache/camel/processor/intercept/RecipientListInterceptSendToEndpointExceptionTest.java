@@ -19,12 +19,14 @@ package org.apache.camel.processor.intercept;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockComponent;
+import org.junit.jupiter.api.Test;
 
 /**
- *
+ * interceptSendToEndpoint with a pattern intercepts the sends of a recipient list with parallel processing.
  */
-public class RecipientListInterceptSendToEndpointException extends ContextTestSupport {
+public class RecipientListInterceptSendToEndpointExceptionTest extends ContextTestSupport {
 
+    @Test
     public void testRoute() throws Exception {
         getMockEndpoint("mock:end").expectedMessageCount(2);
         getMockEndpoint("mock:intercept").expectedMessageCount(3);

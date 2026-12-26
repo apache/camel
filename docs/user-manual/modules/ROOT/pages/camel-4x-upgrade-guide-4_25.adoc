@@ -424,6 +424,14 @@ unchanged.
 The `intercept` is now also kept when a route is created again from its definition, such as when `CamelContext` is
 stopped and started again, or when a route definition is removed and added again. Before, the intercept was lost.
 
+=== camel-core - interceptSendToEndpoint intercepts the sends from onException
+
+The xref:components:eips:intercept.adoc#_using_interceptsendtoendpoint[interceptSendToEndpoint] now also intercepts
+when the steps of an `onException` send to the endpoint, as it does for the other sends to the endpoint. Before, a send
+from `onException` in the same route went to the endpoint without the interceptor, also with
+`skipSendToOriginalEndpoint`. A route that uses `interceptSendToEndpoint` on an endpoint that its `onException` sends
+to, such as a dead letter queue, now runs the interceptor for those sends too.
+
 === camel-core - the breadcrumb is kept on the exchange
 
 When breadcrumbs are enabled (`useBreadcrumb=true`), Camel now also keeps the breadcrumb on the exchange, as the

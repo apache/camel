@@ -39,6 +39,15 @@ public class InterceptSendToEndpointReifier extends ProcessorReifier<InterceptSe
         super(route, (InterceptSendToEndpointDefinition) definition);
     }
 
+    /**
+     * Wraps the endpoints that match the uri, before any output of the route is created. The outputs of a route come in
+     * a fixed order, and onException comes before interceptSendToEndpoint: without this, the endpoints that the steps
+     * of onException send to are resolved before they are wrapped, and are not intercepted.
+     */
+    public void addPattern() {
+        InterceptSendToEndpointManager.getOrCreate(camelContext).addPattern(parseString(definition.getUri()));
+    }
+
     @Override
     public Processor createProcessor() throws Exception {
         // create the before
@@ -82,7 +91,8 @@ public class InterceptSendToEndpointReifier extends ProcessorReifier<InterceptSe
         Predicate predicate = when != null ? when : exchange -> true;
         Processor pipeline = new FilterProcessor(camelContext, predicate, Pipeline.newInstance(camelContext, p, before));
         Interceptor interceptor = new Interceptor(route.getRouteId(), pipeline, after, skip);
-        // the matching endpoints must be wrapped now (before the route resolves its endpoints)
+        // the matching endpoints must be wrapped now (before the route resolves its endpoints); the route reifier
+        // already did so before the outputs that come first, such as onException (see addPattern)
         InterceptSendToEndpointManager.getOrCreate(camelContext).addPattern(matchURI);
         route.addService(new InterceptSendToEndpointService(camelContext, matchURI, interceptor));
 
