@@ -155,6 +155,8 @@ class RuntimeToolsTest {
             // a comment between the name and the parenthesis that ends with a known word
             "SELECT FILE_WRITE/**/('x', '/tmp/x')",
             "SELECT FILE_WRITE -- count\n('x', '/tmp/x')",
+            "SELECT FILE_WRITE // count\n('x', '/tmp/x')",
+            "SELECT FILE_WRITE //,\n('x', '/tmp/x')",
             "SELECT purge # count\n(1)" })
     void aSelectThatCallsAnUnknownFunctionIsNoSingleSelect(String query) {
         // CAMEL-28594: read-write offers this tool, and such a function can write a file or end a session

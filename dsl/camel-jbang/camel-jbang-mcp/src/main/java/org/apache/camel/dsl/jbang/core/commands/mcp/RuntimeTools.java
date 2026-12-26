@@ -75,8 +75,8 @@ public class RuntimeTools {
                                                                   + "|shutdown|kill|backup|restore|dbcc|reconfigure|disable|enable|writetext|updatetext|receive)"
                                                                   + "(?![a-z0-9_])",
             Pattern.CASE_INSENSITIVE);
-    /** Where a comment starts in some dialect. */
-    private static final Pattern SQL_COMMENT = Pattern.compile("--|/\\*|#");
+    /** Where a comment starts in some dialect: // is one in H2, # in MySQL. */
+    private static final Pattern SQL_COMMENT = Pattern.compile("--|/\\*|//|#");
     private static final String SQL_WHITESPACE = " \t\r\n\f";
     /** What can stand before a ( that calls nothing, besides a word. */
     private static final String SQL_OPERATORS = "(,=<>+-*/%|";
