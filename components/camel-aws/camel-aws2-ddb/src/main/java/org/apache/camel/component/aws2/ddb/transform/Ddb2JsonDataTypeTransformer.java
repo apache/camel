@@ -19,6 +19,7 @@ package org.apache.camel.component.aws2.ddb.transform;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
@@ -299,16 +300,31 @@ public class Ddb2JsonDataTypeTransformer extends Transformer {
                     .build();
         }
 
-        if (value instanceof List) {
-            List<?> values = (List<?>) value;
-
+        if (value instanceof List<?> values) {
             if (values.isEmpty()) {
                 return AttributeValue.builder().l(List.of()).build();
-            } else if (values.get(0) instanceof Number) {
-                return AttributeValue.builder().ns(values.stream().map(Object::toString).collect(Collectors.toList())).build();
-            } else {
-                return AttributeValue.builder().ss(values.stream().map(Object::toString).collect(Collectors.toList())).build();
             }
+
+            if (values.stream().allMatch(String.class::isInstance)) {
+                List<String> strings = values.stream()
+                        .map(String.class::cast)
+                        .toList();
+                if (new LinkedHashSet<>(strings).size() == strings.size()) {
+                    return AttributeValue.builder().ss(strings).build();
+                }
+            } else if (values.stream().allMatch(Number.class::isInstance)) {
+                List<String> numbers = values.stream()
+                        .map(Object::toString)
+                        .toList();
+                if (new LinkedHashSet<>(numbers).size() == numbers.size()) {
+                    return AttributeValue.builder().ns(numbers).build();
+                }
+            }
+
+            List<AttributeValue> list = values.stream()
+                    .map(Ddb2JsonDataTypeTransformer::getAttributeValue)
+                    .toList();
+            return AttributeValue.builder().l(list).build();
         }
 
         if (value instanceof Map) {
