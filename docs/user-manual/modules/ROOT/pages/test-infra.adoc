@@ -1,157 +1,23 @@
 = Test Infrastructure
 
-The components in the Camel Test Infra provide utilities to simplify testing with Camel and other systems may interact with it.
+Camel Test Infra is a set of modules (`camel-test-infra-*`) that start the external systems a test needs: message
+brokers, databases, cloud services and more. Most services run in containers with
+https://testcontainers.com/[Testcontainers]; some run embedded or can point to a remote instance.
 
-The test infra is divided in two parts:
+Each service comes in two layers:
 
-* One that offers container provisioning features for all scopes
-* Another that provides container provisioning features for tests.
+[cols="1,3",options="header"]
+|===
+|Layer |What it is
+|Infrastructure service (`MyInfraService`) |Starts and stops the service, and gives its connection details. It does
+not depend on a test framework, so any code can use it. The Camel CLI runs these services with `camel infra run`.
+|Test service (`MyService`) |Extends the infrastructure service with the JUnit Jupiter lifecycle, so a test registers
+it as an extension, and JUnit starts and stops it. A factory (`MyServiceFactory`) creates it.
+|===
 
-== Simulating the Test Infrastructure
+== Using the test infrastructure in tests
 
-One of the first steps when implementing a new test is to identify how to simulate infrastructure required for it to
-run. The test-infra module provides a reusable library of infrastructure that can be used for that purpose. 
-
-In general, the integration test leverages the features provided by the project https://www.testcontainers.org/[TestContainers]
-and uses container images to simulate the environments. Additionally, it may also support running the tests against remote 
-environments as well as, when available, embeddable components. This varies by each component, and it is recommended to 
-check the code for additional details.
-
-=== Writing A New Test Infrastructure Module
-
-[NOTE]
-====
-This section is aimed at Camel maintainers that need to write new test infra components. End users can skip this section.
-====
-
-The test code abstracts the provisioning of test environments behind service classes (i.e.: JMSService, JDBCService,
-etc). The purpose of the service class is to abstract both the type service (i.e.: Kafka, Strimzi, etc.) and
-the location of the service (i.e.: remote, local, embedded, etc). This provides flexibility to test the code under 
-different circumstances (i.e.: using a remote JMS broker or using a local JMS broker running in a container managed by
-TestContainers). It makes it easier to hit edge cases as well as try different operating scenarios (i.e.: higher
-latency, slow backends, etc).
-
-When a container image is not available via TestContainers, tests can provide their own implementation using officially
-available images. The license must be compatible with Apache 2.0. If an official image is not available, a Dockerfile
-to build the service can be provided. The Dockerfile should try to minimize the container size and resource usage
-whenever possible.
-
-The container information must reside in a file named `container.properties` which should contain the container fully qualified
-name:
-
-[source,properties]
-----
-opensearch.container=mirror.gcr.io/opensearchproject/opensearch:2.18.0
-opensearch.container.ppc64le=icr.io/ppc64le-oss/opensearch-ppc64le:2.12.0
-----
-
-The keys must follow the pattern `<name>.properties`. Specific architectures can be added to the key to denote which container
-to be used for each architecture. Currently accepted values are:
-
-* `aarch64`: for Arm
-* `s390x`: for s390x (Linux On Mainframe)
-* `ppc64le`: for 64-bit little ending power
-
-It is also possible to use embeddable components when required, although this usually leads to more code and higher
-maintenance.
-
-NOTE: support for embeddable components may be removed in future versions.
-
-==== Recommended Structure for Test Infrastructure Modules
-
-All classes (service interfaces, container implementations, JUnit extensions, and service factories) are placed under `src/main`.
-This allows the modules to be consumed as regular JAR dependencies without requiring `test-jar` packaging.
-
-===== Main Sources
-
-The service should provide an interface, named after the infrastructure being implemented, and this interface should extend the 
-https://github.com/apache/camel/blob/main/test-infra/camel-test-infra-common/src/main/java/org/apache/camel/test/infra/common/services/InfrastructureService.java[`InfrastructureService`]
-interface.
-
-Ideally, there should be two concrete implementations of the services: one of the remote service (if applicable) and
-another for the container service: 
-
-[source,text]
-----
-              MyService
-                 / \
-                /   \
-               /     \
- MyRemoteService    MyContainerService
-----
-                     
-
-In most cases, a specialized service factory class is responsible for creating the service according to runtime
-parameters and/or other test scenarios constraints. When a service allows different service types or locations to be
-selected, this should be done via command line properties (`-D<property.name>=<value>`). For example, when allowing a
-service to choose between running as a local container or as remote instance, a property in the format
-`<name>.instance.type` should be handled. Additional runtime parameters used in different scenarios, should be handled
-as `<name>.<parameter>`. More complex services may use the builder available through the factory classes to compose 
-the service accordingly.
-
-The https://github.com/apache/camel/blob/main/test-infra/camel-test-infra-common/src/main/java/org/apache/camel/test/infra/common/services/TestService.java[TestService]
-interface can be used to integrate the actual Service implementation with JUnit and its lifecycle.
-The services should try to minimize the test execution time and resource usage when running. As such the JUnit `@BeforeAllCallback` and `@AfterAllCallback`
-should be the preferred extensions whenever possible because they allow the instance of the infrastructure to be static
-throughout the test execution.
-
-[NOTE]
-====
-Bear in mind that, according to the https://docs.junit.org/6.0.3/extensions/registering-extensions.html#registration-programmatic[JUnit 6 Extension]
-model, the time of service initialization may differ depending on whether the service instance is declared as
-static or not in the test class. As such, the code should make no assumptions as to its time of initialization.
-====
-
-==== Registering Properties
-
-All services should register the properties, via `System.setProperty` that allow access to the services. This is required
-to resolve those properties when running tests using the Spring framework. This registration allows the properties
-to be resolved in Spring's XML files. 
-
-This registration is done in the `registerProperties` methods during the service initialization. 
-
-==== Registering Properties Example:
-
-Registering the properties in the concrete service implementation:
-
-._Java-only: registering service properties for test infrastructure_
-[source,java]
-----
-    public void registerProperties() {
-        // MyServiceProperties.MY_SERVICE_HOST is a string with value "my.service.host"
-        System.setProperty(MyServiceProperties.MY_SERVICE_HOST, container.getHost());
-        
-        // MyServiceProperties.MY_SERVICE_PORT is a string with value "my.service.port"
-        System.setProperty(MyServiceProperties.MY_SERVICE_PORT, String.valueOf(container.getServicePort()));
-        
-        // MyServiceProperties.MY_SERVICE_ADDRESS is a string with value "my.service.address"
-        System.setProperty(MyServiceProperties.MY_SERVICE_ADDRESS, getServiceAddress());
-    }
-    
-    public void initialize() {
-        LOG.info("Trying to start the MyService container");
-        container.start();
-
-        registerProperties();
-        LOG.info("MyService instance running at {}", getServiceAddress());
-    }
-----
-
-Then, when referring these properties in Camel routes or Spring XML properties, you may use `{{my.service.host}}`,
-`{{my.service.port}}` and `{{my.service.address}}`.
-
-
-==== Packaging Recommendations
-
-The test infrastructure modules are packaged as regular JAR artifacts. The
-https://github.com/apache/camel/blob/main/test-infra/camel-test-infra-parent[parent pom] should provide all the necessary bits for packaging the test infrastructure.
-
-=== Using The Test Infrastructure in Tests
-
-Using the test infra in a new component test is rather straightforward, similar to using any other reusable component.
-You start by declaring the test infra dependencies in your pom file.
-
-This should be similar to:
+Using a service in a test is like using any other library. First declare the dependency of the service:
 
 [source,xml]
 ----
@@ -164,136 +30,276 @@ This should be similar to:
 </dependency>
 ----
 
-[NOTE]
-====
-On the dependencies above, the dependency version is set to `${project.version}`. This should be adjusted to the
-Camel version when used outside the Camel Core project.
-====
+NOTE: The version is `${project.version}` inside the Camel project. Outside of it, use your Camel version.
 
-On the test class, add a member variable for the service and annotate it with the `@RegisterExtension` to let JUnit manage its lifecycle.
+In the test class, add a static field for the service, and annotate it with `@RegisterExtension` so that JUnit
+manages its lifecycle:
 
 ._Java-only: registering a test infrastructure service as a JUnit extension_
 [source,java]
 ----
 @RegisterExtension
-static MyService service = MyServiceServiceFactory.createSingletonService();
+static MyService service = MyServiceFactory.createSingletonService();
 ----
 
-==== Singleton Services
+=== Singleton services
 
-Most service factories provide a `createSingletonService()` method that returns a JVM-wide singleton instance.
-This is the **recommended** approach for integration tests. The singleton ensures that the Testcontainers service
-(or embedded service) is started only once per JVM and reused across all test classes, rather than starting a
-new container for each test class.
+Most service factories have a `createSingletonService()` method that returns one instance for the whole JVM.
+This is the *recommended* approach for integration tests: the container (or embedded service) starts once per JVM,
+and all test classes reuse it, instead of starting a new container for each test class.
 
 Benefits of singleton services:
 
-* **Faster test execution** — containers start once and are reused, avoiding repeated startup overhead.
-* **Parallel test support** — when running tests in parallel (e.g., with https://github.com/apache/maven-mvnd[mvnd]),
-  singletons prevent multiple test classes from starting conflicting containers on the same ports.
-* **Lower resource usage** — a single container instance serves all test classes instead of each class managing its own.
+* *Faster test execution*: containers start once and are reused, which avoids repeated startup overhead.
+* *Parallel test support*: when tests run in parallel (for example with https://github.com/apache/maven-mvnd[mvnd]),
+  singletons keep several test classes from starting conflicting containers.
+* *Lower resource usage*: one container serves all test classes.
 
-The singleton is backed by a lazy holder idiom and includes a JVM shutdown hook that stops the container when
-the JVM exits. JUnit's `@RegisterExtension` lifecycle calls to `shutdown()` are treated as no-ops on a
-singleton, so the service stays alive across test classes.
+The singleton is created lazily, and a JVM shutdown hook stops the container when the JVM exits. The calls to
+`shutdown()` from the JUnit lifecycle do nothing on a singleton, so the service stays alive across test classes.
 
-[NOTE]
-====
-When using singleton services, tests must be careful about shared state. For example, use unique topic or
-queue names per test class, or clean up data between tests to avoid interference.
-====
+WARNING: Test classes share the state of a singleton service. Use unique topic or queue names per test class (a random
+suffix or a UUID), or clean up the data between tests, so the tests do not interfere with each other.
 
-Use `createService()` only when a test genuinely needs its own isolated service instance (e.g., it reconfigures
-the container in a way that would break other tests).
+Use `createService()` only when a test needs its own service instance, for example when it reconfigures the container
+in a way that would break other tests.
 
-More complex test services can be created using something similar to:
+=== Choosing the type and location of a service
 
-._Java-only: creating a complex test service with builder pattern_
+A service can have several implementations: a local container, a remote instance, an alternative product. A system
+property selects one: `-D<name>.instance.type=<type>`, where `local-<name>-container` is the default and `remote` uses
+a remote instance. A test can map its own implementations with the builder of the factory:
+
+._Java-only: creating a test service with the builder of the factory_
 [source,java]
 ----
 @RegisterExtension
-static MyService service = MyServiceServiceFactory
+static MyService service = MyServiceFactory
     .builder()
-        .addRemoveMapping(MyTestClass::myCustomRemoteService) // this is rarely necessary
-        .addLocalMapping(MyTestClass::staticMethodReturningAService) // sets the handler for -Dmy-service.instance.type=local-myservice-local-container
-        .addMapping("local-alternative-service", MyTestClass::anotherMethodReturningAService) // sets the handler for -Dmy-service.instance.type=local-alternative-service
-    .createService();
+        // handles -Dmyservice.instance.type=local-myservice-container (the default)
+        .addLocalMapping(MyTestClass::staticMethodReturningAService)
+        // handles -Dmyservice.instance.type=remote (rarely needed)
+        .addRemoteMapping(MyTestClass::myCustomRemoteService)
+        // handles -Dmyservice.instance.type=local-alternative-service
+        .addMapping("local-alternative-service", MyTestClass::anotherMethodReturningAService)
+    .build();
 ----
 
-You can use the methods as well as the registered properties to access the test infrastructure services available. 
-When using these properties in Spring XML files, you may use those properties.
+=== Using the connection details
+
+A test gets the connection details from the methods of the service, or from the system properties that the service
+registers when it starts, such as `my.service.host` and `my.service.port`. Camel resolves these properties as
+xref:using-propertyplaceholder.adoc[property placeholders], so a route in the test can use them:
+
+._Java-only: using test infrastructure properties in a Camel route_
+[source,java]
+----
+@Override
+protected RouteBuilder createRouteBuilder() {
+    return new RouteBuilder() {
+        @Override
+        public void configure() {
+            from("direct:put")
+                .to("mycomponent:someoption?host={{my.service.host}}&port={{my.service.port}}");
+        }
+    };
+}
+----
+
+Spring XML files can use them too:
 
 [source,xml]
 ----
 <someSpringXmlElement httpHost="{{my.service.host}}" port="{{my.service.port}}" />
 ----
 
-It's also possible to use these properties in the test code itself. For example, when setting up the test url for the
-Camel component:
+=== Execution ordering
 
-._Java-only: using test infrastructure properties in a Camel route_
-[source,java]
-----
-    protected RouteBuilder createRouteBuilder() throws Exception {
-        return new RouteBuilder() {
-            public void configure() {
-                from("direct:put")
-                    .to("mycomponent:someoption?host={{my.service.host}}&port={{my.service.port}}");
-            }
-        };
-    }
-----
-
-==== Execution Ordering
-
-When combining the different modules of the test infra, you may need to ensure that they execute in the proper order. You can do so by using JUnit's `@Order` annotation.
-
-For instance:
+When you combine several test infra modules, they may have to start in a given order, for example the broker before
+the `CamelContext`. Use JUnit's `@Order` annotation:
 
 ._Java-only: controlling execution order of test extensions_
 [source,java]
 ----
-    @Order(1)
-    @RegisterExtension
-    protected static KafkaService service = KafkaServiceFactory.createSingletonService();
+@Order(1)
+@RegisterExtension
+protected static KafkaService service = KafkaServiceFactory.createSingletonService();
 
-    @Order(2)
-    @RegisterExtension
-    protected static CamelContextExtension contextExtension = new DefaultCamelContextExtension();
+@Order(2)
+@RegisterExtension
+protected static CamelContextExtension contextExtension = new DefaultCamelContextExtension();
 ----
 
-== Container Runtime Support
+== Running services from the Camel CLI
 
-Most of the test infrastructure in this module is based on containers.
-Therefore, they will require a container runtime to run.
-The tests have been written and tested using:
+The same services run from the command line, for development and manual testing, with `camel infra`:
+
+[source,bash]
+----
+camel infra list                  # the services you can run
+camel infra run kafka             # start a service, and print its connection details as JSON
+camel infra run kafka redpanda    # start another implementation of the service
+camel infra ps                    # the services that run
+camel infra stop kafka            # stop a service
+----
+
+`camel infra run --background` starts the service detached from the terminal.
+See xref:camel-jbang-dev-services.adoc[Camel CLI - Dev Services] for the details, and
+xref:jbang-commands/camel-jbang-infra.adoc[camel infra] for all the options.
+
+TIP: The list of services, with their aliases, implementations and versions, is what `camel infra list` shows.
+It is also in the Camel catalog, as `test-infra/metadata.json`.
+
+== Container runtime support
+
+Most services run in containers, so they need a container runtime.
+The services have been written and tested with:
 
 * Docker
 * https://podman.io/[Podman]
 
-=== Podman Support
+=== Podman support
 
-Assuming Podman is properly installed and configured to behave like docker (i.e.: short name resolution, resolving docker.io registry, etc.), the only requirement for using Podman is to export the `DOCKER_HOST` variable before running the tests.
+Podman must be installed and configured to behave like Docker (short name resolution, resolving the `docker.io`
+registry, and so on). Then the only requirement is to export the `DOCKER_HOST` variable before running the tests.
 
 ==== Linux
 
-On most systems that should be similar to the following command: 
+On most systems the command looks like this:
 
 [source,bash]
 ----
 export DOCKER_HOST=unix:///run/user/$UID/podman/podman.sock
 ----
 
-==== OS X and Windows
+==== macOS and Windows
 
-Running the test-infra with Podman on OS X and Windows should work on many cases. However, it requires additional steps and has a few issues. Therefore, it is not recommended at this time.
+Running the test infra with Podman on macOS and Windows works in many cases, but needs additional steps and has a few
+issues. It is not recommended at this time.
 
-== Known Issues and/or Tips
+== Writing a new test infrastructure module
+
+[NOTE]
+====
+This section is for Camel maintainers who write new test infra modules. End users can skip it.
+====
+
+The service classes (such as `JMSService` or `JDBCService`) hide both the type of the service (for example Kafka or
+Strimzi) and its location (remote, local container, embedded). So the same test can run against a remote JMS broker
+or a local broker in a container. This also makes it easier to hit edge cases and try other operating conditions,
+such as higher latency or slow backends.
+
+When Testcontainers has no module for a service, the test infra can use an official image of the service.
+Its license must be compatible with the Apache License 2.0. When there is no official image, provide a Dockerfile to
+build it, and keep the image small and its resource usage low.
+
+The container image goes in a file named `container.properties`, with the fully qualified name of the image:
+
+[source,properties]
+----
+opensearch.container=mirror.gcr.io/opensearchproject/opensearch:2.18.0
+opensearch.container.ppc64le=icr.io/ppc64le-oss/opensearch-ppc64le:2.12.0
+----
+
+The keys follow the pattern `<name>.container`. Add the architecture (the value of the `os.arch` system property) to
+the key to use another image on that architecture:
+
+* `aarch64`: Arm
+* `s390x`: s390x (Linux on mainframe)
+* `ppc64le`: 64-bit little-endian Power
+
+A system property with the same key overrides the value of the file.
+
+TIP: Avoid images from Docker Hub; prefer `mirror.gcr.io` or `quay.io`. The image should be available for `amd64`,
+`ppc64le` and `s390x`, sometimes from another registry (such as `icr.io`). Otherwise disable the tests on those
+architectures with the `skipITs.ppc64le` and `skipITs.s390x` Maven properties.
+
+A service can also be embedded when needed, although this usually means more code and more maintenance.
+
+NOTE: Support for embedded services may be removed in future versions.
+
+=== Recommended structure
+
+All classes (service interfaces, container implementations, JUnit extensions and service factories) go in
+`src/main`, so the modules are regular JAR dependencies, without `test-jar` packaging.
+
+The infrastructure service is an interface named after the service, which extends
+https://github.com/apache/camel/blob/main/test-infra/camel-test-infra-common/src/main/java/org/apache/camel/test/infra/common/services/InfrastructureService.java[`InfrastructureService`].
+Its implementations are annotated with `@InfraService` (with a description and the aliases), so that
+`camel infra` can run them and the build lists them in the catalog.
+
+Ideally, there are two implementations of the service: one for a remote instance (if applicable) and one for the
+container:
+
+[source,text]
+----
+              MyService
+                 / \
+                /   \
+               /     \
+ MyRemoteService    MyContainerService
+----
+
+A service factory creates the service from runtime parameters and the constraints of the test. When a service offers
+several types or locations, select them with system properties (`-D<property.name>=<value>`): `<name>.instance.type`
+for the type, and `<name>.<parameter>` for other parameters. More complex services can use the builder of the factory.
+
+The
+https://github.com/apache/camel/blob/main/test-infra/camel-test-infra-common/src/main/java/org/apache/camel/test/infra/common/services/TestService.java[`TestService`]
+interface ties the service to the JUnit lifecycle. It implements the JUnit `BeforeAllCallback` and `AfterAllCallback`
+extensions, which keep the service running for a whole test class, so tests run faster and use fewer resources.
+Prefer them over the per-test callbacks whenever possible.
+
+[NOTE]
+====
+According to the https://docs.junit.org/6.0.3/extensions/registering-extensions.html#registration-programmatic[JUnit 6 extension]
+model, when a service is initialized depends on whether its field in the test class is static. So the code must make
+no assumption about when it is initialized.
+====
+
+=== Registering properties
+
+Every service registers the properties that give access to it with `System.setProperty`, in its
+`registerProperties` method, while it initializes. Tests that use Spring resolve these properties in their XML files.
+
+._Java-only: registering service properties for test infrastructure_
+[source,java]
+----
+public void registerProperties() {
+    // MyServiceProperties.MY_SERVICE_HOST is a string with value "my.service.host"
+    System.setProperty(MyServiceProperties.MY_SERVICE_HOST, container.getHost());
+
+    // MyServiceProperties.MY_SERVICE_PORT is a string with value "my.service.port"
+    System.setProperty(MyServiceProperties.MY_SERVICE_PORT, String.valueOf(container.getServicePort()));
+
+    // MyServiceProperties.MY_SERVICE_ADDRESS is a string with value "my.service.address"
+    System.setProperty(MyServiceProperties.MY_SERVICE_ADDRESS, getServiceAddress());
+}
+
+public void initialize() {
+    LOG.info("Trying to start the MyService container");
+    container.start();
+
+    registerProperties();
+    LOG.info("MyService instance running at {}", getServiceAddress());
+}
+----
+
+Camel routes and Spring XML files then refer to them as `{{my.service.host}}`, `{{my.service.port}}` and
+`{{my.service.address}}`.
+
+=== Packaging
+
+The test infra modules are packaged as regular JAR artifacts. The
+https://github.com/apache/camel/blob/main/test-infra/camel-test-infra-parent[parent pom] has everything needed to
+package them.
+
+== Known issues and tips
 
 === Multi-architecture support
 
-Some containers don't have images available for all architectures. In this case, it is recommended to:
+Some services have no image for all architectures. In that case:
 
-1. use an alternative image from a reputable source if they provide an image for that architecture.
-2. create a `Dockerfile` and build your own if the system is available on that arch.
-3. disable the tests on that architecture.
+. use an alternative image from a reputable source that has an image for that architecture,
+. or write a `Dockerfile` and build your own image, if the system is available on that architecture,
+. or disable the tests on that architecture.

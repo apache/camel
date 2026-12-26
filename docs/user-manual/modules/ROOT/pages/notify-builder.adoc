@@ -1,17 +1,17 @@
 = Notify Builder
 
-The `NotifyBuilder` is a builder from the `org.apache.camel.builder` package which allows you to build expressions and then test or wait for that condition to occur.
-The expressions are based around notifications about xref:exchange.adoc[Exchange] being routed.
-So what does that mean?
+The `NotifyBuilder` (in the `org.apache.camel.builder` package) lets a test wait until a condition on the routed
+xref:exchange.adoc[exchanges] occurs, such as "five messages have completed" or "a message from `jms:queue:orders`
+failed". It listens to the events that Camel emits while it routes messages, so the routes need no change.
 
-It means that you can build an expressions which can tell you when Camel is finished with routing 5 messages etc.
-You may want to use this when testing a route which you cannot or will not use xref:components::mock-component.adoc[Mocks].
+Use it to test a route as it is, when you cannot or will not add a xref:components::mock-component.adoc[Mock]
+endpoint to it, for example when a third-party API sends the messages into the route.
 
-NOTE: The `NotifyBuilder` is only intended for testing purposes and you can only use this with Java coding.
+NOTE: `NotifyBuilder` is meant for tests, and is only available in Java.
 
-== Basic example using NotifyBuilder
+== Basic example
 
-Suppose we have a very simple route:
+Suppose we have a simple route:
 
 ._Java-only: a simple route for NotifyBuilder demonstration_
 [source,java]
@@ -20,71 +20,118 @@ from("jms:queue:quotes")
     .to("bean:quotes");
 ----
 
-Imagine the route being more complex, and a production ready route.
-
-Now you want to test this route without using mocks or the likes.
-We want to test that it could process a message send to that queue.
-By using the `NotifyBuilder` we can build an expression which expresses when that condition occurred.
+Imagine the route is more complex, and ready for production. You want to test that it processes a message sent to
+the queue, without mocks. With `NotifyBuilder` you express the condition "one message is done", and wait for it:
 
 ._Java-only: basic NotifyBuilder waiting for one message to complete_
 [source,java]
 ----
-NotifyBuilder notify = new NotifyBuilder().whenDone(1).create();
+NotifyBuilder notify = new NotifyBuilder(context).whenDone(1).create();
 
-// now use some API to send a message etc. Maybe you cannot use Camel's ProducerTemplate
-// now we want to wait until the message has been routed and completed
+// send a message with some API, which may not be Camel's ProducerTemplate
 
+// wait until the message has been routed
 boolean done = notify.matches(10, TimeUnit.SECONDS);
-assertTrue("Should be done", done);
+assertTrue(done, "Should be done");
 
-// now maybe use some API to see that the message did as expected
+// now use some API to check that the message did as expected
 ----
 
-This is a very basic example where we configured the `NotifyBuilder`
-to match when any `Exchange` is done.
+This notifier matches when any exchange is done.
 
-The builder has many more methods to set more complex expressions, which even can be stacked using and, or, not operations.
+TIP: Build the notifier, including `create()`, before you send the messages, so it sees all of them.
+
+== Done, completed and failed
+
+`NotifyBuilder` tells three outcomes of an exchange apart, and the names of its methods use them:
+
+[cols="1,4",options="header"]
+|===
+|Outcome |Meaning
+|_Done_ |The exchange is done, whether it completed or failed (`whenDone`).
+|_Completed_ |The exchange completed with success (`whenCompleted`).
+|_Failed_ |The exchange failed, for example an exception was thrown and not handled (`whenFailed`).
+|===
+
+_Received_ (`whenReceived`) comes earlier: a route has received the exchange, and may still be routing it.
+
+TIP: The `when...(number)` methods match _at least_ that number, so more messages still match.
+Use the `whenExactly...` methods when the number must be exact.
 
 == NotifyBuilder API
 
-The `NotifyBuilder` has many methods that allow you to build even more complex expressions.
-The table below list the most commonly used methods.
+Chain the methods to build an expression, and call `create()` at the end.
+The tables list all the public methods of the builder.
 
-[width="100%",cols="1m,4",options="header",]
-|=======================================================================
+=== Which exchanges count
+
+[cols="2m,5",options="header"]
+|===
 |Method |Description
-| from(endpointUri) | Matches only when Exchanges are incoming from that particular endpoint. The endpointUri can be a pattern, which is the same pattern matching used by Intercept.
-| fromRoute(routeId) | Matches only when Exchanges are incoming from that particular route. The routeId can be a pattern, which is the same pattern matching used by Intercept.
-| filter(predicate) | Filters out unwanted Exchanges (only messages passing (true) the predicate is used).
-| wereSentTo(endpointUri) | Matches only when Exchanges has at any point been sent to the given endpoint. The endpointUri can be a pattern, which is the same pattern matching used by Intercept.
-| whenDone(number)| Matches when X number or more messages is done.
-| whenComplete(number) | Matches when X number or more messages is complete.
-| whenFailed(number) | Matches when X number or more messages is failed.
-| whenBodiesDone(bodies) | Matches when the message bodies are done in the same order. This method is non strict which means that it will disregard any additional done messages.
-| whenAnyDoneMatches(predicate) | Matches if any one of the done messages matched the Predicate.
-| create | Creates the notifier. After you have created it you can use the matches methods.
-| matches | Tests whether the notifier currently matches. This operation returns immediately. This method is to be used after you have created the expression.
-| matches(timeout) | Waits until the notifier matches or times out. Returns `true` if matches, or `false` if time-out occurs. This operation returns immediately. This method is to be used after you have created the expression.
-| matchesWaitTime | Wait until the builder matches or timeout. The timeout value used is based on the highest result wait time configured on any of mock endpoints being used. If no mock endpoint was used, then the default timeout value is 10 seconds. This method is convenient to use in unit tests when you use mocks. Then you don't have to specify the timeout value explicit.
-|=======================================================================
+|from(endpointUri) |Only the exchanges that come in from this endpoint. The URI can be a pattern.
+|fromRoute(routeId) |Only the exchanges that this route consumed. The route id can be a pattern.
+|fromCurrentRoute(routeId) |Only the exchanges while they are in this route, also when another route called it, such
+as with `direct`. The route id can be a pattern.
+|filter(predicate) |Only the exchanges that match the xref:predicate.adoc[predicate].
+|filter() |The same, with the predicate given as an expression clause, such as
+`+filter().simple("${body} contains 'test'")+`.
+|wereSentTo(endpointUri) |Only the exchanges that were sent to this endpoint at least once. The URI can be a pattern.
+|===
 
-`NotifyBuilder` has more than 30 methods. For full list of methods then see the https://www.javadoc.io/doc/org.apache.camel/camel-core-model/current/org/apache/camel/builder/NotifyBuilder.html[javadoc for NotifyBuilder].
+The patterns are matched as in xref:components:eips:intercept.adoc[Intercept]: an exact match first, then a wildcard
+(`jms:*`), then a regular expression.
 
-TIP: You can create multiple instances of `NotifyBuilder` if you want to be notified
-of different conditions. `NotifyBuilder` also supports using binary operations
-(and, or, not) to stack together multiple conditions.
+=== Conditions
 
-=== Difference between done, completed and failed
+[cols="2m,5",options="header"]
+|===
+|Method |Description
+|whenReceived(number) |At least this number of exchanges have been received.
+|whenDone(number) |At least this number of exchanges are done.
+|whenCompleted(number) |At least this number of exchanges have completed.
+|whenFailed(number) |At least this number of exchanges have failed.
+|whenExactlyDone(number) |Exactly this number of exchanges are done.
+|whenExactlyCompleted(number) |Exactly this number of exchanges have completed.
+|whenExactlyFailed(number) |Exactly this number of exchanges have failed.
+|whenDoneByIndex(index) |The exchange with this index (zero-based, in the order the exchanges were created) is done.
+|whenAnyReceivedMatches(predicate) |Any received exchange matches the predicate.
+|whenAnyDoneMatches(predicate) |Any done exchange matches the predicate.
+|whenAllReceivedMatches(predicate) |All received exchanges match the predicate.
+|whenAllDoneMatches(predicate) |All done exchanges match the predicate.
+|whenBodiesReceived(bodies...) |These bodies have been received, in this order. Additional messages are ignored.
+|whenBodiesDone(bodies...) |These bodies are done, in this order. Additional messages are ignored.
+|whenExactBodiesReceived(bodies...) |Exactly these bodies have been received, in this order, and no others.
+|whenExactBodiesDone(bodies...) |Exactly these bodies are done, in this order, and no others.
+|whenReceivedSatisfied(mock) |The mock endpoint is satisfied by the received exchanges (see the example below).
+|whenDoneSatisfied(mock) |The mock endpoint is satisfied by the done exchanges.
+|whenReceivedNotSatisfied(mock) |The mock endpoint is not satisfied by the received exchanges.
+|whenDoneNotSatisfied(mock) |The mock endpoint is not satisfied by the done exchanges.
+|===
 
-The `NotifyBuilder` identifies three ways a message can complete:
+=== Combining, creating and matching
 
-- _Done_ - The message is done, regardless of whether it completes or fails.
-- _Completed_ - The message completes with success (no failure).
-- _Failed_ - The message fails (for example an exception is thrown and not handled).
+[cols="2m,5",options="header"]
+|===
+|Method |Description
+|and() |Appends the next expression with the _and_ operator.
+|or() |Appends the next expression with the _or_ operator.
+|not() |Appends the next expression with the _not_ operator.
+|waitTime(millis) |The time that `matchesWaitTime()` waits, 10 seconds by default.
+|create() |Creates the notifier. Call it when the expression is complete, and before you match.
+|matches() |Whether the notifier matches now. It returns immediately.
+|matches(timeout, timeUnit) |Waits until the notifier matches, or the timeout elapses. Returns `true` when it
+matches, and `false` on a timeout.
+|matchesWaitTime() |The same as `matches(timeout, timeUnit)`, with the time of `waitTime(millis)`
+(10 seconds by default).
+|reset() |Resets the notifier, so it counts again from zero.
+|destroy() |Removes the notifier from the `CamelContext`. It cannot be used again.
+|===
 
-The names of these three ways are also incorporated in the names of the builder methods: `whenDone`, `whenCompleted`, and `whenFailed`.
+TIP: A test can have several `NotifyBuilder` instances, one per condition to wait for.
 
-=== Examples
+== Examples
+
+Match when the `direct:foo` endpoint has done 5 messages:
 
 ._Java-only: matching when 5 messages are done from a specific endpoint_
 [source,java]
@@ -94,9 +141,7 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-Here we want to match when the direct:foo endpoint have done 5 messages.
-
-You may also want to be notified when an message is done by the index, for example the very first message. To do that you can simply do:
+Match exactly when the very first message is done:
 
 ._Java-only: matching when the first message is done using index_
 [source,java]
@@ -106,15 +151,11 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-This ensures that the notifier only matches exactly when the first message is done.
+With `whenDone(1)` instead, the notifier matches when at least one message is done.
+That can be a later message that finished ahead of the first one.
 
-If you use `whenDone(1)` instead, then the notifier matches when at least one message is done.
-There could be use cases where `whenDone(1)` would match even if the first message hasn't been done yet,
-as other message in between could be done ahead of the first message.
-That is why `whenDoneByIndex` was added to support this scenario.
-
-Here we want to match when the direct:foo endpoint have done 5 messages which contains the word 'test' in the body.
-The filter accepts a xref:predicate.adoc[Predicate].
+Match when the `direct:foo` endpoint has done 5 messages that contain the word `test` in the body.
+The filter takes a xref:predicate.adoc[Predicate]:
 
 ._Java-only: filtering messages with a predicate before matching_
 [source,java]
@@ -124,7 +165,7 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-Here we just say that at least one message should be done received from any JMS endpoint (notice the wildcard matching).
+Match when at least one message from any JMS endpoint is done (notice the wildcard):
 
 ._Java-only: matching messages from any JMS endpoint using wildcard_
 [source,java]
@@ -134,17 +175,17 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-Here, we just say that at least three message should be done received from any of myCoolRoutes (notice the wildcard matching).
+Match when at least three messages from the routes whose id starts with `myCoolRoutes` are done:
 
 ._Java-only: matching messages from routes using wildcard_
 [source,java]
 ----
 NotifyBuilder notify = new NotifyBuilder(context)
-.fromRoute("myCoolRoutes*").whenDone(3)
-.create();
+    .fromRoute("myCoolRoutes*").whenDone(3)
+    .create();
 ----
 
-Here both 5 foo messages and 7 bar messages must be done. Notice the use of the and operator.
+Match when 5 messages from `direct:foo` and 7 messages from `direct:bar` are done, with the `and` operator:
 
 ._Java-only: combining conditions with the and operator_
 [source,java]
@@ -155,7 +196,7 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-Here we expect to receive two messages whose body is Hello World then Bye World.
+Match when the bodies `Hello World` and `Bye World` have been received, in this order:
 
 ._Java-only: matching on expected message bodies_
 [source,java]
@@ -165,7 +206,7 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-Here we expect to receive a message which contains Camel in the body.
+Match when any received message contains `Camel` in the body:
 
 ._Java-only: matching any received message with a predicate_
 [source,java]
@@ -175,13 +216,15 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-=== Using mock endpoint for fine-grained expectations
+=== Using a mock endpoint for fine-grained expectations
+
+A xref:components::mock-component.adoc[Mock] endpoint has many assertions. Combine it with `NotifyBuilder` to use
+them on a route that does not send to the mock:
 
 ._Java-only: combining Mock endpoint with NotifyBuilder_
 [source,java]
 ----
-// let's use a mock to set the expressions as it got many great assertions for that
-// notice we use mock:assert which does NOT exist in the route, it's just a pseudo name
+// mock:assert does NOT exist in the route; it is only used for its expectations
 MockEndpoint mock = getMockEndpoint("mock:assert");
 mock.expectedBodiesReceivedInAnyOrder("Hello World", "Bye World", "Hi World");
 
@@ -190,13 +233,13 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-Here we combine a xref:components::mock-component.adoc[Mock] with the `NotifyBuilder`.
-We use the mock to set fine-grained expectations such as we should receive 3 messages in any order. Then using the builder we can tell that those messages should be received from the direct:foo endpoint. You can combine multiple expressions as much as you like.
-However, we suggest using the mock for fine-grained expectations that you may already know how to use. You can also specify that the Exchanges must have been sent to a given endpoint.
+The mock sets the expectation (three messages, in any order), and the builder says that they come in from the
+`direct:foo` endpoint. The builder hands the matching exchanges to the mock, as if the mock were at the end of the
+route. Prefer the mock for fine-grained expectations: you may know its assertions already.
 
 === Using wereSentTo
 
-For example in the following we expect the message to be sent to mock:bar
+Match when a message was sent to `mock:bar`:
 
 ._Java-only: matching messages that were sent to a specific endpoint_
 [source,java]
@@ -206,7 +249,7 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-You can combine this with any of the other expectations, such as, to only match if 3+ messages are done, and were sent to the mock:bar endpoint:
+Combine it with other conditions, such as at least 3 messages done that were sent to `mock:bar`:
 
 ._Java-only: combining whenDone with wereSentTo_
 [source,java]
@@ -216,17 +259,17 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
-You can add additional `wereSentTo`, such as the following two:
+Chain several `wereSentTo`, so a message must have been sent to each of them:
 
 ._Java-only: chaining multiple wereSentTo conditions_
 [source,java]
 ----
 NotifyBuilder notify = new NotifyBuilder(context)
     .wereSentTo("activemq:queue:foo").wereSentTo("activemq:queue:bar")
-.create();
+    .create();
 ----
 
-As well as you can expect a number of messages to be done, and a message to fail, which has to be sent to another endpoint:
+Expect 3 messages done that went to one endpoint, and 1 failed message that went to another:
 
 ._Java-only: combining done and failed conditions with different endpoints_
 [source,java]

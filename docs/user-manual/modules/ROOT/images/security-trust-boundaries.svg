@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="470" viewBox="0 0 880 470" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The trust boundary of a Camel application: route authors and operators are fully trusted, messages from external senders are untrusted data, and the replies of the services a route calls are untrusted too</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/>
+    </marker>
+    <marker id="arrow-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c58c00"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="470" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Trust boundaries of a Camel application</text>
+
+  <!-- trusted: route authors -->
+  <g filter="url(#shadow)">
+    <rect x="250" y="54" width="182" height="74" rx="8" fill="#ffffff" stroke="#3e8635"/>
+  </g>
+  <rect x="262" y="64" width="86" height="18" rx="9" fill="#f3faf2" stroke="#7cc674"/>
+  <text x="305" y="77" font-size="11" font-weight="600" fill="#1e4f18" text-anchor="middle">fully trusted</text>
+  <text x="264" y="100" font-size="14" font-weight="600" fill="#151515">Route authors</text>
+  <text x="264" y="118" font-size="12" fill="#6a6e73">routes, beans, expressions</text>
+
+  <!-- trusted: operators -->
+  <g filter="url(#shadow)">
+    <rect x="448" y="54" width="182" height="74" rx="8" fill="#ffffff" stroke="#3e8635"/>
+  </g>
+  <rect x="460" y="64" width="86" height="18" rx="9" fill="#f3faf2" stroke="#7cc674"/>
+  <text x="503" y="77" font-size="11" font-weight="600" fill="#1e4f18" text-anchor="middle">fully trusted</text>
+  <text x="462" y="100" font-size="14" font-weight="600" fill="#151515">Deployment operators</text>
+  <text x="462" y="118" font-size="12" fill="#6a6e73">configuration, secrets</text>
+
+  <line x1="341" y1="128" x2="341" y2="168" stroke="#3e8635" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <line x1="539" y1="128" x2="539" y2="168" stroke="#3e8635" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+
+  <!-- camel application -->
+  <g filter="url(#shadow)">
+    <rect x="250" y="170" width="380" height="130" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="266" y="194" font-size="14" font-weight="600" fill="#151515">Your Camel application</text>
+  <text x="266" y="212" font-size="12" fill="#6a6e73">trusted code, running untrusted data</text>
+
+  <rect x="266" y="236" width="100" height="40" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="316" y="261" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">consumer</text>
+  <line x1="366" y1="256" x2="388" y2="256" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="390" y="236" width="100" height="40" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="440" y="254" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">EIPs, beans,</text>
+  <text x="440" y="268" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">processors</text>
+  <line x1="490" y1="256" x2="512" y2="256" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="514" y="236" width="100" height="40" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="564" y="261" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">producer</text>
+
+  <!-- untrusted senders -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="196" width="182" height="96" rx="8" fill="#ffffff" stroke="#c9190b"/>
+  </g>
+  <rect x="36" y="206" width="70" height="18" rx="9" fill="#feeeee" stroke="#f9a8a8"/>
+  <text x="71" y="219" font-size="11" font-weight="600" fill="#7d1007" text-anchor="middle">untrusted</text>
+  <text x="38" y="242" font-size="14" font-weight="600" fill="#151515">External senders</text>
+  <text x="38" y="260" font-size="12" fill="#6a6e73">HTTP clients, JMS and</text>
+  <text x="38" y="276" font-size="12" fill="#6a6e73">Kafka producers, files</text>
+
+  <!-- trust boundary -->
+  <line x1="228" y1="150" x2="228" y2="316" stroke="#c9190b" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="228" y="144" font-size="11" font-weight="600" fill="#c9190b" text-anchor="middle">trust boundary</text>
+  <line x1="206" y1="256" x2="264" y2="256" stroke="#c9190b" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+
+  <!-- far side -->
+  <g filter="url(#shadow)">
+    <rect x="674" y="196" width="182" height="96" rx="8" fill="#ffffff" stroke="#f0ab00"/>
+  </g>
+  <rect x="686" y="206" width="132" height="18" rx="9" fill="#fdf7e7" stroke="#f0ab00"/>
+  <text x="752" y="219" font-size="11" font-weight="600" fill="#795600" text-anchor="middle">trusted to hold data</text>
+  <text x="688" y="242" font-size="14" font-weight="600" fill="#151515">Services you call</text>
+  <text x="688" y="260" font-size="12" fill="#6a6e73">brokers, stores, APIs,</text>
+  <text x="688" y="276" font-size="12" fill="#6a6e73">AI models</text>
+  <line x1="614" y1="246" x2="672" y2="246" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="674" y1="268" x2="616" y2="268" stroke="#c58c00" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow-warn)"/>
+  <text x="765" y="312" font-size="11" fill="#795600" text-anchor="middle">what they return is untrusted</text>
+
+  <!-- the framework's job -->
+  <rect x="24" y="336" width="832" height="114" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  <text x="40" y="360" font-size="14" font-weight="600" fill="#151515">Camel keeps the boundary. Unless the route author asked for it, data in a message must not:</text>
+  <rect x="40" y="378" width="190" height="52" rx="8" fill="#feeeee" stroke="#f9a8a8"/>
+  <text x="135" y="401" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">become code</text>
+  <text x="135" y="418" font-size="11" fill="#6a6e73" text-anchor="middle">expressions, scripts, beans</text>
+  <rect x="244" y="378" width="190" height="52" rx="8" fill="#feeeee" stroke="#f9a8a8"/>
+  <text x="339" y="401" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">redirect the route</text>
+  <text x="339" y="418" font-size="11" fill="#6a6e73" text-anchor="middle">to another endpoint or file</text>
+  <rect x="448" y="378" width="190" height="52" rx="8" fill="#feeeee" stroke="#f9a8a8"/>
+  <text x="543" y="401" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">be deserialized</text>
+  <text x="543" y="418" font-size="11" fill="#6a6e73" text-anchor="middle">into arbitrary types</text>
+  <rect x="652" y="378" width="190" height="52" rx="8" fill="#feeeee" stroke="#f9a8a8"/>
+  <text x="747" y="401" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">resolve remote resources</text>
+  <text x="747" y="418" font-size="11" fill="#6a6e73" text-anchor="middle">external entities, DTDs</text>
+</svg>

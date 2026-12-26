@@ -67,14 +67,14 @@ You can easily create an external reproducer using the following command:
 mvn archetype:generate -B \
     -DarchetypeGroupId=org.apache.camel.archetypes \
     -DarchetypeArtifactId=camel-archetype-java \
-    -DarchetypeVersion=4.0.0 \
+    -DarchetypeVersion=4.24.0 \
     -Dpackage=org.apache.camel \
     -DgroupId=org.apache.camel.reproducer \
     -DartifactId=reproducer-for-my-issue \
     -Dversion=1.0.0-SNAPSHOT
 ----
 
-Make sure to replace the camel version in `-DarchetypeVersion=4.0.0` with the version of Camel you are reporting the bug.
+Replace the version in `-DarchetypeVersion=4.24.0` with the version of Camel you report the bug for.
 ====
 
 [NOTE]
@@ -125,37 +125,27 @@ If you are an Apache Camel committer, then you may also clone the https://gitbox
 
 == Building the code
 
-To build the project, you need http://maven.apache.org/download.html[Apache Maven].
+To build Camel 4, you need Java 21 or newer and Apache Maven 3.9.12 or newer (or the Maven Wrapper `mvnw` of the
+repository).
 
-- To build Camel 4, you need Java 21 and Apache Maven version 3.9.6 or higher.
-
-=== Building Camel 4
-
-The following command will do a fast build.
+The following command does a fast build, without tests:
 
 [source,bash]
 ----
 mvn clean install -Dquickly
 ----
 
-[NOTE]
-====
-On Camel 4, you can also use `-Pfastinstall` to trigger a fast build, but we encourage contributors to switch to the new command.
-====
+See xref:contributing:building.adoc[Building Camel] for the other build commands.
 
-[NOTE]
-====
-On Camel 4, Virtual Threads can only be enabled by compiling with JDK 21 or greater and adding the system property `-Dcamel.threads.virtual.enabled=true` to your build command.
-====
-
-You can find more details about building Camel on the xref:contributing:building.adoc[Building Camel] page.
-
-**Tips**: if you aren't able to build a component after adding some new URI parameters due to `Empty doc for option: [OPTION], parent options: <null>` please make sure that you either added properly javadoc for get/set method or description in `@UriPath` annotation.
+TIP: If the build of a component fails with `Empty doc for option: [OPTION], parent options: <null>` after you added
+an option, add a `description` to its `@UriParam`, `@UriPath` or `@Metadata` annotation. The annotation is the only
+source of the documentation of an option.
 
 == Testing the changes
 
-If you need to implement tests for your changes (highly recommended!), you will probably need to handle 3 separate things:
-- simulate the infrastructure required for the test (i.e.; JMS brokers, Kafka, etc),
+Every change needs tests. Writing them involves three things:
+
+- simulating the infrastructure the test needs (JMS brokers, Kafka, and so on),
 - writing testable code,
 - the test logic itself.
 
@@ -163,7 +153,7 @@ Naturally, there is no rule of thumb for how the code changes, and test logic sh
 
 Concerning simulating the test infrastructure, Camel has a growing library of reusable components that can be helpful: the xref:manual::test-infra.adoc[test infra components]. These components are located in the test-infra module and provide support for simulating message brokers, cloud environments, databases, and much more.
 
-Using these components is usually as simple as registering them as JUnit 5 extensions:
+Using these components is usually as simple as registering them as JUnit extensions:
 
 [source,java]
 ----
@@ -173,41 +163,32 @@ static NatsService service = NatsServiceFactory.createService();
 
 Then you can access the service by using the methods and properties provided by the services. This varies according to each service.
 
-If you need to implement a new test-infra service, check the https://github.com/apache/camel/tree/main/test-infra#readme[readme on the test-infra module] for additional details.
+To write a new test-infra service, see xref:manual::test-infra.adoc[Test Infra]. The xref:contributing:testing-camel.adoc[Testing Camel] page has the naming conventions and the rules that keep tests stable on CI.
 
 == Formatting the code
 
-Apache Camel source code uses a coding style/format that can be verified for compliance using the "checkstyle" plugin.
+A build without `-Dquickly` formats the code and sorts the imports. To do only that, run:
 
-You could run the following commands to format the code
 [source,bash]
 ----
-mvn formatter:format
-----
-
-And to sort the imports, you can run:
-[source,bash]
-----
-mvn impsort:sort
+mvn formatter:format impsort:sort
 ----
 
 == Verifying the coding style
 
-To enable source style checking, build Camel with the `-Psourcecheck` profile:
+To check the format without changing the files, build with the `-Psourcecheck` profile:
 
 [source,bash]
 ----
 mvn clean install -Psourcecheck
 ----
 
-Please remember to run this check on your code changes before submitting a patch or GitHub PR. You do not need to run this against the entire project, but only in the modules you modified.
-
-
-For instance, if you do some code changes in the camel-ftp component, following which you can run the check from within this directory:
+Run this check before you submit a pull request, only in the modules you changed. For example, after a change in
+the camel-ftp component:
 
 [source,bash]
 ----
-cd camel-ftp
+cd components/camel-ftp
 mvn clean install -Psourcecheck
 ----
 
