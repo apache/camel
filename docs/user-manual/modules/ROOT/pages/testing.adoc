@@ -6,7 +6,7 @@ Plenty can go wrong, and tests are how you make sure that the routes do what you
 Camel is a Java library, so you can test it with plain JUnit. On top of that, Camel offers test modules, test
 endpoints and tools that make testing routes easier. This page gives an overview, and links to the details.
 
-image::testing-approaches.svg[Four ways to test a Camel application, from fast and isolated to realistic and slower: route unit tests with camel-test-junit6, application tests with camel-test-main-junit6 or camel-test-spring-junit6, integration tests with the test-infra services, and end-to-end tests with camel test and Citrus. Resilience testing with camel-chaos, camel-sanitizer and camel-test-dst applies at any level]
+image::testing-approaches.svg["Four ways to test a Camel application, from fast and isolated to realistic and slower: route unit tests with camel-test-junit6, application tests with camel-test-main-junit6 or camel-test-spring-junit6, integration tests with the test-infra services, and end-to-end tests with camel test and Citrus. Resilience testing with camel-chaos, camel-sanitizer and camel-test-dst applies at any level"]
 
 == Which approach to use
 

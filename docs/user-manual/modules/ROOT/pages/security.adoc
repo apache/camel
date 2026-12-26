@@ -14,7 +14,7 @@ This page describes the security *features* that Camel offers to route authors a
   xref:security-policy.adoc[Security Policy Enforcement].
 ====
 
-image::security-layers.svg[The four layers of Camel security around a route: route security with a policy around a segment of the route, payload security with a data format that decrypts and verifies the body, endpoint security with TLS on the consumer and the producer, and configuration security with a secret that a placeholder reads from a vault at startup]
+image::security-layers.svg["The four layers of Camel security around a route: route security with a policy around a segment of the route, payload security with a data format that decrypts and verifies the body, endpoint security with TLS on the consumer and the producer, and configuration security with a secret that a placeholder reads from a vault at startup"]
 
 [cols="1,3,2",options="header"]
 |===

@@ -97,7 +97,7 @@ the operator configured) and *the data flowing through the route*. Anything a
 route author wrote is trusted code; anything that arrives in an `Exchange`
 body, header or attachment from a Camel consumer is untrusted data.
 
-image::security-trust-boundaries.svg[The trust boundary of a Camel application: route authors and deployment operators are fully trusted; messages from external senders cross the trust boundary into the consumer as untrusted data; the services a route calls are trusted to hold data, but what they return is untrusted. Unless the route author asked for it, data in a message must not become code, redirect the route, be deserialized into arbitrary types, or resolve remote resources]
+image::security-trust-boundaries.svg["The trust boundary of a Camel application: route authors and deployment operators are fully trusted; messages from external senders cross the trust boundary into the consumer as untrusted data; the services a route calls are trusted to hold data, but what they return is untrusted. Unless the route author asked for it, data in a message must not become code, redirect the route, be deserialized into arbitrary types, or resolve remote resources"]
 
 The framework's job is to keep that boundary intact: untrusted data must not
 become code, must not redirect the route to a different endpoint, must not be
