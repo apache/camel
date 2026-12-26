@@ -481,7 +481,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "{{myQuery?nested=false}}"
+            expression:
+              constant:
+                expression: "{{myQuery?nested=false}}"
         - to:
             uri: elasticsearch:foo
             parameters:
@@ -573,7 +575,7 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: "{{cool.start}}"
       steps:
         - to:
             uri: "log:{{cool.start}}"
@@ -694,8 +696,9 @@ In our properties file we have the value defined as:
 stop = true
 ----
 
-NOTE: The `prop:` placeholder namespace (`\http://camel.apache.org/schema/placeholder`) was removed in Camel 3.1
-(see xref:camel-3x-upgrade-guide-3_1.adoc#_property_placeholders[Property Placeholders]). An attribute such as `prop:stopOnException="stop"` fails the XML schema validation. Use `+stopOnException="{{stop}}"+` instead.
+NOTE: The `prop:` placeholder namespace (`\http://camel.apache.org/schema/placeholder`) is not supported. An
+attribute such as `prop:stopOnException="stop"` fails the XML schema validation. Use `+stopOnException="{{stop}}"+`
+instead.
 
 === Bridging Camel property placeholders with Spring XML files
 
@@ -767,19 +770,21 @@ See xref:property-placeholder-functions.adoc[Property Placeholder Functions] for
 
 == Using third party property sources
 
-The properties component allows to plugin 3rd party sources to load and lookup properties via the `PropertySource`
+The properties component allows to plugin 3rd party sources to load and lookup properties via the `PropertiesSource`
 API from camel-api.
 
-The regular `PropertySource` will lookup the property on-demand,
+The regular `PropertiesSource` will lookup the property on-demand,
 for example to lookup values from a backend source such as a database or HashiCorp Vault etc.
 
-A `PropertySource` can define that it supports loading all its properties
+A `PropertiesSource` can define that it supports loading all its properties
 (by implementing `LoadablePropertiesSource`) from the source at once, for example from file system.
 This allows Camel properties component to load these properties at once during startup.
 
 For example the `camel-microprofile-config` component is implemented using this.
-The 3rd-party `PropertySource` can automatically be discovered from classpath when Camel is starting up.
-This is done by including the file `META-INF/services/org/apache/camel/property-source-factory` which refers to the fully qualified class name of the `PropertySource` implementation.
+The 3rd-party `PropertiesSource` can automatically be discovered from classpath when Camel is starting up.
+This is done by including the file `META-INF/services/org/apache/camel/properties-source-factory` with
+`class=<fully qualified class name of the PropertiesSource implementation>`. A `PropertiesSource` bean in the
+xref:registry.adoc[Registry] is also used.
 
 See xref:components:others:microprofile-config.adoc[MicroProfile Config] component as an example.
 

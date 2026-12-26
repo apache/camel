@@ -156,7 +156,7 @@ Java::
 [source,java]
 -----
 CamelContext camel = ...
-SupervisingRouteController src = camel.getRouteController().supervise();
+SupervisingRouteController src = camel.getRouteController().supervising();
 src.setBackOffDelay(5000);
 src.setBackOffMaxAttempts(3);
 src.setInitialDelay(1000);
@@ -177,7 +177,6 @@ camel.routecontroller.backoffMaxAttempts = 3
 camel.routecontroller.initialDelay = 1000
 camel.routecontroller.threadPoolSize = 2
 ----
-====
 
 Spring XML::
 +
@@ -199,6 +198,7 @@ And for users with Spring <beans> you can do as follows:
     </route>
 </camelContext>
 ----
+====
 
 === Supervising Route Controller Options
 
@@ -220,8 +220,6 @@ You can configure the `SupervisingRouteController` using the following options:
 | UnhealthyOnExhausted | `true` | Whether to mark the route as unhealthy (down) when all restarting attempts (backoff) have failed and the route is not successfully started and the route manager is giving up. If setting this to `false` will make health checks ignore this problem and allow to report the Camel application as UP.
 | UnhealthyOnRestarting | `true` | Whether to mark the route as unhealthy (down) when the route failed to initially start, and is being controlled for restarting (backoff). If setting this to false will make health checks ignore this problem and allow reporting the Camel application as UP.
 |===
-
-IMPORTANT: The `UnhealthyOnExhausted` and `UnhealthyOnRestarting` options are default `false` in Camel 4.6 or older.
 
 === Filtering routes to fail fast
 
@@ -308,7 +306,7 @@ Java::
 [source,java]
 ----
 CamelContext camel = ...
-SupervisingRouteController src = camel.getRouteController().supervise();
+SupervisingRouteController src = camel.getRouteController().supervising();
 src.setBackOffDelay(5000);
 src.setExcludeRoutes("aws*");
 ----
@@ -334,3 +332,6 @@ NOTE: To use JMX with Camel then `camel-management` JAR must be included in the 
 
 When Apache Camel is shutting down, then its xref:graceful-shutdown.adoc[Graceful Shutdown]
 that handles this to ensure all the routes are shutdown graceful and safely.
+
+See also xref:configuring-route-startup-ordering-and-autostartup.adoc[Configuring Route Startup Ordering and Autostartup]
+and xref:startup-condition.adoc[Startup Condition].
