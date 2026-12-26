@@ -28,7 +28,7 @@ meta:
   project_version: 4.25.0-SNAPSHOT
   status: accepted
   advisory_index: https://camel.apache.org/security/
-  report_to: private-security@camel.apache.org
+  report_to: security@apache.org
   note: "A report against Camel version N is triaged against this model as it stood at N, not at HEAD. Provenance and rationale live in the prose page."
 
 roles:

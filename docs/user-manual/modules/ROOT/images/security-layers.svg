@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="400" viewBox="0 0 880 400" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The four layers of Camel security around a route: route security with a policy around a segment, payload security with a data format that decrypts the body, endpoint security with TLS on the consumer and the producer, and configuration security with secrets from a vault</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+    <g id="lock">
+      <path d="M -5 -2 L -5 -6 A 5 5 0 0 1 5 -6 L 5 -2" fill="none" stroke="#0066cc" stroke-width="2"/>
+      <rect x="-8" y="-2" width="16" height="12" rx="2" fill="#0066cc"/>
+    </g>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="400" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Four layers of security around a route</text>
+
+  <!-- client -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="136" width="104" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="76" y="160" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Client</text>
+  <text x="76" y="178" font-size="11" fill="#6a6e73" text-anchor="middle">sends a request</text>
+
+  <!-- tls in -->
+  <line x1="128" y1="164" x2="196" y2="164" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <use href="#lock" x="162" y="150"/>
+  <text x="162" y="186" font-size="11" fill="#004080" text-anchor="middle">TLS</text>
+
+  <!-- the camel application -->
+  <g filter="url(#shadow)">
+    <rect x="198" y="60" width="484" height="196" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="214" y="82" font-size="13" font-weight="600" fill="#151515">route</text>
+
+  <!-- consumer -->
+  <rect x="214" y="144" width="80" height="40" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="254" y="169" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">from</text>
+  <line x1="294" y1="164" x2="316" y2="164" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- policy around a segment -->
+  <rect x="318" y="100" width="236" height="132" rx="8" fill="#f2f0fc" stroke="#5e40be" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="332" y="120" font-size="12" font-weight="600" fill="#3c2a7a">policy: is the caller allowed?</text>
+
+  <!-- payload -->
+  <rect x="332" y="144" width="104" height="40" rx="8" fill="#fdf2e5" stroke="#f4b678"/>
+  <text x="384" y="162" font-size="12" font-weight="600" fill="#8f4700" text-anchor="middle">unmarshal</text>
+  <text x="384" y="176" font-size="11" fill="#8f4700" text-anchor="middle">pgp, crypto</text>
+  <line x1="436" y1="164" x2="458" y2="164" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="460" y="144" width="80" height="40" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="500" y="169" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">process</text>
+  <line x1="554" y1="164" x2="580" y2="164" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="540" y1="164" x2="554" y2="164" stroke="#8a8d90" stroke-width="1.5"/>
+
+  <!-- producer -->
+  <rect x="582" y="144" width="84" height="40" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="624" y="162" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">to</text>
+  <text x="624" y="176" font-size="11" fill="#6a6e73" text-anchor="middle">{{aws:dbpass}}</text>
+
+  <!-- tls out -->
+  <line x1="682" y1="164" x2="750" y2="164" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <use href="#lock" x="716" y="150"/>
+  <text x="716" y="186" font-size="11" fill="#004080" text-anchor="middle">TLS</text>
+
+  <!-- backend -->
+  <g filter="url(#shadow)">
+    <rect x="752" y="136" width="104" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="804" y="160" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Backend</text>
+  <text x="804" y="178" font-size="11" fill="#6a6e73" text-anchor="middle">database, API</text>
+
+  <!-- vault -->
+  <g filter="url(#shadow)">
+    <rect x="530" y="290" width="270" height="56" rx="8" fill="#ffffff" stroke="#3e8635"/>
+  </g>
+  <text x="546" y="314" font-size="13" font-weight="600" fill="#151515">Vault</text>
+  <text x="546" y="332" font-size="11" fill="#6a6e73">AWS, Azure, GCP, Hashicorp, Kubernetes, ...</text>
+  <line x1="624" y1="290" x2="624" y2="186" stroke="#3e8635" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow-green)"/>
+  <text x="634" y="276" font-size="11" fill="#1e4f18">the secret, at startup</text>
+
+  <!-- numbered badges -->
+  <circle cx="318" cy="100" r="11" fill="#5e40be"/>
+  <text x="318" y="104.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <circle cx="436" cy="144" r="11" fill="#ec7a08"/>
+  <text x="436" y="148.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <circle cx="176" cy="138" r="11" fill="#0066cc"/>
+  <text x="176" y="142.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <circle cx="738" cy="138" r="11" fill="#0066cc"/>
+  <text x="738" y="142.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <circle cx="530" cy="290" r="11" fill="#3e8635"/>
+  <text x="530" y="294.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+
+  <!-- legend -->
+  <g font-size="12">
+    <circle cx="36" cy="284" r="8" fill="#5e40be"/>
+    <text x="36" y="288" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="52" y="288" fill="#151515"><tspan font-weight="600">Route security</tspan>: who may run it</text>
+    <circle cx="36" cy="308" r="8" fill="#ec7a08"/>
+    <text x="36" y="312" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="52" y="312" fill="#151515"><tspan font-weight="600">Payload security</tspan>: encrypted, signed body</text>
+    <circle cx="36" cy="332" r="8" fill="#0066cc"/>
+    <text x="36" y="336" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+    <text x="52" y="336" fill="#151515"><tspan font-weight="600">Endpoint security</tspan>: TLS on the connections</text>
+    <circle cx="36" cy="356" r="8" fill="#3e8635"/>
+    <text x="36" y="360" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+    <text x="52" y="360" fill="#151515"><tspan font-weight="600">Configuration security</tspan>: secrets from a vault</text>
+  </g>
+</svg>

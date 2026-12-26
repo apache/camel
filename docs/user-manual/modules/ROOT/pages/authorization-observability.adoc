@@ -1,11 +1,14 @@
 = Authorization observations
 
-Camel OPA, OpenFGA and SPIFFE emit optional `AuthorizationDecisionEvent` events
-through the existing Camel `EventNotifier` lifecycle. Register a notifier before
-starting the context. No event or observation clock is created when there are no
-started enabled notifiers.
-`isDisabled()` and `isEnabled(event)` are honored independently of `ignoreExchangeEvents`, because these are custom events. Listener failures do
-not change an authorization result or prevent delivery to other listeners.
+The xref:next@components::opa-component.adoc[OPA], xref:next@components::openfga-component.adoc[OpenFGA] and
+xref:next@components::spiffe-component.adoc[SPIFFE] components report each authorization decision as an
+`AuthorizationDecisionEvent`. You can send these events to an audit log, or turn them into metrics, without changing
+how the authorization itself works.
+
+== Listening to the events
+
+The events go through the usual Camel `EventNotifier` mechanism. Register a notifier before you start the
+`CamelContext`:
 
 [source,java]
 ----
@@ -23,42 +26,93 @@ context.getManagementStrategy().addEventNotifier(new EventNotifierSupport() {
 });
 ----
 
-The immutable event lives in `org.apache.camel.support.security`. It is a
-`CamelEvent` of type `Custom`, with no retained `Exchange`, credentials, subject,
-resource identifier, full input or exception text. It records:
+Good to know:
 
-* Engine: OPA REST, OPA WASM, OpenFGA or SPIFFE.
-* Operation: a single decision, batch, SPIFFE mutual TLS check or JWT validation.
-* Outcome: `ALLOW`, `DENY`, `ERROR`, `UNAVAILABLE` or `FAILED_OPEN`.
-* Failure category: `NONE`, `EVALUATION`, `UNAVAILABLE` or `INTERRUPTED`.
-* Monotonic elapsed nanoseconds and outcome counts. OPA WASM also reports the
-  actual pool borrow wait, including a failed borrow; other operations use -1.
-* Exchange and originating route identifiers for event correlation.
-* The configured OpenFGA model revision, when pinned. OPA REST does not expose a
-  verified deployed revision here, and the WASM evaluator does not infer one from
-  a bundle filename; unknown revisions are null. An unpinned OpenFGA model is
-  likewise unknown.
+* The events are optional. When no notifier is started and enabled, Camel creates no event and does not even measure
+  the time of the decision.
+* These are custom events, so Camel honors `isDisabled()` and `isEnabled(event)` of the notifier, whatever its
+  `ignoreExchangeEvents` setting says.
+* A notifier that fails does not change the authorization result, and does not keep the event from the other
+  notifiers.
 
-An explicit negative decision is `DENY`. An evaluation that never obtains a
-verdict is `ERROR` or, where the engine can identify an availability failure,
-`UNAVAILABLE`. `FAILED_OPEN` means configuration allowed processing without a
-verdict. It is distinct from `ALLOW`. For SPIFFE, unavailable Workload API gRPC
-statuses are reported as availability failures; an invalid JWT is a denial.
-The JWT security policy records its final allow or deny once, including a validated identity rejected by its allow list.
+== What an event records
 
-Batch counts distinguish allowed and denied decisions from failed elements.
-For mixed successful batches the aggregate outcome prioritizes failed-open,
-evaluation error, unavailability and denial, in that order. A whole OpenFGA batch
-that throws still reports failure even if some individual checks had answered.
-Existing verdict headers, failure handling and filtering behavior are unchanged.
-Query and tuple maintenance operations do not emit authorization decisions.
-Fetching a local SVID is not a peer authorization decision and emits no such event.
+The event is the immutable class `org.apache.camel.support.security.AuthorizationDecisionEvent`, a `CamelEvent` of
+type `Custom`. It records:
+
+[cols="1,3",options="header"]
+|===
+| Field | Values
+
+| Engine
+| `OPA_REST`, `OPA_WASM`, `OPENFGA` or `SPIFFE`.
+
+| Operation
+| `DECISION` (a single decision), `BATCH`, `MTLS` (a SPIFFE mutual TLS check) or `VALIDATE_JWT` (a SPIFFE JWT
+  validation).
+
+| Outcome
+| `ALLOW`, `DENY`, `ERROR`, `UNAVAILABLE` or `FAILED_OPEN`.
+
+| Failure
+| `NONE`, `EVALUATION`, `UNAVAILABLE` or `INTERRUPTED`.
+
+| Duration and counts
+| The elapsed time, measured with a monotonic clock, in nanoseconds, and the count of each outcome. OPA WASM also
+  reports how long it waited to borrow an evaluator from its pool, also when the borrow failed; the other operations
+  report -1.
+
+| Correlation
+| The exchange id and the id of the route the exchange came from.
+
+| Revision
+| The OpenFGA authorization model id, when it is pinned in the configuration. Otherwise it is `null`: OPA REST does not
+  report a verified deployed revision, the WASM evaluator does not guess one from a bundle file name, and an unpinned
+  OpenFGA model is unknown too.
+|===
+
+IMPORTANT: The event never holds the `Exchange`, the credentials, the subject, the resource identifier, the full
+input or the text of an exception. It is safe to keep in an audit log.
+
+=== Outcomes
+
+[cols="1,3",options="header"]
+|===
+| Outcome | Meaning
+
+| `ALLOW`
+| The engine allowed the request.
+
+| `DENY`
+| The engine explicitly denied the request. For SPIFFE, an invalid JWT is a denial.
+
+| `ERROR`
+| The evaluation never produced a verdict.
+
+| `UNAVAILABLE`
+| The evaluation never produced a verdict, and the engine could tell that it was not available. For SPIFFE, the gRPC
+  statuses of an unavailable Workload API count as such.
+
+| `FAILED_OPEN`
+| The configuration allowed processing without a verdict. This is not the same as `ALLOW`.
+|===
+
+The SPIFFE JWT security policy records its final allow or deny once, also when it rejects a validated identity that
+is not on its allow-list.
+
+For a batch, the counts tell the allowed and denied decisions apart from the elements that failed. When a batch has
+mixed results, the outcome of the whole batch is the first that applies of: failed open, evaluation error,
+unavailable, and denied. An OpenFGA batch that throws still reports a failure, even when some of its checks had
+answered.
+
+The events change nothing else: the verdict headers, the failure handling and the filtering behave as before. Query
+and tuple maintenance operations do not report authorization decisions, and neither does fetching a local SVID, as
+it is not a decision about a peer.
 
 == Optional Micrometer metrics
 
-Add `camel-micrometer` and register its
-`MicrometerAuthorizationEventNotifier`. No Micrometer dependency is needed in
-OPA, OpenFGA or SPIFFE themselves:
+Add `camel-micrometer` and register its `MicrometerAuthorizationEventNotifier`. OPA, OpenFGA and SPIFFE do not need a
+Micrometer dependency themselves:
 
 [source,java]
 ----
@@ -68,30 +122,51 @@ notifier.setMeterRegistry(meterRegistry);
 context.getManagementStrategy().addEventNotifier(notifier);
 ----
 
-The notifier records `camel.authorization.duration`, element counts in
-`camel.authorization.decisions` and, for WASM, `camel.authorization.pool.wait`.
-Decision labels are fixed enums: engine, operation, outcome and failure as applicable. The standard `camelContext` and `kind=authorization` tags identify the configured context and meter category.
-Revision, correlation IDs, route IDs, principal and resource are never metric
-labels. Processing more exchanges or deploying another model revision does not
-create another metric series with the same engine and outcomes.
+The notifier records these meters:
 
-Events provide authorization semantics alongside normal Camel telemetry. They
-do not create spans or duplicate OpenFGA SDK spans. An application can attach
-safe event attributes to its existing tracing integration through a notifier;
-do not turn correlation IDs, inputs or identities into metric labels.
+[cols="2,3",options="header"]
+|===
+| Meter | What it measures
+
+| `camel.authorization.duration`
+| The time of each decision.
+
+| `camel.authorization.decisions`
+| The count of decisions, per outcome.
+
+| `camel.authorization.pool.wait`
+| For OPA WASM only: the time spent waiting for an evaluator of the pool.
+|===
+
+The labels are fixed enums: the engine, the operation, the outcome and the failure, as they apply. The standard
+`camelContext` and `kind=authorization` tags identify the context and the meter category. The revision, the
+correlation ids, the route id, the principal and the resource are never labels. So processing more exchanges, or
+deploying another model revision, does not create more metric series for the same engine and outcomes.
+
+The events add authorization semantics next to the usual Camel telemetry. They do not create spans, and do not
+duplicate the spans of the OpenFGA SDK. An application can add safe event attributes to its existing tracing
+integration through a notifier.
+
+WARNING: Do not turn correlation ids, inputs or identities into metric labels: each distinct value creates a new
+metric series.
 
 == Compose verified identity with policy decisions
 
-The following examples assume registered `spiffeIdentity` and `opaAuthorization`
-policies. Require mutual TLS in `SpiffeSSLContextParameters`, and configure the
-SPIFFE policy with an appropriate peer allow-list. Configure the OPA policy's
-`includeProperties` to include `CamelSpiffePeerId`.
+The following example combines three engines: SPIFFE checks who the peer is, OPA decides whether the peer may call
+the route, and OpenFGA decides whether the peer may read the document.
 
-`mapVerifiedIdentity` is an application processor that maps the verified
-`CamelSpiffePeerId` exchange property to an OpenFGA subject and sets
-`verifiedFgaUser`. It must not take the subject from an inbound identity header.
-Keep the mapping explicit: the engines retain their own subject and policy models.
-Every decision event shares the exchange correlation while retaining its engine.
+It assumes that the `spiffeIdentity` and `opaAuthorization` policies are registered as beans:
+
+* Require mutual TLS in `SpiffeSSLContextParameters`, and give the SPIFFE policy an allow-list of the accepted peers.
+* Set the `includeProperties` option of the OPA policy to include `CamelSpiffePeerId`.
+
+`mapVerifiedIdentity` is a processor of the application. It maps the verified `CamelSpiffePeerId` exchange property
+to an OpenFGA subject, and sets it in the `verifiedFgaUser` exchange property.
+
+WARNING: Never take the subject from an inbound identity header: a client can set any header it likes. Keep the
+mapping explicit, as each engine keeps its own subject and policy model.
+
+All the decision events of an exchange share its exchange id, and each keeps its own engine.
 
 [tabs]
 ====
@@ -166,6 +241,7 @@ YAML::
 ----
 ====
 
-See xref:next@components::spiffe-component.adoc[SPIFFE] for the verified TLS session
-requirements, xref:next@components::opa-component.adoc[OPA] for input selection, and
-xref:next@components::openfga-component.adoc[OpenFGA] for subject and model configuration.
+See xref:next@components::spiffe-component.adoc[SPIFFE] for the requirements on the verified TLS session,
+xref:next@components::opa-component.adoc[OPA] for the selection of the input, and
+xref:next@components::openfga-component.adoc[OpenFGA] for the configuration of the subject and the model. The
+xref:security.adoc#_route_security[Route Security] section lists all the security policies of Camel.
