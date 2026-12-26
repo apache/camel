@@ -38,6 +38,7 @@ import org.apache.camel.Service;
 import org.apache.camel.ShutdownRoute;
 import org.apache.camel.ShutdownRunningTask;
 import org.apache.camel.StartupStep;
+import org.apache.camel.model.InterceptSendToEndpointDefinition;
 import org.apache.camel.model.ModelCamelContext;
 import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.model.ProcessorDefinitionHelper;
@@ -168,6 +169,13 @@ public class RouteReifier extends ProcessorReifier<RouteDefinition> {
         }
 
         List<ProcessorDefinition<?>> list = new ArrayList<>(definition.getOutputs());
+        // the endpoints that interceptSendToEndpoint intercepts are wrapped before any output is created, so the
+        // outputs that come before it (onException) send to the wrapped endpoints too
+        for (ProcessorDefinition<?> output : list) {
+            if (output instanceof InterceptSendToEndpointDefinition) {
+                ((InterceptSendToEndpointReifier) ProcessorReifier.reifier(route, output)).addPattern();
+            }
+        }
         for (ProcessorDefinition<?> output : list) {
             try {
                 ProcessorReifier<?> reifier = ProcessorReifier.reifier(route, output);
