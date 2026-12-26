@@ -1,0 +1,55 @@
+# The three suppliers, as routes of the same app, so the example needs no other service.
+# A answers at once, B is cheaper but takes 3 seconds, C is as cheap as A with a shorter delivery
+# time, but does not sell hoodies.
+- route:
+    id: suppliers
+    from:
+      uri: platform-http
+      parameters:
+        path: "/supplier/{supplier}"
+        httpMethodRestrict: POST
+      steps:
+        - unmarshal:
+            json:
+              library: Jackson
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.supplier} == 'A'"
+                steps:
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: '{"supplier": "A", "sku": "${body[sku]}", "price": 4.25, "days": 2}'
+              - expression:
+                  simple:
+                    expression: "${header.supplier} == 'B'"
+                steps:
+                  - delay:
+                      expression:
+                        constant:
+                          expression: "3000"
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: '{"supplier": "B", "sku": "${body[sku]}", "price": 3.95, "days": 3}'
+              - expression:
+                  simple:
+                    expression: "${header.supplier} == 'C' && ${body[sku]} != 'CAMEL-HOODIE'"
+                steps:
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: '{"supplier": "C", "sku": "${body[sku]}", "price": 4.25, "days": 1}'
+            otherwise:
+              steps:
+                - setHeader:
+                    name: CamelHttpResponseCode
+                    expression:
+                      constant:
+                        expression: "404"
+                - setBody:
+                    expression:
+                      simple:
+                        expression: '{"error": "supplier ${header.supplier} does not sell ${body[sku]}"}'

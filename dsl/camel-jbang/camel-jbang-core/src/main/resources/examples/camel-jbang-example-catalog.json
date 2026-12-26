@@ -1,5 +1,64 @@
 [
     {
+        "name": "ai/agent-tools",
+        "title": "AI agent with route tools",
+        "description": "A local Ollama model answers three customer questions about orders and stock; it knows nothing of the shop, so camel-openai offers it the two routes tagged shop as tools, runs the tool calls it asks for and hands back the results, and the log shows each question, each tool call and the answer; with --observe the Camel TUI shows every agent run, its model and tool calls, the tokens and the conversation.",
+        "level": "ai",
+        "teaches": {
+            "components": [
+                "openai",
+                "ai-tool",
+                "file",
+                "log"
+            ],
+            "eips": [
+                "setBody",
+                "pollEnrich",
+                "choice",
+                "unmarshal"
+            ],
+            "languages": [
+                "simple",
+                "groovy",
+                "constant"
+            ],
+            "dataformats": [
+                "json"
+            ]
+        },
+        "tags": [
+            "shop",
+            "ai",
+            "llm",
+            "ollama",
+            "openai",
+            "agent",
+            "tools",
+            "observability"
+        ],
+        "bundled": false,
+        "requiresDocker": true,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "agent-tools.camel.yaml",
+            "application.properties",
+            "orders/order-1001.json",
+            "orders/order-1002.json",
+            "orders/order-1003.json",
+            "questions/question-1.txt",
+            "questions/question-2.txt",
+            "questions/question-3.txt",
+            "stock.json"
+        ],
+        "infraServices": [
+            "ollama"
+        ],
+        "needs": "Camel 4.24 or newer, a local model: `ollama pull granite4:3b`",
+        "ciSkip": true,
+        "order": 4
+    },
+    {
         "name": "ai/docling-langchain4j-rag",
         "title": "Document Analysis with Docling and LangChain4j RAG",
         "description": "Documents dropped in a directory are converted to Markdown by a Docling service, analysed by a local Ollama model through langchain4j-chat, and written as a report to an output directory; an HTTP endpoint answers questions against the latest document.",
@@ -44,7 +103,7 @@
         ],
         "needs": "a local model",
         "ciSkip": true,
-        "order": 5
+        "order": 6
     },
     {
         "name": "ai/langchain4j-chat",
@@ -169,7 +228,7 @@
         ],
         "needs": "an OpenAI-compatible API: set `OPENAI_API_KEY`",
         "ciSkip": true,
-        "order": 4
+        "order": 5
     },
     {
         "name": "ai/ticket-classifier",
@@ -397,6 +456,120 @@
             "ftp"
         ],
         "order": 6
+    },
+    {
+        "name": "connect-service/ibm-mq-payments",
+        "title": "IBM MQ payments",
+        "description": "A simulated ERP puts four payment orders (XML in the shape of ISO 20022 pain.001) on an IBM MQ queue of a queue manager started with camel infra; each order is validated against its XML schema, an invalid one is put on an errors queue with the schema error, one that fails three times is moved to a backout queue by a dead letter channel without blocking the next, and a valid one is split into its credit transfers.",
+        "level": "connect-service",
+        "teaches": {
+            "components": [
+                "jms",
+                "validator",
+                "file",
+                "log"
+            ],
+            "eips": [
+                "deadLetterChannel",
+                "doTry",
+                "filter",
+                "split",
+                "stop",
+                "throwException",
+                "setVariable",
+                "setHeader",
+                "convertBodyTo"
+            ],
+            "languages": [
+                "simple",
+                "xpath"
+            ]
+        },
+        "tags": [
+            "shop",
+            "ibm-mq",
+            "jms",
+            "xml",
+            "xsd",
+            "iso-20022",
+            "payments",
+            "backout",
+            "messaging"
+        ],
+        "bundled": false,
+        "requiresDocker": true,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "erp.camel.yaml",
+            "ibm-mq-payments.camel.yaml",
+            "mqjms.log.0",
+            "payment-order.xsd",
+            "payments/payment-001.xml",
+            "payments/payment-002.xml",
+            "payments/payment-003.xml",
+            "payments/payment-004.xml"
+        ],
+        "infraServices": [
+            "ibmmq"
+        ],
+        "ciSkip": true,
+        "order": 9
+    },
+    {
+        "name": "connect-service/iot-telemetry",
+        "title": "IoT telemetry",
+        "description": "Three simulated cold-room sensors publish a reading every second to a Mosquitto broker started with camel infra; the shop subscribes with a wildcard topic and logs an average per room every ten seconds with an aggregator, at most one alert per room per window with a throttle per room, and a warning when a sensor goes silent with an aggregator completion timeout.",
+        "level": "connect-service",
+        "teaches": {
+            "components": [
+                "paho-mqtt5",
+                "timer",
+                "direct",
+                "log"
+            ],
+            "eips": [
+                "multicast",
+                "aggregate",
+                "throttle",
+                "filter",
+                "doTry",
+                "stop",
+                "setVariable",
+                "setBody",
+                "unmarshal"
+            ],
+            "languages": [
+                "simple",
+                "groovy"
+            ],
+            "dataformats": [
+                "json"
+            ]
+        },
+        "tags": [
+            "shop",
+            "mqtt",
+            "iot",
+            "telemetry",
+            "time-window",
+            "throttle",
+            "messaging"
+        ],
+        "bundled": false,
+        "requiresDocker": true,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "iot-telemetry.camel.yaml",
+            "sensors.camel.yaml"
+        ],
+        "infraServices": [
+            "mosquitto"
+        ],
+        "order": 8
     },
     {
         "name": "connect-service/jms-request-reply",
@@ -727,6 +900,64 @@
             "stock.json"
         ],
         "order": 2
+    },
+    {
+        "name": "connect/webhook-receiver",
+        "title": "Webhook receiver",
+        "description": "A simulated payment provider posts four signed payment webhooks; the shop checks each HMAC-SHA256 signature with Groovy and rejects the forged one with 401, answers 202 at once and records the payment two seconds later through a wire tap and a seda queue, and an idempotent consumer records the resent event only once.",
+        "level": "connect",
+        "teaches": {
+            "components": [
+                "platform-http",
+                "http",
+                "seda",
+                "file",
+                "log"
+            ],
+            "eips": [
+                "choice",
+                "stop",
+                "wireTap",
+                "idempotentConsumer",
+                "delay",
+                "setVariable",
+                "setHeader",
+                "setBody",
+                "convertBodyTo",
+                "removeHeaders",
+                "unmarshal"
+            ],
+            "languages": [
+                "simple",
+                "groovy"
+            ],
+            "dataformats": [
+                "json"
+            ]
+        },
+        "tags": [
+            "shop",
+            "webhook",
+            "http",
+            "hmac",
+            "signature",
+            "async",
+            "idempotent"
+        ],
+        "bundled": true,
+        "requiresDocker": false,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "events/event-1.json",
+            "events/event-2.json",
+            "events/event-3-resent.json",
+            "events/event-4-forged.json",
+            "provider.camel.yaml",
+            "webhook-receiver.camel.yaml"
+        ],
+        "order": 4
     },
     {
         "name": "contracts/keycloak-security-rest",
@@ -1265,6 +1496,66 @@
         "order": 7
     },
     {
+        "name": "route/cache",
+        "title": "Cache",
+        "description": "Six orders and a customer-changed notice are read in order; the Cache EIP keeps each customer from a slow customer service for ten seconds, so a second order of the same customer is served from the cache, the notice removes a customer from the cache with a bean call, and a customer the service does not know (404) is caught and never cached.",
+        "level": "route",
+        "teaches": {
+            "components": [
+                "file",
+                "direct",
+                "http",
+                "platform-http",
+                "bean",
+                "log"
+            ],
+            "eips": [
+                "cache",
+                "doTry",
+                "choice",
+                "delay",
+                "pollEnrich",
+                "setVariable",
+                "setHeader",
+                "setBody",
+                "toD",
+                "convertBodyTo",
+                "unmarshal"
+            ],
+            "languages": [
+                "simple"
+            ],
+            "dataformats": [
+                "json"
+            ]
+        },
+        "tags": [
+            "shop",
+            "eip",
+            "cache",
+            "ttl",
+            "invalidation"
+        ],
+        "bundled": true,
+        "requiresDocker": false,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "cache.camel.yaml",
+            "customers/C-207.json",
+            "customers/C-482.json",
+            "incoming/1-order-1001.json",
+            "incoming/2-order-1002.json",
+            "incoming/3-order-1004.json",
+            "incoming/4-order-1005.json",
+            "incoming/5-customer-C-482-changed.json",
+            "incoming/6-order-1006.json",
+            "incoming/7-order-1007.json"
+        ],
+        "order": 9
+    },
+    {
         "name": "route/content-based-router",
         "title": "Content-based router",
         "description": "Three orders from three countries are read from the orders directory and a choice routes each by its country: the Danish order to local delivery, the German order to EU shipping without customs, the US order to export with a customs declaration; each branch logs what it did.",
@@ -1488,6 +1779,59 @@
             "orders/order-1003.json"
         ],
         "order": 2
+    },
+    {
+        "name": "route/scatter-gather",
+        "title": "Scatter-gather",
+        "description": "Two restock requests are sent to three suppliers at the same time with a multicast that waits at most two seconds; the slow supplier is left out, a supplier that answers 404 is logged and skipped, and Groovy picks the lowest price, with the shorter delivery time on the same price.",
+        "level": "route",
+        "teaches": {
+            "components": [
+                "file",
+                "direct",
+                "http",
+                "platform-http",
+                "log"
+            ],
+            "eips": [
+                "multicast",
+                "doTry",
+                "choice",
+                "delay",
+                "setVariable",
+                "setBody",
+                "toD",
+                "unmarshal",
+                "marshal"
+            ],
+            "languages": [
+                "simple",
+                "groovy"
+            ],
+            "dataformats": [
+                "json"
+            ]
+        },
+        "tags": [
+            "shop",
+            "eip",
+            "scatter-gather",
+            "parallel",
+            "timeout",
+            "quotes"
+        ],
+        "bundled": true,
+        "requiresDocker": false,
+        "hasCitrusTests": true,
+        "files": [
+            "README.md",
+            "application.properties",
+            "restock/restock-1001.json",
+            "restock/restock-1002.json",
+            "scatter-gather.camel.yaml",
+            "suppliers.camel.yaml"
+        ],
+        "order": 8
     },
     {
         "name": "run/nightly-report",
