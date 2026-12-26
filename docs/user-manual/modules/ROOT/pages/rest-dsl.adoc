@@ -20,6 +20,15 @@ The binding, client request and response validation, CORS, default values and th
 Rest DSL. A route that starts with `from("rest:...")` gets none of them, and `to("rest:...")` is the REST client.
 See the section "Rest component or Rest DSL" in the xref:components::rest-component.adoc[Rest] component.
 
+A request to a service of the Rest DSL goes through the HTTP server component and the Rest binding to your route, and
+the answer of the route goes back the same way:
+
+image::rest-dsl-request-flow.svg["A request goes from the HTTP server to the Rest binding (default query values, validation, JSON or XML to a Java type) and then to the route; the answer goes back through the Rest binding (CORS headers, Java object to JSON or XML, validation) and the HTTP server writes the response"]
+
+The binding is off by default (`bindingMode=off`, see xref:rest-dsl-binding.adoc[Rest DSL binding]), and the client
+request and response validation are off unless you turn them on (see xref:rest-dsl-validation.adoc[Rest DSL
+validation]).
+
 == Components supporting Rest DSL
 
 The following Camel components support the Rest DSL:

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="268" viewBox="0 0 760 268" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The parts of the endpoint URI file:data/inbox?delay=5000: the scheme file selects the File component, the context path data/inbox is the folder to read, and the option delay=5000 polls every 5 seconds</title>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="268" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="760" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Endpoint URI syntax</text>
+
+  <!-- the URI, one text per part so the brackets line up with any monospace font -->
+  <g font-family="'Red Hat Mono', Menlo, monospace" font-size="26" font-weight="600">
+    <text x="177" y="88" textLength="62" lengthAdjust="spacingAndGlyphs" fill="#0066cc">file</text>
+    <text x="240" y="88" textLength="15" lengthAdjust="spacingAndGlyphs" fill="#6a6e73">:</text>
+    <text x="256" y="88" textLength="154" lengthAdjust="spacingAndGlyphs" fill="#5e40be">data/inbox</text>
+    <text x="411" y="88" textLength="15" lengthAdjust="spacingAndGlyphs" fill="#6a6e73">?</text>
+    <text x="427" y="88" textLength="156" lengthAdjust="spacingAndGlyphs" fill="#009596">delay=5000</text>
+  </g>
+
+  <!-- brackets -->
+  <path d="M 178 100 L 178 108 L 238 108 L 238 100 M 208 108 L 208 118" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+  <path d="M 257 100 L 257 108 L 409 108 L 409 100 M 333 108 L 333 118" fill="none" stroke="#5e40be" stroke-width="1.5"/>
+  <path d="M 428 100 L 428 108 L 582 108 L 582 100 M 505 108 L 505 118" fill="none" stroke="#009596" stroke-width="1.5"/>
+
+  <!-- connectors -->
+  <path d="M 208 118 L 208 130 L 140 130 L 140 150" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+  <path d="M 333 118 L 333 130 L 380 130 L 380 150" fill="none" stroke="#5e40be" stroke-width="1.5"/>
+  <path d="M 505 118 L 505 130 L 620 130 L 620 150" fill="none" stroke="#009596" stroke-width="1.5"/>
+
+  <!-- cards -->
+  <g filter="url(#shadow)">
+    <rect x="30" y="150" width="220" height="80" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+    <rect x="270" y="150" width="220" height="80" rx="8" fill="#ffffff" stroke="#5e40be" stroke-width="1.5"/>
+    <rect x="510" y="150" width="220" height="80" rx="8" fill="#ffffff" stroke="#009596" stroke-width="1.5"/>
+  </g>
+
+  <circle cx="56" cy="174" r="11" fill="#0066cc"/>
+  <text x="56" y="178.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="76" y="179" font-size="14" font-weight="600" fill="#151515">Scheme</text>
+  <text x="46" y="202" font-size="11" fill="#6a6e73">the name of the component:</text>
+  <text x="46" y="218" font-size="11" fill="#6a6e73"><tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">file</tspan> selects the File component</text>
+
+  <circle cx="296" cy="174" r="11" fill="#5e40be"/>
+  <text x="296" y="178.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="316" y="179" font-size="14" font-weight="600" fill="#151515">Context path</text>
+  <text x="286" y="202" font-size="11" fill="#6a6e73">what to connect to: here the</text>
+  <text x="286" y="218" font-size="11" fill="#6a6e73">folder to read (<tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">directoryName</tspan>)</text>
+
+  <circle cx="536" cy="174" r="11" fill="#009596"/>
+  <text x="536" y="178.5" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="556" y="179" font-size="14" font-weight="600" fill="#151515">Options</text>
+  <text x="526" y="202" font-size="11" fill="#6a6e73">poll every 5000 milliseconds;</text>
+  <text x="526" y="218" font-size="11" fill="#6a6e73">join more options with <tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">&amp;</tspan></text>
+
+  <text x="380" y="254" font-size="11" fill="#6a6e73" text-anchor="middle">The component creates one endpoint for each URI. Its page lists the path and query options.</text>
+</svg>

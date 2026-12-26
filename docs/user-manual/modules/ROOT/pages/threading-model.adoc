@@ -19,6 +19,14 @@ xref:components::seda-component.adoc[SEDA], the xref:components:eips:threads-eip
 `parallelProcessing` hand the message to other threads. A caller that waits for the message to complete, such as a
 Split without `parallelProcessing`, still waits when the route hands off the message: see the Threads EIP for details.
 
+The diagram follows one exchange of a route that uses a parallel Split, a xref:components:eips:wireTap-eip.adoc[Wire
+Tap] and the Threads EIP:
+
+image::threading-model-thread-hand-off.svg["The consumer thread runs the route until a parallel split hands the items to the pool of the split; the route goes on in a thread of that pool; the wire tap runs its copy in its own pool; and the threads EIP hands the rest of the route to its pool"]
+
+NOTE: After a Split or a Multicast with `parallelProcessing`, the route goes on in a thread of its pool, not in the
+thread that called it. The reactive executor that runs the steps of a route has no threads of its own.
+
 == Thread pool profiles
 
 By default, when a thread pool is to be created by Camel, then the pool configuration

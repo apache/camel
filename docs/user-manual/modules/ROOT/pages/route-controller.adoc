@@ -91,6 +91,13 @@ after the camel context startup and takes control of starting the routes in a sa
 This controller is able to retry starting failing routes, and has various options to configure
 settings for backoff between restarting routes.
 
+The states of a supervised route, with the options of the controller that drive them:
+
+image::route-controller-supervising-states.svg["A supervised route starts after CamelContext has started; when it fails to start, the controller restarts it with back-off until it starts or the back-off is exhausted, and then the route stays stopped"]
+
+The controller only deals with a route that fails to start. When a started route fails later, for example when its
+consumer loses its connection, the controller does not restart it.
+
 If we take the same example again:
 
 [tabs]

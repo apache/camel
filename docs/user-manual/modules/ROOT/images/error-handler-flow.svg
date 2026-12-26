@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="516" viewBox="0 0 880 516" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>When a step fails, the error handler finds the matching onException, redelivers the failed step while the redelivery policy allows it, and then runs the failure processor: the steps of the onException, else the dead letter endpoint of a Dead Letter Channel; handled(true) or the dead letter endpoint completes the exchange, continued(true) goes on with the next step, and otherwise the caller gets the exception</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="516" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">How the error handler deals with a failure</text>
+
+  <!-- redelivery loop -->
+  <path d="M 736 92 L 736 70 L 144 70 L 144 90" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="440" y="62" font-size="10" fill="#6a6e73" text-anchor="middle">yes: run onRedelivery, wait the redeliveryDelay, then run the failed step again</text>
+
+  <!-- A1: step fails -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="92" width="240" height="72" rx="8" fill="#ffffff" stroke="#c9190b" stroke-width="1.5"/>
+  </g>
+  <text x="40" y="116" font-size="13" font-weight="600" fill="#151515">A step fails</text>
+  <text x="40" y="136" font-size="11" fill="#6a6e73">a processor throws, or sets</text>
+  <text x="40" y="152" font-size="11" fill="#6a6e73">an exception on the exchange</text>
+  <line x1="264" y1="128" x2="318" y2="128" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- A2: match onException -->
+  <g filter="url(#shadow)">
+    <rect x="320" y="92" width="240" height="72" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="336" y="116" font-size="13" font-weight="600" fill="#151515">Match an onException</text>
+  <text x="336" y="136" font-size="11" fill="#6a6e73">closest exception type, also of a</text>
+  <text x="336" y="152" font-size="11" fill="#6a6e73">cause; its onWhen must be true</text>
+  <line x1="560" y1="128" x2="614" y2="128" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- A3: redeliver? -->
+  <g filter="url(#shadow)">
+    <rect x="616" y="92" width="240" height="72" rx="8" fill="#ffffff" stroke="#c58c00" stroke-width="1.5"/>
+  </g>
+  <text x="632" y="116" font-size="13" font-weight="600" fill="#151515">Redeliver?</text>
+  <text x="632" y="136" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">maximumRedeliveries</text>
+  <text x="766" y="136" font-size="11" fill="#6a6e73">(default 0)</text>
+  <text x="632" y="152" font-size="11" fill="#6a6e73">and <tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">retryWhile</tspan> of the policy</text>
+
+  <!-- exhausted path -->
+  <path d="M 736 164 L 736 188 L 144 188 L 144 210" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="744" y="182" font-size="10" fill="#6a6e73">no (exhausted)</text>
+
+  <!-- B1: failure processor -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="212" width="240" height="280" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="40" y="236" font-size="13" font-weight="600" fill="#151515">Run the failure processor</text>
+  <text x="40" y="254" font-size="11" fill="#6a6e73">the first one there is of:</text>
+
+  <rect x="40" y="266" width="208" height="62" rx="6" fill="#f3f0fb" stroke="#5e40be"/>
+  <text x="54" y="288" font-size="12" font-weight="600" fill="#151515">1. the onException steps</text>
+  <text x="54" y="306" font-size="11" fill="#6a6e73">of the matched clause, for</text>
+  <text x="54" y="320" font-size="11" fill="#6a6e73">every error handler</text>
+
+  <rect x="40" y="338" width="208" height="62" rx="6" fill="#e7f1fa" stroke="#0066cc"/>
+  <text x="54" y="360" font-size="12" font-weight="600" fill="#151515">2. the dead letter endpoint</text>
+  <text x="54" y="378" font-size="11" fill="#6a6e73">the Dead Letter Channel only</text>
+
+  <rect x="40" y="410" width="208" height="66" rx="6" fill="#f5f6f7" stroke="#c7c7c7"/>
+  <text x="54" y="432" font-size="12" font-weight="600" fill="#151515">3. none</text>
+  <text x="54" y="450" font-size="11" fill="#6a6e73">the DefaultErrorHandler logs</text>
+  <text x="54" y="464" font-size="11" fill="#6a6e73">the failure at ERROR</text>
+
+  <line x1="264" y1="352" x2="314" y2="352" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- decision -->
+  <g filter="url(#shadow)">
+    <rect x="316" y="312" width="200" height="80" rx="8" fill="#ffffff" stroke="#c58c00" stroke-width="1.5"/>
+  </g>
+  <text x="332" y="336" font-size="13" font-weight="600" fill="#151515">Handled or continued?</text>
+  <text x="332" y="356" font-size="11" fill="#6a6e73">the <tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">handled</tspan> and</text>
+  <text x="332" y="372" font-size="11" fill="#6a6e73"><tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">continued</tspan> of the onException</text>
+
+  <path d="M 516 330 L 556 330 L 556 252 L 650 252" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="564" y="296" font-size="10" fill="#6a6e73">handled</text>
+  <line x1="516" y1="352" x2="650" y2="352" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="604" y="346" font-size="10" fill="#6a6e73" text-anchor="middle">continued</text>
+  <path d="M 516 374 L 556 374 L 556 452 L 650 452" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="564" y="418" font-size="10" fill="#6a6e73">otherwise</text>
+
+  <!-- outcomes -->
+  <g filter="url(#shadow)">
+    <rect x="652" y="212" width="204" height="80" rx="8" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  </g>
+  <text x="668" y="236" font-size="13" font-weight="600" fill="#151515">Exchange completes</text>
+  <text x="668" y="256" font-size="11" fill="#6a6e73">handled(true), or sent to the</text>
+  <text x="668" y="270" font-size="11" fill="#6a6e73">dead letter endpoint: the</text>
+  <text x="668" y="284" font-size="11" fill="#6a6e73">caller gets no exception</text>
+
+  <g filter="url(#shadow)">
+    <rect x="652" y="312" width="204" height="80" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="668" y="336" font-size="13" font-weight="600" fill="#151515">Route continues</text>
+  <text x="668" y="356" font-size="11" fill="#6a6e73">continued(true): with the</text>
+  <text x="668" y="370" font-size="11" fill="#6a6e73">step after the one that failed</text>
+
+  <g filter="url(#shadow)">
+    <rect x="652" y="412" width="204" height="80" rx="8" fill="#ffffff" stroke="#c9190b" stroke-width="1.5"/>
+  </g>
+  <text x="668" y="436" font-size="13" font-weight="600" fill="#151515">Exchange fails</text>
+  <text x="668" y="456" font-size="11" fill="#6a6e73">the caller gets the exception,</text>
+  <text x="668" y="470" font-size="11" fill="#6a6e73">and a consumer can roll back</text>
+</svg>

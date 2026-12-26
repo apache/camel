@@ -76,12 +76,9 @@ TIP: The `debugAfter` method is invoked after the processor
 has been invoked. This allows you to _see_ what happens to the
 Exchange right after it has invoked a processor in the route.
 
-The screenshot below shows the Debugger in action.
-The IDE (IDEA) has hit the breakpoint, and we can inspect the
-parameters. Notice how we can see that the message is to be sent to the mock:a
-endpoint.
+For the route above, Camel calls the two methods around each of the three steps:
 
-image::images/debug.png[image]
+image::debugger-breakpoint-calls.svg[Camel calls debugBefore before each step of the route and debugAfter after it; the from of the route has no call]
 
 === Java debugging of Camel routes written with Java DSL
 

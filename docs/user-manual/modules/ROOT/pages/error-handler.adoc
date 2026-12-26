@@ -13,16 +13,47 @@ route, like the try catch finally of the Java language.
 Error handlers can be applied to all the routes of a `RouteBuilder` or to a specific route, as the examples below
 show. The routes of a `RouteBuilder` inherit its error handler.
 
+== How the error handler deals with a failure
+
+When a step of a route fails, the error handler of the route takes over. It finds the matching `onException`,
+redelivers the failed step as long as the redelivery policy allows, and then decides how the exchange ends:
+
+image::error-handler-flow.svg["When a step fails, the error handler matches an onException, redelivers the failed step while the policy allows, runs the steps of the onException or else the dead letter endpoint, and then the exchange completes, continues or fails"]
+
+A redelivery runs the step that failed again, not the whole route (see
+<<_how_do_i_retry_processing_a_message_from_a_certain_point_back_or_an_entire_route,retrying an entire route>>).
+The xref:exception-clause.adoc[Exception Clause] explains how Camel selects the `onException`, and what `handled`
+and `continued` do.
+
 == The provided Error Handlers
 
 Camel provides these error handlers out of the box:
 
-* xref:defaulterrorhandler.adoc[DefaultErrorHandler], the default error handler
-* xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel], which moves failed messages to a dead letter
-endpoint
-* NoErrorHandler, for no error handling
-* TransactionErrorHandler, the default error handler for transacted routes (see the
-xref:components:eips:transactional-client.adoc[Transactional Client] EIP)
+[cols="2,3,4",options="header"]
+|===
+| Error handler | What it does with a failure | Choose it when
+
+| xref:defaulterrorhandler.adoc[DefaultErrorHandler] (the default)
+| No redelivery by default. Logs the failure at ERROR, and the exception goes back to the caller.
+| The caller or the consumer should see the failure: an HTTP client gets an error response, and a consumer can roll
+back, so that a message broker can redeliver the message.
+
+| xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]
+| No redelivery by default. Moves the message to the dead letter endpoint and handles the exception: the caller gets
+no exception.
+| Failed messages should be kept (in a queue, a file or a table) to look at or to retry later, while the consumer
+goes on with the next messages.
+
+| NoErrorHandler
+| No redelivery and no `onException`: the exception goes back to the caller as it is.
+| A route that another route calls, when the calling route should deal with the failure (see
+<<_error_handling_across_routes,Error handling across routes>>).
+
+| TransactionErrorHandler
+| As the DefaultErrorHandler, and a failure that is not handled rolls the transaction back.
+| The route is transacted: Camel uses it for a route with `transacted` (see the
+xref:components:eips:transactional-client.adoc[Transactional Client] EIP).
+|===
 
 === DefaultErrorHandler
 

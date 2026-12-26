@@ -29,31 +29,46 @@ details; and also the implementation of the
 `org.apache.camel.throttling.ThrottlingInflightRoutePolicy` for a concrete
 example.
 
-Camel provides the following policies out of the box:
+== Which route policy to choose
 
-* `org.apache.camel.throttling.ThrottlingInflightRoutePolicy` - a throttling
-based policy that automatically suspends/resumes route(s) based on metrics
-from the current in flight exchanges. You can use this to dynamically
- throttle, e.g. a xref:components::jms-component.adoc[JMS] consumer, to avoid it consuming too
-fast.
+Camel provides these policies out of the box:
 
-* `org.apache.camel.throttling.ThrottlingExceptionRoutePolicy` - a throttling
-based policy modeled after the circuit breaker. This policy will stop consuming
-from an endpoint based on the type of exceptions that are thrown and the threshold setting.
-The exception an exchange fails with and its causes are matched against the exceptions to throttle on (the same as
-`onException` and `doCatch`). Suppressed exceptions, such as an exception thrown in a `doFinally` block, are not
-matched.
+[cols="2,3,3",options="header"]
+|===
+| Route policy | What it does | Choose it when
 
-* `org.apache.camel.impl.cluster.ClusteredRoutePolicy` - is the foundation for `camel-cluster`
-which handles Camel routes to become active if a node becomes leader in a cluster.
+| <<_throttlinginflightroutepolicy,ThrottlingInflightRoutePolicy>> (`org.apache.camel.throttling`)
+| Suspends the consumer when more than `maxInflightExchanges` exchanges are inflight, and resumes it when they drop
+below `resumePercentOfMax`.
+| The consumer takes messages faster than the route can process them, and the messages can wait at the source, such as
+in a xref:components::jms-component.adoc[JMS] queue.
 
-Camel also provides an ability to schedule routes to
-be activated, deactivated, suspended and/or resumed at certain times
-during the day using a
-<<_scheduledroutepolicy,ScheduledRoutePolicy>> (offered via the
-xref:components::quartz-component.adoc[Quartz] component).
+| <<_throttlingexceptionroutepolicy,ThrottlingExceptionRoutePolicy>> (`org.apache.camel.throttling`)
+| A circuit breaker on the consumer: suspends it when `failureThreshold` exchanges fail within `failureWindow`, and
+tries again after `halfOpenAfter`.
+| A system the route depends on is down, and the route should stop taking messages until it is back.
 
-And route policy is also used as an implementation details for some of the Camel observability components.
+| <<_scheduledroutepolicy,ScheduledRoutePolicy>> (`camel-quartz`)
+| Starts, stops, suspends or resumes the route at given times, with a simple trigger or a cron trigger.
+| The route should run only at certain times, such as in a batch window at night.
+
+| `org.apache.camel.impl.engine.DurationRoutePolicy`
+| Performs an `action` (by default it stops the route) once the route has completed `maxMessages` exchanges, or
+`maxSeconds` after the route was initialized.
+| The route should run only for a number of messages or seconds. For the whole application, use the
+`camel.main.duration*` options of xref:components:others:main.adoc[Camel Main] instead.
+
+| `org.apache.camel.impl.cluster.ClusteredRoutePolicy` (`camel-cluster`)
+| Starts the route only on the node that has the leadership of the cluster view.
+| Only one node of a cluster should run the route. See xref:clustering.adoc[Clustering].
+
+| A class that extends `org.apache.camel.support.RoutePolicySupport`
+| Your own logic in the callbacks above.
+| None of the policies above fits.
+|===
+
+Route policies are also used as an implementation detail of some of the Camel observability components, such as the
+route metrics of `camel-micrometer`.
 
 == SuspendableService
 
@@ -113,6 +128,10 @@ An exchange counts as failed when it is done with an exception. An exception tha
 with the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] or `onException(...).handled(true)`, is
 removed from the exchange, so it does not count and the circuit stays closed. To count it and still send the message
 to an error queue, use `onException(...).handled(false).to("seda:errorQueue")`.
+
+The exception an exchange fails with and its causes are matched against the `exceptions` to throttle on (the same as
+`onException` and `doCatch`). Suppressed exceptions, such as an exception thrown in a `doFinally` block, are not
+matched.
 
 A route can have both a `ThrottlingInflightRoutePolicy` and a `ThrottlingExceptionRoutePolicy`. Then each of them
 resumes the consumer only when the other one no longer keeps it suspended: the inflight policy does not resume the

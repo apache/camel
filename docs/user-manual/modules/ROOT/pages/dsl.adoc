@@ -13,6 +13,36 @@ Patterns] or xref:routes.adoc[Routes], as listed below:
 ** xref:rest-dsl-openapi.adoc[Rest DSL contract first]: the Rest DSL with an OpenAPI specification (_contract-first_).
 * xref:bean-integration.adoc[Annotation DSL]: Use annotations in Java beans.
 
+== Which DSL to choose
+
+All the DSLs build the same routes, with the same EIPs and components: pick the one that suits your team and tools.
+You can also mix them in one application, such as Java beans with routes in YAML.
+
+[cols="1,3,3",options="header"]
+|===
+| DSL | Good for | Keep in mind
+
+| xref:java-dsl.adoc[Java DSL]
+| Developers who write Java: the full Java language in the routes (processors, lambdas, beans), type-safe endpoints with
+the xref:Endpoint-dsl.adoc[Endpoint DSL], and code completion and refactoring in the IDE.
+| The routes are code: they are compiled with the application (the Camel CLI compiles `.java` route files when it
+loads them).
+
+| xref:components:others:yaml-dsl.adoc[YAML DSL]
+| Routes as data, loaded at runtime without compiling, that tools can read and write. A JSON schema validates the
+routes in the IDE. Kamelets are written in YAML too.
+| Custom code, such as a processor or a bean, lives in Java classes that the routes refer to.
+
+| xref:components:others:java-xml-io-dsl.adoc[XML DSL]
+| Routes as data in XML files (with a `<routes>` or `<camel>` root element), loaded at runtime without compiling, with
+an XML schema for the IDE. Teams used to XML.
+| It does not load classic Spring `<beans>` XML files: those need Spring XML.
+
+| xref:spring-xml-extensions.adoc[Spring XML]
+| Spring applications that already have their routes in a `<camelContext>` of a classic Spring XML file.
+| It needs Spring. For XML routes without Spring XML files, use the XML DSL.
+|===
+
 == See Also
 
 * xref:camelcontext.adoc[CamelContext] the main entry for Camel is the `CamelContext`

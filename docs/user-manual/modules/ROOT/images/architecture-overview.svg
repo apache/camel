@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="508" viewBox="0 0 880 508" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The architecture of Camel: routes written in a DSL are loaded into the CamelContext, which runs in Camel Main, Spring Boot or Quarkus; a route is a consumer, processors and a producer, and the CamelContext holds the components, endpoints, type converters, languages, data formats and the registry that the routes use to connect to other systems</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="508" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Camel architecture</text>
+
+  <!-- DSLs -->
+  <g filter="url(#shadow)">
+    <rect x="290" y="50" width="300" height="62" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="306" y="72" font-size="13" font-weight="600" fill="#151515">Routes written in a DSL</text>
+  <rect x="306" y="82" width="84" height="22" rx="11" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="348" y="97" font-size="11" font-weight="600" fill="#3c2a7a" text-anchor="middle">Java DSL</text>
+  <rect x="398" y="82" width="84" height="22" rx="11" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="440" y="97" font-size="11" font-weight="600" fill="#3c2a7a" text-anchor="middle">YAML DSL</text>
+  <rect x="490" y="82" width="84" height="22" rx="11" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="532" y="97" font-size="11" font-weight="600" fill="#3c2a7a" text-anchor="middle">XML DSL</text>
+
+  <text x="450" y="128" font-size="10" fill="#6a6e73">loaded at startup</text>
+
+  <!-- runtime frame -->
+  <rect x="128" y="138" width="624" height="352" rx="10" fill="none" stroke="#8a8d90" stroke-dasharray="5 4"/>
+  <text x="144" y="480" font-size="11" font-weight="600" fill="#6a6e73" letter-spacing="0.5">RUNTIME: CAMEL MAIN, SPRING BOOT OR QUARKUS</text>
+
+  <!-- CamelContext -->
+  <g filter="url(#shadow)">
+    <rect x="144" y="152" width="592" height="310" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="160" y="176" font-size="14" font-weight="600" fill="#151515">CamelContext</text>
+  <text x="720" y="176" font-size="11" fill="#6a6e73" text-anchor="end">the runtime that holds it all together</text>
+
+  <line x1="440" y1="112" x2="440" y2="194" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- routes zone -->
+  <rect x="160" y="196" width="560" height="98" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="172" y="212" font-size="11" font-weight="600" fill="#004080">Routes</text>
+
+  <g filter="url(#shadow)">
+    <rect x="165" y="220" width="124" height="50" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="307" y="220" width="124" height="50" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="449" y="220" width="124" height="50" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="591" y="220" width="124" height="50" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="177" y="240" font-size="13" font-weight="600" fill="#151515">Consumer</text>
+  <text x="177" y="258" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">from file:inbox</text>
+  <text x="319" y="240" font-size="13" font-weight="600" fill="#151515">Processor</text>
+  <text x="319" y="258" font-size="11" fill="#6a6e73">filter (EIP)</text>
+  <text x="461" y="240" font-size="13" font-weight="600" fill="#151515">Processor</text>
+  <text x="461" y="258" font-size="11" fill="#6a6e73">transform (EIP)</text>
+  <text x="603" y="240" font-size="13" font-weight="600" fill="#151515">Producer</text>
+  <text x="603" y="258" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">to jms:orders</text>
+
+  <line x1="289" y1="245" x2="305" y2="245" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="431" y1="245" x2="447" y2="245" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="573" y1="245" x2="589" y2="245" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="440" y="286" font-size="10" fill="#6a6e73" text-anchor="middle">each message is an Exchange that flows from step to step</text>
+
+  <!-- services -->
+  <g filter="url(#shadow)">
+    <rect x="160" y="310" width="176" height="62" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="352" y="310" width="176" height="62" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="544" y="310" width="176" height="62" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="160" y="384" width="176" height="62" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="352" y="384" width="176" height="62" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="544" y="384" width="176" height="62" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <rect x="160" y="310" width="4" height="62" fill="#009596"/>
+  <rect x="352" y="310" width="4" height="62" fill="#009596"/>
+  <rect x="544" y="310" width="4" height="62" fill="#3e8635"/>
+  <rect x="160" y="384" width="4" height="62" fill="#3e8635"/>
+  <rect x="352" y="384" width="4" height="62" fill="#3e8635"/>
+  <rect x="544" y="384" width="4" height="62" fill="#c58c00"/>
+
+  <text x="174" y="332" font-size="13" font-weight="600" fill="#151515">Components</text>
+  <text x="174" y="349" font-size="11" fill="#6a6e73">connect to other systems:</text>
+  <text x="174" y="363" font-size="11" fill="#6a6e73">file, jms, kafka, http, ...</text>
+
+  <text x="366" y="332" font-size="13" font-weight="600" fill="#151515">Endpoints</text>
+  <text x="366" y="349" font-size="11" fill="#6a6e73">one per URI, such as</text>
+  <text x="366" y="363" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">file:inbox?delay=5000</text>
+
+  <text x="558" y="332" font-size="13" font-weight="600" fill="#151515">Type converters</text>
+  <text x="558" y="349" font-size="11" fill="#6a6e73">convert the body to the</text>
+  <text x="558" y="363" font-size="11" fill="#6a6e73">type that a step needs</text>
+
+  <text x="174" y="406" font-size="13" font-weight="600" fill="#151515">Languages</text>
+  <text x="174" y="423" font-size="11" fill="#6a6e73">expressions, predicates:</text>
+  <text x="174" y="437" font-size="11" fill="#6a6e73">simple, jsonpath, xpath</text>
+
+  <text x="366" y="406" font-size="13" font-weight="600" fill="#151515">Data formats</text>
+  <text x="366" y="423" font-size="11" fill="#6a6e73">marshal and unmarshal:</text>
+  <text x="366" y="437" font-size="11" fill="#6a6e73">json, csv, jaxb, avro, ...</text>
+
+  <text x="558" y="406" font-size="13" font-weight="600" fill="#151515">Registry</text>
+  <text x="558" y="423" font-size="11" fill="#6a6e73">your beans, looked up</text>
+  <text x="558" y="437" font-size="11" fill="#6a6e73">by name or by type</text>
+
+  <!-- external systems -->
+  <text x="64" y="200" font-size="10" font-weight="600" fill="#6a6e73" text-anchor="middle" letter-spacing="0.5">SYSTEMS</text>
+  <g filter="url(#shadow)">
+    <rect x="16" y="212" width="96" height="66" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="768" y="212" width="96" height="66" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="64" y="240" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">File system</text>
+  <text x="64" y="258" font-size="11" fill="#6a6e73" text-anchor="middle">inbox folder</text>
+  <text x="816" y="200" font-size="10" font-weight="600" fill="#6a6e73" text-anchor="middle" letter-spacing="0.5">SYSTEMS</text>
+  <text x="816" y="240" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">JMS broker</text>
+  <text x="816" y="258" font-size="11" fill="#6a6e73" text-anchor="middle">orders queue</text>
+
+  <line x1="112" y1="245" x2="163" y2="245" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="715" y1="245" x2="766" y2="245" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+</svg>
