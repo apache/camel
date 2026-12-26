@@ -95,6 +95,9 @@ cycles backward.
 | `/clear` (`/c`)
 | Clear the AI conversation, usage counters, and model context without changing the provider or model.
 
+| `/clear-history`
+| Clear the prompt history that *Up* and *Down* recall.
+
 | `/close`
 | Close the AI panel.
 
@@ -223,7 +226,7 @@ model call, and camel-langchain4j-agent records a whole run as one call. The sum
 and it also says when the integration does not record because its dev console is off. The *CACHED* column shows the
 input tokens served from the provider's prompt cache, when the provider reports them.
 
-image::jbang/camel-tui-ai-usage-agent-runs.png[The AI Usage view of an integration whose agent calls a route tool, at GenAI level detailed]
+image::jbang/camel-tui-ai-usage-agent-runs.png["The AI Usage view of an integration whose agent calls a route tool, at GenAI level detailed"]
 
 == What asks first
 

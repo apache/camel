@@ -144,8 +144,9 @@ and prints one line saying what it did and how long the next reply will take to 
 the same on demand with the same line; `/context` shows the window, the compaction point and the last
 measured prompt; the panel title shows the fill as `ctx 34%`.
 
-*Choosing the model.* With no `camel.tui.ai.model` set the panel takes `llama3.2` when it is installed,
-otherwise the first installed model; run `/model <name>` in the panel or set *AI Model* in
+*Choosing the model.* With no `camel.tui.ai.model` set the panel takes the installed model best at tool calling, as
+`camel ask` does: the first installed model of the families measured on Camel tasks and others that call tools well
+(`qwen3.6` first), otherwise the first installed model that is not an embedding model; run `/model <name>` in the panel or set *AI Model* in
 *F2 -> Settings* to pin one. The model must support tool calling; small models do not call the tools
 reliably, so pick one of the models measured on Camel tasks, listed in
 xref:camel-jbang-ai-providers.adoc#_model_requirements[Model requirements]. The mixture-of-experts model
@@ -164,12 +165,6 @@ session totals per question.
 `camel infra run ollama` as well, with two differences: the container runs without GPU acceleration,
 and the live runner state and host load on the Ollama tab need the server on the same machine.
 
-For the wider picture see the blog posts
-link:/blog/2026/09/camel-local-model-benchmark/[We had a frontier AI coach a small local model through Camel]
-on what a local model can do with Camel and what was changed to help it, and
-link:/blog/2026/09/camel-genai-observability-jbang/[Observe Your Camel AI Routes with GenAI OpenTelemetry]
-on observing routes that call Ollama.
-
 == Ollama tab
 
 The Ollama tab (under More, in the *AI* group) shows how the model served by a local
@@ -178,7 +173,7 @@ running integration: it finds Ollama at `localhost:11434`, at the address of `ca
 or at the endpoint the AI panel (*F8*) is using. The tab is listed only while an Ollama server answers;
 the TUI checks every ten seconds, so it appears shortly after `ollama serve` starts.
 
-image::jbang/camel-tui-ollama-tab.png[The Ollama tab with qwen3.6 loaded: throughput, context, host and the last question]
+image::jbang/camel-tui-ollama-tab.png["The Ollama tab with qwen3.6 loaded: throughput, context, host and the last question"]
 
 * *Model* -- the loaded model with its family, parameters, quantization, layers, experts (and how many
   are active per token for a mixture-of-experts model), how much of it sits in GPU memory, the
