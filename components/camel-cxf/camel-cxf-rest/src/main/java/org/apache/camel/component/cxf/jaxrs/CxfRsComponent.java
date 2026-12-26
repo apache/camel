@@ -158,6 +158,7 @@ public class CxfRsComponent extends HeaderFilterStrategyComponent implements SSL
         } else {
             answer = CamelContextHelper.mandatoryLookup(getCamelContext(), beanId,
                     CxfRsEndpoint.class);
+            answer.setComponent(this);
         }
 
         answer.setBeanId(beanId);

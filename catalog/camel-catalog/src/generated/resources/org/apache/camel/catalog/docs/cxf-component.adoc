@@ -158,6 +158,67 @@ The address of the consumer is then a path, served under `/services` (the `camel
 The service is at `\http://localhost:8080/services/orders`. An address with a scheme and a host, such as
 `\http://0.0.0.0:9000/orders`, fails when the route starts. The cxf producer still takes a full URL.
 
+=== Configuring HTTPS for the consumer
+
+The `sslContextParameters` and `hostnameVerifier` options, and the `useGlobalSslContextParameters` option of the
+component, are for the producer only. The consumer does not use them, and logs a warning when `sslContextParameters` or
+`hostnameVerifier` is set on its endpoint. The TLS of the consumer is the TLS of the HTTP server that serves it:
+
+* On Spring Boot and Quarkus, the embedded HTTP server. Configure it there, for example with `+server.ssl.*+` on Spring
+Boot.
+* On the platform-http server of Camel JBang and Camel Main, the global SSL configuration: set `camel.ssl.enabled=true`,
+and the key store with `camel.ssl.keyStore` and `camel.ssl.keystorePassword`. The server uses it, unless
+`camel.server.useGlobalSslContextParameters=false` is set.
+* In a servlet container, the connector of the container.
+* In a standalone application, where the address is a full URL, the CXF HTTP engine (Undertow or Jetty) of the port.
+
+For the CXF HTTP engine, set the `tlsServerParameters` of the port that the consumer uses. With
+`cxf-rt-transports-http-undertow`, in Spring XML (the `cxf:cxfEndpoint` element needs `camel-cxf-spring-soap`):
+
+.Spring XML
+[source,xml]
+----
+<beans xmlns="http://www.springframework.org/schema/beans"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:ctx="http://www.springframework.org/schema/context"
+  xmlns:cxf="http://camel.apache.org/schema/cxf/jaxws"
+  xmlns:httpu="http://cxf.apache.org/transports/http-undertow/configuration"
+  xmlns:sec="http://cxf.apache.org/configuration/security"
+  xsi:schemaLocation="
+    http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+    http://camel.apache.org/schema/cxf/jaxws http://camel.apache.org/schema/cxf/jaxws/camel-cxf.xsd
+    http://cxf.apache.org/transports/http-undertow/configuration http://cxf.apache.org/schemas/configuration/http-undertow.xsd
+    http://cxf.apache.org/configuration/security http://cxf.apache.org/schemas/configuration/security.xsd
+    ">
+
+  <import resource="classpath:META-INF/cxf/cxf.xml" />
+
+  <ctx:property-placeholder location="classpath:tls.properties" />
+
+  <httpu:engine-factory bus="cxf">
+    <httpu:engine port="8443">
+      <httpu:tlsServerParameters>
+        <sec:keyManagers keyPassword="${key.password}">
+          <sec:keyStore type="PKCS12" password="${keyStore.password}" file="${keyStore.file}"/>
+        </sec:keyManagers>
+      </httpu:tlsServerParameters>
+    </httpu:engine>
+  </httpu:engine-factory>
+
+  <cxf:cxfEndpoint id="orderService"
+    address="https://0.0.0.0:8443/orders"
+    serviceClass="com.company.OrderService" />
+</beans>
+----
+
+The `tls.properties` file sets `keyStore.file` (a file path), `keyStore.password` and `key.password`. CXF parses the
+values as XML, so write an `&` in a password as `+&amp;+`.
+
+The route then consumes from `cxf:bean:orderService`. When the address starts with `https` and there is no TLS
+configuration for the port, the route fails to start. When no engine is configured for the port, the error of Undertow is
+`Protocol mismatch for port 8443: engine's protocol is http, the url protocol is https`.
+
 === Configuring the HTTP client of the producer
 
 The `cxf` producer sends its requests with the HTTP conduit of CXF. By default, the conduit waits 30 seconds to
@@ -296,6 +357,11 @@ A consumer that accepts two users with a PasswordDigest:
       steps:
         - log: "Order request from ${header.CamelAuthentication}"
 ----
+
+The endpoint has no option for the certificate of this `https` address. In a standalone application, the TLS of port 8443
+comes from the CXF HTTP engine, and the route does not start without it. In Camel JBang, on Spring Boot and on Quarkus,
+use a path as the address instead, such as `cxf:/orders`: the TLS is then that of the embedded HTTP server. See
+<<_configuring_https_for_the_consumer>>.
 
 A producer that calls this service:
 
