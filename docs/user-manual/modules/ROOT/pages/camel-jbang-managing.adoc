@@ -1140,7 +1140,7 @@ time.
 The messages are real data: they may hold personal data and secrets. Keep the folder out of version control, or check
 and edit the files before you commit them.
 
-A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:components::chaos.adoc[Chaos]).
+A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
 
 === OpenTelemetry spans
 
