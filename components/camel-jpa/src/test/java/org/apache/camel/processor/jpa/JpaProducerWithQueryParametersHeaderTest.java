@@ -69,6 +69,39 @@ public class JpaProducerWithQueryParametersHeaderTest {
         assertEquals(3, integer);
     }
 
+    @Test
+    public void testParametersOptionIsEvaluatedAsSimple() {
+        addCustomers("Willem", "Dummy");
+
+        assertEquals(List.of("Willem"), findNames(Map.of("name", "Willem")));
+        assertEquals(List.of("Dummy"), findNames(Map.of("name", "Dummy")));
+    }
+
+    @Test
+    public void testParametersOptionTakesPrecedenceOverHeader() {
+        addCustomers("Willem", "Dummy");
+
+        // the header is ignored as a whole when the option is set: its value is not used, and its unknown parameter,
+        // which would fail the query, is not merged with the parameters of the option
+        assertEquals(List.of("Willem"),
+                findNames(Map.of("name", "Willem",
+                        JpaConstants.JPA_PARAMETERS_HEADER, Map.of("custName", "Dummy", "unknown", "foo"))));
+    }
+
+    private void addCustomers(String... names) {
+        template.sendBody("direct:deleteCustomers", "");
+        for (String name : names) {
+            Customer customer = new Customer();
+            customer.setName(name);
+            template.sendBody("direct:addCustomer", customer);
+        }
+    }
+
+    private List<String> findNames(Map<String, Object> headers) {
+        List<?> list = template.requestBodyAndHeaders("direct:parametersOption", "foo", headers, List.class);
+        return list.stream().map(c -> ((Customer) c).getName()).toList();
+    }
+
     @BeforeEach
     public void setUp() throws Exception {
         camelContext = new DefaultCamelContext();
@@ -78,6 +111,9 @@ public class JpaProducerWithQueryParametersHeaderTest {
             public void configure() {
                 from("direct:namedQuery")
                         .to("jpa://" + Customer.class.getName() + "?namedQuery=findAllCustomersWithName");
+                from("direct:parametersOption")
+                        .to("jpa://" + Customer.class.getName()
+                            + "?namedQuery=findAllCustomersWithName&parameters.custName=${header.name}");
 
                 from("direct:addCustomer")
                         .to("jpa://" + Customer.class.getName());

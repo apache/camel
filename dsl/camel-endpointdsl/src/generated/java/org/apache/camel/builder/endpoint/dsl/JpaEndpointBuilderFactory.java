@@ -1271,51 +1271,6 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
-         * The parameters of the query: a Map of the names of the named
-         * parameters of the query to their values. The producer evaluates a
-         * String value as a Simple expression, so a value can come from the
-         * message body or headers; the consumer uses the values as they are.
-         * This is a multi-value option with prefix: parameters.
-         * 
-         * The option is a: <code>java.util.Map&lt;java.lang.String,
-         * java.lang.Object&gt;</code> type.
-         * The option is multivalued, and you can use the parameters(String,
-         * Object) method to add a value (call the method multiple times to set
-         * more values).
-         * 
-         * Group: consumer (advanced)
-         * 
-         * @param key the option key
-         * @param value the option value
-         * @return the dsl builder
-         */
-        default AdvancedJpaEndpointConsumerBuilder parameters(String key, Object value) {
-            doSetMultiValueProperty("parameters", "parameters." + key, value);
-            return this;
-        }
-        /**
-         * The parameters of the query: a Map of the names of the named
-         * parameters of the query to their values. The producer evaluates a
-         * String value as a Simple expression, so a value can come from the
-         * message body or headers; the consumer uses the values as they are.
-         * This is a multi-value option with prefix: parameters.
-         * 
-         * The option is a: <code>java.util.Map&lt;java.lang.String,
-         * java.lang.Object&gt;</code> type.
-         * The option is multivalued, and you can use the parameters(String,
-         * Object) method to add a value (call the method multiple times to set
-         * more values).
-         * 
-         * Group: consumer (advanced)
-         * 
-         * @param values the values
-         * @return the dsl builder
-         */
-        default AdvancedJpaEndpointConsumerBuilder parameters(Map values) {
-            doSetMultiValueProperties("parameters", "parameters.", values);
-            return this;
-        }
-        /**
          * A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing
          * you to provide your custom implementation to control error handling
          * usually occurred during the poll operation before an Exchange have
@@ -1402,6 +1357,51 @@ public interface JpaEndpointBuilderFactory {
          */
         default AdvancedJpaEndpointConsumerBuilder entityManagerProperties(Map values) {
             doSetMultiValueProperties("entityManagerProperties", "emf.", values);
+            return this;
+        }
+        /**
+         * The parameters of the query: a Map of the names of the named
+         * parameters of the query to their values. The producer evaluates a
+         * String value as a Simple expression, so a value can come from the
+         * message body or headers; the consumer uses the values as they are.
+         * This is a multi-value option with prefix: parameters.
+         * 
+         * The option is a: <code>java.util.Map&lt;java.lang.String,
+         * java.lang.Object&gt;</code> type.
+         * The option is multivalued, and you can use the parameters(String,
+         * Object) method to add a value (call the method multiple times to set
+         * more values).
+         * 
+         * Group: advanced
+         * 
+         * @param key the option key
+         * @param value the option value
+         * @return the dsl builder
+         */
+        default AdvancedJpaEndpointConsumerBuilder parameters(String key, Object value) {
+            doSetMultiValueProperty("parameters", "parameters." + key, value);
+            return this;
+        }
+        /**
+         * The parameters of the query: a Map of the names of the named
+         * parameters of the query to their values. The producer evaluates a
+         * String value as a Simple expression, so a value can come from the
+         * message body or headers; the consumer uses the values as they are.
+         * This is a multi-value option with prefix: parameters.
+         * 
+         * The option is a: <code>java.util.Map&lt;java.lang.String,
+         * java.lang.Object&gt;</code> type.
+         * The option is multivalued, and you can use the parameters(String,
+         * Object) method to add a value (call the method multiple times to set
+         * more values).
+         * 
+         * Group: advanced
+         * 
+         * @param values the values
+         * @return the dsl builder
+         */
+        default AdvancedJpaEndpointConsumerBuilder parameters(Map values) {
+            doSetMultiValueProperties("parameters", "parameters.", values);
             return this;
         }
         /**
@@ -2075,6 +2075,51 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
+         * The parameters of the query: a Map of the names of the named
+         * parameters of the query to their values. The producer evaluates a
+         * String value as a Simple expression, so a value can come from the
+         * message body or headers; the consumer uses the values as they are.
+         * This is a multi-value option with prefix: parameters.
+         * 
+         * The option is a: <code>java.util.Map&lt;java.lang.String,
+         * java.lang.Object&gt;</code> type.
+         * The option is multivalued, and you can use the parameters(String,
+         * Object) method to add a value (call the method multiple times to set
+         * more values).
+         * 
+         * Group: advanced
+         * 
+         * @param key the option key
+         * @param value the option value
+         * @return the dsl builder
+         */
+        default AdvancedJpaEndpointProducerBuilder parameters(String key, Object value) {
+            doSetMultiValueProperty("parameters", "parameters." + key, value);
+            return this;
+        }
+        /**
+         * The parameters of the query: a Map of the names of the named
+         * parameters of the query to their values. The producer evaluates a
+         * String value as a Simple expression, so a value can come from the
+         * message body or headers; the consumer uses the values as they are.
+         * This is a multi-value option with prefix: parameters.
+         * 
+         * The option is a: <code>java.util.Map&lt;java.lang.String,
+         * java.lang.Object&gt;</code> type.
+         * The option is multivalued, and you can use the parameters(String,
+         * Object) method to add a value (call the method multiple times to set
+         * more values).
+         * 
+         * Group: advanced
+         * 
+         * @param values the values
+         * @return the dsl builder
+         */
+        default AdvancedJpaEndpointProducerBuilder parameters(Map values) {
+            doSetMultiValueProperties("parameters", "parameters.", values);
+            return this;
+        }
+        /**
          * Whether to use a Spring shared EntityManager
          * (SharedEntityManagerCreator), which uses the EntityManager of the
          * current Spring-managed transaction, instead of creating an
@@ -2398,6 +2443,51 @@ public interface JpaEndpointBuilderFactory {
             return this;
         }
         /**
+         * The parameters of the query: a Map of the names of the named
+         * parameters of the query to their values. The producer evaluates a
+         * String value as a Simple expression, so a value can come from the
+         * message body or headers; the consumer uses the values as they are.
+         * This is a multi-value option with prefix: parameters.
+         * 
+         * The option is a: <code>java.util.Map&lt;java.lang.String,
+         * java.lang.Object&gt;</code> type.
+         * The option is multivalued, and you can use the parameters(String,
+         * Object) method to add a value (call the method multiple times to set
+         * more values).
+         * 
+         * Group: advanced
+         * 
+         * @param key the option key
+         * @param value the option value
+         * @return the dsl builder
+         */
+        default AdvancedJpaEndpointBuilder parameters(String key, Object value) {
+            doSetMultiValueProperty("parameters", "parameters." + key, value);
+            return this;
+        }
+        /**
+         * The parameters of the query: a Map of the names of the named
+         * parameters of the query to their values. The producer evaluates a
+         * String value as a Simple expression, so a value can come from the
+         * message body or headers; the consumer uses the values as they are.
+         * This is a multi-value option with prefix: parameters.
+         * 
+         * The option is a: <code>java.util.Map&lt;java.lang.String,
+         * java.lang.Object&gt;</code> type.
+         * The option is multivalued, and you can use the parameters(String,
+         * Object) method to add a value (call the method multiple times to set
+         * more values).
+         * 
+         * Group: advanced
+         * 
+         * @param values the values
+         * @return the dsl builder
+         */
+        default AdvancedJpaEndpointBuilder parameters(Map values) {
+            doSetMultiValueProperties("parameters", "parameters.", values);
+            return this;
+        }
+        /**
          * Whether to use a Spring shared EntityManager
          * (SharedEntityManagerCreator), which uses the EntityManager of the
          * current Spring-managed transaction, instead of creating an
@@ -2529,6 +2619,8 @@ public interface JpaEndpointBuilderFactory {
         /**
          * Alternative way for passing query parameters as an Exchange header.
          * The parameter values are used as-is without expression evaluation.
+         * The header is ignored when the parameters option is set on the
+         * endpoint.
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 
