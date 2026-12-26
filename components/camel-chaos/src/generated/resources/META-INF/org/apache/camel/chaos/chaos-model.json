@@ -1343,6 +1343,82 @@
         ]
       },
       {
+        "id": "service-down",
+        "group": "Consumers and routes",
+        "title": "A camel infra service goes down",
+        "description": "The container of a service that camel infra runs (a broker, a database) is stopped and started again after the time, with its data: the connections are refused, and the routes that use it must reconnect (CAMEL-26806)",
+        "uncovers": [
+          "Consumers that do not reconnect, or reconnect but stop taking messages",
+          "Sends that fail while the service is down and are not retried, so the messages are lost",
+          "Messages taken twice when the consumer resumes from its last committed offset"
+        ],
+        "avoid": [
+          "On a service that camel infra does not run on this machine: it has no container to stop",
+          "With a duration longer than the routes can wait: they fail by design then"
+        ],
+        "watch": [
+          "The failed and redelivered exchanges of the routes that send to it",
+          "How long the consumers take to get messages again once it is back"
+        ],
+        "rule": "service=${service} lifecycle action=stop duration=${duration}",
+        "placeholders": [
+          {
+            "name": "service",
+            "type": "service",
+            "description": "The service, as camel infra runs it",
+            "example": "kafka",
+            "pick": {
+              "from": "services"
+            }
+          },
+          {
+            "name": "duration",
+            "type": "duration",
+            "description": "How long it is down",
+            "default": "20s",
+            "example": "20s"
+          }
+        ]
+      },
+      {
+        "id": "service-hang",
+        "group": "Consumers and routes",
+        "title": "A camel infra service hangs",
+        "description": "The container of a service that camel infra runs is paused for the time: it is still there but does not answer, so the routes that use it wait until their timeouts (CAMEL-26806)",
+        "uncovers": [
+          "Calls without a timeout, which wait as long as the service hangs",
+          "Threads that pile up while the service does not answer",
+          "Consumers that do not notice a broker that hangs, unlike one that is gone"
+        ],
+        "avoid": [
+          "On a service that camel infra does not run on this machine: it has no container to pause",
+          "With a duration shorter than the timeouts of the routes: nothing times out then"
+        ],
+        "watch": [
+          "The time of the exchanges (maxTime) and the exchanges in flight",
+          "Whether the routes recover once the service answers again"
+        ],
+        "rule": "service=${service} stall duration=${duration}",
+        "placeholders": [
+          {
+            "name": "service",
+            "type": "service",
+            "description": "The service, as camel infra runs it",
+            "example": "kafka",
+            "pick": {
+              "from": "services"
+            }
+          },
+          {
+            "name": "duration",
+            "type": "duration",
+            "description": "How long it hangs",
+            "default": "10s",
+            "example": "10s"
+          }
+        ]
+      },
+      {
         "id": "route-error",
         "group": "Consumers and routes",
         "title": "The route fails",

@@ -974,8 +974,12 @@ camel cmd chaos-add --rule='service=kafka lifecycle action=stop duration=20s exp
 ----
 
 Do not stub Kafka in this case (`camel run --stub`), so the routes use the broker of `camel infra`. `camel cmd
-chaos-explore` and the `camel_chaos_explore` prompt of the MCP server tell the AI which services `camel infra` runs, so
-it can try such rules itself.
+chaos-suggest` (and the TUI and the tools of the AI) suggests both faults, as the known rules `service-down` and
+`service-hang`, for each service of `camel infra` that the routes use: a route uses a service when its input or a send
+is on an address of the service (such as the brokers of a Kafka endpoint on `localhost:9092`, a port of the `kafka` of
+`camel infra`), as the endpoint tells it. The expectation is on a route that sends to the service, else on one that
+consumes from it. `camel cmd chaos-explore` and the `camel_chaos_explore` prompt of the MCP server tell the AI which
+services `camel infra` runs, so it can try such rules itself.
 
 The service is the name of `camel infra run` (`kafka`, `postgres`, ...), one service and not a pattern. Chaos finds
 its container from the file that `camel infra run` writes in the `.camel` folder of the home directory

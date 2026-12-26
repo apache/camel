@@ -22,14 +22,21 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongPredicate;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.apache.camel.util.HomeHelper;
+import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 
@@ -53,6 +60,13 @@ class ChaosServices {
     }
 
     /**
+     * A service camel infra runs in a container now, with the ports it listens on (from its file), for the suggestions
+     * of chaos: the routes whose endpoints are on these ports use it.
+     */
+    record Running(String service, String container, Set<Integer> ports) {
+    }
+
+    /**
      * The state of a container, as {@code docker inspect} names it, or {@link #GONE} when there is no such container.
      */
     static final String RUNNING = "running";
@@ -64,6 +78,9 @@ class ChaosServices {
     private static final Pattern CONTAINER = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.-]*");
     // how long a docker command may take: a stop waits up to 10 seconds for the service to end before it kills it
     private static final long TIMEOUT_SECONDS = 60;
+    // host:port, as in localhost:9092, PLAINTEXT://localhost:9092 or tcp://127.0.0.1:61616 (as the CLI reads them)
+    private static final Pattern HOST_PORT = Pattern.compile("([A-Za-z0-9._-]+|\\[[0-9A-Fa-f:]+\\]):(\\d{1,5})(?!\\d)");
+    private static final Set<String> LOCAL_HOSTS = Set.of("localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]");
 
     private final Path camelDir;
     private final LongPredicate alive;
@@ -182,6 +199,86 @@ class ChaosServices {
     }
 
     /** The files of the service whose process is alive, the newest first. */
+    /** The services camel infra runs in a container now, one per service (the newest), by name. */
+    List<Running> running() {
+        Map<String, Running> answer = new TreeMap<>();
+        Map<String, Long> newest = new HashMap<>();
+        try (Stream<Path> list = Files.list(camelDir)) {
+            for (Path file : list.toList()) {
+                String name = file.getFileName().toString();
+                int dash = name.lastIndexOf('-');
+                if (!name.startsWith("infra-") || !name.endsWith(".json") || dash <= "infra-".length()) {
+                    continue;
+                }
+                String service = name.substring("infra-".length(), dash);
+                long pid = pid(file, service);
+                if (pid <= 0 || !alive.test(pid) || newest.getOrDefault(service, 0L) > pid) {
+                    continue;
+                }
+                String id = containerId(file);
+                if (id != null) {
+                    newest.put(service, pid);
+                    answer.put(service, new Running(service, id, ports(file)));
+                }
+            }
+        } catch (IOException e) {
+            // no Camel directory: camel infra runs nothing
+        }
+        return List.copyOf(answer.values());
+    }
+
+    /**
+     * The service that an address is on, such as the brokers of a Kafka endpoint (localhost:9092): each host:port in it
+     * is local, on a port of that service. Null when it is elsewhere, or has no host:port.
+     */
+    static Running serving(String address, List<Running> running) {
+        if (address == null) {
+            return null;
+        }
+        Running found = null;
+        Matcher m = HOST_PORT.matcher(address);
+        while (m.find()) {
+            int port = Integer.parseInt(m.group(2));
+            Running service = LOCAL_HOSTS.contains(m.group(1).toLowerCase(Locale.ROOT))
+                    ? running.stream().filter(r -> r.ports().contains(port)).findFirst().orElse(null) : null;
+            if (service == null || found != null && found != service) {
+                return null;
+            }
+            found = service;
+        }
+        return found;
+    }
+
+    // the ports in the file of a service: a field whose name has port in it, and the port of each host:port
+    private static Set<Integer> ports(Path file) {
+        Set<Integer> ports = new TreeSet<>();
+        try {
+            ports(Jsoner.deserialize(Files.readString(file)), null, ports);
+        } catch (Exception e) {
+            // a file being written: no ports known
+        }
+        return ports;
+    }
+
+    private static void ports(Object value, String key, Set<Integer> ports) {
+        boolean portKey = key != null && key.toLowerCase(Locale.ROOT).contains("port");
+        if (value instanceof JsonObject jo) {
+            jo.forEach((k, v) -> ports(v, k, ports));
+        } else if (value instanceof JsonArray ja) {
+            ja.forEach(v -> ports(v, key, ports));
+        } else if (value instanceof Number n && portKey) {
+            ports.add(n.intValue());
+        } else if (value instanceof String text) {
+            if (portKey && text.matches("\\d{1,5}")) {
+                ports.add(Integer.parseInt(text));
+            }
+            Matcher m = HOST_PORT.matcher(text);
+            while (m.find()) {
+                ports.add(Integer.parseInt(m.group(2)));
+            }
+        }
+    }
+
     private List<Path> files(String service) {
         List<Path> answer = new ArrayList<>();
         String prefix = "infra-" + service + "-";

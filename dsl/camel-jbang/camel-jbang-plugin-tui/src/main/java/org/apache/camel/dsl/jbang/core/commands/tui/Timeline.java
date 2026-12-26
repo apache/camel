@@ -385,7 +385,8 @@ final class Timeline {
             if (eq < 0 && fault.isEmpty()) {
                 fault = part;
             } else if (where.isEmpty() && eq > 0
-                    && List.of("endpoint", "route", "step", "component", "consumer").contains(part.substring(0, eq))) {
+                    && List.of("endpoint", "route", "step", "component", "consumer", "service")
+                            .contains(part.substring(0, eq))) {
                 where = part.substring(eq + 1);
             }
         }
