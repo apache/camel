@@ -27,6 +27,43 @@ The end of the file name says that the file is a test, and in which language:
 `orders.citrus.it.yaml` (YAML), `orders.citrus.it.xml` (XML), `OrdersIT.java` (Java) or `orders.feature` (Cucumber).
 `camel test run` only runs a file whose name ends like that.
 
+== Check tests and look up the test DSL
+
+Check a YAML test against the test schema and catalog of Citrus before it runs. Without a file, every test in the
+`test` folder is checked:
+
+[source,bash]
+----
+camel test validate test/orders.citrus.it.yaml
+----
+
+[source,text]
+----
+INVALID test/orders.citrus.it.yaml
+    Line 13: payload is not a key of http.sendRequest.POST, which takes accept, body, contentType, ...
+----
+
+The exit code is 1 when a test has a problem. With `--json` the answer is the one of the `camel_validate_source` tool of
+the xref:camel-jbang-mcp.adoc[Camel MCP server]: `valid`, `file`, `errors`, `notes`, `fixes` and `message` of each
+test.
+
+`camel test doc` shows the Citrus YAML test DSL: its keys and actions, and with a page the keys of one action as a YAML
+skeleton with the type and description of each key:
+
+[source,bash]
+----
+camel test doc                    # the keys of a test and its actions
+camel test doc http:sendRequest   # the keys of an action (--all adds the advanced ones)
+camel test doc endpoints          # the endpoint types; endpoints:kafka gives the keys of one
+camel test doc configuration      # the beans of a test
+camel test doc functions          # the functions, such as citrus:changeDate(value, offset, dateFormat)
+camel test doc matchers           # the validation matchers, such as @greaterThan(value)@
+camel test doc changeDate         # one function or matcher, with its arguments in order
+----
+
+These are the pages of the `camel_catalog_doc` tool (`name=citrus-test`), so an AI agent that only has a shell checks
+and writes a test the same way an agent with the MCP server does.
+
 == Run tests
 
 Run a test from the project folder. It runs with JUnit Jupiter, and needs no project setup:
