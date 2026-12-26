@@ -403,10 +403,10 @@ public interface LanguageEndpointBuilderFactory {
          * groovy, jsonpath or xpath. The language is resolved by this name when
          * the endpoint is created, so the JAR of the language (for example
          * camel-groovy) must be on the classpath.
-         * There are 25 enums and the value can be one of: bean, constant,
+         * There are 24 enums and the value can be one of: bean, constant,
          * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
-         * joor, jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple,
-         * spel, tokenize, variable, xpath, xquery, xtokenize
+         * jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple, spel,
+         * tokenize, variable, xpath, xquery, xtokenize
          * 
          * Path parameter: resourceUri
          * The script, given in the URI after the language name, which is URL
@@ -443,10 +443,10 @@ public interface LanguageEndpointBuilderFactory {
          * groovy, jsonpath or xpath. The language is resolved by this name when
          * the endpoint is created, so the JAR of the language (for example
          * camel-groovy) must be on the classpath.
-         * There are 25 enums and the value can be one of: bean, constant,
+         * There are 24 enums and the value can be one of: bean, constant,
          * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
-         * joor, jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple,
-         * spel, tokenize, variable, xpath, xquery, xtokenize
+         * jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple, spel,
+         * tokenize, variable, xpath, xquery, xtokenize
          * 
          * Path parameter: resourceUri
          * The script, given in the URI after the language name, which is URL
