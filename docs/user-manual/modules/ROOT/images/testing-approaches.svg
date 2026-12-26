@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 0 880 420" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Ways to test a Camel application: route unit tests, application tests, integration tests and end-to-end tests, from fast and isolated to realistic and slower, with resilience testing that applies at any level</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="420" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Ways to test a Camel application</text>
+
+  <!-- card 1: route unit tests -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="56" width="196" height="196" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <rect x="24" y="56" width="196" height="5" rx="2" fill="#0066cc"/>
+  <circle cx="48" cy="88" r="14" fill="#0066cc"/>
+  <text x="48" y="93" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="70" y="85" font-size="14" font-weight="600" fill="#151515">Route unit tests</text>
+  <text x="70" y="101" font-size="12" fill="#6a6e73">no external systems</text>
+  <text x="38" y="132" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel-test-junit6</text>
+  <text x="38" y="156" font-size="12" fill="#151515">• mock and stub endpoints</text>
+  <text x="38" y="176" font-size="12" fill="#151515">• AdviceWith to replace</text>
+  <text x="48" y="192" font-size="12" fill="#151515">consumers and producers</text>
+  <text x="38" y="212" font-size="12" fill="#151515">• NotifyBuilder to wait</text>
+  <text x="48" y="228" font-size="12" fill="#151515">for exchanges</text>
+
+  <!-- card 2: application tests -->
+  <g filter="url(#shadow)">
+    <rect x="236" y="56" width="196" height="196" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <rect x="236" y="56" width="196" height="5" rx="2" fill="#5e40be"/>
+  <circle cx="260" cy="88" r="14" fill="#5e40be"/>
+  <text x="260" y="93" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="282" y="85" font-size="14" font-weight="600" fill="#151515">Application tests</text>
+  <text x="282" y="101" font-size="12" fill="#6a6e73">your real configuration</text>
+  <text x="250" y="132" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#3c2a7a">camel-test-main-junit6</text>
+  <text x="250" y="148" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#3c2a7a">camel-test-spring-junit6</text>
+  <text x="250" y="174" font-size="12" fill="#151515">• Camel Main or Spring Boot</text>
+  <text x="260" y="190" font-size="12" fill="#151515">starts as in production</text>
+  <text x="250" y="210" font-size="12" fill="#151515">• properties, beans and</text>
+  <text x="260" y="226" font-size="12" fill="#151515">routes are the real ones</text>
+
+  <!-- card 3: integration tests -->
+  <g filter="url(#shadow)">
+    <rect x="448" y="56" width="196" height="196" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <rect x="448" y="56" width="196" height="5" rx="2" fill="#009596"/>
+  <circle cx="472" cy="88" r="14" fill="#009596"/>
+  <text x="472" y="93" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="494" y="85" font-size="14" font-weight="600" fill="#151515">Integration tests</text>
+  <text x="494" y="101" font-size="12" fill="#6a6e73">real systems in containers</text>
+  <text x="462" y="132" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004d4e">camel-test-infra-*</text>
+  <text x="462" y="156" font-size="12" fill="#151515">• Kafka, databases, brokers</text>
+  <text x="472" y="172" font-size="12" fill="#151515">and clouds as services</text>
+  <text x="462" y="192" font-size="12" fill="#151515">• Testcontainers or a</text>
+  <text x="472" y="208" font-size="12" fill="#151515">remote instance</text>
+  <text x="462" y="228" font-size="12" fill="#151515">• same services: camel infra</text>
+
+  <!-- card 4: end-to-end tests -->
+  <g filter="url(#shadow)">
+    <rect x="660" y="56" width="196" height="196" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <rect x="660" y="56" width="196" height="5" rx="2" fill="#3e8635"/>
+  <circle cx="684" cy="88" r="14" fill="#3e8635"/>
+  <text x="684" y="93" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="706" y="85" font-size="14" font-weight="600" fill="#151515">End-to-end tests</text>
+  <text x="706" y="101" font-size="12" fill="#6a6e73">black box</text>
+  <text x="674" y="132" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#1e4f18">camel test (Citrus)</text>
+  <text x="674" y="156" font-size="12" fill="#151515">• the integration runs as</text>
+  <text x="684" y="172" font-size="12" fill="#151515">it will be deployed</text>
+  <text x="674" y="192" font-size="12" fill="#151515">• the test sends and checks</text>
+  <text x="684" y="208" font-size="12" fill="#151515">messages from outside</text>
+  <text x="674" y="228" font-size="12" fill="#151515">• in YAML, XML or Java</text>
+
+  <!-- axis -->
+  <line x1="40" y1="282" x2="840" y2="282" stroke="#8a8d90" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect x="24" y="294" width="190" height="20" fill="#f5f6f7"/>
+  <text x="40" y="308" font-size="12" fill="#6a6e73">faster, isolated, run them often</text>
+  <text x="840" y="308" font-size="12" fill="#6a6e73" text-anchor="end">realistic, slower, fewer of them</text>
+
+  <!-- resilience band -->
+  <rect x="24" y="332" width="832" height="68" rx="8" fill="#fdf7e7" stroke="#f0ab00"/>
+  <path d="M 50 345 L 62 367 L 38 367 Z" fill="#f0ab00" stroke="#c58c00" stroke-width="1" stroke-linejoin="round"/>
+  <text x="50" y="364" font-size="12" font-weight="700" fill="#151515" text-anchor="middle">!</text>
+  <text x="74" y="356" font-size="14" font-weight="600" fill="#151515">Resilience, at any level</text>
+  <text x="74" y="374" font-size="12" fill="#795600">does the route survive when things go wrong?</text>
+  <rect x="380" y="348" width="140" height="36" rx="18" fill="#ffffff" stroke="#f0ab00"/>
+  <text x="450" y="364" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">camel-chaos</text>
+  <text x="450" y="378" font-size="10" fill="#6a6e73" text-anchor="middle">inject faults into steps</text>
+  <rect x="532" y="348" width="152" height="36" rx="18" fill="#ffffff" stroke="#f0ab00"/>
+  <text x="608" y="364" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">camel-sanitizer</text>
+  <text x="608" y="378" font-size="10" fill="#6a6e73" text-anchor="middle">check processor contracts</text>
+  <rect x="696" y="348" width="148" height="36" rx="18" fill="#ffffff" stroke="#f0ab00"/>
+  <text x="770" y="364" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">camel-test-dst</text>
+  <text x="770" y="378" font-size="10" fill="#6a6e73" text-anchor="middle">seeded virtual time</text>
+</svg>

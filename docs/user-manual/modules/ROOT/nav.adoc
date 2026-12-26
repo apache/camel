@@ -172,6 +172,7 @@
 ** xref:notify-builder.adoc[NotifyBuilder]
 ** xref:advice-with.adoc[AdviceWith]
 ** xref:integration-test.adoc[Integration Test]
+** xref:chaos-testing.adoc[Resilience and Chaos Testing]
 * Security
 ** xref:security.adoc[Security]
 ** xref:security-policy.adoc[Security Policy Enforcement]
