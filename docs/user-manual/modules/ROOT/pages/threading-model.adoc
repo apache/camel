@@ -72,16 +72,6 @@ profile.setPoolSize(5);
 profile.setMaxPoolSize(10);
 ----
 
-Spring XML::
-+
-[source,xml]
-----
-<threadPoolProfile id="defaultThreadPoolProfile"
-    defaultProfile="true"
-    poolSize="5"
-    maxPoolSize="10"/>
-----
-
 Application Properties::
 +
 You can also configure the thread pools in `application.properties`. The default pool can easily be configured as follows:
@@ -119,23 +109,6 @@ camelContext.getExecutorServiceManager().registerThreadPoolProfile(builder.build
 // camel routes can now refer to the thread pool via its id
 from("direct:start")
   .multicast().aggregationStrategy("myStrategy").executorService("fooProfile").to("xxx");
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<camelContext>
-
-    <threadPoolProfile id="fooProfile"
-                       poolSize="20" maxPoolSize="50" maxQueueSize="-1"/>
-
-    <route>
-       <multicast aggregationStrategy="myStrategy" executorService="fooProfile">
-          ...
-       </multicast>
-    </route>
-</camelContext>
 ----
 
 YAML::
@@ -184,11 +157,6 @@ profile as fallback. For example if you omit setting the `maxQueueSize`
 then Camel will fallback and use the value from the default thread pool
 profiles, which by default is `1000`.
 
-[tabs]
-====
-
-Java::
-+
 [source,java]
 ----
 ExecutorService myPool = new ThreadPoolBuilder(context).poolSize(20).maxPoolSize(50).build("myPool");
@@ -198,24 +166,6 @@ from("direct:start")
         ...
     .end();
 ----
-
-Spring XML::
-+
-[source,xml]
-----
-<camelContext>
-
-    <threadPool id="myPool" threadName="myPool" poolSize="20" maxPoolSize="50"/>
-
-    <route>
-       <from uri="direct:start"/>
-       <multicast aggregationStrategy="myStrategy" executorService="myPool">
-          ...
-       </multicast>
-    </route>
-</camelContext>
-----
-====
 
 == What is the difference between thread-pool and thread-pool-profile?
 
@@ -256,21 +206,6 @@ In Java you set the pattern on the `ExecutorServiceManager` as shown:
 ----
 CamelContext camel = ...
 camel.getExecutorServiceManager().setThreadNamePattern("Riding the thread #counter#")
-----
-
-Spring XML::
-+
-In Spring XML the pattern can be set with `threadNamePattern` attribute as shown:
-+
-[source,xml]
-----
-<camelContext threadNamePattern="Riding the thread #counter#">
-  <route>
-    <from uri="seda:start"/>
-    <to uri="log:result"/>
-    <to uri="mock:result"/>
-  </route>
-</camelContext>
 ----
 
 Application Properties::

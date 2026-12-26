@@ -263,11 +263,13 @@ public class MySimpleIdGenerator {
 
 And finally we just need to remember to have our bean registered in the xref:registry.adoc[Registry]:
 
-For example in Spring XML:
+For example in YAML DSL:
 
-[source,xml]
+[source,yaml]
 ----
-<bean id="myCorrelationIdGenerator" class="com.mycompany.MySimpleIdGenerator"/>
+- beans:
+    - name: myCorrelationIdGenerator
+      type: com.mycompany.MySimpleIdGenerator
 ----
 
 ==== Example using Groovy

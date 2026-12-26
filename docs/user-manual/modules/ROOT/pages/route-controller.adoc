@@ -178,26 +178,6 @@ camel.routecontroller.initialDelay = 1000
 camel.routecontroller.threadPoolSize = 2
 ----
 
-Spring XML::
-+
-And for users with Spring <beans> you can do as follows:
-+
-[source,xml]
-----
-<camelContext>
-    <routeController id="myController"
-                     supervising="true" initialDelay="1000" threadPoolSize="2"
-                     backOffDelay="5000" backOffMaxAttempts="3"/>
-    <route>
-      <from uri="file:foo/cake"/>
-      <to uri="log:cake"/>
-    </route>
-    <route>
-      <from uri="salesforce:cheese"/>
-      <to uri="log:cheese"/>
-    </route>
-</camelContext>
-----
 ====
 
 === Supervising Route Controller Options

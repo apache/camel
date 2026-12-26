@@ -15,36 +15,25 @@ The auto startup can be configured on two levels:
 - Camel context: _Globally_
 - Route: _Individually per route_
 
-For example, the xref:camelcontext.adoc[CamelContext] below we have configured `autoStartup=false` to
+For example, below we have configured `autoStartup=false` on the xref:camelcontext.adoc[CamelContext] to
 prevent Camel starting all the routes on startup.
 
-[source,xml]
+[source,properties]
 ----
-<camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring"
-              autoStartup="false">
-    <route>
-        <from uri="direct:foo"/>
-        <to uri="mock:foo"/>
-    </route>
-    <route>
-        <from uri="direct:bar"/>
-        <to uri="mock:bar"/>
-    </route>
-</camelContext>
+camel.main.autoStartup = false
 ----
+
+To start all the routes except some, set `camel.main.autoStartupExcludePattern` to the patterns of the route ids that
+should not start.
 
 So how do you start the routes?
 
 With `autoStartup=false` Camel itself starts, but no route is started. Start the routes later with
 `camelContext.getRouteController().startAllRoutes()` or `startRoute(routeId)`, as shown below.
 
-For example, when using Spring, you can get hold of the `CamelContext` via
-the Spring `ApplicationContext`:
-
 [source,java]
 ----
-ApplicationContext ac = ...
-CamelContext camel = ac.getBean("myCamel", CamelContext.class);
+CamelContext camel = ...
 
 // now start all the routes
 camel.getRouteController().startAllRoutes();

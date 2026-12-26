@@ -43,18 +43,6 @@ You configure the dead letter endpoint to use:
 errorHandler(deadLetterChannel("log:dead"));
 ----
 
-or in Spring XML DSL:
-
-.Spring XML
-[source,xml]
-----
-<camel:errorHandler id="deadLetterErrorHandler" type="DeadLetterChannel" deadLetterUri="log:dead">
-
-<camel:camelContext errorHandlerRef="deadLetterErrorHandler">
-  ...
-</camel:camelContext>
-----
-
 === No Error Handler
 
 The no error handler is to be used for disabling error handling.
@@ -69,16 +57,33 @@ Java::
 errorHandler(noErrorHandler());
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<camel:errorHandler id="noErrorHandler" type="NoErrorHandler"/>
-
-<camel:camelContext errorHandlerRef="noErrorHandler">
-  ...
-</camel:camelContext>
+<route>
+    <errorHandler>
+        <noErrorHandler/>
+    </errorHandler>
+    <from uri="direct:start"/>
+    <to uri="mock:result"/>
+</route>
 ----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    errorHandler:
+      noErrorHandler: {}
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: mock:result
+----
+
 ====
 
 === TransactionErrorHandler
@@ -538,12 +543,8 @@ YAML::
 Java DSL uses fluent builders to configure the error handler. XML and YAML DSL use an `<errorHandler>` element
 (`errorHandler:` in YAML) on the route or in a xref:route-configuration.adoc[route configuration].
 
-Legacy Spring XML can also configure the error handler as a bean, and refer to it with the `errorHandlerRef`
-attribute, scoped in:
-
-* global (the `<camelContext>` tag)
-* per route (the `<route>` tag)
-* or per policy (the `<policy>`/`<transacted>` tag)
+Spring XML files can also configure the error handler with `errorHandlerRef`, see
+xref:spring-xml-extensions.adoc#_error_handler[Spring XML].
 
 TIP: *Error Handler Hierarchy* +
 The error handlers are inherited, so if you only have set a global error
@@ -578,49 +579,6 @@ XML::
     </filter>
     <to uri="mock:result"/>
 </route>
-----
-
-Legacy Spring XML::
-+
-First we configure the reference to *myDeadLetterErrorHandler* using
-the `errorHandlerRef` attribute on the `route` tag.
-+
-Then we configure *myDeadLetterErrorHandler* that is our
-Dead Letter Channel. This configuration
-is legacy Spring XML using the bean element.
-And finally we have another spring bean for the redelivery policy where
-we can configure the options for how many times to redeliver, delays
-etc.
-+
-[source,xml]
-----
-    <!-- here we configure our DeadLetterChannel -->
-    <bean id="myDeadLetterErrorHandler" class="org.apache.camel.builder.DeadLetterChannelBuilder">
-	    <!-- exchanges is routed to mock:dead in cased redelivery failed -->
-        <property name="deadLetterUri" value="mock:dead"/>
-		<!-- reference the redelivery policy to use -->
-        <property name="redeliveryPolicy" ref="myRedeliveryPolicyConfig"/>
-    </bean>
-
-    <!-- here we set the redelivery settings -->
-    <bean id="myRedeliveryPolicyConfig" class="org.apache.camel.processor.errorhandler.RedeliveryPolicy">
-	    <!-- try redelivery at most 3 times, after that the exchange is dead and its routed to the mock:dead endpoint -->
-        <property name="maximumRedeliveries" value="3"/>
-		<!-- delay 250ms before redelivery -->
-        <property name="redeliveryDelay" value="250"/>
-    </bean>
-
-    <camelContext xmlns="http://camel.apache.org/schema/spring">
-        <!-- set the errorHandlerRef to our DeadLetterChannel, this applies for this route only -->
-        <route errorHandlerRef="myDeadLetterErrorHandler">
-            <from uri="direct:in"/>
-            <filter>
-                <simple>${header.status} != 'reserved'</simple>
-                <throwException exceptionType="java.lang.IllegalStateException" message="Order ${header.orderId} is not reserved"/>
-            </filter>
-            <to uri="mock:result"/>
-        </route>
-    </camelContext>
 ----
 
 YAML::
@@ -719,43 +677,6 @@ from("direct:sub")
     .errorHandler(noErrorHandler())
     .to("mock:b")
     .bean("myProcessor");
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<!-- this is the processor that will fail the first 2 attempts -->
-<bean id="myProcessor" class="org.apache.camel.processor.RedeliverToSubRouteTest.MyProcessor"/>
-
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-
-    <!-- setup no error handler with an id, we refer to from the 2nd route -->
-    <errorHandler id="noErrorHandler" type="NoErrorHandler"/>
-
-    <!-- configure on exception to redelivery at most 2 times when an IOException was thrown
-         do not use redelivery delay to run unit test faster -->
-    <onException>
-        <exception>java.io.IOException</exception>
-        <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="0"/>
-    </onException>
-
-    <!-- 1st route, no need to setup error handler, as it will use the default error handler -->
-    <route>
-        <from uri="direct:start"/>
-        <to uri="mock:a"/>
-        <to uri="direct:sub"/>
-        <to uri="mock:c"/>
-    </route>
-
-    <!-- disable error handler on this route, so the entire route can be redelivered
-         when called from the 1st route -->
-    <route errorHandlerRef="noErrorHandler">
-        <from uri="direct:sub"/>
-        <to uri="mock:b"/>
-        <process ref="myProcessor"/>
-    </route>
-</camelContext>
 ----
 
 XML::

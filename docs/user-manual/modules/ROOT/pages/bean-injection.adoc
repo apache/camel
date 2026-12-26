@@ -17,14 +17,7 @@ xref:registry.adoc[Registry]) into your beans such as `RouteBuilder`
 classes.
 
 For example to inject a bean named foo, you can enlist the bean in the
-xref:registry.adoc[Registry] such as in a Spring XML file:
-
-[source,xml]
-----
-<bean id="foo" class="com.foo.MyFooBean"/>
-----
-
-Or in YAML DSL:
+xref:registry.adoc[Registry] such as in YAML DSL:
 
 [source,yaml]
 ----

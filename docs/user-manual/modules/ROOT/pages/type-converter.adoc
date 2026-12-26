@@ -133,15 +133,6 @@ CamelContext context = ...;
 context.setTypeConverterStatisticsEnabled(true);
 ----
 
-Spring XML::
-+
-[source,xml]
-----
-<camelContext typeConverterStatisticsEnabled="true">
-    ...
-</camelContext>
-----
-
 Application Properties::
 +
 For example when using Spring Boot, Quarkus or Camel standalone, you can configure this in `application.properties`:

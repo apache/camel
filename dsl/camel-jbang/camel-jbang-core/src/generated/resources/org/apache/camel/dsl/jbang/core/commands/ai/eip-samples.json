@@ -434,6 +434,10 @@
   "errorHandler": [
     {
       "source": "error-handler.adoc",
+      "yaml": "- route:\n    errorHandler:\n      noErrorHandler: {}\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:result\n"
+    },
+    {
+      "source": "error-handler.adoc",
       "yaml": "- onException:\n    exception:\n      - java.lang.Exception\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - log:\n          message: \"Cannot read the inbox: ${exception.message}\"\n- route:\n    from:\n      uri: file:inbox\n      parameters:\n        directoryMustExist: true\n        autoCreate: false\n        bridgeErrorHandler: true\n      steps:\n        - to:\n            uri: direct:orders\n"
     },
     {
@@ -1330,7 +1334,7 @@
     },
     {
       "source": "route-configuration.adoc",
-      "yaml": "- routeConfiguration:\n    id: \"yamlError\"\n    onException:\n    - onException:\n        handled:\n          constant: \"true\"\n        exception:\n          - \"java.lang.Exception\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
+      "yaml": "- routeConfiguration:\n    id: \"yamlError\"\n    onException:\n    - onException:\n        handled:\n          constant:\n            expression: \"true\"\n        exception:\n          - \"java.lang.Exception\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
     },
     {
       "source": "route-configuration.adoc",
@@ -1338,7 +1342,7 @@
     },
     {
       "source": "route-configuration.adoc",
-      "yaml": "- routeConfiguration:\n    precondition: \"{{activate}}\"\n    onException:\n    - onException:\n        exception:\n          - \"java.lang.IllegalArgumentException\"\n        handled:\n          constant: \"true\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
+      "yaml": "- routeConfiguration:\n    precondition: \"{{activate}}\"\n    onException:\n    - onException:\n        exception:\n          - \"java.lang.IllegalArgumentException\"\n        handled:\n          constant:\n            expression: \"true\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
     }
   ],
   "routeTemplate": [

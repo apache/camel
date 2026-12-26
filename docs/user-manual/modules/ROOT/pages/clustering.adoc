@@ -201,31 +201,6 @@ camel.cluster.file.root = ${java.io.tmpdir}
 ----
 
 
-- *Spring XML*
-+
-[source,xml]
-----
-<?xml version="1.0" encoding="UTF-8"?>
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="
-         http://www.springframework.org/schema/beans
-         http://www.springframework.org/schema/beans/spring-beans.xsd
-         http://camel.apache.org/schema/spring
-         http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-  <bean id="zx" class="org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService">
-    <property name="id" value="node-1"/>
-    <property name="basePath" value="/camel/cluster"/>
-    <property name="nodes" value="localhost:2181"/>
-  </bean>
-
-  <camelContext xmlns="http://camel.apache.org/schema/spring" autoStartup="false">
-    ...
-  </camelContext>
-
-</beans>
-----
 
 == Cluster SPI Usage
 

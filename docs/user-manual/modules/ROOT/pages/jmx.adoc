@@ -46,19 +46,6 @@ property as follows:
 -Dorg.apache.camel.jmx.disabled=true
 ----
 
-Spring XML::
-+
-Alternatively, add a `jmxAgent` element inside the `camelContext` element in
-Spring XML configuration:
-+
-[source,xml]
-----
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-  <jmxAgent id="agent" disabled="true"/>
-    ...
-</camelContext>
-----
-
 Java::
 +
 In Java, you can disable JMX directly on the `CamelContext` as follows:
@@ -175,15 +162,7 @@ org.apache.camel:context=camel-1,type=context,name=camel-1
 ----
 
 If you configure a name on the `CamelContext` then that name is part of
-the `ObjectName` as well. For example, if we have:
-
-.Spring XML
-[source,xml]
-----
-<camelContext id="myCamel" ...>
-----
-
-Or in `application.properties`
+the `ObjectName` as well. For example, if we have in `application.properties`:
 
 [source,properties]
 ----
@@ -236,14 +215,7 @@ MBean names that do not change (i.e., without counters), then we set the pattern
 context.getManagementNameStrategy().setNamePattern("#name#");
 ----
 
-Or with the `managementNamePattern` attribute in Spring XML:
-
-[source,xml]
-----
-<camelContext id="myCamel" managementNamePattern="#name#">
-----
-
-Then the MBean names will always be as follows:
+Or with the `managementNamePattern` attribute in xref:spring-xml-extensions.adoc[Spring XML]. Then the MBean names will always be as follows:
 
 [source,text]
 ----
@@ -292,16 +264,6 @@ Java::
 ----
 // only enable routes when Camel starts
 context.getManagementStrategy().getManagementAgent().setStatisticsLevel(ManagementStatisticsLevel.RoutesOnly);
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <jmxAgent id="agent" statisticsLevel="RoutesOnly"/>
- ...
-</camelContext>
 ----
 
 Application Properties::

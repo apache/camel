@@ -158,19 +158,6 @@ virtualThreadPool.setName("CamelJettyVirtual");
 jetty.setThreadPool(virtualThreadPool);
 ----
 
-Or in Spring configuration:
-
-[source,xml]
-----
-<bean id="jettyThreadPool" class="org.eclipse.jetty.util.thread.VirtualThreadPool">
-    <property name="name" value="CamelJettyVirtual"/>
-</bean>
-
-<bean id="jetty" class="org.apache.camel.component.jetty.JettyHttpComponent">
-    <property name="threadPool" ref="jettyThreadPool"/>
-</bean>
-----
-
 ==== Platform HTTP (Vert.x)
 
 The camel-platform-http-vertx component uses Vert.x's event loop model. Virtual threads aren't directly applicable, but you can offload blocking work:

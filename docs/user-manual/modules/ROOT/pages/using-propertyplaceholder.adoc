@@ -669,12 +669,9 @@ At runtime, you will be able to read the configuration transparently as ```{{ my
 NOTE: the same configuration works with Configmap.
 
 
-== Special features for legacy Spring XML files
+== Using property placeholders in XML
 
-Apache Camel started decade(s) ago when Spring Framework was heavily used with Spring XML files.
-This means Camel has special features that apply only to Spring XML.
-
-=== Using property placeholders for any kind of attribute in Spring XML files
+=== Using property placeholders for any kind of attribute
 
 Every attribute of the XML DSL is a string, so you can use a `+{{key}}+` placeholder in any attribute,
 also for an option that is a boolean or a number.
@@ -702,64 +699,7 @@ instead.
 
 === Bridging Camel property placeholders with Spring XML files
 
-NOTE: If you are using Spring Boot then this does not apply.
-This is only for legacy Camel and Spring applications which are using Spring XML files.
-
-The Spring Framework does not allow third-party frameworks such as
-Apache Camel to seamless hook into the Spring property placeholder
-mechanism. However, you can bridge Spring and Camel by declaring a
-Spring bean with the type
-`org.apache.camel.spring.spi.BridgePropertyPlaceholderConfigurer`,
-which is a Spring
-`org.springframework.beans.factory.config.PropertyPlaceholderConfigurer`
-type.
-
-To bridge Spring and Camel you must define a single bean as shown below:
-
-.Spring XML
-[source,xml]
-----
-<!-- bridge spring property placeholder with Camel -->
-<!-- you must NOT use the <context:property-placeholder at the same time, only this bridge bean -->
-<bean id="bridgePropertyPlaceholder" class="org.apache.camel.spring.spi.BridgePropertyPlaceholderConfigurer">
-  <property name="location" value="classpath:org/apache/camel/component/properties/cheese.properties"/>
-</bean>
-----
-
-You *must not* use the spring `<context:property-placeholder>` namespace
-at the same time; this is not possible.
-
-After declaring this bean, you can define property placeholders using
-both the Spring style, and the Camel style within the `<camelContext>`
-tag as shown below:
-
-.Spring XML
-[source,xml]
-----
-<!-- a bean that uses Spring property placeholder -->
-<!-- the ${hi} is a spring property placeholder -->
-<bean id="hello" class="org.apache.camel.component.properties.HelloBean">
-  <property name="greeting" value="${hi}"/>
-</bean>
-
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-  <!-- in this route we use Camels property placeholder {{ }} style -->
-  <route>
-    <from uri="direct:{{cool.bar}}"/>
-    <bean ref="hello"/>
-    <to uri="{{cool.end}}"/>
-  </route>
-</camelContext>
-----
-
-Notice how the hello bean is using pure Spring property placeholders using
-the `${}` notation. And in the Camel routes we use the Camel
-placeholder notation with `{\{key}}`.
-
-Spring resolves `$\{key}` placeholders only in the Spring beans. Camel reads the routes of `<camelContext>`, so a
-`$\{key}` in a route, such as in the `uri` of `<from>`, is not resolved: it stays as it is, and the endpoint gets the
-text `$\{key}`. Use `{\{key}}` in the routes. With the bridge bean, Camel resolves it from the Spring properties.
-
+See xref:spring-xml-extensions.adoc#_bridging_spring_and_camel_property_placeholders[Spring XML].
 
 == Property Placeholder Functions
 

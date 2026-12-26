@@ -43,16 +43,6 @@ With Camel Main and Spring Boot, in `application.properties`:
 camel.main.shutdownTimeout = 30
 ----
 
-Spring XML::
-+
-A `ShutdownStrategy` bean is used by the `<camelContext>`:
-+
-[source,xml]
-----
-<bean id="shutdownStrategy" class="org.apache.camel.impl.engine.DefaultShutdownStrategy">
-  <property name="timeout" value="30"/>
-</bean>
-----
 ====
 
 The other `camel.main.shutdown*` options, such as `camel.main.shutdownNowOnTimeout`, configure the rest of the strategy.
