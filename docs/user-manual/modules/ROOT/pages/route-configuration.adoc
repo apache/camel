@@ -347,7 +347,8 @@ When using YAML DSL, then you can code your route configurations in YAML files a
     onException:
     - onException:
         handled:
-          constant: "true"
+          constant:
+            expression: "true"
         exception:
           - "java.lang.Exception"
         steps:
@@ -391,41 +392,8 @@ route configurations in Java, and then use YAML DSL for the routes, and they wou
 
 == Route Configuration in classic Spring XML
 
-When using XML DSL with `camel-spring-xml` then you can code your route configurations in `<routeConfigurationContext>` snippets
-in separate XML files as shown below:
-
-[source,xml]
-----
-<routeConfigurationContext id="myConf" xmlns="http://camel.apache.org/schema/spring">
-    <routeConfiguration id="xmlError">
-        <onException>
-            <exception>java.lang.Exception</exception>
-            <handled><constant>true</constant></handled>
-            <log message="XML WARN: ${exception.message}"/>
-        </onException>
-    </routeConfiguration>
-</routeConfigurationContext>
-----
-
-Then from `<camelContext>` you can refer to these XML snippets by their ids:
-
-[source,xml]
-----
-<camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring">
-
-    <!-- refer to the ID on the context that has the route configurations (see above) -->
-    <routeConfigurationContextRef ref="myConf"/>
-
-    <!-- routes can then assign which configuration to use -->
-    <route routeConfigurationId="xmlError">
-        <from uri="timer:xml?period=5s"/>
-        <log message="I am XML"/>
-        <throwException exceptionType="java.lang.Exception" message="Some kind of XML error"/>
-    </route>
-</camelContext>
-----
-
-In this example, the route is assigned the `_xmlError_` route configuration by the exact ID.
+With `camel-spring-xml`, route configurations can be in `<routeConfigurationContext>` snippets in separate XML files,
+see xref:spring-xml-extensions.adoc#_route_configurations[Spring XML].
 
 == Packaging route configurations in reusable JARs
 
@@ -505,7 +473,8 @@ YAML::
         exception:
           - "java.lang.IllegalArgumentException"
         handled:
-          constant: "true"
+          constant:
+            expression: "true"
         steps:
           - log:
               message: "YAML WARN ${exception.message}"

@@ -103,21 +103,21 @@ from("jms:queue:orders")
     .to("log:orders");
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<bean id="policy" class="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
-    <property name="routeStartTime" value="0 0 8 * * ?"/>
-    <property name="routeStopTime" value="0 0 18 * * ?"/>
+<bean name="policy" type="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
+    <properties>
+        <property key="routeStartTime" value="0 0 8 * * ?"/>
+        <property key="routeStopTime" value="0 0 18 * * ?"/>
+    </properties>
 </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route id="orders" routePolicyRef="policy" autoStartup="false">
-        <from uri="jms:queue:orders"/>
-        <to uri="log:orders"/>
-    </route>
-</camelContext>
+<route id="orders" routePolicyRef="policy" autoStartup="false">
+    <from uri="jms:queue:orders"/>
+    <to uri="log:orders"/>
+</route>
 ----
 
 YAML::

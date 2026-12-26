@@ -36,28 +36,7 @@ camel.main.uuidGenerator = simple
 
 You can implement a custom `UuidGenerator` which you can set up in Camel to use:
 
-[tabs]
-====
-
-Java::
-+
 [source,java]
 ----
 camelContext.setUuidGenerator(new MyCustomUuidGenerator());
 ----
-
-Spring XML::
-+
-[source,xml]
-----
-<bean id="simpleUuid" class="org.apache.camel.support.SimpleUuidGenerator" />
-
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="direct:start" />
-    <to uri="mock:result" />
-  </route>
-</camelContext>
-----
-
-====

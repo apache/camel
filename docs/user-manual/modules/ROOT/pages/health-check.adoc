@@ -73,11 +73,6 @@ They are all enabled by default (except for `producers` which is disabled).
 
 However, you can configure them, for example to turn them off:
 
-[tabs]
-====
-
-Application Properties::
-+
 [source,properties]
 ----
 # global option to turn health-check off (will not install health-check)
@@ -89,7 +84,6 @@ camel.health.routesEnabled=false
 camel.health.consumersEnabled=false
 camel.health.registryEnabled=false
 ----
-====
 
 The same can also be done programmatically in Java using the Camel health API:
 
@@ -182,23 +176,15 @@ By default, all enabled health checks are invoked by Camel when check the health
 
 It is possible to specify checks that should be excluded, for example a specific route by the route-id.
 
-[tabs]
-====
-
-Application Properties::
-+
 [source,properties]
 ----
 camel.health.exclude-pattern = myroute
 ----
-+
 You can specify multiple patterns (and use wildcards) such as:
-+
 [source,properties]
 ----
 camel.health.exclude-pattern = myroute,foo,bar*
 ----
-====
 
 ==== Routes that are not automatically started
 
@@ -212,45 +198,29 @@ as part of an aggregated response.
 
 The consumer checks can be turned off, to only use the route level checks (status of the route)
 
-[tabs]
-====
-
-Application Properties::
-+
 [source,properties]
 ----
 camel.health.consumersEnabled=false
 ----
-+
 You can also turn off individual consumers by prefixing the ID with `consumer:` and the route id:
-+
 [source,properties]
 ----
 camel.health.exclude-pattern = consumer:myroute*
 ----
-====
 
 which will turn off checks for all consumers on routes that starts with `myroute` in the route ID.
 
 Or you can turn off producer based health checks by their component name:
 
-[tabs]
-====
-
-Application Properties::
-+
 [source,properties]
 ----
 camel.health.exclude-pattern = producer:kafka*
 ----
-+
 Or all AWS producer health-checks
-+
 [source,properties]
 ----
 camel.health.exclude-pattern = producer:aws*
 ----
-====
 
 === Detecting a poll that hangs
 
@@ -431,14 +401,6 @@ CamelContext context = ...
 context.setLoadHealthChecks(true);
 ----
 
-Spring XML::
-+
-[source,xml]
-----
-<camelContext loadHealthChecks="true">
-    ...
-</camelContext>
-----
 ====
 
 TIP: The example `main-health` has a custom health check which is loadable.

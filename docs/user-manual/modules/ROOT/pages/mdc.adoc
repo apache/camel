@@ -65,14 +65,6 @@ CamelContext context = ...
 context.setUseMDCLogging(true);
 ----
 
-Spring XML::
-+
-[source,xml]
-----
-<camelContext xmlns="http://camel.apache.org/schema/spring" useMDCLogging="true">
-...
-</camelContext>
-----
 ====
 
 It includes `camel.breadcrumbId`, `camel.exchangeId`, `camel.messageId`, `camel.correlationId`, `camel.routeId`,

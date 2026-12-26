@@ -72,44 +72,6 @@ all invocations will share a session. For the third route the first, and the sec
 within the route share a session, but different (even parallel) invocations of the route will
 not share a session.
 
-[tabs]
-====
-
-Spring XML::
-+
-[source,xml]
-----
-  <cxf:rsClient id="rsClientProxy" address="http://127.0.0.1:8080/CxfRsProducerSessionTest/"
-    serviceClass="org.apache.camel.component.cxf.jaxrs.testbean.EchoService"
-    loggingFeatureEnabled="true" />
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <route>
-       <from uri="direct://proxy"/>
-       <to uri="cxfrs://bean://rsClientProxy"/>
-       <convertBodyTo type="java.lang.String"/>
-       <to uri="cxfrs://bean://rsClientProxy"/>
-    </route>
-    <route>
-       <from uri="direct://proxyinstance"/>
-       <to uri="cxfrs://bean://rsClientProxy?cookieHandler=#instanceCookieHandler"/>
-       <convertBodyTo type="java.lang.String"/>
-       <to uri="cxfrs://bean://rsClientProxy?cookieHandler=#instanceCookieHandler"/>
-    </route>
-    <route>
-       <from uri="direct://proxyexchange"/>
-       <to uri="cxfrs://bean://rsClientProxy?cookieHandler=#exchangeCookieHandler"/>
-       <convertBodyTo type="java.lang.String"/>
-       <to uri="cxfrs://bean://rsClientProxy?cookieHandler=#exchangeCookieHandler"/>
-    </route>
-  </camelContext>
-
-  <bean id="instanceCookieHandler" class="org.apache.camel.http.base.cookie.InstanceCookieHandler"/>
-  <bean id="exchangeCookieHandler" class="org.apache.camel.http.base.cookie.ExchangeCookieHandler"/>
-----
-
-YAML::
-+
 [source,yaml]
 ----
 - route:
@@ -151,7 +113,6 @@ YAML::
             parameters:
               cookieHandler: "#exchangeCookieHandler"
 ----
-====
 
 Both `CookieHandler` implementations support setting a CookiePolicy to control the policy for storing
 cookies. Default is `CookiePolicy.ACCEPT_ORIGINAL_SERVER`.

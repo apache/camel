@@ -21,15 +21,6 @@ You enable tracing on the `CamelContext`:
 context.setTracing(true);
 ----
 
-Spring XML::
-+
-[source,xml]
-----
-<camelContext trace="true" xmlns="http://camel.apache.org/schema/spring">
-...
-</camelContext>
-----
-
 Application Properties::
 +
 For example when using Spring Boot or Quarkus
@@ -59,15 +50,6 @@ Java::
 [source,java]
 ----
 context.setTracingStandby(true);
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<camelContext trace="standby" xmlns="http://camel.apache.org/schema/spring">
-...
-</camelContext>
 ----
 
 Application Properties::
@@ -122,15 +104,6 @@ Java::
 [source,java]
 ----
 context.setTracingLoggingFormat("%-4.4s [%-30.30s] [%-50.50s]");
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<camelContext trace="true" traceLoggingFormat="%-4.4s [%-30.30s] [%-50.50s]">
-...
-</camelContext>
 ----
 
 Application Properties::

@@ -375,16 +375,6 @@ public class MyRoutePolicyFactory implements RoutePolicyFactory {
 }
 ----
 
-
-Spring XML::
-+
-And from Spring XML DSL you just define a `<bean>` with the factory, and Camel will automatically detect this factory:
-+
-[source,xml]
-----
-<bean id="myRoutePolicyFactory" class="com.foo.MyRoutePolicyFactory"/>
-----
-
 XML::
 +
 [source,xml]

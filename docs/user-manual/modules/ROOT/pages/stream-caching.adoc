@@ -183,21 +183,7 @@ TIP: You can run Camel CLI: `camel doc main --filter=stream` from CLI to see all
 
 == Configuring StreamCachingStrategy in Spring XML
 
-In xref:spring-xml-extensions.adoc[Spring XML] you can enable stream caching on the `<camelContext>` and then do the configuration in the `streamCaching` element:
-
-[source,xml]
-----
-<camelContext streamCache="true">
-
-  <streamCaching id="myCacheConfig" bufferSize="16384" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolThreshold="65536"/>
-
-  <route>
-    <from uri="direct:c"/>
-    <to uri="mock:c"/>
-  </route>
-
-</camelContext>
-----
+See xref:spring-xml-extensions.adoc#_stream_caching[Spring XML].
 
 == Using spoolUsedHeapMemoryThreshold
 
@@ -205,42 +191,17 @@ When `spoolEnabled` is `true`, stream caching spools only big payloads (128 KB o
 
 For example with:
 
-[tabs]
-====
-
-Spring XML::
-+
-[source,xml]
-----
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolUsedHeapMemoryThreshold="70"/>
-----
-
-Application Properties::
-+
 [source,properties]
 ----
 camel.main.streamCachingSpoolEnabled = true
 camel.main.streamCachingSpoolDirectory = /tmp/cachedir
 camel.main.streamCachingSpoolUsedHeapMemoryThreshold = 70
 ----
-====
 
 Then notice that as `spoolThreshold` is default enabled with 128 KB, then we have both thresholds in use (`spoolThreshold` and `spoolUsedHeapMemoryThreshold`). And in this example then we only spool to disk if payload is > 128 KB and that used heap memory is > 70%. The reason is that we have the option `anySpoolRules` as default `false`. That means both rules must be `true` (e.g. AND).
 
 If we want to spool to disk if either of the rules (e.g. OR), then we can do:
 
-[tabs]
-====
-
-Spring XML::
-+
-[source,xml]
-----
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolUsedHeapMemoryThreshold="70" anySpoolRules="true"/>
-----
-
-Application Properties::
-+
 [source,properties]
 ----
 camel.main.streamCachingSpoolEnabled = true
@@ -248,23 +209,10 @@ camel.main.streamCachingSpoolDirectory = /tmp/cachedir
 camel.main.streamCachingSpoolUsedHeapMemoryThreshold = 70
 camel.main.streamCachingAnySpoolRules = true
 ----
-====
 
 
 If we only want to spool to disk if we run low on memory then we can set:
 
-[tabs]
-====
-
-Spring XML::
-+
-[source,xml]
-----
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolThreshold="-1" spoolUsedHeapMemoryThreshold="70"/>
-----
-
-Application Properties::
-+
 [source,properties]
 ----
 camel.main.streamCachingSpoolEnabled = true
@@ -272,24 +220,11 @@ camel.main.streamCachingSpoolDirectory = /tmp/cachedir
 camel.main.streamCachingSpoolThreshold = -1
 camel.main.streamCachingSpoolUsedHeapMemoryThreshold = 70
 ----
-====
 
 then we do not use the `spoolThreshold` rule, and only the heap memory based is in use.
 
 By default, the upper limit of the used heap memory is based on the maximum heap size. Though you can also configure to use the committed heap size as the upper limit, this is done using the `spoolUsedHeapMemoryLimit` option as shown below:
 
-[tabs]
-====
-
-Spring XML::
-+
-[source,xml]
-----
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolUsedHeapMemoryThreshold="70" spoolUsedHeapMemoryLimit="Committed"/>
-----
-
-Application Properties::
-+
 [source,properties]
 ----
 camel.main.streamCachingSpoolEnabled = true
@@ -297,8 +232,6 @@ camel.main.streamCachingSpoolDirectory = /tmp/cachedir
 camel.main.streamCachingSpoolUsedHeapMemoryThreshold = 70
 camel.main.streamCachingSpoolUsedHeapMemoryLimit = Committed
 ----
-
-====
 
 == Using custom SpoolRule implementations (advanced)
 
@@ -321,24 +254,6 @@ Java::
 ----
 SpoolRule mySpoolRule = ...
 context.getStreamCachingStrategy().addSpoolRule(mySpoolRule);
-----
-
-Spring XML::
-+
-And from Spring XML you need to define a `<bean>` with your custom rule:
-+
-[source,xml]
-----
-<bean id="mySpoolRule" class="com.foo.MySpoolRule"/>
-
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolRules="mySpoolRule"/>
-----
-+
-Using the spoolRules attribute on `<streamCaching>`. if you have more rules, then separate them by comma.
-+
-[source,xml]
-----
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolRules="mySpoolRule,myOtherSpoolRule"/>
 ----
 
 Application Properties::

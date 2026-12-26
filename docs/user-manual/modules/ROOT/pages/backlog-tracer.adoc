@@ -114,15 +114,6 @@ You can turn on backlog tracing on `CamelContext`
 camelContext.setBacklogTracing(true);
 ----
 
-And in Spring XML
-
-[source,xml]
-----
-<camelContext backlogTrace="true">
-  ...
-</camelContext>
-----
-
 And in Camel Main or Spring Boot you can enable this in the `application.properties` file:
 
 [source,properties]
