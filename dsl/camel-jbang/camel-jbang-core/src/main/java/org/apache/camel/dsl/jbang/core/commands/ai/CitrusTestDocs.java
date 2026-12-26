@@ -29,6 +29,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.apache.camel.dsl.jbang.core.common.CitrusCatalogVersion;
+import org.apache.camel.tooling.model.CitrusCatalogItemModel;
+import org.apache.camel.tooling.model.CitrusCatalogModel;
+import org.apache.camel.tooling.model.CitrusCatalogOptionModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import tools.jackson.databind.JsonNode;
@@ -188,8 +191,6 @@ public final class CitrusTestDocs {
 
     private static volatile String sample;
     private static volatile Set<String> actionNames;
-    private static volatile JsonNode endpointCatalog;
-    private static volatile JsonNode actionCatalogTree;
 
     private CitrusTestDocs() {
     }
@@ -251,6 +252,10 @@ public final class CitrusTestDocs {
         }
         if (isConfigurationPage(action)) {
             return configuration();
+        }
+        JsonObject catalogPage = catalogPage(action);
+        if (catalogPage != null) {
+            return catalogPage;
         }
         List<String> endpoint = endpointPath(action);
         if (endpoint != null) {
@@ -443,15 +448,15 @@ public final class CitrusTestDocs {
             JsonObject o = new JsonObject();
             o.put("name", type);
             String d = description(node);
-            JsonNode entry = catalogEntry(type);
+            CitrusCatalogItemModel entry = catalogEntry(type);
             if (d.isEmpty() && entry != null) {
-                d = entry.path("description").asString("");
+                d = entry.getDescription() != null ? entry.getDescription() : "";
             }
             if (!d.isEmpty()) {
                 o.put("description", d);
             }
-            if (entry != null) {
-                o.put("module", entry.path("module").asString(""));
+            if (entry != null && entry.getModule() != null) {
+                o.put("module", entry.getModule());
             }
             List<String> variants = variants(node);
             if (!variants.isEmpty()) {
@@ -460,8 +465,45 @@ public final class CitrusTestDocs {
             types.add(o);
         }
         answer.put("endpoints", types);
-        answer.put("endpointHint", "docPage=endpoints:<type> gives the keys of one, such as endpoints:kafka or"
-                                   + " endpoints:http:client");
+
+        // The test schema lists the endpoint types a YAML test can declare. The Citrus
+        // aggregate additionally lists each concrete endpoint definition (client/server,
+        // synchronous/asynchronous, and so on). Return both: neither is a substitute for
+        // the other, and the aggregate list covers all catalog endpoints rather than only
+        // the top-level YAML endpoint groups.
+        CitrusCatalogModel catalog = CitrusTestChecks.catalog();
+        if (catalog.getVersion() != null) {
+            answer.put("catalogVersion", catalog.getVersion());
+        }
+        JsonArray catalogEndpoints = new JsonArray();
+        for (CitrusCatalogItemModel entry : endpointCatalogEntries()) {
+            JsonObject endpoint = new JsonObject();
+            endpoint.put("name", entry.getName());
+            if (entry.getGroup() != null) {
+                endpoint.put("group", entry.getGroup());
+            }
+            if (entry.getTitle() != null) {
+                endpoint.put("title", entry.getTitle());
+            }
+            if (entry.getDescription() != null && !entry.getDescription().isBlank()) {
+                endpoint.put("description", entry.getDescription());
+            }
+            if (entry.getModule() != null) {
+                endpoint.put("module", entry.getModule());
+            }
+            endpoint.put("optionCount", entry.getOptions().size());
+            catalogEndpoints.add(endpoint);
+        }
+        answer.put("catalogEndpoints", catalogEndpoints);
+        answer.put("catalogEndpointCount", catalogEndpoints.size());
+        answer.put("catalogAvailable", !catalogEndpoints.isEmpty());
+        if (catalogEndpoints.isEmpty()) {
+            answer.put("catalogNote", "The Citrus endpoint aggregate could not be loaded from citrus-catalog-schema.");
+        }
+        answer.put("endpointHint", "endpoints lists the endpoint types a test can declare; catalogEndpoints lists"
+                                   + " every concrete endpoint definition from citrus-catalog-schema. docPage=endpoints:<type>"
+                                   + " gives a YAML endpoint type and its variants, such as endpoints:kafka or"
+                                   + " endpoints:http:client.");
         answer.put("moduleNote", "camel test run adds the Citrus module of an endpoint itself; a Maven project needs"
                                  + " org.citrusframework:<module>");
         return answer;
@@ -499,9 +541,9 @@ public final class CitrusTestDocs {
         answer.put("kind", NAME);
         answer.put("endpoint", String.join(":", path));
         String d = description(node);
-        JsonNode entry = catalogEntry(path.get(0));
+        CitrusCatalogItemModel entry = catalogEntry(path.get(0));
         if (d.isEmpty() && entry != null) {
-            d = entry.path("description").asString("");
+            d = entry.getDescription() != null ? entry.getDescription() : "";
         }
         if (!d.isEmpty()) {
             answer.put("description", d);
@@ -510,8 +552,8 @@ public final class CitrusTestDocs {
         answer.put("note", "An item of endpoints:, a key of the test next to actions:. Each key with its type and"
                            + " description; write the values, not the <type>. An action uses the endpoint by its name"
                            + " (endpoint: <name>, or client: <name> in http).");
-        if (entry != null) {
-            answer.put("module", entry.path("module").asString(""));
+        if (entry != null && entry.getModule() != null) {
+            answer.put("module", entry.getModule());
         }
         if (endpointKeys(path.get(0)).contains("connectionFactory")) {
             answer.put("connectionFactoryNote", CONNECTION_FACTORY_NOTE);
@@ -544,24 +586,37 @@ public final class CitrusTestDocs {
         return answer;
     }
 
-    /** The first entry of the endpoint catalog of Citrus for an endpoint type (its group, any case), or null. */
-    private static JsonNode catalogEntry(String type) {
-        JsonNode catalog = endpointCatalog;
-        if (catalog == null) {
-            try {
-                catalog = JSON.readTree(CitrusTestChecks.read(CitrusTestChecks.version(), ENDPOINT_CATALOG));
-            } catch (Exception e) {
-                // without it, an endpoint type is shown without its description and module
-                catalog = JSON.createObjectNode();
+    /** The endpoint group record for a YAML endpoint type, or a matching child record for older catalogs. */
+    private static CitrusCatalogItemModel catalogEntry(String type) {
+        Map<String, CitrusCatalogItemModel> endpoints = CitrusTestChecks.catalog().getEndpoints();
+        for (CitrusCatalogItemModel entry : endpoints.values()) {
+            if (type.equalsIgnoreCase(entry.getName()) && isEndpointGroup(entry)) {
+                return entry;
             }
-            endpointCatalog = catalog;
         }
-        for (JsonNode entry : catalog) {
-            if (type.equalsIgnoreCase(entry.path("group").asString(""))) {
+        // Older catalog versions may not have an explicit group record. Keep the
+        // previous group-name fallback for those versions.
+        for (CitrusCatalogItemModel entry : endpoints.values()) {
+            if (type.equalsIgnoreCase(entry.getGroup())) {
                 return entry;
             }
         }
         return null;
+    }
+
+    private static boolean isEndpointGroup(CitrusCatalogItemModel entry) {
+        return entry.getKind() != null && entry.getKind().toLowerCase(Locale.ROOT).contains("group");
+    }
+
+    /** Concrete endpoint records from the aggregate, excluding the synthetic group rows. */
+    static List<CitrusCatalogItemModel> endpointCatalogEntries() {
+        List<CitrusCatalogItemModel> answer = new ArrayList<>();
+        for (CitrusCatalogItemModel entry : CitrusTestChecks.catalog().getEndpoints().values()) {
+            if (!isEndpointGroup(entry)) {
+                answer.add(entry);
+            }
+        }
+        return answer;
     }
 
     /** The sample test, which the tests check against the test schema. */
@@ -640,12 +695,106 @@ public final class CitrusTestDocs {
         answer.put("actionHint", "camel_catalog_doc name=citrus-test docPage=<action> gives the keys of an action as"
                                  + " YAML: http:sendRequest, http:receiveResponse, camel:cli:run, camel:cli:verify");
         answer.put("endpointsHint", "camel_catalog_doc name=citrus-test docPage=endpoints lists the endpoint types a"
-                                    + " test can declare (kafka, jms, http...); docPage=endpoints:kafka gives the keys"
-                                    + " of one");
+                                    + " test can declare and catalogEndpoints from the full Citrus endpoint catalog;"
+                                    + " docPage=endpoints:kafka gives the YAML keys of one");
         answer.put("configurationHint", "camel_catalog_doc name=citrus-test docPage=configuration gives the beans of a"
                                         + " test, such as the connection factory of a jms endpoint");
         answer.put("examplesHint", "camel_catalog_examples filter=citrus lists the example projects with a Citrus test"
                                    + " (test/ has it)");
+        answer.put("catalogHint", "docPage=actions lists the Citrus test actions; docPage=containers, functions and"
+                                  + " validationMatchers list their catalog entries. Each action detail includes"
+                                  + " its required/advanced options and a short YAML sample.");
+        return answer;
+    }
+
+    /** A catalog listing requested through the existing camel_catalog_doc Citrus page. */
+    private static JsonObject catalogPage(String page) {
+        String category = catalogCategory(page);
+        if (category == null) {
+            return null;
+        }
+        CitrusCatalogModel model = CitrusTestChecks.catalog();
+        Map<String, CitrusCatalogItemModel> entries = model.getCatalog(category);
+        JsonObject answer = new JsonObject();
+        answer.put("kind", NAME);
+        answer.put("page", category);
+        answer.put("catalogVersion", model.getVersion() != null ? model.getVersion() : CitrusTestChecks.version());
+        answer.put("count", entries.size());
+        answer.put("names", new JsonArray(new ArrayList<>(entries.keySet())));
+        answer.put("hint", "Use camel_catalog_doc name=citrus-test docPage=<action> for a test action's keys, "
+                           + "required and advanced options, and YAML sample; action names with groups use ':' (for example "
+                           + "http:sendRequest or camel:cli:verify).");
+        if (model.isEmpty()) {
+            answer.put("catalogAvailable", false);
+            answer.put("note", "The Citrus catalog aggregate could not be loaded from citrus-catalog-schema.");
+        }
+        return answer;
+    }
+
+    private static String catalogCategory(String page) {
+        if (page == null || page.isBlank()) {
+            return null;
+        }
+        String key = page.trim().toLowerCase(Locale.ROOT).replace("-", "").replace("_", "");
+        return switch (key) {
+            case "action", "actions", "testactions" -> "actions";
+            case "container", "containers" -> "containers";
+            case "function", "functions" -> "functions";
+            case "validationmatcher", "validationmatchers", "matcher", "matchers" -> "validationMatchers";
+            case "validator", "validators" -> "validators";
+            case "infraservice", "infraservices" -> "infraServices";
+            default -> null;
+        };
+    }
+
+    private static void addCatalogDetails(JsonObject answer, List<String> path) {
+        String name = String.join(":", path);
+        CitrusCatalogItemModel item = CitrusTestChecks.catalog().getActions().get(name);
+        if (item == null) {
+            return;
+        }
+        answer.put("catalogVersion", item.getVersion());
+        if (item.getTitle() != null) {
+            answer.put("catalogTitle", item.getTitle());
+        }
+        if (item.getModule() != null) {
+            answer.put("module", item.getModule());
+        }
+        if (item.getDescription() != null && !item.getDescription().isBlank()) {
+            answer.put("catalogDescription", item.getDescription());
+        }
+        answer.put("sampleYaml", answer.get("yaml"));
+        answer.put("sampleNote",
+                "A schema-derived YAML shape with type placeholders; replace each placeholder with a real value.");
+        JsonArray options = new JsonArray();
+        for (CitrusCatalogOptionModel option : item.getOptions()) {
+            options.add(catalogOption(option));
+        }
+        answer.put("catalogOptions", options);
+    }
+
+    private static JsonObject catalogOption(CitrusCatalogOptionModel option) {
+        JsonObject answer = new JsonObject();
+        answer.put("name", option.getName());
+        answer.put("type", option.getType());
+        if (option.getDescription() != null && !option.getDescription().isBlank()) {
+            answer.put("description", option.getDescription());
+        }
+        answer.put("required", option.isRequired());
+        answer.put("advanced", option.isAdvanced());
+        if (option.getDefaultValue() != null) {
+            answer.put("default", option.getDefaultValue());
+        }
+        if (!option.getEnums().isEmpty()) {
+            answer.put("enum", new JsonArray(option.getEnums()));
+        }
+        if (!option.getOptions().isEmpty()) {
+            JsonArray nested = new JsonArray();
+            for (CitrusCatalogOptionModel child : option.getOptions()) {
+                nested.add(catalogOption(child));
+            }
+            answer.put("options", nested);
+        }
         return answer;
     }
 
@@ -724,6 +873,7 @@ public final class CitrusTestDocs {
             answer.put("actions", new JsonArray(subs));
             answer.put("actionHint", "docPage=" + String.join(":", path) + ":" + subs.get(0) + " gives the keys of one");
         }
+        addCatalogDetails(answer, path);
         return answer;
     }
 
@@ -841,13 +991,7 @@ public final class CitrusTestDocs {
     static Set<String> actionCatalog() {
         Set<String> names = actionNames;
         if (names == null) {
-            names = new LinkedHashSet<>();
-            try {
-                JsonNode catalog = JSON.readTree(CitrusTestChecks.read(CitrusTestChecks.version(), ACTION_CATALOG));
-                catalog.propertyNames().forEach(names::add);
-            } catch (Exception e) {
-                // without it, an action is shown with its keys only
-            }
+            names = new LinkedHashSet<>(CitrusTestChecks.catalog().getActions().keySet());
             actionNames = names;
         }
         return names;
@@ -859,28 +1003,14 @@ public final class CitrusTestDocs {
      * container, whose name gives the type); null when the catalog does not have the action or cannot be read.
      */
     static List<String> containerVariables(String type) {
-        JsonNode catalog = actionCatalogTree;
-        if (catalog == null) {
-            try {
-                catalog = JSON.readTree(CitrusTestChecks.read(CitrusTestChecks.version(), ACTION_CATALOG));
-            } catch (Exception e) {
-                // without it, the variables of a container are not checked
-                catalog = JSON.createObjectNode();
-            }
-            actionCatalogTree = catalog;
-        }
-        JsonNode variables = catalog.path("testcontainers:start:" + type).path("testVariables");
-        if (!variables.isArray()) {
+        CitrusCatalogItemModel action = CitrusTestChecks.catalog().getActions().get("testcontainers:start:" + type);
+        if (action == null || !action.isTestVariablesDefined()) {
             return null;
         }
-        List<String> answer = new ArrayList<>();
-        for (JsonNode v : variables) {
-            String name = v.path("name").asString(null);
-            if (name != null) {
-                answer.add(name);
-            }
-        }
-        return answer;
+        return action.getTestVariables().stream()
+                .map(variable -> variable.getName())
+                .filter(name -> name != null && !name.isBlank())
+                .toList();
     }
 
     /** The properties of a node, through its references and branches (the methods of sendRequest are in a branch). */
