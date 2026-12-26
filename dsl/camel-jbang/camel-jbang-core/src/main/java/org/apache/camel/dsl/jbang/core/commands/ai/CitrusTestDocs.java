@@ -59,7 +59,9 @@ public final class CitrusTestDocs {
                                       + " Citrus YAML test DSL, not with the citrus component: camel_catalog_doc"
                                       + " name=citrus-test describes it with a sample test, docPage=<action> (http,"
                                       + " http:sendRequest, camel:cli:run) gives the keys of an action,"
-                                      + " docPage=endpoints:<type> (kafka, http:client) those of an endpoint, and"
+                                      + " docPage=endpoints:<type> (kafka, http:client) those of an endpoint,"
+                                      + " docPage=functions and docPage=matchers the functions (citrus:randomNumber(5))"
+                                      + " and validation matchers (@greaterThan(3)@), and"
                                       + " camel_catalog_sample name=citrus-test returns the sample test";
 
     private static final String SAMPLE_RESOURCE = "citrus-test-sample.yaml";
@@ -219,7 +221,8 @@ public final class CitrusTestDocs {
             return false;
         }
         String lower = term.trim().toLowerCase(Locale.ROOT);
-        return lower.contains("citrus") && (isCitrusTest(lower) || lower.contains("test") || lower.contains("yaml"));
+        return lower.contains("citrus") && (isCitrusTest(lower) || lower.contains("test") || lower.contains("yaml")
+                || lower.contains("function") || lower.contains("matcher"));
     }
 
     /** The match camel_catalog_find adds for a term about Citrus tests. */
@@ -229,7 +232,8 @@ public final class CitrusTestDocs {
         o.put("name", NAME);
         o.put("title", "Citrus YAML test DSL");
         o.put("description", "How to write a Citrus test (test/<name>.citrus.it.yaml, run with camel test run): its"
-                             + " keys, its actions and a sample test; camel_catalog_doc name=citrus-test");
+                             + " keys, its actions, its functions and validation matchers, and a sample test;"
+                             + " camel_catalog_doc name=citrus-test");
         return o;
     }
 
@@ -253,9 +257,9 @@ public final class CitrusTestDocs {
         if (isConfigurationPage(action)) {
             return configuration();
         }
-        JsonObject catalogPage = catalogPage(action);
-        if (catalogPage != null) {
-            return catalogPage;
+        CitrusFunctionDocs.Page function = CitrusFunctionDocs.page(action, false);
+        if (function != null) {
+            return CitrusFunctionDocs.doc(function);
         }
         List<String> endpoint = endpointPath(action);
         if (endpoint != null) {
@@ -263,13 +267,19 @@ public final class CitrusTestDocs {
         }
         List<String> path = actionPath(action);
         if (path == null) {
+            // a function or matcher by its name alone: changeDate, greaterThan
+            function = CitrusFunctionDocs.page(action, true);
+            if (function != null) {
+                return CitrusFunctionDocs.doc(function);
+            }
             JsonObject err = CatalogDocs.error("Citrus " + CitrusTestChecks.version() + " has no test action or"
                                                + " endpoint type '" + action.trim() + "'");
             err.put("actions", actionNames());
             err.put("endpoints", new JsonArray(endpointTypes()));
             err.put("hint", "docPage=<action>, with its group as http:sendRequest or camel:cli:run; docPage=endpoints"
-                            + " lists the endpoint types, docPage=endpoints:<type> gives the keys of one, and"
-                            + " docPage=configuration the beans of a test");
+                            + " lists the endpoint types, docPage=endpoints:<type> gives the keys of one,"
+                            + " docPage=configuration the beans of a test, and docPage=functions and"
+                            + " docPage=matchers the functions and validation matchers");
             return err;
         }
         JsonObject answer = action(path, all);
@@ -282,12 +292,13 @@ public final class CitrusTestDocs {
     }
 
     /**
-     * Whether the text names an action of a Citrus test (http, http:sendRequest, camel cli run), or its endpoints
-     * (endpoints, endpoints:kafka, kafka endpoint).
+     * Whether the text names an action of a Citrus test (http, http:sendRequest, camel cli run), its endpoints
+     * (endpoints, endpoints:kafka, kafka endpoint), or its functions and matchers (functions, functions:changeDate).
      */
     public static boolean isAction(String text) {
         return text != null && !text.isBlank() && CitrusTestChecks.hasSchema()
-                && (actionPath(text) != null || endpointPath(text) != null || isConfigurationPage(text));
+                && (actionPath(text) != null || endpointPath(text) != null || isConfigurationPage(text)
+                        || CitrusFunctionDocs.page(text, false) != null);
     }
 
     /** The Maven artifact of the client a bean of the class needs (# deps:), or null for a class of no such client. */
@@ -699,6 +710,10 @@ public final class CitrusTestDocs {
                                     + " docPage=endpoints:kafka gives the YAML keys of one");
         answer.put("configurationHint", "camel_catalog_doc name=citrus-test docPage=configuration gives the beans of a"
                                         + " test, such as the connection factory of a jms endpoint");
+        answer.put("functionsHint", "camel_catalog_doc name=citrus-test docPage=functions lists the functions of a"
+                                    + " value (citrus:randomNumber(5)), docPage=matchers the validation matchers of an"
+                                    + " expected value (@greaterThan(3)@); docPage=functions:<name> gives the arguments"
+                                    + " of one");
         answer.put("examplesHint", "camel_catalog_examples filter=citrus lists the example projects with a Citrus test"
                                    + " (test/ has it)");
         answer.put("catalogHint", "docPage=actions lists the Citrus test actions; docPage=containers, functions and"
