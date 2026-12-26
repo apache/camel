@@ -76,7 +76,7 @@ camel.mdc.customExchangeHeaders = CAMEL_TRACE_ID,CAMEL_SPAN_ID
 ----
 
 With `traceHeadersInclusion` the tracer writes the `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` headers, and `camel-mdc` puts
-them in the MDC. Use `%X{CAMEL_TRACE_ID}` and `%X{CAMEL_SPAN_ID}` in the log pattern.
+them in the MDC. Use `+%X{CAMEL_TRACE_ID}+` and `+%X{CAMEL_SPAN_ID}+` in the log pattern.
 
 The tracer also keeps the ids of the current span on the exchange. When the message has lost the headers, for example
 after `+removeHeaders("*")+` or in an `onException` that uses `useOriginalMessage`, `camel-mdc` uses the kept ids.
