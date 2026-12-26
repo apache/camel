@@ -4110,6 +4110,25 @@ The conversion to an `InputStream` could also close a `Reader` body, and the `Re
 `Reader` can now stay open after the unmarshal, as with the JAXB data format. This can matter when stream caching is
 off, or when your code calls the data format directly. Then close the `Reader` in your own code.
 
+=== camel-gson - unmarshal no longer reads every stream with the default charset of the JVM
+
+The Gson data format now unmarshals the stream of a body with the charset of the exchange, with one exception. It
+unmarshals a `String`, a `Reader` and a `JsonReader` as they are. It can unmarshal any other body only as an
+`InputStream`, which it gets from the type converter. It read this stream with the default charset of the JVM.
+
+The exception is an `IOHelper.EncodingInputStream`, which the type converter can return for the file of a `file`
+endpoint with `charset`. This stream is in the default charset of the JVM, and the data format reads it as before.
+
+It takes the charset of the exchange from the `CamelCharsetName` header, or else from the exchange property with this
+name. With neither, it is the charset of the `org.apache.camel.default.charset` system property, or else UTF-8. So the
+unmarshal can give other characters than before, when this charset differs from the default charset of the JVM. If the
+body has another charset than the exchange names, set the header to the charset of the body. If the JVM does not know
+the charset of the exchange, the unmarshal fails for every stream but the exception.
+
+A route can convert the file of a `file` endpoint with `charset` to an `InputStream` before the unmarshal. Stream
+caching is on by default, and it can then replace the stream with a copy. The copy is no exception. So the unmarshal of
+this route can now give wrong characters. Remove the conversion, or convert the file to a `String` instead.
+
 === camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
 
 The `XmlStringHelper` class, added in Camel 4.24 for the XML functions of the Simple language, is moved from

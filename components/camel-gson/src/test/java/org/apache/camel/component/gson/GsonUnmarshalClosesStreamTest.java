@@ -20,11 +20,13 @@ import java.io.ByteArrayInputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 
 import com.google.gson.JsonSyntaxException;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExecutionException;
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.SimpleTypeConverter;
@@ -84,6 +86,16 @@ class GsonUnmarshalClosesStreamTest extends CamelTestSupport {
 
         Exception e = assertThrows(CamelExecutionException.class, () -> template.requestBody("direct:unmarshal", body));
         assertInstanceOf(JsonSyntaxException.class, e.getCause());
+        assertTrue(body.stream().closed, "the stream the data format got by conversion is closed");
+    }
+
+    @Test
+    void theInputStreamConvertedFromTheBodyIsClosedWhenNoReaderCanBeCreated() {
+        StreamBody body = new StreamBody(new TrackingInputStream(JSON));
+
+        Exception e = assertThrows(CamelExecutionException.class,
+                () -> template.requestBodyAndHeader("direct:unmarshal", body, Exchange.CHARSET_NAME, "no-such-charset"));
+        assertInstanceOf(UnsupportedEncodingException.class, e.getCause());
         assertTrue(body.stream().closed, "the stream the data format got by conversion is closed");
     }
 

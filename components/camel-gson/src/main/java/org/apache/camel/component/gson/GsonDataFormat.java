@@ -211,8 +211,8 @@ public class GsonDataFormat extends ServiceSupport
         } else {
             // fallback to input stream
             InputStream is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
-            Reader r = new InputStreamReader(is);
             try {
+                Reader r = new InputStreamReader(is, charsetName(is, exchange));
                 if (unmarshalGenericType == null) {
                     return gson.fromJson(r, clazz);
                 } else {
@@ -225,6 +225,19 @@ public class GsonDataFormat extends ServiceSupport
                 }
             }
         }
+    }
+
+    /**
+     * The name of the charset to read the stream with. An {@link IOHelper.EncodingInputStream} encodes the text of a
+     * file with {@link IOHelper#defaultCharset}, the default charset of the JVM. The type converter can return such a
+     * stream for a file endpoint with the charset option. For every other stream, this is the charset of
+     * {@link ExchangeHelper#getCharsetName(Exchange)}.
+     */
+    private static String charsetName(InputStream is, Exchange exchange) {
+        if (is instanceof IOHelper.EncodingInputStream) {
+            return IOHelper.defaultCharset.get().name();
+        }
+        return ExchangeHelper.getCharsetName(exchange);
     }
 
     @Override
