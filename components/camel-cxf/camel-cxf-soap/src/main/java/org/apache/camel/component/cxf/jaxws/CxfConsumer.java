@@ -17,6 +17,7 @@
 package org.apache.camel.component.cxf.jaxws;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +37,7 @@ import org.apache.camel.AsyncCallback;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.ExchangeTimedOutException;
 import org.apache.camel.Processor;
+import org.apache.camel.SSLContextParametersAware;
 import org.apache.camel.Suspendable;
 import org.apache.camel.component.cxf.common.CxfBinding;
 import org.apache.camel.component.cxf.common.CxfPayload;
@@ -43,6 +45,7 @@ import org.apache.camel.component.cxf.common.DataFormat;
 import org.apache.camel.component.cxf.common.UnitOfWorkCloserInterceptor;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
 import org.apache.camel.support.DefaultConsumer;
+import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.cxf.binding.soap.SoapFault;
 import org.apache.cxf.continuations.Continuation;
@@ -113,10 +116,31 @@ public class CxfConsumer extends DefaultConsumer implements Suspendable {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        warnProducerOnlyOptions();
         if (server == null) {
             server = createServer();
         }
         server.start();
+    }
+
+    // the TLS configurers of the endpoint only configure the client: on a consumer these options have no effect
+    private void warnProducerOnlyOptions() {
+        List<String> options = new ArrayList<>();
+        SSLContextParameters ssl = cxfEndpoint.getSslContextParameters();
+        // the global parameters are set on every endpoint of the component, and not by the user on this consumer
+        boolean global = cxfEndpoint.getComponent() instanceof SSLContextParametersAware aware
+                && ssl == aware.retrieveGlobalSslContextParameters();
+        if (ssl != null && !global) {
+            options.add("sslContextParameters");
+        }
+        if (cxfEndpoint.getHostnameVerifier() != null) {
+            options.add("hostnameVerifier");
+        }
+        if (!options.isEmpty()) {
+            LOG.warn("The consumer of {} does not use the option(s) {}: only the producer does."
+                     + " Configure TLS for the consumer on the CXF HTTP engine, or on the embedded HTTP server.",
+                    cxfEndpoint, String.join(", ", options));
+        }
     }
 
     @Override
