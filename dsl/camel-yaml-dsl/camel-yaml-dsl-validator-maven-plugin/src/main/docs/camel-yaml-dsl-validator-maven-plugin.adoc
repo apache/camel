@@ -1,158 +1,135 @@
 = Camel YAML DSL Validator Maven Plugin
 
-The Camel YAML DSL Validator Maven Plugin supports the following goals
+The Camel YAML DSL Validator Maven Plugin validates the YAML routes of a Maven project, so a typo or a wrong
+structure fails in the build instead of at startup.
 
- - camel-yaml-dsl-validator:validate - To validate YAML routes are correct according to spec
- - camel-yaml-dsl-validator:generate-doc-samples - Used by the Camel build to generate the YAML samples of the AI tools from the documentation
+[cols="1,3",options="header"]
+|===
+|Goal |What it does
+
+|`camel-yaml-dsl-validator:validate` |Validates the YAML route files of the project.
+|`camel-yaml-dsl-validator:generate-doc-samples` |Used by the Camel build itself, to validate and collect the YAML
+examples of the documentation.
+|===
 
 == camel-yaml-dsl-validator:validate
 
-For validating YAML routes against the generated YAML DSL JSON Schema.
-
-Runtime extensions such as custom `YamlDeserializerResolver` implementations are not added to this schema, so the
-`validate` goal does not accept module-provided custom YAML step names. The Maven plugin does not run Camel's YAML route
-loader and does not load custom resolvers. For those routes, use runtime route loading tests in addition to this schema
-validation.
-
-Then you can run the `validate` goal from the command line or from within your Java editor such as IDEA or Eclipse.
+The goal validates every YAML file in the resource directories of the project against the JSON schema of the YAML
+DSL, and makes the same checks of the routes as `camel validate yaml` of the xref:manual::camel-jbang.adoc[Camel CLI], such
+as keys given twice and the syntax of Simple expressions. It reports each error with its line in the file.
 
 [source,bash]
 ----
 mvn camel-yaml-dsl-validator:validate
 ----
 
-You can also enable the plugin to run automatically as part of the build to catch these errors.
+For example, with `step` instead of `steps` under `from`:
 
-[source,xml]
-----
-<plugin>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-yaml-dsl-validator-maven-plugin</artifactId>
-  <executions>
-    <execution>
-      <phase>process-classes</phase>
-      <goals>
-        <goal>validate</goal>
-      </goals>
-    </execution>
-  </executions>
-</plugin>
-----
-
-The phase determines when the plugin runs. In the sample above the phase is `process-classes` which runs after
-the compilation of the main source code.
-
-The maven plugin can also be configured to validate the test source code, which means that the phase should be
-changed accordingly to `process-test-classes` as shown below:
-
-[source,xml]
-----
-<plugin>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-yaml-dsl-validator-maven-plugin</artifactId>
-  <executions>
-    <execution>
-      <configuration>
-        <includeTest>true</includeTest>
-      </configuration>
-      <phase>process-test-classes</phase>
-      <goals>
-        <goal>validate</goal>
-      </goals>
-    </execution>
-  </executions>
-</plugin>
-----
-
-=== Running the goal on any Maven project
-
-You can also run the validate goal on any Maven project without having to add the plugin to the `pom.xml` file.
-Doing so requires to specify the plugin using its fully qualified name. For example to run the goal on
-the `main-yaml` from Apache Camel you can run
-
-[source,bash]
-----
-cd main-yaml
-mvn org.apache.camel:camel-yaml-dsl-validator-maven-plugin:4.18.0:validate
-----
-
-Which for example outputs (with a forced error)
 [source,text]
 ----
-[INFO] --- camel-yaml-dsl-validator:4.18.0:validate (default-cli) @ camel-example-main-yaml ---
-[INFO] Found [/Users/davsclaus/workspace/camel-examples/main-yaml/src/main/resources/routes/my-route.camel.yaml] YAML files ...
 [INFO] Validating 1 YAML files ...
 [WARNING]
 
-Validation error detected in 1 files
+Validation error detected (errors:1)
 
 	File: my-route.camel.yaml
-		/0/route/from: property 'step' is not defined in the schema and the schema does not allow additional properties
-		/0/route/from: required property 'steps' not found
+		Line 5: /0/route/from: property 'step' is not defined in the schema and the schema does not allow additional properties ('step' is a step: the steps of from go under steps: (from: {steps: [- step: ...]}))
 ----
 
-=== Options
+By default the goal only logs the errors, as warnings. Set `failOnError` to fail the build on them.
 
-The maven plugin *validate* goal supports the following options which can be configured from the command line (use `-D` syntax), or defined in the `pom.xml` file in the `<configuration>` tag.
+[NOTE]
+====
+* The goal reads the files ending with `.yaml` (or only `.camel.yaml`, with `onlyCamelYamlExt`), and skips
+  `application.yaml`. Files ending with `.yml` are not read.
+* Custom YAML step names that a module adds at runtime, with its own `YamlDeserializerResolver`, are not in the
+  schema, so the goal reports them as errors. The goal does not run the YAML route loader of Camel. Test such routes by
+  loading them in a test as well.
+====
 
-|===
-| Parameter | Default Value | Description
-| skip | false | Skip the validation execution.
-| failOnError | false | Whether to fail if invalid Camel endpoints was found. By default the plugin logs the errors at WARN level.
-| includeTest | false | Whether to include test source code.
-| includes | | To filter the names of YAML files to only include files matching any of the given list of patterns (wildcard and regular expression). Multiple values can be separated by comma.
-| excludes | | To filter the names of YAML files to exclude files matching any of the given list of patterns (wildcard and regular expression). Multiple values can be separated by comma.
-| onlyCamelYamlExt | false | Whether to only accept files with xxx.camel.yaml as file name. By default, all .yaml files are accepted.
-| directories | | Additional directories to scan for YAML files. By default, only the project's resource directories are scanned.
-|===
+=== In the build
 
-For example to excludes a specific file:
-
-[source,bash]
-----
-mvn camel-yaml-dsl-validator:validate -Dcamel.excludes=cheese.yaml
-----
-
-Notice that you must prefix the `-D` command argument with `camel.`, eg `camel.excludes` as the option name.
-
-=== Validating with additional directories
-
-If your YAML route files are stored in a location outside the standard Maven resource directories, you can specify additional directories to scan:
+To catch the errors in every build, bind the goal to a phase, such as `process-classes`:
 
 [source,xml]
 ----
 <plugin>
   <groupId>org.apache.camel</groupId>
   <artifactId>camel-yaml-dsl-validator-maven-plugin</artifactId>
+  <version>${camel.version}</version>
   <executions>
     <execution>
-      <configuration>
-        <directories>
-          <directory>src/main/routes</directory>
-          <directory>src/main/camel</directory>
-        </directories>
-      </configuration>
       <phase>process-classes</phase>
       <goals>
         <goal>validate</goal>
       </goals>
+      <configuration>
+        <failOnError>true</failOnError>
+      </configuration>
     </execution>
   </executions>
 </plugin>
 ----
 
-Both relative and absolute paths are supported. Relative paths are resolved against the project base directory.
+To validate the test resources as well, set `includeTest`, and use the `process-test-classes` phase:
 
-=== Validating include test
+[source,xml]
+----
+<execution>
+  <phase>process-test-classes</phase>
+  <goals>
+    <goal>validate</goal>
+  </goals>
+  <configuration>
+    <includeTest>true</includeTest>
+  </configuration>
+</execution>
+----
 
-If you have a Maven project then you can run the plugin to validate the endpoints in the unit test source code as well.
-You can pass in the options using `-D` style as shown:
+Without the plugin in the `pom.xml`, run it with its full name:
 
 [source,bash]
 ----
-cd myproject
-mvn org.apache.camel:camel-yaml-dsl-validator:4.18.0:validate -Dcamel.includeTest=true
+mvn org.apache.camel:camel-yaml-dsl-validator-maven-plugin:4.25.0:validate
 ----
+
+=== Route files in other directories
+
+When the YAML route files are not in a resource directory of the project, add their directories:
+
+[source,xml]
+----
+<configuration>
+  <directories>
+    <directory>src/main/routes</directory>
+    <directory>src/main/camel</directory>
+  </directories>
+</configuration>
+----
+
+A relative path is resolved against the base directory of the project.
+
+=== Options
+
+Set the options in the `<configuration>` of the plugin, or on the command line with the property, such as
+`-Dcamel.excludes=cheese.yaml`.
+
+[cols="2,3,1,5",options="header"]
+|===
+|Option |Property |Default |Description
+
+|`skip` |`camel.skipValidation` |`false` |Skips the validation.
+|`failOnError` |`camel.failOnError` |`false` |Fails the build when a file has errors. Otherwise the errors are logged at
+WARN level.
+|`includeTest` |`camel.includeTest` |`false` |Validates the YAML files of the test resources as well.
+|`includes` |`camel.includes` | |Only validates the files whose names match one of these patterns (wildcard or regular
+expression), separated by commas.
+|`excludes` |`camel.excludes` | |Leaves out the files whose names match one of these patterns (wildcard or regular
+expression), separated by commas.
+|`onlyCamelYamlExt` |`camel.onlyCamelYamlExt` |`false` |Only validates the files named `*.camel.yaml`.
+|`directories` |`camel.directories` | |More directories to read YAML files from, besides the resource directories of the
+project.
+|===
 
 == camel-yaml-dsl-validator:generate-doc-samples
 

@@ -1,101 +1,87 @@
-= Camel Console
+= Camel Developer Console
 
-IMPORTANT: The Camel Developer Console is intended assisting developers and can display
-various information about a running Camel application. This is very handy during development and testing.
-However, the Camel Developer Console is not recommended for production use.
+The developer console shows what goes on inside a running Camel application: the routes and their statistics, the
+inflight exchanges, the endpoints, the health checks, the JVM memory and threads, and much more. Each console has an id,
+and returns its information as plain text or JSON. Use it while you develop and test an application, from a browser,
+`curl`, the xref:camel-jbang.adoc[Camel CLI], the Camel TUI, or an IDE.
 
-Camel comes with a set of consoles out of the box from `camel-console` and `camel-catalog-console` JARs.
-These consoles can display general information about the running JVM and the OS Environment, and of course
-Camel related information such as runtime metrics of the Camel routes, and a lot more.
+WARNING: The developer console is for development and testing. Do not enable it in production: some consoles act on
+the application (send messages, run SQL, write heap dumps), and they show configuration and message data.
 
-== Using Camel Console
+== Enabling the console
 
-The `camel-console` must be added to the classpath, and enabled either via
+Add the `camel-console` JAR, and turn the console on:
+
+[source,properties]
+----
+camel.main.devConsoleEnabled = true
+----
+
+Or in Java, on the `CamelContext`:
 
 [source,java]
 ----
-CamelContext context = ...
 context.setDevConsole(true);
 ----
 
-If using Camel Main / Spring Boot / Quarkus etc then the console can be enabled via
-configuration:
+TIP: The `dev` xref:profiles.adoc[profile] turns `camel.main.devConsoleEnabled` on by default (unless you set it),
+as do `mvn camel:dev` and `camel run`.
+
+Many consoles read their statistics from JMX, such as `route`, `context`, `consumer`, `processor`, `top` and
+`timeline`. Add `camel-management` as well, or these consoles show no routes and no statistics.
+
+=== Over HTTP with Camel Main
+
+With Camel Main, the xref:management-http-server.adoc[embedded HTTP management server] (from
+`camel-platform-http-main`) serves the consoles on the `/q/dev` path:
 
 [source,properties]
 ----
-camel.main.dev-console-enabled = true
+camel.main.devConsoleEnabled = true
+camel.management.enabled = true
+camel.management.devConsoleEnabled = true
 ----
 
-=== Dev Console and Camel Spring Boot
+The server listens on port 8080 by default (`camel.management.port`). Outside the `dev` profile, Camel logs a
+security warning at startup for `camel.management.devConsoleEnabled`, as it is an option for development only
+(see `camel.security.insecureDevPolicy` in xref:components:others:main.adoc[Camel Main options]).
 
-The Camel developer console is available in Spring Boot as an _actuator_. To enable the console
-you need to add dependency:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel.springboot</groupId>
-    <artifactId>camel-console-starter</artifactId>
-</dependency>
-----
-
-To include more details such as route metrics you need to include JMX management:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel.springboot</groupId>
-    <artifactId>camel-management-starter</artifactId>
-</dependency>
-----
-
-And finally you **must** enable `camel` in the exposed list of HTTP actuator endpoints in `application.properties` as shown:
-
-[source,properties]
-----
-management.endpoints.web.exposure.include=info,health,camel
-----
-
-The console is then available on HTTP (using default port):
-
-[source,text]
-----
-http://localhost:8080/actuator/camel
-----
-
-This will list the available consoles, and you can then call a console by its id, such as `routes`:
-
-[source,text]
-----
-http://localhost:8080/actuator/camel/routes
-----
-
-=== Dev Console and Camel CLI
-
-The Developer Console is easily available when using xref:camel-jbang.adoc[Camel CLI],
-by the `--console` argument when running Camel CLI.
-
-For example to run a Camel route from `foo.yaml` and additional configurations from `myapp.properties` you can run as follows
-and have the console started and accessible from `http://localhost:8080/q/dev`
+`/q/dev` lists the consoles, one per line with its description:
 
 [source,bash]
 ----
-$ camel run foo.yaml myapp.properties --console
+$ curl http://localhost:8080/q/dev
+api: OpenAPI 3.0 document of the /q/dev/{id} HTTP endpoints of the dev consoles in this CamelContext, with their options and output
+bean: The beans in the registry, with their class and property values
+bean-model: Lists the beans declared in the DSL with their type, factory settings and properties, as declared and as read from the bean instance
+...
 ----
 
-=== HTTP Access
+`/q/dev/<id>` calls one console, and `/q/dev/all` calls all of them:
 
-The dev console endpoints accept both HTTP GET and POST requests.
+[source,bash]
+----
+$ curl http://localhost:8080/q/dev/context
+CamelContext:
 
-With GET, parameters are passed as query parameters:
+Apache Camel 4.25.0-SNAPSHOT started (MyTimerCamel) uptime 9s
+    Started: Sat Dec 26 20:48:52 CET 2026
+----
+
+The consoles accept HTTP GET and POST. With GET, the options are query parameters:
 
 [source,bash]
 ----
 $ curl "http://localhost:8080/q/dev/eval-language?language=simple&template=\$\{body\}&body=hello"
+Evaluate Language:
+
+
+Evaluating (simple): ${body}
+hello
+(java.lang.String)
 ----
 
-With POST, parameters can be sent as a JSON request body, which avoids URL length limits
-and is more natural for complex or large payloads:
+With POST, the options can be a JSON object in the request body, which avoids URL length limits for large values:
 
 [source,bash]
 ----
@@ -104,69 +90,218 @@ $ curl -X POST -H "Accept: application/json" -H "Content-Type: application/json"
   http://localhost:8080/q/dev/eval-language
 ----
 
-To receive JSON output, set the `Accept` header to `application/json`. Otherwise, the console returns plain text.
+The output is plain text, unless the `Accept` header asks for `application/json`. The options and the JSON output of
+every console are in the `api` console (an OpenAPI 3.0 document), and in the xref:camel-catalog.adoc[Camel Catalog].
 
-== Writing Custom Dev Consoles
+=== With the Camel CLI
 
-To write a custom console, you need to add `camel-console` as dependency, as it comes with the
-base class `AbstractDevConsole` which we extend for our console.
+`camel run --console` turns the console on, with the HTTP management server, on port 8080:
+
+[source,bash]
+----
+$ camel run foo.yaml myapp.properties --console
+----
+
+The console is then at `http://localhost:8080/q/dev`. Most `camel get` and `camel cmd` commands of the Camel CLI, and
+the Camel TUI, read the same consoles from the running integrations, without HTTP. See
+xref:camel-jbang-managing.adoc[Managing integrations].
+
+=== With Camel Spring Boot
+
+Camel Spring Boot serves the consoles as the `camel` actuator endpoint. Add the starters (JMX management for the route
+statistics):
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-console-starter</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-management-starter</artifactId>
+</dependency>
+----
+
+Turn the console on, and expose the `camel` actuator endpoint over HTTP:
+
+[source,properties]
+----
+camel.main.dev-console-enabled = true
+management.endpoints.web.exposure.include = info,health,camel
+----
+
+`http://localhost:8080/actuator/camel` lists the consoles, and `http://localhost:8080/actuator/camel/route` calls one.
+The actuator endpoint returns JSON only, and takes no options. Camel Spring Boot adds a console of its own,
+`spring-boot-configuration`.
+
+== Configuring a console
+
+Some consoles have options that you set once, with `camel.devConsole.<id>.<option>`. For example, to leave out the
+classpath from the `jvm` console:
+
+[source,properties]
+----
+camel.devConsole.jvm.showClasspath = false
+----
+
+The options a console takes per call (query parameters or JSON body) are listed in the catalog, and in the `api`
+console.
+
+== The consoles
+
+The consoles in Camel. A console is available when its module is on the classpath: most are in `camel-console`, and a
+component brings its own console, such as `kafka` in `camel-kafka`. *Acts* marks the consoles that change the
+application or the JVM, such as sending a message or writing a heap dump; the others only read.
+
+[cols="2,6,3,1",options="header"]
+|===
+|Id |What it shows |Module |Acts
+|`api` |OpenAPI 3.0 document of the /q/dev/\{id} HTTP endpoints of the dev consoles in this CamelContext, with their options and output. |camel-console |
+|`aws-secrets` |Shows the AWS Secrets Manager properties function: region, login method, refresh settings, and the secrets resolved by aws: placeholders. |camel-aws-secrets-manager |
+|`aws2-s3` |Lists the AWS S3 consumers of the routes with their bucket, credentials, maximum objects per poll, and whether objects are moved or deleted after read. |camel-aws2-s3 |
+|`azure-secrets` |Shows the Azure Key Vault properties function: login method, refresh settings, and the secrets resolved by azure: placeholders. |camel-azure-key-vault |
+|`bean` |The beans in the registry, with their class and property values. |camel-console |
+|`bean-model` |Lists the beans declared in the DSL with their type, factory settings and properties, as declared and as read from the bean instance. |camel-core-model |
+|`blocked` |The exchanges whose thread is blocked waiting for an asynchronous processor to complete, with the route, node and time waited. |camel-console |
+|`body-type` |The body types each step of the routes has been reached with. |camel-console |
+|`browse` |The messages pending on browsable endpoints (such as seda, mock or stub), with their headers and body. |camel-console |
+|`catalog` |The Camel components, data formats, languages and other artifacts in use, with their version, support level and description, from the Camel catalog. |camel-catalog-console |
+|`chaos` |The chaos rules and their report. |camel-chaos |
+|`circuit-breaker` |The circuit breaker route policies (ThrottlingExceptionRoutePolicy) of the routes, with their state and the number of successful and failed exchanges. |camel-console |
+|`consumer` |The consumers of the routes, with their state, inflight exchanges, polling or timer settings and counters, and the exchange statistics of their route. |camel-console |
+|`context` |The CamelContext name, version, state and uptime, with the number of routes, exchange statistics, load averages and reloads. |camel-console |
+|`datasource` |The DataSource beans in the registry, with the connection pool metrics of HikariCP and Agroal pools: active, idle and total connections, and the maximum pool size. |camel-console |
+|`debug` |The route debugger: its settings, breakpoints and the messages suspended at a breakpoint, with source code and message history, and commands to add breakpoints, step and resume. |camel-console |yes
+|`dependency-downloader` |Lists the Maven artifacts the Camel CLI downloaded at runtime, from which repository and how long each took, and the downloader settings. |camel-kamelet-main |
+|`endpoint` |The endpoints in the endpoint registry, whether each is remote or a stub, and with the runtime endpoint registry on: their direction, number of messages and message body and header sizes. |camel-console |
+|`errors` |The routing errors captured by the error registry (when enabled), most recent first, with the exception, route, node, endpoint, message history and message data. |camel-console |
+|`eval-language` |Evaluates an expression or predicate of a Camel language (simple by default) against a message with the given body, headers and variables, and returns the result. |camel-console |yes
+|`event` |The most recent Camel events, oldest first, in three lists: route events, exchange events and the other events, such as CamelContext started. |camel-console |
+|`fault-tolerance` |Lists the MicroProfile Fault Tolerance circuit breakers of the routes with their state, call counts and configuration. |camel-microprofile-fault-tolerance |
+|`gc` |The JVM garbage collectors, with the number of collections, the time spent collecting and the memory pools they manage. |camel-console |
+|`gcp-secrets` |Shows the Google Secret Manager properties function: login method, refresh settings, and the secrets resolved by gcp: placeholders. |camel-google-secret-manager |
+|`genai` |The model calls, agent runs and tool calls of the Camel AI components. |camel-ai-observability |
+|`groovy` |Shows the compiler of the Groovy source files of `camel.main.groovyScriptPattern`: compiled and pre-loaded counts, compile time and the compiled classes. |camel-groovy |
+|`hashicorp-secrets` |Shows the HashiCorp Vault configuration: host, port, scheme and login method. |camel-hashicorp-vault |
+|`health` |The health checks, with the overall, readiness and liveness status (UP or DOWN), and the message and details of the checks that are not UP. |camel-console |
+|`heap-dump` |Writes a heap dump (.hprof) file of the JVM to its working directory, for memory analysis in a tool such as Eclipse MAT or VisualVM, and returns the file and its size. |camel-console |yes
+|`heap-histogram` |The classes that use the most heap memory, with their number of instances and bytes, from a class histogram of the live objects (which runs a full garbage collection). |camel-console |
+|`ibm-secrets` |Shows the IBM Secrets Manager properties function: service URL, login method, refresh settings, and the secrets resolved by ibm: placeholders. |camel-ibm-secrets-manager |
+|`inflight` |The inflight exchanges, with the route they came from, the route and node they are at, and how long they have been inflight. |camel-console |
+|`internal-tasks` |Lists the internal tasks that Camel runs and repeats within a time or attempt budget, with their status, attempts and timing. |camel-console |
+|`java-security` |The Java security providers (JCA) installed in the JVM, with their version and the services and algorithms each one offers. |camel-console |
+|`jbang` |Shows the version of JBang that runs the Camel CLI. |camel-jbang-console |
+|`jfr` |Status and live control of the camel-jfr runtime events in JFR recordings, with snapshot statistics of routes, processors and endpoints. |camel-jfr |yes
+|`jfr-memory-leak` |Records JFR old object samples (objects that survive garbage collections, with their allocation stack and reference chain to a GC root) to find memory leaks, and compares two recordings to show which classes grow. |camel-console |yes
+|`jvm` |The JVM name, version, vendor, uptime and process ID, with its input arguments and classpath. |camel-console |
+|`kafka` |Lists the Kafka consumers of the routes with their worker threads: state, consumer group, last consumed record, and the committed offsets on request. |camel-kafka |
+|`kubernetes-configmaps` |Shows the Kubernetes config map properties function: the master URL, whether Camel reloads on config map updates, and the config maps that configmap: and configmap-binary: placeholders looked up through the API server. |camel-kubernetes |
+|`kubernetes-secrets` |Shows the Kubernetes secret properties function: the master URL, whether Camel reloads on secret updates, and the secrets that secret: and secret-binary: placeholders looked up through the API server. |camel-kubernetes |
+|`log` |The loggers of Log4j 2 and their log levels, read from the Log4j JMX MBeans (empty when Log4j 2 is not used or its JMX MBeans are not registered). |camel-console |
+|`main-configuration` |Lists the configuration properties that Camel Main applied at startup, with their values (sensitive values masked) and where each came from. |camel-main |
+|`main-http-server` |Shows the embedded HTTP server of Camel Main: host, port, context path, maximum body size, file upload settings and whether global SSL context parameters are used. |camel-platform-http-main |
+|`memory` |The JVM heap and non-heap memory (initial, used, committed and maximum size), and the used, committed and maximum size of the old generation and Metaspace memory pools. |camel-console |
+|`message-history` |The steps of the most recently completed exchange, as the backlog tracer captured them, with the message at each step and the source code around it. |camel-console |
+|`micrometer` |Lists the meters of the Micrometer registry: counters, gauges, timers, long task timers and distribution summaries, with their tags. |camel-micrometer |
+|`milo-client` |OPC UA client connections and their refused monitored items. |camel-milo |
+|`opentelemetry` |Lists the OpenTelemetry spans kept in memory in the dev profile, or their count and capacity. |camel-opentelemetry2 |
+|`platform-http` |Lists the HTTP endpoints of the platform-http component with their verbs and media types, and the HTTP management endpoints. |camel-platform-http |
+|`processor` |The processors (EIPs) of the routes, with their state, source code, body types and exchange statistics, and actions to start, stop, enable or disable processors. |camel-console |yes
+|`processor-detail` |The configured options of each processor (EIP) of the routes, with its source line and where it keeps its state, such as the repository of an idempotent consumer or an aggregator. |camel-console |
+|`producer` |Lists the producers registered in JMX, with their endpoint URI, state, class, route and step. |camel-console |
+|`properties` |Lists the configuration properties with their values (masked when sensitive), and the source and location each value came from. |camel-console |
+|`quartz` |Shows the Quartz scheduler of the quartz component: its status, thread pool and job store, the jobs executing now, and the scheduled jobs with their trigger. |camel-quartz |
+|`receive` |Receives messages from an endpoint by starting an extra consumer on it, and keeps the latest messages for dumping. |camel-console |yes
+|`reload` |Shows the reload strategies with their reload counts and last error, and triggers a reload on demand. |camel-console |yes
+|`resilience4j` |Lists the Resilience4j circuit breakers of the routes with their state, call counts, failure rate and configuration. |camel-resilience4j |
+|`rest` |Lists the REST services of the Rest DSL and of contract-first OpenAPI, with their URL, HTTP method, state, route, media types and binding types. |camel-console |
+|`rest-spec` |OpenAPI specification content for contract-first REST services. |camel-console |
+|`route` |Lists the routes with their state, source, uptime, last error and exchange statistics, and starts, stops, suspends or resumes routes. |camel-console |yes
+|`route-controller` |Shows the route controller and the status of each route; with the supervising route controller also its backoff settings, and the restart attempts and errors of the routes that failed to start. |camel-console |
+|`route-diagram` |Draws the routes, or the route topology, as an interactive HTML page, a PNG image, or ASCII or Unicode text. |camel-diagram |
+|`route-dump` |Dumps the routes in XML, YAML or Java DSL as Camel holds them in its model, with the source line number of each step. |camel-console |
+|`route-group` |Lists the route groups with their routes, state and exchange statistics, and starts or stops the routes of a group. |camel-console |yes
+|`route-structure` |Shows the steps of each route as a tree, one line per step with its source line number, and the body types each step has been reached with. |camel-console |
+|`route-topology` |Shows how the routes connect to each other through shared endpoints such as direct, seda or a broker, including error paths, and optionally the external systems they use. |camel-console |
+|`sanitizer` |The violations of the exchange sanitizer, with their stacks, the counts per rule, and the calls still pending. |camel-sanitizer |
+|`semantic-audit` |Browses the semantic audit records: a page of records by filter, one record by event id, or a bulk export of records or of a case. |camel-semantic |
+|`semantic-evaluate` |Evaluate sample input through a semantic definition or expert operation. |camel-semantic |yes
+|`semantic-metadata` |Lists the operations of a semantic expert, or all registered experts and published evaluation definitions. |camel-semantic |
+|`semantic-monitoring` |Shows the latest semantic monitoring measurements and the sampling health of their sources. |camel-semantic |
+|`send` |Sends a message to an endpoint or route, or polls one from an endpoint, and returns the reply when the exchange pattern is InOut. |camel-console |yes
+|`service` |Lists the network services the routes use or host, such as a broker or an HTTP server, with their protocol, address, direction and message count. |camel-console |
+|`sftp` |Shows the global JSch configuration that SFTP uses, such as the enabled key exchange, cipher and host key algorithms. |camel-ftp |
+|`simple-language` |Lists the functions of the simple language: the built-in ones and the custom ones. |camel-console |
+|`source` |Shows the source file each route was loaded from, with line numbers. |camel-console |
+|`source-dir` |Lists the files of the source directory of `camel run --source-dir`, with their size and last modified time, and optionally their content. |camel-jbang-console |
+|`sql-query` |Executes an SQL statement on a DataSource bean of the registry and returns its rows or update count, or updates one row of a table. |camel-console |yes
+|`sql-trace` |Shows the latest SQL statements sent by the sql and jdbc components, with their duration, row counts and failures, and a summary. |camel-console |
+|`startup-recorder` |Lists the steps Camel took while starting, with their durations (recorded only by the backlog startup recorder, as in the dev profile). |camel-console |
+|`stub` |Lists the queues of the stub endpoints with their size, and optionally their messages. |camel-stub |
+|`system-properties` |Displays Java System Properties. |camel-console |
+|`thread` |Lists the JVM platform threads with their state, lock, and blocked and waited counts, optionally with stack traces. |camel-console |
+|`timeline` |Per second, what each route did, the errors, and the failed and slowest exchanges. |camel-console |
+|`top` |Lists the routes sorted by mean processing time, slowest first, with their exchange counts and processing times; with a route in the path, the processors of that route instead. |camel-console |
+|`trace` |Shows the status and settings of the message tracer, enables or disables it, and dumps the traced messages. |camel-console |yes
+|`transformers` |Lists the data type transformers with the data types they transform from and to, and the sizes of the transformer registry. |camel-console |
+|`type-converters` |Lists the registered type converters with their from and to types, and the conversion statistics when enabled. |camel-console |
+|`variables` |Lists the variables of the variable repositories (global, route and group) with their types and values. |camel-console |
+|`vertx-websocket` |Lists the Vert.x WebSocket consumers by host and path, with their connected peers. |camel-vertx-websocket |
+|===
+
+The `dependency-downloader`, `jbang` and `source-dir` consoles are there when the application runs with the Camel CLI.
+
+== Writing a custom console
+
+A console is a class that extends `AbstractDevConsole` (from `camel-support`) and has the `@DevConsole` annotation:
 
 [source,java]
 ----
-@DevConsole("foo")
+import java.util.Map;
+
+import org.apache.camel.spi.annotations.DevConsole;
+import org.apache.camel.support.console.AbstractDevConsole;
+import org.apache.camel.util.json.JsonObject;
+
+@DevConsole(name = "foo", description = "A console that says hello")
 public class FooConsole extends AbstractDevConsole {
 
     public FooConsole() {
-        super("acme", "foo", "Foolish", "A foolish console that outputs something");
+        super("acme", "foo", "Foo", "A console that says hello");
     }
 
     @Override
     protected String doCallText(Map<String, Object> options) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Hello from my custom console");
-
-        // more stuff here
-
-        return sb.toString();
+        return "Hello from my custom console";
     }
 
     @Override
-    protected JsonObject doCallJson(Map<String, Object> options) {
+    protected Map<String, Object> doCallJson(Map<String, Object> options) {
         JsonObject root = new JsonObject();
         root.put("message", "Hello from my custom console");
-
-        // more stuff here
-
         return root;
     }
-
 }
 ----
 
-The class must be annotated with `DevConsole` and the unique id of the console (must be unique across all consoles).
-In the constructor the console specifies which group, id, display title, and description to use.
+* `@DevConsole` needs the `name` (the id of the console, unique across all consoles) and the `description`. Set
+  `readOnly = false` when the console changes the application, as `send` and `sql-query` do.
+* The constructor sets the group, the id, the display name and the description.
+* `doCallText` returns the output as plain text, for the CLI and other terminal tools; `doCallJson` returns it as JSON
+  (a `JsonObject` from `camel-util-json` is a `Map`), for a browser, an IDE or a script. `options` holds the options of
+  the call, such as the query parameters of the HTTP request.
+* A console that has only one of the two returns `null` from the other, and overrides `supportMediaType` to return
+  `true` only for the media type it supports (`TEXT` or `JSON`).
 
-The `doCallText` and `doCallJson` methods is responsible for gathering the information the console should output.
+The consoles in Camel also declare a `Response` record, with `@Metadata` on each field, as the schema of the JSON
+output, and their per-call options as `@Metadata(label = "query")` constants; the catalog and the `api` console are
+generated from them. See `SystemPropertiesDevConsole` and `ThreadDevConsole` in `core/camel-console` for examples.
 
-If the console does not support either text or json output, then the methods can return `null`,
-and override the `supportMediaType` method and return `true` for the media-type that are supported.
+=== Maven configuration
 
-=== Supported Media Types
-
-A console can support any of, or all of the following types:
-
-- TEXT
-- JSON
-
-The intention for `TEXT` is to be plain/text based that can be outputted in CLI and other low-level tools.
-
-For `JSON` then the intention is the console outputs a json dataset with key/value pairs that
-holds the information, which can be displayed in a custom fashion such as in a web browser, or IDE tool such as VSCode.
-
-=== Maven Configuration
-
-To make Camel able to discover custom dev consoles, then the xref:camel-component-maven-plugin.adoc[came-component-maven-plugin]
-must be used, such as:
+Camel discovers a console by the file `META-INF/services/org/apache/camel/dev-console/<id>`, which the
+xref:camel-component-maven-plugin.adoc[Camel Component Maven Plugin] generates from the `@DevConsole` annotation:
 
 [source,xml]
 ----
@@ -183,13 +318,6 @@ must be used, such as:
                         <goal>generate</goal>
                     </goals>
                     <phase>process-classes</phase>
-                </execution>
-                <execution>
-                    <id>generate-postcompile</id>
-                    <goals>
-                        <goal>generate-postcompile</goal>
-                    </goals>
-                    <phase>prepare-package</phase>
                 </execution>
             </executions>
         </plugin>
@@ -219,4 +347,3 @@ must be used, such as:
     </plugins>
 </build>
 ----
-

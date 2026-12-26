@@ -1,44 +1,113 @@
 = Apache Camel 4.x Upgrade Guide
 
-IMPORTANT: If you are migrating from Camel 3.x then use the
+This page lists the upgrade guides of the Camel 4.x releases, and explains how to upgrade across several releases.
+Each guide says what changed in one release, and what you must change in your application to upgrade to it.
+
+IMPORTANT: If you are migrating from Camel 3.x, use the
 xref:camel-4-migration-guide.adoc[Camel 3.x to 4.0 Migration Guide] first.
 
-This document is for helping you upgrade your Apache Camel application
-from Camel 4.x to 4.y. For example, if you are upgrading Camel 4.0 to 4.2, then you should follow the guides
-from both 4.0 to 4.1 and 4.1 to 4.2.
+== Upgrade guides per release
 
-You can find the upgrade guide for each release in the following pages:
+The guide of a release covers the upgrade from the previous release. The guide of an LTS release also has a section
+for each of its patch releases at the top, such as "Upgrading from 4.22.2 to 4.22.3".
 
-- xref:camel-4x-upgrade-guide-4_1.adoc[Upgrade guide 4.0 -> 4.1]
-- xref:camel-4x-upgrade-guide-4_2.adoc[Upgrade guide 4.1 -> 4.2]
-- xref:camel-4x-upgrade-guide-4_3.adoc[Upgrade guide 4.2 -> 4.3]
-- xref:camel-4x-upgrade-guide-4_4.adoc[Upgrade guide 4.3 -> 4.4 LTS]
-- xref:camel-4x-upgrade-guide-4_5.adoc[Upgrade guide 4.4 -> 4.5]
-- xref:camel-4x-upgrade-guide-4_6.adoc[Upgrade guide 4.5 -> 4.6]
-- xref:camel-4x-upgrade-guide-4_7.adoc[Upgrade guide 4.6 -> 4.7]
-- xref:camel-4x-upgrade-guide-4_8.adoc[Upgrade guide 4.7 -> 4.8 LTS]
-- xref:camel-4x-upgrade-guide-4_9.adoc[Upgrade guide 4.8 -> 4.9]
-- xref:camel-4x-upgrade-guide-4_10.adoc[Upgrade guide 4.9 -> 4.10 LTS]
-- xref:camel-4x-upgrade-guide-4_11.adoc[Upgrade guide 4.10 -> 4.11]
-- xref:camel-4x-upgrade-guide-4_12.adoc[Upgrade guide 4.11 -> 4.12]
-- xref:camel-4x-upgrade-guide-4_13.adoc[Upgrade guide 4.12 -> 4.13]
-- xref:camel-4x-upgrade-guide-4_14.adoc[Upgrade guide 4.13 -> 4.14 LTS]
-- xref:camel-4x-upgrade-guide-4_15.adoc[Upgrade guide 4.14 -> 4.15]
-- xref:camel-4x-upgrade-guide-4_16.adoc[Upgrade guide 4.15 -> 4.16]
-- xref:camel-4x-upgrade-guide-4_17.adoc[Upgrade guide 4.16 -> 4.17]
-- xref:camel-4x-upgrade-guide-4_18.adoc[Upgrade guide 4.17 -> 4.18 LTS]
-- xref:camel-4x-upgrade-guide-4_19.adoc[Upgrade guide 4.18 -> 4.19]
-- xref:camel-4x-upgrade-guide-4_20.adoc[Upgrade guide 4.19 -> 4.20]
-- xref:camel-4x-upgrade-guide-4_21.adoc[Upgrade guide 4.20 -> 4.21]
-- xref:camel-4x-upgrade-guide-4_22.adoc[Upgrade guide 4.21 -> 4.22 LTS]
-- xref:camel-4x-upgrade-guide-4_23.adoc[Upgrade guide 4.22 -> 4.23]
-- xref:camel-4x-upgrade-guide-4_24.adoc[Upgrade guide 4.23 -> 4.24]
-- xref:camel-4x-upgrade-guide-4_25.adoc[Upgrade guide 4.24 -> 4.25]
+[cols="2,3,1",options="header"]
+|===
+| Guide | Upgrade | LTS
 
-[NOTE]
-====
-https://github.com/apache/camel-upgrade-recipes/[The Camel Upgrade Recipes project] provides automated assistance for some common migration tasks.
-Note that manual migration is still required.
-See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
-====
+| xref:camel-4x-upgrade-guide-4_25.adoc[Camel 4.25] | 4.24 to 4.25 |
+| xref:camel-4x-upgrade-guide-4_24.adoc[Camel 4.24] | 4.23 to 4.24 |
+| xref:camel-4x-upgrade-guide-4_23.adoc[Camel 4.23] | 4.22 to 4.23 |
+| xref:camel-4x-upgrade-guide-4_22.adoc[Camel 4.22] | 4.21 to 4.22, and the 4.22.x patch releases | LTS
+| xref:camel-4x-upgrade-guide-4_21.adoc[Camel 4.21] | 4.20 to 4.21 |
+| xref:camel-4x-upgrade-guide-4_20.adoc[Camel 4.20] | 4.19 to 4.20 |
+| xref:camel-4x-upgrade-guide-4_19.adoc[Camel 4.19] | 4.18 to 4.19 |
+| xref:camel-4x-upgrade-guide-4_18.adoc[Camel 4.18] | 4.17 to 4.18, and the 4.18.x patch releases | LTS
+| xref:camel-4x-upgrade-guide-4_17.adoc[Camel 4.17] | 4.16 to 4.17 |
+| xref:camel-4x-upgrade-guide-4_16.adoc[Camel 4.16] | 4.15 to 4.16 |
+| xref:camel-4x-upgrade-guide-4_15.adoc[Camel 4.15] | 4.14 to 4.15 |
+| xref:camel-4x-upgrade-guide-4_14.adoc[Camel 4.14] | 4.13 to 4.14, and the 4.14.x patch releases | LTS
+| xref:camel-4x-upgrade-guide-4_13.adoc[Camel 4.13] | 4.12 to 4.13 |
+| xref:camel-4x-upgrade-guide-4_12.adoc[Camel 4.12] | 4.11 to 4.12 |
+| xref:camel-4x-upgrade-guide-4_11.adoc[Camel 4.11] | 4.10 to 4.11 |
+| xref:camel-4x-upgrade-guide-4_10.adoc[Camel 4.10] | 4.9 to 4.10, and the 4.10.x patch releases | LTS
+| xref:camel-4x-upgrade-guide-4_9.adoc[Camel 4.9] | 4.8 to 4.9 |
+| xref:camel-4x-upgrade-guide-4_8.adoc[Camel 4.8] | 4.7 to 4.8, and the 4.8.x patch releases | LTS
+| xref:camel-4x-upgrade-guide-4_7.adoc[Camel 4.7] | 4.6 to 4.7 |
+| xref:camel-4x-upgrade-guide-4_6.adoc[Camel 4.6] | 4.5 to 4.6 |
+| xref:camel-4x-upgrade-guide-4_5.adoc[Camel 4.5] | 4.4 to 4.5 |
+| xref:camel-4x-upgrade-guide-4_4.adoc[Camel 4.4] | 4.3 to 4.4, and the 4.4.x patch releases | LTS
+| xref:camel-4x-upgrade-guide-4_3.adoc[Camel 4.3] | 4.2 to 4.3 |
+| xref:camel-4x-upgrade-guide-4_2.adoc[Camel 4.2] | 4.1 to 4.2 |
+| xref:camel-4x-upgrade-guide-4_1.adoc[Camel 4.1] | 4.0 to 4.1 |
+| xref:camel-4-migration-guide.adoc[Camel 4.0] | 3.x to 4.0, and the first 4.0.x patch releases | LTS
+|===
 
+== LTS and non-LTS releases
+
+Camel has a new minor release every one to two months. Some of them are Long Term Support (LTS) releases:
+
+[cols="1,4",options="header"]
+|===
+| Kind | Releases
+
+| LTS
+| Patch releases with fixes (such as 4.22.1, 4.22.2, ...) for about one year after the first release of the line.
+
+| Non-LTS
+| The `.0` release (such as 4.23.0). Fixes come with the next minor release.
+|===
+
+The 4.x LTS lines, with the release data of the Camel catalog:
+
+[cols="1,2,2",options="header"]
+|===
+| LTS line | First release | Supported until
+
+| 4.22.x | August 2026 | August 2027
+| 4.18.x | February 2026 | February 2027
+| 4.14.x | August 2025 | August 2026
+| 4.10.x | February 2025 | February 2026
+| 4.8.x | September 2024 | September 2025
+| 4.4.x | February 2024 | February 2025
+| 4.0.x | August 2023 | August 2024
+|===
+
+TIP: `camel version list --lts` shows the LTS releases and how long they are supported, from the newest release
+data. See xref:camel-jbang-projects.adoc#_listing_available_releases[Listing available releases].
+
+== Upgrading across several releases
+
+You can upgrade from a 4.x release to any later one in one step, but do not skip a guide: read every guide after the
+release you use, up to and including the release you upgrade to.
+
+For example, to upgrade from 4.18.x (LTS) to 4.22.x (LTS):
+
+. Read the guides of xref:camel-4x-upgrade-guide-4_19.adoc[4.19], xref:camel-4x-upgrade-guide-4_20.adoc[4.20] and
+  xref:camel-4x-upgrade-guide-4_21.adoc[4.21].
+. Read the section "Upgrading Camel 4.21 to 4.22" of the xref:camel-4x-upgrade-guide-4_22.adoc[4.22] guide.
+. Read the patch release sections of the 4.22 guide, up to the 4.22.x release you upgrade to.
+. Run the xref:camel-upgrade-recipes-tool.adoc[Camel Upgrade Recipes], which make part of the changes for you.
+. Make the remaining changes that the guides describe, then build and test your application.
+
+To stay on an LTS line, read only the patch release sections of its guide, from the release you use up to the release
+you upgrade to.
+
+== Upgrading with an AI coding assistant
+
+The guides are written to be read by people and AI coding assistants alike. Most entries are under a heading that
+names the component or topic (such as `camel-kafka`), and say what changed and what to change in your application.
+
+To let an AI coding assistant help with an upgrade, point it at the guides between the release you use and the release
+you upgrade to (such as the 4.19 to 4.22 guides for an upgrade from 4.18.x to 4.22.x), and ask it to apply the entries
+that concern your project. Review and test the result as you would any other change.
+
+The xref:camel-jbang-mcp.adoc[Camel MCP server] comes with the guides of its release: its
+`camel_migration_guide_search` tool searches them for a component or a term, and its `camel_migration_recipes` tool
+returns the commands that run the upgrade recipes.
+
+== Camel Upgrade Recipes
+
+The https://github.com/apache/camel-upgrade-recipes[Camel Upgrade Recipes] (OpenRewrite) make some of the changes of
+an upgrade for you. You still need to read the guides and make the other changes by hand. See
+xref:camel-upgrade-recipes-tool.adoc[Camel Upgrade Recipes] for how to run them.

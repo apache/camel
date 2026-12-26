@@ -1,66 +1,96 @@
 = EventNotifier
 
-The event notifier `org.apache.camel.spi.EventNotifier` is used to get notified about events within the CamelContext. For example, when a route is started or stopped.
-The events are collected independently of the CamelContext (routes, services, exchanges, and so on). This means that the notifier doesn't interfere with the rest of Camel, and
-the events can be processed independently for logging, data offloading or other type of actions.
+An event notifier (`org.apache.camel.spi.EventNotifier`) is notified about the events within the CamelContext, such
+as a route that started, an exchange that failed, or a call to an endpoint. Use it for auditing, custom monitoring, or
+to react to the lifecycle of Camel.
 
-IMPORTANT: The event is called from the current thread so be careful if you do some processing that takes a long time. If so it's recommended
-to execute this work from another thread, so the current thread can continue and is not blocked for a longer period of time.
+IMPORTANT: Camel calls the notifier on the thread that fires the event, such as the thread that routes the exchange.
+Do quick work only, or hand longer work over to another thread, so routing is not held up.
+
+TIP: To receive the events in a route instead of in Java code, use the xref:components::event-component.adoc[Event]
+component, such as `from("event:RouteStarted,RouteStopped")`.
 
 == Type of Events
 
-The following CamelEvents are available (but not limited to):
+Every event has a type, `event.getType()`, from the `CamelEvent.Type` enum, and implements an interface in
+`org.apache.camel.spi.CamelEvent` named after the type, such as `CamelEvent.RouteStartedEvent`. The events of a
+group share a parent interface (`CamelContextEvent`, `RouteEvent`, `ExchangeEvent`, `StepEvent`, `ServiceEvent`), and
+the events that carry an exception also implement `FailureEvent`, whose `getCause()` returns it.
 
-* CamelEvent
-** CamelContextEvent
-***	CamelContextInitializedEvent
-***	CamelContextInitializingEvent
-***	CamelContextReloadedEvent
-***	CamelContextReloadFailureEvent
-***	CamelContextReloadingEvent
-***	CamelContextResumedEvent
-***	CamelContextResumeFailureEvent
-***	CamelContextResumingEvent
-***	CamelContextRoutesStartedEvent
-***	CamelContextRoutesStartingEvent
-***	CamelContextRoutesStoppedEvent
-***	CamelContextRoutesStoppingEvent
-***	CamelContextStartedEvent
-***	CamelContextStartingEvent
-***	CamelContextStartupFailureEvent
-***	CamelContextStopFailureEvent
-***	CamelContextStoppedEvent
-***	CamelContextStoppingEvent
-***	CamelContextSuspendedEvent
-***	CamelContextSuspendingEvent
-** ExchangeEvent
-***	ExchangeCompletedEvent
-***	ExchangeCreatedEvent
-***	ExchangeFailedEvent
-***	ExchangeFailureEvent
-***	ExchangeFailureHandledEvent
-***	ExchangeFailureHandlingEvent
-***	ExchangeRedeliveryEvent
-***	ExchangeSendingEvent
-***	ExchangeSentEvent
-**	FailureEvent
-**	RouteEvent
-***	RouteAddedEvent
-***	RouteReloadedEvent
-***	RouteRemovedEvent
-***	RouteStartedEvent
-***	RouteStartingEvent
-***	RouteStoppedEvent
-***	RouteStoppingEvent
-** ServiceEvent
-***	ServiceStartupFailureEvent
-***	ServiceStopFailureEvent
-**	StepEvent
-***	StepCompletedEvent
-***	StepFailedEvent
-***	StepStartedEvent
+[width="100%",cols="1,2,4",options="header",]
+|===
+|Group |Type |Fired when
 
-See the Javadoc of the `org.apache.camel.spi.CamelEvent` for more details.
+.6+|CamelContext
+|`CamelContextInitializing`, `CamelContextInitialized` |The CamelContext is being initialized, and has been
+initialized (before it starts).
+|`CamelContextStarting`, `CamelContextStarted`, `CamelContextStartupFailure` |The CamelContext is starting, has
+started, or failed to start.
+|`RoutesStarting`, `RoutesStarted`, `RoutesStopping`, `RoutesStopped` |The CamelContext starts or stops all its routes
+(the `CamelContextRoutesStartingEvent` interface and so on).
+|`CamelContextStopping`, `CamelContextStopped`, `CamelContextStopFailure` |The CamelContext is stopping, has stopped,
+or failed to stop.
+|`CamelContextSuspending`, `CamelContextSuspended`, `CamelContextResuming`, `CamelContextResumed`,
+`CamelContextResumeFailure` |The CamelContext is suspended or resumed.
+|`CamelContextReloading`, `CamelContextReloaded`, `CamelContextReloadFailure` |The CamelContext is reloaded by its
+context reload strategy.
+
+.5+|Route
+|`RouteAdded`, `RouteRemoved` |A route is added to or removed from the CamelContext.
+|`RouteStarting`, `RouteStarted` |A route is starting, and has started.
+|`RouteStopping`, `RouteStopped` |A route is stopping, and has stopped.
+|`RouteReloaded` |A route is reloaded after its source changed, such as with `camel run --dev`. `getIndex()` and
+`getTotal()` give its place in the batch of reloaded routes.
+|`RouteRestarting`, `RouteRestartingFailure` |The supervising route controller starts or restarts a route, and an
+attempt failed. `isExhausted()` tells that it gives up.
+
+.6+|Exchange
+|`ExchangeCreated` |A consumer created a new exchange.
+|`ExchangeCompleted`, `ExchangeFailed` |An exchange is done: successfully (also when its failure was handled), or with
+an exception.
+|`ExchangeSending`, `ExchangeSent` |An exchange is about to be sent to an endpoint, and has been sent.
+`ExchangeSentEvent.getTimeTaken()` is the time of the call.
+|`ExchangeRedelivery` |The error handler is about to redeliver an exchange. `getAttempt()` is the attempt number.
+|`ExchangeFailureHandling`, `ExchangeFailureHandled` |The error handler (such as a dead letter channel), a `doCatch`
+or a Resilience4j circuit breaker fallback starts handling a failure, and has handled it.
+|`ExchangeAsyncProcessingStarted` |Deprecated, and not fired by default.
+
+|Step
+|`StepStarted`, `StepCompleted`, `StepFailed` |An exchange enters a xref:components:eips:step-eip.adoc[Step], and the
+step completes or fails.
+
+|Service
+|`ServiceStartupFailure`, `ServiceStopFailure` |A service failed to start or to stop.
+
+|AI
+|`Ai` |An AI component reports an event, such as a tool call or an agentic loop (see below).
+
+|Custom
+|`Custom` |An event of an application or a component that is not one of the above, such as an authorization
+decision.
+|===
+
+The events carry more information, for example `ExchangeFailureEvent.isDeadLetterChannel()` or
+`RouteRestartingEvent.getAttempt()`. See the Javadoc of `org.apache.camel.spi.CamelEvent` for all the methods.
+
+=== AI events
+
+The AI components fire events of the type `Ai`, which implement `org.apache.camel.ai.AiEvent`. `getProvider()`
+names the component, such as `openai`. The events about one exchange also implement `CamelEvent.ExchangeEvent`:
+
+[width="100%",cols="2,4",options="header",]
+|===
+|Interface |Fired when
+|`AiEvent.AgentLoopStartedEvent` |An agentic loop starts (`getToolCount()`, `getMaxIterations()`).
+|`AiEvent.AgentLoopCompletedEvent` |An agentic loop completes (`getIterationCount()`, `getTotalTokens()`,
+`getStopReason()`).
+|`AiEvent.ToolCallExecutedEvent` |A tool call has been executed (`getToolName()`, `isSuccess()`, `getDurationMs()`).
+|`AiEvent.ToolCallDeniedEvent` |A tool call is denied by the authorization of the tool route (`getToolName()`, and
+`getCause()` with the exception).
+|===
+
+Other AI components, such as the AI guardrail, fire `AiEvent` types of their own. AI events are a group of their own:
+`setIgnoreExchangeEvents(true)` does not drop them, `setIgnoreAiEvents(true)` does.
 
 == Collect Events
 
@@ -95,8 +125,10 @@ event notifier.
 
 == Collect Specific Events
 
-By default, you get notified by all events. It's however possible to exclude certain groups of events to get
-only the group of event you are interested in.
+A notifier that extends `EventNotifierSupport` is notified about all events. It's however possible to exclude
+certain groups of events to get only the group of event you are interested in. A notifier that extends
+`SimpleEventNotifierSupport` ignores the exchange and step events by default, which suits a notifier that only
+watches the lifecycle of Camel.
 
 In the following example we collect only StepEvents:
 
@@ -190,18 +222,30 @@ public class TimingCollector extends EventNotifierSupport {
 
 == Event Timestamps
 
-By default, event timestamps are not included and the getTimestamp() method returns 0.
+By default, event timestamps are not included and the `getTimestamp()` method returns 0, to avoid the overhead.
 
-Timestamps can be enabled from the CamelContext as follows:
+Timestamps can be enabled as follows:
 
+[tabs]
+====
+Application Properties::
++
+[source,properties]
+----
+camel.main.camelEventsTimestampEnabled = true
+----
+
+Java::
++
 [source,java]
 ----
 context.getManagementStrategy().getEventFactory().setTimestampEnabled(true);
 ----
+====
 
 == Event JSON serialization
 
-Since Camel 4.23, every `CamelEvent` can be serialized to structured JSON using `asJSon()` and `toJSon(int indent)`.
+Every `CamelEvent` can be serialized to structured JSON using `asJSon()` and `toJSon(int indent)`.
 This provides the same kind of structured metadata access as xref:backlog-tracer.adoc[Backlog Tracer] and the Error Registry backlog messages, but for live EventNotifier events.
 
 [source,java]

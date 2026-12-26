@@ -1,36 +1,89 @@
 = BacklogDebugger
 
-Camel supports a backlog debugger that is used for live debugging of
-messages that are routed in Camel. 
-The backlog debugger has additional functionality for easier debugging
-aimed at tooling, than the Debugger. The backlog
-debugger is exposed in JMX in the tracer node with the name
-`BacklogDebugger`. The JMX API is defined in the
-`org.apache.camel.api.management.mbean.ManagedBacklogDebuggerMBean`
-interface.
+The backlog debugger debugs messages live while Camel routes them: it suspends an exchange at a breakpoint, so a
+client can inspect and change the message, and then resume it or step through the route. It is made for tooling, such
+as the debuggers of IDEs, the Camel CLI (xref:jbang-commands/camel-jbang-debug.adoc[`camel debug`]) and hawtio, and
+builds on the xref:debugger.adoc[Debugger].
 
-You can enable or disable the BacklogDebugger dynamically, by calling
-`enableDebugger` or `disableDebugger` methods.
+The backlog debugger is exposed in JMX as the MBean with the object name
+`org.apache.camel:context=<camel-name>,type=tracer,name=BacklogDebugger`. Its API is defined in the
+`org.apache.camel.api.management.mbean.ManagedBacklogDebuggerMBean` interface. You can enable or disable the backlog
+debugger at runtime with the `enableDebugger` and `disableDebugger` operations.
 
-NOTE: This requires to enabled JMX by including `camel-management` JAR in the classpath.
+NOTE: This requires JMX, so add the `camel-management` JAR to the classpath.
 
-== Options
+== Configuration
 
-[width="100%",cols="10%,20%,70%",options="header",]
-|=======================================================================
+With Camel Main (also the Camel CLI), the backlog debugger is configured with the `camel.debug.*` options, which are
+also listed in xref:components:others:main.adoc[Camel Main]:
+
+[width="100%",cols="2,1,4",options="header",]
+|===
 |Option |Default |Description
-|`bodyIncludeFiles` |`true` |Whether to include the message body of file based messages. The overhead is that the file content has to be read from the file.
-|`bodyIncludeStreams` |`false` |Whether to include the message body of stream based messages. If enabled then beware the stream may not be re-readable later. See more about Stream Caching.
-|`bodyMaxChars` |`32kb` |To limit the message body to a maximum size in the traced message. Use 0 for unlimited size, and a negative value to leave the body out.
-|`includeExchangeProperties` |`true`|Whether to include the exchange properties in the traced message.
-|`includeExchangeVariables` |`true`|Whether to include the exchange variables in the traced message.
-|`includeAttachments` |`true`|Whether to include the metadata of the attachments (name, content type, file name and headers, but not their data) in the traced message.
-|`standby` | `false` |Whether the debugger is standby. If a debugger is in standby then the debugger is activated during startup and are ready to be enabled manually via JMX or calling the enableDebugger method.
-|`enabled` |`false` |Whether the debugger is enabled or not.
-|`debugTemplates` |`none` |Which routes created from route templates or Kamelets the debugger can stop in: `none` (stepping runs a Kamelet as one step), `custom` (the templates and Kamelets that are not from the Kamelet catalog, such as the Kamelets of the project) or `all`. The `\_all_routes_` breakpoints are not added to these routes: the debugger steps into them. It is read when the routes are created, set it with `camel.debug.debugTemplates`.
-|`singleStepMode` |`false` |Whether currently in single step mode of a single Exchange.
-|`singleStepLast` |`false` |In single step mode, then when the exchange is complete, then simulate a breakpoint as last, that allows to suspend and watch the exchange when complete (you can see message body as response, failed exception etc).
-|=======================================================================
+|`camel.debug.enabled` |`false` |Whether to install and enable the debugger at startup.
+|`camel.debug.standby` |`false` |Whether to install the debugger in standby mode: it is installed but not enabled, and
+can be enabled later from Java, JMX or tooling.
+|`camel.debug.waitForAttach` |`false` |Whether the debugger holds back the processing of messages at startup until a
+debugger client calls `attach`, as the IDEA and VSCode tooling does.
+|`camel.debug.breakpoints` | |The node ids to add breakpoints to at startup, separated by commas. The special value
+`\_all_routes_` adds a breakpoint at the first node of every route.
+|`camel.debug.singleStepIncludeStartEnd` |`false` |Whether single step mode also suspends the exchange when it is
+created and when it is completed, so the incoming message and the result (the response body or the exception) can
+be inspected.
+|`camel.debug.debugTemplates` |`none` |Which routes created from route templates or Kamelets the debugger can stop in:
+`none` (stepping runs a Kamelet as one step), `custom` (the templates and Kamelets that are not from the Kamelet
+catalog, such as the Kamelets of the project) or `all`. The `\_all_routes_` breakpoints are not added to these routes:
+the debugger steps into them.
+|`camel.debug.fallbackTimeout` |`300` |How long, in seconds, an exchange stays suspended at a breakpoint before it
+continues on its own, when no client resumes it.
+|`camel.debug.loggingLevel` |`INFO` |The logging level of the activity of the debugger.
+|`camel.debug.bodyMaxChars` |`32768` |The maximum number of characters of the message body that the debugger shows;
+a longer body is clipped. 0 means no limit, and a negative value leaves the body out.
+|`camel.debug.bodyIncludeStreams` |`false` |Whether to include the message body of stream based messages. If enabled
+then beware the stream may not be re-readable later. See more about xref:stream-caching.adoc[Stream Caching].
+|`camel.debug.bodyIncludeFiles` |`true` |Whether to include the message body of file based messages. The overhead is
+that the file content has to be read from the file.
+|`camel.debug.includeExchangeProperties` |`true` |Whether to include the exchange properties in the message that the
+debugger shows.
+|`camel.debug.includeExchangeVariables` |`true` |Whether to include the exchange variables in the message that the
+debugger shows.
+|`camel.debug.includeAttachments` |`true` |Whether to include the metadata of the attachments (name, content type,
+file name and headers, but not their data) in the message that the debugger shows.
+|`camel.debug.includeException` |`true` |Whether to include the exception of a failed exchange in the message that
+the debugger shows.
+|`camel.debug.jmxConnectorEnabled` |`true` |Whether to create a JMX connector that allows tooling to control the
+debugger. This is what the IDEA and VSCode tooling use.
+|`camel.debug.jmxConnectorPort` |`1099` |The port of the JMX RMI connector for the tooling.
+|===
+
+For example, to debug from the first node of every route, and wait for the IDE to attach:
+
+[source,properties]
+----
+camel.debug.enabled = true
+camel.debug.waitForAttach = true
+camel.debug.breakpoints = _all_routes_
+----
+
+=== JMX attributes
+
+These attributes of the MBean can be read, and the writable ones changed, while Camel runs:
+
+[width="100%",cols="2,1,4",options="header",]
+|===
+|Attribute |Writable |Description
+|`Enabled` |no |Whether the debugger is enabled.
+|`Standby` |no |Whether the debugger is in standby mode.
+|`SuspendedMode` |no |Whether message processing is held back until a client attaches (`waitForAttach`).
+|`SingleStepMode` |no |Whether an exchange is being single stepped.
+|`DebugCounter` |no |The total number of debugged messages.
+|`LoggingLevel` |yes |The logging level of the debugger.
+|`FallbackTimeout` |yes |How long, in seconds, an exchange stays suspended at a breakpoint.
+|`BodyMaxChars` |yes |The maximum number of characters of the message body.
+|`BodyIncludeStreams`, `BodyIncludeFiles` |yes |Whether stream and file based message bodies are included.
+|`IncludeExchangeProperties`, `IncludeExchangeVariables`, `IncludeAttachments` |yes |Whether the exchange properties,
+the variables and the attachments metadata are included.
+|===
 
 == Operations
 
@@ -39,14 +92,14 @@ NOTE: This requires to enabled JMX by including `camel-management` JAR in the cl
 |Option |Type |Description
 |`addBreakpoint(nodeId)` |`void` |To add a breakpoint at the given node.
 |`addConditionalBreakpoint(nodeId, language, predicate)` |`void` |To add a conditional breakpoint at the given node. The predicate is created from the language parameter.
-|`attach` |`void` |To attach the debugger. In suspended mode, the message processing waits until a debugger is attached.
-|`breakpoints` |`Set<String>` |To get a set of all the nodes which has a breakpoint added.
-|`detach` |`void` |To detach the debugger. In suspended mode, the message processing is suspended again.
+|`attach` |`void` |To attach the debugger. With `waitForAttach`, the message processing waits until a debugger is attached.
+|`breakpoints` |`Set<String>` |To get a set of all the nodes which have a breakpoint.
+|`detach` |`void` |To detach the debugger. With `waitForAttach`, the message processing is suspended again.
 |`disableBreakpoint(nodeId)` |`void` |To disable a breakpoint.
 |`disableDebugger` |`void` |To disable the debugger
-|`dumpTracedMessagesAsJSon(nodeId)` |`String` |To dump the debugged messages from the give node id in JSON format.
-|`dumpTracedMessagesAsXml(nodeId)` |`String` |To dump the debugged messages from the give node id in XML format.
-|`dumpTracedMessagesAsXml(nodeId, boolean)` |`String` |Deprecated: to dump the debugged messages from the give node id in XML format, optionally including the exchange properties.
+|`dumpTracedMessagesAsJSon(nodeId)` |`String` |To dump the debugged messages from the given node id in JSON format.
+|`dumpTracedMessagesAsXml(nodeId)` |`String` |To dump the debugged messages from the given node id in XML format.
+|`dumpTracedMessagesAsXml(nodeId, boolean)` |`String` |Deprecated: to dump the debugged messages from the given node id in XML format, optionally including the exchange properties.
 |`enableBreakpoint(nodeId)` |`void` |To activate a breakpoint which has been disabled.
 |`enableDebugger` |`void` |To enable the debugger
 |`evaluateExpressionAtBreakpoint(nodeId, language, expression)` | `String`|To evaluate an expression in any supported language (e.g. Simple) and convert the result to String
@@ -61,12 +114,12 @@ NOTE: This requires to enabled JMX by including `camel-management` JAR in the cl
 |`removeMessageHeaderOnBreakpoint(nodeId,headerName)` |`void` |To remove the message header on the suspended Exchange at the node.
 |`resetDebugCounter` |`void` |To reset the debugger counter.
 |`resumeAll` |`void` |To resume all suspended breakpoints.
-|`resumeBreakpoint(nodeId)` |`void` |To resume a suspend breakpoint, which will then continue routing the Exchange.
+|`resumeBreakpoint(nodeId)` |`void` |To resume a suspended breakpoint, which will then continue routing the Exchange.
 |`setExchangePropertyOnBreakpoint(nodeId,exchangePropertyName,value)` |`void` |To update/add the Exchange property on the suspended Exchange at the node.
 |`setExchangePropertyOnBreakpoint(nodeId,exchangePropertyName,value,type)` |`void` |To update/add the Exchange property on the suspended Exchange at the node, converted to the given type.
 |`setExchangeVariableOnBreakpoint(nodeId,variableName,value)` |`void` |To update/add the variable on the suspended Exchange at the node.
 |`setExchangeVariableOnBreakpoint(nodeId,variableName,value,type)` |`void` |To update/add the variable on the suspended Exchange at the node, converted to the given type.
-|`setFallbackTimeout(value)` |`void` |Fallback Timeout in seconds (300 seconds as default) when block the message processing in Camel. A timeout used for waiting for a message to arrive at a given breakpoint. `
+|`setFallbackTimeout(value)` |`void` |How long, in seconds (300 by default), an exchange stays suspended at a breakpoint before it continues on its own. In JMX, this is the `FallbackTimeout` attribute.
 |`setMessageBodyOnBreakpoint(nodeId,body)` |`void` |To update the message body on the suspended Exchange at the node.
 |`setMessageBodyOnBreakpoint(nodeId,body,type)` |`void` |To update the message body on the suspended Exchange at the node, converted to the given type.
 |`setMessageHeaderOnBreakpoint(nodeId,headerName,value)` |`void` |To update/add the message header on the suspended Exchange at the node.
@@ -76,16 +129,15 @@ NOTE: This requires to enabled JMX by including `camel-management` JAR in the cl
 |`stepBreakpoint(nodeId)` |`void` |To start single step mode from a suspended breakpoint at the given node. Then invoke `step` to step to next node in the route.
 |`stepOver` |`void` |To step over the next node when in single step mode.
 |`suspendedBreakpointExchangeIds` |`Set<String>` |To get a set of the ids of the exchanges which are suspended at a breakpoint.
-|`suspendedBreakpointNodeIds` |`Set<String>` |To get a set of all the nodes which has suspended breakpoints (eg an Exchange at the breakpoint which is suspended).
+|`suspendedBreakpointNodeIds` |`Set<String>` |To get a set of all the nodes which have suspended breakpoints (an Exchange that is suspended at the breakpoint).
 |`validateConditionalBreakpoint(language, predicate)` |`String` |Used for validating if a given predicate is valid or not. Returns null if valid, otherwise a string with the error message.
 |=======================================================================
 
 == Enabling
 
-With Camel Main (also Camel CLI), set `camel.debug.enabled=true` to install and enable the backlog debugger at startup.
-Use `camel.debug.standby=true` instead to install it without enabling it, and enable it later with `enableDebugger`.
-The other `camel.debug.*` options, such as `camel.debug.breakpoints` and `camel.debug.jmxConnectorPort`,
-are listed in xref:components:others:main.adoc[Camel Main].
+With Camel Main (also Camel CLI), set `camel.debug.enabled=true` to install and enable the backlog debugger at startup,
+or `camel.debug.standby=true` to install it without enabling it, and enable it later with `enableDebugger`. See
+<<_configuration,Configuration>> above.
 
 The backlog debugger is also installed and enabled when `camel-debug` is on the classpath,
 see xref:debugger.adoc#_camel_route_debugger_through_jmx[Camel Route debugger through JMX].
