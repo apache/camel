@@ -195,8 +195,8 @@ public class GoogleDriveEndpoint extends AbstractApiEndpoint<GoogleDriveApiName,
 
     @Override
     public String getServiceUrl() {
-        if (ObjectHelper.isNotEmpty(ObjectHelper.isNotEmpty(configuration.getApiName())
-                && ObjectHelper.isNotEmpty(configuration.getMethodName()))) {
+        if (ObjectHelper.isNotEmpty(configuration.getApiName())
+                && ObjectHelper.isNotEmpty(configuration.getMethodName())) {
             return getServiceProtocol() + ":" + configuration.getApiName() + ":" + configuration.getMethodName();
         }
         return null;
