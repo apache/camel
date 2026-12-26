@@ -71,7 +71,7 @@ Message Translator in front of the
 endpoint to perform the necessary conversion first.
 
 You can use `query`, `namedQuery` or `nativeQuery`
-for the producer as well, with parameters taken from the message (see <<_query_parameters>>).
+for the producer as well, with parameters taken from the message (see <<_passing_parameters_to_the_query>>).
 Those query can be used for retrieving a set of data with using `SELECT`
 JPQL/SQL statement as well as executing bulk update/delete with using `UPDATE`/`DELETE`
 JPQL/SQL statement. Please note that you need to specify `useExecuteUpdate` to `true`
@@ -710,7 +710,7 @@ YAML::
 If you use the native query option without specifying `resultClass`, you will receive an object array in
 the message body.
 
-=== Query parameters
+=== Passing parameters to the query
 
 Use named parameters in the query, such as `:name`, instead of putting values from the message into the text of the
 query. The values are given with the `parameters` option, or on the producer also with the `CamelJpaParameters` header.
@@ -758,8 +758,10 @@ How a value is used depends on where it is set:
 * On the producer, a String value of the `parameters` option is evaluated as a xref:languages:simple-language.adoc[Simple]
 expression for each message, so `${header.x}` is the value of the header `x`.
 * On the consumer, the values of the `parameters` option are used as they are, as there is no message yet when the query
-runs: `${header.x}` is then the text `${header.x}`. This is also the case when the endpoint is polled with
-xref:eips:pollEnrich-eip.adoc[Poll Enrich].
+runs: `${header.x}` is then the text `${header.x}`.
+* With xref:eips:pollEnrich-eip.adoc[Poll Enrich], the values of the `parameters` option are also used as they are, even
+when its URI is dynamic: `${header.x}` is not replaced with the header of the message that is enriched. To use values of
+that message, call the endpoint as a producer instead, for example with xref:eips:enrich-eip.adoc[Enrich].
 * The values of the `CamelJpaParameters` header are used as they are, also a String value such as `${header.x}`. Only the
 producer reads this header.
 
