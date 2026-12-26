@@ -118,4 +118,39 @@ class HttpSendDynamicAwareTest {
         preProcessor.process(exchange);
         assertEquals("foo=bar", exchange.getIn().getHeader(Exchange.HTTP_QUERY));
     }
+
+    @Test
+    void testPathKeepsAnEncodedSlash() {
+        assertEquals("/repos/camel%2Fcore/files", pathOf("http://localhost:8080/repos/camel%2Fcore/files"));
+    }
+
+    @Test
+    void testPathKeepsAnEncodedQuestionMarkAndAnEncodedHash() {
+        assertEquals("/repos/a%3Fb%23c/files", pathOf("http://localhost:8080/repos/a%3Fb%23c/files"));
+    }
+
+    @Test
+    void testHttpPathHeaderHasAnEncodedSpace() throws Exception {
+        HttpSendDynamicAware aware = new HttpSendDynamicAware();
+        aware.setScheme("http");
+
+        Exchange exchange = new DefaultExchange(camelContext);
+        String uri = "http://localhost:8080/repos/camel core/files";
+        SendDynamicAware.DynamicAwareEntry entry
+                = new SendDynamicAware.DynamicAwareEntry(uri, uri, new LinkedHashMap<>(), new LinkedHashMap<>());
+
+        Processor preProcessor = aware.createPreProcessor(exchange, entry);
+        assertNotNull(preProcessor, "PreProcessor should not be null when the uri has a path");
+
+        preProcessor.process(exchange);
+        assertEquals("/repos/camel%20core/files", exchange.getIn().getHeader(Exchange.HTTP_PATH));
+    }
+
+    private static String pathOf(String uri) {
+        HttpSendDynamicAware aware = new HttpSendDynamicAware();
+        aware.setScheme("http");
+        SendDynamicAware.DynamicAwareEntry entry
+                = new SendDynamicAware.DynamicAwareEntry(uri, uri, new LinkedHashMap<>(), new LinkedHashMap<>());
+        return aware.parseUri(entry)[1];
+    }
 }

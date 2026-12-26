@@ -16,9 +16,17 @@
  */
 package org.apache.camel.component.undertow;
 
+import java.net.URI;
+
 import org.apache.camel.spi.annotations.SendDynamic;
 
 @SendDynamic("undertow")
 public class HttpSendDynamicAware extends org.apache.camel.http.base.HttpSendDynamicAware {
+
+    @Override
+    protected String parsePath(URI uri) {
+        // the producer builds the target of an HTTP request from the decoded path, so the path stays decoded here
+        return uri.getPath();
+    }
 
 }
