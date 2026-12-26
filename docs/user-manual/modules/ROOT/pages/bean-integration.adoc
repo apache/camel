@@ -43,8 +43,8 @@ See more details at:
 
 *Example*
 
-See the https://github.com/apache/camel-examples/tree/main/pojo-messaging[POJO Messaging Example]
-for how to use the annotations for routing and messaging.
+See the https://github.com/apache/camel-spring-boot-examples/tree/main/pojo[POJO Routing Example] (Spring Boot)
+for how to use the `@Consume` and `@Produce` annotations for routing and messaging.
 
 == Using @PropertyInject
 

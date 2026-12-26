@@ -711,6 +711,7 @@ api-doc. See the xref:components::rest-openapi-component.adoc[REST OpenAPI compo
 
 You can find a few examples such as:
 
+- The built-in examples of the Camel CLI: `camel run --example=openapi-server` serves an OpenAPI contract, and
+`camel run --example=openapi-client` calls it.
 - https://github.com/apache/camel-spring-boot-examples/tree/main/openapi-contract-first[Spring Boot OpenAPI Contract First]
-- https://github.com/apache/camel-jbang-examples/tree/main/openapi[JBang OpenAPI]
-- https://github.com/apache/camel-kamelets-examples/tree/main/jbang/open-api-contract-first[JBang OpenAPI (Old Example)]
+- https://github.com/apache/camel-kamelets-examples/tree/main/jbang/open-api-contract-first[OpenAPI contract first with mock responses (Camel CLI)]

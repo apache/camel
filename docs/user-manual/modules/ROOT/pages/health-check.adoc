@@ -473,4 +473,4 @@ There are examples for Camel at:
 
 - Camel Standalone: https://github.com/apache/camel-examples/tree/main/main-health[main-health]
 - Camel Spring Boot: https://github.com/apache/camel-spring-boot-examples/tree/main/health-checks[health-checks]
-- Camel Quarkus: https://github.com/apache/camel-quarkus-examples/tree/main/health[health]
+- Camel Quarkus: https://github.com/apache/camel-quarkus-examples/tree/main/observability[observability]
