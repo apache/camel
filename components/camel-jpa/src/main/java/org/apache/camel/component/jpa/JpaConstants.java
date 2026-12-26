@@ -34,10 +34,11 @@ public final class JpaConstants {
     public static final String ENTITY_MANAGER = Exchange.JPA_ENTITY_MANAGER;
     /**
      * Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without
-     * expression evaluation.
+     * expression evaluation. The header is ignored when the parameters option is set on the endpoint.
      */
     @Metadata(label = "producer",
-              description = "Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without expression evaluation.",
+              description = "Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without expression evaluation. "
+                            + "The header is ignored when the parameters option is set on the endpoint.",
               javaType = "Map<String, Object>")
     public static final String JPA_PARAMETERS_HEADER = "CamelJpaParameters";
     /**
