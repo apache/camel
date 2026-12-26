@@ -34,7 +34,7 @@ These features are as follows:
 - `/observe/info` - Report basic information about Camel
 - `/observe/health` - Health checks
 - `/observe/jolokia` - To use Jolokia to expose JMX over HTTP REST
-- `/observe/metrics` - To provide OTEL metrics in prometheus format
+- `/observe/metrics` - Metrics in Prometheus format (needs `camel-micrometer-prometheus`)
 - `/q/dev` - Developer console that provides a lot of statistics and information (supports both GET and POST; POST accepts a JSON body)
 - `/q/upload` - Uploading source files, to allow hot reloading.
 - `/q/download` - Downloading source files, to allow inspecting

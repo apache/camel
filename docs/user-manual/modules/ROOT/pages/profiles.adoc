@@ -1,0 +1,274 @@
+= Profiles
+
+A Camel profile tells Camel what kind of environment the application runs in: `dev` (development), `test` or
+`prod` (production). With one option you get a set of defaults that suit that environment, plus an extra properties
+file for that environment.
+
+Use a profile to:
+
+* turn on the developer features (developer console, tracing on standby, message history, startup recording) on your
+  machine, without adding a dozen options to `application.properties`
+* keep the settings of each environment in their own `application-\{profile}.properties` file
+* make Camel stricter in production, where an insecure configuration stops the startup instead of logging a warning
+
+== Choosing a profile
+
+The profile is the `camel.main.profile` option. Its values are `dev`, `test` and `prod`.
+
+[cols="2,3,2",options="header"]
+|===
+| Runtime | How to set the profile | Default
+
+| Camel Main
+| `camel.main.profile=prod` in `application.properties`, the JVM system property `-Dcamel.main.profile=prod`, the
+environment variable `CAMEL_MAIN_PROFILE=prod`, or in Java `main.configure().withProfile("prod")`
+| no profile
+
+| Camel CLI
+| `camel run --profile=prod` (see xref:camel-jbang-running.adoc#_using_profiles[Using profiles])
+| `dev`
+
+| Camel Spring Boot
+| `camel.main.profile=prod` in the Spring Boot configuration
+| no profile
+
+| Camel Quarkus
+| `camel.main.profile=prod` in the Quarkus configuration
+| `dev` in Quarkus dev mode, else no profile
+|===
+
+The system property and the environment variable take precedence over the value in `application.properties`.
+When no profile is set, Camel runs with none of the profile defaults below: every option has the default listed in
+xref:components:others:main.adoc[Camel Main].
+
+When the application starts, Camel logs the active profile:
+
+[source,text]
+----
+INFO  ProfileConfigurer : The application is starting with profile: dev
+----
+
+The `prod` profile is logged as `production`. The developer console, `camel get` and the `/observe/info` endpoint
+show the profile too.
+
+== Profile properties files
+
+Camel Main (and so the Camel CLI) loads `application-\{profile}.properties` next to `application.properties`, for
+example `application-prod.properties` with the `prod` profile. The file is optional. A key that is in both files takes
+the value of the profile file, so `application.properties` holds the common settings and each profile file holds
+only what differs:
+
+[source,properties]
+----
+# application.properties
+camel.main.name = orders
+kafka.brokers = localhost:9092
+----
+
+[source,properties]
+----
+# application-prod.properties
+kafka.brokers = kafka.prod.example.com:9092
+camel.management.enabled = true
+camel.management.healthCheckEnabled = true
+----
+
+Camel Main looks for the files on the classpath (`classpath:application-\{profile}.properties`). The Camel CLI also
+picks them up from the current directory (or `--source-dir`).
+
+NOTE: With Camel Spring Boot and Camel Quarkus, use the profiles of the runtime for the configuration files of each
+environment (Spring profiles, and the `%dev`, `%test` and `%prod` prefixes of Quarkus). They are separate from
+`camel.main.profile`.
+
+== What each profile changes
+
+The table lists what the profile changes in Camel Main and the Camel CLI. An empty cell means the default of the
+option (the "No profile" column).
+
+[cols="3,2,2,1,2",options="header"]
+|===
+| Setting | No profile | `dev` | `test` | `prod`
+
+| `application-\{profile}.properties`
+| -
+| `application-dev.properties`
+| `application-test.properties`
+| `application-prod.properties`
+
+| Developer console (`camel.main.devConsoleEnabled`)
+| `false`
+| `true`
+|
+|
+
+| Backlog tracer (`camel.trace.standby`)
+| `false`
+| `true` (on standby)
+|
+|
+
+| Tracer (`camel.main.tracingStandby`)
+| `false`
+| `true` (on standby)
+|
+|
+
+| Message history (`camel.main.messageHistory`)
+| `false`
+| `true`
+|
+|
+
+| Source location of the EIPs (`camel.main.sourceLocationEnabled`)
+| `false`
+| `true`
+|
+|
+
+| Startup recorder (`camel.main.startupRecorder`)
+| not set
+| `backlog`
+|
+|
+
+| Error registry (`camel.errorRegistry.enabled`)
+| `false`
+| `true`
+|
+|
+
+| Health checks discovered from the classpath (`camel.main.loadHealthChecks`)
+| `false`
+| `true`
+|
+|
+
+| Modeline in route files (`camel.main.modeline`)
+| `false`
+| `true`
+|
+|
+
+| Extra runtime statistics (`loadStatisticsEnabled`, `messageSizeEnabled`, `endpointRuntimeStatisticsEnabled`,
+`inflightRepositoryBrowseEnabled`, `camelEventsTimestampEnabled`)
+| `false`
+| `true`
+|
+|
+
+| JMX statistics (`camel.main.jmxManagementStatisticsLevel`)
+| `Default`
+| `Extended`
+|
+|
+
+| Update routes over JMX (`camel.main.jmxUpdateRouteEnabled`)
+| `false`
+| `true`
+|
+|
+
+| Shutdown timeout in seconds (`camel.main.shutdownTimeout`)
+| `45`
+| `10`
+|
+|
+
+| Log inflight exchanges on shutdown timeout (`camel.main.shutdownLogInflightExchangesOnTimeout`)
+| `true`
+| `false`
+|
+|
+
+| Security policy (`camel.security.policy`)
+| `warn`
+|
+|
+| `fail`
+
+| Development-only options (`camel.security.insecureDevPolicy`)
+| the global policy
+| `allow`
+|
+|
+
+| Management or HTTP server with `authenticationEnabled=true` but no Basic or JWT configuration
+| starts without authentication, logs a warning
+|
+|
+| fails to start
+
+| Camel CLI connector over WebSocket (`camel.cli.transport=websocket`)
+| allowed
+|
+|
+| refused
+
+| `camel-chaos` and `camel-sanitizer`, when on the classpath
+| off, unless `enabled=true`
+| on, unless `enabled=false`
+|
+| always off
+|===
+
+The `test` profile has no defaults of its own: it loads `application-test.properties` and sets the profile name,
+and otherwise behaves as no profile.
+
+=== The dev profile
+
+The `dev` profile turns on the features that help while you build and debug routes. They cost a little memory and
+CPU, which is fine on a developer machine. Besides the table above, with the `dev` profile:
+
+* The tracers are on standby: they are ready, so a tool (such as `camel trace` or the Camel TUI) can switch tracing
+  on at runtime, but they trace nothing until then. When you turn tracing on yourself (`camel.main.tracing=true` or
+  `camel.trace.enabled=true`), it stays on.
+* With source location on, the log EIP uses the source file and line as its logger name, such as
+  `orders.camel.yaml:12`, when no log name is set.
+* A REST DSL from an OpenAPI document (`camel-rest-openapi`) answers an operation that has no route with mock data,
+  instead of failing (the `missingOperation` option).
+* `camel-opentelemetry2` keeps the spans in memory, for the developer console and other local tools, when no
+  OpenTelemetry tracer is configured.
+* Custom simple functions and Groovy scripts are resolved again after a reload, so an edited bean or script takes
+  effect.
+
+A default of the `dev` profile only applies when you did not set the option yourself. For example
+`camel.main.messageHistory=false` in `application.properties` keeps message history off, also with the `dev`
+profile. The one exception is the tracer: the `dev` profile always puts it on standby (`camel.main.tracingStandby`)
+when tracing is not on.
+
+=== The prod profile
+
+The `prod` profile does not turn anything on. It makes Camel stricter:
+
+* The security policy is `fail`: an insecure configuration (a plain-text password, `trustAllCertificates=true`, a
+  development feature such as the developer console or file upload) stops the startup with an error that lists the
+  properties. See xref:security-policy.adoc[Security Policy Enforcement] for the categories, and how to allow one
+  property (`camel.security.allowedProperties`) or relax a category.
+* The embedded HTTP server and the xref:management-http-server.adoc[HTTP management server] refuse to start when
+  `authenticationEnabled=true` is set without a way to authenticate (no `basicPropertiesFile` and no
+  `jwtKeystoreType`), instead of starting without authentication.
+* Tools that change the application at runtime are refused: the WebSocket transport of the Camel CLI connector
+  fails the startup, and `camel-chaos` and `camel-sanitizer` stay off even when they are on the classpath.
+
+TIP: The `prod` profile only checks the configuration. It does not turn off a developer feature that you enable
+yourself: with `camel.security.insecureDevPolicy=allow`, `camel.main.devConsoleEnabled=true` still enables the
+developer console in production.
+
+== Spring Boot and Quarkus
+
+With Camel Spring Boot, `camel.main.profile` sets the same `camel.main.*` defaults of the `dev` profile (developer
+console, message history, source location and so on), and the backlog tracer, the error registry and the security
+policy follow the profile as in the table. Camel Quarkus runs Camel Main inside Quarkus, so the profile has the same
+effect on the Camel options as in Camel Main, and Camel Quarkus sets the `dev` profile in Quarkus dev mode
+(`mvn quarkus:dev`) unless `camel.main.profile` is configured.
+
+The rest of the runtime, such as the HTTP server, the health endpoints and the configuration files, belongs to
+Spring Boot and Quarkus, and follows their own profiles. The rows of the table about the Camel Main HTTP servers and
+the Camel CLI connector do not apply there.
+
+== See also
+
+* xref:components:others:main.adoc[Camel Main] lists all the `camel.main.*` options and their defaults.
+* xref:security-policy.adoc[Security Policy Enforcement]
+* xref:startup-diagnostics.adoc[Startup Diagnostics] for the startup recorder that the `dev` profile turns on.
+* xref:backlog-tracer.adoc[Backlog Tracer] and xref:error-registry.adoc[Error Registry]
