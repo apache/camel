@@ -1801,7 +1801,7 @@ class TuiToolRegistry {
 
         String filter = args.get("filter") instanceof String v ? v : null;
         String level = args.get("level") instanceof String v ? v : null;
-        int limit = args.get("limit") instanceof Number n && n.intValue() > 0 ? n.intValue() : 50;
+        int limit = args.get("limit") instanceof Number n && n.intValue() > 0 ? n.intValue() : Integer.MAX_VALUE;
 
         List<JsonObject> filtered = catalog;
         if (filter != null && !filter.isEmpty()) {

@@ -1,5 +1,9 @@
 name: rest-api-test
 description: The REST API answers the greeting, with and without a name
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use (CAMEL-28442)
+  - name: "port"
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
 actions:
   - camel:
       cli:
@@ -9,30 +13,33 @@ actions:
             file: "../rest-api.camel.yaml"
             systemProperties:
               file: "../application.properties"
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
   - camel:
       cli:
         verify:
           integration: "rest-api"
           logMessage: "(rest-api) started"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         GET:
           path: "/api/hello"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"
           body:
             data: "Hello from Camel REST API!"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         GET:
           path: "/api/hello/World"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"

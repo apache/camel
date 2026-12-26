@@ -193,6 +193,20 @@ Press **F4** to enter edit mode, then **Tab** for context-aware completion:
   time zones of `date-with-timezone`, the project's beans after `${bean:`, the
   keys of its `.properties` files after `${properties:`
 
+**Citrus tests (`test/<name>.citrus.it.yaml`):**
+- Tab lists the keys of the test schema of Citrus: the top keys of a test, the
+  actions under `actions:` (inserted as a new item, `- http:`), the keys of an
+  action or endpoint, and the values of a key (enums, `true`/`false`); the
+  required keys first, the advanced ones last
+- After `citrus:` in a value, Tab lists the functions with their call, the
+  arguments in order (`citrus:changeDate(value, offset, dateFormat)`); after
+  `@`, the validation matchers (`@greaterThan()@`, `@ignore@`). The cursor goes
+  inside the parentheses
+- The quick documentation shows the action or key of the line (with the module
+  of an action), and the function or matcher at the cursor with its arguments
+- The checks of `camel validate` for a Citrus test mark its problems; they do
+  not keep it from being saved
+
 Use **Up/Down** to navigate, **Enter** to accept, **Esc** to dismiss, and
 type to filter the completion list (an exact or prefix match comes first).
 

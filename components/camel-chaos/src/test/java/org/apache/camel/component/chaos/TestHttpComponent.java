@@ -36,8 +36,8 @@ import org.apache.camel.support.DefaultProducer;
  * options {@code throwExceptionOnFailure} (default true) and {@code okStatusCodeRange} (default 200-299), which its
  * configurer returns as the generated configurers of camel-http and camel-vertx-http do ({@code getOptionValue} returns
  * the boolean and the String of the endpoint). Its producer counts the sends that reached it. Created with a name, it
- * stands for camel-undertow (or camel-netty-http): that name is its default name, and its endpoints have the URI of
- * their address ({@code undertow:https://inventory/stock} has the endpoint URI {@code https://inventory/stock}), as
+ * stands for camel-undertow: that name is its default name, and its endpoints have the URI of their address
+ * ({@code undertow:https://inventory/stock} has the endpoint URI {@code https://inventory/stock}), as
  * {@code UndertowComponent} builds them (which keeps the options in the URI too; this fake leaves them out).
  */
 final class TestHttpComponent extends DefaultComponent {

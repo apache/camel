@@ -99,8 +99,8 @@ public class AuthoringTools {
                         + "key (configKey); a full key (camel.server.port, camel.jbang.dependencies) lists its group. "
                         + "name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its "
                         + "actions or endpoints (docPage=endpoints:kafka), or its functions and validation matchers "
-                        + "(docPage=functions, docPage=matchers:greaterThan); name=rest-dsl the Rest DSL pages of the "
-                        + "user manual.")
+                        + "(docPage=functions, docPage=matchers:greaterThan), docPage=examples tests that work with "
+                        + "the route they test; name=rest-dsl the Rest DSL pages of the user manual.")
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_doc(
             McpConnection connection,

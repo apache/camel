@@ -110,6 +110,18 @@ class ExampleToolsRegistryTest {
     }
 
     @Test
+    void listsEveryExampleOfTheCatalogWithoutArguments() throws Exception {
+        int size = rawCatalog().size();
+        Object result = ToolRegistry.execute("list_examples", new ToolContext(), Map.of());
+        JsonObject all = (JsonObject) Jsoner.deserialize(result.toString());
+
+        // no cap by default: the whole ladder, however many examples a sync of the catalog brings
+        assertThat(all.getInteger("total")).isEqualTo(size);
+        assertThat(all.getInteger("count")).isEqualTo(size);
+        assertThat((JsonArray) all.get("examples")).hasSize(size);
+    }
+
+    @Test
     void anUnknownExampleListsTheClosestNames() {
         // the group of 4.22 (beginner), a typo, and a name that is nowhere near an example
         assertThatThrownBy(() -> exampleFile("beginner/timer-log", "timer-log.camel.yaml"))

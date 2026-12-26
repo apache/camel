@@ -127,7 +127,7 @@ public final class AuthoringTools {
     /** Registers the authoring tools; called once by the {@link ToolRegistry}. */
     static void register(Consumer<ToolDescriptor> registry) {
         registry.accept(tool("camel_catalog_doc",
-                "Catalog documentation of a component, data format, language, EIP, Kamelet, built-in bean or the Java API: description, options, Maven coordinates, the URI rules of a component; for simple its functions and operators. endpoint validates a URI. A full key such as camel.server.port lists its application.properties group. name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its actions, functions or validation matchers (docPage=functions, docPage=matchers:greaterThan); name=rest-dsl the Rest DSL pages of the user manual.")
+                "Catalog documentation of a component, data format, language, EIP, Kamelet, built-in bean or the Java API: description, options, Maven coordinates, the URI rules of a component; for simple its functions and operators. endpoint validates a URI. A full key such as camel.server.port lists its application.properties group. name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its actions, functions or validation matchers (docPage=functions, docPage=matchers:greaterThan), docPage=examples tests that work with the route they test; name=rest-dsl the Rest DSL pages of the user manual.")
                 .param("name", "string",
                         "Name, e.g. kafka, json (a data format by its YAML name or artifact), simple, timer, choice, split, Exchange, rest-dsl, citrus-test",
                         false)
@@ -815,8 +815,10 @@ public final class AuthoringTools {
         }
         String start = startNote(dir, file, content);
         if (!errors.isEmpty()) {
+            // a Citrus test with problems: the example of a test that works for a route of its kind (CAMEL-27523)
+            String example = SourceValidator.isCitrusTest(file) ? CitrusTestExamples.exampleNote(content, dir, file) : "";
             result.put("message", errors.size() + " problem(s) found; fix them before writing the file"
-                                  + (start.isEmpty() ? "" : "." + start));
+                                  + (start.isEmpty() && example.isEmpty() ? "" : "." + start + example));
         } else if (SourceValidator.isCitrusTest(file)) {
             result.put("message", (CitrusTestChecks.hasSchema() ? "The test is valid. " : "The YAML is valid. ")
                                   + citrusTestNote(file) + start);

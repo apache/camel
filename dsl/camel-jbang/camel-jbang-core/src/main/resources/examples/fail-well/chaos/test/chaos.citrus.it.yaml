@@ -1,5 +1,9 @@
 name: chaos-test
 description: The chaos example runs its scenario, takes the payment service down and brings it back, and still ships orders
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use (CAMEL-28442)
+  - name: "port"
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
 actions:
   - camel:
       cli:
@@ -9,6 +13,9 @@ actions:
             file: "../chaos.camel.yaml"
             systemProperties:
               file: "../application.properties"
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
           resources:
             - "parked.camel.yaml"
             - "test/chaos/payment-outage.chaos"

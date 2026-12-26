@@ -18,9 +18,13 @@ package org.apache.camel.component.chaos;
 
 import java.util.Map;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
+import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
 import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -31,7 +35,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class ChaosFeedReachTest extends ChaosTestSupport {
 
-    private static final int PORT = AvailablePortFinder.getNextAvailable();
+    // the HTTP server of the integration
+    @RegisterExtension
+    AvailablePortFinder.Port port = AvailablePortFinder.find();
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        VertxPlatformHttpServerConfiguration conf = new VertxPlatformHttpServerConfiguration();
+        conf.setBindPort(port.getPort());
+        context.addService(new VertxPlatformHttpServer(conf));
+        return context;
+    }
 
     @Override
     protected RouteBuilder createRouteBuilder() {
@@ -40,9 +55,9 @@ class ChaosFeedReachTest extends ChaosTestSupport {
             public void configure() {
                 // orders come by themselves, are charged over HTTP at a route of the same integration, and shipped
                 from("timer:orders?delay=-1&repeatCount=1").routeId("orders")
-                        .to("netty-http:http://localhost:" + PORT + "/payment")
+                        .to("vertx-http:http://localhost:" + port.getPort() + "/payment")
                         .to("seda:shipping?pollTimeout=10");
-                from("netty-http:http://0.0.0.0:" + PORT + "/payment").routeId("payment").setBody(constant("paid"));
+                from("platform-http:/payment").routeId("payment").setBody(constant("paid"));
                 from("seda:shipping?pollTimeout=10").routeId("shipping").to("mock:shipped");
                 // refunds come from outside, and a parked order goes nowhere else
                 from("direct:refunds").routeId("refunds").to("direct:payback");

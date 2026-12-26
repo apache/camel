@@ -1,0 +1,36 @@
+name: orders-test
+description: The route answers a POST of an order with its id and the status accepted
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use
+  - name: port
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
+  - name: orderId
+    value: "citrus:randomNumber(4)"
+actions:
+  # start the integration from the project directory: the paths are relative to this file in test/
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "orders"
+            file: "../orders.camel.yaml"
+            systemProperties:
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
+  # the request and the response it expects are two http actions
+  - http:
+      client: "http://localhost:${port}"
+      sendRequest:
+        POST:
+          path: "/orders"
+          contentType: "application/json"
+          body:
+            data: '{"id": "${orderId}", "item": "camel mug"}'
+  - http:
+      client: "http://localhost:${port}"
+      receiveResponse:
+        response:
+          status: 200
+          body:
+            data: '{"id": "${orderId}", "status": "accepted"}'

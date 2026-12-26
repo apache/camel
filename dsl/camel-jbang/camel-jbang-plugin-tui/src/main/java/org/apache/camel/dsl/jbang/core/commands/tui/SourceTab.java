@@ -944,6 +944,9 @@ class SourceTab extends AbstractTab {
      */
     private void configureEditAssist(Path filePath) {
         consumedEndpoints.expire();
+        if (SourceCitrusEdit.configure(sourceViewer, filePath, rootDir, assist.validationCatalog(), ctx.askAiCallback)) {
+            return;
+        }
         // the Camel checks of a Java or XML DSL route file (CAMEL-25208); YAML has its own
         boolean routeFile = !SourceEditAssist.isYamlFile(filePath)
                 && (isJavaRouteFile(filePath) || isCamelSourceFile(filePath));

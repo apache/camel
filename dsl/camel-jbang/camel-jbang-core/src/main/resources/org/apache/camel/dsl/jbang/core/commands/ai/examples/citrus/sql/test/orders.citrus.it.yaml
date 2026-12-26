@@ -1,0 +1,24 @@
+name: orders-sql-test
+description: The route creates the orders table with an order, reads it and logs it
+actions:
+  # start PostgreSQL in a container (camel infra run postgres) on its default port, where application.properties
+  # points the integration
+  - camel:
+      infra:
+        run:
+          service: "postgres"
+          fixedPort: true
+  # start the integration from the project directory: the paths are relative to this file in test/
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "orders"
+            file: "../orders.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+  - camel:
+      cli:
+        verify:
+          integration: "orders"
+          logMessage: "Order 1: camel mug"
