@@ -1,0 +1,295 @@
+= Startup Diagnostics
+
+Camel can tell you what it does while it starts: which routes it started, how long each step took, how it
+understood your routes, and from which file and line each route comes. Use these tools when an application starts
+slowly, when a route does not behave as you wrote it, or when you need to know what exactly is running.
+
+[cols="2,3,3",options="header"]
+|===
+| Question | Tool | Option
+
+| Which routes started, and how long did startup take?
+| The startup summary in the log
+| `camel.main.startupSummaryLevel`
+
+| Which step of the startup is slow?
+| The startup recorder
+| `camel.main.startupRecorder`
+
+| How did Camel understand my routes, after property placeholders?
+| The route dump
+| `camel.main.dumpRoutes`
+
+| From which file and line does a route or an EIP come?
+| The source location
+| `camel.main.sourceLocationEnabled`
+|===
+
+The options are options of Camel Main, which you set in `application.properties`, or with `--prop` on
+`camel run`. They are all listed in xref:components:others:main.adoc[Camel Main].
+
+== Startup summary
+
+When the `CamelContext` has started, Camel logs a summary of the routes and how long the startup took:
+
+[source,text]
+----
+INFO  AbstractCamelContext : Routes startup (total:1)
+INFO  AbstractCamelContext :     Started hello (timer://hello)
+INFO  AbstractCamelContext : Apache Camel 4.25.0 (orders) started in 372ms (build:0ms init:0ms start:372ms boot:1s485ms)
+----
+
+The last line splits the time into the phases of the `CamelContext` (build, init and start), and `boot`, the time
+before Camel itself started (starting the JVM, reading the configuration, downloading dependencies with the Camel
+CLI, and so on). When the application stops, Camel logs a similar summary of the stopped routes.
+
+`camel.main.startupSummaryLevel` controls how much is logged:
+
+[cols="1,4",options="header"]
+|===
+| Level | What is logged
+
+| `Verbose`
+| As `Default`, plus the source file and line of each route, the route configurations of each route, and a line from
+the route controller for each route that starts and stops.
+
+| `Default`
+| The routes summary with one line per route, and the started line.
+
+| `Brief`
+| The routes summary (`Routes startup (total:1)`) without the line per route, and the started line.
+
+| `Oneline`
+| Only the started line.
+
+| `Off`
+| Nothing.
+|===
+
+With `Verbose`, each route line shows where the route comes from:
+
+[source,text]
+----
+INFO  AbstractCamelContext : Routes startup (total:1)
+INFO  AbstractCamelContext :     Started hello (timer://hello) (source: hello.camel.yaml:4)
+----
+
+== Startup recorder
+
+The startup recorder measures each step that Camel takes while it starts: creating the `CamelContext`, reading the
+configuration, loading the route files, resolving components and languages, creating, initializing and starting each
+route and processor. Each step has a type, a name, a duration and its parent step, so the steps form a tree.
+
+The recorder is off by default. Choose one with `camel.main.startupRecorder`:
+
+[cols="2,4",options="header"]
+|===
+| Value | Recorder
+
+| `false` or `off`
+| No recording.
+
+| `logging`
+| Logs each step at INFO level when it ends.
+
+| `backlog`
+| Keeps the steps in memory, for `camel get startup-recorder`, the developer console and the Camel TUI.
+
+| `java-flight-recorder` or `jfr`
+| Emits each step as a Java Flight Recorder event. Needs `camel-jfr` on the classpath.
+|===
+
+The `dev` xref:profiles.adoc[profile] sets `backlog` when you did not choose a recorder, so with the Camel CLI
+(whose default profile is `dev`) the steps are always there to look at. When the option is not set and `camel-jfr`
+is on the classpath, Camel uses the Java Flight Recorder recorder.
+
+=== Finding a slow startup step
+
+. Read the started line of the startup summary: is the time spent in Camel (`build`, `init`, `start`) or before it
+  (`boot`)? The recorder only measures the Camel steps.
+. Run with the `backlog` recorder (or with the `dev` profile), and list the steps, the slowest first:
++
+[source,bash]
+----
+$ camel get startup-recorder orders --sort=-duration
+ DURATION  TYPE              STEP (END)
+      373  CamelContext      Start CamelContext(orders)
+      291  CamelContext        StartupListener onCamelContextStarting(orders)
+      158  Component             Start Component(platform-http)
+       88  CamelContext      Init CamelContext
+       38  CamelContext        LifecycleStrategy onContextStarting(orders)
+       34  RoutesConfigurer  Routes Configurer(addDiscoveredRoutes)
+       34  CamelContext        Scan DevConsoles (phase 1)
+       28  CamelContext        Init Routes(orders)
+       26  Route                 Create Route(hello)
+----
++
+The duration is in milliseconds, and the indentation shows the parent of each step. A parent includes the time of its
+children: here starting the HTTP server of `platform-http` takes 158 of the 373 milliseconds of the start phase.
+. Follow the slowest step down to its children, to the component, route or processor that takes the time.
+. For more detail than the Camel steps (class loading, garbage collection, I/O, locks), record the startup with Java
+  Flight Recorder and open the recording in JDK Mission Control.
+
+Without the Camel CLI, use the `logging` recorder, which writes the same steps to the log as they end (the deepest
+steps first, as a child ends before its parent):
+
+[source,text]
+----
+INFO  LoggingStartupStepRecorder :     32 ms :       Route - Create Route(hello)
+INFO  LoggingStartupStepRecorder :      0 ms :         Processor - Init SetBodyProcessor(setBody1)
+INFO  LoggingStartupStepRecorder :      0 ms :         Processor - Init LogProcessor(log1)
+INFO  LoggingStartupStepRecorder :      1 ms :       Route - Init Route(hello)
+INFO  LoggingStartupStepRecorder :     34 ms :     CamelContext - Init Routes(orders)
+INFO  LoggingStartupStepRecorder :     78 ms :   CamelContext - Init CamelContext
+----
+
+TIP: A large application logs many steps. Use `camel.main.startupRecorderMaxDepth` to keep only the top levels of the
+tree, for example `2`.
+
+=== Recording with Java Flight Recorder
+
+With `camel-jfr` on the classpath, the `java-flight-recorder` recorder emits the steps as JFR events, which you see
+in JDK Mission Control together with the JVM events. Camel can start the recording itself and save it to a file:
+
+[source,properties]
+----
+camel.main.startupRecorder = java-flight-recorder
+camel.main.startupRecorderRecording = true
+# stop the recording right after Camel has started, and save it
+camel.main.startupRecorderDuration = -1
+camel.main.startupRecorderDir = target/jfr
+----
+
+With the Camel CLI, `camel run --jfr` does all of this and saves the recording to `<name>.jfr` when the application
+stops. It also turns on the runtime events of `camel-jfr`, one per exchange, route and processor, see
+xref:components:others:jfr.adoc[JFR].
+
+=== Startup recorder options
+
+[cols="3,1,4",options="header"]
+|===
+| Option | Default | Description
+
+| `camel.main.startupRecorder`
+|
+| The recorder: `false` (or `off`), `logging`, `backlog`, `java-flight-recorder` (or `jfr`).
+
+| `camel.main.startupRecorderMaxDepth`
+| `-1`
+| The deepest level of steps to record. `-1` for no limit, `0` for the top steps only.
+
+| `camel.main.startupRecorderRecording`
+| `false`
+| Java Flight Recorder only: start a recording, and save it to disk.
+
+| `camel.main.startupRecorderDuration`
+| `0`
+| Java Flight Recorder only: how long to record. `0` until the JVM exits, `-1` until Camel has started, or a number of
+seconds.
+
+| `camel.main.startupRecorderDir`
+| current directory
+| Java Flight Recorder only: the directory of the recording file. `false` to not save the recording.
+
+| `camel.main.startupRecorderProfile`
+| `default`
+| Java Flight Recorder only: the JFR settings to record with, such as `default` or `profile`.
+
+| `camel.main.startupRecorderRuntimeEnabled`
+| `false`
+| Java Flight Recorder only: also emit events for every exchange, route and processor while the application runs.
+|===
+
+== Route dump
+
+The route dump logs the routes as Camel has them after loading: with the property placeholders resolved, the
+parameters folded into the endpoint URIs and the compact notations expanded, in the DSL you choose. It shows what
+Camel runs, which is not always what you think you wrote. Camel dumps the routes before it starts them, so you get
+the dump also when a route fails to start.
+
+[source,properties]
+----
+camel.main.dumpRoutes = yaml
+----
+
+[source,text]
+----
+INFO  DefaultDumpRoutesStrategy : Dumping 1 routes as YAML
+INFO  DefaultDumpRoutesStrategy :
+Source: hello.camel.yaml
+------------------------------------------------------------
+- route:
+    id: hello
+    from:
+      uri: timer:hello?period=5000
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: Hello Camel
+        - log:
+            message: "${body}"
+----
+
+[cols="3,1,4",options="header"]
+|===
+| Option | Default | Description
+
+| `camel.main.dumpRoutes`
+|
+| The format: `xml`, `yaml` or `java` (Camel DSL, needs `camel-xml-io`, `camel-yaml-io` or `camel-java-io`), `json`
+(the structure of the routes, for tools) or `png` (route diagrams, needs `camel-diagram`).
+
+| `camel.main.dumpRoutesInclude`
+| `routes`
+| What to dump, comma separated: `routes`, `rests`, `routeConfigurations`, `routeTemplates`, `beans`, `dataFormats`,
+or `all`.
+
+| `camel.main.dumpRoutesLog`
+| `true`
+| Whether to write the dump to the log.
+
+| `camel.main.dumpRoutesOutput`
+|
+| A file or directory to save the dump to. A directory gets one file per source file of the routes.
+
+| `camel.main.dumpRoutesResolvePlaceholders`
+| `true`
+| Whether to resolve the property placeholders in the dump.
+
+| `camel.main.dumpRoutesGeneratedIds`
+| `false`
+| Whether to include the ids that Camel generated (such as `setBody1`).
+
+| `camel.main.dumpRoutesUriAsParameters`
+| `false`
+| YAML only: write the endpoint URIs as key/value parameters.
+|===
+
+WARNING: The dump includes the values of the endpoint options, with the placeholders resolved, which can include
+passwords and other secrets. Use it during development and troubleshooting, not in production.
+
+To dump the routes of an application that is already running, use the Camel CLI:
+`camel cmd route-dump orders` (see xref:jbang-commands/camel-jbang-cmd-route-dump.adoc[camel cmd route-dump]).
+
+== Source location
+
+With `camel.main.sourceLocationEnabled=true`, Camel records the source file and line number of each route and each
+EIP. You see them in the `Verbose` startup summary, the developer console, `camel get route --source`, and
+`camel cmd route-structure`. When the log EIP has no log name, it uses the source location as its logger name:
+
+[source,text]
+----
+INFO  hello.camel.yaml:10 : Hello Camel
+----
+
+Camel also records the source location when tracing or debugging is on or on standby, and the `dev`
+xref:profiles.adoc[profile] turns it on. The cost is at startup only: for routes in Java (and other JVM languages)
+Camel finds the line from a stack trace while it builds each route. It does not slow down the routing.
+
+== See also
+
+* xref:camel-jbang-diagnostics.adoc[Diagnostics with the Camel CLI]
+* xref:jbang-commands/camel-jbang-get-startup-recorder.adoc[camel get startup-recorder]
+* xref:profiles.adoc[Profiles]
+* xref:components:others:jfr.adoc[JFR]

@@ -98,7 +98,9 @@ if (consumersHealthCheckRepository != null) {
 
 === How to consume the health check
 
-Once you have the health check exposed as a service and the application is up and running, you can check it by accessing the related endpoint:
+Once you have the health check exposed as a service and the application is up and running, you can check it by accessing the related endpoint.
+The examples below use port 9876, which is the port that xref:components:others:observability-services.adoc[camel-observability-services] presets.
+With Camel Main, the health endpoint is served by the xref:management-http-server.adoc[HTTP management server], whose default port is 8080 (`camel.management.port`).
 
 [source,bash]
 ----
@@ -122,7 +124,7 @@ $ curl http://localhost:9876/observe/health
 }
 ----
 
-NOTE: the port and the path can change depending on the runtime used and the configuration.
+NOTE: The port and the path depend on the runtime and the configuration: with Camel Main they are `camel.management.port` (default 8080) and `camel.management.healthPath` (default `/observe/health`), see xref:management-http-server.adoc[HTTP Management Server].
 
 When you're running on certain runtimes you will get more information by default. This is also possible in the `camel-main` runtime provider. However, you'll need to specify that as a request parameter:
 
