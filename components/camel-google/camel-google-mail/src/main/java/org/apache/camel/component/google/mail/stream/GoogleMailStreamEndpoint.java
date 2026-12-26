@@ -138,9 +138,8 @@ public class GoogleMailStreamEndpoint extends ScheduledPollEndpoint implements E
 
     @Override
     public String getServiceUrl() {
-        if (ObjectHelper.isNotEmpty(ObjectHelper.isNotEmpty(configuration.getApplicationName())
-                && ObjectHelper.isNotEmpty(configuration.getIndex()))) {
-            return getServiceProtocol() + ":" + configuration.getApplicationName() + ":" + configuration.getIndex();
+        if (ObjectHelper.isNotEmpty(configuration.getIndex())) {
+            return getServiceProtocol() + ":" + configuration.getIndex();
         }
         return null;
     }
