@@ -148,16 +148,15 @@ public class QdrantProducer extends DefaultAsyncProducer {
 
         call(
                 this.client.upsertAsync(value),
+                exchange, callback,
                 (r, t) -> {
                     if (t != null) {
                         exchange.setException(new QdrantActionException(QdrantAction.UPSERT, t));
                     } else {
                         in.setHeader(QdrantHeaders.OPERATION_ID, r.getOperationId());
                         in.setHeader(QdrantHeaders.OPERATION_STATUS, r.getStatus().name());
-                        in.setHeader(QdrantHeaders.OPERATION_STATUS_VALUE, r.getStatus().getNumber());
+                        in.setHeader(QdrantHeaders.OPERATION_STATUS_VALUE, r.getStatusValue());
                     }
-
-                    callback.done(false);
                 });
 
         return false;
@@ -181,6 +180,7 @@ public class QdrantProducer extends DefaultAsyncProducer {
                         in.getHeader(
                                 QdrantHeaders.READ_CONSISTENCY,
                                 Points.ReadConsistency.class)),
+                exchange, callback,
                 (r, t) -> {
                     if (t != null) {
                         exchange.setException(new QdrantActionException(QdrantAction.RETRIEVE, t));
@@ -188,8 +188,6 @@ public class QdrantProducer extends DefaultAsyncProducer {
                         in.setBody(new ArrayList<>(r));
                         in.setHeader(QdrantHeaders.SIZE, r.size());
                     }
-
-                    callback.done(false);
                 });
 
         return false;
@@ -201,15 +199,13 @@ public class QdrantProducer extends DefaultAsyncProducer {
 
         call(
                 this.client.getCollectionInfoAsync(collection),
-
+                exchange, callback,
                 (r, t) -> {
                     if (t != null) {
                         exchange.setException(new QdrantActionException(QdrantAction.COLLECTION_INFO, t));
                     } else {
                         in.setBody(r);
                     }
-
-                    callback.done(false);
                 });
 
         return false;
@@ -228,16 +224,15 @@ public class QdrantProducer extends DefaultAsyncProducer {
 
         call(
                 this.client.deleteAsync(value),
+                exchange, callback,
                 (r, t) -> {
                     if (t != null) {
                         exchange.setException(new QdrantActionException(QdrantAction.DELETE, t));
                     } else {
                         in.setHeader(QdrantHeaders.OPERATION_ID, r.getOperationId());
                         in.setHeader(QdrantHeaders.OPERATION_STATUS, r.getStatus().name());
-                        in.setHeader(QdrantHeaders.OPERATION_STATUS_VALUE, r.getStatus().getNumber());
+                        in.setHeader(QdrantHeaders.OPERATION_STATUS_VALUE, r.getStatusValue());
                     }
-
-                    callback.done(false);
                 });
 
         return false;
@@ -250,12 +245,11 @@ public class QdrantProducer extends DefaultAsyncProducer {
 
         call(
                 this.client.createCollectionAsync(collection, body),
+                exchange, callback,
                 (r, t) -> {
                     if (t != null) {
                         exchange.setException(new QdrantActionException(QdrantAction.CREATE_COLLECTION, t));
                     }
-
-                    callback.done(false);
                 });
 
         return false;
@@ -266,12 +260,11 @@ public class QdrantProducer extends DefaultAsyncProducer {
 
         call(
                 this.client.deleteCollectionAsync(collection),
+                exchange, callback,
                 (r, t) -> {
                     if (t != null) {
                         exchange.setException(new QdrantActionException(QdrantAction.DELETE_COLLECTION, t));
                     }
-
-                    callback.done(false);
                 });
 
         return false;
@@ -315,6 +308,7 @@ public class QdrantProducer extends DefaultAsyncProducer {
 
         call(
                 this.client.queryAsync(queryRequestBuilder.build(), timeout),
+                exchange, callback,
                 (r, t) -> {
                     if (t != null) {
                         exchange.setException(new QdrantActionException(QdrantAction.SIMILARITY_SEARCH, t));
@@ -322,8 +316,6 @@ public class QdrantProducer extends DefaultAsyncProducer {
                         in.setBody(new ArrayList<>(r));
                         in.setHeader(QdrantHeaders.SIZE, r.size());
                     }
-
-                    callback.done(false);
                 });
 
         return false;
@@ -339,18 +331,30 @@ public class QdrantProducer extends DefaultAsyncProducer {
         return getEndpoint().getCamelContext();
     }
 
-    private <T> void call(ListenableFuture<T> future, BiConsumer<T, Throwable> consumer) {
+    private <T> void call(
+            ListenableFuture<T> future, Exchange exchange, AsyncCallback callback, BiConsumer<T, Throwable> consumer) {
         Futures.addCallback(
                 future,
                 new FutureCallback<T>() {
                     @Override
                     public void onSuccess(T result) {
-                        consumer.accept(result, null);
+                        handle(result, null);
                     }
 
                     @Override
                     public void onFailure(Throwable t) {
-                        consumer.accept(null, t);
+                        handle(null, t);
+                    }
+
+                    // an exception here would otherwise be lost in the executor and the exchange never completes
+                    private void handle(T result, Throwable t) {
+                        try {
+                            consumer.accept(result, t);
+                        } catch (Throwable e) {
+                            exchange.setException(e);
+                        } finally {
+                            callback.done(false);
+                        }
                     }
                 },
                 this.executor);
