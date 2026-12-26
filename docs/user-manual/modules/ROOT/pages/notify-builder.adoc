@@ -74,7 +74,7 @@ The tables list all the public methods of the builder.
 as with `direct`. The route id can be a pattern.
 |filter(predicate) |Only the exchanges that match the xref:predicate.adoc[predicate].
 |filter() |The same, with the predicate given as an expression clause, such as
-`filter().simple("${body} contains 'test'")`.
+`+filter().simple("${body} contains 'test'")+`.
 |wereSentTo(endpointUri) |Only the exchanges that were sent to this endpoint at least once. The URI can be a pattern.
 |===
 

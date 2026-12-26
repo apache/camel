@@ -75,7 +75,7 @@ non-documentation pages of the website, such as `+link:/community/mailing-list/[
 | Links to component pages
 | An xref with the `components::` component name resolves to the *latest released* version on the website. The website
 publishes the component documentation of `main` and of the LTS branches only, so latest is the newest LTS release.
-For a page that exists only on `main`, such as a new component, add the version: `+xref:next@components::foo-component.adoc[]+`.
+For a page that exists only on `main`, such as a new component, add the version: `\xref{blank}:next@components::foo-component.adoc[]`.
 Only link to a section anchor that exists in the version you link to.
 
 | Anchors
