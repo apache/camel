@@ -162,7 +162,7 @@ public class FastjsonDataFormat extends ServiceSupport
                     return JSON.parseObject(is, config.getCharset(), unmarshalGenericType, config.getFeatures());
                 }
             } finally {
-                if (is != null && is != body) {
+                if (is != body) {
                     // the type converter gave this stream to this method, so this method closes it
                     IOHelper.close(is, "input stream");
                 }

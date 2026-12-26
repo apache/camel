@@ -181,7 +181,7 @@ public class GrokDataFormat extends ServiceSupport implements DataFormat, DataFo
                 lines.forEachOrdered(line -> processLine(line, result));
             }
         } finally {
-            if (is != null && is != body) {
+            if (is != body) {
                 // the type converter gave this stream to this method, so this method closes it
                 IOHelper.close(is, "input stream");
             }

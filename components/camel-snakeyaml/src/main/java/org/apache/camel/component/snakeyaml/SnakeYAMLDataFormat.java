@@ -125,7 +125,7 @@ public final class SnakeYAMLDataFormat extends ServiceSupport implements DataFor
                 Reader r = new InputStreamReader(is, ExchangeHelper.getCharsetName(exchange));
                 return createYaml().loadAs(r, unmarshalObjectType);
             } finally {
-                if (is != null && is != body) {
+                if (is != body) {
                     // the type converter gave this stream to this method, so this method closes it
                     IOHelper.close(is, "input stream");
                 }

@@ -219,7 +219,7 @@ public class GsonDataFormat extends ServiceSupport
                     return gson.fromJson(r, unmarshalGenericType);
                 }
             } finally {
-                if (is != null && is != body) {
+                if (is != body) {
                     // the type converter gave this stream to this method, so this method closes it
                     IOHelper.close(is, "input stream");
                 }
