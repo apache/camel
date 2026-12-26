@@ -16,29 +16,20 @@
  */
 package org.apache.camel.component.atom;
 
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 
-import org.apache.camel.Converter;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.junit.jupiter.api.Test;
 
-/**
- * Date converters.
- */
-@Converter(generateLoader = true)
-public final class AtomConverter {
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-    public static final String DATE_PATTERN_NO_TIMEZONE = "yyyy-MM-dd'T'HH:mm:ss";
+public class AtomNoDateConverterTest {
 
-    private AtomConverter() {
-        //Helper class
+    @Test
+    void noGlobalStringToDateConverterIsRegistered() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.start();
+            assertNull(context.getTypeConverterRegistry().lookup(Date.class, String.class));
+        }
     }
-
-    @Converter
-    public static Date toDate(String text) throws ParseException {
-        DateFormat sdf = new SimpleDateFormat(DATE_PATTERN_NO_TIMEZONE);
-        return sdf.parse(text);
-    }
-
 }

@@ -5594,3 +5594,14 @@ or the same on every endpoint of the domain when you reload routes.
 Stopping the CamelContext (or the component) no longer shuts down a `FeatureProvider` bean from the registry (set with
 the `provider` option, or the bean named `flags`), as it belongs to the application. Camel still shuts down the flagd
 providers that it creates from `flags`, `flagsResource` or `host`.
+
+=== camel-atom - no longer registers a global String to Date converter
+
+`camel-atom` no longer registers a type converter from `String` to `java.util.Date`. Previously, `AtomConverter`
+was annotated with `@Converter`, so simply having `camel-atom` on the classpath made Camel convert any `String` to
+a `Date` using the Atom date pattern, anywhere in the application. That converter also silently ignored the time
+zone offset in values such as `2026-01-01T10:00:00+05:00`.
+
+The Atom component itself is unaffected, as it has no `Date` option. Applications that relied on this global
+converter to convert strings to `java.util.Date` should register their own type converter, or convert the value
+explicitly. The `org.apache.camel.component.atom.AtomConverter` class has been removed.
