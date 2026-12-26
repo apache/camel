@@ -1,17 +1,15 @@
 = Camel CLI - Installation Options
 
-Alternative ways to install the Camel CLI — pinning a specific version,
-offline-safe setups, and running from a container image.
+Alternative ways to install the Camel CLI — pinning a specific version, pinning the version of a project,
+and running from a container image.
 
 For the standard installation, see xref:camel-jbang-getting-started.adoc[Getting Started].
 
 == Installing a specific version
 
-Every installation method installs the latest Camel release by default.
+The installer script installs the latest Camel release by default.
 The latest release can be newer than the current LTS release; if you need an LTS version,
 for example because a plugin you use does not support the latest release yet, install it explicitly.
-
-=== With the installer script
 
 The installer script (Linux, macOS and Windows) accepts an exact version, a release line or `LTS`:
 
@@ -27,75 +25,15 @@ Run `camel version` to check the installed version.
 
 The value is recorded as a pin: `camel self-update` never moves an exact version, and moves a
 release line or `LTS` pin only to the newest release of that line or the newest LTS release.
+The CLI is never upgraded behind your back: it changes only when you run `camel self-update` or the installer.
 See xref:camel-jbang-launcher-install.adoc[Installing the Camel CLI Launcher] for details.
-
-=== With JBang
-
-By default, `jbang app install` installs the latest Camel release.
-To pin a specific version (for example 4.22.2):
-
-[source,bash]
-----
-jbang app install --force --fresh -Dcamel.jbang.version=4.22.2 -Dcamel-kamelets.version=4.22.2 camel@apache/camel
-----
-
-The `--force` and `--fresh` flags ensure JBang bypasses its download cache.
-
-IMPORTANT: From Camel 4.17, Kamelets are optional and downloaded on demand.
-Set the version with `--kamelets-version` on `camel run`, or pre-configure it:
-`camel config set kamelets-version=4.17.0`.
 
 === Installed CLI version and the Camel version used to run
 
-The installed version is the version of the Camel CLI itself, shown by `camel version`.
-With a JBang install, `camel run --camel-version=X.Y.Z` or `camel version set X.Y.Z` run integrations
-with another Camel version without changing the installed CLI.
-The launcher installed by the installer script does not support `--camel-version`: install another
-CLI version instead.
+The installed version is the version of the Camel CLI itself, shown by `camel version`, and integrations run
+with that same Camel version. To run integrations with another Camel version, install another CLI version.
 
-IMPORTANT: Use the same Camel version as the Camel CLI. An older Camel version with `--camel-version` is supported on a
-best-effort basis only: not everything works with it, and such problems are not always fixed. For an older Camel
-version, install the Camel CLI of that version.
-
-== Preventing automatic upgrades
-
-JBang occasionally checks upstream sources and may auto-update the installed CLI.
-If you need a stable, repeatable installation, use one of the options below.
-
-=== Option 1: Pin from a local `CamelJBang.java`
-
-This is the most deterministic approach — best for fully offline environments.
-
-1. Download https://github.com/apache/camel/blob/main/dsl/camel-jbang/camel-jbang-main/dist/CamelJBang.java[`CamelJBang.java`] to your local machine.
-2. Edit the file and set the Camel version you want.
-3. Install from the local file:
-+
-[source,bash]
-----
-jbang app install CamelJBang.java
-----
-
-The file can be deleted after installation.
-
-=== Option 2: Pin from a version-tagged catalog
-
-Simpler than Option 1, but still prevents surprise upgrades:
-
-[source,bash]
-----
-CAMEL_VERSION="4.18.0"
-CAMEL_TAG="camel-${CAMEL_VERSION}"
-CAMEL_JBANG_CATALOG_URL="https://raw.githubusercontent.com/apache/camel/${CAMEL_TAG}/jbang-catalog.json"
-
-jbang app install --force --fresh \
-  -Dcamel.jbang.version="${CAMEL_VERSION}" \
-  -Dcamel-kamelets.version="${CAMEL_VERSION}" \
-  camel@"${CAMEL_JBANG_CATALOG_URL}"
-----
-
-The catalog URL points to a specific release tag, so JBang will not pull a newer version.
-
-=== Option 3: Use the Camel Wrapper
+== Pinning the version of a project: the Camel Wrapper
 
 Similar to the Maven Wrapper, the Camel Wrapper creates version-pinning scripts in your project directory:
 
@@ -114,12 +52,67 @@ Pin a specific version:
 camel wrapper --camel-version=4.18.0
 ----
 
-=== Option 4: Use the Camel Launcher
+== Downloading the distribution
 
-The xref:camel-jbang-launcher.adoc[Camel CLI Launcher] is a self-contained executable JAR
-that runs without JBang entirely.
+The xref:camel-jbang-launcher.adoc[Camel CLI Launcher] distribution, which the installer script installs, can also be
+downloaded from Maven Central and unpacked by hand, for example on a machine without internet access.
 
 == Container image
 
 The Camel CLI is also available as a container image (`apache/camel-jbang` on Docker Hub),
 see xref:camel-jbang-container.adoc[Container Image].
+
+== Installing with JBang
+
+If you already use https://www.jbang.dev/[JBang], you can install the Camel CLI with it instead.
+The installer script is the recommended way, as it needs no other tool than Java.
+
+[source,bash]
+----
+jbang app install camel@apache/camel
+----
+
+IMPORTANT: From Camel 4.17, Kamelets are optional and downloaded on demand.
+Set the version with `--kamelets-version` on `camel run`, or pre-configure it:
+`camel config set kamelets-version=4.17.0`.
+
+=== Pinning a version with JBang
+
+By default, `jbang app install` installs the latest Camel release.
+To pin a specific version (for example 4.22.2):
+
+[source,bash]
+----
+jbang app install --force --fresh -Dcamel.jbang.version=4.22.2 -Dcamel-kamelets.version=4.22.2 camel@apache/camel
+----
+
+The `--force` and `--fresh` flags ensure JBang bypasses its download cache.
+
+JBang occasionally checks upstream sources and may auto-update the installed CLI.
+For a stable, repeatable installation, install from a version-tagged catalog, so JBang does not pull a newer version:
+
+[source,bash]
+----
+CAMEL_VERSION="4.18.0"
+CAMEL_TAG="camel-${CAMEL_VERSION}"
+CAMEL_JBANG_CATALOG_URL="https://raw.githubusercontent.com/apache/camel/${CAMEL_TAG}/jbang-catalog.json"
+
+jbang app install --force --fresh \
+  -Dcamel.jbang.version="${CAMEL_VERSION}" \
+  -Dcamel-kamelets.version="${CAMEL_VERSION}" \
+  camel@"${CAMEL_JBANG_CATALOG_URL}"
+----
+
+For a fully offline environment, download
+https://github.com/apache/camel/blob/main/dsl/camel-jbang/camel-jbang-main/dist/CamelJBang.java[`CamelJBang.java`],
+set the Camel version you want in it, and install from the local file with `jbang app install CamelJBang.java`.
+The file can be deleted after installation.
+
+=== Running another Camel version with JBang
+
+A Camel CLI installed with JBang can run integrations with another Camel version without changing the installed CLI,
+with `camel run --camel-version=X.Y.Z` or `camel version set X.Y.Z`.
+
+IMPORTANT: Use the same Camel version as the Camel CLI. An older Camel version with `--camel-version` is supported on a
+best-effort basis only: not everything works with it, and such problems are not always fixed. For an older Camel
+version, install the Camel CLI of that version.

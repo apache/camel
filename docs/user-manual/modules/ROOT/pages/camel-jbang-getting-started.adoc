@@ -27,15 +27,11 @@ To install the newest LTS release, or an exact version such as `4.22.2`, pass `-
 curl -fsSL https://camel.apache.org/install.sh | sh -s -- --version LTS
 ----
 
+The `camel` command is installed in `~/.local/bin`. When that folder is not on your `PATH` yet, the installer says so:
+add it, and open a new terminal. On Windows, the installer adds its folder to your user `PATH`.
+
 See xref:camel-jbang-launcher-install.adoc[Installing the Camel CLI Launcher] for release line
 selectors, pinning, upgrading with `camel self-update` and switching versions.
-
-If you use https://www.jbang.dev/[JBang], you can install the Camel CLI with it instead:
-
-[source,bash]
-----
-jbang app install camel@apache/camel
-----
 
 Verify that it works:
 
@@ -50,7 +46,7 @@ NOTE: The CLI requires internet access to download dependencies on first use.
 Configure a proxy and mirrors in your Maven `settings.xml`, see
 xref:camel-jbang-running.adoc#_maven_configuration[Maven configuration].
 
-TIP: For version-pinned installs, offline-safe setups, or container images,
+TIP: For version-pinned installs, the Camel Wrapper, container images, or other ways to install,
 see xref:camel-jbang-installation.adoc[Installation Options].
 
 == Create your first route
@@ -69,7 +65,8 @@ You should see Camel start up and begin logging:
 
 [source]
 ----
-... Started hello (timer://yaml)
+... Apache Camel 4.x (hello) is starting
+...     Started route1 (timer://yaml)
 ... Hello Camel from route1
 ... Hello Camel from route1
 ----
@@ -104,7 +101,7 @@ TIP: Dev mode is the fastest way to prototype integrations.
 Keep it running while you iterate on your routes.
 
 TIP: Want a visual overview of your running routes, message flow, and health status — right in the terminal?
-Just type `camel tui` — the plugin auto-installs on first use, no setup needed.
+Just type `camel tui` — the TUI comes with the Camel CLI, no setup needed.
 See xref:camel-jbang-tui.adoc[Camel TUI] for details.
 
 == Try a built-in example
@@ -118,7 +115,7 @@ camel run --example
 
 This lists the groups of the ladder with what each is about and the names of its examples: quick start first,
 then run, transform and map, route, fail well, connect without a service, connect to one service, contracts and
-security, AI and cloud, with showcase last. Name a group to see its examples in full, what you will see when each
+security, AI, cloud, with showcase last. Name a group to see its examples in full, what you will see when each
 runs, what it needs and what it teaches, with icons for bundled (works offline), Docker, Citrus tests and a local
 model:
 
@@ -230,7 +227,13 @@ exit code.
 Camel CLI supports contract-first REST development — each OpenAPI operation is bridged to
 a Camel route via `direct:<operationId>`.
 
-See the https://github.com/apache/camel-kamelets-examples/tree/main/jbang/open-api[open-api example] for details.
+Try the built-in examples, one serving an OpenAPI contract and one calling it:
+
+[source,bash]
+----
+camel run --example=openapi-server
+camel run --example=openapi-client
+----
 
 == Enable shell completion
 
@@ -241,7 +244,7 @@ Tab completion makes discovering commands much easier:
 source <(camel completion)
 ----
 
-To make it permanent:
+To make it permanent, add it to your shell profile (`~/.zshrc` for zsh, the default shell on macOS):
 
 [source,bash]
 ----
@@ -269,8 +272,9 @@ Run the doctor to verify that your environment is set up correctly:
 camel doctor
 ----
 
-This checks Camel and Java versions, JBang availability, Maven repository connectivity,
-container runtime (Docker/Podman), and disk space.
+This checks Camel and Java versions, Maven repository connectivity, container runtime (Docker/Podman), a local
+model server (Ollama), the common ports 8080, 8443 and 9090, and disk space. It also lists the Camel CLI installations
+it finds, so an older install (for example with SDKMAN or JBang) that is still on your `PATH` shows up.
 
 The Maven check resolves `camel-api` for the bundled Camel version using the default Maven settings and repositories.
 It also honours the `camel.jbang.repos`, `camel.jbang.maven-settings`, `camel.jbang.maven-settings-security`,
@@ -278,8 +282,9 @@ It also honours the `camel.jbang.repos`, `camel.jbang.maven-settings`, `camel.jb
 `camel.jbang.fresh` JVM system properties. Additional repositories configured through `camel.extra.repos`
 are also used.
 
-The command returns a non-zero exit code when a required check fails, including Maven artifact resolution.
-Missing optional tools, occupied ports, and low temporary disk space do not fail the command.
+The command returns a non-zero exit code when a required check fails, including Maven artifact resolution, and when
+more than one Camel CLI installation is found. Missing optional tools, occupied ports, and low temporary disk space do
+not fail the command.
 
 
 == Explore commands
@@ -311,6 +316,9 @@ For the full list of commands, see the xref:jbang-commands/camel-jbang-commands.
 |===
 | Next step | When to use it
 
+| xref:camel-jbang-tui.adoc[Camel TUI]
+| Watch, run and edit your integrations in the terminal, with the route diagram, message history and an AI panel.
+
 | xref:camel-jbang-running.adoc[Running Camel]
 | Dev mode options, profiles, properties, GitHub-hosted routes, Spring Boot and Quarkus runtimes.
 
@@ -322,6 +330,9 @@ For the full list of commands, see the xref:jbang-commands/camel-jbang-commands.
 
 | xref:camel-jbang-debugging.adoc[Debugging]
 | Step through routes with the built-in debugger or connect your IDE.
+
+| xref:camel-jbang-test.adoc[Camel Testing Plugin]
+| Write and run Citrus tests for your integrations.
 
 | xref:camel-jbang-projects.adoc[Export to Maven]
 | Export to Spring Boot, Quarkus, or Camel Main for production. Manage dependencies and versions.

@@ -337,6 +337,6 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Apache Camel"
 == See also
 
 * xref:camel-jbang-launcher.adoc[Camel CLI Launcher] — the distribution the installers install.
-* xref:camel-jbang-installation.adoc[Camel CLI - Installation Options] — installing via JBang,
-  version pinning, the Camel Wrapper, and the container image.
-* xref:camel-jbang-getting-started.adoc[Getting Started] — the standard JBang-based install.
+* xref:camel-jbang-installation.adoc[Camel CLI - Installation Options] — version pinning, the Camel Wrapper,
+  the container image, and installing with JBang.
+* xref:camel-jbang-getting-started.adoc[Getting Started] — installing the Camel CLI and running a first route.
