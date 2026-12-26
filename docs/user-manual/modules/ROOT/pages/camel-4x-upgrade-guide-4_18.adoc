@@ -736,7 +736,9 @@ What still works as before:
 
 * Registry references (`+#bean:name+`, `+#type:+`, `+#name+`) are still resolved, so `+toD("sql:${header.query}?dataSource=#ds")+` keeps working.
 * Property placeholders (`+{{...}}+`) in the uri computed per message are still resolved by `recipientList`,
-  `routingSlip` and `dynamicRouter`. For `toD`, `enrich`, `wireTap` and `pollEnrich`, see the next sections.
+  `routingSlip` and `dynamicRouter`. For `toD`, `enrich`, `wireTap` and `pollEnrich`, see
+  _camel-core - RAW() option values of a dynamic endpoint computed from the message are literal text_ and
+  _camel-core - property placeholders in a toD, enrich, wireTap or pollEnrich uri computed from the message_.
 * An endpoint in a static `to(...)`, or configured on the component, binds `+#class:+`, `+#property:+` and placeholders as
   before.
 

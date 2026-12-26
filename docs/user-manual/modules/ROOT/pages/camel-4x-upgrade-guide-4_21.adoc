@@ -2269,7 +2269,7 @@ Camel stomp was deprecated with Camel 4.17. The stomp library didn't have any ac
 
 === camel-telemetry
 
-In order to prevent some potential span leakage in `camel-opentelemetry2` (see notes below) we had to perform some changes and introduce the following parameter:
+In order to prevent some potential span leakage in `camel-opentelemetry2` (see the _camel-opentelemetry2_ entries) we had to perform some changes and introduce the following parameter:
 
 ```
 |`disableCoreProcessors`| false | Disable any inner core processors (any core DSL processor provided in the route, for example `bean`, `log`, ...).

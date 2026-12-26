@@ -5410,7 +5410,7 @@ xref:camel-jbang-mcp.adoc[Camel CLI MCP Server].
 === Camel CLI - camel run --mcp no longer offers the tools that the camel_* tools replaced
 
 The MCP server of `camel run --mcp` no longer offers ten tools that the shared `camel_*` tools replaced. `camel ask`
-already did not offer them. Other tools that `camel run --mcp` no longer offers are in the section above. Call the
+already did not offer them. Other tools that `camel run --mcp` no longer offers are in _camel-jbang-mcp - tools removed_. Call the
 `camel_*` tool instead:
 
 * `get_errors`: call `camel_get_errors`. It also returns the bodies unescaped, and takes an optional `name` to pick
