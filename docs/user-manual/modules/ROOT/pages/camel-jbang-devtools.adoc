@@ -55,7 +55,8 @@ By component:
 $ camel cmd send mqtt --body=file:payload.json --endpoint=mqtt
 ----
 
-TIP: Run `camel cmd send --help` for all options. Full example on https://github.com/apache/camel-jbang-examples/tree/main/mqtt[GitHub].
+TIP: Run `camel cmd send --help` for all options. For a complete MQTT example, run the built-in example
+`camel run --example=mqtt`, which starts a Mosquitto broker with Docker.
 
 === Sending many messages
 
