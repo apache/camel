@@ -15,7 +15,7 @@ examples of the documentation.
 == camel-yaml-dsl-validator:validate
 
 The goal validates every YAML file in the resource directories of the project against the JSON schema of the YAML
-DSL, and makes the same checks of the routes as `camel validate yaml` of the xref:camel-jbang.adoc[Camel CLI], such
+DSL, and makes the same checks of the routes as `camel validate yaml` of the xref:manual::camel-jbang.adoc[Camel CLI], such
 as keys given twice and the syntax of Simple expressions. It reports each error with its line in the file.
 
 [source,bash]
