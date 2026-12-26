@@ -56,6 +56,8 @@ import org.apache.camel.dsl.yaml.validator.YamlTrees;
 import org.apache.camel.dsl.yaml.validator.YamlValidator;
 import org.apache.camel.main.download.MavenDependencyDownloader;
 import org.apache.camel.tooling.maven.MavenArtifact;
+import org.apache.camel.tooling.model.CitrusCatalogMapper;
+import org.apache.camel.tooling.model.CitrusCatalogModel;
 import org.snakeyaml.engine.v2.nodes.MappingNode;
 import org.snakeyaml.engine.v2.nodes.Node;
 import org.snakeyaml.engine.v2.nodes.NodeTuple;
@@ -146,6 +148,7 @@ public final class CitrusTestChecks {
     private static final Pattern TEST_VARIABLE = Pattern.compile("\\$\\{([A-Za-z_][\\w-]*(?:\\.[\\w-]+)*)}");
 
     private static volatile TestSchema schema;
+    private static volatile CitrusCatalogModel citrusCatalog;
 
     private CitrusTestChecks() {
     }
@@ -236,6 +239,7 @@ public final class CitrusTestChecks {
 
     /** Uses the given schema document, or none for null, instead of the one of the catalog; for tests. */
     static void setTestSchema(String json) {
+        citrusCatalog = null;
         try {
             schema = json != null
                     ? of(CitrusCatalogVersion.CITRUS_VERSION, json)
@@ -250,6 +254,36 @@ public final class CitrusTestChecks {
     /** Reads the schema of the catalog again when it is next needed; for tests. */
     static void reset() {
         schema = null;
+        citrusCatalog = null;
+    }
+
+    /** The Citrus catalog aggregates for the same version as the test schema, read once. */
+    static CitrusCatalogModel catalog() {
+        CitrusCatalogModel model = citrusCatalog;
+        if (model == null) {
+            synchronized (CitrusTestChecks.class) {
+                model = citrusCatalog;
+                if (model == null) {
+                    String version = version();
+                    try {
+                        String index = read(version, "index.json");
+                        model = CitrusCatalogMapper.generateCitrusCatalogModel(version, index, file -> {
+                            try {
+                                return read(version, file);
+                            } catch (Exception e) {
+                                throw new IllegalStateException("Failed to read Citrus catalog file " + file, e);
+                            }
+                        });
+                    } catch (Exception e) {
+                        // Catalog documentation is optional: the test-schema documentation remains available.
+                        model = new CitrusCatalogModel();
+                        model.setVersion(version);
+                    }
+                    citrusCatalog = model;
+                }
+            }
+        }
+        return model;
     }
 
     /**

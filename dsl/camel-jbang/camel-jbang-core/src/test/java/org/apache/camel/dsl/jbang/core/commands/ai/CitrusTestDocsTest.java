@@ -73,6 +73,48 @@ class CitrusTestDocsTest {
         assertThat(strings(http, "actions")).contains("sendRequest", "receiveResponse");
     }
 
+    private static boolean hasOptionFlag(JsonArray options, String flag) {
+        for (Object value : options) {
+            JsonObject option = (JsonObject) value;
+            if (Boolean.TRUE.equals(option.get(flag))) {
+                return true;
+            }
+            Object nested = option.get("options");
+            if (nested instanceof JsonArray array && hasOptionFlag(array, flag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Test
+    void theCitrusCatalogIsQueryable() throws Exception {
+        JsonObject actions = call("camel_catalog_doc",
+                Map.of("name", "citrus-test", "docPage", "actions"));
+        assertThat(strings(actions, "names")).contains("http:sendRequest", "camel:cli:verify",
+                "testcontainers:start:kafka");
+        assertThat(actions.getString("catalogVersion")).isEqualTo(CitrusTestChecks.version());
+
+        JsonObject detail = call("camel_catalog_doc",
+                Map.of("name", "citrus-test", "docPage", "http:sendRequest"));
+        assertThat(detail.getString("catalogVersion")).isEqualTo(CitrusTestChecks.version());
+        assertThat(detail.getString("sampleYaml")).isEqualTo(detail.getString("yaml"));
+        JsonArray options = (JsonArray) detail.get("catalogOptions");
+        assertThat(options).isNotEmpty();
+        assertThat(hasOptionFlag(options, "required")).isTrue();
+        assertThat(hasOptionFlag(options, "advanced")).isTrue();
+
+        JsonObject containers = call("camel_catalog_doc",
+                Map.of("name", "citrus-test", "docPage", "containers"));
+        assertThat(strings(containers, "names")).contains("sequential");
+        JsonObject functions = call("camel_catalog_doc",
+                Map.of("name", "citrus-test", "docPage", "functions"));
+        assertThat(strings(functions, "names")).isNotEmpty();
+        JsonObject matchers = call("camel_catalog_doc",
+                Map.of("name", "citrus-test", "docPage", "validationMatchers"));
+        assertThat(strings(matchers, "names")).isNotEmpty();
+    }
+
     @Test
     void anActionAsYaml() throws Exception {
         JsonObject send = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "http:sendRequest"));
@@ -155,6 +197,11 @@ class CitrusTestDocsTest {
         assertThat(strings(http, "variants")).contains("client", "server");
         assertThat(CitrusTestDocs.endpointTypes()).contains("kafka", "jms", "http", "webSocket")
                 .doesNotContain("name", "uri", "autoClose");
+        JsonArray catalogEndpoints = (JsonArray) endpoints.get("catalogEndpoints");
+        assertThat(endpoints.getInteger("catalogEndpointCount")).isEqualTo(catalogEndpoints.size());
+        assertThat(catalogEndpoints).isNotEmpty();
+        assertThat(catalogEndpoints.stream().map(JsonObject.class::cast)
+                .map(e -> e.getString("name"))).contains("kafka:synchronous");
 
         // the keys of one, asked for as a model does
         JsonObject one = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "endpoints:kafka"));
