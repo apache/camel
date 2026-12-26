@@ -5532,7 +5532,9 @@ The display names of these properties changed accordingly, for example from `Res
 The `camel_write_file` tool of the Camel CLI MCP server replaces a whole file, and is now marked destructive
 (`destructiveHint=true`). An MCP client may ask before it runs it. With the security layer enabled
 (`camel.mcp.security.enabled=true`), the `read-write` access level (`camel.mcp.security.access-level`) no longer offers
-it, only `admin` does. `camel_edit_file` is unchanged, and `read-write` still offers it to change an existing file.
+it, only `admin` does. So a client at the `read-write` level can no longer create files. `camel_edit_file` is
+unchanged, and `read-write` still offers it to change an existing file, including its whole content. Use the `admin`
+level for a client that creates files.
 
 === camel-jbang-mcp - one format for headers and limits, typed arguments
 

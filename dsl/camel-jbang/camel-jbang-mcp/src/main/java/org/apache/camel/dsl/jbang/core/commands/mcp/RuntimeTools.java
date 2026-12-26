@@ -75,6 +75,30 @@ public class RuntimeTools {
                                                                   + "|shutdown|kill|backup|restore|dbcc|reconfigure|disable|enable|writetext|updatetext|receive)"
                                                                   + "(?![a-z0-9_])",
             Pattern.CASE_INSENSITIVE);
+    /** Where a comment starts in some dialect. */
+    private static final Pattern SQL_COMMENT = Pattern.compile("--|/\\*|#");
+    private static final String SQL_WHITESPACE = " \t\r\n\f";
+    /** What can stand before a ( that calls nothing, besides a word. */
+    private static final String SQL_OPERATORS = "(,=<>+-*/%|";
+    /** The words that can stand before a (: keywords, types with a length, and functions that only compute a value. */
+    private static final Set<String> SQL_WORDS_BEFORE_PARENTHESIS = Set.of(
+            // keywords
+            "select", "distinct", "from", "join", "on", "using", "where", "and", "or", "not", "in", "exists", "any", "all",
+            "some", "between", "like", "case", "when", "then", "else", "by", "having", "union", "except", "intersect", "as",
+            "over", "filter", "limit",
+            // types
+            "char", "varchar", "nvarchar", "decimal", "numeric",
+            // aggregate and window functions
+            "count", "sum", "min", "max", "avg", "stddev", "variance", "string_agg", "group_concat", "listagg", "array_agg",
+            "row_number", "rank", "dense_rank", "ntile", "lag", "lead", "first_value", "last_value",
+            // functions of a value
+            "coalesce", "nullif", "ifnull", "isnull", "nvl", "greatest", "least", "cast", "convert", "lower", "upper",
+            "trim", "ltrim", "rtrim", "length", "len", "char_length", "substring", "substr", "left", "right", "replace",
+            "concat", "concat_ws", "abs", "round", "floor", "ceil", "ceiling", "mod", "power", "sqrt", "sign",
+            // functions of a date
+            "now", "current_date", "current_timestamp", "getdate", "date", "time", "timestamp", "year", "month", "day",
+            "hour", "minute", "second", "extract", "date_trunc", "date_format", "datediff", "dateadd", "to_char",
+            "to_date");
 
     @Inject
     RuntimeService runtimeService;
@@ -409,12 +433,13 @@ public class RuntimeTools {
         return delegateToRegistry("execute_sql", nameOrPid, sqlArgs(query, datasource, maxRows));
     }
 
-    // not read-only: a SELECT can call a function that writes, which no check of the text can tell
+    // not read-only: a SELECT can still reach a function that writes, through a view for example
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
           description = """
                   Query a DataSource of the running Camel application with a single SELECT, SHOW or DESCRIBE statement. \
-                  Returns columns, rows and metadata. Any other statement is refused: camel_runtime_sql runs those.""")
+                  Returns columns, rows and metadata. Only common functions (such as COUNT, COALESCE and LOWER) can be \
+                  called. Any other statement is refused, also WITH: camel_runtime_sql runs those.""")
     public JsonObject camel_runtime_sql_select(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
             @ToolArg(description = "The SELECT, SHOW or DESCRIBE statement to execute") String query,
@@ -427,7 +452,9 @@ public class RuntimeTools {
         if (!isSingleSelect(query)) {
             throw new ToolCallException(
                     "Only a single SELECT, SHOW or DESCRIBE is run, without a ; inside it and without INTO or a word"
-                                        + " that changes data (such as UPDATE or DROP), also in a comment or a literal."
+                                        + " that changes data (such as UPDATE or DROP), also in a comment or a literal,"
+                                        + " and only with calls to common functions (such as COUNT or LOWER) and no"
+                                        + " comment next to them."
                                         + " Use camel_runtime_sql for this statement.",
                     null);
         }
@@ -437,11 +464,52 @@ public class RuntimeTools {
     /**
      * Whether the text is one SELECT, SHOW or DESCRIBE. The SQL dialects disagree on what is a comment or a literal,
      * and SQL Server runs two statements without a ; between them, so the text is checked as it stands: a harmless
-     * statement with such a word in a literal is refused rather than a harmful one accepted. It is no proof that
-     * nothing is written, as a SELECT can call a function that does.
+     * statement with such a word in a literal is refused rather than a harmful one accepted. A function can write too
+     * (FILE_WRITE of H2, lo_export of PostgreSQL), so only known functions can be called. It is no proof that nothing
+     * is written, as a view of the database can call any function.
      */
     static boolean isSingleSelect(String query) {
-        return SINGLE_SELECT.matcher(query).matches() && !SQL_WRITE_WORD.matcher(query).find();
+        return SINGLE_SELECT.matcher(query).matches() && !SQL_WRITE_WORD.matcher(query).find()
+                && callsOnlyKnownFunctions(query);
+    }
+
+    /**
+     * Whether each ( follows an operator or a known word. What stands there and is not known, such as a quoted name or
+     * a name with a schema, is taken as the call of a function that may write.
+     */
+    private static boolean callsOnlyKnownFunctions(String query) {
+        int parenthesis = query.indexOf('(');
+        if (parenthesis >= 0 && SQL_COMMENT.matcher(query).find()) {
+            // a comment can stand between the name of the function and the (
+            return false;
+        }
+        for (; parenthesis >= 0; parenthesis = query.indexOf('(', parenthesis + 1)) {
+            int end = skipWhitespaceBefore(query, parenthesis);
+            if (end == 0 || SQL_OPERATORS.indexOf(query.charAt(end - 1)) >= 0) {
+                continue;
+            }
+            int start = end;
+            while (start > 0 && (SQL_WHITESPACE + SQL_OPERATORS).indexOf(query.charAt(start - 1)) < 0) {
+                start--;
+            }
+            if (!SQL_WORDS_BEFORE_PARENTHESIS.contains(query.substring(start, end).toLowerCase(Locale.ROOT))) {
+                return false;
+            }
+            int before = skipWhitespaceBefore(query, start);
+            if (before > 0 && query.charAt(before - 1) == '.') {
+                // a function of a schema that has the name of a known one
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int skipWhitespaceBefore(String text, int index) {
+        int end = index;
+        while (end > 0 && SQL_WHITESPACE.indexOf(text.charAt(end - 1)) >= 0) {
+            end--;
+        }
+        return end;
     }
 
     static Map<String, String> sqlArgs(String query, String datasource, Integer maxRows) {

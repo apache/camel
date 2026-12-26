@@ -94,6 +94,9 @@ class RuntimeToolsTest {
             "(SELECT 1) UNION (SELECT 2)",
             "SELECT name FROM files WHERE name LIKE '50\\%'",
             "SELECT * FROM orders WHERE created > '2026-01-01T10:00:00' AND total > 1e5 AND id = '3f2a-0b1c'",
+            "SELECT status, COUNT(*), sum (total) FROM orders WHERE (total + 1) * (2) > 1 AND id IN (1, 2) GROUP BY status",
+            "SELECT CAST(total AS DECIMAL(10,2)), COALESCE(LOWER(name),'') FROM (SELECT * FROM orders) o",
+            "SELECT ROW_NUMBER() OVER (PARTITION BY status ORDER BY id) FROM orders WHERE NOT EXISTS (SELECT 1 FROM t)",
             "SHOW TABLES",
             "DESCRIBE orders" })
     void aSingleSelectIsRun(String query) {
@@ -128,9 +131,41 @@ class RuntimeToolsTest {
             "SELECT 1 # '\n; SHUTDOWN; -- '",
             "/*!DELETE FROM t WHERE id IN (*/ SELECT 1 /*!)*/",
             "SELECT 1 /*!INTO OUTFILE '/tmp/x'*/" })
-    void anythingElseIsRefusedBeforeItReachesTheApplication(String query) {
+    void anythingElseIsNoSingleSelect(String query) {
+        assertThat(RuntimeTools.isSingleSelect(query)).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "SELECT FILE_WRITE('x', '/tmp/x')",
+            "SELECT * FROM orders WHERE id = 1 OR CSVWRITE ('/tmp/x', 'SELECT 1') > 0",
+            "SELECT lo_export(1, '/tmp/x')",
+            "SELECT COUNT(pg_terminate_backend(53))",
+            "SELECT nextval\n('orders_seq')",
+            "SELECT {fn FILE_WRITE('x', '/tmp/x')}",
+            // the name is quoted, or has a schema
+            "SELECT \"FILE_WRITE\"('x', '/tmp/x')",
+            "SELECT \"my count\"(1)",
+            "SELECT `purge`(1)",
+            "SELECT [purge](1)",
+            "SELECT audit.count(1)",
+            "SELECT audit . count (1)",
+            // a character that some dialect takes as whitespace
+            "SELECT purge\u00a0(1)",
+            // a comment between the name and the parenthesis that ends with a known word
+            "SELECT FILE_WRITE/**/('x', '/tmp/x')",
+            "SELECT FILE_WRITE -- count\n('x', '/tmp/x')",
+            "SELECT purge # count\n(1)" })
+    void aSelectThatCallsAnUnknownFunctionIsNoSingleSelect(String query) {
+        // CAMEL-28594: read-write offers this tool, and such a function can write a file or end a session
+        assertThat(RuntimeTools.isSingleSelect(query)).isFalse();
+    }
+
+    @Test
+    void aRefusedStatementDoesNotReachTheApplication() {
         // with no such process, a statement that is let through fails on the process instead
-        assertThatThrownBy(() -> createTools().camel_runtime_sql_select("no-such-app-28594", query, null, null))
+        assertThatThrownBy(() -> createTools().camel_runtime_sql_select(
+                "no-such-app-28594", "SELECT FILE_WRITE('x', '/tmp/x')", null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("Use camel_runtime_sql for this statement");
     }

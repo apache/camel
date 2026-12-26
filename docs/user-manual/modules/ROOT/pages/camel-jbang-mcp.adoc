@@ -597,7 +597,8 @@ passed as the file name, is answered with the argument the source goes in.
   asked before the write: the MCP client (Claude Code,
   Cursor and the others ask before a tool that is not read-only runs) is where the human sits, and the
   `read-only` and `read-write` access levels of the security layer hide the tool altogether. It is marked
-  destructive, as it replaces the whole file; `camel_edit_file` is not, and `read-write` offers it.
+  destructive, as it replaces the whole file; `camel_edit_file` is not, and `read-write` offers it. So `read-write`
+  cannot create a file, but it can change the whole content of an existing one, or empty it.
   With the security layer on, content longer than `camel.mcp.security.max-argument-length` is rejected, never cut,
   and with `camel.mcp.security.redaction.enabled=true` this tool and `camel_edit_file` refuse content containing
   the `+***REDACTED***+` mask that `camel_get_files` shows in place of a secret, so the mask never overwrites it.
@@ -1275,9 +1276,12 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | `camel_runtime_sql_select`
 | The same for a single SELECT, SHOW or DESCRIBE only, and not marked destructive, so a client at the `read-write`
   access level can look at the data. A statement with a `;` inside it, `INTO`, or a word that changes data (such as
-  `UPDATE` or `DROP`) is refused, also when it is in a comment or a literal, as databases read those differently. A
-  SELECT can call a function that writes, so the tool is not read-only: use a database user with read access only
-  when the data must not change.
+  `UPDATE` or `DROP`) is refused, also when it is in a comment or a literal, as databases read those differently. Only
+  common functions can be called (such as `COUNT`, `COALESCE`, `LOWER` and `CAST`), without a schema or quotes, and a
+  statement with parentheses cannot have a comment: other functions can write a file or end a session. A statement that
+  starts with `WITH` is refused too, also when it only reads; `camel_runtime_sql` runs it. A SELECT can still reach a
+  function that writes, through a view for example, so the tool is not read-only: use a database user with read
+  access only when the data must not change.
 
 | `camel_runtime_http_endpoints`
 | The HTTP endpoints the application serves (Rest DSL and platform-http): method, path, consumes/produces, route
@@ -1422,7 +1426,7 @@ runtime tool, it can offer the core tools plus the groups the selected applicati
 
 | `sql`
 | a datasource, a `sql`, `sql-stored`, `jdbc`, `spring-jdbc` or `jpa` endpoint, or traced SQL statements
-| `camel_runtime_sql`, `camel_runtime_datasources`, `camel_runtime_sql_trace`
+| `camel_runtime_sql`, `camel_runtime_sql_select`, `camel_runtime_datasources`, `camel_runtime_sql_trace`
 
 | `tracing`
 | OpenTelemetry, enabled message tracing, or Micrometer
@@ -1642,7 +1646,8 @@ or as environment variables, which `camel mcp` passes on to the server (`CAMEL_M
 | `camel.mcp.security.enabled` | `false` | Turns the security layer on. The other properties apply only when it is on.
 | `camel.mcp.security.access-level` | `admin` | Which tools the server offers: `read-only` (the read-only tools),
   `read-write` (all but the destructive tools) or `admin` (all tools). A tool that the level does not allow is left out
-  of `tools/list`.
+  of `tools/list`. `read-write` changes existing files with `camel_edit_file`, but cannot create one: that takes
+  `camel_write_file`, which only `admin` offers.
 | `camel.mcp.security.audit.enabled` | `false` | Logs every tool call and its result, and the tools hidden by the
   access level.
 | `camel.mcp.security.audit.include-arguments` | `true` | Includes a summary of the arguments in the audit log.
