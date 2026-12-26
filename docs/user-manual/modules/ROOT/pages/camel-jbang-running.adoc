@@ -256,10 +256,10 @@ A profile selects a set of configuration, such as the connection to a local brok
 | Development, the default. Turns on tracing (in standby), extra metrics and other developer features.
 
 | `test`
-| Testing. Currently the same as `prod`.
+| Testing. It has no defaults of its own: no developer features, and not the stricter checks of `prod`.
 
 | `prod`
-| Production-like runs, without the developer features.
+| Production-like runs, without the developer features. Options marked as insecure make startup fail.
 |===
 
 Run with a specific profile:
