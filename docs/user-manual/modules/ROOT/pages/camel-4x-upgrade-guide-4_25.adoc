@@ -2856,6 +2856,8 @@ unexpected end of the file.
 read the body with the default charset of the JVM.
 * Marshal with `fragment=true` together with `filterNonXmlChars=true` or an `xmlStreamWriterWrapper` now writes the XML.
 Before, the output could be empty.
+* Marshal of a `null` body still fails with an `IOException`, but its cause is now a `NoTypeConversionAvailableException`,
+or an `InvalidPayloadException` with `mustBeJAXBElement=true`. Before, the cause was a `NullPointerException`.
 * The data format logs a warning when it starts with no `contextPath` and no `JAXBContext`.
 
 === camel-jaxb - unmarshal closes what it gets from the type converter

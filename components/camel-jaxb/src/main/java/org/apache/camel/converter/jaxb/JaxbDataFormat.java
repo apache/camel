@@ -307,7 +307,12 @@ public class JaxbDataFormat extends ServiceSupport
             NoTypeConversionAvailableException answer = new NoTypeConversionAvailableException(
                     "Cannot marshal the body with JAXB: " + cannotMarshalHint(graph, factoryFailure),
                     graph, InputStream.class);
-            answer.initCause(factoryFailure != null ? factoryFailure : e);
+            if (factoryFailure != null) {
+                answer.initCause(factoryFailure);
+                answer.addSuppressed(e);
+            } else {
+                answer.initCause(e);
+            }
             throw answer;
         }
         IOHelper.copyAndCloseInput(is, stream);

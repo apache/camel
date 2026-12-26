@@ -24,6 +24,7 @@ import java.nio.charset.UnsupportedCharsetException;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
@@ -55,6 +56,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -77,6 +79,9 @@ class JaxbDataFormatErrorMessageTest {
     @BeforeEach
     void setUp() {
         camelContext = new DefaultCamelContext();
+        // the test classes run in parallel: while another one is still starting log4j, the logger has a configuration that
+        // log4j replaces later, and an appender attached to it is lost
+        await().atMost(30, TimeUnit.SECONDS).until(logger().getContext()::isStarted);
         appender = new WarnAppender();
         appender.start();
         logger().addAppender(appender);
@@ -179,6 +184,11 @@ class JaxbDataFormatErrorMessageTest {
         assertContains(cause.getMessage(), Message.class.getName(), "marshalling failed: " + cause.getCause());
         // the method is there, so the advice is not to add it
         assertFalse(cause.getMessage().contains("It needs"), cause.getMessage());
+        if (!mustBeElement) {
+            // the attempt to write the body as is failed too, and that failure must not be lost
+            assertEquals(1, cause.getSuppressed().length);
+            assertInstanceOf(NoTypeConversionAvailableException.class, cause.getSuppressed()[0]);
+        }
     }
 
     @ParameterizedTest
