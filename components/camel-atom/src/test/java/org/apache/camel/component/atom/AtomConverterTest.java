@@ -22,9 +22,11 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
 
+import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class AtomConverterTest {
@@ -55,5 +57,13 @@ class AtomConverterTest {
         // offsets without a colon, or with only an hour, are not valid ISO_DATE_TIME values
         assertThrows(ParseException.class, () -> AtomConverter.toDate("2026-01-01T10:00:00+0500"));
         assertThrows(ParseException.class, () -> AtomConverter.toDate("2026-01-01T10:00:00+05"));
+    }
+
+    @Test
+    void noGlobalStringToDateConverterIsRegistered() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.start();
+            assertNull(context.getTypeConverterRegistry().lookup(Date.class, String.class));
+        }
     }
 }
