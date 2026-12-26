@@ -1,6 +1,11 @@
 = Camel TUI
 
-*Available as of Camel 4.20*
+Camel TUI is a terminal dashboard for developing, prototyping and understanding Camel integrations. It finds the
+integrations that run on your machine and shows them in tabs: the source with inline documentation, the route
+topology, the messages as they flow through the processors, the history of an exchange step by step, and the JVM
+underneath. Deeper screens cover Kafka, SQL, memory leaks, JFR and CVE audits.
+
+Start it with `camel tui`.
 
 [NOTE]
 .Development only
@@ -11,13 +16,6 @@ It has no security and no user permissions: the developer who runs it, or an AI 
 control over the local Camel integrations -- running and stopping them, changing their source, sending messages to
 them and running commands.
 ====
-
-Camel TUI is a terminal dashboard for developing, prototyping, and understanding Camel integrations.
-With over 40 screens organized across tabs, it makes your entire integration visible -- you can browse
-your project source code with inline documentation, see your route topology, watch messages flow through
-processors, step through exchanges like scrubbing through a video timeline, inspect Kafka topics,
-run SQL queries against your DataSources, audit CVE vulnerabilities, and understand what Camel actually
-does with your routes. No more black box.
 
 image::jbang/camel-tui-overview.png[TUI Overview showing multiple routes]
 
@@ -42,7 +40,7 @@ image::jbang/camel-tui-overview.png[TUI Overview showing multiple routes]
 [source,bash]
 ----
 camel run my-route.yaml   # in one terminal
-camel tui                 # in another: auto-discovers every running integration
+camel tui                 # in another: finds every running integration
 
 camel tui .               # or open a project directory and press F10 to run it
 ----
@@ -58,44 +56,98 @@ Keyboard shortcuts are always shown in the footer bar.
 
 == Tabs Overview
 
-The TUI organizes information into tabs. Press number keys *1* through *0* to jump directly
-to any tab, or *Shift+F2* to go to a tab by name.
+The TUI organizes information into tabs. Press the number keys *1* through *0* to jump directly to a tab, or
+*Shift+F2* to go to a tab by name.
 
 [cols="1,2,5",options="header"]
 |===
-| Key | Tab | What It Shows
+| Key | Tab | What it shows
 
-| 1 | Overview | About an integration, what it does and what has happened, or all running integrations and infrastructure services. Start here.
+| 1 | Overview | About an integration, what it does and what has happened, or all running integrations and infrastructure
+services. Start here.
 | 2 | Source | File explorer and editor for your project code, with Camel checks, completion and documentation.
-| 3 | Log | Real-time application logs with search and filtering.
+| 3 | Log | The log of the integration, with search, highlights and a compact view.
 | 4 | Timeline | Per second, the errors and what each route did, and the failed, handled and slowest exchanges of a second.
-| 5 | Diagram | Visual route topology with drill-down into individual routes.
-| 6 | Routes | Route list with message counts, throughput, and processing times.
-| 7 | Endpoints | All registered endpoints with usage statistics.
+| 5 | Diagram | The architecture, the route topology and the steps of each route.
+| 6 | Routes | Route list with message counts, throughput and processing times.
+| 7 | Endpoints | All registered endpoints with usage statistics, their documentation, and the WSDL of a `cxf` endpoint.
 | 8 | Inspect | Message history and tracing -- step through exchanges processor by processor.
 | 9 | Errors | Failures with stack traces and exchange context.
-| 0 | More | 30+ additional tabs organized by category (see below).
+| 0 | More | 38 more tabs in six groups (see below).
 |===
 
-The *More* menu (key *0*) opens a popup with tabs organized into groups:
+An opened project that is not running yet has only the Overview and Source tabs (and Tests, once a Citrus test was
+run from it). The Log tab and the Overview are there for an infrastructure service.
 
-* *Routing* -- Browse Endpoints, Consumers, HTTP, Inflight, Producers, Route Controller
-* *Observability* -- Chaos, Circuit Breaker, Health, JFR, Metrics, Network Services, Exchange Events, Recovery Tasks, OpenTelemetry Spans
-* *AI* -- Semantic (definitions, expert contracts, relationships, sample evaluation, Audit and Monitoring), Ollama (listed when an Ollama server is detected)
-* *Data* -- JDBC DataSource, Kafka, Secrets, SQL Query, SQL Trace, Transform (try a mapping on a sample
-message)
-* *JVM* -- Classpath, Heap Memory Histogram, Memory Usage, Memory Leak, Process, Startup, Threads
-* *Project* -- Beans, Catalog, Configuration, CVE Audit, Maven Dependencies, Tests (listed once a Citrus test was run
-from the run options form), Type Converters, Data Type Transformers
+The tab headers have badges with live counts: the number of running integrations on Overview, the routes on Routes,
+the endpoints on Endpoints, the kept exchanges on Inspect (`(*)` while tracing), the errors on Errors (in red), and
+the open circuit breakers on More (`(1 OPEN)`, in red).
 
-Tabs appear dynamically based on what the integration uses. For example, the Kafka tab appears
-when a Kafka component is in use, SQL tabs when a DataSource is present, Chaos when the integration has
-xref:next@components:others:chaos.adoc[camel-chaos] (`camel run --chaos`), Circuit Breaker when
-resilience4j is in use, Spans when OpenTelemetry is enabled, and JFR when `camel-jfr` is on the
-classpath. The TUI adapts to show only what's relevant to your integration.
+=== The More tabs
 
-Tab badges show live counts -- the Errors tab shows a red badge when errors exist
-and Routes shows the route count.
+Key *0* opens the *More* menu, a popup with the other tabs in six groups. Press the highlighted letter of a tab to open
+it; when several tabs share a letter, pressing it again moves to the next one, and *Enter* opens the selected tab.
+*Up*/*Down* move one entry, *PgUp*/*PgDn* to the previous or next group, and *Esc* closes the menu.
+
+A tab is listed only when the selected integration has what it shows:
+
+[cols="2,3,5",options="header"]
+|===
+| Group | Tab | Listed when
+
+.6+| Routing
+| Browse Endpoints | the integration has a browsable endpoint, such as `seda`
+| Consumers | always
+| HTTP | the integration has HTTP endpoints (needs the `platform-http` dev console)
+| Inflight | always
+| Producers | the integration has producers
+| Route Controller | the integration runs the supervising route controller
+
+.9+| Observability
+| Chaos | the integration runs with xref:next@components:others:chaos.adoc[camel-chaos] (`camel run --chaos`)
+| Circuit Breaker | camel-resilience4j or camel-microprofile-fault-tolerance is in use
+| Health | always
+| Metrics | camel-micrometer is in use
+| Network Services | the integration talks to the network (HTTP listeners, Kafka, databases...)
+| Exchange Events | always
+| Recovery Tasks | a component has a recovery task running, such as a reconnect
+| OTel Spans | OpenTelemetry is in use
+| JFR | camel-jfr is in use (`camel run --jfr`)
+
+.2+| AI
+| Semantic | the integration publishes the semantic metadata of the
+xref:next@components:languages:semantic-language.adoc[Semantic language]
+| Ollama | an Ollama server answers on this machine
+
+.6+| Data
+| JDBC DataSource | the integration has a `DataSource`
+| Kafka | camel-kafka is in use
+| Secrets | the integration reads secrets from a vault (AWS, Azure, GCP, HashiCorp, IBM, Kubernetes)
+| SQL Query | the integration has a `DataSource`
+| SQL Trace | the integration has a `DataSource`
+| Transform | always, also without an integration
+
+.7+| JVM
+| Classpath | always
+| Heap Memory Histogram | always
+| Memory Usage | always
+| Memory Leak | always
+| Process | always
+| Startup | always
+| Threads | always
+
+.8+| Project
+| Beans | always
+| Catalog | always
+| Configuration | always
+| CVE Audit | always
+| Maven Dependencies | always
+| Tests | a Citrus test was run from the run options form
+| Type Converters | always
+| Transformers | the integration has data type transformers
+|===
+
+See xref:camel-jbang-tui-observe.adoc[Observing Integrations] for what each tab shows, and its keys.
 
 Two panels can be opened on top of any tab: *F6* opens an xref:camel-jbang-tui-settings.adoc#_embedded_shell_f6[embedded shell]
 for running `camel` commands, and *F8* opens the xref:camel-jbang-tui-ai.adoc[AI panel] for asking
@@ -113,16 +165,17 @@ connecting Spring Boot and Quarkus applications
 | xref:camel-jbang-tui-source-editor.adoc[Source Editor] | Reading and writing routes: checks as you type, quick fixes,
 fix with AI, completion, quick documentation, navigation, live run data
 | xref:camel-jbang-tui-diagram.adoc[Diagram] | The architecture, topology and route views, external endpoints, metrics
-| xref:camel-jbang-tui-observe.adoc[Observing Integrations] | Timeline, message history, errors, spans, process, HTTP
-probe, CVE audit, Kafka, SQL, memory leaks, JFR, catalog
+| xref:camel-jbang-tui-observe.adoc[Observing Integrations] | About, log, timeline, message history, errors, routes and
+endpoints, spans, HTTP probe, health, chaos, CVE audit, Kafka, SQL, memory leaks, JFR, catalog, the other More tabs, and
+the keys of each tab
 | xref:camel-jbang-tui-ai-ways.adoc[Ways to Use AI] | The AI panel, a coding agent over ACP, your agent over MCP, and
 `camel mcp`, side by side with a diagram
 | xref:camel-jbang-tui-ai.adoc[AI Panel] | AI providers, slash commands, project overview, AI log
 | xref:camel-jbang-tui-local-models.adoc[Local Models] | Ollama and OpenAI-compatible servers, the tool set for local
 models, what a question costs, the Ollama tab
 | xref:camel-jbang-tui-ai-agents.adoc[AI Agents] | MCP and ACP: what an AI agent can see and do, edits you confirm
-| xref:camel-jbang-tui-settings.adoc[Actions, Settings and Themes] | The actions menu, embedded shell, themes, settings,
-browser access
+| xref:camel-jbang-tui-settings.adoc[Actions, Settings and Themes] | The actions menu, sending a test message, the
+doctor, embedded shell, themes, settings, browser access
 | xref:camel-jbang-tui-recording.adoc[Screenshots and Demo Recordings] | Screenshots, presenting, recording a demo from
 a tape and converting it to a GIF
 |===
@@ -135,19 +188,47 @@ a tape and converting it to a GIF
 |===
 | Key | Action
 
-| *1* - *0* | Jump to tab by number
+| *1* - *0* | Jump to a tab by number (*0* opens the More menu)
 | *Shift+F2* | Go to a tab by name
-| *F1* / *?* | Context-sensitive help (toggle)
-| *F2* | Actions menu (screenshots and recordings are under *Screen...*)
-| *F3* | Switch between integrations (when multiple running)
+| *F1* / *?* | Context-sensitive help of the tab (toggle)
+| *F2* | Actions menu (screenshots and recordings are under *Screen...*), see
+xref:camel-jbang-tui-settings.adoc#_actions_menu_f2[Actions Menu]
+| *F3* | Switch between integrations (when more than one runs)
 | *Ctrl+F* | Browse the selected integration's source files (the Overview tab also has plain *f*)
 | *Ctrl+L* | Pin the log below the other tabs; press again to change its height, until it is unpinned
 | *F6* / *Shift+F6* | Toggle the embedded shell panel / cycle its height
-| *F8* / *Shift+F8* | Toggle the AI prompt panel / cycle its height
-| *F10* | Run menu (run, stop, restart, kill)
-| *Ctrl+C* / *Q* / *F2* → Quit | Quit
-| *Esc* | Close popup / go back / return to Overview
+| *F8* / *Shift+F8* | Toggle the AI prompt panel / cycle its height (while the panel is open; on a tab, *Shift+F8*
+is fix or explain with AI)
+| *F10* | Run menu of the selected integration, see <<_run_menu_f10,Run Menu>>
+| *q* / *F2* → Quit | Quit, after a confirmation (see the *Confirm Actions* setting)
+| *Ctrl+C* | Quit at once
+| *Esc* | Close the popup, go back, or return to the Overview tab
 |===
+
+The keys of each tab are in the help of the tab (*F1*), and on the pages of the tabs:
+xref:camel-jbang-tui-source-editor.adoc#_keyboard_shortcuts[Source],
+xref:camel-jbang-tui-diagram.adoc#_keyboard_shortcuts[Diagram], and
+xref:camel-jbang-tui-observe.adoc#_keyboard_shortcuts[the other tabs].
+
+=== Run Menu (F10)
+
+*F10* opens a menu of what can be done with the selected integration or service. It lists only the entries that
+apply:
+
+[cols="2,5",options="header"]
+|===
+| Entry | What it does
+
+| Run | Runs an opened project that is not running yet.
+| Close Project | Closes an opened project that is not running.
+| Stop Routes / Start Routes | Stops all routes of the integration, or starts them again when none runs.
+| Restart | Restarts the integration.
+| Stop | Stops the integration or infrastructure service.
+| Kill | Kills the process.
+| Stop All | Stops all running integrations, all infrastructure services, or both (*Space* picks, *Enter* stops).
+|===
+
+Restart, Stop, Kill and Stop All ask first, unless the *Confirm Actions* setting is off.
 
 === Text Fields
 
@@ -170,10 +251,6 @@ Kitty, Ghostty, WezTerm, foot and iTerm2 support. It lets the terminal report ke
 without the protocol ignores the request, and the keys that need it have an alternative (*Ctrl+W* for *Ctrl+Backspace*,
 *Ctrl+N* for *Shift+Enter* in the AI prompt).
 
-=== Source Tab
-
-See the xref:camel-jbang-tui-source-editor.adoc#_keyboard_shortcuts[keyboard shortcuts] of the Source Editor.
-
 == Pattern Recipe Browser
 
 Open *F2* and choose *Browse Recipes...* to browse the curated integration-pattern recipes shipped in Camel Catalog.
@@ -194,11 +271,14 @@ components and EIPs, recommended options, pitfalls, YAML route, transport varian
 | Option | Description | Default
 
 | `[name\|pid\|directory]`
-| Name, PID, or directory path of a Camel integration. When a directory is given, the TUI opens it as a project in the Source tab -- you can browse the source code and run it with *F10*. When omitted, the TUI auto-discovers running integrations.
+| Name or PID of a running Camel integration to select, or the path of a directory. A directory opens as a project in
+the Source tab -- you can browse the source code and run it with *F10*. When omitted, the TUI finds all running
+integrations.
 |
 
 | `--mcp`
-| Enable the embedded MCP server for AI agent access to the TUI.
+| Enable the embedded MCP server for AI agent access to the TUI. See
+xref:camel-jbang-tui-ai-agents.adoc#_enabling_mcp[Enabling MCP].
 | `false`
 
 | `--mcp-port`
@@ -218,7 +298,9 @@ components and EIPs, recommended options, pitfalls, YAML route, transport varian
 | `100`
 
 | `--theme`
-| Color theme for this session (e.g., `dark`, `tokyo-night`, `dracula`). See xref:camel-jbang-tui-settings.adoc#_theme[Theme] for the full list of 21 themes. Overrides the persisted `camel.tui.theme` preference when set.
+| Color theme for this session, such as `dark`, `tokyo-night` or `catppuccin-latte`: one of the 21 themes listed in
+xref:camel-jbang-tui-settings.adoc#_theme[Theme]. An unknown name is refused. Overrides the saved `camel.tui.theme`
+setting for this session.
 |
 
 | `--panel-theme`
@@ -229,8 +311,9 @@ components and EIPs, recommended options, pitfalls, YAML route, transport varian
 | Start with the default settings, as a new user sees the TUI: the saved `camel.tui.*` settings are not read, and what you change lasts for the session only. See xref:camel-jbang-tui-settings.adoc#_settings[Settings].
 | `false`
 
-| `--record`
-| Play a `.tape` file in the TUI and record it to an Asciinema `.cast` file. See xref:camel-jbang-tui-recording.adoc#_scripted_recording[Scripted Recording] for the tape commands.
+| `--record=<file>`
+| Play a `.tape` file in the TUI and record it to an Asciinema `.cast` file next to it. Cannot be combined with
+`--web`. See xref:camel-jbang-tui-recording.adoc#_scripted_recording[Scripted Recording] for the tape commands.
 |
 
 | `--record-size`
