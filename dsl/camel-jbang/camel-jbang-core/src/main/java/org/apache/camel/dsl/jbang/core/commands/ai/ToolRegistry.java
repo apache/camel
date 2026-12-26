@@ -1293,11 +1293,12 @@ public final class ToolRegistry {
                                        + "Call it without arguments for the whole ladder, with level for one group.")
                 .param("filter", "string", EXAMPLE_FILTER_DESC, false)
                 .param("level", "string", EXAMPLE_LEVEL_DESC, false)
-                .param("limit", "integer", "Maximum number of examples to return (default: 50)", false)
+                .param("limit", "integer", "Maximum number of examples to return (default: all)", false)
                 .executor((ctx, args) -> {
                     String filter = args.get("filter");
                     String level = args.get("level");
-                    int limit = ToolLimits.limit("limit", args.get("limit"), 50);
+                    // no cap by default: without arguments the answer is the whole ladder, which grows with each sync
+                    int limit = ToolLimits.limit("limit", args.get("limit"), Integer.MAX_VALUE);
                     List<JsonObject> catalog2 = ExampleHelper.loadCatalog();
                     if (level != null && !level.isBlank()) {
                         List<String> levels = new ArrayList<>(ExampleHelper.groupByLevel(catalog2).keySet());
