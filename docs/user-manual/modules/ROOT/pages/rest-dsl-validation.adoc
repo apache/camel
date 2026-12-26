@@ -73,7 +73,8 @@ YAML::
     path: "/users"
     post:
       - path: "/lives"
-        to: "direct:users-lives"
+        to:
+          uri: "direct:users-lives"
         type: "com.foo.UserPojo"
         outType: "com.foo.CountryPojo"
 - route:
@@ -117,7 +118,7 @@ the HTTP error code to 400. This is important, as that tells rest-dsl
 that this is a custom error message, and the message should not use the
 output pojo binding (e.g., would otherwise bind to `_CountryPojo_`).
 
-=== Catching JsonParserException and returning a custom error message
+=== Catching JsonParseException and returning a custom error message
 
 You can return a custom message as-is (see previous section).
 So we can leverage this with Camel error handler to
@@ -240,9 +241,11 @@ YAML::
     path: "/customers/"
     get:
       - path: "/{id}"
-        to: "direct:customerDetail"
+        to:
+          uri: "direct:customerDetail"
       - path: "/{id}/orders"
-        to: "direct:customerOrders"
+        to:
+          uri: "direct:customerOrders"
         param:
           - name: "verbose"
             type: "query"
@@ -250,7 +253,8 @@ YAML::
             description: "Verbose order details"
     post:
       - path: "/neworder"
-        to: "direct:customerNewOrder"
+        to:
+          uri: "direct:customerNewOrder"
 ----
 ====
 
@@ -259,8 +263,7 @@ header on the incoming Camel `Message`. So if the call
 to `/customers/id/orders` do not include a query parameter with
 key `verbose` then Camel will now include a header with key `verbose`
 and the value `false` because it was declared as the default value. This
-functionality is only applicable for query parameters.
-Request headers may also be defaulted in the same way.
+applies to query and header parameters.
 
 [tabs]
 ====
@@ -304,9 +307,11 @@ YAML::
     path: "/customers/"
     get:
       - path: "/{id}"
-        to: "direct:customerDetail"
+        to:
+          uri: "direct:customerDetail"
       - path: "/{id}/orders"
-        to: "direct:customerOrders"
+        to:
+          uri: "direct:customerOrders"
         param:
           - name: "indicator"
             type: "header"
@@ -314,7 +319,8 @@ YAML::
             description: "Feature Enabled Indicator"
     post:
       - path: "/neworder"
-        to: "direct:customerNewOrder"
+        to:
+          uri: "direct:customerNewOrder"
 ----
 ====
 
@@ -327,7 +333,7 @@ The validation checks for the following:
 - Accept header matches what the Rest DSL produces. (Returns HTTP Status 406)
 - Missing required data (query parameters, HTTP headers, body). (Returns HTTP Status 400)
 - Checking if query parameters or HTTP headers has not-allowed values. (Returns HTTP Status 400)
-- Parsing error of the message body (JSON, XML or Auto binding mode must be enabled). (Returns HTTP Status 400)
+- Parsing error of the message body, when the Content-Type is JSON. (Returns HTTP Status 400)
 
 If the validation fails, then Rest DSL will return a response with an HTTP error code.
 
@@ -419,18 +425,20 @@ YAML::
 
 The validator is pluggable and Camel provides a default implementation out of the box.
 
-However, the `camel-openapi-validator` uses the third party https://bitbucket.org/atlassian/swagger-request-validator/src/master/[Atlassian Swagger Request Validator]
+For the xref:rest-dsl-openapi.adoc[contract-first] Rest DSL, the xref:components:others:openapi-validator.adoc[OpenAPI Validator]
+(`camel-openapi-validator`) uses the third party https://bitbucket.org/atlassian/swagger-request-validator/src/master/[Atlassian Swagger Request Validator]
 library instead for client request validator. This library is a more extensive validator than
 the default validator from `camel-core`, such as being able to validate the payload
-is structured according to the OpenAPI specification.
+is structured according to the OpenAPI specification. It only validates contract-first Rest DSL: as it replaces the
+default validator, adding it turns off the validation of code-first Rest DSL.
 
-In **Camel 4.13** we added a _response validator_ as well which is intended more as development assistance
+Camel has a _response validator_ as well, which you turn on with `clientResponseValidation`. It is intended more as development assistance
 that you can enable while building your Camel integrations, and help ensure what Camel is sending back
 to the HTTP client is valid. The response validator checks for the following:
 
 - Status-code and Content-Type matches Rest DSL response messages.
-- Check whether expected headers is included according to the Rest DSL repose message headers.
-- If the response body is JSon then check whether its valid JSon.
+- Check whether expected headers are included according to the Rest DSL response message headers.
+- If the response body is JSON then check whether it is valid JSON.
 
 If any error is detected the HTTP Status 500 is returned.
 

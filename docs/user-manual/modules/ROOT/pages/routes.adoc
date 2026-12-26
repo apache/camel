@@ -46,7 +46,7 @@ YAML::
 
 == Naming routes
 
-You can assign names to your routes in Java DSL using `routeId`:
+You can assign names to your routes using the route id (`routeId` in Java DSL):
 
 [tabs]
 ====
@@ -124,11 +124,11 @@ YAML::
       uri: ftp:myserver/folder
       steps:
         - to:
-            uri: activemq:cheese
+            uri: activemq:queue:cheese
 ----
 ====
 
-A note (requires **Camel 4.16** onwards) on the other hand is like a _code comments_ for developers or some other kind of information you
+A note on the other hand is like a _code comments_ for developers or some other kind of information you
 want to keep. Both the notes and descriptions has no impact at runtime but are read-only information.
 
 [tabs]
@@ -164,7 +164,7 @@ YAML::
       uri: ftp:myserver/folder
       steps:
         - to:
-            uri: activemq:cheese
+            uri: activemq:queue:cheese
 ----
 ====
 
@@ -187,7 +187,7 @@ RouteBuilder builder = new RouteBuilder() {
 };
 ----
 
-The code above is an anonymous class, and its more common to create your own class when using Java DSL for example we
+The code above is an anonymous class, and it's more common to create your own class when using Java DSL for example we
 can create a class called `MyRoute` which then implements the route as follows:
 
 ._Java-only: named RouteBuilder class_
@@ -214,7 +214,7 @@ We refer to this way of writing route as using the xref:manual::java-dsl.adoc[Ja
 The routes can be included or not according to the result of a test. You can express the condition for the tests using the simple language.
 Camel evaluates this condition only once during the initialization phase.
 
-NOTE: When a route is not included due to precondition, then the route is skipped by Camel, and its not possible to include the router later during runtime.
+NOTE: When a route is not included due to precondition, then the route is skipped by Camel, and it's not possible to include the route later during runtime.
 If you want to include the route, but not start the route, then you can set `autoStartup=false` on the route. Which allows to start the route later during runtime.
 
 Here's an example that includes the route only if the parameter `format` has been set to `xml`:
