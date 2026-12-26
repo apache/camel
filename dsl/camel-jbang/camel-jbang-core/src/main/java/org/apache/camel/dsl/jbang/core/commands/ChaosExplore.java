@@ -34,6 +34,7 @@ import org.apache.camel.dsl.jbang.core.common.ActionClient;
 import org.apache.camel.dsl.jbang.core.common.ActionClient.ActionResult;
 import org.apache.camel.dsl.jbang.core.common.ChaosExperimentRun;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
+import org.apache.camel.dsl.jbang.core.common.InfraServices;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder.CamelProcess;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
@@ -194,7 +195,9 @@ public class ChaosExplore extends CamelCommand {
     /** camel ask, with the playbook as its question, for the integration. */
     Ask ask(CamelProcess process, String integration) {
         Ask ask = getMain().command(new Ask());
-        ask.question = List.of(ChaosExplorePlaybook.text(ChaosExplorePlaybook.ASK, integration, budget, focus, true));
+        // the services camel infra runs, whose containers the AI may pause or stop (CAMEL-26806)
+        ask.question = List.of(ChaosExplorePlaybook.text(ChaosExplorePlaybook.ASK, integration, budget, focus, true,
+                InfraServices.running().stream().map(InfraServices.Service::name).distinct().toList()));
         ask.nameOrPid = Long.toString(process.pid());
         ask.url = url;
         ask.apiType = apiType;

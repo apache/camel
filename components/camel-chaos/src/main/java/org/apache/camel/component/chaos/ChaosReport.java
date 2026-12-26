@@ -656,33 +656,34 @@ public final class ChaosReport {
     private static String lifecycleText(RuleEntry r) {
         ChaosLifecycle.Fault.Reading l = r.lifecycle;
         // the words of what was done to the route (a remove that failed after the stop left it stopped)
-        Action a = l.action();
-        String route = "route " + r.lifecycleRoute;
-        String down = a.done + " " + route + " at +" + ChaosRuleParser.printTime(l.downAt());
+        ChaosRule.Words a = l.action().words(r.rule.target);
+        // what it takes down: a route, or a service of camel infra (CAMEL-26806)
+        String route = (r.rule.target == ChaosRule.Target.SERVICE ? "service " : "route ") + r.lifecycleRoute;
+        String down = a.done() + " " + route + " at +" + ChaosRuleParser.printTime(l.downAt());
         int repeat = r.rule.repeat;
         // with repeat=: which round the times are of
         String round = repeat > 1 && l.round() > 0 ? "round " + l.round() + " of " + repeat + ": " : "";
         String text = switch (l.state()) {
             case PENDING -> l.round() > 0
-                    ? down + ", " + a.back + " at +" + ChaosRuleParser.printTime(l.backAt()) + " (down "
+                    ? down + ", " + a.back() + " at +" + ChaosRuleParser.printTime(l.backAt()) + " (down "
                       + ChaosRuleParser.printTime(l.backAt() - l.downAt()) + "); round " + (l.round() + 1) + " in "
                       + ChaosRuleParser.printTime(Math.max(0, l.actsIn()))
-                    : "pending: " + a.key + " " + route + " for " + ChaosRuleParser.printTime(r.duration)
+                    : "pending: " + a.key() + " " + route + " for " + ChaosRuleParser.printTime(r.duration)
                       + (repeat > 1 ? ", " + repeat + " times every " + ChaosRuleParser.printTime(r.rule.repeatEvery) : "")
                       + (l.actsIn() >= 0
                               ? " in " + ChaosRuleParser.printTime(l.actsIn()) : " when the context has started");
-            case ACTING -> a.key + " " + route + ": in progress";
+            case ACTING -> a.key() + " " + route + ": in progress";
             case DOWN -> down + ", " + (l.endedEarly()
-                    ? a.comeback + " now, as the rule was removed"
-                    : a.comeback + " in " + ChaosRuleParser.printTime(l.backIn()))
+                    ? a.comeback() + " now, as the rule was removed"
+                    : a.comeback() + " in " + ChaosRuleParser.printTime(l.backIn()))
                          + (l.reason() != null ? "; " + l.reason() : "");
-            case COMING_BACK -> down + ", " + a.comeback + ": in progress";
-            case BACK -> down + ", " + a.back + " at +" + ChaosRuleParser.printTime(l.backAt()) + " (down "
+            case COMING_BACK -> down + ", " + a.comeback() + ": in progress";
+            case BACK -> down + ", " + a.back() + " at +" + ChaosRuleParser.printTime(l.backAt()) + " (down "
                          + ChaosRuleParser.printTime(l.backAt() - l.downAt())
                          + (l.endedEarly() ? ", back early as the rule was removed)" : ")")
                          + (l.reason() != null ? "; " + l.reason() : "");
             case SKIPPED -> "did nothing: " + l.reason();
-            case LEFT -> down + ", not " + a.back + " at +" + ChaosRuleParser.printTime(l.backAt()) + ": " + l.reason();
+            case LEFT -> down + ", not " + a.back() + " at +" + ChaosRuleParser.printTime(l.backAt()) + ": " + l.reason();
             case FAILED -> (l.acted() ? down + ", " : "") + l.reason()
                            + (l.backAt() >= 0 ? " (at +" + ChaosRuleParser.printTime(l.backAt()) + ")" : "");
             case CANCELLED -> (l.acted() ? down + ", " : "") + "cancelled: " + l.reason();
@@ -700,7 +701,8 @@ public final class ChaosReport {
         ((JsonObject) jo.get("fired")).put("lifecycle", l.round());
         JsonObject lj = new JsonObject();
         lj.put("action", r.action.key);
-        lj.put("route", r.lifecycleRoute);
+        // the route it takes down, or the service of camel infra (CAMEL-26806)
+        lj.put(r.rule.target == ChaosRule.Target.SERVICE ? "service" : "route", r.lifecycleRoute);
         lj.put("duration", r.duration);
         lj.put("state", l.state().key);
         if (r.rule.repeat > 1) {

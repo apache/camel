@@ -214,12 +214,21 @@ final class ChaosRuleParser {
                 }
             }
             throw new IllegalArgumentException(
-                    "a rule needs a target: route=<id>, endpoint=<uri>, component=<name> or step=<id>"
+                    "a rule needs a target: route=<id>, endpoint=<uri>, component=<name>, step=<id> or"
+                                               + " service=<name>"
                                                + (unknown != null ? " (" + unknown + "= is not a target)" : ""));
         }
         if (b.fault == null) {
             throw new IllegalArgumentException(
                     "a rule needs a fault: error, delay, drop, corrupt, duplicate, stall or lifecycle");
+        }
+        if (b.target == Target.SERVICE && b.fault != Fault.LIFECYCLE) {
+            // the messages of a service are faulted at the endpoints that use it
+            throw new IllegalArgumentException(
+                    "service=" + b.pattern + " takes the fault stall or lifecycle, which pause or stop its container"
+                                               + " and bring it back after the duration; the fault " + b.fault.key
+                                               + " acts on messages, so put it on the endpoints that use the service,"
+                                               + " such as component=" + b.pattern + " " + b.fault.key);
         }
         if (b.target == Target.COMPONENT && b.pattern.indexOf(':') >= 0) {
             // matched against the scheme only, so a pattern with a colon would never match
@@ -602,14 +611,18 @@ final class ChaosRuleParser {
         }
         // at, rate and until are rejected above
         checkKeys(params, faultKeys(Fault.LIFECYCLE, b.stall), word, optionKeys(Fault.LIFECYCLE));
-        if (b.target != Target.ROUTE) {
+        if (b.target != Target.ROUTE && b.target != Target.SERVICE) {
             throw new IllegalArgumentException(
-                    "the fault " + word + " acts on a route, so it takes only a route=<id> target, not " + b.target.key
-                                               + "=");
+                    "the fault " + word + " acts on a route or a camel infra service, so it takes a route=<id> or a"
+                                               + " service=<name> target, not " + b.target.key + "=");
         }
         if (b.pattern.indexOf('*') >= 0) {
             throw new IllegalArgumentException(
-                    "the fault " + word + " acts on one route, so route= needs the id of the route, not a pattern");
+                    b.target == Target.SERVICE
+                            ? "the fault " + word + " acts on one service, so service= needs its name, as camel infra"
+                              + " runs it (such as service=kafka), not a pattern"
+                            : "the fault " + word
+                              + " acts on one route, so route= needs the id of the route, not a pattern");
         }
         if (b.stall) {
             b.action = Action.SUSPEND;
@@ -628,12 +641,20 @@ final class ChaosRuleParser {
                 throw new IllegalArgumentException(
                         "unknown action=" + action + " (the actions are suspend, stop and remove)");
             }
+            if (b.target == Target.SERVICE && b.action == Action.REMOVE) {
+                // a removed container would take the data of the service with it (topics, offsets, queues)
+                throw new IllegalArgumentException(
+                        "action=remove does not apply to service=" + b.pattern + ": removing its container would lose"
+                                                   + " its data; use action=stop (stopped and started again, with its"
+                                                   + " data) or stall (paused)");
+            }
         }
         String duration = params.get("duration");
         if (duration == null) {
             throw new IllegalArgumentException(
-                    "the fault " + word + " needs duration=<time>, how long the route stays " + b.action.done
-                                               + ", such as duration=20s");
+                    "the fault " + word + " needs duration=<time>, how long the "
+                                               + (b.target == Target.SERVICE ? "service" : "route") + " stays "
+                                               + b.action.words(b.target).done() + ", such as duration=20s");
         }
         b.duration = duration("duration", duration);
         checkMax("duration", duration, b.duration, maxDuration);
@@ -662,8 +683,10 @@ final class ChaosRuleParser {
         if (every == null) {
             if (b.repeat > 1) {
                 throw new IllegalArgumentException(
-                        "repeat=" + repeat + " needs every=<time>, the time from one " + b.action.key
-                                                   + " of the route to the next, such as every=1m");
+                        "repeat=" + repeat + " needs every=<time>, the time from one "
+                                                   + b.action.words(b.target).key() + " of the "
+                                                   + (b.target == Target.SERVICE ? "service" : "route")
+                                                   + " to the next, such as every=1m");
             }
             return;
         }
@@ -671,7 +694,8 @@ final class ChaosRuleParser {
         if (b.repeatEvery <= b.duration) {
             throw new IllegalArgumentException(
                     "every=" + every + " must be longer than duration=" + printTime(b.duration)
-                                               + ", so the route is back before the fault " + word + " acts again");
+                                               + ", so the " + (b.target == Target.SERVICE ? "service" : "route")
+                                               + " is back before the fault " + word + " acts again");
         }
         long total = (b.repeat - 1) * b.repeatEvery + b.duration;
         if (total > maxDuration) {
@@ -820,6 +844,10 @@ final class ChaosRuleParser {
             // error and delay act at the first step of the route, inside its error handler
             case ROUTE -> answer.put(Hook.ENTRY, EnumSet.of(Fault.ERROR, Fault.DELAY, Fault.CORRUPT));
             case STEP -> answer.put(Hook.STEP, EnumSet.of(Fault.ERROR, Fault.DELAY));
+            // stall and lifecycle act on the service, at no hook
+            case SERVICE -> {
+                // no hook
+            }
             default -> throw new IllegalStateException("Unknown target " + target);
         }
         return answer;
@@ -1153,7 +1181,9 @@ final class ChaosRuleParser {
             String word = b.stall ? "stall" : "lifecycle";
             throw new IllegalArgumentException(
                     "in= narrows the sends and steps of a rule to a route, but the fault " + word
-                                               + " acts on the route of its route=<id>");
+                                               + (b.target == Target.SERVICE
+                                                       ? " acts on the service of its service=<name>"
+                                                       : " acts on the route of its route=<id>"));
         }
         if (b.target == Target.ROUTE) {
             throw new IllegalArgumentException(

@@ -33,6 +33,7 @@ import org.apache.camel.NamedNode;
 import org.apache.camel.Route;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.component.chaos.ChaosRule.Action;
+import org.apache.camel.component.chaos.ChaosRule.Target;
 import org.apache.camel.model.Model;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.spi.RouteController;
@@ -62,6 +63,8 @@ final class ChaosLifecycle {
     private static final Logger LOG = LoggerFactory.getLogger(ChaosLifecycle.class);
 
     private final CamelContext camelContext;
+    // the containers of the camel infra services, for the service= target (CAMEL-26806)
+    private volatile ChaosServices services = new ChaosServices();
 
     // guarded by this: whether the context has started (rules act only then), the executor, the faults in progress
     private boolean started;
@@ -75,6 +78,15 @@ final class ChaosLifecycle {
 
     ChaosLifecycle(CamelContext camelContext) {
         this.camelContext = camelContext;
+    }
+
+    ChaosServices services() {
+        return services;
+    }
+
+    // for the tests
+    void services(ChaosServices services) {
+        this.services = services;
     }
 
     /** The context has started: the lifecycle rules that wait for it act now. */
@@ -128,6 +140,10 @@ final class ChaosLifecycle {
             holders.clear();
         }
         for (Fault fault : faults) {
+            if (fault.rule.target == Target.SERVICE) {
+                // a service is not the integration's: it is not left paused or stopped when the integration stops
+                comebackService(fault, "brought back as the CamelContext stopped");
+            }
             fault.contextStopping();
         }
         if (ex != null) {
@@ -158,16 +174,21 @@ final class ChaosLifecycle {
             active.add(fault);
         } else {
             active.remove(fault);
-            holders.remove(fault.rule.pattern, fault);
+            holders.remove(holderKey(fault.rule), fault);
         }
     }
 
     private synchronized void hold(Fault fault) {
-        holders.put(fault.rule.pattern, fault);
+        holders.put(holderKey(fault.rule), fault);
     }
 
     private synchronized void release(Fault fault) {
-        holders.remove(fault.rule.pattern, fault);
+        holders.remove(holderKey(fault.rule), fault);
+    }
+
+    // the key of what a fault holds down: the route id, or the service, which may have the name of a route
+    private static String holderKey(ChaosRule rule) {
+        return rule.target == Target.SERVICE ? "service:" + rule.pattern : rule.pattern;
     }
 
     private synchronized Fault holder(String routeId) {
@@ -224,6 +245,10 @@ final class ChaosLifecycle {
     /** Takes the route of the rule down: runs on the executor. */
     private void act(Fault fault) {
         ChaosRule rule = fault.rule;
+        if (rule.target == Target.SERVICE) {
+            actService(fault);
+            return;
+        }
         synchronized (fault) {
             if (fault.state != FaultState.PENDING) {
                 return;
@@ -345,6 +370,10 @@ final class ChaosLifecycle {
     /** Brings the route of the rule back: runs on the executor. */
     private void comeback(Fault fault) {
         ChaosRule rule = fault.rule;
+        if (rule.target == Target.SERVICE) {
+            comebackService(fault, null);
+            return;
+        }
         synchronized (fault) {
             if (fault.state != FaultState.DOWN) {
                 return;
@@ -409,6 +438,156 @@ final class ChaosLifecycle {
         }
     }
 
+    /**
+     * Takes the service of the rule down: pauses its container (stall, action=suspend) or stops it (action=stop). Runs
+     * on the executor. As for a route, chaos only brings back what it took down: a container that does not run when the
+     * rule acts is left alone.
+     */
+    private void actService(Fault fault) {
+        ChaosRule rule = fault.rule;
+        synchronized (fault) {
+            if (fault.state != FaultState.PENDING) {
+                return;
+            }
+            fault.state = FaultState.ACTING;
+        }
+        String service = rule.pattern;
+        ChaosRule.Words words = rule.action.words(Target.SERVICE);
+        ChaosServices control = services;
+        ChaosServices.Container container = control.find(service);
+        String skip = null;
+        Exception failure = null;
+        if (container == null) {
+            skip = control.whyNot(service);
+            if (skip == null) {
+                skip = "camel infra runs no service " + service;
+            }
+        } else {
+            rule.matched();
+            try {
+                String state = control.state(container);
+                if (!ChaosServices.RUNNING.equals(state)) {
+                    Fault holder = holder("service:" + service);
+                    skip = "the container of service " + service + " was " + state
+                           + (holder != null && holder != fault ? " by chaos rule " + holder.rule.id : "");
+                } else if (rule.action == Action.STOP) {
+                    control.stop(container);
+                } else {
+                    control.pause(container);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                failure = e;
+            } catch (Exception e) {
+                failure = e;
+            }
+        }
+        long now = TimeSource.currentTimeMillis();
+        boolean undo = false;
+        synchronized (fault) {
+            if (skip != null) {
+                rule.skipped(skip);
+                LOG.info("Chaos rule {} did nothing: {}", rule.id, skip);
+                fault.finish(FaultState.SKIPPED, null, skip);
+                return;
+            }
+            if (failure != null) {
+                String failed = "could not " + words.key() + " service " + service + ": " + message(failure);
+                LOG.warn("Chaos rule {}: {}", rule.id, failed);
+                fault.finish(FaultState.FAILED, null, failed);
+                return;
+            }
+            fault.state = FaultState.DOWN;
+            fault.downAt = now;
+            fault.round++;
+            rule.firedLifecycle(null, now);
+            fault.container = container;
+            fault.comebackAs = rule.action;
+            hold(fault);
+            LOG.info("Chaos rule {} {} service {} (container {}) for {}", rule.id, words.done(), service, container.id(),
+                    ChaosRuleParser.printTime(rule.duration));
+            if (fault.endRequested) {
+                // the rule was removed while it acted
+                fault.endedEarly = true;
+            }
+            if (isContextStopping()) {
+                // the context began to stop while the container went down: it comes back now, not on the executor
+                undo = true;
+            } else {
+                fault.scheduleComeback(fault.endedEarly ? 0 : rule.duration);
+            }
+        }
+        if (undo) {
+            comebackService(fault, "brought back as the CamelContext stopped");
+        }
+    }
+
+    /**
+     * Brings the service of the rule back: unpauses or starts its container, unless someone changed it meanwhile. Runs
+     * on the executor, and when the context stops (a service is not left down then).
+     *
+     * @param note why it comes back now, when not after its duration, or null
+     */
+    private void comebackService(Fault fault, String note) {
+        ChaosRule rule = fault.rule;
+        synchronized (fault) {
+            if (fault.state != FaultState.DOWN) {
+                return;
+            }
+            fault.state = FaultState.COMING_BACK;
+            if (fault.task != null) {
+                // the comeback that was scheduled, when it comes back early
+                fault.task.cancel(false);
+            }
+        }
+        String service = rule.pattern;
+        Action action = fault.comebackAs;
+        ChaosRule.Words words = action.words(Target.SERVICE);
+        ChaosServices.Container container = fault.container;
+        String left = null;
+        Exception failure = null;
+        try {
+            String state = services.state(container);
+            String expected = action == Action.STOP ? ChaosServices.EXITED : ChaosServices.PAUSED;
+            if (!expected.equals(state)) {
+                left = "the container of service " + service + " is " + state + " now";
+            } else if (action == Action.STOP) {
+                services.start(container);
+            } else {
+                services.unpause(container);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            failure = e;
+        } catch (Exception e) {
+            failure = e;
+        }
+        long now = TimeSource.currentTimeMillis();
+        String reason = note != null ? note : fault.reason;
+        synchronized (fault) {
+            if (left != null) {
+                LOG.info("Chaos rule {} did not {} service {}: {}, so chaos left it", rule.id, words.comeback(), service,
+                        left);
+                fault.finish(FaultState.LEFT, now, left + ", so chaos left it");
+            } else if (failure != null) {
+                LOG.warn("Chaos rule {} could not {} service {} (container {}): {}", rule.id, words.comeback(), service,
+                        container.id(), message(failure));
+                fault.finish(FaultState.FAILED, now,
+                        "could not " + words.comeback() + " service " + service + " (container " + container.id()
+                                                     + "): " + message(failure));
+            } else {
+                LOG.info("Chaos rule {} {} service {}", rule.id, words.back(), service);
+                if (note != null || !fault.nextRound(now, reason)) {
+                    fault.finish(FaultState.BACK, now, reason);
+                }
+            }
+        }
+    }
+
+    private static String message(Exception e) {
+        return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+    }
+
     private static String name(ServiceStatus status) {
         return status == null ? "gone" : status.name().toLowerCase(Locale.ENGLISH);
     }
@@ -459,6 +638,8 @@ final class ChaosLifecycle {
         private long actAt = -1;
         // how the route comes back: the action of the rule, or how a half failed action left the route
         private Action comebackAs;
+        // the container a service rule took down, else null
+        private ChaosServices.Container container;
         // the endpoint URI of the route, without its query, while it is down (read by the send hook without the lock),
         // else null
         private volatile String downUri;
@@ -489,7 +670,12 @@ final class ChaosLifecycle {
 
         /** How the route comes back, in words (such as "resumed"). Called with the lock held. */
         private String backWord() {
-            return (comebackAs != null ? comebackAs : rule.action).back;
+            return (comebackAs != null ? comebackAs : rule.action).words(rule.target).back();
+        }
+
+        /** What the fault takes down, in words: route orders, or service kafka. */
+        private String what() {
+            return (rule.target == Target.SERVICE ? "service " : "route ") + rule.pattern;
         }
 
         /**
@@ -583,7 +769,7 @@ final class ChaosLifecycle {
                 case PENDING -> finish(round > 0 ? FaultState.BACK : FaultState.CANCELLED, null,
                         notActed("the context stopped"));
                 case DOWN -> finish(FaultState.CANCELLED, null,
-                        "the context stopped, so route " + rule.pattern + " was not " + backWord());
+                        "the context stopped, so " + what() + " was not " + backWord());
                 default -> {
                     // acting or coming back: the shutdown of the executor interrupts the task, but a route operation
                     // in act() can still finish first (it waits for the exchanges in flight); scheduleComeback then
@@ -598,15 +784,15 @@ final class ChaosLifecycle {
             if (owner != null && owner.isContextStopping()) {
                 // the route is not brought back while the context stops, such as after an action that was in
                 // progress when the context began to stop
-                LOG.info("Chaos rule {} did not bring route {} back: the CamelContext is stopping", rule.id, rule.pattern);
+                LOG.info("Chaos rule {} did not bring {} back: the CamelContext is stopping", rule.id, what());
                 finish(FaultState.CANCELLED, null,
-                        "the CamelContext is stopping, so route " + rule.pattern + " was not " + backWord());
+                        "the CamelContext is stopping, so " + what() + " was not " + backWord());
                 return;
             }
             ScheduledExecutorService ex = owner != null ? owner.executorIfStarted() : null;
             if (ex == null) {
                 finish(FaultState.CANCELLED, null,
-                        "the context stopped, so route " + rule.pattern + " was not " + backWord());
+                        "the context stopped, so " + what() + " was not " + backWord());
                 return;
             }
             try {
@@ -616,7 +802,7 @@ final class ChaosLifecycle {
                 lifecycle.track(this, true);
             } catch (RejectedExecutionException e) {
                 finish(FaultState.CANCELLED, null,
-                        "the context stopped, so route " + rule.pattern + " was not " + backWord());
+                        "the context stopped, so " + what() + " was not " + backWord());
             }
         }
 
