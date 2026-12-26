@@ -13,6 +13,36 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.18 to 4.19
 
+=== Jackson 3 components
+
+Four new components have been added which provide Jackson 3 support - they are named similarly to the previously existing camel-jackson components.   Jackson 3 operates under a different package name (tools.jackson.* vs. com.fasterxml.jackson) and there are a number of API changes between Jackson 2 and Jackson 3 - see the  https://github.com/FasterXML/jackson/blob/main/jackson3/MIGRATING_TO_JACKSON_3.md[Jackson Migration Guide] for details.
+
+  .Jackson Components
+  [cols="1,1",options="header"]
+  |===
+  |Jackson 2 component |Jackson 3 component
+
+  |camel-jackson
+  |camel-jackson3
+
+  |camel-jackson-avro
+  |camel-jackson3-avro
+
+  |camel-jackson-protobuf
+  |camel-jackson3-protobuf
+
+  |camel-jacksonxml
+  |camel-jackson3xml
+  |===
+
+The camel-jackson3 component shares a unified DSL with the camel-jackson component under the "jackson" name.   DefaultDataFormatResolver and DefaultTransformerResolver resolve which Jackson library version is available on the classpath and choose the appropriate data format or transformer.   This allows easy migration from the camel-jackson component to the camel-jackson3 component and a consistent interface between the two.
+
+The same detection mechanism and combined interface extends to the other Jackson data formats (avroJackson, protobufJackson, and jacksonXml).
+
+=== MDC older logic (Deprecation)
+
+The older logic used for MDC (enabled via `camel.main.useMdcLogging = true`) is deprecated in favor of `camel-mdc` component.
+
 === Spring Boot
 
 This is our first release that supports Spring Boot v4.
@@ -24,11 +54,6 @@ The Camel Spring component relies on Spring Framework v7 and what else Spring Bo
 
 The experimental GraalVM native image support of Camel Spring Boot (the Spring AOT runtime hints in `camel-spring-boot`
 and the starters) has been removed (CAMEL-23109).
-
-=== camel-bom
-
-The `camel-test` module has been removed from `camel-bom`. This module was included by mistake, as since Camel 4, this is
-not a JAR but a pom.xml file. Camel end users should use the `camel-test-junit5` / `camel-test-junit6` JARs and the others directly.
 
 === camel-cloud (Removal)
 
@@ -191,95 +216,6 @@ After:
             uri: mock:end
 ----
 
-=== camel-platform-http-main
-
-When `authenticationEnabled` is set to `true` and no explicit `authenticationPath` is configured,
-the default authentication path is now `/*`. This means all subpaths under the configured context path
-are protected by authentication.
-
-Previously, the authentication path defaulted to the value of `path` (e.g. `/api`), which only covered
-that exact path. If you relied on this behavior and need selective path protection, set
-`authenticationPath` explicitly:
-
-[source,properties]
-----
-camel.server.authenticationPath=/secure/*
-----
-
-=== camel-csimple (Deprecation)
-
-The `csimple` (compiled simple) language has been deprecated. Use the `simple` language instead.
-The `camel-csimple-joor` module is also deprecated. The csimple language and related modules
-will be removed in a future release.
-
-=== camel-simple
-
-In the simple language then init blocks syntax has changed to require that each variable ends with a semicolon and new line (no trailing comments etc is allowed)
-
-For example
-
-[source,yaml]
-----
-    - setBody:
-        simple:
-          expression: |-
-            $init{
-              // this is a java like comment
-              $sum := ${sum(${header.lines},100)}
-
-              $sku := ${iif(${body} contains 'Camel',123,999)}
-            }init$
-            orderId=$sku,total=$sum
-----
-
-Should be changed to have semicolons as shown below:
-
-[source,yaml]
-----
-    - setBody:
-        simple:
-          expression: |-
-            $init{
-              // this is a java like comment
-              $sum := ${sum(${header.lines},100)};
-
-              $sku := ${iif(${body} contains 'Camel',123,999)};
-            }init$
-            orderId=$sku,total=$sum
-----
-
-=== camel-test-infra
-
-The test infrastructure modules no longer produce `test-jar` artifacts. All classes (service interfaces,
-container implementations, JUnit extensions, and service factories) are now packaged in the regular JAR artifact.
-
-If your project depends on `camel-test-infra-*` modules with `<type>test-jar</type>`, remove the `<type>` element:
-
-Before:
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-test-infra-kafka</artifactId>
-    <version>${camel.version}</version>
-    <type>test-jar</type>
-    <scope>test</scope>
-</dependency>
-----
-
-After:
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-test-infra-kafka</artifactId>
-    <version>${camel.version}</version>
-    <scope>test</scope>
-</dependency>
-----
-
-This applies to all `camel-test-infra-*` artifacts, including `camel-test-infra-common`.
-
 === camel-yaml-io / camel-xml-io
 
 In the YAML DSL we have renamed `routePolicy` to `routePolicyRef` on the `route` node,
@@ -292,215 +228,6 @@ For example `id` is always first, and the following attributes are ordered so th
 commonly used at in the top. EIPs such as `circuitBreaker` now has `onFallback` last.
 
 This order is also the same order that UI builders like Camel Karavan and Kaoto do as well.
-
-=== Jackson 3 components
-
-Four new components have been added which provide Jackson 3 support - they are named similarly to the previously existing camel-jackson components.   Jackson 3 operates under a different package name (tools.jackson.* vs. com.fasterxml.jackson) and there are a number of API changes between Jackson 2 and Jackson 3 - see the  https://github.com/FasterXML/jackson/blob/main/jackson3/MIGRATING_TO_JACKSON_3.md[Jackson Migration Guide] for details.
-
-  .Jackson Components
-  [cols="1,1",options="header"]
-  |===
-  |Jackson 2 component |Jackson 3 component
-
-  |camel-jackson
-  |camel-jackson3
-
-  |camel-jackson-avro
-  |camel-jackson3-avro
-
-  |camel-jackson-protobuf
-  |camel-jackson3-protobuf
-
-  |camel-jacksonxml
-  |camel-jackson3xml
-  |===
-
-The camel-jackson3 component shares a unified DSL with the camel-jackson component under the "jackson" name.   DefaultDataFormatResolver and DefaultTransformerResolver resolve which Jackson library version is available on the classpath and choose the appropriate data format or transformer.   This allows easy migration from the camel-jackson component to the camel-jackson3 component and a consistent interface between the two.
-
-The same detection mechanism and combined interface extends to the other Jackson data formats (avroJackson, protobufJackson, and jacksonXml).
-
-=== camel-test-junit6, camel-test-main-junit6, camel-test-spring-junit6
-
-camel-test-junit6 was introduced in 4.17.0 - and in 4.19.0 all of the camel components have moved to using it for testing as part of the upgrade to Spring Boot 4.0.   Migration to JUnit 6 camel-test-* components is optional - the camel-test-junit5 is still available and is pinned to JUnit 5 use.   Migrating to camel-test-junit6 has the benefit of better alignment with Spring Boot 4.0 (using camel-spring-boot as a runtime).  If you are using camel-test-junit5 and would like to move to camel-test-junit6, you can change from:
-
-Before:
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-test-junit5</artifactId>
-    <version>${camel.version}</version>
-    <scope>test</scope>
-</dependency>
-----
-
-After:
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-test-junit6</artifactId>
-    <version>${camel.version}</version>
-    <scope>test</scope>
-</dependency>
-----
-
-You will also need to change any imports of classes in `+org.apache.camel.test.junit5.*+` to `+import org.apache.camel.test.junit6.*+`.
-
-Similarly, for camel-test-main-junit5 you would need to change any imports of classes in `+org.apache.camel.test.main.junit5.*+` to `+org.apache.camel.test.main.junit6.*+`, and the dependency in your pom.xml would change from:
-
-Before:
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-test-main-junit5</artifactId>
-    <version>${camel.version}</version>
-    <scope>test</scope>
-</dependency>
-----
-
-After:
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-test-main-junit6</artifactId>
-    <version>${camel.version}</version>
-    <scope>test</scope>
-</dependency>
-----
-
-Finally, for camel-test-spring-junit5 any imports would change from `+org.apache.camel.test.spring.junit5.*+` to `+import org.apache.camel.test.spring.junit6.*+` and the dependency change would be :
-
-Before:
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-test-spring-junit5</artifactId>
-    <version>${camel.version}</version>
-    <scope>test</scope>
-</dependency>
-----
-
-After:
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-test-spring-junit6</artifactId>
-    <version>${camel.version}</version>
-    <scope>test</scope>
-</dependency>
-----
-
-
-=== camel-jbang
-
-Support for exporting to use Gradle as build tool has been removed (it was deprecated and not working well)
-The deprecated options `buildToool` and `gradleWrapper` has been removed.
-
-The `camel-tooling-maven` which is used for downloading JARs from Maven has been refactored to use
-the new https://github.com/maveniverse/mima[MIMA] project (jbang is using this also).
-
-=== camel-groovy
-
-The Groovy library has been upgraded from 4.0.x to 5.0.x. This is a major version upgrade.
-If you use Groovy scripts or the Groovy DSL, review the
-https://groovy-lang.org/releasenotes/groovy-5.0.html[Groovy 5.0 release notes] for potential breaking changes.
-The Spock testing framework has also been upgraded to 2.4-groovy-5.0.
-
-=== camel-groovy-xml
-
-The `camel-groovy-xml` has been moved into `camel-groovy` and this JAR is no longer shipped.
-So if you use `camel-groovy-xml` then change the dependency to `camel-groovy`.
-
-=== camel-kafka
-
-The Kafka client library has been upgraded from 3.9.1 to 4.2.0. This is a major version upgrade of Apache Kafka with several notable changes:
-
-* The default value of `lingerMs` (producer `linger.ms`) has been changed from `0` to `5` to align with the Kafka 4.x default. This improves batching efficiency as larger batches typically result in similar or lower producer latency.
-
-* Two new consumer configuration options have been added:
-** `groupProtocol` -- Controls which consumer group protocol to use. Valid values are `classic` (default) and `consumer`. Setting this to `consumer` enables the new KIP-848 consumer rebalance protocol which provides faster and more efficient rebalancing.
-** `groupRemoteAssignor` -- The name of the server-side assignor to use when `groupProtocol` is set to `consumer`. If not specified, the group coordinator will use the default assignor configured on the broker.
-
-* If you had explicitly configured the `partitioner` option to use `org.apache.kafka.clients.producer.internals.DefaultPartitioner` or `org.apache.kafka.clients.producer.UniformStickyPartitioner`, you must remove that configuration as these classes have been removed in Kafka 4.0. The built-in default partitioner (used when no partitioner is set) continues to work.
-
-Camel will now defer starting Kafka consumers during startup of `CamelContext` to after the context is fully started, to ensure
-that any incoming message from Kafka brokers are only received by Camel when everything is fully started.
-
-=== camel-google-pubsub-lite
-
-The `camel-google-pubsub-lite` component has been removed. The component was deprecated in Camel 4.10 following Google Cloud Platform's deprecation of the underlying Pub/Sub Lite service.
-
-Google recommends migrating your Pub/Sub Lite workloads to either:
-
-* **Google Cloud Pub/Sub** → use the `camel-google-pubsub` component
-* **Google Cloud Managed Service for Apache Kafka** → use the `camel-kafka` component
-
-=== camel-kafka
-
-The Kafka client library has been upgraded from 3.9.x to 4.2.0. This is a major upgrade with the following notable changes:
-
-* The `lingerMs` option default value has changed from `0` to `5` to align with the Kafka 4.x client default for `linger.ms`.
-* Two new consumer options have been added: `groupProtocol` (default `classic`, enums: `classic`, `consumer`) and `groupRemoteAssignor`. These support the KIP-848 consumer rebalance protocol introduced in Kafka 4.0. When `groupProtocol` is set to `consumer`, the classic-only properties (`heartbeatIntervalMs`, `sessionTimeoutMs`, `partitionAssignor`) are automatically excluded from the consumer configuration.
-* The removed `DefaultPartitioner` and `UniformStickyPartitioner` classes are no longer available. If you were explicitly setting `partitioner` to one of these classes, remove the configuration as Kafka 4.x uses the default partitioner automatically.
-
-The test infrastructure for Kafka has been updated:
-
-* The `local-kafka3-container` mapping has been renamed to `local-kafka-container`. If you were using `-Dkafka.instance.type=local-kafka3-container`, update to `-Dkafka.instance.type=local-kafka-container`.
-* The Strimzi test service now runs in KRaft mode (no ZooKeeper). The `ZookeeperContainer` class has been removed.
-
-=== camel-json-patch
-
-The `camel-json-patch` is now deprecated - the library it uses is not active maintained and this module does not work with Jackon 3.
-
-=== camel-mail
-
-When configured a custom `IdempotentRepository` on `camel-mail` endpoint, then Camel will now auto-start
-the bean which is similar to what `camel-file` do as well.
-
-=== camel-file / camel-aws2-s3 / camel-ibm-cos
-
-The default `inProgressRepository` is now FIFO based instead of LRU as there was no need for LRU behavior, which is lighter in memory overhead.
-
-=== camel-openapi-java
-
-When using _code first_ Rest DSL and have configured `base.path` then this will now be exclusively used
-for the returned server url in the API specification.
-
-For example here we set `base.path=cheese`:
-
-[source,java]
-----
-restConfiguration().component("jetty").host("localhost").port(getPort())
-        .contextPath("myapp")
-        .apiContextPath("/api-doc")
-        .apiProperty("cors", "true").apiProperty("base.path", "cheese")
-        .apiProperty("api.title", "The hello rest thing").apiProperty("api.version", "1.2.3");
-----
-
-Then the generated API specification now returns:
-
-[source,json]
-----
-  "servers" : [ {
-    "url" : "http://localhost:58678/cheese"
-  } ],
-----
-
-Previously the context-path would always be used:
-
-[source,json]
-----
-  "servers" : [ {
-    "url" : "http://localhost:58678/myapp"
-  } ],
-----
-
-The intention is to allow to configure the `base.path` _as is_ in the return API specification.
 
 === camel-arangodb
 
@@ -546,6 +273,38 @@ HttpRequest request = context.getAttribute(AS2ClientManager.HTTP_REQUEST, HttpRe
 HttpRequest request = context.getRequest();
 ----
 
+=== camel-azure (CredentialType standardization)
+
+The component-specific `CredentialType` enums in all Azure components have been deprecated in favor of a single shared
+`org.apache.camel.component.azure.common.CredentialType` enum in the new `camel-azure-common` module. This shared enum
+contains the union of all credential types across all Azure components.
+
+URI-based configuration (e.g., `credentialType=AZURE_IDENTITY`) requires no changes, as the enum value names are identical.
+
+The component configuration classes still use the component-specific enum types for now.
+A future release will migrate the configuration to use the shared enum, at which point
+Java API users should update their imports:
+
+Before:
+[source,java]
+----
+import org.apache.camel.component.azure.storage.blob.CredentialType;
+----
+
+After:
+[source,java]
+----
+import org.apache.camel.component.azure.common.CredentialType;
+----
+
+The deprecated component-specific enums will be removed in a future release. The new `camel-azure-common` module is
+automatically included as a transitive dependency of all Azure components.
+
+=== camel-bom
+
+The `camel-test` module has been removed from `camel-bom`. This module was included by mistake, as since Camel 4, this is
+not a JAR but a pom.xml file. Camel end users should use the `camel-test-junit5` / `camel-test-junit6` JARs and the others directly.
+
 === camel-couchbase
 
 The `designDocumentName` and `viewName` endpoint options are now deprecated. MapReduce Views were
@@ -560,14 +319,19 @@ endpoint option allows providing explicit SQL++ queries. When no `statement` is 
 To continue using the deprecated MapReduce Views, set `useView=true` explicitly. See the component
 documentation for migration guidance.
 
+=== camel-csimple (Deprecation)
+
+The `csimple` (compiled simple) language has been deprecated. Use the `simple` language instead.
+The `camel-csimple-joor` module is also deprecated. The csimple language and related modules
+will be removed in a future release.
+
 === camel-debezium
 
 Debezium has been upgraded from 3.4.x to 3.5.0.
 
-=== camel-mail
+=== camel-file / camel-aws2-s3 / camel-ibm-cos
 
-When using a custom `MailSender` implementation then Camel will now configure this instances as well, with the various
-settings for hostname, protocol, port, etc.
+The default `inProgressRepository` is now FIFO based instead of LRU as there was no need for LRU behavior, which is lighter in memory overhead.
 
 === camel-ftp
 
@@ -608,48 +372,30 @@ exclude SHA-1 based algorithms since OpenSSH 8.2+.
 See the xref:components::sftp-component.adoc[SFTP] and xref:components::scp-component.adoc[SCP]
 component documentation for usage examples.
 
-=== camel-azure (CredentialType standardization)
+=== camel-google-pubsub-lite
 
-The component-specific `CredentialType` enums in all Azure components have been deprecated in favor of a single shared
-`org.apache.camel.component.azure.common.CredentialType` enum in the new `camel-azure-common` module. This shared enum
-contains the union of all credential types across all Azure components.
+The `camel-google-pubsub-lite` component has been removed. The component was deprecated in Camel 4.10 following Google Cloud Platform's deprecation of the underlying Pub/Sub Lite service.
 
-URI-based configuration (e.g., `credentialType=AZURE_IDENTITY`) requires no changes, as the enum value names are identical.
+Google recommends migrating your Pub/Sub Lite workloads to either:
 
-The component configuration classes still use the component-specific enum types for now.
-A future release will migrate the configuration to use the shared enum, at which point
-Java API users should update their imports:
+* **Google Cloud Pub/Sub** → use the `camel-google-pubsub` component
+* **Google Cloud Managed Service for Apache Kafka** → use the `camel-kafka` component
 
-Before:
-[source,java]
-----
-import org.apache.camel.component.azure.storage.blob.CredentialType;
-----
+=== camel-groovy
 
-After:
-[source,java]
-----
-import org.apache.camel.component.azure.common.CredentialType;
-----
+The Groovy library has been upgraded from 4.0.x to 5.0.x. This is a major version upgrade.
+If you use Groovy scripts or the Groovy DSL, review the
+https://groovy-lang.org/releasenotes/groovy-5.0.html[Groovy 5.0 release notes] for potential breaking changes.
+The Spock testing framework has also been upgraded to 2.4-groovy-5.0.
 
-The deprecated component-specific enums will be removed in a future release. The new `camel-azure-common` module is
-automatically included as a transitive dependency of all Azure components.
+=== camel-groovy-xml
 
-=== camel-quickfix
+The `camel-groovy-xml` has been moved into `camel-groovy` and this JAR is no longer shipped.
+So if you use `camel-groovy-xml` then change the dependency to `camel-groovy`.
 
-Upgraded QuickFixJ from 2.3.2 to 3.0.0 in `camel-quickfix` component.
+=== camel-json-patch
 
-=== camel-ssh
-
-Five new configuration properties have been added to the SSH endpoint to expose additional Apache MINA SSHD `CoreModuleProperties`:
-
-- `heartbeatInterval` -- interval for SSH keep-alive heartbeats.
-- `heartbeatReplyMaxWait` -- maximum wait time for a heartbeat reply.
-- `authTimeout` -- timeout for the SSH authentication phase.
-- `connectTimeout` -- timeout for establishing the SSH connection.
-- `channelOpenTimeout` -- timeout for opening an SSH channel.
-
-All properties default to `0`, which means the Apache MINA SSHD defaults are used. This is an additive change with no impact on existing configurations.
+The `camel-json-patch` is now deprecated - the library it uses is not active maintained and this module does not work with Jackon 3.
 
 === camel-json-validator
 
@@ -657,9 +403,134 @@ The JSON validation library `com.networknt:json-schema-validator` used by `camel
 
 The `json-schema-validator` https://github.com/networknt/json-schema-validator/blob/master/doc/migration-2.0.0.md[migration guide] can help to migrate your applications if you refer to types that have been updated or removed in 2.x.
 
-=== MDC older logic (Deprecation)
+=== camel-kafka
 
-The older logic used for MDC (enabled via `camel.main.useMdcLogging = true`) is deprecated in favor of `camel-mdc` component.
+The Kafka client library has been upgraded from 3.9.1 to 4.2.0. This is a major version upgrade of Apache Kafka with several notable changes:
+
+* The default value of `lingerMs` (producer `linger.ms`) has been changed from `0` to `5` to align with the Kafka 4.x default. This improves batching efficiency as larger batches typically result in similar or lower producer latency.
+
+* Two new consumer configuration options have been added:
+** `groupProtocol` -- Controls which consumer group protocol to use. Valid values are `classic` (default) and `consumer`. Setting this to `consumer` enables the new KIP-848 consumer rebalance protocol which provides faster and more efficient rebalancing.
+** `groupRemoteAssignor` -- The name of the server-side assignor to use when `groupProtocol` is set to `consumer`. If not specified, the group coordinator will use the default assignor configured on the broker.
+
+* If you had explicitly configured the `partitioner` option to use `org.apache.kafka.clients.producer.internals.DefaultPartitioner` or `org.apache.kafka.clients.producer.UniformStickyPartitioner`, you must remove that configuration as these classes have been removed in Kafka 4.0. The built-in default partitioner (used when no partitioner is set) continues to work.
+
+Camel will now defer starting Kafka consumers during startup of `CamelContext` to after the context is fully started, to ensure
+that any incoming message from Kafka brokers are only received by Camel when everything is fully started.
+
+=== camel-kafka
+
+The Kafka client library has been upgraded from 3.9.x to 4.2.0. This is a major upgrade with the following notable changes:
+
+* The `lingerMs` option default value has changed from `0` to `5` to align with the Kafka 4.x client default for `linger.ms`.
+* Two new consumer options have been added: `groupProtocol` (default `classic`, enums: `classic`, `consumer`) and `groupRemoteAssignor`. These support the KIP-848 consumer rebalance protocol introduced in Kafka 4.0. When `groupProtocol` is set to `consumer`, the classic-only properties (`heartbeatIntervalMs`, `sessionTimeoutMs`, `partitionAssignor`) are automatically excluded from the consumer configuration.
+* The removed `DefaultPartitioner` and `UniformStickyPartitioner` classes are no longer available. If you were explicitly setting `partitioner` to one of these classes, remove the configuration as Kafka 4.x uses the default partitioner automatically.
+
+The test infrastructure for Kafka has been updated:
+
+* The `local-kafka3-container` mapping has been renamed to `local-kafka-container`. If you were using `-Dkafka.instance.type=local-kafka3-container`, update to `-Dkafka.instance.type=local-kafka-container`.
+* The Strimzi test service now runs in KRaft mode (no ZooKeeper). The `ZookeeperContainer` class has been removed.
+
+=== camel-mail
+
+When configured a custom `IdempotentRepository` on `camel-mail` endpoint, then Camel will now auto-start
+the bean which is similar to what `camel-file` do as well.
+
+=== camel-mail
+
+When using a custom `MailSender` implementation then Camel will now configure this instances as well, with the various
+settings for hostname, protocol, port, etc.
+
+=== camel-openapi-java
+
+When using _code first_ Rest DSL and have configured `base.path` then this will now be exclusively used
+for the returned server url in the API specification.
+
+For example here we set `base.path=cheese`:
+
+[source,java]
+----
+restConfiguration().component("jetty").host("localhost").port(getPort())
+        .contextPath("myapp")
+        .apiContextPath("/api-doc")
+        .apiProperty("cors", "true").apiProperty("base.path", "cheese")
+        .apiProperty("api.title", "The hello rest thing").apiProperty("api.version", "1.2.3");
+----
+
+Then the generated API specification now returns:
+
+[source,json]
+----
+  "servers" : [ {
+    "url" : "http://localhost:58678/cheese"
+  } ],
+----
+
+Previously the context-path would always be used:
+
+[source,json]
+----
+  "servers" : [ {
+    "url" : "http://localhost:58678/myapp"
+  } ],
+----
+
+The intention is to allow to configure the `base.path` _as is_ in the return API specification.
+
+=== camel-platform-http-main
+
+When `authenticationEnabled` is set to `true` and no explicit `authenticationPath` is configured,
+the default authentication path is now `/*`. This means all subpaths under the configured context path
+are protected by authentication.
+
+Previously, the authentication path defaulted to the value of `path` (e.g. `/api`), which only covered
+that exact path. If you relied on this behavior and need selective path protection, set
+`authenticationPath` explicitly:
+
+[source,properties]
+----
+camel.server.authenticationPath=/secure/*
+----
+
+=== camel-quickfix
+
+Upgraded QuickFixJ from 2.3.2 to 3.0.0 in `camel-quickfix` component.
+
+=== camel-simple
+
+In the simple language then init blocks syntax has changed to require that each variable ends with a semicolon and new line (no trailing comments etc is allowed)
+
+For example
+
+[source,yaml]
+----
+    - setBody:
+        simple:
+          expression: |-
+            $init{
+              // this is a java like comment
+              $sum := ${sum(${header.lines},100)}
+
+              $sku := ${iif(${body} contains 'Camel',123,999)}
+            }init$
+            orderId=$sku,total=$sum
+----
+
+Should be changed to have semicolons as shown below:
+
+[source,yaml]
+----
+    - setBody:
+        simple:
+          expression: |-
+            $init{
+              // this is a java like comment
+              $sum := ${sum(${header.lines},100)};
+
+              $sku := ${iif(${body} contains 'Camel',123,999)};
+            }init$
+            orderId=$sku,total=$sum
+----
 
 === camel-splunk (Deprecation)
 
@@ -682,6 +553,18 @@ within Apache Camel, and you will need to use the Splunk REST API directly or ke
 until it is removed.
 
 NOTE: `camel-splunk-hec` is NOT deprecated and remains actively maintained.
+
+=== camel-ssh
+
+Five new configuration properties have been added to the SSH endpoint to expose additional Apache MINA SSHD `CoreModuleProperties`:
+
+- `heartbeatInterval` -- interval for SSH keep-alive heartbeats.
+- `heartbeatReplyMaxWait` -- maximum wait time for a heartbeat reply.
+- `authTimeout` -- timeout for the SSH authentication phase.
+- `connectTimeout` -- timeout for establishing the SSH connection.
+- `channelOpenTimeout` -- timeout for opening an SSH channel.
+
+All properties default to `0`, which means the Apache MINA SSHD defaults are used. This is an additive change with no impact on existing configurations.
 
 === camel-tracing (Deprecation)
 
@@ -789,6 +672,122 @@ output variables to the completed job. If you explicitly call `completeJob`, `fa
 in the route, the auto-complete is skipped.
 
 See the camel-camunda component documentation for full details.
+
+=== camel-jbang
+
+Support for exporting to use Gradle as build tool has been removed (it was deprecated and not working well)
+The deprecated options `buildToool` and `gradleWrapper` has been removed.
+
+The `camel-tooling-maven` which is used for downloading JARs from Maven has been refactored to use
+the new https://github.com/maveniverse/mima[MIMA] project (jbang is using this also).
+
+=== camel-test-infra
+
+The test infrastructure modules no longer produce `test-jar` artifacts. All classes (service interfaces,
+container implementations, JUnit extensions, and service factories) are now packaged in the regular JAR artifact.
+
+If your project depends on `camel-test-infra-*` modules with `<type>test-jar</type>`, remove the `<type>` element:
+
+Before:
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-infra-kafka</artifactId>
+    <version>${camel.version}</version>
+    <type>test-jar</type>
+    <scope>test</scope>
+</dependency>
+----
+
+After:
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-infra-kafka</artifactId>
+    <version>${camel.version}</version>
+    <scope>test</scope>
+</dependency>
+----
+
+This applies to all `camel-test-infra-*` artifacts, including `camel-test-infra-common`.
+
+=== camel-test-junit6, camel-test-main-junit6, camel-test-spring-junit6
+
+camel-test-junit6 was introduced in 4.17.0 - and in 4.19.0 all of the camel components have moved to using it for testing as part of the upgrade to Spring Boot 4.0.   Migration to JUnit 6 camel-test-* components is optional - the camel-test-junit5 is still available and is pinned to JUnit 5 use.   Migrating to camel-test-junit6 has the benefit of better alignment with Spring Boot 4.0 (using camel-spring-boot as a runtime).  If you are using camel-test-junit5 and would like to move to camel-test-junit6, you can change from:
+
+Before:
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-junit5</artifactId>
+    <version>${camel.version}</version>
+    <scope>test</scope>
+</dependency>
+----
+
+After:
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-junit6</artifactId>
+    <version>${camel.version}</version>
+    <scope>test</scope>
+</dependency>
+----
+
+You will also need to change any imports of classes in `+org.apache.camel.test.junit5.*+` to `+import org.apache.camel.test.junit6.*+`.
+
+Similarly, for camel-test-main-junit5 you would need to change any imports of classes in `+org.apache.camel.test.main.junit5.*+` to `+org.apache.camel.test.main.junit6.*+`, and the dependency in your pom.xml would change from:
+
+Before:
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-main-junit5</artifactId>
+    <version>${camel.version}</version>
+    <scope>test</scope>
+</dependency>
+----
+
+After:
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-main-junit6</artifactId>
+    <version>${camel.version}</version>
+    <scope>test</scope>
+</dependency>
+----
+
+Finally, for camel-test-spring-junit5 any imports would change from `+org.apache.camel.test.spring.junit5.*+` to `+import org.apache.camel.test.spring.junit6.*+` and the dependency change would be :
+
+Before:
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-spring-junit5</artifactId>
+    <version>${camel.version}</version>
+    <scope>test</scope>
+</dependency>
+----
+
+After:
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-test-spring-junit6</artifactId>
+    <version>${camel.version}</version>
+    <scope>test</scope>
+</dependency>
+----
 
 == Removed deprecated components
 
