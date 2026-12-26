@@ -23,7 +23,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.Reader;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -39,9 +38,11 @@ import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.PropertyException;
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.ValidationEvent;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
+import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.stream.XMLStreamWriter;
 import javax.xml.transform.Source;
@@ -57,6 +58,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.NoTypeConversionAvailableException;
+import org.apache.camel.TypeConversionException;
 import org.apache.camel.TypeConverter;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
@@ -65,6 +67,7 @@ import org.apache.camel.spi.DataFormat;
 import org.apache.camel.spi.DataFormatContentTypeHeader;
 import org.apache.camel.spi.DataFormatName;
 import org.apache.camel.spi.annotations.Dataformat;
+import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.IOHelper;
@@ -225,86 +228,139 @@ public class JaxbDataFormat extends ServiceSupport
         }
 
         // only marshal if its possible
-        if (introspector.isElement(element)) {
-            tryMarshal(exchange, stream, marshaller, charset, element);
-            return;
-        } else if (objectFactory && element != null) {
-            if (tryFromFactory(exchange, stream, marshaller, charset, element)) {
+        Exception factoryFailure = null;
+        if (element != null) {
+            if (introspector.isElement(element)) {
+                tryMarshal(exchange, stream, marshaller, charset, element);
                 return;
+            }
+            Method objectFactoryMethod
+                    = objectFactory ? JaxbHelper.getJaxbElementFactoryMethod(camelContext, element.getClass()) : null;
+            if (objectFactoryMethod != null) {
+                factoryFailure = tryFromFactory(exchange, stream, marshaller, charset, objectFactoryMethod, element);
+                if (factoryFailure == null) {
+                    return;
+                }
             }
         }
 
         // cannot marshal
         if (!mustBeJAXBElement) {
             // write the graph as is to the output stream
-            writeGraph(exchange, graph, stream);
+            writeGraph(exchange, graph, stream, factoryFailure);
         } else {
-            throw new InvalidPayloadException(exchange, JAXBElement.class);
-        }
-    }
-
-    private boolean tryFromFactory(
-            Exchange exchange, OutputStream stream, Marshaller marshaller, String charset, Object element)
-            throws IllegalAccessException, InvocationTargetException, JAXBException, InstantiationException,
-            NoSuchMethodException {
-        Method objectFactoryMethod = JaxbHelper.getJaxbElementFactoryMethod(camelContext, element.getClass());
-        if (objectFactoryMethod != null) {
-            try {
-                tryMarshallFromInstance(exchange, stream, marshaller, charset, objectFactoryMethod, element);
-                return true;
-            } catch (Exception e) {
-                // if a schema is set then an MarshallException is thrown when the XML is not valid
-                // and the method must throw this exception as it would when the object in the body is a root element
-                // or a partial class (the other alternatives above)
-                //
-                // it would be best to completely remove the exception handler here but it's left for backwards compatibility reasons.
-                if (MarshalException.class.isAssignableFrom(e.getClass()) && schema != null) {
-                    throw e;
-                }
-
-                LOG.debug("Unable to create JAXBElement object for type {} due to {}", element.getClass(),
-                        e.getMessage(), e);
+            InvalidPayloadException answer = new InvalidPayloadException(
+                    exchange, JAXBElement.class, exchange.getIn(),
+                    cannotMarshalHint(graph, factoryFailure));
+            if (factoryFailure != null) {
+                answer.initCause(factoryFailure);
             }
+            throw answer;
         }
-        return false;
     }
 
-    private static void writeGraph(Exchange exchange, Object graph, OutputStream stream)
+    /**
+     * Marshals the element that the method of the ObjectFactory makes of the object.
+     *
+     * @return the failure, or <tt>null</tt> when the object was marshalled
+     */
+    private Exception tryFromFactory(
+            Exchange exchange, OutputStream stream, Marshaller marshaller, String charset, Method objectFactoryMethod,
+            Object element)
+            throws Exception {
+        try {
+            Object instance = objectFactoryMethod.getDeclaringClass().getDeclaredConstructor().newInstance();
+            tryMarshal(exchange, stream, marshaller, charset, objectFactoryMethod.invoke(instance, element));
+            return null;
+        } catch (NoTypeConversionAvailableException | TypeConversionException e) {
+            // the object is fine, but there is no XMLStreamWriter to write it to
+            throw e;
+        } catch (Exception e) {
+            // if a schema is set then an MarshallException is thrown when the XML is not valid
+            // and the method must throw this exception as it would when the object in the body is a root element
+            // or a partial class (the other alternatives above)
+            //
+            // it would be best to completely remove the exception handler here but it's left for backwards compatibility reasons.
+            if (MarshalException.class.isAssignableFrom(e.getClass()) && schema != null) {
+                throw e;
+            }
+
+            LOG.debug("Unable to create JAXBElement object for type {} due to {}", element.getClass(),
+                    e.getMessage(), e);
+            return e;
+        }
+    }
+
+    private void writeGraph(Exchange exchange, Object graph, OutputStream stream, Exception factoryFailure)
             throws NoTypeConversionAvailableException, IOException {
         if (LOG.isDebugEnabled()) {
             LOG.debug("Attempt to marshalling non JAXBElement with type {} as InputStream",
                     ObjectHelper.classCanonicalName(graph));
         }
-        InputStream is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, graph);
+        InputStream is;
+        try {
+            is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, graph);
+        } catch (NoTypeConversionAvailableException e) {
+            if (graph == null) {
+                throw e;
+            }
+            NoTypeConversionAvailableException answer = new NoTypeConversionAvailableException(
+                    "Cannot marshal the body with JAXB: " + cannotMarshalHint(graph, factoryFailure),
+                    graph, InputStream.class);
+            answer.initCause(factoryFailure != null ? factoryFailure : e);
+            throw answer;
+        }
         IOHelper.copyAndCloseInput(is, stream);
     }
 
-    private void tryMarshallFromInstance(
-            Exchange exchange, OutputStream stream, Marshaller marshaller, String charset, Method objectFactoryMethod,
-            Object element)
-            throws IllegalAccessException, InvocationTargetException, JAXBException, InstantiationException,
-            NoSuchMethodException {
-        Object instance = objectFactoryMethod.getDeclaringClass().getDeclaredConstructor().newInstance();
-        Object toMarshall = objectFactoryMethod.invoke(instance, element);
-        if (asXmlStreamWriter(exchange)) {
-            XMLStreamWriter writer = typeConverter.convertTo(XMLStreamWriter.class, exchange, stream);
-            if (needFiltering(exchange)) {
-                writer = new FilteringXmlStreamWriter(writer, charset);
-            }
-            if (xmlStreamWriterWrapper != null) {
-                writer = xmlStreamWriterWrapper.wrapWriter(writer);
-            }
-            marshaller.marshal(toMarshall, writer);
-        } else {
-            marshaller.marshal(toMarshall, stream);
+    /**
+     * Why the object cannot be marshalled, and what to do about it
+     */
+    private String cannotMarshalHint(Object graph, Exception factoryFailure) {
+        if (graph == null) {
+            return "the body is null";
         }
-        return;
+        Class<?> type = graph.getClass();
+        String name = type.getTypeName();
+        if (factoryFailure != null) {
+            return "the ObjectFactory of the class " + name + " has a method for it, but marshalling failed: "
+                   + factoryFailure;
+        }
+        if (type.isAnnotationPresent(XmlRootElement.class)) {
+            return "the class " + name + " has @XmlRootElement, but the JAXBContext does not know it."
+                   + " Check that contextPath, or the configured JAXBContext, includes the class";
+        }
+        if (type.isArray() || name.startsWith("java.") || JaxbHelper.isStreamOfCaller(graph)) {
+            // not a class that can be annotated
+            return "a body of type " + name + " is not a JAXB element. Wrap it in a class with @XmlRootElement"
+                   + (mustBeJAXBElement ? ", or set mustBeJAXBElement=false if the body is XML already" : "");
+        }
+        return "the class " + name + " is not a JAXB element. It needs @XmlRootElement, a method in the ObjectFactory of"
+               + " its package" + (objectFactory ? "" : " (with objectFactory=true)")
+               + ", or the options partClass and partNamespace. The JAXBContext must also know the class: check that"
+               + " contextPath, or the configured JAXBContext, includes it";
+    }
+
+    /**
+     * Converts to a StAX reader or writer. JAXB does not say what is wrong when it is given null.
+     */
+    private <T> T convertToStax(Class<T> type, Exchange exchange, Object value) throws NoTypeConversionAvailableException {
+        T answer = typeConverter.convertTo(type, exchange, value);
+        if (answer == null) {
+            throw new NoTypeConversionAvailableException(
+                    NoTypeConversionAvailableException.createMessage(value, type)
+                                                         + ". The converter comes from camel-xml-jaxp: check that it is on the"
+                                                         + " classpath, and that a fat jar merges the"
+                                                         + " META-INF/services/org/apache/camel/TypeConverterLoader files",
+                    value, type);
+        }
+        return answer;
     }
 
     private void tryMarshal(Exchange exchange, OutputStream stream, Marshaller marshaller, String charset, Object element)
-            throws JAXBException {
+            throws JAXBException, NoTypeConversionAvailableException, XMLStreamException {
         if (asXmlStreamWriter(exchange)) {
-            XMLStreamWriter writer = typeConverter.convertTo(XMLStreamWriter.class, exchange, stream);
+            XMLStreamWriter writer = convertToStax(XMLStreamWriter.class, exchange, stream);
             if (needFiltering(exchange)) {
                 writer = new FilteringXmlStreamWriter(writer, charset);
             }
@@ -312,6 +368,8 @@ public class JaxbDataFormat extends ServiceSupport
                 writer = xmlStreamWriterWrapper.wrapWriter(writer);
             }
             marshaller.marshal(element, writer);
+            // JAXB does not flush the writer for a fragment, and the writer can have a buffer
+            writer.flush();
         } else {
             marshaller.marshal(element, stream);
         }
@@ -355,14 +413,17 @@ public class JaxbDataFormat extends ServiceSupport
             if (needFiltering(exchange)) {
                 NonXmlFilterReader filterReader = createNonXmlFilterReader(exchange, body);
                 input = filterReader;
-                xmlReader = typeConverter.convertTo(XMLStreamReader.class, exchange, filterReader);
+                xmlReader = convertToStax(XMLStreamReader.class, exchange, filterReader);
+            } else if (body instanceof InputStream || body instanceof Reader) {
+                // a failed attempt can have read from the body, so there is no second one that would hide the failure
+                xmlReader = convertToStax(XMLStreamReader.class, exchange, body);
             } else {
                 xmlReader = typeConverter.tryConvertTo(XMLStreamReader.class, exchange, body);
                 if (xmlReader == null) {
                     // fallback to input stream
                     InputStream is = getCamelContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
                     input = is;
-                    xmlReader = typeConverter.convertTo(XMLStreamReader.class, exchange, is);
+                    xmlReader = convertToStax(XMLStreamReader.class, exchange, is);
                 }
             }
             String partClassFromHeader = allowPartClassFromHeader
@@ -406,7 +467,7 @@ public class JaxbDataFormat extends ServiceSupport
         if (reader == null) {
             // fallback to input stream
             InputStream is = getCamelContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
-            reader = new InputStreamReader(is);
+            reader = new InputStreamReader(is, ExchangeHelper.getCharset(exchange));
         }
         return new NonXmlFilterReader(reader);
     }
@@ -650,34 +711,60 @@ public class JaxbDataFormat extends ServiceSupport
      */
     protected JAXBContext createContext() throws Exception {
         if (contextPath != null) {
-            // prefer to use application class loader which is most likely to be able to
-            // load the class which has been JAXB annotated
-            ClassLoader cl = camelContext.getApplicationContextClassLoader();
-            if (cl != null) {
-                if (contextPathIsClassName) {
-                    LOG.debug("Creating JAXBContext with className: {} and ApplicationContextClassLoader: {}",
-                            contextPath, cl);
-                    Class clazz = camelContext.getClassResolver().resolveMandatoryClass(contextPath, cl);
-                    return JAXBContext.newInstance(clazz);
-                } else {
-                    LOG.debug("Creating JAXBContext with contextPath: {} and ApplicationContextClassLoader: {}",
-                            contextPath, cl);
-                    return JAXBContext.newInstance(contextPath, cl);
-                }
-            } else {
-                if (contextPathIsClassName) {
-                    LOG.debug("Creating JAXBContext with className: {}", contextPath);
-                    Class clazz = camelContext.getClassResolver().resolveMandatoryClass(contextPath);
-                    return JAXBContext.newInstance(clazz);
-                } else {
-                    LOG.debug("Creating JAXBContext with contextPath: {}", contextPath);
-                    return JAXBContext.newInstance(contextPath);
-                }
+            try {
+                return createContextFromPath();
+            } catch (JAXBException e) {
+                throw new JAXBException(createContextErrorMessage(e), e);
+            } catch (ClassNotFoundException e) {
+                throw new ClassNotFoundException(
+                        "Cannot find the class: " + contextPath
+                                                 + " set as contextPath with contextPathIsClassName=true",
+                        e);
             }
         } else {
-            LOG.debug("Creating JAXBContext");
+            LOG.warn("The JAXB data format has no contextPath and no JAXBContext, so it knows none of your classes. It cannot"
+                     + " unmarshal to them, and it marshals only a class with @XmlRootElement, without the options of the data"
+                     + " format. Set contextPath to a package with an ObjectFactory or a jaxb.index file, set contextPath to a"
+                     + " class name together with contextPathIsClassName=true, or configure a JAXBContext.");
             return JAXBContext.newInstance();
         }
+    }
+
+    private JAXBContext createContextFromPath() throws Exception {
+        // prefer to use application class loader which is most likely to be able to
+        // load the class which has been JAXB annotated
+        ClassLoader cl = camelContext.getApplicationContextClassLoader();
+        if (cl != null) {
+            if (contextPathIsClassName) {
+                LOG.debug("Creating JAXBContext with className: {} and ApplicationContextClassLoader: {}",
+                        contextPath, cl);
+                Class clazz = camelContext.getClassResolver().resolveMandatoryClass(contextPath, cl);
+                return JAXBContext.newInstance(clazz);
+            } else {
+                LOG.debug("Creating JAXBContext with contextPath: {} and ApplicationContextClassLoader: {}",
+                        contextPath, cl);
+                return JAXBContext.newInstance(contextPath, cl);
+            }
+        } else {
+            if (contextPathIsClassName) {
+                LOG.debug("Creating JAXBContext with className: {}", contextPath);
+                Class clazz = camelContext.getClassResolver().resolveMandatoryClass(contextPath);
+                return JAXBContext.newInstance(clazz);
+            } else {
+                LOG.debug("Creating JAXBContext with contextPath: {}", contextPath);
+                return JAXBContext.newInstance(contextPath);
+            }
+        }
+    }
+
+    private String createContextErrorMessage(JAXBException e) {
+        String message = "Cannot create the JAXBContext for " + (contextPathIsClassName ? "the class: " : "contextPath: ")
+                         + contextPath + ". Reason: " + e;
+        if (!contextPathIsClassName) {
+            message += ". Check that each package has an ObjectFactory class or a jaxb.index file. To use a single class, set"
+                       + " contextPath to the class name and contextPathIsClassName=true";
+        }
+        return message;
     }
 
     protected Unmarshaller createUnmarshaller() throws JAXBException {
