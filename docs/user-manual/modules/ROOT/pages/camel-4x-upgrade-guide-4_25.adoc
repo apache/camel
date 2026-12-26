@@ -4096,6 +4096,20 @@ same rule.
 Some other bodies can hold the reader or the stream that the type converter returns. The data format now closes it, so a
 later read of such a body can fail. Before, such a read could return only what the unmarshal had not read.
 
+=== camel-soap - unmarshal no longer converts the body to an InputStream for the adapter
+
+After a successful JAXB unmarshal, the SOAP data format asked the type converter for an `InputStream` of the body. It
+asked for this stream only to pass it to `SoapDataFormatAdapter.doUnmarshal`, and did not close it. For a `File` body,
+the file could stay open, at least until a garbage collection.
+
+`Soap11DataFormatAdapter` and `Soap12DataFormatAdapter` do not read this stream. So the data format no longer asks for
+it, and calls `SoapDataFormatAdapter.doUnmarshal` with `null` as the stream. It can now unmarshal a body that the type
+converter converts to an `XMLStreamReader` and not to an `InputStream`.
+
+The conversion to an `InputStream` could also close a `Reader` body, and the `Reader` of a `StreamSource` body. Such a
+`Reader` can now stay open after the unmarshal, as with the JAXB data format. This can matter when stream caching is
+off, or when your code calls the data format directly. Then close the `Reader` in your own code.
+
 === camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
 
 The `XmlStringHelper` class, added in Camel 4.24 for the XML functions of the Simple language, is moved from

@@ -45,7 +45,7 @@ public interface SoapDataFormatAdapter {
     Object doMarshal(Exchange exchange, Object inputObject, OutputStream stream, String soapAction) throws IOException;
 
     /**
-     * Executes the unmarshal
+     * Executes the unmarshal. {@link SoapDataFormat} passes null as the stream, as it has read the body already.
      *
      * @return the payload
      */
