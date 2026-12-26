@@ -71,9 +71,8 @@ Message Translator in front of the
 endpoint to perform the necessary conversion first.
 
 You can use `query`, `namedQuery` or `nativeQuery`
-for the producer as well. Also in the value of the `parameters`, you can use
-Simple expression which allows you to retrieve parameter values from Message body, header,
-etc. Those query can be used for retrieving a set of data with using `SELECT`
+for the producer as well, with parameters taken from the message (see <<_passing_parameters_to_the_query>>).
+Those query can be used for retrieving a set of data with using `SELECT`
 JPQL/SQL statement as well as executing bulk update/delete with using `UPDATE`/`DELETE`
 JPQL/SQL statement. Please note that you need to specify `useExecuteUpdate` to `true`
 if you execute `UPDATE`/`DELETE` with `namedQuery` as Camel doesn't look into the
@@ -710,6 +709,67 @@ YAML::
 
 If you use the native query option without specifying `resultClass`, you will receive an object array in
 the message body.
+
+=== Passing parameters to the query
+
+Use named parameters in the query, such as `:name`, instead of putting values from the message into the text of the
+query. The values are given with the `parameters` option, or on the producer also with the `CamelJpaParameters` header.
+
+To set the parameters one by one, use `parameters.` followed by the name of the parameter:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:byName")
+    .to("jpa:com.example.Customer?query=select c from com.example.Customer c where c.name = :name&parameters.name=${header.x}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:byName"/>
+    <to uri="jpa:com.example.Customer?query=select c from com.example.Customer c where c.name = :name&amp;parameters.name=${header.x}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:byName
+      steps:
+        - to:
+            uri: jpa:com.example.Customer
+            parameters:
+              query: "select c from com.example.Customer c where c.name = :name"
+              parameters.name: "${header.x}"
+----
+====
+
+How a value is used depends on where it is set:
+
+* On the producer, a String value of the `parameters` option is evaluated as a xref:languages:simple-language.adoc[Simple]
+expression for each message, so `${header.x}` is the value of the header `x`.
+* On the consumer, the values of the `parameters` option are used as they are, as there is no message yet when the query
+runs: `${header.x}` is then the text `${header.x}`.
+* With xref:eips:pollEnrich-eip.adoc[Poll Enrich], the values of the `parameters` option are also used as they are, even
+when its URI is dynamic: `${header.x}` is not replaced with the header of the message that is enriched. To use values of
+that message, call the endpoint as a producer instead, for example with xref:eips:enrich-eip.adoc[Enrich].
+* The values of the `CamelJpaParameters` header are used as they are, also a String value such as `${header.x}`. Only the
+producer reads this header.
+
+To give all the parameters as a `Map`, bind the `Map` in the Registry and refer to it with `parameters=#myParameters`. The
+same rules apply to its values: the producer evaluates the String values as Simple expressions, and the consumer does not.
+
+To compute the parameters in the route, set them in the `CamelJpaParameters` header, as a `Map` of the parameter names to
+their values. The header is ignored when the `parameters` option is set on the endpoint: the two are not merged.
 
 === Using the JPA-Based Idempotent Repository
 
