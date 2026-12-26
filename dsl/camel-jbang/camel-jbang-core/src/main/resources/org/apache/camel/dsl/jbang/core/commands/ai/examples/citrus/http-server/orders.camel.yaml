@@ -1,0 +1,15 @@
+- route:
+    id: orders
+    from:
+      uri: platform-http:/orders
+      parameters:
+        httpMethodRestrict: POST
+      steps:
+        - unmarshal:
+            json: {}
+        - setBody:
+            simple: '{"id": "${body[id]}", "status": "accepted"}'
+        - setHeader:
+            name: Content-Type
+            constant: application/json
+        - log: "Accepted order ${body}"

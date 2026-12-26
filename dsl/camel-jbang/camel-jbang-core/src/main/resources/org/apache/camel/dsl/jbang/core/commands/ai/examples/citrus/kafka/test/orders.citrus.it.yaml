@@ -1,0 +1,46 @@
+name: orders-kafka-test
+description: An order sent to the orders topic is received by the route
+variables:
+  - name: orderId
+    value: "citrus:randomNumber(4)"
+actions:
+  # start Kafka in a container (camel infra run kafka); its address is the test variable
+  # CITRUS_CAMEL_INFRA_KAFKA_BOOTSTRAP_SERVERS
+  - camel:
+      infra:
+        run:
+          service: "kafka"
+  # start the integration from the project directory: the paths are relative to this file in test/
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "orders"
+            file: "../orders.camel.yaml"
+            systemProperties:
+              properties:
+                - name: "camel.component.kafka.brokers"
+                  value: "${CITRUS_CAMEL_INFRA_KAFKA_BOOTSTRAP_SERVERS}"
+  - camel:
+      cli:
+        verify:
+          integration: "orders"
+          logMessage: "Subscribed to topic(s): orders"
+  # a Kafka producer of the test, to send to the topic the route consumes
+  - createEndpoint:
+      name: "ordersTopic"
+      type: "kafka"
+      autoClose: true
+      properties:
+        topic: "orders"
+        server: "${CITRUS_CAMEL_INFRA_KAFKA_BOOTSTRAP_SERVERS}"
+  - send:
+      endpoint: "ordersTopic"
+      message:
+        body:
+          data: '{"id": "${orderId}"}'
+  - camel:
+      cli:
+        verify:
+          integration: "orders"
+          logMessage: 'Received order {"id": "${orderId}"}'

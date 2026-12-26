@@ -17,13 +17,18 @@
 
 package org.apache.camel.dsl.jbang.core.commands.test;
 
+import java.io.IOException;
 import java.io.PrintStream;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Properties;
+import java.util.Set;
 
 import org.aesh.command.CommandException;
 import org.aesh.command.CommandResult;
@@ -70,8 +75,72 @@ public class TestRun extends Run {
 
     @Override
     public CommandResult execute(CommandInvocation invocation) throws CommandException, InterruptedException {
+        addProjectDependencies();
         return TestPlugin.withClassLoader(inv -> jsonOutput ? withoutBanner(() -> runJson(inv)) : runText(inv),
                 invocation);
+    }
+
+    /**
+     * Adds the run.deps of the jbang.properties beside the tests to the dependencies of the run, as --dep does: what
+     * JBang did when it ran the tests, and the export does (CAMEL-27523). Only the libraries of the test itself, such
+     * as the JDBC driver of a database the test fills: the Citrus modules are in the plugin, and the Camel dependencies
+     * are those of the integration, which camel run resolves.
+     */
+    private void addProjectDependencies() {
+        try {
+            List<String> files = TestPlugin.readField(Run.class, "files", this);
+            List<String> added = testDependencies(Path.of("").toAbsolutePath(), files);
+            if (added.isEmpty()) {
+                return;
+            }
+            List<String> dependencies = TestPlugin.readField(Run.class, "dependencies", this);
+            List<String> all = new ArrayList<>(dependencies != null ? dependencies : List.of());
+            for (String dependency : added) {
+                if (!all.contains(dependency)) {
+                    all.add(dependency);
+                }
+            }
+            TestPlugin.writeField(Run.class, "dependencies", this, all);
+        } catch (ReflectiveOperationException e) {
+            // the run goes on with the dependencies of --dep
+        }
+    }
+
+    /**
+     * The run.deps of the jbang.properties in the directories of the tests (the working directory when no test is
+     * given), without the Citrus and Camel artifacts.
+     */
+    static List<String> testDependencies(Path cwd, List<String> files) {
+        Set<Path> dirs = new LinkedHashSet<>();
+        if (files == null || files.isEmpty()) {
+            dirs.add(cwd);
+        } else {
+            for (String file : files) {
+                Path path = cwd.resolve(file).normalize();
+                dirs.add(Files.isDirectory(path) ? path : path.getParent());
+            }
+        }
+        List<String> answer = new ArrayList<>();
+        for (Path dir : dirs) {
+            Path props = dir != null ? dir.resolve("jbang.properties") : null;
+            if (props == null || !Files.isRegularFile(props)) {
+                continue;
+            }
+            Properties p = new Properties();
+            try (Reader reader = Files.newBufferedReader(props, StandardCharsets.UTF_8)) {
+                p.load(reader);
+            } catch (IOException e) {
+                continue;
+            }
+            for (String dependency : p.getProperty("run.deps", "").split(",")) {
+                dependency = dependency.trim();
+                if (!dependency.isEmpty() && !dependency.startsWith("org.citrusframework:")
+                        && !dependency.startsWith("org.apache.camel") && !answer.contains(dependency)) {
+                    answer.add(dependency);
+                }
+            }
+        }
+        return answer;
     }
 
     /** Whether Citrus prints its banner: the system property and environment variable of Citrus. */

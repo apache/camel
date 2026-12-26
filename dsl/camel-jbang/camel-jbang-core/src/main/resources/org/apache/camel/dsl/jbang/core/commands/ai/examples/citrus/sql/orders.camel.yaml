@@ -1,0 +1,18 @@
+- beans:
+    - name: ordersDb
+      type: org.postgresql.ds.PGSimpleDataSource
+      properties:
+        url: "{{db.url}}"
+        user: "{{db.user}}"
+        password: "{{db.password}}"
+- route:
+    id: orders
+    from:
+      uri: sql
+      parameters:
+        query: "select id, item from orders where processed = false"
+        onConsume: "update orders set processed = true where id = :#id"
+        dataSource: "#ordersDb"
+        delay: 1000
+      steps:
+        - log: "Order ${body[id]}: ${body[item]}"

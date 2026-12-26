@@ -36,6 +36,7 @@ import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.citrusframework.CitrusVersion;
 import org.citrusframework.jbang.cli.CitrusJBangMain;
 import org.citrusframework.jbang.cli._AeshMetadataRegistry;
+import org.citrusframework.jbang.cli.commands.Init;
 import org.citrusframework.jbang.cli.commands.Run;
 
 @CamelJBangPlugin(name = "camel-jbang-plugin-test", firstVersion = "4.14.0", appliesTo = { "export" })
@@ -55,9 +56,9 @@ public class TestPlugin implements Plugin {
         // the CLI tells aesh to use only its own metadata registry (no class path scan), so register the generated
         // aesh metadata of the Citrus commands, which the commands of this plugin extend (see TestInit). TestRun has
         // an option of its own (--json): aesh reads the annotations of TestRun and Run at run time, as for a command
-        // of the CLI that a plugin extends with options (see CommandMetadataRegistry)
+        // of the CLI that a plugin extends with options (see CommandMetadataRegistry); TestInit too (--example)
         MetadataProviderRegistry.register(new CommandMetadataRegistry(
-                new _AeshMetadataRegistry(), Set.of(Run.class.getName())));
+                new _AeshMetadataRegistry(), Set.of(Run.class.getName(), Init.class.getName())));
 
         CitrusJBangMain citrus = new CitrusJBangMain();
         citrus.withPrinter(new PipedPrinter(main.getOut()));

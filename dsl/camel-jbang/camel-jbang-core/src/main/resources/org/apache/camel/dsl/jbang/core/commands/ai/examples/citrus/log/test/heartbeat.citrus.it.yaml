@@ -1,0 +1,16 @@
+name: heartbeat-test
+description: The timer route logs a heartbeat every second
+actions:
+  # start the integration from the project directory: the paths are relative to this file in test/
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "heartbeat"
+            file: "../heartbeat.camel.yaml"
+  # waits until the integration logs the line (or fails after a timeout)
+  - camel:
+      cli:
+        verify:
+          integration: "heartbeat"
+          logMessage: "Heartbeat 2"

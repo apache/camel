@@ -87,7 +87,8 @@ public class TestValidate extends CamelCommand {
             // the start note looks for the route file from the project directory, which the test names from its own
             Path dir = projectDir(cwd, test);
             String file = dir.relativize(test).toString().replace('\\', '/');
-            answers.add(AuthoringTools.validate(ctx, dir, file, Files.readString(test)));
+            // the pages of camel_catalog_doc the answer points to are pages of camel test doc
+            answers.add(TestDoc.forShell(AuthoringTools.validate(ctx, dir, file, Files.readString(test))));
         }
         boolean valid = answers.stream().allMatch(a -> Boolean.TRUE.equals(a.getBoolean("valid")));
         if (jsonOutput) {
