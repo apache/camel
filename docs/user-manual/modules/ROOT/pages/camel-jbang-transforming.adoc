@@ -1,6 +1,8 @@
 = Camel CLI - Data Transformation
 
-The Camel CLI includes tools for transforming messages and converting between route DSL formats — with live reload for interactive development. For the full overview, see xref:camel-jbang.adoc[Camel CLI].
+The Camel CLI helps you write the data mapping of a route: try an expression, a template, a component or a data
+format on a sample message, and see the result change as you edit. It also converts routes between the YAML, XML and
+Java DSLs, and DataWeave scripts to DataSonnet. For the full overview, see xref:camel-jbang.adoc[Camel CLI].
 
 == Transforming messages (data mapping)
 
@@ -527,15 +529,19 @@ camel eval expression --language=jq --template='.name' --body=file:data.json
 camel eval expression --language=jsonpath --template='$.store.book[0].title' --body=file:store.json
 ----
 
-This runs the expression in an isolated process. To evaluate against a running integration
-(using its Exchange context), specify the process name or PID:
+When no integration runs, this starts an empty Camel in the background, evaluates the expression there, and stops
+it. To evaluate in a running integration, with its beans and configuration, give its name or PID:
 
 [source,bash]
 ----
-camel eval expression myApp --language=simple --template='${header.myHeader}'
+camel eval expression myApp --language=simple --template='${header.myHeader}' --header=myHeader=42
 ----
 
-Use `--predicate` to evaluate as a boolean predicate instead of a value expression.
+NOTE: Without a name, when exactly one integration runs, the expression is evaluated in that integration. Use
+`--isolated` to evaluate it in a new empty Camel instead.
+
+Use `--predicate` to evaluate as a boolean predicate instead of a value expression, and `--header` and `--variable`
+(repeatable, as `key=value`) to set the headers and variables of the sample message.
 
 TIP: In the Camel TUI, the xref:camel-jbang-tui-observe.adoc#_transform[Transform tab] shows the sample, the
 expression and its output side by side, and runs the expression as you type, with data formats as steps before and
@@ -601,7 +607,7 @@ Output:
         <from id="from-959e" uri="direct:start"/>
         <choice id="choice-52fe">
             <when id="when-b126">
-                <simple>${header.foo} == 'bar'</simple>
+                <simple id="simple-576d">${header.foo} == 'bar'</simple>
                 <to id="to-65f9" uri="jms:queue"/>
             </when>
             <otherwise id="otherwise-c07f">
@@ -613,6 +619,43 @@ Output:
 ----
 
 TIP: When all input files share the same extension (e.g., `.yaml`), the target format defaults to the other DSL (XML) and vice versa.
+
+=== Endpoint URIs in YAML
+
+When the output is YAML, each endpoint URI is split into the `uri` (the scheme) and its `parameters`, as the YAML DSL
+writes it best. Converting the XML above back to YAML gives:
+
+[source,yaml]
+----
+            otherwise:
+              id: otherwise-c07f
+              steps:
+                - to:
+                    id: to-dc76
+                    uri: log
+                    parameters:
+                      loggerName: default
+----
+
+Use `--uri-as-parameters=false` to keep each URI in one piece, as it is in the XML:
+
+[source,bash]
+----
+camel transform route --format=yaml --uri-as-parameters=false route.xml
+----
+
+[source,yaml]
+----
+            otherwise:
+              id: otherwise-c07f
+              steps:
+                - to:
+                    id: to-dc76
+                    uri: log:default
+----
+
+`--resolve-placeholders` writes the values of the property placeholders, such as `{{kafka.topic}}`, instead of the
+placeholders.
 
 === Writing to files
 

@@ -5,8 +5,8 @@ reads the Java and XML DSL route files that `camel validate` reads, builds a mod
 for its endpoints and EIPs, and searches every order of events within small bounds: a few messages, at most one crash,
 at most one failed call. When a property fails, it prints the run that breaks it, step by step.
 
-The command is provided by the `verify` plugin, which a Camel CLI installed with JBang adds the first time you run
-`camel verify`. To add it ahead of time:
+The command is provided by the `verify` plugin, which the Camel CLI adds the first time you run `camel verify` (the
+plugin is not built into the Camel CLI installer). To add it ahead of time:
 
 [source,bash]
 ----
