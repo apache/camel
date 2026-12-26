@@ -22,6 +22,7 @@ camel trace [options]
 | `--action` | Action to start, stop, clear, list status, or dump traces | status | String
 | `--ago` | Use ago instead of yyyy-MM-dd HH:mm:ss in timestamp. |  | boolean
 | `--compact` | Compact output (no empty line separating traced messages) | true | boolean
+| `--count` | The most messages --save saves | 20 | int
 | `--depth` | Depth of tracing. 0=Created+Completed. 1=All events on 1st route, 2=All events on 1st+2nd depth, and so on. 9 = all events on every depth. | 9 | int
 | `--duration` | How long to keep watching or following, in millis or as a duration such as 30s (default: until Enter is pressed) |  | long
 | `--find` | Find and highlight matching text (ignore case). |  | String[]
@@ -30,9 +31,11 @@ camel trace [options]
 | `--json` | Output in JSON Format: the status of tracing, and with --action=dump each trace as a JSON object per line |  | boolean
 | `--latest` | Only output traces from the latest (follow if necessary until complete and exit) |  | boolean
 | `--logging-color` | Use colored logging | true | boolean
-| `--mask` | Whether to mask endpoint URIs to avoid printing sensitive information such as password or access keys |  | boolean
+| `--mask` | Whether to mask endpoint URIs to avoid printing sensitive information such as password or access keys, and with --save the values of sensitive headers |  | boolean
 | `--prefix` | Print prefix with running Camel integration name. auto=only prefix when running multiple integrations. true=always prefix. false=prefix off. | auto | String
 | `--pretty` | Pretty print message body when using JSon or XML format |  | boolean
+| `--route` | The id of the route whose input messages --save saves |  | String
+| `--save` | Save the messages that entered the route of --route, as the tracer traced them, as a folder that camel cmd send --body=file:<folder> sends again: 001.json (or .xml, .txt) with the body and 001.properties with the headers. The messages may hold personal data and secrets: use --mask, and do not commit the folder |  | String
 | `--show-attachments` | Show the metadata of the attachments (name, content type, file name and headers) in traced messages | true | boolean
 | `--show-body` | Show message body in traced messages | true | boolean
 | `--show-exception` | Show exception and stacktrace for failed messages | true | boolean
