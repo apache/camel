@@ -545,6 +545,21 @@ final class ChaosModel {
                 "route=${route} lifecycle action=remove duration=${duration}",
                 List.of(route(), new Placeholder("duration", "duration", "How long it is gone", "30s", "30s", null))));
         answer.add(new Recipe(
+                "service-down", "Consumers and routes", "A camel infra service goes down",
+                "The container of a service that camel infra runs (a broker, a database) is stopped and "
+                                                                                           + "started again after the time, with its data: the "
+                                                                                           + "connections are refused, and the routes that use it "
+                                                                                           + "must reconnect (CAMEL-26806)",
+                "service=${service} lifecycle action=stop duration=${duration}",
+                List.of(service(), new Placeholder("duration", "duration", "How long it is down", "20s", "20s", null))));
+        answer.add(new Recipe(
+                "service-hang", "Consumers and routes", "A camel infra service hangs",
+                "The container of a service that camel infra runs is paused for the time: it is still "
+                                                                                       + "there but does not answer, so the routes that use it "
+                                                                                       + "wait until their timeouts (CAMEL-26806)",
+                "service=${service} stall duration=${duration}",
+                List.of(service(), new Placeholder("duration", "duration", "How long it hangs", "10s", "10s", null))));
+        answer.add(new Recipe(
                 "route-error", "Consumers and routes", "The route fails",
                 "An exchange fails at the first step of the route, and the error handling of the "
                                                                           + "route applies (onException, redelivery, the dead letter "
@@ -804,6 +819,28 @@ final class ChaosModel {
                 List.of(
                         "The state and the uptime of the route",
                         "The effect: completed against failed or lost messages")));
+        answer.put("service-down", new Guide(
+                List.of(
+                        "Consumers that do not reconnect, or reconnect but stop taking messages",
+                        "Sends that fail while the service is down and are not retried, so the messages are lost",
+                        "Messages taken twice when the consumer resumes from its last committed offset"),
+                List.of(
+                        "On a service that camel infra does not run on this machine: it has no container to stop",
+                        "With a duration longer than the routes can wait: they fail by design then"),
+                List.of(
+                        "The failed and redelivered exchanges of the routes that send to it",
+                        "How long the consumers take to get messages again once it is back")));
+        answer.put("service-hang", new Guide(
+                List.of(
+                        "Calls without a timeout, which wait as long as the service hangs",
+                        "Threads that pile up while the service does not answer",
+                        "Consumers that do not notice a broker that hangs, unlike one that is gone"),
+                List.of(
+                        "On a service that camel infra does not run on this machine: it has no container to pause",
+                        "With a duration shorter than the timeouts of the routes: nothing times out then"),
+                List.of(
+                        "The time of the exchanges (maxTime) and the exchanges in flight",
+                        "Whether the routes recover once the service answers again")));
         answer.put("removed", new Guide(
                 List.of(
                         "Routes that call it and fail while it is gone",
@@ -904,6 +941,12 @@ final class ChaosModel {
 
     private static Placeholder route() {
         return new Placeholder("route", "route", "The route", "orders", null, pick("routes", null, null));
+    }
+
+    private static Placeholder service() {
+        return new Placeholder(
+                "service", "service", "The service, as camel infra runs it", "kafka", null,
+                pick("services", null, null));
     }
 
     private static Placeholder step() {

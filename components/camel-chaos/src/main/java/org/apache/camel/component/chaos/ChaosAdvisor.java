@@ -42,6 +42,7 @@ import org.apache.camel.model.ProcessorDefinitionHelper;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.ToDynamicDefinition;
 import org.apache.camel.model.errorhandler.DeadLetterChannelDefinition;
+import org.apache.camel.spi.EndpointServiceLocation;
 import org.apache.camel.support.ScheduledPollConsumer;
 import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
@@ -86,6 +87,8 @@ final class ChaosAdvisor {
         CONSUMER("consumer"),
         LIFECYCLE("lifecycle"),
         DEAD_LETTER("dead letter channel"),
+        // a service of camel infra that the routes use goes away (CAMEL-26806)
+        SERVICE("service"),
         // two faults at once (CAMEL-26772): its rules are tried as their own kinds
         COMBINED("combined");
 
@@ -480,6 +483,16 @@ final class ChaosAdvisor {
 
     /** The rules to try for the routes of the context, the most worth trying first, at most {@link #MAX}. */
     static List<Suggestion> suggest(CamelContext camelContext) {
+        return suggest(camelContext, null);
+    }
+
+    /**
+     * The rules worth trying, with the services that camel infra runs on this machine (CAMEL-26806): a service the
+     * routes use is suggested to go down and to hang, for those routes.
+     *
+     * @param services the services of camel infra, or null to suggest none
+     */
+    static List<Suggestion> suggest(CamelContext camelContext, ChaosServices services) {
         Map<String, ChaosModel.Recipe> recipes = new LinkedHashMap<>();
         for (ChaosModel.Recipe recipe : ChaosModel.recipeList()) {
             recipes.put(recipe.id(), recipe);
@@ -512,6 +525,9 @@ final class ChaosAdvisor {
                 // the route changed while it was read (such as a reload): nothing to say for it now
                 LOG.debug("No chaos suggestions for route {}: {}", route.getRouteId(), e.getMessage(), e);
             }
+        }
+        if (services != null) {
+            suggestServices(routes, recipes, services, answer);
         }
         Map<String, String> callers = callers(routes, consumers);
         answer.replaceAll(s -> withExpectation(s, callers));
@@ -981,6 +997,86 @@ final class ChaosAdvisor {
             return String.join(routes.size() == 2 ? " and " : ", ", routes);
         }
         return String.join(", ", routes.subList(0, 3)) + " and " + (routes.size() - 3) + " more";
+    }
+
+    /**
+     * The services of camel infra that the routes use, each to go down and to hang (CAMEL-26806): a route uses a
+     * service when its input or a send of it is on the address of the service (such as the brokers of Kafka on
+     * localhost:9092, a port of the kafka of camel infra). This tests what a fault inside the routes cannot, whether
+     * they get their connections back. The expectation is on a route that sends to the service (its sends fail while
+     * the service is down, unless it retries), else on one that consumes from it; within= lets the routes catch up
+     * after the service came back.
+     */
+    static void suggestServices(
+            List<Route> routes, Map<String, ChaosModel.Recipe> recipes, ChaosServices services, List<Suggestion> answer) {
+        List<ChaosServices.Running> running = services.running();
+        if (running.isEmpty()) {
+            return;
+        }
+        // per service the routes that send to it, and those that consume from it, in the order of the routes
+        Map<String, Set<String>> senders = new LinkedHashMap<>();
+        Map<String, Set<String>> consumers = new LinkedHashMap<>();
+        for (Route route : routes) {
+            String id = route.getRouteId();
+            try {
+                ChaosServices.Running in = serving(route.getEndpoint(), running);
+                if (in != null) {
+                    consumers.computeIfAbsent(in.service(), k -> new LinkedHashSet<>()).add(id);
+                }
+                for (Processor processor : route.filter("*")) {
+                    if (processor instanceof EndpointAware aware) {
+                        ChaosServices.Running out = serving(aware.getEndpoint(), running);
+                        if (out != null) {
+                            senders.computeIfAbsent(out.service(), k -> new LinkedHashSet<>()).add(id);
+                        }
+                    }
+                }
+            } catch (RuntimeException e) {
+                LOG.debug("No camel infra services for route {}: {}", id, e.getMessage(), e);
+            }
+        }
+        for (ChaosServices.Running service : running) {
+            Set<String> users = new LinkedHashSet<>(senders.getOrDefault(service.service(), Set.of()));
+            users.addAll(consumers.getOrDefault(service.service(), Set.of()));
+            if (users.isEmpty()) {
+                continue;
+            }
+            List<String> list = List.copyOf(users);
+            // a route that sends to the service sees it go, in its failures; a consumer only takes no messages
+            String expect = list.get(0);
+            boolean sends = senders.containsKey(service.service());
+            boolean consumes = consumers.containsKey(service.service());
+            String what = sends && consumes
+                    ? "the sends retry and the consumers reconnect" : sends ? "the sends retry" : "the consumers reconnect";
+            String name = service.service();
+            String uses = (list.size() == 1 ? "route " : "routes ") + names(list) + (list.size() == 1 ? " uses" : " use")
+                          + " the " + name + " that camel infra runs on this machine";
+            addService(answer, recipes, "service-down", list, Map.of("service", name),
+                    uses + ": when it goes down and comes back, do " + what + ", and is nothing lost meanwhile?",
+                    expect, "1m", 72);
+            addService(answer, recipes, "service-hang", list, Map.of("service", name),
+                    uses + ": when it hangs, do the routes time out, and recover once it answers again?",
+                    expect, "1m", 58);
+        }
+    }
+
+    private static ChaosServices.Running serving(Endpoint endpoint, List<ChaosServices.Running> running) {
+        return endpoint instanceof EndpointServiceLocation location
+                ? ChaosServices.serving(location.getServiceUrl(), running) : null;
+    }
+
+    // a suggestion of a service rule, with its expectation on the given route
+    private static void addService(
+            List<Suggestion> answer, Map<String, ChaosModel.Recipe> recipes, String recipeId, List<String> routes,
+            Map<String, String> values, String why, String expect, String within, int rank) {
+        int before = answer.size();
+        add(answer, recipes, recipeId, routes.get(0), Kind.SERVICE, values, why, rank, routes);
+        if (answer.size() > before) {
+            Suggestion s = answer.remove(answer.size() - 1);
+            answer.add(new Suggestion(
+                    s.route(), s.kind(), s.recipe(), s.title(),
+                    s.rule() + " expect=" + expect + ":failed<=0 within=" + within, s.why(), s.rank(), s.routes()));
+        }
     }
 
     /** A suggestion from a known rule, with its placeholders filled in: the given values, else their defaults. */

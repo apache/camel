@@ -147,9 +147,11 @@ public final class ChaosExplorePlaybook {
                 fault inside the routes cannot, the reconnect of the routes that use it. service=<name> stall \
                 duration=10s pauses its container (the connections hang), service=<name> lifecycle action=stop \
                 duration=20s stops it and starts it again with its data (the connections are refused, and the \
-                consumers must reconnect). These rules take duration=, not until=. Expect on the routes that use the \
+                consumers must reconnect); the suggestions of kind service have them for the routes that use the service. These \
+                rules take duration=, not until=. Expect on the routes that use the \
                 service, such as expect=<route>:failed<=0, or that a route completes its messages once the service \
                 is back (expect=<route>:20), with within= longer than duration=
-                """.formatted(names);
+                """
+                .formatted(names);
     }
 }

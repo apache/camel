@@ -578,7 +578,7 @@ public final class ChaosManager {
         Set<String> fed = ChaosAdvisor.fedRoutes(camelContext);
         // the routes that get messages when a file route takes the files it took again
         Map<String, String> replayVia = ChaosAdvisor.replayVia(camelContext);
-        for (ChaosAdvisor.Suggestion s : ChaosAdvisor.suggest(camelContext)) {
+        for (ChaosAdvisor.Suggestion s : ChaosAdvisor.suggest(camelContext, lifecycle.services())) {
             JsonObject jo = new JsonObject();
             // a dead letter channel that routes share is tried by a rule of its kind in any of them; two faults at once
             // are tried as their own kinds
@@ -1051,7 +1051,8 @@ public final class ChaosManager {
         Suggested answer = suggested;
         int routeCount = camelContext.getRoutes().size();
         if (answer == null || now - answer.at() > SUGGESTED_FOR_MILLIS || routeCount != answer.routes()) {
-            answer = new Suggested(ChaosAdvisor.suggestedKinds(ChaosAdvisor.suggest(camelContext)), now, routeCount);
+            answer = new Suggested(
+                    ChaosAdvisor.suggestedKinds(ChaosAdvisor.suggest(camelContext, lifecycle.services())), now, routeCount);
             suggested = answer;
         }
         return answer.kinds();
