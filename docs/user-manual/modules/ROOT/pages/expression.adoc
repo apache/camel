@@ -39,8 +39,7 @@ public interface Expression {
 }
 ----
 
-An `Expression` is evaluated to an Object value. This makes expressions so
-powerful as this can be used for functions, data mapping, templating, and for low-code users.
+An `Expression` is evaluated to an Object value, so the same API is used for functions, data mapping and templating.
 
 == Java functions as expressions
 
@@ -66,3 +65,88 @@ a supplier of the value.
 
 These are Java only. In XML and YAML, call a method of a bean instead, and bind its parameters with the method
 option (see xref:bean-binding.adoc#_parameter_binding_using_method_option[Parameter binding using method option]).
+
+== Loading the expression from a resource
+
+An expression can be kept in a file instead of in the route. Prefix the expression text with `resource:` and a scheme,
+such as `classpath:` or `file:`, and Camel loads the text of the expression from that resource when the route is
+created (Simple loads it each time the expression is evaluated).
+
+[source,java]
+----
+from("direct:start")
+    .setHeader("discount").groovy("resource:classpath:discount.groovy");
+----
+
+The languages that support this mention it on their page, see for example
+xref:components:languages:groovy-language.adoc[Groovy].
+
+== Loading a resource from the result
+
+The `resolveResource` option (default `false`) works the other way around: the expression decides at runtime which
+resource to use. When the expression returns a `String` that starts with `resource:`, Camel loads that resource and
+its content becomes the result of the expression. The loaded content is used as it is; it is not evaluated again.
+
+Use it to pick a template or a fixed payload per message, for example a JSON file to send, in any language. The
+option is available on every expression, in Java, XML and YAML.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .setBody(expression().groovy()
+            .expression("headers.priority == 'high' ? 'resource:templates/urgent.json' : 'resource:templates/normal.json'")
+            .resolveResource(true)
+            .end())
+    .to("direct:send");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <setBody>
+    <groovy resolveResource="true">headers.priority == 'high' ? 'resource:templates/urgent.json' : 'resource:templates/normal.json'</groovy>
+  </setBody>
+  <to uri="direct:send"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: "headers.priority == 'high' ? 'resource:templates/urgent.json' : 'resource:templates/normal.json'"
+                resolveResource: true
+        - to:
+            uri: direct:send
+----
+====
+
+The rules for the returned name:
+
+* The name has no scheme, and it is loaded from the classpath. `camel run` puts the files given on the command line on
+the classpath, and `camel export` puts them in `src/main/resources`, so the same name works in both.
+* A name with a scheme (`resource:file:...`, `resource:classpath:...`, `resource:http:...`, `resource:ref:...`) or with
+`..` fails with an `IllegalArgumentException`.
+* A result that is not a `String` starting with `resource:` is returned unchanged.
+* The option applies when the expression is used as a value, not as a predicate.
+
+WARNING: Let the route choose the name, such as a fixed folder with a name picked by the route, and do not take the
+name straight from the message.
+
+TIP: For Simple, `resolveResource` is rarely needed: the `resource:` prefix on the expression text can already hold
+Simple functions, such as `+resource:classpath:templates/${header.region}.json+`. Simple resolves that name for each
+message, and evaluates the loaded text as a Simple template.

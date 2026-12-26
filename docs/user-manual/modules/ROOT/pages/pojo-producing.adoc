@@ -1,10 +1,9 @@
 = POJO producing
 
-There are two different ways to send messages to any Camel
-xref:endpoint.adoc[Endpoint] from a POJO:
+There are two different ways to send messages to any Camel xref:endpoint.adoc[Endpoint] from a POJO:
 
-- Using `@Produce` or `@EndpointInject`
-- Hiding using an interface
+- Inject a `ProducerTemplate` with `@Produce` or `@EndpointInject`
+- Hide the Camel API behind an interface of your own
 
 == Using @Produce
 
@@ -49,8 +48,7 @@ you use in your business logic. Example:
 ----
 public interface MyListener {
 
-    // this method is request/reply (InOut) because the method has a return value
-    // to use one way (InOnly) then the method should be a void method
+    // request/reply (InOut), which is the default
     String sayHello(String name);
 }
 
@@ -72,21 +70,25 @@ interface.
 When we invoke methods on this interface the method call is
 turned into an object and is sent to the
 endpoint; in this case the ActiveMQ endpoint to
-queue *`foo`*. Because the `sayHello` method has a return type (`String`) then Camel
-will use xref:components:eips:requestReply-eip.adoc[Request Reply] (InOut) messaging.
+queue *`foo`*. The methods of the proxy use
+xref:components:eips:requestReply-eip.adoc[Request Reply] (InOut) messaging by default, and the return value of the
+method is the reply.
 
-If the method is a `void` method, then Camel will use xref:components:eips:event-message.adoc[Event Message] (InOnly) messaging,
-as shown below:
+IMPORTANT: A `void` method is also InOut by default, so with JMS it waits for a reply. Annotate the method (or the
+interface) with `@InOnly` to use xref:components:eips:event-message.adoc[Event Message] (InOnly) messaging instead.
 
 [source,java]
 ----
 public interface MyListener {
 
-    // this method is one-way (InOnly) because the method is void
+    // one-way (InOnly) because of the annotation
+    @InOnly
     void sayHello(String name);
 
 }
 ----
+
+See xref:using-exchange-pattern-annotations.adoc[Using Exchange Pattern Annotations] for more.
 
 To create such a proxy without the annotation, for example in a Spring `@Bean` method, use `ProxyBuilder`:
 
