@@ -50,7 +50,10 @@ final class ChaosRule {
         ROUTE("route"),
         ENDPOINT("endpoint"),
         COMPONENT("component"),
-        STEP("step");
+        STEP("step"),
+        // a service that camel infra runs in a container (CAMEL-26806): stall and lifecycle pause or stop the
+        // container, so the routes that use it lose it for real
+        SERVICE("service");
 
         final String key;
 
@@ -112,6 +115,21 @@ final class ChaosRule {
             this.comeback = comeback;
             this.back = back;
         }
+
+        /**
+         * The words of the action for its target: a service is paused and unpaused (docker pause), a route suspended
+         * and resumed.
+         */
+        Words words(Target target) {
+            if (target == Target.SERVICE && this == SUSPEND) {
+                return new Words("pause", "paused", "unpause", "unpaused");
+            }
+            return new Words(key, done, comeback, back);
+        }
+    }
+
+    /** The words of a lifecycle action: what it does, done, how it comes back, and back. */
+    record Words(String key, String done, String comeback, String back) {
     }
 
     /** How a {@code corrupt} rule changes the message. */
@@ -533,7 +551,8 @@ final class ChaosRule {
         StringBuilder sb = new StringBuilder();
         if (fault == Fault.LIFECYCLE) {
             Action a = action != null ? action : Action.SUSPEND;
-            sb.append(a.key).append(' ').append(routeWords()).append(" for ").append(ChaosWords.time(duration));
+            sb.append(a.words(target).key()).append(' ').append(routeWords()).append(" for ")
+                    .append(ChaosWords.time(duration));
             if (a == Action.REMOVE) {
                 sb.append(", then add it back");
             }
@@ -601,7 +620,7 @@ final class ChaosRule {
             case DROP -> "drop";
             case CORRUPT -> "corrupt";
             case DUPLICATE -> "duplicate";
-            case LIFECYCLE -> action != null ? action.key : "suspend";
+            case LIFECYCLE -> (action != null ? action : Action.SUSPEND).words(target).key();
         };
     }
 
@@ -623,6 +642,8 @@ final class ChaosRule {
             case ROUTE -> (plural ? "messages" : "message") + " entering " + routeWords();
             case STEP -> (plural ? "runs" : "run") + " of step " + pattern + inWords();
             case ENDPOINT, COMPONENT -> endpointNoun(at, plural) + inWords();
+            // a service rule is a lifecycle rule, which is described without a noun
+            case SERVICE -> "service " + pattern;
         };
     }
 
@@ -662,6 +683,7 @@ final class ChaosRule {
         String one = switch (target) {
             case ROUTE -> "message";
             case STEP -> "run";
+            case SERVICE -> "action";
             case ENDPOINT, COMPONENT -> at.size() == 1
                     ? switch (at.iterator().next()) {
                         case POLL -> "poll";
@@ -681,7 +703,11 @@ final class ChaosRule {
         };
     }
 
+    // the route (or routes) of the rule, or the camel infra service of a service rule
     private String routeWords() {
+        if (target == Target.SERVICE) {
+            return "service " + pattern;
+        }
         return (pattern.indexOf('*') >= 0 ? "routes " : "route ") + pattern;
     }
 

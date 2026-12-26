@@ -442,7 +442,9 @@ public final class ChaosManager {
             if (!warnings.isEmpty()) {
                 jo.put("warnings", new JsonArray(warnings));
             }
-            if (camelContext.isStarted()) {
+            if (rule.target == ChaosRule.Target.SERVICE) {
+                jo.put("hits", serviceHits(rule));
+            } else if (camelContext.isStarted()) {
                 jo.put("hits", ChaosTargets.hits(camelContext, rule));
             }
             if (rule.when != null) {
@@ -453,6 +455,21 @@ public final class ChaosManager {
         }
         JsonObject answer = new JsonObject();
         answer.put("rules", checked);
+        return answer;
+    }
+
+    /** What a service rule would act on: the container of its camel infra service. */
+    private JsonObject serviceHits(ChaosRule rule) {
+        JsonObject answer = new JsonObject();
+        ChaosServices.Container container = lifecycle.services().find(rule.pattern);
+        if (container != null) {
+            JsonObject hit = new JsonObject();
+            hit.put("service", container.service());
+            hit.put("container", container.id());
+            JsonArray services = new JsonArray();
+            services.add(hit);
+            answer.put("services", services);
+        }
         return answer;
     }
 
@@ -1255,7 +1272,7 @@ public final class ChaosManager {
         synchronized (lock) {
             routesCreated = true;
             for (ChaosRule rule : rules) {
-                if (rule.lifecycle != null && rule.lifecycle.isPending()) {
+                if (rule.lifecycle != null && rule.lifecycle.isPending() && rule.target != ChaosRule.Target.SERVICE) {
                     checkRoute(rule.text, rule.stall, rule.action, rule.pattern);
                 }
             }
@@ -1267,6 +1284,14 @@ public final class ChaosManager {
      * waits for {@link #contextStarting()}. Called with the lock held.
      */
     private void checkRoute(ChaosRule.Builder definition) {
+        if (definition.target == ChaosRule.Target.SERVICE) {
+            // a service of camel infra runs or not whatever the routes: checked at once (CAMEL-26806)
+            String why = lifecycle.services().whyNot(definition.pattern);
+            if (why != null) {
+                throw new IllegalArgumentException("Invalid chaos rule [" + definition.text + "]: " + why);
+            }
+            return;
+        }
         if (routesCreated && definition.fault == ChaosRule.Fault.LIFECYCLE) {
             checkRoute(definition.text, definition.stall, definition.action, definition.pattern);
         }

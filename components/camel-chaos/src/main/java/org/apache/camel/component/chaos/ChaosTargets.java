@@ -79,6 +79,8 @@ final class ChaosTargets {
             case ENDPOINT, COMPONENT -> checkEndpoints(camelContext, rule);
             case ROUTE -> checkRoutes(camelContext, rule);
             case STEP -> checkSteps(camelContext, rule);
+            // a service rule is a lifecycle rule, checked when it was added
+            case SERVICE -> null;
         };
         return answer == null && rule.in != null ? checkIn(camelContext, rule) : answer;
     }
