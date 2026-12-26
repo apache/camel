@@ -206,8 +206,8 @@ And then you should have the xref:camel-component-maven-plugin.adoc[Camel Compon
 
 === Discovering Type Converters in the fastest way
 
-In Camel 3.7 we optimized the type converter system for optimal performance when using the built-in converters.
-This was done by bulking together all the converters in the same Maven module into a single class. The class has a single
+The type converter system is optimized for the built-in converters: all the converters of the same Maven module are
+bulked together into a single class. The class has a single
 `convert` method where all the supported converters are available and discovered in a fast way using Java primitives.
 
 To enable this then set `generateBulkLoader=true` in the class `@Converter` annotation. You should do this for all the converter

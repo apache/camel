@@ -244,9 +244,8 @@ default error handler will kick in.
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] has support
 for *`onRedelivery`* to allow custom processing of a Message before its
 being redelivered. It can be used to add some customer header or
-whatnot. In Camel 2.0 we have added this feature to
-xref:exception-clause.adoc[Exception Clause] as well, so you can use per
-exception scoped on redelivery. Camel will fallback to use the one
+whatnot. xref:exception-clause.adoc[Exception Clause] supports it as well, so you can
+use an `onRedelivery` scoped per exception. Camel will fallback to use the one
 defined on xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] if any, if
 none exists on the xref:exception-clause.adoc[Exception Clause]. See
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] for more details on

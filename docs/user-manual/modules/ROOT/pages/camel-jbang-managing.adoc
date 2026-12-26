@@ -137,11 +137,13 @@ The `camel get` command (equivalent to `camel get context`) shows overall status
 [source,bash]
 ----
 camel get
-  PID   NAME    CAMEL   PLATFORM        PROFILE  READY  STATUS   RELOAD  AGE   ROUTE  MSG/S  TOTAL  FAIL  INFLIGHT  LAST  DELTA  SINCE-LAST
- 42240  cheese  4.12.0  JBang v0.126.0  dev      1/1   Running       0  1m8s    2/2   1.01     65     0         0     0     -1     1s/1s/-
+  PID   NAME    CAMEL   PLATFORM  PROFILE  READY  STATUS   RELOAD  AGE  ROUTE  MSG/S  TOTAL  FAIL  INFLIGHT  LAST  SINCE-LAST
+ 49847  cheese  4.25.0  Camel     dev       1/1   Running     0/0   7s    1/1   0.06      4     0         0     0     1s/1s/-
+ 49907  bar     4.25.0  Camel     dev       1/1   Running     0/0   4s    1/1   0.02      1     0         0     7     2s/2s/-
 ----
 
-The _Since Last_ column shows three time-since values: started/completed/failed.
+The _Reload_ column shows the reloads and the failed reloads. The _Since Last_ column shows three time-since values:
+started/completed/failed.
 For example, `0s/0s/-` means the last started and completed message just happened with no failures yet.
 Use `--remote` to break down TOTAL into remote/total pairs.
 
@@ -212,13 +214,13 @@ The `camel top` command shows utilization statistics sorted by heap usage:
 [source,bash]
 ----
 camel top
-  PID   NAME     JAVA     CAMEL   PLATFORM            STATUS    AGE         HEAP        NON-HEAP     GC     THREADS   CLASSES
- 22104  chuck    11.0.13  3.20.0  JBang               Running   2m10s  131/322/4294 MB  70/73 MB  17ms (6)      7/8  7456/7456
- 14242  MyCamel  11.0.13  3.20.0  Spring Boot v2.7.3  Running  33m40s  115/332/4294 MB  62/66 MB  37ms (6)    16/16  8428/8428
- 22116  bar      11.0.13  3.20.0  JBang               Running    2m7s   33/268/4294 MB  54/58 MB  20ms (4)      7/8  6104/6104
+  PID   NAME    JAVA      CAMEL   PLATFORM  STATUS   AGE  LOAD       HEAP      NON-HEAP     GC      THREADS
+ 49907  bar     25.0.5.1  4.25.0  Camel     Running   4s  0/0/0  44/72/536 MB  62/64 MB  20ms (14)    22/22
+ 49847  cheese  25.0.5.1  4.25.0  Camel     Running   7s  0/0/0  44/78/536 MB  62/64 MB  22ms (14)    22/22
 ----
 
-Columns: HEAP = used/committed/max, NON-HEAP = used/committed, GC = time (runs), CLASSES = loaded/total.
+Columns: LOAD = the average load (inflight messages, not CPU) over 1, 5 and 15 minutes, HEAP = used/committed/max,
+NON-HEAP = used/committed, GC = time (runs), THREADS = current/peak.
 
 Show routes sorted by slowest mean processing time with `camel top route`:
 

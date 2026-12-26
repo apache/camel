@@ -1,9 +1,8 @@
 = Route Configuration
 
-Camel 3.12 introduces route configuration which is used for separating configurations
-from the routes. This can be used in situations such as configuring different error handling across a set of routes.
-In previous versions of Camel, this was more cumbersome to do, as you would either have
-to copy the same configuration to a set of routes or rely on global error handling configuration.
+Route configuration separates configurations from the routes. This can be used in situations such as configuring
+different error handling across a set of routes, instead of copying the same configuration to each route or relying
+on global error handling configuration.
 
 Now you can configure a number of route configurations, and then specify on each route
 which configuration to use (you can use match by ids, wildcards, and regular expression).

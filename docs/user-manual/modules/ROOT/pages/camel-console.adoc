@@ -1,7 +1,5 @@
 = Camel Console
 
-The `camel-console` is available from *Camel 3.15* and newer versions.
-
 IMPORTANT: The Camel Developer Console is intended assisting developers and can display
 various information about a running Camel application. This is very handy during development and testing.
 However, the Camel Developer Console is not recommended for production use.
