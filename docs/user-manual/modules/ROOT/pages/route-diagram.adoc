@@ -1,15 +1,14 @@
 = Route Diagram
 
-**Available as of Camel 4.21**
-
 The `camel-diagram` component provides a _route render_ functionality that can output visual diagrams
 of your Camel routes.
 
 This feature can be used to automatically generate route diagrams as part of building and testing your projects.
 
-For example as shown below:
+For example, the diagram of a route with a xref:components:eips:choice-eip.adoc[Choice], as
+`camel cmd route-diagram orders.camel.yaml --output=orders.png` draws it:
 
-image::images/route-diagram-sample.png[Foo Camel Route Diagram]
+image::route-diagram-sample.png["The diagram of the route orders: from timer, setBody, a choice with a when and an otherwise branch that each log, and a to log:audit",width=538]
 
 == Generating Route Diagrams with Camel CLI
 

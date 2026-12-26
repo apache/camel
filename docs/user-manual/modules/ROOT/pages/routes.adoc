@@ -298,6 +298,52 @@ an object given to an endpoint DSL option, such as a `DataSource`, which is a be
 route without an id of its own gets an id such as `route3`, which can move to another route when routes are added to or
 removed from its file: match such routes by their checksum.
 
+== Loading and filtering routes
+
+xref:components:others:main.adoc[Camel Main], which the Camel CLI uses as well, finds the routes to load in
+two places: route files (YAML, XML, Java source, ...) in the directories of `camel.main.routesIncludePattern`, and
+`RouteBuilder` classes in the registry or found by the classpath scanning of `camel.main.basePackageScan`. These options
+select which files, classes and routes Camel loads and starts:
+
+[cols="2,4,2",options="header"]
+|===
+| Options | What they select | Pattern
+
+| `camel.main.routesIncludePattern` +
+`camel.main.routesExcludePattern`
+| The route files to load. The default include is
+`+classpath:camel/*,classpath:camel-template/*,classpath:camel-rest/*+`; use `file:` for files on the file system,
+such as `+file:routes/*.camel.yaml+`.
+| Ant-style path of the file
+
+| `camel.main.javaRoutesIncludePattern` +
+`camel.main.javaRoutesExcludePattern`
+| The `RouteBuilder` classes to use, from the registry or from the classpath scanning, such as `+com/mycompany/foo/*+`
+for the classes of a package.
+| Ant-style path of the class name, with `/` instead of `.`
+
+| `camel.main.routeFilterIncludePattern` +
+`camel.main.routeFilterExcludePattern`
+| The routes to add, once they are loaded: a route that is filtered out is not added at all.
+| Route id or endpoint URI of the route input
+
+| `camel.main.autoStartupExcludePattern`
+| The routes that are added, but not started when Camel starts. You can start them later (see
+<<_starting_a_route_later,Starting a route later>>).
+| Route id or endpoint URI of the route input
+|===
+
+In each pair the exclude pattern takes precedence over the include pattern. Separate several patterns with a comma.
+A pattern on the route id or endpoint URI matches exactly, with a wildcard (`+kafka*+`) or as a regular expression.
+
+For example, to load only the YAML routes of a directory, and not start the routes that consume from Kafka:
+
+[source,properties]
+----
+camel.main.routesIncludePattern = file:routes/*.camel.yaml
+camel.main.autoStartupExcludePattern = kafka*
+----
+
 == Managing routes at runtime
 
 You can add, update, stop, start and remove routes while Camel is running.

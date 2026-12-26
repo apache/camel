@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="476" viewBox="0 0 880 476" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The threads that run one exchange: the consumer thread runs the route until a split with parallelProcessing hands the items to the thread pool of the split; the route goes on in a thread of that pool, a wire tap runs its copy in the pool of the wire tap, and the threads EIP hands the rest of the route to its own pool; the reactive executor has no threads of its own</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="476" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">The threads that run one exchange</text>
+
+  <!-- lanes -->
+  <rect x="16" y="52" width="848" height="76" rx="6" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="28" y="84" font-size="12" font-weight="600" fill="#151515">Consumer thread</text>
+  <text x="28" y="100" font-size="10" fill="#6a6e73">timer, JMS listener, ...</text>
+
+  <rect x="16" y="136" width="848" height="76" rx="6" fill="#f3faf2" stroke="#7cc674"/>
+  <text x="28" y="168" font-size="12" font-weight="600" fill="#151515">Pool of the split</text>
+  <text x="28" y="184" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">parallelProcessing</text>
+
+  <rect x="16" y="220" width="848" height="76" rx="6" fill="#fdf7e7" stroke="#f9e0a2"/>
+  <text x="28" y="252" font-size="12" font-weight="600" fill="#151515">Pool of the wire tap</text>
+  <text x="28" y="268" font-size="10" fill="#6a6e73">the copy of the exchange</text>
+
+  <rect x="16" y="304" width="848" height="76" rx="6" fill="#f3f0fb" stroke="#b2a3e0"/>
+  <text x="28" y="336" font-size="12" font-weight="600" fill="#151515">Pool of threads</text>
+  <text x="28" y="352" font-size="10" fill="#6a6e73">the rest of the route</text>
+
+  <!-- L1: from, split -->
+  <g filter="url(#shadow)">
+    <rect x="164" y="70" width="92" height="40" rx="6" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="176" y="86" font-size="12" font-weight="600" fill="#151515">from</text>
+  <text x="176" y="101" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">timer:tick</text>
+  <line x1="256" y1="90" x2="274" y2="90" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="276" y="70" width="92" height="40" rx="6" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  </g>
+  <text x="288" y="86" font-size="12" font-weight="600" fill="#151515">split</text>
+  <text x="288" y="101" font-size="10" fill="#6a6e73">hands off</text>
+
+  <line x1="368" y1="90" x2="852" y2="90" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="380" y="82" font-size="10" fill="#6a6e73">the consumer thread is free, or waits for the exchange to complete when the consumer is synchronous</text>
+
+  <!-- L2: items, wireTap, threads -->
+  <path d="M 322 110 L 322 174 L 386 174" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="330" y="158" font-size="10" fill="#6a6e73">items</text>
+
+  <g filter="url(#shadow)">
+    <rect x="388" y="154" width="104" height="40" rx="6" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="400" y="170" font-size="12" font-weight="600" fill="#151515">items a, b, c</text>
+  <text x="400" y="185" font-size="10" fill="#6a6e73">a thread each</text>
+  <line x1="492" y1="174" x2="512" y2="174" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="514" y="154" width="104" height="40" rx="6" fill="#ffffff" stroke="#c58c00" stroke-width="1.5"/>
+  </g>
+  <text x="526" y="170" font-size="12" font-weight="600" fill="#151515">wireTap</text>
+  <text x="526" y="185" font-size="10" fill="#6a6e73">after the split</text>
+  <line x1="618" y1="174" x2="648" y2="174" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="650" y="154" width="92" height="40" rx="6" fill="#ffffff" stroke="#5e40be" stroke-width="1.5"/>
+  </g>
+  <text x="662" y="170" font-size="12" font-weight="600" fill="#151515">threads</text>
+  <text x="662" y="185" font-size="10" fill="#6a6e73">hands off</text>
+  <line x1="742" y1="174" x2="852" y2="174" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="750" y="166" font-size="10" fill="#6a6e73">this thread is free</text>
+
+  <!-- L3: wire tap copy -->
+  <path d="M 540 194 L 540 258 L 578 258" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="548" y="224" font-size="10" fill="#6a6e73">copy</text>
+  <g filter="url(#shadow)">
+    <rect x="580" y="238" width="92" height="40" rx="6" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="592" y="254" font-size="12" font-weight="600" fill="#151515">route</text>
+  <text x="592" y="269" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">direct:tap</text>
+
+  <!-- L4: rest of route -->
+  <path d="M 696 194 L 696 342 L 758 342" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="704" y="320" font-size="10" fill="#6a6e73">exchange</text>
+  <g filter="url(#shadow)">
+    <rect x="760" y="322" width="92" height="40" rx="6" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="772" y="338" font-size="12" font-weight="600" fill="#151515">next steps</text>
+  <text x="772" y="353" font-size="10" fill="#6a6e73">to the end</text>
+
+  <!-- reactive executor -->
+  <g filter="url(#shadow)">
+    <rect x="16" y="396" width="848" height="64" rx="8" fill="#ffffff" stroke="#009596" stroke-width="1.5"/>
+  </g>
+  <text x="32" y="418" font-size="13" font-weight="600" fill="#151515">Reactive executor: no threads of its own</text>
+  <text x="32" y="436" font-size="11" fill="#6a6e73">Each thread runs the steps of an exchange from a task queue of its own. When an asynchronous producer completes, its callback</text>
+  <text x="32" y="450" font-size="11" fill="#6a6e73">goes on with the route in the thread that completes it, such as an I/O thread of the component.</text>
+</svg>

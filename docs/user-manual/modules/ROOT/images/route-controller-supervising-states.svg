@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="470" viewBox="0 0 880 470" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The supervising route controller starts the supervised routes after CamelContext has started; a route that fails to start is restarted with back-off until it starts or the back-off is exhausted, and then it stays stopped; routes that are not supervised start first and fail the startup of CamelContext when they fail</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="470" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">A supervised route under the SupervisingRouteController</text>
+
+  <!-- CamelContext started -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="84" width="156" height="72" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="40" y="108" font-size="13" font-weight="600" fill="#151515">CamelContext started</text>
+  <text x="40" y="128" font-size="11" fill="#6a6e73">the routes that are not</text>
+  <text x="40" y="144" font-size="11" fill="#6a6e73">supervised have started</text>
+  <line x1="180" y1="120" x2="262" y2="120" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="221" y="112" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="middle">initialDelay</text>
+
+  <!-- first attempt -->
+  <g filter="url(#shadow)">
+    <rect x="264" y="84" width="200" height="72" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="280" y="108" font-size="13" font-weight="600" fill="#151515">First start attempt</text>
+  <text x="280" y="128" font-size="11" fill="#6a6e73">the supervised routes start</text>
+  <text x="280" y="144" font-size="11" fill="#6a6e73">one after the other</text>
+
+  <line x1="464" y1="112" x2="628" y2="112" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="546" y="104" font-size="10" fill="#6a6e73" text-anchor="middle">starts</text>
+
+  <!-- started -->
+  <g filter="url(#shadow)">
+    <rect x="630" y="84" width="226" height="72" rx="8" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  </g>
+  <text x="646" y="108" font-size="13" font-weight="600" fill="#151515">Started</text>
+  <text x="646" y="128" font-size="11" fill="#6a6e73">the route runs; the controller</text>
+  <text x="646" y="144" font-size="11" fill="#6a6e73">no longer restarts it</text>
+
+  <!-- fails -->
+  <line x1="424" y1="156" x2="424" y2="234" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="432" y="200" font-size="10" fill="#6a6e73">fails</text>
+
+  <!-- restarting -->
+  <g filter="url(#shadow)">
+    <rect x="304" y="236" width="240" height="100" rx="8" fill="#ffffff" stroke="#c58c00" stroke-width="1.5"/>
+  </g>
+  <text x="320" y="260" font-size="13" font-weight="600" fill="#151515">Restarting</text>
+  <text x="320" y="280" font-size="11" fill="#6a6e73">tries again after</text>
+  <text x="404" y="280" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">backOffDelay</text>
+  <text x="320" y="296" font-size="11" fill="#6a6e73">times</text>
+  <text x="354" y="296" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">backOffMultiplier</text>
+  <text x="320" y="312" font-size="11" fill="#6a6e73">up to</text>
+  <text x="354" y="312" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">backOffMaxDelay</text>
+  <text x="320" y="328" font-size="11" fill="#6a6e73">health DOWN (unhealthyOnRestarting)</text>
+
+  <!-- self loop -->
+  <path d="M 304 316 L 276 316 L 276 268 L 302 268" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="268" y="288" font-size="10" fill="#6a6e73" text-anchor="end">fails</text>
+  <text x="268" y="300" font-size="10" fill="#6a6e73" text-anchor="end">again</text>
+
+  <!-- restarting to started -->
+  <path d="M 544 256 L 588 256 L 588 140 L 628 140" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="582" y="200" font-size="10" fill="#6a6e73" text-anchor="end">starts</text>
+
+  <!-- restarting to exhausted -->
+  <line x1="544" y1="306" x2="628" y2="306" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="586" y="300" font-size="10" fill="#6a6e73" text-anchor="middle">gives up</text>
+
+  <!-- exhausted -->
+  <g filter="url(#shadow)">
+    <rect x="630" y="236" width="226" height="100" rx="8" fill="#ffffff" stroke="#c9190b" stroke-width="1.5"/>
+  </g>
+  <text x="646" y="260" font-size="13" font-weight="600" fill="#151515">Exhausted</text>
+  <text x="646" y="280" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">backOffMaxAttempts</text>
+  <text x="646" y="296" font-size="11" fill="#6a6e73">or <tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">backOffMaxElapsedTime</tspan></text>
+  <text x="646" y="312" font-size="11" fill="#6a6e73">reached: the route stays stopped</text>
+  <text x="646" y="328" font-size="11" fill="#6a6e73">health DOWN (unhealthyOnExhausted)</text>
+
+  <!-- bottom lane -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="372" width="404" height="74" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="40" y="396" font-size="13" font-weight="600" fill="#151515">Not supervised</text>
+  <text x="40" y="416" font-size="11" fill="#6a6e73">matched by <tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">excludeRoutes</tspan>, or not by <tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">includeRoutes</tspan>:</text>
+  <text x="40" y="432" font-size="11" fill="#6a6e73">starts first, and a failure fails the startup of CamelContext</text>
+
+  <g filter="url(#shadow)">
+    <rect x="452" y="372" width="404" height="74" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="468" y="396" font-size="13" font-weight="600" fill="#151515">Started or stopped by hand</text>
+  <text x="468" y="416" font-size="11" fill="#6a6e73">a stop (Camel CLI, JMX) ends the supervision of the route;</text>
+  <text x="468" y="432" font-size="11" fill="#6a6e73">a start that fails puts it under supervision again</text>
+</svg>
