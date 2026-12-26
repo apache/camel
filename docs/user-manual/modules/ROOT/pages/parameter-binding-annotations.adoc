@@ -190,7 +190,7 @@ a list of all supported xref:components:languages:index.adoc[Languages]
 which each have their own annotation that can be used.
 
 It is required to include the JAR of the language, for example `camel-groovy`,
-or `camel-jsonpath` to use the `@JSonPath` annotation.
+or `camel-jsonpath` to use the `@JsonPath` annotation.
 
 Here is an example how to use `@XPath`:
 
@@ -233,9 +233,9 @@ public class MyIdGenerator {
 
     private UserManager userManager;
 
-    public String generate(@Header(name = "user") String user, @Body String payload) throws Exception {
-       User user = userManager.lookupUser(user);
-       String userId = user.getPrimaryId();
+    public String generate(@Header("user") String user, @Body String payload) throws Exception {
+       User u = userManager.lookupUser(user);
+       String userId = u.getPrimaryId();
        return userId + generateHashCodeForPayload(payload);
    }
 }

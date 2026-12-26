@@ -39,7 +39,7 @@ See more details at:
 * xref:bean-injection.adoc[Bean Injection] to inject Camel related resources into your POJOs
 * xref:using-exchange-pattern-annotations.adoc[Using Exchange Pattern Annotations]
   describes how the pattern annotations can be used to change
-  the behaviour of method invocations with Spring Remoting or POJO Producing
+  the behaviour of method invocations with POJO Producing
 
 *Example*
 

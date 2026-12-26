@@ -63,7 +63,7 @@ The strategy has the following options:
 | Option | Default | Description
 | allowClasses | | To filter stream caching of a given set of allowed/denied classes. By default, all classes that are `java.io.InputStream` is allowed. Multiple class names can be separated by comma.
 | anySpoolRules | false | Whether any or all ``SpoolRule``s must return `true` to determine if the stream should be spooled or not. This can be used as applying AND/OR binary logic to all the rules. By default it's AND based.
-| bufferSize | 4096 | Sets the buffer size to use when allocating in-memory buffers used for in-memory stream caches.
+| bufferSize | 16384 | Sets the buffer size to use when allocating in-memory buffers used for in-memory stream caches.
 | denyClasses | | To filter stream caching of a given set of allowed/denied classes. By default, all classes that are `java.io.InputStream` is allowed. Multiple class names can be separated by comma.
 | enabled | true | Whether stream caching is enabled
 | removeSpoolDirectoryWhenStopping | true | Whether to remove the spool directory when stopping xref:camelcontext.adoc[CamelContext].
@@ -72,7 +72,7 @@ The strategy has the following options:
 | spoolEnabled | false | Whether spool to disk is enabled
 | spoolThreshold | 128 KB | Size in bytes when the stream should be spooled to disk instead of keeping in memory. Use a value of 0 or negative to disable it all together so streams is always kept in memory regardless of their size.
 | spoolUsedHeapMemoryLimit | Max | If `spoolUsedHeapMemoryThreshold` is in use, then whether the used heap memory upper limit is either Max or Committed.
-| spoolUsedHeapMemoryThreshold | 0 | A percentage (1 to 99) of current used heap memory to use as threshold for spooling streams to disk. The upper bounds is based on heap committed (guaranteed memory the JVM can claim). This can be used to spool to disk when running low on memory.
+| spoolUsedHeapMemoryThreshold | 0 | A percentage (1 to 99) of current used heap memory to use as threshold for spooling streams to disk. The upper bound is the maximum heap by default, or the committed heap with `spoolUsedHeapMemoryLimit=Committed`. This can be used to spool to disk when running low on memory.
 | statisticsEnabled | false | Whether utilization statistics is enabled. By enabling this you can see these statistics for example with JMX.
 |===
 
@@ -116,8 +116,8 @@ context.getStreamCachingStrategy().setSpoolEnabled(true);
 context.getStreamCachingStrategy().setSpoolDirectory("/tmp/cachedir");
 context.getStreamCachingStrategy().setSpoolThreshold(64 * 1024);
 context.getStreamCachingStrategy().setBufferSize(16 * 1024);
-// to enable encryption using RC4
-// context.getStreamCachingStrategy().setSpoolCipher("RC4");
+// to encrypt the spooled files
+// context.getStreamCachingStrategy().setSpoolCipher("AES/CTR/NoPadding");
 ----
 
 Stream caching is enabled by default. To turn it off on the `CamelContext`:
@@ -380,7 +380,7 @@ The resolved directory is created automatically if it does not exist.
 
 == Using StreamCachingProcessor
 
-Since *Camel 4.11* this processor can be used to convert the current message body to a `StreamCache`. This allows the body to be re-read multiple times and can be placed at any point in a Camel route.
+This processor can be used to convert the current message body to a `StreamCache`. This allows the body to be re-read multiple times and can be placed at any point in a Camel route.
 
 [source, java]
 ----
@@ -422,20 +422,21 @@ types.
 
 These are typical instances which are not logged by default:
 
-* `java.xml.transform.StreamSource`
+* `org.apache.camel.StreamCache`
 * `java.io.InputStream`
 * `java.io.OutputStream`
 * `java.io.Reader`
 * `java.io.Writer`
+* `javax.xml.transform.stax.StAXSource`
 
-You will see this in the log as:
+Instead of the body, the log (such as the xref:components::log-component.adoc[Log] component or the
+xref:tracer.adoc[Tracer]) shows the type of the body:
 
-[source,log]
+[source,text]
 ----
-DEBUG ProducerCache                  - >>>> Endpoint[direct:start] Exchange[Message: [Body is instance of java.xml.transform.StreamSource]]
+[Body is instance of java.io.InputStream]
 ----
 
-Here we have a message which is XML stream based.
 You can customize whether Camel should log the payload anyway.
 
 You can enable this as a global option on `CamelContext` from Java:
@@ -449,7 +450,7 @@ In `application.properties` this can also be done as shown:
 
 [source,properties]
 ----
-camel.main.globalOptions[CamelLogDebugBodyStreams] = true
+camel.main.globalOptions[CamelLogDebugStreams] = true
 ----
 
 Notice default is `false`.
