@@ -65,6 +65,13 @@ Cron Expression for route suspension
 Cron Expression for route resumption
 |===
 
+[width="100%",cols="25%,25%,25%,25%",options="header",]
+|===
+|Parameter Name |Type |Default Value |Description
+|timeZone |String |  |the time zone of the cron expressions, such as `Europe/Copenhagen` (the default time zone of
+the JVM when not set)
+|===
+
 === Cron expression format
 
 The cron expressions use the Quartz format, which starts with seconds:

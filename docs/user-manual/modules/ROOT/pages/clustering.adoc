@@ -38,7 +38,8 @@ Out of the box camel provides the following implementations:
 |Type       |Module           | Class | Spring Boot starter
 |consul     |camel-consul     | org.apache.camel.component.consul.cluster.ConsulClusterService | camel-consul-cluster-service-starter
 |file       |camel-file       | org.apache.camel.component.file.cluster.FileLockClusterService | camel-file-cluster-service-starter
-|infinispan |camel-infinispan | org.apache.camel.component.infinispan.cluster.InfinispanClusterService | camel-infinispan-cluster-service-starter
+|infinispan |camel-infinispan | org.apache.camel.component.infinispan.remote.cluster.InfinispanRemoteClusterService | camel-infinispan-cluster-service-starter
+|infinispan-embedded |camel-infinispan-embedded | org.apache.camel.component.infinispan.embedded.cluster.InfinispanEmbeddedClusterService |
 |jgroups-raft |camel-jgroups-raft | org.apache.camel.component.jgroups.raft.cluster.JGroupsRaftClusterService | camel-jgroups-raft-cluster-service-starter
 |kubernetes |camel-kubernetes | org.apache.camel.component.kubernetes.cluster.KubernetesClusterService | camel-kubernetes-cluster-service-starter
 |zookeeper  |camel-zookeeper  | org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService | camel-zookeeper-cluster-service-starter
@@ -78,7 +79,7 @@ Configuration options:
 | clusterDataTaskTimeout | Sets the timeout for a cluster data task (reading or writing cluster data). Timeouts are useful when the cluster data root is on network storage, where I/O operations may occasionally block for long or unpredictable periods | 10 | long
 | clusterDataTaskTimeoutUnit | The time unit for the clusterDataTaskTimeoutUnit | SECONDS | TimeUnit
 | heartbeatTimeoutMultiplier | Multiplier applied to the cluster leader acquireLockInterval to determine how long followers should wait before considering the leader "stale". For example, if the leader updates its heartbeat every 2 seconds and the heartbeatTimeoutMultiplier is 3, followers will tolerate up to code 2s * 3 = 6s of silence before declaring the leader unavailable | 5 | int
-| rootPath | The file cluster root directory path | | String
+| root | The directory that all the cluster members share, where they keep the lock file and the cluster data (required) | | String
 |===
 
 [IMPORTANT]
@@ -88,7 +89,7 @@ As with most clustering implementations, it is important that the clocks on all 
 
 ==== Storing the cluster root directory on NFS
 
-When storing the FileLockClusterService cluster root directory (see the rootPath configuration option) on NFS, all cluster members must use NFS client mount options that allow failover to work reliably.
+When storing the FileLockClusterService cluster root directory (see the root configuration option) on NFS, all cluster members must use NFS client mount options that allow failover to work reliably.
 
 The following NFS client mount options can help with this. You may need to adjust these options depending on your needs.
 
@@ -98,7 +99,7 @@ The following NFS client mount options can help with this. You may need to adjus
 * `lookupcache=none` — Specifies how the kernel manages its cache of directory entries for the mount point. `none` forces the client to revalidate all cache entries before they are used. This enables the cluster leader to immediately detect any change made to its lock file, and it prevents the lock checking mechanism from returning incorrect validity information.
 * `sync` — Any system call that writes data to files on the mount point causes the data to be flushed to the NFS server before the system call returns control to user space. This option provides greater data cache coherence.
 
-For more information about NFS mount options, see http://linux.die.net/man/5/nfs.
+For more information about NFS mount options, see https://man7.org/linux/man-pages/man5/nfs.5.html.
 
 === InfinispanClusterService
 
@@ -117,7 +118,7 @@ For more information about NFS mount options, see http://linux.die.net/man/5/nfs
 | jgroupsConfig | The path to the JGroups Raft configuration | raft.xml | String
 | jgroupsClusterName | The name of the JGroups cluster that the channel joins; all the cluster members must use the same name. | jgroupsraft-master | String
 | raftHandle | An existing RaftHandle (the JGroups channel and state machine of this member) to use instead of creating one from jgroupsConfig and id. The cluster service connects its channel while cluster views use it, and disconnects the channel, without closing it, when the last view stops. |  | org.jgroups.raft.RaftHandle
-| raftId | Unique Raft id | | String
+| id | Unique Raft id of this member | | String
 |===
 
 === KubernetesClusterService
@@ -172,8 +173,10 @@ lock.
 | Name | Description | Default | Type
 | nodes | The ZooKeeper servers to connect to, as host:port separated by commas, for example zk1:2181,zk2:2181,zk3:2181. |  | List
 | namespace | The Curator namespace, a path (without a leading slash) that Curator puts in front of all the paths it uses, basePath included. |  | String
-| reconnectBaseSleepTime | The base sleep time in milliseconds of the exponential backoff between two retries: the n-th retry waits this time multiplied by a random number from 1 to 2^n - 1. Not used when retryPolicy is set. |  | long
-| reconnectBaseSleepTimeUnit | ReconnectBaseSleepTime TimeUnit. Default is | MILLISECONDS | TimeUnit
+| reconnectBaseSleepTime | The base sleep time in milliseconds of the exponential backoff between two retries: the n-th retry waits this time multiplied by a random number from 1 to 2^n - 1. Not used when retryPolicy is set. | 1000 | long
+| reconnectBaseSleepTimeUnit | ReconnectBaseSleepTime TimeUnit | MILLISECONDS | TimeUnit
+| reconnectMaxSleepTime | The maximum sleep time between two retries. Not used when retryPolicy is set. | Integer.MAX_VALUE | long
+| reconnectMaxSleepTimeUnit | ReconnectMaxSleepTime TimeUnit | MILLISECONDS | TimeUnit
 | reconnectMaxRetries | The maximum number of times that Curator retries a ZooKeeper operation that failed on a connection problem, with exponential backoff. At most 29. Not used when retryPolicy is set. | 3 | int
 | sessionTimeout | The ZooKeeper session timeout in milliseconds that Curator requests; the server bounds it between its minimum and maximum session timeouts. When the session expires, ZooKeeper deletes the election node of this member, so another member can become the leader. | 60000 | long
 | sessionTimeoutUnit | The session timeout TimeUnit | MILLISECONDS | TimeUnit
@@ -226,7 +229,7 @@ camel.cluster.file.root = ${java.io.tmpdir}
 
 == Cluster SPI Usage
 
-The _Cluster SPI_ is leveraged by the following new implementations:
+The _Cluster SPI_ is leveraged by the following implementations:
 
 - *ClusteredRoutePolicy*
 +
@@ -235,7 +238,7 @@ This is an implementation of a RoutePolicy that starts the routes it is associat
 ._Java-only: using ClusteredRoutePolicy with a route_
 [source,java]
 ----
-context.addRoutes(new RouteBuilder {
+context.addRoutes(new RouteBuilder() {
     @Override
     public void configure() throws Exception {
         // Create the route policy
@@ -262,7 +265,7 @@ To apply the same policy to all the routes a dedicated  _RoutePolicyFactory_ can
 // add the clustered route policy factory to context
 context.addRoutePolicyFactory(ClusteredRoutePolicyFactory.forNamespace("my-ns"));
 
-context.addRoutes(new RouteBuilder {
+context.addRoutes(new RouteBuilder() {
     @Override
     public void configure() throws Exception {
         // bind the policy to one or more routes
@@ -311,7 +314,7 @@ camel.clustered.controller.routes[heartbeat].clustered = false
 
 - *Master Component*
 +
-The master component is similar to a _ClusteredRoutePolicy_ but it works on consumer level so it ensures the only a single endpoint in a cluster is consuming resources at any point in time. Set it up is very easy and all you need is to prefix singleton endpoints according to the master component syntax:
+The xref:components::master-component.adoc[Master] component is similar to a _ClusteredRoutePolicy_ but it works on consumer level so it ensures the only a single endpoint in a cluster is consuming resources at any point in time. Set it up is very easy and all you need is to prefix singleton endpoints according to the master component syntax:
 +
 [source,text]
 ----

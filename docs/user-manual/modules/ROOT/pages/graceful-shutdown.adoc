@@ -61,16 +61,13 @@ When shutting down the strategy will output to log the progress:
 
 [source,log]
 ---------------------------------
-2009-12-20 10:56:53,055 [main ] INFO DefaultCamelContext - Apache Camel (CamelContext:camel-1) is stopping
-2009-12-20 10:56:53,056 [main ] INFO DefaultShutdownStrategy - Starting to graceful shutdown routes (timeout 45 seconds)
-2009-12-20 10:56:53,059 [1: ShutdownTask] INFO DefaultShutdownStrategy - Waiting as there are still 5 inflight exchanges to complete before we can shutdown
-2009-12-20 10:56:54,060 [1: ShutdownTask] INFO DefaultShutdownStrategy - Waiting as there are still 4 inflight exchanges to complete before we can shutdown
-2009-12-20 10:56:55,061 [1: ShutdownTask] INFO DefaultShutdownStrategy - Waiting as there are still 3 inflight exchanges to complete before we can shutdown
-2009-12-20 10:56:56,065 [1: ShutdownTask] INFO DefaultShutdownStrategy - Waiting as there are still 2 inflight exchanges to complete before we can shutdown
-2009-12-20 10:56:57,066 [1: ShutdownTask] INFO DefaultShutdownStrategy - Waiting as there are still 1 inflight exchanges to complete before we can shutdown
-2009-12-20 10:56:58,069 [main ] INFO DefaultShutdownStrategy - Graceful shutdown of routes complete in 5 seconds.
-2009-12-20 10:56:58,072 [main ] INFO DefaultInflightRepository - Shutting down with no inflight exchanges.
-2009-12-20 10:56:58,077 [main ] INFO DefaultCamelContext - Apache Camel (CamelContext:camel-1) stopped
+2026-12-26 13:05:54.155  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext : Apache Camel 4.24.0 (slow) is shutting down (timeout:10s)
+2026-12-26 13:05:54.157  INFO 69734 --- [ - ShutdownTask] impl.engine.DefaultShutdownStrategy : Waiting as there are still 1 inflight and pending exchanges to complete, timeout in 10 seconds. Inflights per route: [slow = 1]. Waiting at: slow/delay1 (slow.camel.yaml:8)
+2026-12-26 13:05:55.162  INFO 69734 --- [ - ShutdownTask] impl.engine.DefaultShutdownStrategy : Waiting as there are still 1 inflight and pending exchanges to complete, timeout in 9 seconds. Inflights per route: [slow = 1]. Waiting at: slow/delay1 (slow.camel.yaml:8)
+2026-12-26 13:05:57.105  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext : Routes stopped (total:2)
+2026-12-26 13:05:57.106  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext :     Stopped inbox (seda://inbox)
+2026-12-26 13:05:57.106  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext :     Stopped slow (timer://tick)
+2026-12-26 13:05:57.108  INFO 69734 --- [           main] el.impl.engine.AbstractCamelContext : Apache Camel 4.24.0 (slow) shutdown in 2s952ms (uptime:8s)
 ---------------------------------
 
 Notice how the strategy waits while there are inflight exchanges still being
@@ -139,17 +136,18 @@ still in route1 at the "delay1" node. The elapsed is time in millis how
 long at the current node (eg delay1) and duration is total time in
 mills.
 
+The inflight exchanges can only be listed when browsing of the inflight repository is enabled
+(`camel.main.inflightRepositoryBrowseEnabled = true`). Without it, Camel logs only the number of inflight
+exchanges per route.
+
 If you enable DEBUG logging level
 on `org.apache.camel.impl.engine.DefaultShutdownStrategy` then it logs the same
 inflight exchange information during graceful shutdown
 
 [source,log]
 ---------------------------------
-2015-01-12 13:23:23,656 [ - ShutdownTask] INFO DefaultShutdownStrategy -
-There are 1 inflight exchanges: InflightExchange:
-[exchangeId=ID-davsclaus-air-62213-1421065401253-0-3,
-fromRouteId=route1, routeId=route1, nodeId=delay1, elapsed=2007,
-duration=2017]
+There are 1 inflight exchanges:
+	InflightExchange: [exchangeId=5E2B7D6C1A0F3E4-0000000000000003, fromRouteId=route1, atRouteId=route1, nodeId=delay1, nodeSource=route1.camel.yaml:8, elapsed=2007, duration=2017]
 ---------------------------------
 
 If you do not want to see these logs, you can turn this off by setting

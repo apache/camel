@@ -12,7 +12,7 @@ The context reload refreshes the following on reload:
 - component options whose configured value is a property placeholder (requires Camel Main, Camel Spring Boot or
   Camel Quarkus)
 - all beans implementing `SecretRotationAware`, so they can re-authenticate in place (see below)
-- all existing xref:routes.adoc[routes] (no changes to structure of routes; see xref:route-reload.adoc[]])
+- all existing xref:routes.adoc[routes] (no changes to structure of routes; see xref:route-reload.adoc[])
 
 Other general services in xref:camelcontext.adoc[CamelContext] and java beans or Camel xref:processor.adoc[] are not
 updated.
