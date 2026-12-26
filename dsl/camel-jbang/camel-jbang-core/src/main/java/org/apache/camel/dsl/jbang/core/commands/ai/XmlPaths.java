@@ -52,6 +52,11 @@ import org.xml.sax.InputSource;
  * {@code /order/id/text()}, {@code /*[local-name()='order']}, also one that starts with {@code //}, such as
  * {@code //s:item/s:available}, and one in {@code string()} or {@code normalize-space()}. A predicate, {@code //} after
  * the start, an axis, another function or an operator is no such path, and gives no note.
+ * <p>
+ * A relative path, such as {@code @sku} or {@code s:available}, starts at the document, above the root element, and
+ * finds nothing in it; in a split that splits with XPath each part is such a document, with the node as its root
+ * element (CAMEL-28886). When the root element has what the path reads, the note says so and gives the path from the
+ * root element, also for the relative paths in {@code concat(...)}.
  */
 final class XmlPaths {
 
@@ -66,17 +71,26 @@ final class XmlPaths {
     private static final Pattern UNBOUND_PREFIX = Pattern.compile("Prefix must resolve to a namespace: ([\\w.-]+)");
     // a function that gives the text of the nodes of a path: the path finds nothing when the text is empty
     private static final Pattern TEXT_OF = Pattern.compile("(?:string|normalize-space)\\((.+)\\)");
+    private static final Pattern CONCAT = Pattern.compile("concat\\s*\\((.+)\\)", Pattern.DOTALL);
 
     /** An element step: its prefix (null for none), local name, whether in any namespace, and position (0 for any). */
     private record Step(String prefix, String name, boolean anyNamespace, int position) {
     }
 
     /**
-     * The location path: its element steps, the attribute or text() it ends with, and whether its first step is any
-     * element of the document ({@code //}) instead of the root element.
+     * The location path: its element steps, the attribute or text() it ends with, whether its first step is any element
+     * of the document ({@code //}) instead of the root element, and whether it is relative (no / at the start): it then
+     * starts at the document, above the root element.
      */
-    private record Path(List<Step> steps, String attribute, boolean text, boolean descendant) {
+    private record Path(List<Step> steps, String attribute, boolean text, boolean descendant, boolean relative) {
     }
+
+    /** A relative path that reads from the root element: the path from there, and what that path still misses. */
+    private record RelativeFix(String path, String missing) {
+    }
+
+    private static final String RELATIVE_NOTE = "a relative path starts at the document, not at the root element ";
+    private static final String SPLIT_NOTE = " (the same in a split, where each part is its own document)";
 
     private XmlPaths() {
     }
@@ -93,7 +107,8 @@ final class XmlPaths {
      */
     static String missing(String expression, String xml, String error, Map<String, String> namespaces) {
         Map<String, String> bound = namespaces != null ? namespaces : Map.of();
-        Path path = expression != null ? path(unwrap(expression.strip())) : null;
+        String text = expression != null ? unwrap(expression.strip()) : null;
+        Path path = text != null ? path(text) : null;
         if (path == null || xml == null || !xml.strip().startsWith("<")) {
             return null;
         }
@@ -101,6 +116,135 @@ final class XmlPaths {
         if (doc == null) {
             return null;
         }
+        RelativeFix fix = relativeFix(text, path, doc, error, bound);
+        if (fix != null) {
+            String whole = expression.strip();
+            int at = whole.indexOf(text);
+            String fixed = whole.substring(0, at) + fix.path() + whole.substring(at + text.length());
+            return RELATIVE_NOTE + doc.getDocumentElement().getLocalName() + ": " + fixed
+                   + (fix.missing() == null ? " reads it" : " starts at the root element") + SPLIT_NOTE
+                   + (fix.missing() == null ? "" : "; " + fix.missing());
+        }
+        return path.steps().isEmpty() ? null : missing(path, doc, error, bound);
+    }
+
+    /**
+     * The relative paths in {@code concat(...)} that start at the document and find nothing, while the root element has
+     * them (CAMEL-28886): concat gives the rest, which looks half right ({@code Stock : }). In a split each part is a
+     * document of its own, with the node as its root element, so {@code @sku} is empty there, and a path from the root
+     * element reads it.
+     *
+     * @param  expression the XPath
+     * @param  xml        the document as text
+     * @param  namespaces the prefixes the evaluation binds (its namespace option), or null for none
+     * @return            the note, or null
+     */
+    static String relativeInConcat(String expression, String xml, Map<String, String> namespaces) {
+        String text = expression != null ? expression.strip() : "";
+        Matcher m = CONCAT.matcher(text);
+        if (!m.matches() || xml == null || !xml.strip().startsWith("<")) {
+            return null;
+        }
+        List<String> args = arguments(m.group(1));
+        Document doc = args != null ? parse(xml) : null;
+        if (doc == null) {
+            return null;
+        }
+        Map<String, String> bound = namespaces != null ? namespaces : Map.of();
+        List<String> relative = new ArrayList<>();
+        List<String> fixedArgs = new ArrayList<>();
+        String missing = null;
+        for (String arg : args) {
+            String a = arg.strip();
+            String inner = unwrap(a);
+            Path path = a.startsWith("'") || a.startsWith("\"") ? null : path(inner);
+            RelativeFix fix = path != null ? relativeFix(inner, path, doc, null, bound) : null;
+            if (fix == null) {
+                fixedArgs.add(a);
+                continue;
+            }
+            relative.add(a);
+            int at = a.indexOf(inner);
+            fixedArgs.add(a.substring(0, at) + fix.path() + a.substring(at + inner.length()));
+            if (missing == null) {
+                missing = fix.missing();
+            }
+        }
+        if (relative.isEmpty()) {
+            return null;
+        }
+        boolean one = relative.size() == 1;
+        return "the relative path" + (one ? " " : "s ") + String.join(", ", relative) + " in concat(...) "
+               + (one ? "starts" : "start") + " at the document, not at the root element "
+               + doc.getDocumentElement().getLocalName() + ", and " + (one ? "gives" : "give") + " empty text: "
+               + "concat(" + String.join(", ", fixedArgs) + ")" + (missing == null
+                       ? " reads " + (one ? "it" : "them")
+                       : " starts at the root element")
+               + SPLIT_NOTE + (missing == null ? "" : "; " + missing);
+    }
+
+    /**
+     * For a relative path that finds nothing from the document, but whose first step (or attribute) the root element
+     * has: the path from the root element, and what that path still misses (such as a namespace). Null otherwise.
+     */
+    private static RelativeFix relativeFix(
+            String text, Path path, Document doc, String error, Map<String, String> bound) {
+        Element root = doc.getDocumentElement();
+        if (!path.relative() || root == null) {
+            return null;
+        }
+        if (path.steps().isEmpty()) {
+            if (path.attribute() == null || !hasAttribute(root, path.attribute())) {
+                return null;
+            }
+        } else {
+            String first = path.steps().get(0).name();
+            if (first.equals(root.getLocalName())
+                    || children(root).stream().noneMatch(c -> first.equals(c.getLocalName()))) {
+                // it starts with the root element, so it reads from the document; or the root element does not have it
+                return null;
+            }
+        }
+        List<Step> steps = new ArrayList<>();
+        steps.add(new Step(null, root.getLocalName(), true, 0));
+        steps.addAll(path.steps());
+        Path fromRoot = new Path(steps, path.attribute(), path.text(), false, false);
+        String rest = text.startsWith("./") ? text.substring(2) : text;
+        return new RelativeFix("/*/" + rest, missing(fromRoot, doc, error, bound));
+    }
+
+    /** The arguments of a function, split on the commas outside quotes and brackets, else null. */
+    private static List<String> arguments(String text) {
+        List<String> answer = new ArrayList<>();
+        int depth = 0;
+        char quote = 0;
+        int start = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (quote != 0) {
+                quote = c == quote ? 0 : quote;
+            } else if (c == '\'' || c == '"') {
+                quote = c;
+            } else if (c == '(' || c == '[') {
+                depth++;
+            } else if (c == ')' || c == ']') {
+                if (--depth < 0) {
+                    // concat(...) = concat(...) is no one call
+                    return null;
+                }
+            } else if (c == ',' && depth == 0) {
+                answer.add(text.substring(start, i));
+                start = i + 1;
+            }
+        }
+        if (quote != 0 || depth != 0) {
+            return null;
+        }
+        answer.add(text.substring(start));
+        return answer;
+    }
+
+    private static String missing(Path path, Document doc, String error, Map<String, String> bound) {
         Matcher unbound = UNBOUND_PREFIX.matcher(error != null ? error : "");
         List<Element> found = new ArrayList<>();
         Node at = doc;
@@ -168,7 +312,9 @@ final class XmlPaths {
     /** The steps of a location path, else null. */
     private static Path path(String text) {
         boolean descendant = text.startsWith("//");
-        String rest = descendant ? text.substring(2) : text.startsWith("/") ? text.substring(1) : text;
+        boolean relative = !text.startsWith("/");
+        String rest = descendant ? text.substring(2)
+                : text.startsWith("/") ? text.substring(1) : text.startsWith("./") ? text.substring(2) : text;
         if (rest.contains("//") || rest.contains("::") || rest.contains("|") || rest.contains(" ")) {
             return null;
         }
@@ -195,7 +341,9 @@ final class XmlPaths {
                 return null;
             }
         }
-        return steps.isEmpty() ? null : new Path(steps, attribute, textNode, descendant);
+        // a relative path of only an attribute, such as @sku, reads the attribute of the document, which has none
+        return steps.isEmpty() && !(relative && attribute != null)
+                ? null : new Path(steps, attribute, textNode, descendant, relative);
     }
 
     /** The path in string() or normalize-space(), which give empty text when it finds nothing, else the XPath. */

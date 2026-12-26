@@ -1602,6 +1602,10 @@
     },
     {
       "source": "split-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:stock\n      steps:\n        - split:\n            expression:\n              xpath:\n                expression: \/\/s:item\n                namespace:\n                  - key: s\n                    value: urn:acme:stock\n            steps:\n              # not @sku or s:available: they start above the item element\n              - setHeader:\n                  name: sku\n                  expression:\n                    xpath:\n                      expression: \/*\/@sku\n                      resultType: String\n              - setHeader:\n                  name: available\n                  expression:\n                    xpath:\n                      expression: \/s:item\/s:available\n                      resultType: String\n                      namespace:\n                        - key: s\n                          value: urn:acme:stock\n              - to:\n                  uri: mock:item\n"
+    },
+    {
+      "source": "split-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            parallelProcessing: true\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n"
     },
     {

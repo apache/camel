@@ -176,6 +176,35 @@ class ExpressionEvaluatorNotesTest {
      * says so, and not that each step needs a prefix.
      */
     @Test
+    void aRelativePathSaysItStartsAtTheDocument() {
+        // CAMEL-28886: the body of a split part, a document with the item as its root element
+        String body = "<item xmlns=\"urn:acme:stock\" sku=\"CAMEL-MUG\"><available>42</available></item>";
+        Map<String, Object> options = Map.of("namespace", Map.of("s", "urn:acme:stock"));
+        for (String xpath : List.of("@sku", "string(@sku)")) {
+            JsonObject r = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                    "xpath", xpath, body, null, null, null, "java.lang.String", options));
+            assertThat(r.getString("result")).as(xpath).isEmpty();
+            assertThat(r.getString("note")).as(xpath)
+                    .startsWith("a relative path starts at the document, not at the root element item: ")
+                    .contains("/*/@sku", "(the same in a split, where each part is its own document)")
+                    .doesNotContain("prefix");
+        }
+        JsonObject concat = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "concat('Stock ', @sku, ': ', s:available)", body, null, null, null, "java.lang.String",
+                options));
+        assertThat(concat.getString("result")).isEqualTo("Stock : ");
+        assertThat(concat.getString("note"))
+                .contains("concat('Stock ', /*/@sku, ': ', /*/s:available) reads them");
+
+        // the path from the root element reads it, with no note
+        JsonObject fixed = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "concat('Stock ', /*/@sku, ': ', /*/s:available)", body, null, null, null, "java.lang.String",
+                options));
+        assertThat(fixed.getString("result")).isEqualTo("Stock CAMEL-MUG: 42");
+        assertThat(fixed.get("note")).isNull();
+    }
+
+    @Test
     void aResultTypeThatCannotHoldTheNodesSaysSo() {
         String body = "<stock xmlns=\"urn:acme:stock\" date=\"2026-12-19\"><item sku=\"CAMEL-MUG\">"
                       + "<available>42</available></item><item sku=\"CAMEL-CAP\"><available>0</available></item></stock>";

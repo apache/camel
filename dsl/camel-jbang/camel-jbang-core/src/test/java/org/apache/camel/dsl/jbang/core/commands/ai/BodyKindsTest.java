@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.ai;
 
+import java.util.List;
+
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.ai.BodyKinds.Kind;
 import org.apache.camel.dsl.jbang.core.commands.ai.BodyKinds.Reader;
@@ -133,23 +135,40 @@ class BodyKindsTest {
 
     @Test
     void whatTheBodyHas() {
-        assertThat(BodyKinds.facts("jsonpath", "{\"orderId\": 1, \"lines\": []}"))
+        assertThat(BodyKinds.facts("jsonpath", null, "{\"orderId\": 1, \"lines\": []}"))
                 .isEqualTo("the body is a JSON object with the keys orderId, lines");
-        assertThat(BodyKinds.facts("groovy", ORDERS))
+        assertThat(BodyKinds.facts("groovy", null, ORDERS))
                 .isEqualTo("the body is a JSON array of 1 element, each an object with the keys orderId, items (read"
                            + " one with an index: [0])");
-        assertThat(BodyKinds.facts("xpath", XML))
+        assertThat(BodyKinds.facts("xpath", null, XML))
                 .isEqualTo("the body is XML with the root element s:stock in the namespace urn:acme:stock (every step"
                            + " of an XPath needs a prefix for it), whose child elements are s:item");
         // xquery binds the prefix in the query
-        assertThat(BodyKinds.facts("xquery", XML))
+        assertThat(BodyKinds.facts("xquery", null, XML))
                 .isEqualTo("the body is XML with the root element s:stock in the namespace urn:acme:stock (declare"
                            + " namespace s='urn:acme:stock'; in the query binds the prefix s, which every step needs),"
                            + " whose child elements are s:item");
-        assertThat(BodyKinds.facts("xpath", "<order><id>1</id><id>2</id><total/></order>"))
+        assertThat(BodyKinds.facts("xpath", null, "<order><id>1</id><id>2</id><total/></order>"))
                 .isEqualTo("the body is XML with the root element order, whose child elements are id, total");
-        assertThat(BodyKinds.facts("simple", "id;amount\n1;10\n2;20")).isEqualTo("the body is CSV text: 3 lines of 2 values");
-        assertThat(BodyKinds.facts("simple", "Hello")).isNull();
+        assertThat(BodyKinds.facts("simple", null, "id;amount\n1;10\n2;20"))
+                .isEqualTo("the body is CSV text: 3 lines of 2 values");
+        assertThat(BodyKinds.facts("simple", null, "Hello")).isNull();
+    }
+
+    /** CAMEL-28886: an attribute without a prefix is in no namespace, so @sku needs no prefix. */
+    @Test
+    void noPrefixNoteForAnXPathWithoutAnUnprefixedStep() {
+        String item = "<item xmlns=\"urn:acme:stock\" sku=\"CAMEL-MUG\"><available>42</available></item>";
+        for (String xpath : List.of("@sku", "string(@sku)", "./@sku", "s:available", "/s:item/@sku",
+                "concat('Stock ', @sku, ': ', s:available)", "*[local-name()='item']/@sku and true()")) {
+            assertThat(BodyKinds.facts("xpath", xpath, item)).as(xpath)
+                    .isEqualTo("the body is XML with the root element item in the namespace urn:acme:stock, whose"
+                               + " child elements are available");
+        }
+        for (String xpath : List.of("/item/@sku", "available", "s:item/available", "child::available", "$x/item")) {
+            assertThat(BodyKinds.facts("xpath", xpath, item)).as(xpath)
+                    .contains("(every step of an XPath needs a prefix for it)");
+        }
     }
 
     /** q4r transform-order-mapping step 2: body.orderId on an array of one order gave [ORD-1001]. */

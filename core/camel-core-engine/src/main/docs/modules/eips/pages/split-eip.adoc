@@ -246,6 +246,88 @@ YAML::
 ----
 ====
 
+When you split with XPath, each part is evaluated as its own document, with the node as its root element.
+An XPath inside the split, for example to set a header from the part, starts a relative path at that document,
+above the root element: `@sku` finds nothing there, and gives empty text with no error.
+Start the path at the root element instead:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+Namespaces ns = new Namespaces("s", "urn:acme:stock");
+
+from("direct:stock")
+    .split(xpath("//s:item", ns))
+        // not @sku or s:available: they start above the item element
+        .setHeader("sku", xpath("/*/@sku", String.class, ns))
+        .setHeader("available", xpath("/s:item/s:available", String.class, ns))
+        .to("mock:item");
+----
+
+XML::
++
+[source,xml]
+----
+<routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:s="urn:acme:stock">
+  <route>
+    <from uri="direct:stock"/>
+    <split>
+      <xpath>//s:item</xpath>
+      <!-- not @sku or s:available: they start above the item element -->
+      <setHeader name="sku">
+        <xpath resultType="String">/*/@sku</xpath>
+      </setHeader>
+      <setHeader name="available">
+        <xpath resultType="String">/s:item/s:available</xpath>
+      </setHeader>
+      <to uri="mock:item"/>
+    </split>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - split:
+            expression:
+              xpath:
+                expression: //s:item
+                namespace:
+                  - key: s
+                    value: urn:acme:stock
+            steps:
+              # not @sku or s:available: they start above the item element
+              - setHeader:
+                  name: sku
+                  expression:
+                    xpath:
+                      expression: /*/@sku
+                      resultType: String
+              - setHeader:
+                  name: available
+                  expression:
+                    xpath:
+                      expression: /s:item/s:available
+                      resultType: String
+                      namespace:
+                        - key: s
+                          value: urn:acme:stock
+              - to:
+                  uri: mock:item
+----
+====
+
+See xref:next@components:languages:xpath-language.adoc#_xpath_inside_a_split[XPath inside a Split] for more.
+
 === Splitting with parallel processing
 
 You can enable parallel processing with Split EIP so each split message
