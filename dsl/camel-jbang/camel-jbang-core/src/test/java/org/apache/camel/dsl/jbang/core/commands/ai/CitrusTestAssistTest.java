@@ -118,28 +118,32 @@ class CitrusTestAssistTest {
 
     @Test
     void theDocOfAnActionWithItsModule() {
+        // one line each, as the quick doc panel shows them: the description, then the facts
         List<DocEntry> http = citrus.keyDoc("actions", "http");
-        assertThat(http).singleElement().satisfies(d -> {
-            assertThat(d.title()).isEqualTo("http");
-            assertThat(d.text()).contains("Type: object", "Module: citrus-http");
-        });
-        assertThat(citrus.keyDoc("actions/http", "sendRequest")).singleElement()
-                .satisfies(d -> assertThat(d.title()).isEqualTo("http:sendRequest"));
-        assertThat(citrus.keyDoc("actions/http", "client")).singleElement().satisfies(d -> {
-            assertThat(d.title()).isEqualTo("client");
-            assertThat(d.text()).startsWith("The Http client.").contains("Type: string");
-        });
+        assertThat(http).extracting(DocEntry::title).containsOnly("http");
+        assertThat(http).extracting(DocEntry::text).last().isEqualTo("Type: object   Module: citrus-http");
+        assertThat(citrus.keyDoc("actions/http", "sendRequest"))
+                .extracting(DocEntry::title).containsOnly("http:sendRequest");
+        List<DocEntry> client = citrus.keyDoc("actions/http", "client");
+        assertThat(client).extracting(DocEntry::title).containsOnly("client");
+        assertThat(client).extracting(DocEntry::text).containsExactly(
+                "The Http client. Uses an endpoint URI or references an endpoint name.", "Type: string");
+        assertThat(http).extracting(DocEntry::text).noneMatch(text -> text.contains("\n"));
         assertThat(citrus.keyDoc("actions", "nothing")).isEmpty();
     }
 
     @Test
     void theDocOfAFunctionAndAMatcher() {
-        assertThat(citrus.functionDoc("changeDate")).singleElement().satisfies(d -> {
-            assertThat(d.title()).isEqualTo("Citrus function changeDate");
-            assertThat(d.text()).startsWith("citrus:changeDate(value, offset, dateFormat)\n").contains("  offset (");
-        });
-        assertThat(citrus.matcherDoc("greaterThan")).singleElement()
-                .satisfies(d -> assertThat(d.title()).isEqualTo("Citrus validation matcher greaterThan"));
+        // the call with the description, then the arguments, each a line of the quick doc panel
+        List<DocEntry> changeDate = citrus.functionDoc("changeDate");
+        assertThat(changeDate).extracting(DocEntry::title).containsOnly("Citrus function changeDate");
+        assertThat(changeDate).hasSize(2);
+        assertThat(changeDate.get(0).text()).startsWith("citrus:changeDate(value, offset, dateFormat) — ");
+        assertThat(changeDate.get(1).text()).startsWith("value (").contains("   offset (", "   dateFormat (");
+        assertThat(changeDate).extracting(DocEntry::text).noneMatch(text -> text.contains("\n"));
+        assertThat(citrus.matcherDoc("greaterThan")).extracting(DocEntry::title)
+                .containsOnly("Citrus validation matcher greaterThan");
+        assertThat(citrus.matcherDoc("greaterThan").get(0).text()).startsWith("@greaterThan(");
         assertThat(citrus.functionDoc("nothing")).isEmpty();
     }
 
@@ -172,7 +176,8 @@ class CitrusTestAssistTest {
                 .containsExactly("randomNumber", "randomNumberGenerator");
 
         List<String> lines = List.of("actions:", "  - http:", "      client: orders");
-        assertThat(CitrusQuickDoc.forLine(CitrusTestAssist.get(), lines, 1)).extracting(DocEntry::title)
-                .containsExactly("http");
+        List<DocEntry> doc = CitrusQuickDoc.forLine(CitrusTestAssist.get(), lines, 1);
+        assertThat(doc).extracting(DocEntry::title).containsOnly("http");
+        assertThat(doc).extracting(DocEntry::text).last().isEqualTo("Type: object   Module: citrus-http");
     }
 }

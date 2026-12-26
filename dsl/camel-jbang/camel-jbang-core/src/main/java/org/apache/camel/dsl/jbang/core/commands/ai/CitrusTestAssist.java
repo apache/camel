@@ -136,20 +136,20 @@ public final class CitrusTestAssist implements CitrusAssist {
         if (node == null) {
             return List.of();
         }
-        StringBuilder text = new StringBuilder();
-        String description = CitrusTestDocs.describe(node);
-        if (!description.isEmpty()) {
-            text.append(description).append('\n');
-        }
-        text.append("Type: ").append(kind(node));
         // an action, or an action of a group (http: sendRequest), with the module it is in
         List<String> action = new ArrayList<>(stepsIntoActions(walk.node()) ? List.of() : walk.action());
         action.add(key);
         CitrusCatalogItemModel entry = CitrusTestChecks.catalog().getActions().get(String.join(":", action));
+        String title = entry != null ? String.join(":", action) : key;
+        // one line each, as the quick doc panel shows them: the description, then the facts
+        String facts = "Type: " + kind(node);
         if (entry != null && entry.getModule() != null && !entry.getModule().isBlank()) {
-            text.append('\n').append("Module: ").append(entry.getModule());
+            facts += "   Module: " + entry.getModule();
         }
-        return List.of(DocEntry.withTitle(entry != null ? String.join(":", action) : key, text.toString()));
+        String description = CitrusTestDocs.describe(node);
+        return description.isEmpty()
+                ? List.of(DocEntry.withTitle(title, facts))
+                : List.of(DocEntry.withTitle(title, description), DocEntry.withTitle(title, facts));
     }
 
     @Override
@@ -185,28 +185,35 @@ public final class CitrusTestAssist implements CitrusAssist {
         return answer;
     }
 
-    /** The doc of a function or matcher: its call, description, arguments and module. */
+    /**
+     * The doc of a function or matcher, one line each as the quick doc panel shows them (it has three): the call with
+     * the description, the arguments, and the module.
+     */
     private static List<DocEntry> doc(Kind kind, String name) {
         CitrusCatalogItemModel entry = CitrusFunctionDocs.entry(kind, name);
         if (entry == null) {
             return List.of();
         }
+        String title = (kind == Kind.FUNCTION ? "Citrus function " : "Citrus validation matcher ") + entry.getName();
         Map<String, String[]> args = CitrusFunctionDocs.arguments(kind, entry);
-        StringBuilder text = new StringBuilder(CitrusFunctionDocs.call(kind, entry.getName(), args));
+        String head = CitrusFunctionDocs.call(kind, entry.getName(), args);
         if (entry.getDescription() != null && !entry.getDescription().isBlank()) {
-            text.append('\n').append(entry.getDescription().strip());
+            head += " — " + entry.getDescription().strip();
         }
+        List<DocEntry> answer = new ArrayList<>();
+        answer.add(DocEntry.withTitle(title, head));
+        List<String> arguments = new ArrayList<>();
         for (Map.Entry<String, String[]> a : args.entrySet()) {
-            text.append('\n').append("  ").append(a.getKey()).append(" (").append(a.getValue()[0]).append(')');
-            if (!a.getValue()[1].isEmpty()) {
-                text.append(": ").append(a.getValue()[1]);
-            }
+            String doc = a.getValue()[1];
+            arguments.add(a.getKey() + " (" + a.getValue()[0] + ")" + (doc.isEmpty() ? "" : ": " + doc));
+        }
+        if (!arguments.isEmpty()) {
+            answer.add(DocEntry.withTitle(title, String.join("   ", arguments)));
         }
         if (entry.getModule() != null && !"citrus-base".equals(entry.getModule())) {
-            text.append('\n').append("Module: ").append(entry.getModule());
+            answer.add(DocEntry.withTitle(title, "Module: " + entry.getModule()));
         }
-        String title = (kind == Kind.FUNCTION ? "Citrus function " : "Citrus validation matcher ") + entry.getName();
-        return List.of(DocEntry.withTitle(title, text.toString()));
+        return answer;
     }
 
     /**
