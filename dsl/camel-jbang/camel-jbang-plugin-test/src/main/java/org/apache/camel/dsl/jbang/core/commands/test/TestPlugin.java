@@ -67,6 +67,8 @@ public class TestPlugin implements Plugin {
                 .addSubcommand("inspect", new CommandTree(new TestInspect(citrus)))
                 .addSubcommand("run", new CommandTree(new TestRun(citrus)))
                 .addSubcommand("ps", new CommandTree(new TestListTests(citrus)), "ls")
+                .addSubcommand("validate", new CommandTree(main.command(new TestValidate())))
+                .addSubcommand("doc", new CommandTree(main.command(new TestDoc())))
                 .addSubcommand("agent", new CommandTree(new TestAgent(citrus))
                         .addSubcommand("start", new CommandTree(new TestAgentStart(citrus)))
                         .addSubcommand("run", new CommandTree(new TestAgentRun(citrus)))
