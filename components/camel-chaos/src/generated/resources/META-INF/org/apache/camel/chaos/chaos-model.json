@@ -26,6 +26,12 @@
         "description": "A step id (to1, or the id set with id(\"enrich\")), with * for any characters",
         "pattern": true,
         "pick": "steps"
+      },
+      {
+        "name": "service",
+        "description": "A service that camel infra runs in a container on this machine, by its name (service=kafka), for stall (docker pause) and lifecycle action=stop (docker stop): the routes that use the service lose it for real, and it comes back after the duration",
+        "pattern": false,
+        "pick": "services"
       }
     ],
     "hooks": [
@@ -346,9 +352,10 @@
       },
       {
         "name": "lifecycle",
-        "description": "Suspends, stops or removes the route of a route=<id> target, and brings it back after the duration; repeat= takes it down more than once",
+        "description": "Suspends, stops or removes the route of a route=<id> target, or pauses or stops the container of a service=<name> target, and brings it back after the duration; repeat= takes it down more than once",
         "targets": [
-          "route"
+          "route",
+          "service"
         ],
         "hooks": [
           
@@ -358,7 +365,7 @@
             "name": "action",
             "type": "enum",
             "required": true,
-            "description": "What to do to the route",
+            "description": "What to do to the route; a service is paused (suspend) or stopped (stop), not removed",
             "example": "stop",
             "enum": [
               "suspend",
@@ -370,21 +377,21 @@
             "name": "duration",
             "type": "duration",
             "required": true,
-            "description": "How long the route stays down (at most camel.chaos.maxDuration)",
+            "description": "How long the route or the service stays down (at most camel.chaos.maxDuration)",
             "example": "20s"
           },
           {
             "name": "every",
             "type": "duration",
             "required": false,
-            "description": "The time from one time the route goes down to the next, longer than duration=",
+            "description": "The time from one time the route or the service goes down to the next, longer than duration=",
             "example": "1m"
           },
           {
             "name": "repeat",
             "type": "integer",
             "required": false,
-            "description": "How many times to take the route down (needs every= when more than 1)",
+            "description": "How many times to take the route or the service down (needs every= when more than 1)",
             "example": "3",
             "min": 1,
             "max": 100
@@ -399,9 +406,10 @@
       },
       {
         "name": "stall",
-        "description": "Short for lifecycle action=suspend: the route stalls for the duration",
+        "description": "Short for lifecycle action=suspend: the route stalls for the duration, or the container of the service is paused",
         "targets": [
-          "route"
+          "route",
+          "service"
         ],
         "hooks": [
           
@@ -412,21 +420,21 @@
             "name": "duration",
             "type": "duration",
             "required": true,
-            "description": "How long the route stays down (at most camel.chaos.maxDuration)",
+            "description": "How long the route or the service stays down (at most camel.chaos.maxDuration)",
             "example": "20s"
           },
           {
             "name": "every",
             "type": "duration",
             "required": false,
-            "description": "The time from one time the route goes down to the next, longer than duration=",
+            "description": "The time from one time the route or the service goes down to the next, longer than duration=",
             "example": "1m"
           },
           {
             "name": "repeat",
             "type": "integer",
             "required": false,
-            "description": "How many times to take the route down (needs every= when more than 1)",
+            "description": "How many times to take the route or the service down (needs every= when more than 1)",
             "example": "3",
             "min": 1,
             "max": 100

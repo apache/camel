@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.ai;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,6 +44,23 @@ class ChaosExplorePlaybookTest {
         for (String name : new String[] { t.start(), t.report(), t.suggest(), t.experiment(), t.finish(), t.errors() }) {
             assertThat(ToolRegistry.findTool(name)).as(name).isNotNull();
         }
+    }
+
+    @Test
+    void theServicesOfCamelInfraCanGoAwayToo() {
+        // CAMEL-26806: only when camel infra runs a service, so the playbook stays short for a small model otherwise
+        String text = ChaosExplorePlaybook.text(ChaosExplorePlaybook.ASK, "shop", "30m", null, true,
+                List.of("kafka", "artemis", "kafka"));
+
+        assertThat(text).contains("   - camel infra runs artemis, kafka on this machine: such a service can itself go"
+                                  + " away",
+                "service=<name> stall duration=10s pauses its container",
+                "service=<name> lifecycle action=stop duration=20s stops it and starts it again with its data",
+                "These rules take duration=, not until=",
+                "with within= longer than duration=\n   - wait: longer than the within= of the expectation");
+        assertThat(ChaosExplorePlaybook.text(ChaosExplorePlaybook.ASK, "shop", "30m", null, true, List.of()))
+                .doesNotContain("camel infra runs", "service=<name>")
+                .contains("experiment counts it as lost at the dead letter channel, and fails then\n   - wait:");
     }
 
     @Test

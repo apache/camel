@@ -16,6 +16,9 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.ai;
 
+import java.util.List;
+import java.util.TreeSet;
+
 /**
  * The playbook of "let there be chaos" (CAMEL-26787): what an AI does to explore chaos on an integration by itself, for
  * the time of an exploration, and the report it comes back with. One text for the MCP prompt
@@ -56,6 +59,17 @@ public final class ChaosExplorePlaybook {
      *                    of the user), else the AI starts it
      */
     public static String text(Tools tools, String integration, String budget, String focus, boolean started) {
+        return text(tools, integration, budget, focus, started, List.of());
+    }
+
+    /**
+     * The playbook, with the services that camel infra runs on this machine, whose containers chaos can pause or stop
+     * (CAMEL-26806); the playbook says nothing about them when there are none, to stay short for a small model.
+     *
+     * @param services the names of the services camel infra runs, such as kafka
+     */
+    public static String text(
+            Tools tools, String integration, String budget, String focus, boolean started, List<String> services) {
         String where = integration != null && !integration.isBlank()
                 ? "the integration " + integration.strip()
                 : "the running integration";
@@ -101,7 +115,7 @@ public final class ChaosExplorePlaybook {
                 the combined suggestions, which add the fault that sends messages there too. A message the \
                 dead letter channel did not deliver is handled there, so it does not fail in its route: the \
                 experiment counts it as lost at the dead letter channel, and fails then
-                   - wait: longer than the within= of the expectation
+                %s   - wait: longer than the within= of the expectation
                    - note: what you make of the result, in one sentence
                 4. Read the result: the verdict (FAIL, PASS or INCONCLUSIVE), the expectations, what the routes \
                 did, the traffic, and the warnings: a rule that matched nothing made the experiment say nothing, so \
@@ -119,6 +133,23 @@ public final class ChaosExplorePlaybook {
                    - Not tried: the kinds of fault or routes left out, and why (no feed, out of time)
                 """
                 .formatted(where, time, about, start, tools.report(), tools.suggest(), tools.experiment(),
-                        tools.errors(), tools.finish());
+                        serviceFaults(services), tools.errors(), tools.finish());
+    }
+
+    // the bullet of step 3 about the services of camel infra, or nothing when it runs none
+    private static String serviceFaults(List<String> services) {
+        if (services == null || services.isEmpty()) {
+            return "";
+        }
+        String names = String.join(", ", new TreeSet<>(services));
+        return """
+                   - camel infra runs %s on this machine: such a service can itself go away, which tests what a \
+                fault inside the routes cannot, the reconnect of the routes that use it. service=<name> stall \
+                duration=10s pauses its container (the connections hang), service=<name> lifecycle action=stop \
+                duration=20s stops it and starts it again with its data (the connections are refused, and the \
+                consumers must reconnect). These rules take duration=, not until=. Expect on the routes that use the \
+                service, such as expect=<route>:failed<=0, or that a route completes its messages once the service \
+                is back (expect=<route>:20), with within= longer than duration=
+                """.formatted(names);
     }
 }
