@@ -563,6 +563,7 @@ are a quote and a backslash).
 [source]
 ----
 target:  route=<id> | endpoint=<uri> | component=<name> | step=<id>    (* matches any characters)
+         | service=<name>    (a service of camel infra, for stall and lifecycle)
 fault:   error | delay | drop | corrupt | duplicate | stall | lifecycle, with its parameters
 at:      send | reply | dlq | poll | entry | step    (optional)
 in:      in=<route id> narrows the sends, polls and steps of endpoint=, component= and step= to a route
@@ -683,6 +684,11 @@ target offers, is rejected when it is added, with an error that names the hooks 
 |`step=`
 |The matching steps (`step`).
 |`error`, `delay`.
+
+|`service=`
+|The container of a service that `camel infra run` runs on this machine (see
+<<_faults_on_a_camel_infra_service,Faults on a camel infra service>>).
+|`stall`, `lifecycle` (they take no `at`).
 |===
 
 So `+endpoint=file:inbox* drop+` skips the polls of the `file:inbox` consumer and makes the sends to `file:inbox`
@@ -938,6 +944,51 @@ also between two rounds), `round` (the times it took the route down), `repeat` a
 round), `backIn` while the route is down, `endedEarly` when the rule was removed while the route was down, and the
 `reason` when it did not go as planned. `camel get chaos --json` and the
 `chaos` dev console give the same object.
+
+== Faults on a camel infra service
+
+The faults above happen inside the integration. A broker or a database can also go away for real, and what then
+matters is whether the consumers and producers of the routes get their connections back. When the service runs with
+`camel infra run` (see xref:manual::camel-jbang-dev-services.adoc[Dev services]), chaos can take its container down
+with `docker`, and bring it back after the duration:
+
+* `service=kafka stall duration=10s` pauses the container (`docker pause`): the service is still there, but it does
+not answer, so the clients hang until their timeouts.
+* `service=kafka lifecycle action=stop duration=30s` stops the container and starts it again (`docker stop`,
+`docker start`): the connections are refused, and the clients must reconnect. The container keeps its data (the
+topics and offsets of Kafka, the tables of a database), and its ports, which `camel infra run` fixes. `action=remove`
+is rejected for a service, as removing the container loses its data; `camel infra restart` does that, with a new
+container.
+
+A rule of a service acts as a rule of a route does: once when it is added, or `from=` later, with `repeat=` and
+`every=` to take the service down more than once, an expectation on the routes that use it, and the same report,
+`lifecycle` object (with `service` instead of `route`), states, `camel get chaos` and scenarios. In an exploration,
+an experiment with a service rule is put to the test when the service went down, not `INCONCLUSIVE`. For example, with
+an integration that consumes from Kafka:
+
+[source,bash]
+----
+camel infra run kafka
+camel run orders.yaml --chaos
+camel cmd chaos-add --rule='service=kafka lifecycle action=stop duration=20s expect=orders:failed<=0 within=1m'
+----
+
+Do not stub Kafka in this case (`camel run --stub`), so the routes use the broker of `camel infra`. `camel cmd
+chaos-explore` and the `camel_chaos_explore` prompt of the MCP server tell the AI which services `camel infra` runs, so
+it can try such rules itself.
+
+The service is the name of `camel infra run` (`kafka`, `postgres`, ...), one service and not a pattern. Chaos finds
+its container from the file that `camel infra run` writes in the `.camel` folder of the home directory
+(`infra-<service>-<pid>.json`), while its process is alive, and calls the `docker` command (Podman works through its
+`docker` command), so the integration must run on the same machine and as the same user as `camel infra`. A rule for a
+service that `camel infra` does not run, or runs without a container (an embedded service), is rejected when it is
+added, with the reason.
+
+Chaos only brings back what it took down: a container that is not running when the rule acts is left alone
+(`skipped`), and one that someone changed meanwhile (unpaused, started or removed) is left as it is (`left`). Removing the
+rule while the service is down brings it back at once. Unlike a route, a service is not part of the integration, so
+when the context stops while the service is down, chaos brings it back before it stops, instead of leaving it down. A JVM that is killed (`kill -9`) cannot do so: then `docker unpause`
+or `docker start` the container (`docker ps -a` lists it), or `camel infra restart` the service.
 
 == The report
 

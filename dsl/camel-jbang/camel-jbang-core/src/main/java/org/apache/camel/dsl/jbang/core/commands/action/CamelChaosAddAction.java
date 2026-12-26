@@ -108,6 +108,7 @@ public class CamelChaosAddAction extends CamelChaosAction {
                 hits(sb, hits, "polls", "poll", "endpoint");
                 hits(sb, hits, "routes", "route", "from");
                 hits(sb, hits, "steps", "step", "step");
+                hits(sb, hits, "services", "service", "container");
                 Integer more = hits.getInteger("more");
                 if (more != null && more > 0) {
                     sb.append("\n  and ").append(more).append(" more");
@@ -134,6 +135,9 @@ public class CamelChaosAddAction extends CamelChaosAction {
             sb.append("\n  ").append(kind).append(' ');
             if ("route".equals(kind)) {
                 sb.append(hit.getString("route")).append(" (from ").append(hit.getString(field)).append(')');
+            } else if ("service".equals(kind)) {
+                // the camel infra service of a service= rule, and its container (CAMEL-26806)
+                sb.append(hit.getString("service")).append(" (container ").append(hit.getString(field)).append(')');
             } else {
                 sb.append(hit.getString(field)).append(" in route ").append(hit.getString("route"));
                 if (hit.getString("step") != null && !"step".equals(kind)) {

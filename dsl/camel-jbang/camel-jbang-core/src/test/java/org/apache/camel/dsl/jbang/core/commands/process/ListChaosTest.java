@@ -107,6 +107,28 @@ class ListChaosTest extends ProcessCommandTestSupport {
     }
 
     @Test
+    void aServiceRuleSaysTheService() throws Exception {
+        // CAMEL-26806: a stall of a camel infra service has the key service in its lifecycle, not route
+        JsonObject chaos = chaosOn();
+        JsonObject stall = rule(1, "active", "service=kafka stall duration=20s");
+        stall.put("id", "r2");
+        JsonObject lifecycle = new JsonObject();
+        lifecycle.put("action", "suspend");
+        lifecycle.put("service", "kafka");
+        lifecycle.put("duration", 20000L);
+        lifecycle.put("state", "down");
+        lifecycle.put("backIn", 12000L);
+        stall.put("lifecycle", lifecycle);
+        ((JsonArray) chaos.get("rules")).add(stall);
+        writeStatus(chaos);
+
+        assertThat(run()).isZero();
+
+        assertThat(lineOf(printer.getStdout(), "r2")).contains("service kafka down, back in 12s")
+                .doesNotContain("route");
+    }
+
+    @Test
     void theLiveStateOfTheRules() throws Exception {
         writeStatus(withLiveState(chaosOn()));
 

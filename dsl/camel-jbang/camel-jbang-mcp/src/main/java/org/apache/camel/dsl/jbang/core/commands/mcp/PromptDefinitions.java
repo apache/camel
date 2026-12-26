@@ -24,6 +24,7 @@ import io.quarkiverse.mcp.server.Prompt;
 import io.quarkiverse.mcp.server.PromptArg;
 import io.quarkiverse.mcp.server.PromptMessage;
 import org.apache.camel.dsl.jbang.core.commands.ai.ChaosExplorePlaybook;
+import org.apache.camel.dsl.jbang.core.common.InfraServices;
 
 /**
  * MCP Prompt definitions that provide structured multi-step workflows for LLMs.
@@ -404,6 +405,7 @@ public class PromptDefinitions {
                                                     + " running, or the only one with chaos switched on)",
                        required = false) String name) {
         return List.of(PromptMessage.withUserRole(
-                ChaosExplorePlaybook.text(ChaosExplorePlaybook.MCP, name, budget, focus, false)));
+                ChaosExplorePlaybook.text(ChaosExplorePlaybook.MCP, name, budget, focus, false,
+                        InfraServices.running().stream().map(InfraServices.Service::name).distinct().toList())));
     }
 }

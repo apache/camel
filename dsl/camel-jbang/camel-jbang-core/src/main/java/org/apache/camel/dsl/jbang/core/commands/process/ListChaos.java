@@ -516,7 +516,10 @@ public class ListChaos extends ProcessWatchCommand {
         }
         if (rule.get("lifecycle") instanceof JsonObject l) {
             String state = l.getString("state");
-            StringBuilder sb = new StringBuilder("route ").append(l.getString("route")).append(' ').append(state);
+            // a route, or a service of camel infra (CAMEL-26806)
+            String target = l.getString("service") != null
+                    ? "service " + l.getString("service") : "route " + l.getString("route");
+            StringBuilder sb = new StringBuilder(target).append(' ').append(state);
             if (l.get("repeat") instanceof Number repeat && l.get("round") instanceof Number round
                     && round.intValue() > 0) {
                 sb.append(" (round ").append(round).append(" of ").append(repeat).append(')');
