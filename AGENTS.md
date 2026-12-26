@@ -255,7 +255,7 @@ mvn clean install -Dquickly          # fast build, no tests
 mvn clean install -pl components/camel-kafka -am  # single module
 mvn formatter:format && mvn impsort:sort          # format code
 mvn clean install -Psourcecheck      # verify style
-mvn verify -Pit                      # integration tests
+mvn verify                           # unit tests and integration tests (*IT, run by Failsafe)
 ```
 
 Tests needing external services use the Testcontainers-based services in `test-infra/`:
@@ -292,7 +292,8 @@ Annotations:
   edit that Javadoc by hand: change the annotation and build again. The reason of a deprecation goes in
   `@Metadata(deprecationNote = "...")`. `-Dcamel.option.docs.report=true` lists the options whose Javadoc and
   annotation differ.
-- Mark sensitive parameters with `secret = true` on `@UriParam` or `@Metadata` (passwords, tokens, API keys).
+- Mark sensitive parameters with `security = "secret"` on `@UriParam` or `@Metadata` (passwords, tokens, API keys).
+  The old `secret = true` attribute is deprecated since 4.19.
 - Mark insecure configuration flags (e.g., `trustAllCertificates`, `allowJavaSerializedObject`) with
   `security = "insecure:ssl"` / `"insecure:serialization"` / `"insecure:dev"` on `@UriParam`.
   See [`design/security.adoc`](design/security.adoc).
