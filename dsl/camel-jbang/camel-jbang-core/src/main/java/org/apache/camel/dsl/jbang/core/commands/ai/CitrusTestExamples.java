@@ -74,19 +74,21 @@ public final class CitrusTestExamples {
                     Set.of("log", "logs", "timer", "verify")),
             new Example(
                     "kafka", "Kafka",
-                    "A route that consumes a Kafka topic: the test starts Kafka in a container (camel infra run),"
-                                      + " gives its address to the integration, sends to the topic and waits for the"
-                                      + " log of the route",
+                    "A route that consumes a Kafka topic: the test starts Kafka in a container (camel infra run kafka)"
+                                      + " on its default port, where application.properties points the integration,"
+                                      + " sends to the topic, waits for the log of the route and stops the"
+                                      + " integration before Kafka",
                     "Docker, for the Kafka container",
-                    List.of("orders.camel.yaml", "test/orders.citrus.it.yaml"), Set.of("kafka")),
+                    List.of("orders.camel.yaml", "application.properties", "test/orders.citrus.it.yaml"),
+                    Set.of("kafka")),
             new Example(
                     "sql", "SQL database",
-                    "A route that reads a table (sql): the test starts PostgreSQL in a container with the table and a"
-                                           + " row of init.sql, gives its address to the integration and waits for the"
-                                           + " log of the route; test/jbang.properties adds the JDBC driver that runs"
-                                           + " the init script to the test",
+                    "A route that reads a table (sql): the test starts PostgreSQL in a container (camel infra run"
+                                           + " postgres) on its default port, where application.properties points the"
+                                           + " integration; the route creates the table with an order, and the test"
+                                           + " waits for the log of the order",
                     "Docker, for the PostgreSQL container",
-                    List.of("orders.camel.yaml", "test/orders.citrus.it.yaml", "test/init.sql", "test/jbang.properties"),
+                    List.of("orders.camel.yaml", "application.properties", "test/orders.citrus.it.yaml"),
                     Set.of("sql", "jdbc", "database", "db", "postgres", "postgresql")));
 
     /** The components of a route by which a test is of a kind; any other route is of the log kind. */
@@ -113,7 +115,6 @@ public final class CitrusTestExamples {
     // the route files a test starts: camel: cli: run: integration: file: ../orders.camel.yaml
     private static final Pattern RUN_FILE = Pattern.compile(
             "\\bfile\\s*:\\s*[\"']?([^\"'\\s]+\\.(?:camel\\.yaml|ya?ml|java|xml))");
-    private static final Pattern DEPENDENCY = Pattern.compile("\\{\\{dependency:([^}]+)}}");
 
     private CitrusTestExamples() {
     }
@@ -223,28 +224,16 @@ public final class CitrusTestExamples {
         return answer;
     }
 
-    /** A file of an example, with the dependencies of the build filled in (the JDBC driver of the sql example). */
+    /** A file of an example. */
     static String content(Example e, String file) {
-        String text;
         try (InputStream is = CitrusTestExamples.class.getResourceAsStream(RESOURCES + e.kind() + "/" + file)) {
             if (is == null) {
                 throw new IllegalStateException("The example " + e.kind() + " has no file " + file);
             }
-            text = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            return new String(is.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException ex) {
             throw new IllegalStateException("Cannot read " + file + " of the example " + e.kind(), ex);
         }
-        Matcher m = DEPENDENCY.matcher(text);
-        StringBuilder sb = new StringBuilder();
-        while (m.find()) {
-            String gav = BeanRefChecks.knownDependency(m.group(1), CitrusTestExamples.class.getClassLoader());
-            if (gav == null) {
-                throw new IllegalStateException("No known dependency of " + m.group(1));
-            }
-            m.appendReplacement(sb, Matcher.quoteReplacement(gav));
-        }
-        m.appendTail(sb);
-        return sb.toString();
     }
 
     /** How to run the test of an example, from the project directory. */
@@ -270,9 +259,9 @@ public final class CitrusTestExamples {
             files.add(f);
         });
         answer.put("files", files);
-        answer.put("placement", "the files go in the project directory by their path: the route beside test/, the"
-                                + " test and the files it reads in test/ (the paths in a test are relative to the test"
-                                + " file); camel test init test/" + e.test().substring("test/".length())
+        answer.put("placement", "the files go in the project directory by their path: the route and its"
+                                + " application.properties beside test/, the test in test/ (the paths in a test are"
+                                + " relative to the test file); camel test init test/" + e.test().substring("test/".length())
                                 + " --example=" + e.kind() + " writes them");
         answer.put("run", run(e));
         answer.put("otherExamples", "camel_catalog_doc name=citrus-test docPage=examples lists the examples: "

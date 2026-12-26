@@ -18,7 +18,6 @@ package org.apache.camel.dsl.jbang.core.commands.test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
@@ -36,8 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The Citrus test examples on the shell: camel test init --example, camel test doc examples and example:<kind>, the
- * pointer of camel test validate, and the run.deps of jbang.properties that camel test run adds (CAMEL-27523).
+ * The Citrus test examples on the shell: camel test init --example, camel test doc examples and example:<kind>, and the
+ * pointer of camel test validate (CAMEL-27523).
  */
 class TestExamplesTest {
 
@@ -70,10 +69,7 @@ class TestExamplesTest {
         assertTrue(test.startsWith("name: payments-test\n"), test);
         assertTrue(test.contains("file: \"../orders.camel.yaml\""), test);
         assertTrue(Files.readString(dir.resolve("orders.camel.yaml")).contains("uri: sql"));
-        assertTrue(Files.readString(dir.resolve("test/init.sql")).contains("CREATE TABLE orders"));
-        String deps = Files.readString(dir.resolve("test/jbang.properties"));
-        assertTrue(deps.contains("run.deps=org.postgresql:postgresql:"), deps);
-        assertFalse(deps.contains("{{"), deps);
+        assertTrue(Files.readString(dir.resolve("application.properties")).contains("spring.datasource.url="));
         assertTrue(out.contains("camel test run test/payments.citrus.it.yaml"), out);
         assertTrue(out.contains("Docker"), out);
     }
@@ -115,8 +111,8 @@ class TestExamplesTest {
         out = printer.getOutput();
         assertEquals(0, exitCode, out);
         assertTrue(out.contains("Citrus test example: SQL database"), out);
-        assertTrue(out.contains("- test/init.sql"), out);
-        assertTrue(out.contains("run.deps=org.postgresql:postgresql:"), out);
+        assertTrue(out.contains("- application.properties"), out);
+        assertTrue(out.contains("service: \"postgres\""), out);
         assertTrue(out.contains("camel test doc examples lists the examples"), out);
         assertFalse(out.contains("camel_catalog"), out);
     }
@@ -154,24 +150,6 @@ class TestExamplesTest {
         assertTrue(out.contains("A Citrus test that works for a route of this kind (Kafka), with the route it tests:"
                                 + " camel test doc example:kafka."),
                 out);
-    }
-
-    @Test
-    void runAddsTheLibrariesOfTheJbangPropertiesBesideTheTests() throws Exception {
-        Path test = dir.resolve("test");
-        Files.createDirectories(test);
-        Files.writeString(test.resolve("jbang.properties"), """
-                run.deps=org.postgresql:postgresql:42.7.15,\\
-                org.citrusframework:citrus-kafka:4.7.0,\\
-                org.apache.camel:camel-kafka:4.13.0, com.example:lib:1.0
-                """);
-
-        assertEquals(List.of("org.postgresql:postgresql:42.7.15", "com.example:lib:1.0"),
-                TestRun.testDependencies(dir, List.of("test/orders.citrus.it.yaml")));
-        assertEquals(List.of("org.postgresql:postgresql:42.7.15", "com.example:lib:1.0"),
-                TestRun.testDependencies(test, List.of()), "no tests given: the working directory");
-        assertEquals(List.of(), TestRun.testDependencies(dir, List.of()));
-        assertEquals(List.of(), TestRun.testDependencies(dir, null));
     }
 
     private void run(String... args) {

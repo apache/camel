@@ -1,16 +1,13 @@
 name: orders-sql-test
-description: The route reads the new orders of the database and marks them processed
+description: The route creates the orders table with an order, reads it and logs it
 actions:
-  # start PostgreSQL in a container with the table and a row of init.sql (beside this test); its address and
-  # login are the test variables CITRUS_TESTCONTAINERS_POSTGRESQL_*
-  - testcontainers:
-      start:
-        postgresql:
-          database: "orders"
-          username: "orders"
-          password: "orders"
-          initScript:
-            file: "init.sql"
+  # start PostgreSQL in a container (camel infra run postgres) on its default port, where application.properties
+  # points the integration
+  - camel:
+      infra:
+        run:
+          service: "postgres"
+          fixedPort: true
   # start the integration from the project directory: the paths are relative to this file in test/
   - camel:
       cli:
@@ -19,13 +16,7 @@ actions:
             name: "orders"
             file: "../orders.camel.yaml"
             systemProperties:
-              properties:
-                - name: "db.url"
-                  value: "jdbc:postgresql://${CITRUS_TESTCONTAINERS_POSTGRESQL_HOST}:${CITRUS_TESTCONTAINERS_POSTGRESQL_SERVICE_PORT}/orders"
-                - name: "db.user"
-                  value: "orders"
-                - name: "db.password"
-                  value: "orders"
+              file: "../application.properties"
   - camel:
       cli:
         verify:

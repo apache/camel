@@ -41,13 +41,13 @@ camel test init orders.citrus.it.yaml --example=kafka
 | Example | What the test does
 | `http-server` | Starts a route that serves HTTP on a port of its own, sends a request, and checks the response.
 | `log` | Starts a route that logs, and waits for a line of its log.
-| `kafka` | Starts Kafka in a container (`camel: infra: run:`), gives its address to the integration, sends to the topic,
-and waits for the log of the route.
-| `sql` | Starts PostgreSQL in a container with a table and a row, gives its address to the integration, and waits for
-the log of the route.
+| `kafka` | Starts Kafka with `camel: infra: run:` on its default port, where `application.properties` points the
+integration, sends to the topic, and waits for the log of the route.
+| `sql` | Starts PostgreSQL with `camel: infra: run:` on its default port, where `application.properties` points the
+integration, and waits for the log of the order that the route reads.
 |===
 
-The route goes in the project folder, and the test and the files it reads go in `test`. Files that exist are kept
+The route and its `application.properties` go in the project folder, and the test goes in `test`. Files that exist are kept
 unless `--force` is given. The `kafka` and `sql` examples need Docker. Each example is checked by the build and was run
 with `camel test run`. Copy the start of the integration, the port and the address of a container from the example of
 the kind of your route: that is where a new test most often goes wrong.
@@ -230,9 +230,15 @@ org.apache.camel:camel-aws2-s3:4.13.0
 run.D=citrus.camel.jbang.dump.integration.output=true
 ----
 
-`camel test run` adds the libraries of `run.deps` to the test, such as the JDBC driver that runs the init script of a
-database container (the `sql` example has one). The Citrus modules are already there, and the Camel dependencies are the
-ones of the integration, which `camel run` resolves, so the run skips those two.
+`camel test run` does not read `jbang.properties`. A library that the test itself needs (not the integration, whose
+dependencies `camel run` resolves) goes in a `# deps:` line of the YAML test, which the run and the export both read,
+or in the `--dep` option of `camel test run`:
+
+[source,yaml]
+----
+# deps: org.postgresql:postgresql:42.7.15
+name: orders-test
+----
 
 TIP: Dependencies from `jbang.properties` and auto-detected dependencies are both added as test-scoped dependencies during project export.
 

@@ -65,7 +65,7 @@ class CitrusTestExamplesTest {
         assertThat(e).isNotNull();
         Path project = write(e);
         ToolContext ctx = new ToolContext();
-        for (String file : List.of(e.test(), e.route())) {
+        for (String file : e.files()) {
             JsonObject result = AuthoringTools.validate(ctx, project, file, Files.readString(project.resolve(file)));
             assertThat(result.getBoolean("valid")).as(file + ": " + result.toJson()).isTrue();
             assertThat(result.get("notes")).as(file + ": " + result.toJson()).isNull();
@@ -73,12 +73,6 @@ class CitrusTestExamplesTest {
         // the test starts the route of the example, from the project directory
         assertThat(CitrusTestExamples.files(e).get(e.test()))
                 .contains("file: \"../" + e.route() + "\"");
-    }
-
-    @Test
-    void theSqlExampleAddsTheJdbcDriverOfTheBuild() {
-        String deps = CitrusTestExamples.files(CitrusTestExamples.find("sql")).get("test/jbang.properties");
-        assertThat(deps).containsPattern("(?m)^run\\.deps=org\\.postgresql:postgresql:\\d+\\.\\d+").doesNotContain("{{");
     }
 
     @Test
@@ -132,8 +126,9 @@ class CitrusTestExamplesTest {
         assertThat(kafka.getString("title")).isEqualTo("Citrus test example: Kafka");
         JsonArray files = (JsonArray) kafka.get("files");
         assertThat(files.stream().map(o -> ((JsonObject) o).getString("name")).toList())
-                .containsExactly("orders.camel.yaml", "test/orders.citrus.it.yaml");
-        assertThat(((JsonObject) files.get(1)).getString("content")).contains("infra:", "createEndpoint:");
+                .containsExactly("orders.camel.yaml", "application.properties", "test/orders.citrus.it.yaml");
+        assertThat(((JsonObject) files.get(2)).getString("content")).contains("infra:", "fixedPort: true",
+                "createEndpoint:", "stop:");
         assertThat(kafka.getString("run")).contains("camel test run test/orders.citrus.it.yaml", "Docker");
         assertThat(kafka.getString("placement")).contains("--example=kafka");
 
@@ -152,12 +147,14 @@ class CitrusTestExamplesTest {
             JsonObject sample = (JsonObject) ((JsonArray) answer.get("samples")).get(0);
             assertThat(sample.getString("file")).as(String.join(" ", List.of(String.valueOf(args[0]), args[1])))
                     .isEqualTo("test/orders.citrus.it.yaml");
-            assertThat(sample.getString("yaml")).contains("CITRUS_CAMEL_INFRA_KAFKA_BOOTSTRAP_SERVERS");
+            assertThat(sample.getString("yaml")).contains("service: \"kafka\"");
             assertThat(sample.getString("route")).contains("uri: kafka:orders");
         }
         JsonObject sql = CatalogSamples.sample(null, null, "citrus test sql", 2);
         JsonObject sample = (JsonObject) ((JsonArray) sql.get("samples")).get(0);
-        assertThat(sample.get("otherFiles").toString()).contains("test/init.sql", "test/jbang.properties");
+        assertThat(sample.get("otherFiles").toString()).contains("application.properties");
+        // the database of the Camel CLI (camel infra run), not a container of the test
+        assertThat(sample.getString("yaml")).contains("service: \"postgres\"").doesNotContain("testcontainers");
 
         // the sample of the DSL as before, with a pointer to the examples
         JsonObject plain = CatalogSamples.sample(null, null, "citrus-test", 2);

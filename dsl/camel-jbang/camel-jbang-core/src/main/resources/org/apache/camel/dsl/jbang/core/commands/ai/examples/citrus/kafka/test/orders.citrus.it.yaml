@@ -4,12 +4,13 @@ variables:
   - name: orderId
     value: "citrus:randomNumber(4)"
 actions:
-  # start Kafka in a container (camel infra run kafka); its address is the test variable
-  # CITRUS_CAMEL_INFRA_KAFKA_BOOTSTRAP_SERVERS
+  # start Kafka in a container (camel infra run kafka) on its default port, where application.properties points the
+  # integration
   - camel:
       infra:
         run:
           service: "kafka"
+          fixedPort: true
   # start the integration from the project directory: the paths are relative to this file in test/
   - camel:
       cli:
@@ -18,9 +19,7 @@ actions:
             name: "orders"
             file: "../orders.camel.yaml"
             systemProperties:
-              properties:
-                - name: "camel.component.kafka.brokers"
-                  value: "${CITRUS_CAMEL_INFRA_KAFKA_BOOTSTRAP_SERVERS}"
+              file: "../application.properties"
   - camel:
       cli:
         verify:
@@ -33,7 +32,7 @@ actions:
       autoClose: true
       properties:
         topic: "orders"
-        server: "${CITRUS_CAMEL_INFRA_KAFKA_BOOTSTRAP_SERVERS}"
+        server: "localhost:9092"
   - send:
       endpoint: "ordersTopic"
       message:
@@ -44,3 +43,9 @@ actions:
         verify:
           integration: "orders"
           logMessage: 'Received order {"id": "${orderId}"}'
+  # stop the integration while Kafka still runs: the cleanup at the end stops Kafka first, and a Kafka consumer whose
+  # broker is gone takes long to stop
+  - camel:
+      cli:
+        stop:
+          integration: "orders"
