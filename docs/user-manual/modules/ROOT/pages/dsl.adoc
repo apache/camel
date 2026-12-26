@@ -1,17 +1,16 @@
 = DSL
 :description: The domain-specific languages for writing Camel routes: Java, XML, Spring XML and YAML, the Rest DSL, and annotations in Java beans.
 
-Camel uses a Java _Domain Specific Language_ or DSL for creating
+Camel has several _Domain Specific Languages_ (DSL) for creating
 xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration
-Patterns] or xref:routes.adoc[Routes] in a variety of domain-specific
-languages (DSL) as listed below:
+Patterns] or xref:routes.adoc[Routes], as listed below:
 
 * xref:java-dsl.adoc[Java DSL]: a Java-based DSL using the fluent builder style.
 * xref:components:others:java-xml-io-dsl.adoc[XML DSL]: an XML-based DSL in Camel XML files only.
-* xref:components::spring-summary.adoc[Spring XML]: an XML-based DSL in classic Spring XML files.
+* xref:spring-xml-extensions.adoc[Spring XML]: an XML-based DSL in classic Spring XML files.
 * xref:components:others:yaml-dsl.adoc[YAML DSL]: for creating routes using YAML format.
 * xref:rest-dsl.adoc[Rest DSL]: a DSL to define REST services using REST verbs.
-** xref:rest-dsl-openapi.adoc[Rest DSL contract first]: rest DSL using _contract-first_ when OpenAPI specs.
+** xref:rest-dsl-openapi.adoc[Rest DSL contract first]: the Rest DSL with an OpenAPI specification (_contract-first_).
 * xref:bean-integration.adoc[Annotation DSL]: Use annotations in Java beans.
 
 == See Also
@@ -21,7 +20,10 @@ languages (DSL) as listed below:
 * xref:route-builder.adoc[RouteBuilder] for creating routes using the Java DSL style.
 * xref:lambda-route-builder.adoc[LambdaRouteBuilder] for creating routes using Java lambda style.
 * xref:Endpoint-dsl.adoc[Endpoint DSL] for creating routes using type-safe Camel endpoints in Java.
+* xref:component-dsl.adoc[Component DSL] for type-safe Camel components in Java.
 * xref:dataformat-dsl.adoc[DataFormat DSL] for type-safe Camel data formats in Java.
+* xref:language-dsl.adoc[Language DSL] for type-safe Camel languages in Java.
+* xref:java-dsl-model-writer.adoc[Java DSL Model Writer] for writing routes as Java DSL source code.
 * xref:route-template.adoc[Route Template] for creating reusable route templates.
 * xref:route-diagram.adoc[Route Diagram] for generating visual route diagrams for documentation purposes.
 * xref:route-reload.adoc[Route Reload] for hot-reloading routes in a running Camel application.

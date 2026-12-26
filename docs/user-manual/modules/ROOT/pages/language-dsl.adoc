@@ -18,7 +18,7 @@ public class MyRoutes extends RouteBuilder {
     @Override
     public void configure() {
         TokenizerExpression expression = new TokenizerExpression("(\\W+)\\s*"); // <1>
-        expression.setRegex(true); // <2>
+        expression.setRegex("true"); // <2>
         from("file:data")
             .split(expression) // <3>
             .process("processEntry");

@@ -71,7 +71,7 @@
 ** xref:components:others:java-xml-io-dsl.adoc[XML DSL]
 ** xref:spring.adoc[Spring support]
 *** xref:spring-xml-extensions.adoc[Spring XML]
-*** xref:advanced-configuration-of-camelcontext-using-spring.adoc[Advanced configuration of CamelContext using Spring]
+*** xref:advanced-configuration-of-camelcontext-using-spring.adoc[Spring XML Auto Configuration]
 ** xref:rest-dsl.adoc[Working with REST and Rest DSL]
 *** xref:rest-dsl-binding.adoc[Rest DSL binding]
 *** xref:rest-dsl-configuration.adoc[Rest DSL configuration]

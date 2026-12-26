@@ -5,16 +5,15 @@ Apache Camel offers a REST styled DSL.
 The intention is to allow end users to define REST services (hosted by Camel) using a
 REST style with verbs such as get, post, delete, etc.
 
-NOTE: From *Camel 4.6* onwards, the Rest DSL has been improved with a _contract-first_ approach using vanilla OpenAPI specification
-files. This is documented in the xref:rest-dsl-openapi.adoc[Rest DSL with OpenAPI contract first] page. This current page documents the
-_code-first_ Rest DSL that Camel provides for a long time.
+NOTE: This page documents the _code-first_ Rest DSL. For the _contract-first_ approach, which starts from an OpenAPI
+specification file, see xref:rest-dsl-openapi.adoc[Rest DSL with OpenAPI contract first].
 
 == How it works
 
 The Rest DSL is a facade that builds xref:components::rest-component.adoc[Rest] endpoints as
 consumers for Camel routes. The actual REST transport is leveraged by
 using Camel REST components such
-as xref:components::netty-http-component.adoc[Netty HTTP], xref:components::servlet-component.adoc[Servlet], and
+as xref:components::platform-http-component.adoc[Platform HTTP], xref:components::servlet-component.adoc[Servlet], and
 others that have native REST integration.
 
 The binding, client request and response validation, CORS, default values and the OpenAPI document are features of the
@@ -26,6 +25,7 @@ See the section "Rest component or Rest DSL" in the xref:components::rest-compon
 The following Camel components support the Rest DSL:
 
 * xref:components::rest-component.adoc[camel-rest] *required* contains the base rest component needed by Rest DSL
+* xref:components::coap-component.adoc[camel-coap]
 * xref:components::netty-http-component.adoc[camel-netty-http]
 * xref:components::jetty-component.adoc[camel-jetty]
 * xref:components::platform-http-component.adoc[camel-platform-http] (recommended)
@@ -34,7 +34,7 @@ The following Camel components support the Rest DSL:
 
 == Rest DSL
 
-Lets defines a REST service with the following url mappings:
+Let's define a REST service with the following url mappings:
 
 [width="100%",cols="25%,25%,25%,25%",options="header",]
 |===
@@ -129,7 +129,7 @@ define the services as shown below:
     post:
       - path: "/bye"
         to:
-          uri: "direct:update"
+          uri: "mock:update"
 - route:
     from:
       uri: direct:hello
@@ -355,7 +355,7 @@ YAML::
     get:
       - path: "/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/{id}/orders"
         to:
           uri: "direct:customerOrders"
@@ -413,7 +413,7 @@ YAML::
     get:
       - path: "/customers/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/customers/{id}/orders"
         to:
           uri: "direct:customerOrders"
@@ -495,20 +495,16 @@ REST services that has been defined.
 
 == Inline Rest DSL as a single route
 
-IMPORTANT: Camel 4.4 or older has inline-routes disabled by default. Camel 4.5 or newer has inline-routes enabled by default.
+Each of the rest services becomes a Camel route. When a rest service calls another route through `direct`, which is
+common, each rest service becomes two routes. This can become harder to manage if you have many rest services.
 
-Each of the rest services becomes a Camel route, and this means, that if the rest
-service is calling another Camel route via `direct`, which is a widespread practice.
-This means that each rest service then becomes two routes. This can become harder to manage
-if you have many rest services.
-
-When you use `direct` endpoints then you can enable Rest DSL to automatically _inline_ the direct
-route in the rest route, meaning that there is only one route per rest service.
+When you use `direct` endpoints, the Rest DSL _inlines_ the direct route in the rest route, so that there is only one
+route per rest service.
 
 WARNING: When using inline-routes, then each REST endpoint should link 1:1 to a unique `direct` endpoint.
-The linked _direct_ routes are inlined and therefore does not **exists** as independent routes, and
+The linked _direct_ routes are inlined and therefore do not **exist** as independent routes, and
 they cannot be called from other regular Camel routes. In other words the inlined routes are essentially
-moved inside the rest-dsl and does not exist as a route. See more detils further below.
+moved inside the rest-dsl and do not exist as a route. See more details further below.
 A `direct` route that is linked from more than one REST endpoint is not inlined, but stays a route of its own
 that the REST endpoints call.
 
@@ -518,10 +514,9 @@ The rest route gets the route ID of the inlined `direct` route, when that route 
 commands show.
 
 To do this you *MUST* use `direct` endpoints, and each endpoint must be unique name per service.
-And the option `inlineRoutes` must be enabled.
+The option `inlineRoutes` is enabled by default; the examples below set it only to make it visible.
 
-For example, in the Java DSL below we have enabled inline routes and each rest service
-uses `direct` endpoints with unique names.
+For example, in the Java DSL below each rest service uses `direct` endpoints with unique names.
 
 [tabs]
 ====
@@ -567,7 +562,7 @@ YAML::
     get:
       - path: "/customers/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/customers/{id}/orders"
         to:
           uri: "direct:customerOrders"
@@ -669,20 +664,18 @@ XML::
     </post>
 </rest>
 
-<routes>
-    <route>
-        <from uri="direct:customerNewOrder"/>
-        <to uri="direct:commonCustomerNewOrder"/>
-    </route>
-    <route>
-        <from uri="direct:commonCustomerNewOrder"/>
-        <log message="Created new order"/>
-    </route>
-    <route>
-        <from uri="kafka:new-order"/>
-        <to uri="direct:commonCustomerNewOrder"/>
-    </route>
-</routes>
+<route>
+    <from uri="direct:customerNewOrder"/>
+    <to uri="direct:commonCustomerNewOrder"/>
+</route>
+<route>
+    <from uri="direct:commonCustomerNewOrder"/>
+    <log message="Created new order"/>
+</route>
+<route>
+    <from uri="kafka:new-order"/>
+    <to uri="direct:commonCustomerNewOrder"/>
+</route>
 ----
 
 YAML::
@@ -696,7 +689,7 @@ YAML::
     get:
       - path: "/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/{id}/orders"
         to:
           uri: "direct:customerOrders"
@@ -784,7 +777,7 @@ public class NewOrderTest extends CamelTestSupport {
 
 == Disabling REST services
 
-While developing REST services using Rest DSL, you may want to temporary disabled some REST endpoints,
+While developing REST services using Rest DSL, you may want to temporarily disable some REST endpoints,
 which you can do using `disabled` as shown in the following.
 
 [tabs]
@@ -796,7 +789,7 @@ Java::
 ----
 rest("/customers/")
     .get("/{id}").to("direct:customerDetail")
-    .get("/{id}/orders").to("direct:customerOrders").disabled("{{ordersEnabled}}")
+    .get("/{id}/orders").to("direct:customerOrders").disabled("{{ordersDisabled}}")
     .post("/neworder").to("direct:customerNewOrder").disabled();
 ----
 
@@ -808,7 +801,7 @@ XML::
   <get path="/customers/{id}">
     <to uri="direct:customerDetail"/>
   </get>
-  <get path="/customers/{id}/orders" disabled="{{ordersEnabled}}">
+  <get path="/customers/{id}/orders" disabled="{{ordersDisabled}}">
     <to uri="direct:customerOrders"/>
   </get>
   <post path="/customers/neworder" disabled="true">
@@ -825,11 +818,11 @@ YAML::
     get:
       - path: "/customers/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/customers/{id}/orders"
         to:
           uri: "direct:customerOrders"
-        disabled: "{{ordersEnabled}}"
+        disabled: "{{ordersDisabled}}"
     post:
       - path: "/customers/neworder"
         to:
@@ -839,7 +832,7 @@ YAML::
 ====
 
 In this example the last two REST endpoints are configured with `disabled`.
-You can use xref:manual:ROOT:using-propertyplaceholder.adoc[Property Placeholder] to
+You can use xref:using-propertyplaceholder.adoc[Property Placeholder] to
 let an external configuration determine if the REST endpoint is disabled or not.
 In this example the `/customers/\{id}/orders` endpoint is disabled via a placeholder.
 The last REST endpoint is hardcoded to be disabled.
