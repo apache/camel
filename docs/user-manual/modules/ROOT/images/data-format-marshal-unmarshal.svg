@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="232" viewBox="0 0 760 232" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A data format converts the message body in both directions: marshal turns a Java object into bytes or text such as JSON, and unmarshal turns bytes or text back into a Java object</title>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="232" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="760" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Marshal and unmarshal</text>
+
+  <!-- java object -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="60" width="200" height="112" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="40" y="84" font-size="14" font-weight="600" fill="#151515">Java object</text>
+  <text x="40" y="104" font-size="11" fill="#6a6e73">a POJO, a Map or a List</text>
+  <text x="40" y="130" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">Order</text>
+  <text x="56" y="146" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">id = 1</text>
+  <text x="56" y="162" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">item = "Camel"</text>
+
+  <!-- data format -->
+  <g filter="url(#shadow)">
+    <rect x="300" y="60" width="160" height="112" rx="8" fill="#ffffff" stroke="#5e40be" stroke-width="1.5"/>
+  </g>
+  <text x="380" y="84" font-size="14" font-weight="600" fill="#151515" text-anchor="middle">Data format</text>
+  <rect x="316" y="98" width="60" height="22" rx="11" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="346" y="113" font-size="11" font-weight="600" fill="#3c2a7a" text-anchor="middle">json</text>
+  <rect x="384" y="98" width="60" height="22" rx="11" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="414" y="113" font-size="11" font-weight="600" fill="#3c2a7a" text-anchor="middle">csv</text>
+  <rect x="316" y="128" width="60" height="22" rx="11" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="346" y="143" font-size="11" font-weight="600" fill="#3c2a7a" text-anchor="middle">jaxb</text>
+  <rect x="384" y="128" width="60" height="22" rx="11" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="414" y="143" font-size="11" font-weight="600" fill="#3c2a7a" text-anchor="middle">avro</text>
+  <text x="380" y="164" font-size="10" fill="#6a6e73" text-anchor="middle">and many more</text>
+
+  <!-- bytes or text -->
+  <g filter="url(#shadow)">
+    <rect x="536" y="60" width="200" height="112" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="552" y="84" font-size="14" font-weight="600" fill="#151515">Bytes or text</text>
+  <text x="552" y="104" font-size="11" fill="#6a6e73">to send to a system or store</text>
+  <text x="552" y="138" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">{"id":1,"item":"Camel"}</text>
+
+  <!-- marshal -->
+  <line x1="224" y1="96" x2="298" y2="96" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <line x1="460" y1="96" x2="534" y2="96" stroke="#0066cc" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <text x="262" y="88" font-size="11" font-weight="600" fill="#004080" text-anchor="middle">marshal</text>
+  <text x="498" y="88" font-size="11" font-weight="600" fill="#004080" text-anchor="middle">marshal</text>
+
+  <!-- unmarshal -->
+  <line x1="536" y1="146" x2="462" y2="146" stroke="#3e8635" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <line x1="300" y1="146" x2="226" y2="146" stroke="#3e8635" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <text x="498" y="162" font-size="11" font-weight="600" fill="#1e4f18" text-anchor="middle">unmarshal</text>
+  <text x="262" y="162" font-size="11" font-weight="600" fill="#1e4f18" text-anchor="middle">unmarshal</text>
+
+  <text x="380" y="204" font-size="11" fill="#6a6e73" text-anchor="middle">Marshal before you send the body to a system; unmarshal after you receive it, to work with the data in Java.</text>
+</svg>

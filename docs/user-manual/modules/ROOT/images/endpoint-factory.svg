@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="372" viewBox="0 0 760 372" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The factories behind an endpoint: a component creates endpoints from URIs, and an endpoint creates the consumer, the producer and the exchanges; the consumer calls the processor of the route for each exchange</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="760" height="372" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="760" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="760" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="760" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">What creates what</text>
+
+  <!-- processor -->
+  <g filter="url(#shadow)">
+    <rect x="80" y="56" width="160" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="94" y="79" font-size="13" font-weight="600" fill="#151515">Processor</text>
+  <text x="94" y="97" font-size="11" fill="#6a6e73">the steps of the route</text>
+
+  <line x1="160" y1="166" x2="160" y2="114" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="168" y="144" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">process(exchange)</text>
+
+  <!-- consumer, producer, exchange -->
+  <g filter="url(#shadow)">
+    <rect x="80" y="166" width="160" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="330" y="166" width="160" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="560" y="166" width="160" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="94" y="189" font-size="13" font-weight="600" fill="#151515">Consumer</text>
+  <text x="94" y="207" font-size="11" fill="#6a6e73">receives messages (from)</text>
+  <text x="344" y="189" font-size="13" font-weight="600" fill="#151515">Producer</text>
+  <text x="344" y="207" font-size="11" fill="#6a6e73">sends messages (to)</text>
+  <text x="574" y="189" font-size="13" font-weight="600" fill="#151515">Exchange</text>
+  <text x="574" y="207" font-size="11" fill="#6a6e73">carries one message</text>
+
+  <!-- endpoint creates them -->
+  <path d="M 410 290 L 410 256" fill="none" stroke="#8a8d90" stroke-width="1.5"/>
+  <path d="M 160 256 L 640 256" fill="none" stroke="#8a8d90" stroke-width="1.5"/>
+  <line x1="160" y1="256" x2="160" y2="224" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="410" y1="256" x2="410" y2="224" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="640" y1="256" x2="640" y2="224" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="168" y="244" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">createConsumer(processor)</text>
+  <text x="418" y="244" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">createProducer()</text>
+  <text x="648" y="244" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">createExchange()</text>
+
+  <!-- component and endpoint -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="290" width="160" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="330" y="290" width="160" height="56" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="54" y="313" font-size="13" font-weight="600" fill="#151515">Component</text>
+  <text x="54" y="331" font-size="11" fill="#6a6e73">FileComponent</text>
+  <text x="344" y="313" font-size="13" font-weight="600" fill="#151515">Endpoint</text>
+  <text x="344" y="331" font-size="11" fill="#6a6e73">FileEndpoint, one per URI</text>
+
+  <line x1="200" y1="318" x2="328" y2="318" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="264" y="310" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="middle">createEndpoint(uri)</text>
+</svg>

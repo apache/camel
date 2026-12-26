@@ -20,8 +20,22 @@ the part before `:`) specifies the name of a component. Internally, the `CamelCo
 
 Camel components are configured on two separate levels:
 
-- component level
-- endpoint level
+[cols="1,2,2,2",options="header"]
+|===
+| Level | Applies to | Where you configure it | Example
+
+| Component
+| All the endpoints of the component
+| xref:component-dsl.adoc[Component DSL], `application.properties` or Java code
+| `camel.component.kafka.brokers=localhost:9092`
+
+| Endpoint
+| One endpoint
+| The endpoint URI, or the xref:Endpoint-dsl.adoc[Endpoint DSL]
+| `kafka:orders?brokers=localhost:9092`
+|===
+
+An option set on the endpoint overrides the same option on the component.
 
 The component level is the highest level which holds general and common configurations that are inherited by the endpoints.
 For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.

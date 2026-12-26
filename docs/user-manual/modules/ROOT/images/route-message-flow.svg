@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="250" viewBox="0 0 880 250" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The flow of an exchange in a route: the consumer creates the exchange, each processor works on the current message, and at the end of the route the exchange pattern decides: InOnly sends no reply, InOut returns the message to the caller as the reply</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="250" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">How an exchange flows through a route</text>
+
+  <!-- caller -->
+  <g filter="url(#shadow)">
+    <rect x="16" y="66" width="96" height="60" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="64" y="92" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Caller</text>
+  <text x="64" y="110" font-size="11" fill="#6a6e73" text-anchor="middle">client, system</text>
+
+  <line x1="112" y1="86" x2="150" y2="86" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="152" y1="108" x2="114" y2="108" stroke="#0066cc" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-blue)"/>
+
+  <!-- consumer -->
+  <g filter="url(#shadow)">
+    <rect x="152" y="66" width="128" height="60" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="166" y="90" font-size="13" font-weight="600" fill="#151515">Consumer</text>
+  <text x="166" y="108" font-size="11" fill="#6a6e73">creates the Exchange</text>
+
+  <line x1="280" y1="96" x2="314" y2="96" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- processors -->
+  <g filter="url(#shadow)">
+    <rect x="316" y="66" width="128" height="60" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+    <rect x="480" y="66" width="128" height="60" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="330" y="90" font-size="13" font-weight="600" fill="#151515">Processor</text>
+  <text x="330" y="108" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">getMessage()</text>
+  <text x="494" y="90" font-size="13" font-weight="600" fill="#151515">Processor</text>
+  <text x="494" y="108" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">getMessage()</text>
+
+  <line x1="444" y1="96" x2="478" y2="96" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="608" y1="96" x2="630" y2="96" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- decision -->
+  <g filter="url(#shadow)">
+    <path d="M 680 50 L 728 96 L 680 142 L 632 96 Z" fill="#fdf7e7" stroke="#f0ab00" stroke-width="1.5"/>
+  </g>
+  <text x="680" y="93" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">exchange</text>
+  <text x="680" y="107" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">pattern</text>
+
+  <!-- InOnly -->
+  <line x1="728" y1="96" x2="760" y2="96" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="744" y="88" font-size="10" fill="#6a6e73" text-anchor="middle">InOnly</text>
+  <g filter="url(#shadow)">
+    <rect x="762" y="66" width="102" height="60" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="776" y="90" font-size="13" font-weight="600" fill="#151515">No reply</text>
+  <text x="776" y="108" font-size="11" fill="#6a6e73">exchange done</text>
+
+  <!-- InOut -->
+  <path d="M 680 142 L 680 172 L 216 172 L 216 128" fill="none" stroke="#0066cc" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-blue)"/>
+  <text x="448" y="164" font-size="10" fill="#004080" text-anchor="middle">InOut: the message at the end of the route is the reply</text>
+
+  <!-- caption -->
+  <text x="16" y="208" font-size="11" fill="#6a6e73">Each processor reads and changes the current message, exchange.getMessage(), and the next processor gets the result.</text>
+  <text x="16" y="226" font-size="11" fill="#6a6e73">The consumer sends the reply back to the caller, for example as the HTTP response.</text>
+</svg>

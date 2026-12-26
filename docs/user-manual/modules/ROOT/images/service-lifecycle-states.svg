@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="408" viewBox="0 0 880 408" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The states of a Camel service and the methods that move it between them: build, init and start lead to Started, suspend and resume move between Started and Suspended, stop leads to Stopped, from where start initializes the service again or shutdown ends it</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="408" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Service lifecycle states</text>
+
+  <!-- row 1 -->
+  <rect x="24" y="72" width="104" height="40" rx="20" fill="#ffffff" stroke="#8a8d90" stroke-dasharray="4 3"/>
+  <text x="76" y="96" font-size="12" font-weight="600" fill="#6a6e73" text-anchor="middle">New</text>
+  <rect x="160" y="72" width="104" height="40" rx="20" fill="#ffffff" stroke="#8a8d90" stroke-dasharray="4 3"/>
+  <text x="212" y="96" font-size="12" font-weight="600" fill="#6a6e73" text-anchor="middle">Built</text>
+  <rect x="296" y="72" width="104" height="40" rx="20" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="348" y="96" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">Initializing</text>
+  <g filter="url(#shadow)">
+    <rect x="432" y="72" width="104" height="40" rx="20" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="484" y="96" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Initialized</text>
+  <rect x="568" y="72" width="104" height="40" rx="20" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="620" y="96" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">Starting</text>
+  <g filter="url(#shadow)">
+    <rect x="704" y="72" width="104" height="40" rx="20" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  </g>
+  <text x="756" y="96" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Started</text>
+
+  <line x1="128" y1="92" x2="158" y2="92" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="264" y1="92" x2="294" y2="92" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="400" y1="92" x2="430" y2="92" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="536" y1="92" x2="566" y2="92" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="672" y1="92" x2="702" y2="92" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <g font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="middle">
+    <text x="144" y="64">build()</text>
+    <text x="280" y="64">init()</text>
+    <text x="552" y="64">start()</text>
+  </g>
+
+  <!-- row 2: suspend -->
+  <g filter="url(#shadow)">
+    <rect x="568" y="172" width="104" height="40" rx="20" fill="#ffffff" stroke="#c58c00" stroke-width="1.5"/>
+  </g>
+  <text x="620" y="196" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Suspended</text>
+  <rect x="704" y="172" width="104" height="40" rx="20" fill="#fdf7e7" stroke="#f0ab00"/>
+  <text x="756" y="196" font-size="12" font-weight="600" fill="#795600" text-anchor="middle">Suspending</text>
+
+  <line x1="756" y1="112" x2="756" y2="170" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="764" y="146" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">suspend()</text>
+  <line x1="704" y1="192" x2="674" y2="192" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="620" y1="172" x2="620" y2="114" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="612" y="146" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="end">resume()</text>
+
+  <!-- row 3: stop and shutdown -->
+  <rect x="568" y="272" width="104" height="40" rx="20" fill="#fbeae9" stroke="#f0908a"/>
+  <text x="620" y="296" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">Stopping</text>
+  <g filter="url(#shadow)">
+    <rect x="432" y="272" width="104" height="40" rx="20" fill="#ffffff" stroke="#c9190b" stroke-width="1.5"/>
+  </g>
+  <text x="484" y="296" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Stopped</text>
+  <rect x="296" y="272" width="104" height="40" rx="20" fill="#ffffff" stroke="#8a8d90" stroke-dasharray="4 3"/>
+  <text x="348" y="296" font-size="12" font-weight="600" fill="#6a6e73" text-anchor="middle">Shutdown</text>
+
+  <line x1="620" y1="212" x2="620" y2="270" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="612" y="246" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="end">stop()</text>
+  <path d="M 808 92 L 844 92 L 844 292 L 674 292" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="836" y="246" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="end">stop()</text>
+  <line x1="568" y1="292" x2="538" y2="292" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="432" y1="292" x2="402" y2="292" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="417" y="330" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="middle">shutdown()</text>
+  <line x1="417" y1="320" x2="417" y2="296" stroke="#c7c7c7" stroke-width="1"/>
+
+  <!-- start again after stop -->
+  <path d="M 484 272 L 484 240 L 348 240 L 348 114" fill="none" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="356" y="160" font-size="10" fill="#6a6e73"><tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">start()</tspan> again:</text>
+  <text x="356" y="174" font-size="10" fill="#6a6e73">initializes once more</text>
+
+  <!-- failed -->
+  <rect x="24" y="272" width="104" height="40" rx="20" fill="#ffffff" stroke="#c9190b" stroke-dasharray="4 3"/>
+  <text x="76" y="296" font-size="12" font-weight="600" fill="#a30000" text-anchor="middle">Failed</text>
+  <text x="140" y="288" font-size="11" fill="#6a6e73">when a <tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">doXxx()</tspan></text>
+  <text x="140" y="303" font-size="11" fill="#6a6e73">method throws</text>
+
+  <!-- legend -->
+  <line x1="24" y1="350" x2="856" y2="350" stroke="#d2d2d2"/>
+  <rect x="24" y="364" width="28" height="16" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="60" y="376" font-size="11" fill="#6a6e73">a ServiceStatus value</text>
+  <rect x="200" y="364" width="28" height="16" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="236" y="376" font-size="11" fill="#6a6e73">tinted: the ServiceStatus while the method runs</text>
+  <rect x="500" y="364" width="28" height="16" rx="8" fill="#ffffff" stroke="#8a8d90" stroke-dasharray="4 3"/>
+  <text x="536" y="376" font-size="11" fill="#6a6e73">internal state: <tspan font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">getStatus()</tspan> returns Stopped</text>
+  <text x="24" y="398" font-size="11" fill="#6a6e73">Each method calls the hook of the same name in ServiceSupport: doBuild(), doInit(), doStart(), doSuspend(), doResume(), doStop(), doShutdown().</text>
+</svg>
