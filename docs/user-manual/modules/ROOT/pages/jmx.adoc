@@ -221,26 +221,26 @@ If there is a naming clash in the `JMXMBeanServer` then Camel
 will automatically fall back and use the `\#counter#` in the pattern to remedy
 this. Thus, the following patterns will then be used: `\#name#-\#counter#`
 
-If you set an explicit naming pattern, then that pattern is always used,
-and the default patterns above are *not* used.
+If you set an explicit naming pattern on the `ManagementNameStrategy`, then that pattern is always used,
+and the default patterns above are *not* used. A pattern without `\#counter#` is a fixed name: Camel does not fall
+back to a counter on a naming clash.
 
 This allows us to have full control, very easily, of the naming for both
 the `CamelContext` id in the Registry and the JMX MBeans in the `JMXMBeanRegistry`.
 
 So if we want to explicitly name both the `CamelContext` and to use fixed
-MBean names that do not change (i.e., without counters), then we can use
-the `managementNamePattern` attribute:
+MBean names that do not change (i.e., without counters), then we set the pattern in Java:
+
+[source,java]
+----
+context.getManagementNameStrategy().setNamePattern("#name#");
+----
+
+Or with the `managementNamePattern` attribute in Spring XML:
 
 [source,xml]
 ----
 <camelContext id="myCamel" managementNamePattern="#name#">
-----
-
-This can also be configured in `application.properties`:
-
-[source,properties]
-----
-camel.main.jmxManagementNamePattern = #name#
 ----
 
 Then the MBean names will always be as follows:
@@ -250,12 +250,15 @@ Then the MBean names will always be as follows:
 org.apache.camel:context=myCamel,type=context,name=myCamel
 ----
 
-In Java, you can configure the `managementNamePattern` as follows:
+In `application.properties`, `camel.main.jmxManagementNamePattern` changes the default pattern instead (`\#name#` by
+default), such as:
 
-[source,java]
+[source,properties]
 ----
-context.getManagementNameStrategy().setNamePattern("#name#");
+camel.main.jmxManagementNamePattern = #name#-app
 ----
+
+As a default pattern, it still falls back to `\#name#-\#counter#` on a naming clash.
 
 == Configuring performance statistics
 

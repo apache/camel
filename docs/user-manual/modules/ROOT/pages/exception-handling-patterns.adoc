@@ -70,7 +70,8 @@ message as it was when the exception was thrown, not the exception.
 `exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class)` to access the original exception.
 
 This is different from `continued(true)`, which also suppresses the exception but then *resumes the
-original route* from the point of failure as if the exception never happened.
+original route* from the point of failure as if the exception never happened. See
+<<_what_is_the_difference_between_handled_and_continued>>.
 
 Using *`onException`* to handle known exceptions is a very powerful
 feature in Camel. You can mark the exception as being handled with the *handle* DSL,
@@ -331,18 +332,8 @@ If you use `onException` to handle exceptions, and want to get the caused
 ----
 
 Then beware the caused exception is no longer available from `exchange.getException()`, because
-the message is processed by the `onException` block.
-
-Instead, you can access the caused exception from exchange property on the
-exchange with the key `Exchange.EXCEPTION_CAUGHT`, as follows:
-
-._Java-only: accessing the caught exception from a property_
-[source,java]
-----
-Exception cause = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class);
-----
-
-The correct code to use in the example is there:
+the message is processed by the `onException` block. Get it from the exchange property `Exchange.EXCEPTION_CAUGHT`
+instead:
 
 ._Java-only: correct way to get exception in onException_
 [source,java]

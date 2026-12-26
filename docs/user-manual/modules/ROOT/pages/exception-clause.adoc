@@ -97,8 +97,8 @@ The `handled` option marks the exception as handled: the exchange ends after the
 *`onException`*, without an error. Without `handled` (or `continued`), the steps of the *`onException`*
 run, and then the exchange still fails with the exception: the caller gets the exception, and a consumer
 such as the xref:components::file-component.adoc[File] component rolls back. With `continued`, the route
-goes on after the step that failed. See xref:exception-handling-patterns.adoc[Handling Patterns] for
-`handled` and `continued`.
+goes on after the step that failed. See xref:exception-handling-patterns.adoc#_what_is_the_difference_between_handled_and_continued[the difference between handled and
+continued].
 
 This also applies when the error handler is the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel].
 A matching *`onException`* with steps runs instead of the dead letter endpoint, so the message is not sent to the

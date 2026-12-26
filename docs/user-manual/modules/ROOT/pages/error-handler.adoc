@@ -354,8 +354,12 @@ A scheduled polling consumer (such as `file`, `ftp` or `sql`) has more options f
 
 The error handler is scoped as either:
 
-- CamelContext - _Globally_ in XML or _globally only_ within the same `RouteBuilder` in Java DSL
+- Global - the routes of the same `RouteBuilder` in Java, the routes of the same file in YAML, or the routes of the
+`<camelContext>` in classic Spring XML. It is not global to the `CamelContext`: to share an error handler among all
+routes, use a xref:route-configuration.adoc[route configuration].
 - Route - _Individually per route_
+
+The xref:exception-clause.adoc#_scopes[Exception Clause] has the same scopes.
 
 The following example shows how you can register a global error handler for the `RouteBuilder`:
 

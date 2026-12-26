@@ -21,8 +21,7 @@ However, you can use the xref:exception-clause.adoc[Exception Clause] to
 catch a given exception and lower the exception by marking it as
 handled. If so, the exception will *not* be sent back to the caller, and
 the xref:exchange.adoc[Exchange] will succeed, but *not continue* being routed.
-See the _difference_ between `handled` and `continued` in the
-xref:exception-clause.adoc[Exception Clause] documentation.
+See the xref:exception-handling-patterns.adoc#_what_is_the_difference_between_handled_and_continued[difference between `handled` and `continued`].
 
 == Example
 

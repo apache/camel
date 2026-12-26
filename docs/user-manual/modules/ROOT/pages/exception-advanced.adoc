@@ -9,10 +9,8 @@ Camel supports advanced configuration of exception clauses.
 
 === Using Global and Per Route Exception Clauses
 
-You can define exception clauses either as:
-
-* global
-* or route specific
+You can define exception clauses either as global or route specific (see
+xref:exception-clause.adoc#_scopes[Scopes] for which routes a global exception clause applies to).
 
 We start off with the sample that we change over time. First off
 we use only global exception clauses:
@@ -142,8 +140,8 @@ from("direct:start3")
 
 The sample above with both nested error handlers and both global and per
 route exception clauses is a bit advanced. It's important to get the
-fact straight that the *global* exception clauses is really global so
-they also applies for nested error handlers. So if a
+fact straight that the *global* exception clauses (global to the `RouteBuilder`) also apply
+for nested error handlers. So if a
 *`MyTechnicalException`* is thrown then it's the global exception policy
 that is selected.
 
