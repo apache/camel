@@ -210,7 +210,9 @@ YAML::
       maximumRedeliveries: 1
       redeliveryDelay: "0"
     onWhen:
-      simple: "${header.user} != null"
+      expression:
+        simple:
+          expression: "${header.user} != null"
     steps:
       - to:
           uri: mock:error
@@ -236,7 +238,7 @@ expression is evaluated to false.
 [NOTE]
 ====
 This is not required, if the second clause is omitted, then the
-default error handler will kick in.
+error handler (here the dead letter channel) handles it.
 ====
 
 === Using onRedelivery Processor
@@ -309,7 +311,7 @@ You can of course do anything what you like in your code.
 // This is our processor that is executed before every redelivery attempt
 // here we can do what we want in the java code, such as altering the
 // message
-public static class MyRedeliverProcessor implements Processor {
+public static class MyIORedeliverProcessor implements Processor {
 
     @Override
     public void process(Exchange exchange) throws Exception {
@@ -356,7 +358,7 @@ custom processor:
 
 Java::
 +
-[source.java]
+[source,java]
 ----
 errorHandler(defaultErrorHandler()
     .maximumRedeliveries(3)

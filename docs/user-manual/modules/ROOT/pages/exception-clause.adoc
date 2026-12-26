@@ -24,7 +24,7 @@ from("seda:inputA")
 
 from("seda:inputB")
     .to("direct:foo")
-    .to("rnc:mySchema.rnc", "activemq:anotherQueue");
+    .to("validator:mySchema.xsd", "activemq:anotherQueue");
 ----
 
 XML::
@@ -48,7 +48,7 @@ XML::
 <route>
     <from uri="seda:inputB"/>
     <to uri="direct:foo"/>
-    <to uri="rnc:mySchema.rnc"/>
+    <to uri="validator:mySchema.xsd"/>
     <to uri="activemq:anotherQueue"/>
 </route>
 ----
@@ -61,7 +61,8 @@ YAML::
     exception:
       - org.apache.camel.ValidationException
     handled:
-      constant: "true"
+      constant:
+        expression: "true"
     steps:
       - to:
           uri: activemq:validationFailed
@@ -80,7 +81,7 @@ YAML::
         - to:
             uri: direct:foo
         - to:
-            uri: rnc:mySchema.rnc
+            uri: validator:mySchema.xsd
         - to:
             uri: activemq:anotherQueue
 ----
@@ -159,7 +160,8 @@ YAML::
     exception:
       - org.apache.camel.ValidationException
     handled:
-      constant: "true"
+      constant:
+        expression: "true"
     steps:
       - to:
           uri: activemq:validationFailed
@@ -167,7 +169,8 @@ YAML::
     exception:
       - com.foo.ShipOrderException
     handled:
-      constant: "true"
+      constant:
+        expression: "true"
     steps:
       - to:
           uri: activemq:shipFailed
@@ -188,9 +191,8 @@ Exception clauses is scoped as either:
 see note below)
 * or route specific
 
-Where the *global* are the simplest and most easy to understand. In the
-advanced section we dig into the route specific and even combining them.
-However
+Where the *global* are the simplest and most easy to understand. The
+xref:exception-advanced.adoc[advanced section] digs into the route specific scope and combining them.
 
 Global scope is not global to the `CamelContext`. A global `onException` applies to:
 

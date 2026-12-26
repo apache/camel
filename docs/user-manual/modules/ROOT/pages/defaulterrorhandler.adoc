@@ -4,8 +4,8 @@ This is the default xref:error-handler.adoc[Error Handler] in Camel.
 
 The default xref:error-handler.adoc[Error Handler] has the same power
 as the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel.]
-However, it does *not* support a _dead letter queue_, which is
-the only difference between the two of them.
+The differences are that it has no _dead letter queue_, it does not handle the exception (the exception is
+propagated back to the caller), and it logs exhausted failures at ERROR level.
 
 The `DefaultErrorHandler` is configured differently from
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] as
