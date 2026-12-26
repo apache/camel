@@ -57,6 +57,7 @@ import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.model.S3Object;
 import software.amazon.awssdk.utils.IoUtils;
 
@@ -139,6 +140,18 @@ public class AWS2S3Consumer extends ScheduledBatchPollingConsumer {
                         s3Object = getObject(fileName);
                         batch = new LinkedList<>(createExchanges(s3Object, fileName));
                     }
+                } catch (S3Exception e) {
+                    // close the stream to release the underlying HTTP connection
+                    IOHelper.close(s3Object);
+                    // remove in progress as the object was not consumed
+                    getEndpoint().getInProgressRepository().remove(fileName);
+                    if (!isNoSuchKey(e)) {
+                        throw e;
+                    }
+                    // the object does not exist (yet, or any more as it was deleted or moved after it was read)
+                    LOG.trace("Object {} does not exist in bucket [{}], so there is nothing to consume", fileName,
+                            bucketName);
+                    batch = new LinkedList<>();
                 } catch (Exception e) {
                     // close the stream to release the underlying HTTP connection
                     IOHelper.close(s3Object);
@@ -257,6 +270,15 @@ public class AWS2S3Consumer extends ScheduledBatchPollingConsumer {
         } catch (NoSuchKeyException e) {
             return false;
         }
+    }
+
+    private static boolean isNoSuchKey(S3Exception e) {
+        if (e instanceof NoSuchKeyException) {
+            return true;
+        }
+        return e.statusCode() == 404
+                && e.awsErrorDetails() != null
+                && "NoSuchKey".equals(e.awsErrorDetails().errorCode());
     }
 
     protected Queue<Exchange> createExchanges(ResponseInputStream<GetObjectResponse> s3Object, String key) {

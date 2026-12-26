@@ -77,6 +77,10 @@ final class FakeS3Server {
         objects.put(key, content.getBytes(StandardCharsets.UTF_8));
     }
 
+    boolean contains(String key) {
+        return objects.containsKey(key);
+    }
+
     /**
      * The object is removed as soon as a listing has returned it (once), as another consumer or a lifecycle rule does.
      */
@@ -183,7 +187,9 @@ final class FakeS3Server {
                 }
             }
             case "GET" -> {
-                if (refused.contains(key)) {
+                if (!bucket.equals(requestBucket)) {
+                    error(http, 404, "NoSuchBucket", "The specified bucket does not exist.", key, requestBucket);
+                } else if (refused.contains(key)) {
                     refusedGets.computeIfAbsent(key, k -> new AtomicInteger()).incrementAndGet();
                     error(http, 403, "AccessDenied", "Access Denied", key);
                 } else if (data == null) {
@@ -288,9 +294,14 @@ final class FakeS3Server {
     }
 
     private void error(HttpExchange http, int status, String code, String message, String key) throws IOException {
+        error(http, status, code, message, key, bucket);
+    }
+
+    private void error(HttpExchange http, int status, String code, String message, String key, String errorBucket)
+            throws IOException {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Error><Code>" + code + "</Code>"
                      + "<Message>" + message + "</Message><Key>" + key + "</Key>"
-                     + "<BucketName>" + bucket + "</BucketName><Resource>/" + bucket + "/" + key + "</Resource>"
+                     + "<BucketName>" + errorBucket + "</BucketName><Resource>/" + errorBucket + "/" + key + "</Resource>"
                      + "<RequestId>1</RequestId><HostId>1</HostId></Error>";
         respond(http, status, "application/xml", xml);
     }

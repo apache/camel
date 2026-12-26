@@ -284,8 +284,8 @@ skip the duplicates.
 
 The `fileName` option is not a pattern: it is the key of one object, for example `fileName=reports/summary.pdf`. With
 `fileName` set, the consumer does not list the bucket, and each poll (every `delay`) gets that one object. While no
-object has that key, each poll fails and the consumer logs a WARN; with `bridgeErrorHandler=true` the failure goes to
-the error handler of the route instead. To get an
+object has that key (for example before it is uploaded, or after `deleteAfterRead` or `moveAfterRead` removed it), each
+poll consumes nothing; other errors such as a missing bucket or access denied still fail the poll. To get an
 object whose key is only known at runtime, use the `getObject` operation of the producer, see
 xref:aws2-s3-producer-operations.adoc[Producer Operations].
 
