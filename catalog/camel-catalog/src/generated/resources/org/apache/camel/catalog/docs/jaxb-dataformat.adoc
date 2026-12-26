@@ -140,6 +140,8 @@ as the Spring XML example does:
 JAXB needs a `JAXBContext` that knows your classes. Camel creates it once, when the route starts, and then uses it
 for every message. There are three ways to tell Camel which classes to use.
 
+With none of them, the data format knows none of your classes, and Camel logs a warning when the route starts.
+
 ==== A package with an `ObjectFactory` or a `jaxb.index` file
 
 The `contextPath` option is a Java package name, such as `com.acme.model`. JAXB accepts the package only when it has
@@ -155,7 +157,7 @@ Order
 Customer
 ----
 
-Without either, the route fails to start with a `JAXBException`.
+Without either, the route fails to start with a `JAXBException` that names the `contextPath`.
 
 ==== One class
 
@@ -569,8 +571,12 @@ already in XML, e.g., from a `String` type.
 
 The option `mustBeJAXBElement` is `false` by default: a message body that is not JAXB compatible
 (`jakarta.xml.bind.JAXBIntrospector#isElement` returns `false`) is then written as-is, as XML already.
-Text, bytes, a stream or a file can be written this way; a `Map` or a `List` fails.
-Set `mustBeJAXBElement` to `true` to fail with an `InvalidPayloadException` instead.
+Text, bytes, a stream, a file or a DOM document can be written this way. An object that Camel cannot convert to a stream,
+such as a `Map`, a `List` or an object of a class without JAXB annotations, fails with an error that names its class.
+Set `mustBeJAXBElement` to `true` to fail with an `InvalidPayloadException` for every body that is not JAXB compatible.
+
+To marshal your own class that has no JAXB annotations, add `@XmlRootElement` to it, use an `ObjectFactory` with a method
+for it, or set `partClass` and `partNamespace`. The `JAXBContext` must also know the class.
 
 === Type conversion
 

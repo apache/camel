@@ -19,6 +19,9 @@ package org.apache.camel.converter.jaxb;
 import java.util.HashMap;
 import java.util.Map;
 
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.spi.DataFormat;
 import org.apache.camel.spi.PropertyConfigurer;
@@ -27,12 +30,16 @@ import org.apache.camel.spi.RestConfiguration;
 import org.apache.camel.spi.annotations.JdkService;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.PropertyBindingSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * JAXB based {@link RestBindingJaxbDataFormatFactory}.
  */
 @JdkService(RestBindingJaxbDataFormatFactory.FACTORY)
 public class JaxbRestBindingJaxbDataFormatFactory implements RestBindingJaxbDataFormatFactory {
+
+    private static final Logger LOG = LoggerFactory.getLogger(JaxbRestBindingJaxbDataFormatFactory.class);
 
     @Override
     public void setupJaxb(
@@ -64,6 +71,7 @@ public class JaxbRestBindingJaxbDataFormatFactory implements RestBindingJaxbData
 
         setAdditionalConfiguration(config, "xml.in.", builder);
         builder.bind();
+        useEmptyContextWithoutType(jaxb);
 
         //
         // OUT
@@ -83,6 +91,20 @@ public class JaxbRestBindingJaxbDataFormatFactory implements RestBindingJaxbData
 
         setAdditionalConfiguration(config, "xml.out.", outBuilder);
         outBuilder.bind();
+        useEmptyContextWithoutType(outJaxb);
+    }
+
+    /**
+     * A verb without a type is valid, such as when it has no body. Unless the data format properties configure a
+     * contextPath, gives the data format the empty context, as otherwise it warns that no context is configured. A
+     * subclass can create a context of its own, so it is left alone.
+     */
+    private static void useEmptyContextWithoutType(DataFormat dataFormat) throws JAXBException {
+        if (dataFormat instanceof JaxbDataFormat jaxb && jaxb.getClass() == JaxbDataFormat.class
+                && jaxb.getContextPath() == null && jaxb.getContext() == null) {
+            LOG.debug("The REST verb has no type, so JAXB cannot bind an XML body to a class");
+            jaxb.setContext(JAXBContext.newInstance());
+        }
     }
 
     private static String getOutTypeName(String outType, Class<?> outTypeClass, String typeName) {
