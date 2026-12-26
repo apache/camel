@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -41,6 +42,8 @@ final class ChaosExploration {
     static final long DEFAULT_BUDGET = 10 * 60_000L;
     static final long MIN_BUDGET = 10_000L;
     static final long MAX_BUDGET = 2 * 60 * 60_000L;
+    // the most refused experiments it keeps (the count goes on)
+    static final int MAX_REFUSED = 50;
 
     /** How an exploration finished. */
     enum Finish {
@@ -73,6 +76,10 @@ final class ChaosExploration {
     private long finishedAt;
     private Finish finishedBy;
     private int removed;
+    // the experiments that were refused while it ran, as they did not begin (CAMEL-26807): the first MAX_REFUSED,
+    // and how many in all
+    private final List<JsonObject> refused = new ArrayList<>();
+    private int refusedCount;
 
     ChaosExploration(long startedAt, long budget, String focus) {
         this.startedAt = startedAt;
@@ -123,6 +130,21 @@ final class ChaosExploration {
 
     int experimentCount() {
         return experiments.size();
+    }
+
+    /** An experiment was refused while it ran (it did not begin), with the reason. */
+    void refused(String hypothesis, String rules, String reason, long now) {
+        refusedCount++;
+        if (refused.size() < MAX_REFUSED) {
+            JsonObject jo = new JsonObject();
+            jo.put("at", now - startedAt);
+            if (hypothesis != null && !hypothesis.isBlank()) {
+                jo.put("hypothesis", hypothesis.strip());
+            }
+            jo.put("rules", rules);
+            jo.put("reason", reason);
+            refused.add(jo);
+        }
     }
 
     void finished(long now, Finish by, int removedRules) {
@@ -180,6 +202,84 @@ final class ChaosExploration {
             tried.add(experiment.toJson(rule, counts, now));
         }
         jo.put("experiments", tried);
+        if (!refused.isEmpty()) {
+            jo.put("refused", new JsonArray(refused));
+        }
+        jo.put("summary", summary(tried, now));
+        return jo;
+    }
+
+    /**
+     * The summary of the exploration (CAMEL-26807): the facts to compare explorations by (one model with another, a run
+     * with the last one), with no weighted score. The experiments by verdict and the inconclusive ones by why, the
+     * passes that rest on loose expectations only, the distinct gaps that the failures found (one gap found twice
+     * counts once), the experiments that were refused, the time used and the share of it in experiments, and the share
+     * of the experiments that told something: a FAIL, or a PASS that is not loose.
+     */
+    JsonObject summary(JsonArray tried, long now) {
+        int pass = 0;
+        int fail = 0;
+        int inconclusive = 0;
+        int open = 0;
+        int loosePass = 0;
+        long inExperiments = 0;
+        Map<String, Integer> why = new LinkedHashMap<>();
+        // the gaps, in the order found, with the experiments that found them
+        Map<String, List<Integer>> gaps = new LinkedHashMap<>();
+        for (Object o : tried) {
+            JsonObject e = (JsonObject) o;
+            inExperiments += e.getLongOrDefault("elapsed", 0);
+            switch (e.getString("verdict")) {
+                case ChaosExperiment.PASS -> {
+                    pass++;
+                    if (e.getBooleanOrDefault("loosePass", false)) {
+                        loosePass++;
+                    }
+                }
+                case ChaosExperiment.FAIL -> {
+                    fail++;
+                    List<Object> found = e.getCollection("gaps");
+                    for (Object g : found != null ? found : List.of()) {
+                        gaps.computeIfAbsent(String.valueOf(g), k -> new ArrayList<>()).add(e.getInteger("number"));
+                    }
+                }
+                case ChaosExperiment.INCONCLUSIVE -> {
+                    inconclusive++;
+                    why.merge(e.getString("reasonKind"), 1, Integer::sum);
+                }
+                default -> open++;
+            }
+        }
+        JsonObject jo = new JsonObject();
+        jo.put("experiments", tried.size());
+        jo.put("pass", pass);
+        jo.put("fail", fail);
+        jo.put("inconclusive", inconclusive);
+        if (open > 0) {
+            jo.put("open", open);
+        }
+        jo.put("inconclusiveBy", new JsonObject(why));
+        jo.put("loosePass", loosePass);
+        JsonArray list = new JsonArray();
+        gaps.forEach((gap, numbers) -> {
+            JsonObject g = new JsonObject();
+            g.put("gap", gap);
+            g.put("experiments", new JsonArray(numbers));
+            list.add(g);
+        });
+        jo.put("gaps", list);
+        jo.put("refused", refusedCount);
+        long used = (isRunning() ? now : finishedAt) - startedAt;
+        jo.put("budgetUsed", used);
+        jo.put("inExperiments", inExperiments);
+        if (used > 0) {
+            jo.put("inExperimentsShare", Math.min(1d, (double) inExperiments / used));
+        }
+        int decided = pass + fail + inconclusive;
+        if (decided > 0) {
+            // the experiments that told something, of those that ended
+            jo.put("telling", (double) (fail + pass - loosePass) / decided);
+        }
         return jo;
     }
 
@@ -194,13 +294,83 @@ final class ChaosExploration {
     String text(long now, Function<String, ChaosRule> rule, Map<String, ChaosManager.RouteCounts> counts) {
         StringBuilder sb = new StringBuilder();
         appendText(sb, now);
+        JsonArray tried = new JsonArray();
         if (!experiments.isEmpty()) {
             sb.append("\n    experiments:");
             for (ChaosExperiment experiment : experiments) {
                 sb.append(experiment.text(rule, counts, now));
+                tried.add(experiment.toJson(rule, counts, now));
             }
         }
+        for (JsonObject r : refused) {
+            sb.append("\n    refused at +").append(ChaosRuleParser.printTime(r.getLong("at"))).append(": ")
+                    .append(r.getString("reason"));
+        }
+        if (refusedCount > refused.size()) {
+            sb.append("\n    refused: ").append(refusedCount - refused.size()).append(" more");
+        }
+        if (!experiments.isEmpty() || refusedCount > 0) {
+            sb.append(summaryText(summary(tried, now)));
+        }
         return sb.toString();
+    }
+
+    /** The summary in a line, and a line of the gaps, as the report prints them. */
+    static String summaryText(JsonObject summary) {
+        StringBuilder sb = new StringBuilder("\n    summary: ");
+        int n = summary.getInteger("experiments");
+        sb.append(n).append(n == 1 ? " experiment: " : " experiments: ").append(summary.getInteger("pass")).append(" PASS");
+        int loose = summary.getInteger("loosePass");
+        if (loose > 0) {
+            sb.append(" (").append(loose).append(" loose)");
+        }
+        sb.append(", ").append(summary.getInteger("fail")).append(" FAIL, ").append(summary.getInteger("inconclusive"))
+                .append(" INCONCLUSIVE");
+        JsonObject why = (JsonObject) summary.get("inconclusiveBy");
+        if (why != null && !why.isEmpty()) {
+            StringJoiner sj = new StringJoiner(", ", " (", ")");
+            why.forEach((kind, count) -> sj.add(count + " " + reasonWords(kind)));
+            sb.append(sj);
+        }
+        int open = summary.getIntegerOrDefault("open", 0);
+        if (open > 0) {
+            sb.append(", ").append(open).append(" open");
+        }
+        List<Object> gaps = summary.getCollection("gaps");
+        int gapCount = gaps != null ? gaps.size() : 0;
+        sb.append("; ").append(gapCount).append(gapCount == 1 ? " gap" : " gaps");
+        int refusedCount = summary.getInteger("refused");
+        if (refusedCount > 0) {
+            sb.append(", ").append(refusedCount).append(" refused");
+        }
+        if (summary.get("telling") instanceof Number telling) {
+            sb.append("; telling ").append(Math.round(telling.doubleValue() * 100)).append('%');
+        }
+        sb.append("; ").append(ChaosRuleParser.printTime(summary.getLong("budgetUsed"))).append(" used");
+        if (summary.get("inExperimentsShare") instanceof Number share) {
+            sb.append(", ").append(Math.round(share.doubleValue() * 100)).append("% of it in experiments");
+        }
+        if (gapCount > 0) {
+            StringJoiner sj = new StringJoiner(", ");
+            for (Object o : gaps) {
+                JsonObject g = (JsonObject) o;
+                List<Object> numbers = g.getCollection("experiments");
+                sj.add(g.getString("gap") + " (" + (numbers.size() == 1 ? "experiment " : "experiments ")
+                       + numbers.stream().map(String::valueOf).collect(Collectors.joining(", ")) + ")");
+            }
+            sb.append("\n    gaps: ").append(sj);
+        }
+        return sb.toString();
+    }
+
+    private static String reasonWords(String kind) {
+        return switch (kind == null ? "" : kind) {
+            case ChaosExperiment.NEVER_FIRED_KIND -> "never fired";
+            case ChaosExperiment.NO_MESSAGES_KIND -> "no messages";
+            case ChaosExperiment.UNCOUNTED_FAILURES_KIND -> "failures not counted";
+            case ChaosExperiment.NOT_DECIDED_KIND -> "not decided";
+            default -> String.valueOf(kind);
+        };
     }
 
     void appendText(StringBuilder sb, long now) {

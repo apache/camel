@@ -16,8 +16,10 @@
  */
 package org.apache.camel.component.chaos;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -78,6 +80,28 @@ final class ChaosExperiment {
         });
         return (routes.size() == 1 ? "route " + failed : "routes " + failed + " failed exchanges")
                + " that its expectations do not count, so they say nothing about the failures: " + expect + " counts them";
+    }
+
+    // the short form of the reason of an INCONCLUSIVE experiment, for the summary of the exploration (CAMEL-26807)
+    static final String NEVER_FIRED_KIND = "neverFired";
+    static final String NO_MESSAGES_KIND = "noMessages";
+    static final String UNCOUNTED_FAILURES_KIND = "uncountedFailures";
+    static final String NOT_DECIDED_KIND = "notDecided";
+
+    /**
+     * Whether an expectation is loose (CAMEL-26807): an upper bound above 0 on what should not happen, such as
+     * failed<=5, lost<=2 or duplicates=1. The counts of an experiment start when it begins, so 0 is the bound for them,
+     * and a loose bound lets the messages that broke pass.
+     */
+    static boolean loose(Expectation e) {
+        return (e.kind == Expectation.Kind.FAILED || e.kind == Expectation.Kind.LOST
+                || e.kind == Expectation.Kind.DUPLICATES)
+                && e.op != Expectation.Op.AT_LEAST && e.count > 0;
+    }
+
+    /** The gap an unmet expectation found, as the summary counts it: its route, and its kind (orders:failed). */
+    private static String gap(Expectation e) {
+        return e.route + (e.toRoute != null ? "->" + e.toRoute : "") + ":" + e.kind.key;
     }
 
     /** How an experiment ended. */
@@ -186,6 +210,12 @@ final class ChaosExperiment {
         Set<String> failuresCounted = new HashSet<>();
         Set<String> metRoutes = new TreeSet<>();
         Set<String> unmetTimes = new HashSet<>();
+        // the gaps of the unmet expectations, and those of the unmet times per route (a gap once the route ran)
+        Set<String> gaps = new LinkedHashSet<>();
+        Map<String, String> timeGaps = new HashMap<>();
+        // whether all its expectations are loose (a PASS on those only says little)
+        int expectationCount = 0;
+        int looseCount = 0;
         for (String id : rules) {
             ChaosRule r = rule.apply(id);
             if (r == null) {
@@ -206,6 +236,7 @@ final class ChaosExperiment {
             if (kept > 0) {
                 lostAtDlq.put(id, kept);
                 lost += kept;
+                gaps.add("lost at the dead letter channel " + r.pattern);
             }
             Expectation e = r.expectation;
             if (e != null) {
@@ -224,8 +255,12 @@ final class ChaosExperiment {
                 if (outcome == Outcome.UNMET && e.kind.time()) {
                     // a time is unmet without an exchange too: decided once the routes are known
                     unmetTimes.add(e.route);
+                    timeGaps.putIfAbsent(e.route, gap(e));
                 } else {
                     unmet |= outcome == Outcome.UNMET;
+                    if (outcome == Outcome.UNMET) {
+                        gaps.add(gap(e));
+                    }
                 }
                 undecided |= outcome == Outcome.PENDING;
                 if (outcome == Outcome.MET) {
@@ -237,6 +272,11 @@ final class ChaosExperiment {
                 x.put("state", outcome.key);
                 x.put("actual", reading.value());
                 x.put("value", e.valueText(reading));
+                expectationCount++;
+                if (loose(e)) {
+                    x.put("loose", true);
+                    looseCount++;
+                }
                 expectations.add(x);
             }
         }
@@ -291,6 +331,7 @@ final class ChaosExperiment {
         for (String route : unmetTimes) {
             if (active.contains(route)) {
                 unmet = true;
+                gaps.add(timeGaps.get(route));
             } else {
                 // maxTime<=10s with no exchange in its route says nothing about the time either
                 metRoutes.add(route);
@@ -308,6 +349,14 @@ final class ChaosExperiment {
             // failures not counted come before not decided, as waiting longer would not count them either
             jo.put("reason", neverFired
                     ? NEVER_FIRED : idle ? noMessages(metRoutes) : hidden ? uncountedFailures(uncounted) : NOT_DECIDED);
+            jo.put("reasonKind", neverFired
+                    ? NEVER_FIRED_KIND
+                    : idle ? NO_MESSAGES_KIND : hidden ? UNCOUNTED_FAILURES_KIND : NOT_DECIDED_KIND);
+        } else if (FAIL.equals(verdict)) {
+            jo.put("gaps", new JsonArray(List.copyOf(gaps)));
+        } else if (PASS.equals(verdict) && expectationCount > 0 && looseCount == expectationCount) {
+            // it held only by bounds that let some messages break
+            jo.put("loosePass", true);
         }
         if (countsReset) {
             jo.put("countsReset", true);
@@ -342,10 +391,16 @@ final class ChaosExperiment {
             JsonObject x = (JsonObject) o;
             sb.append("\n        expect ").append(x.getString("expect")).append(": ").append(x.getString("state"))
                     .append(", ").append(x.getString("value"));
+            if (x.getBooleanOrDefault("loose", false)) {
+                sb.append(" (loose: the counts start with the experiment, so 0 is the bound)");
+            }
         }
         String reason = jo.getString("reason");
         if (reason != null) {
             sb.append("\n        inconclusive: ").append(reason);
+        }
+        if (jo.getBooleanOrDefault("loosePass", false)) {
+            sb.append("\n        loose pass: it held only by loose expectations");
         }
         long lost = jo.getLongOrDefault("lostAtDeadLetterChannel", 0);
         if (lost > 0) {

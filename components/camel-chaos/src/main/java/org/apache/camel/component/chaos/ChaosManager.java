@@ -888,6 +888,21 @@ public final class ChaosManager {
      * @param feedRoute the id of the route the feed of the experiment reaches, or null when it has no feed
      */
     public Map<String, Object> beginExperiment(String hypothesis, String rules, String feedRoute) {
+        try {
+            return doBeginExperiment(hypothesis, rules, feedRoute);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            // the journal keeps the experiments that were refused while an exploration runs, so its summary tells how
+            // often the agent was refused, and why (CAMEL-26807)
+            synchronized (lock) {
+                if (exploration != null && exploration.isRunning()) {
+                    exploration.refused(hypothesis, rules, e.getMessage(), TimeSource.currentTimeMillis());
+                }
+            }
+            throw e;
+        }
+    }
+
+    private Map<String, Object> doBeginExperiment(String hypothesis, String rules, String feedRoute) {
         List<String> texts = ChaosRuleParser.splitRules(rules);
         if (texts.isEmpty()) {
             throw new IllegalArgumentException("The chaos rule is empty");

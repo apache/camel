@@ -98,6 +98,42 @@ class ChaosExploreTest {
     }
 
     @Test
+    void theJournalEndsWithTheSummary() {
+        // CAMEL-26807: a pass on a loose expectation, two failures that found the same gap, and a refused experiment
+        JsonObject loose = new JsonObject(
+                Map.of("number", 3, "verdict", "PASS", "open", false, "endedBy", "ended", "elapsed", 61_000L,
+                        "loosePass", true, "rules", new JsonArray(List.of("r3")), "expectations",
+                        new JsonArray(
+                                List.of(new JsonObject(
+                                        Map.of("expect", "orders:failed<=5", "state", "met", "value", "1 failed", "loose",
+                                                true))))));
+        JsonObject gap = new JsonObject(Map.of("gap", "orders:failed", "experiments", new JsonArray(List.of(1, 2))));
+        JsonObject summary = new JsonObject(
+                Map.of("experiments", 4, "pass", 1, "fail", 2, "inconclusive", 1, "inconclusiveBy",
+                        new JsonObject(Map.of("neverFired", 1)), "loosePass", 1, "gaps", new JsonArray(List.of(gap)),
+                        "refused", 1, "budgetUsed", 91_000L, "telling", 0.5d));
+        summary.put("inExperimentsShare", 0.78d);
+        JsonObject refused = new JsonObject(
+                Map.of("at", 91_000L, "rules", "endpoint=mock:shipped error", "reason",
+                        "An experiment needs an expectation (expect=)"));
+        JsonObject exploration = new JsonObject(
+                Map.of("running", false, "finishedBy", "finished", "startedAt", 0L, "finishedAt", 91_000L,
+                        "experiments", new JsonArray(List.of(loose)), "summary", summary, "refused",
+                        new JsonArray(List.of(refused))));
+
+        assertThat(ChaosExplore.journal(exploration)).containsSubsequence(
+                "  3 PASS (r3, ended after 1m1s)",
+                "    expect orders:failed<=5: met, 1 failed (loose: the counts start with the experiment, so 0 is the"
+                                                   + " bound)",
+                "    loose pass: it held only by loose expectations",
+                "refused at +1m31s: An experiment needs an expectation (expect=)",
+                "summary: 4 experiments: 1 PASS (1 loose), 2 FAIL, 1 INCONCLUSIVE (1 never fired); 1 gap, 1 refused;"
+                                                                                   + " telling 50%; 1m31s used, 78% of it in"
+                                                                                   + " experiments",
+                "gaps: orders:failed (experiments 1, 2)");
+    }
+
+    @Test
     void whatTheExplorationFoundIsSaved(@TempDir Path dir) throws Exception {
         JsonObject failed = new JsonObject(
                 Map.of("number", 1, "verdict", "FAIL", "open", false, "endedBy", "ended",
