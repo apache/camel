@@ -207,8 +207,10 @@ public class JpaTransactionRequiredTest extends CamelTestSupport {
         assertNotNull(e);
         assertSame(TransactionRequiredException.class, e.getClass());
         String message = e.getMessage();
-        assertTrue(message.contains(
-                "DefaultTransactionStrategy[transactionManager=org.springframework.orm.jpa.JpaTransactionManager@"), message);
+        // only the part before the options: the advice after it always names JpaTransactionManager
+        String setup = message.substring(0, message.indexOf("(joinTransaction="));
+        assertTrue(setup.contains("DefaultTransactionStrategy[transactionManager="), message);
+        assertTrue(setup.contains("JpaTransactionManager"), message);
         assertTrue(message.contains("LocalContainerEntityManagerFactoryBean"), message);
         assertTrue(message.contains("sharedEntityManager=true and joinTransaction=false"), message);
         assertTrue(message.contains("(joinTransaction=true, sharedEntityManager=false)"), message);

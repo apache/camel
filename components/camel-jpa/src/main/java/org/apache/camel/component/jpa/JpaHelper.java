@@ -142,7 +142,7 @@ public final class JpaHelper {
                 "The EntityManager of %s is not in a transaction of %s (joinTransaction=%s, sharedEntityManager=%s)."
                                        + " With Spring, let Spring build the EntityManagerFactory (such as with"
                                        + " LocalContainerEntityManagerFactoryBean) and use joinTransaction=true."
-                                       + " Or, but not for an update or delete query, use sharedEntityManager=true and"
+                                       + " Or use sharedEntityManager=true and"
                                        + " joinTransaction=false with a JpaTransactionManager for this EntityManagerFactory."
                                        + " To use another transaction manager, set the transactionStrategy option of the"
                                        + " JPA component. Reported by the JPA provider: %s",

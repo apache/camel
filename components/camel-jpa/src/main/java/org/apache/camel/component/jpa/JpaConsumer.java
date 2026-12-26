@@ -120,7 +120,6 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
         // must reset for each poll
         shutdownRunningTask = null;
         pendingExchanges = 0;
-        routeException = null;
 
         recreateEntityManagerIfNeeded();
 
@@ -189,6 +188,9 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
                         JpaHelper.explainTransactionRequired(getEndpoint(), transactionStrategy, required));
             }
             throw new PersistenceException(e);
+        } finally {
+            // do not keep the exception, and what it references, until the next poll
+            routeException = null;
         }
 
         return getEndpoint().getCamelContext().getTypeConverter().convertTo(int.class, messagePolled[0]);
