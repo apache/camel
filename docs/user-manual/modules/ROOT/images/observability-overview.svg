@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="452" viewBox="0 0 880 452" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A Camel integration sends traces with camel-opentelemetry2 to an OTLP collector, writes log lines with trace and span ids in the MDC with camel-mdc for log aggregation, and serves Micrometer metrics for Prometheus and health checks for Kubernetes probes on the management HTTP server; camel-observability-services turns on health, metrics and tracing with one dependency</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="452" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Which Camel module sends what to where</text>
+
+  <!-- integration card -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="52" width="470" height="384" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="40" y="76" font-size="14" font-weight="600" fill="#151515">Camel integration</text>
+  <text x="186" y="76" font-size="11" fill="#6a6e73">routes, on Camel Main, Spring Boot or Quarkus</text>
+
+  <!-- traces -->
+  <rect x="40" y="92" width="300" height="56" rx="8" fill="#ffffff" stroke="#5e40be" stroke-width="1.5"/>
+  <text x="56" y="113" font-size="13" font-weight="600" fill="#151515">Traces</text>
+  <text x="122" y="113" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel-opentelemetry2</text>
+  <text x="56" y="135" font-size="11" fill="#6a6e73">a span per route, endpoint call and step</text>
+
+  <!-- logs -->
+  <rect x="40" y="162" width="300" height="56" rx="8" fill="#ffffff" stroke="#009596" stroke-width="1.5"/>
+  <text x="56" y="183" font-size="13" font-weight="600" fill="#151515">Logs</text>
+  <text x="122" y="183" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel-mdc</text>
+  <text x="56" y="205" font-size="11" fill="#6a6e73">route id, exchange id, trace id in the MDC</text>
+
+  <!-- metrics -->
+  <rect x="40" y="232" width="300" height="56" rx="8" fill="#ffffff" stroke="#ec7a08" stroke-width="1.5"/>
+  <text x="56" y="253" font-size="13" font-weight="600" fill="#151515">Metrics</text>
+  <text x="122" y="253" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel-micrometer-prometheus</text>
+  <text x="56" y="275" font-size="11" fill="#6a6e73">exchanges, routes, JVM (Micrometer)</text>
+
+  <!-- health -->
+  <rect x="40" y="302" width="300" height="56" rx="8" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  <text x="56" y="323" font-size="13" font-weight="600" fill="#151515">Health</text>
+  <text x="122" y="323" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel-health</text>
+  <text x="56" y="345" font-size="11" fill="#6a6e73">readiness and liveness checks</text>
+
+  <!-- management server strip -->
+  <rect x="356" y="232" width="126" height="126" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="419" y="254" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">management</text>
+  <text x="419" y="270" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">HTTP server</text>
+  <text x="419" y="290" font-size="11" fill="#6a6e73" text-anchor="middle">its own port</text>
+  <text x="419" y="318" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="middle">/observe/metrics</text>
+  <text x="419" y="338" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080" text-anchor="middle">/observe/health</text>
+  <line x1="340" y1="260" x2="354" y2="260" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="340" y1="330" x2="354" y2="330" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- observability services bar -->
+  <rect x="40" y="374" width="442" height="48" rx="8" fill="#fdf7e7" stroke="#f0ab00"/>
+  <text x="56" y="394" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel-observability-services</text>
+  <text x="252" y="394" font-size="11" fill="#151515">one dependency for health,</text>
+  <text x="56" y="411" font-size="11" fill="#151515">metrics and tracing, with preset options on port 9876</text>
+
+  <!-- backends -->
+  <g filter="url(#shadow)">
+    <rect x="640" y="92" width="216" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="656" y="114" font-size="13" font-weight="600" fill="#151515">OTLP collector</text>
+  <text x="656" y="134" font-size="11" fill="#6a6e73">Jaeger, Grafana Tempo, ...</text>
+
+  <g filter="url(#shadow)">
+    <rect x="640" y="162" width="216" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="656" y="184" font-size="13" font-weight="600" fill="#151515">Log aggregation</text>
+  <text x="656" y="204" font-size="11" fill="#6a6e73">Loki, Elasticsearch, ...</text>
+
+  <g filter="url(#shadow)">
+    <rect x="640" y="232" width="216" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="656" y="254" font-size="13" font-weight="600" fill="#151515">Prometheus</text>
+  <text x="656" y="274" font-size="11" fill="#6a6e73">dashboards and alerts</text>
+
+  <g filter="url(#shadow)">
+    <rect x="640" y="302" width="216" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="656" y="324" font-size="13" font-weight="600" fill="#151515">Kubernetes probes</text>
+  <text x="656" y="344" font-size="11" fill="#6a6e73">restart, or stop sending traffic</text>
+
+  <!-- arrows to backends -->
+  <line x1="340" y1="120" x2="638" y2="120" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="567" y="113" font-size="10" fill="#6a6e73" text-anchor="middle">OTLP push</text>
+  <text x="567" y="133" font-size="10" fill="#6a6e73" text-anchor="middle">OTel Java agent or SDK</text>
+
+  <line x1="340" y1="190" x2="638" y2="190" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="567" y="183" font-size="10" fill="#6a6e73" text-anchor="middle">log lines</text>
+  <text x="567" y="203" font-size="10" fill="#6a6e73" text-anchor="middle">stdout or file</text>
+
+  <line x1="482" y1="260" x2="638" y2="260" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="560" y="253" font-size="10" fill="#6a6e73" text-anchor="middle">scraped by HTTP GET</text>
+  <text x="560" y="273" font-size="10" fill="#6a6e73" text-anchor="middle">Prometheus format</text>
+
+  <line x1="482" y1="330" x2="638" y2="330" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="560" y="323" font-size="10" fill="#6a6e73" text-anchor="middle">HTTP GET</text>
+  <text x="560" y="343" font-size="10" fill="#6a6e73" text-anchor="middle">/live and /ready</text>
+</svg>
