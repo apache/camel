@@ -254,15 +254,17 @@ final class BodyKinds {
     /**
      * What the body has, for an evaluation that gave nothing: the keys of a JSON object (of the elements of an array),
      * the root element of XML and its namespace, the lines and columns of CSV. Null for a body of no known kind.
+     *
+     * @param expression the expression, which says whether an XPath has a step that needs a prefix, or null
      */
-    static String facts(String language, String body) {
+    static String facts(String language, String expression, String body) {
         Kind kind = of(body);
         if (kind == null) {
             return null;
         }
         return switch (kind) {
             case JSON -> jsonFacts(ExpressionEvaluator.jsonData(body));
-            case XML -> xmlFacts(language, XmlPaths.parse(body.strip()));
+            case XML -> xmlFacts(language, expression, XmlPaths.parse(body.strip()));
             case CSV -> csvFacts(body);
             case YAML -> "the body is YAML text";
             case PRINTED -> printedNote(body);
@@ -282,7 +284,7 @@ final class BodyKinds {
         return size;
     }
 
-    private static String xmlFacts(String language, Document doc) {
+    private static String xmlFacts(String language, String expression, Document doc) {
         Element root = doc != null ? doc.getDocumentElement() : null;
         if (root == null) {
             return null;
@@ -297,18 +299,44 @@ final class BodyKinds {
         }
         String ns = root.getNamespaceURI();
         return "the body is XML with the root element " + root.getNodeName()
-               + (ns != null ? " in the namespace " + ns + namespaceHint(language, root.getPrefix(), ns) : "")
+               + (ns != null ? " in the namespace " + ns + namespaceHint(language, expression, root.getPrefix(), ns) : "")
                + (children.isEmpty() ? "" : ", whose child elements are " + String.join(", ", children));
     }
 
-    /** How the language binds a prefix to the namespace of the elements. */
-    private static String namespaceHint(String language, String prefix, String ns) {
+    /**
+     * How the language binds a prefix to the namespace of the elements. Not for an XPath whose element steps all have a
+     * prefix, or that has none, such as @sku: an attribute without a prefix is in no namespace (CAMEL-28886).
+     */
+    private static String namespaceHint(String language, String expression, String prefix, String ns) {
         String p = prefix != null ? prefix : "p";
         if ("xquery".equals(language)) {
             return " (declare namespace " + p + "='" + ns + "'; in the query binds the prefix " + p
                    + ", which every step needs)";
         }
-        return "xpath".equals(language) ? " (every step of an XPath needs a prefix for it)" : "";
+        return "xpath".equals(language) && (expression == null || hasUnprefixedStep(expression))
+                ? " (every step of an XPath needs a prefix for it)" : "";
+    }
+
+    // a quoted literal of an XPath, and a name in it: not after @ (an attribute), $ (a variable), or one : (a prefix),
+    // but after :: (an axis)
+    private static final Pattern XPATH_LITERAL = Pattern.compile("'[^']*'|\"[^\"]*\"");
+    private static final Pattern XPATH_NAME = Pattern.compile("(?<![@$\\w.-])(?<!(?<!:):)[A-Za-z_][\\w.-]*(?![\\w.-])");
+    private static final Set<String> XPATH_OPERATORS = Set.of("and", "or", "div", "mod");
+
+    /**
+     * Whether the XPath has an element step without a prefix: a name that is not an attribute, a prefix, a function, an
+     * axis, a variable or an operator.
+     */
+    static boolean hasUnprefixedStep(String expression) {
+        String text = XPATH_LITERAL.matcher(expression).replaceAll("''");
+        Matcher m = XPATH_NAME.matcher(text);
+        while (m.find()) {
+            String rest = text.substring(m.end()).stripLeading();
+            if (!rest.startsWith("(") && !rest.startsWith(":") && !XPATH_OPERATORS.contains(m.group())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String csvFacts(String body) {

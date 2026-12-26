@@ -257,7 +257,7 @@ public final class ExpressionEvaluator {
             result.put("error", BodyKinds.withoutUnmarshalAdvice(error, r.body()));
         }
         if (nothing && hints.isEmpty() && result.get("note") == null && readsBody(r)) {
-            String facts = BodyKinds.facts(r.language(), r.body());
+            String facts = BodyKinds.facts(r.language(), r.expression(), r.body());
             if (facts != null) {
                 hints.add("it gives nothing: " + facts);
             }
@@ -617,7 +617,7 @@ public final class ExpressionEvaluator {
                 : path != null ? path
                 : isNull && unheld != null ? unheld
                 : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
-        String facts = NULL_NOTE.equals(note) && readsBody(r) ? BodyKinds.facts(r.language(), r.body()) : null;
+        String facts = NULL_NOTE.equals(note) && readsBody(r) ? BodyKinds.facts(r.language(), r.expression(), r.body()) : null;
         if (facts != null) {
             // an expression of the body: what the body has says more than what else can be null (CAMEL-28806)
             note = "evaluated to null: " + facts;
@@ -671,7 +671,11 @@ public final class ExpressionEvaluator {
             Object text = result.get("result");
             boolean nothing = "error".equals(result.getString("status"))
                     || "ok".equals(result.getString("status")) && (text == null || text.toString().isBlank());
-            return nothing ? XmlPaths.missing(r.expression(), r.body(), result.getString("error"), namespaces(r)) : null;
+            String note = nothing
+                    ? XmlPaths.missing(r.expression(), r.body(), result.getString("error"), namespaces(r)) : null;
+            // concat gives the rest of its text when a relative path in it is empty (CAMEL-28886)
+            return note == null && "ok".equals(result.getString("status"))
+                    ? XmlPaths.relativeInConcat(r.expression(), r.body(), namespaces(r)) : note;
         }
         if (!READS_PATHS.contains(r.language()) || calculationNote(r.language(), r.expression()) != null) {
             // a path that calculates gets the note that JSONPath cannot, not where its names are

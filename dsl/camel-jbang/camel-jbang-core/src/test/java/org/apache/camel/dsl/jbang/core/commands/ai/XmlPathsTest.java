@@ -164,4 +164,63 @@ class XmlPathsTest {
         assertThat(XmlPaths.missing("//item/@nope", ORDER, null, null))
                 .isEqualTo("the element //item has no attribute nope; it has no attributes");
     }
+
+    /**
+     * CAMEL-28886: a relative path starts at the document, not at its root element. In a split each part is a document
+     * of its own with the node as its root element, so @sku finds nothing there.
+     */
+    @Test
+    void aRelativePathStartsAtTheDocument() {
+        String item = "<item xmlns=\"urn:acme:stock\" sku=\"CAMEL-MUG\"><available>42</available></item>";
+        Map<String, String> ns = Map.of("s", "urn:acme:stock");
+        assertThat(XmlPaths.missing("@sku", item, null, ns))
+                .isEqualTo("a relative path starts at the document, not at the root element item: /*/@sku reads it"
+                           + " (the same in a split, where each part is its own document)");
+        assertThat(XmlPaths.missing("./@sku", item, null, ns)).startsWith("a relative path starts at the document")
+                .contains(": /*/@sku reads it");
+        assertThat(XmlPaths.missing("string(@sku)", item, null, ns)).contains(": string(/*/@sku) reads it");
+        assertThat(XmlPaths.missing("s:available/text()", item, null, ns))
+                .contains("root element item: /*/s:available/text() reads it");
+        // a step without a prefix: from the root element it still misses the namespace
+        assertThat(XmlPaths.missing("available", item, null, ns))
+                .startsWith("a relative path starts at the document, not at the root element item: /*/available starts"
+                            + " at the root element (the same in a split, where each part is its own document); the"
+                            + " elements of this path are in a namespace (s=urn:acme:stock)")
+                .contains("; /*/s:available with options {\"namespace\": {\"s\": \"urn:acme:stock\"}} reads it",
+                        "; or /*/*[local-name()='available'], which needs no namespaces");
+
+        // what the root element does not have, and a relative path that starts with the root element, as before
+        assertThat(XmlPaths.missing("@nope", item, null, ns)).isNull();
+        assertThat(XmlPaths.missing("s:nope", item, null, ns)).startsWith("the document has no element nope at the top");
+        assertThat(XmlPaths.missing("order/client", ORDER, null, null))
+                .startsWith("the element /order has no child element client");
+        assertThat(XmlPaths.missing("order/@id", ORDER, null, null)).isNull();
+    }
+
+    /** CAMEL-28886: the prefix that the evaluation binds to the namespace, rather than a new one. */
+    @Test
+    void theNamespaceNoteUsesTheBoundPrefix() {
+        assertThat(XmlPaths.missing("/order/id", DEFAULT_NS, null, Map.of("o", "urn:acme:order")))
+                .contains("(o=urn:acme:order)", "; /o:order/o:id with options {\"namespace\": {\"o\": \"urn:acme:order\"}}")
+                .doesNotContain("ns:");
+    }
+
+    /** CAMEL-28886: concat gives the rest of its text when a relative path in it is empty: "Stock : ". */
+    @Test
+    void aRelativePathInConcat() {
+        String item = "<item xmlns=\"urn:acme:stock\" sku=\"CAMEL-MUG\"><available>42</available></item>";
+        Map<String, String> ns = Map.of("s", "urn:acme:stock");
+        assertThat(XmlPaths.relativeInConcat("concat('Stock ', @sku, ': ', s:available)", item, ns))
+                .isEqualTo("the relative paths @sku, s:available in concat(...) start at the document, not at the root"
+                           + " element item, and give empty text: concat('Stock ', /*/@sku, ': ', /*/s:available) reads"
+                           + " them (the same in a split, where each part is its own document)");
+        assertThat(XmlPaths.relativeInConcat("concat('Stock ', /*/@sku, ': ', string(s:available))", item, ns))
+                .contains("the relative path string(s:available) in concat(...) starts at the document",
+                        "concat('Stock ', /*/@sku, ': ', string(/*/s:available)) reads it");
+        // a literal with a comma or a path in it is not a path
+        assertThat(XmlPaths.relativeInConcat("concat('a, @sku', /*/@sku)", item, ns)).isNull();
+        assertThat(XmlPaths.relativeInConcat("concat(/*/@sku, '-', /s:item/s:available)", item, ns)).isNull();
+        assertThat(XmlPaths.relativeInConcat("/*/@sku", item, ns)).isNull();
+        assertThat(XmlPaths.relativeInConcat("concat(@sku, 'a') = concat(@sku, 'b')", item, ns)).isNull();
+    }
 }
