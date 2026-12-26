@@ -1,0 +1,6 @@
+- route:
+    id: orders
+    from:
+      uri: kafka:orders
+      steps:
+        - log: "Received order ${body}"

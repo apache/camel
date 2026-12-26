@@ -341,7 +341,11 @@ class AuthoringToolsCitrusTest {
                 """);
         assertThat(log.getBoolean("valid")).isFalse();
         assertThat(log.get("errors").toString()).contains("Line 3: log is not a Citrus test action");
-        assertThat(log.getString("message")).isEqualTo("1 problem(s) found; fix them before writing the file");
+        // no route to tell the kind of the test: the examples of each kind (CAMEL-27523)
+        assertThat(log.getString("message")).isEqualTo("1 problem(s) found; fix them before writing the file. Citrus"
+                                                       + " tests that work, each with the route it tests (http-server,"
+                                                       + " log, kafka, sql): camel_catalog_doc name=citrus-test"
+                                                       + " docPage=examples.");
 
         // a quote that is not closed: the parser reads to the end of the file, and names the line of the quote
         JsonObject invalid = AuthoringTools.validate(new ToolContext(), FILE, """
