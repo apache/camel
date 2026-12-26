@@ -84,9 +84,9 @@ The following patterns is supported:
 * `\#camelId#` = the CamelContext id (e.g. the name)
 * `\#name#` = same as `\#camelId#`
 * `\#counter#` = an incrementing counter
-* `\#bundleId#` = the OSGi bundle id (only for OSGi environments)
-* `\#symbolicName#` = the OSGi symbolic name (only for OSGi environments)
-* `\#version#` = the OSGi bundle version (only for OSGi environments)
+* `\#bundleId#` = the OSGi bundle id (only with Camel Karaf)
+* `\#symbolicName#` = the OSGi symbolic name (only with Camel Karaf)
+* `\#version#` = the OSGi bundle version (only with Camel Karaf)
 * `${env:key}` = the environment variable with the key
 * `$\{key}` = the JVM system property with the key
 
@@ -99,7 +99,7 @@ To store in the java temp directory with a sub directory using the `CamelContext
 context.getStreamCachingStrategy().setSpoolDirectory("${java.io.tmpdir}/#name#/");
 ----
 
-To store in `KARAF_HOME/tmp/bundleId` directory:
+With Camel Karaf, to store in the `KARAF_HOME/tmp/bundleId` directory:
 
 [source,java]
 ----

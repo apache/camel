@@ -14,7 +14,7 @@ Camel, that it should use your custom implementation:
 
 Camel comes with the following implementations out of the box:
 
-* `org.apache.camel.support.ClassicUuidGenerator`: this is the classic Camel 2.x generator
+* `org.apache.camel.support.ClassicUuidGenerator`: the classic generator, the default of Camel 2
 * `org.apache.camel.support.DefaultUuidGenerator`: default generator (32 chars) optimized for Camel usage
 * `org.apache.camel.support.ShortUuidGenerator`: Is 50% the size of the default (16 chars) optimized for Camel usage
 * `org.apache.camel.support.SimpleUuidGenerator`: This implementation uses
