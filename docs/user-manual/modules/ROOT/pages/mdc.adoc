@@ -2,17 +2,50 @@
 
 The Mapped Diagnostic Context is a technology used in Java to provide a set of customized information into each log trace. The major logging frameworks implements it, and, although it may have certain limitations, this technology is used to enhance the logging and monitoring of a Java application (Camel applications included).
 
-TIP: You're invited to try the new xref:components:others:mdc.adoc[camel-mdc] component for an improved user experience.
-
 The main limitation of this technology is the fact that it stores values on a context that is available at thread level. Since Camel is an application that manages multiple thread, when it deals with asynchronous calls, the context propagation may not work correctly.
-
-NOTE: The framework should generally handle MDC correctly. However, there could be components (eg, tracing components) and other asynchronous parts of the system that still require the implementation of the context propagation: please report if you notice anything wrong.
 
 == Enabling MDC
 
-NOTE: This feature is deprecated. Use the new xref:components:others:mdc.adoc[camel-mdc] service component instead.
+Use the xref:components:others:mdc.adoc[camel-mdc] component: add the `camel-mdc` dependency, and enable it in
+`application.properties`:
 
-The first thing you need to do is to enable MDC logging in Camel.
+[source,properties]
+----
+camel.mdc.enabled = true
+----
+
+When enabled then the following Camel information will be included in the MDC context (if it exists in the
+exchange):
+
+* camel.breadcrumbId
+* camel.exchangeId
+* camel.messageId
+* camel.correlationId
+* camel.routeId
+* camel.contextId
+* camel.threadId
+
+You can use the above variables for MDC depending on the logging framework you're using. For example, if you're using log4j2, then, the variable will be like `%X{camel.exchangeId}`. Other logging frameworks should have a similar approach, just check its specific documentation.
+
+== User values
+
+Set the value as an exchange header or exchange property, in any DSL, and list it in
+`camel.mdc.customExchangeHeaders` or `camel.mdc.customExchangeProperties`:
+
+[source,properties]
+----
+camel.mdc.customExchangeHeaders = myKey
+----
+
+The values travel with the exchange, so no context propagation is needed for asynchronous components such as
+`wireTap`. See xref:components:others:mdc.adoc[camel-mdc] for the details.
+
+== Deprecated: legacy MDC logging
+
+NOTE: This feature is deprecated. Use the xref:components:others:mdc.adoc[camel-mdc] component instead, and do not
+enable both at the same time.
+
+The legacy MDC logging is enabled on the `CamelContext`:
 
 [tabs]
 ====
@@ -42,30 +75,9 @@ Spring XML::
 ----
 ====
 
-When enabled then the following Camel information will be included in the MDC context:
+It includes `camel.breadcrumbId`, `camel.exchangeId`, `camel.messageId`, `camel.correlationId`, `camel.routeId`,
+`camel.stepId`, `camel.contextId` and `camel.transactionKey`.
 
-* camel.breadcrumbId
-* camel.exchangeId
-* camel.messageId
-* camel.correlationId
-* camel.routeId
-* camel.stepId
-* camel.contextId
-* camel.transactionKey
-
-You can use the above variables for MDC depending on the logging framework you're using. For example, if you're using log4j2, then, the variable will be like `%X{camel.exchangeId}`. Other logging frameworks should have a similar approach, just check its specific documentation.
-
-== User values
-
-If you're using Java DSL you can include any customized information by adding that using low level MDC API:
-
-[source,java]
-----
-org.slf4j.MDC.put("myKey", "myValue");
-----
-
-Each MDC should be now able to include that information.
-
-== Context propagation
-
-If you're using some asynchronous component, then, you may need to configure the application to enable the MDC context propagation. For that reason you need to add the `camel.main.mdcLoggingKeysPattern` configuration. This configuration will drive the process of copying the MDC context on the thread that will execute your Exchange asynchronously.
+User values are set with the low level MDC API, such as `org.slf4j.MDC.put("myKey", "myValue")`. With asynchronous
+components, you may need to set `camel.main.mdcLoggingKeysPattern` so Camel copies these MDC values to the thread that
+continues the exchange.
