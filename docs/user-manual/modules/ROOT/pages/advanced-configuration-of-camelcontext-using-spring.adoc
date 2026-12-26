@@ -2,7 +2,7 @@
 
 This is only applicable when using Spring XML files with the `camel-spring-xml` JAR.
 
-A spring XML file is the XML files that uses `<beans>` as root tag and have an embedded `<camelContext>`.
+A Spring XML file is an XML file that uses `<beans>` as root tag and has an embedded `<camelContext>`.
 This is the classic way of using XML DSL with Apache Camel. That was implemented before Spring Boot.
 
 If you use Camel on Spring Boot, then look at xref:camelcontext-autoconfigure.adoc[Camel Context Auto Configuration] instead.
@@ -22,6 +22,8 @@ more than one bean of this type, then Camel will *not* use it.
 |`BacklogTracer` |0..1 |To use a third-party xref:backlog-tracer.adoc[BacklogTracer].
 |`ClassResolver` |0..1 |To use a third-party class resolver. More details at xref:pluggable-class-resolvers.adoc[Pluggable Class Resolvers].
 |`Debugger` |0..1 |To use a xref:debugger.adoc[Debugger] usually for tooling.
+|`DevConsoleRegistry` |0..1 |To use a third-party xref:camel-console.adoc[Developer Console] registry.
+|`EndpointServiceRegistry` |0..1 |To use a third-party endpoint service registry.
 |`EventFactory` |0..1 |To use a third-party event factory.
 |`ExecutorServiceManager` |0..1 |To use a third-party executor service manager. More details at xref:threading-model.adoc[Threading Model].
 |`FactoryFinderResolver` |0..1 |To use a third-party factory finder.
@@ -36,16 +38,18 @@ more than one bean of this type, then Camel will *not* use it.
 |`NodeIdFactory` |0..1 |To use a third-party node id factory.
 |`PackageScanClassResolver` |0..1 |To use a third-party package scan resolver. More details at xref:pluggable-class-resolvers.adoc[Pluggable Class Resolvers].
 |`ProcessorFactory` |0..1 |To use a third-party processor factory.
+|`PropertiesComponent` |0..1 |To use a custom xref:using-propertyplaceholder.adoc[properties component].
+|`ReactiveExecutor` |0..1 |To use a third-party reactive executor.
 |`Registry` |0..1 |To use a third-party bean registry. By default, Camel will use Spring ApplicationContext (when using Spring) as registry.
+|`RouteController` |0..1 |To use a custom xref:route-controller.adoc[Route Controller].
 |`RuntimeEndpointRegistry` |0..1 |To use a third-party `RuntimeEndpointRegistry` implementation.
-|`RuntimeEndpointRegistry` |0..1|To use a third-party `RuntimeEndpointRegistry` implementation.
 |`ShutdownStrategy` |0..1 |To use a third-party shutdown strategy.
 |`StreamCachingStrategy` |0..1 |To use a third-party xref:stream-caching.adoc[Stream caching] strategy.
 |`ThreadPoolFactory` |0..1 |To use a third-party thread pool factory. More details at xref:threading-model.adoc[Threading Model].
-|`TraceFormatter` |0..1 |To use a bean that has the tracing options configured.
-|`Tracer`` |0..1 |To use a third-party xref:tracer.adoc[Tracer].
-|`UnitOfWorkFactory`` |0..1 |To use third-party `UnitOfWork` implementations created by the factory.
-|`UuidGenerator`` |0..1 |To use a third-party xref:uuidgenerator.adoc[UuidGenerator].
+|`Tracer` |0..1 |To use a third-party xref:tracer.adoc[Tracer].
+|`TypeConverterRegistry` |0..1 |To use a third-party xref:type-converter.adoc[type converter] registry.
+|`UnitOfWorkFactory` |0..1 |To use third-party `UnitOfWork` implementations created by the factory.
+|`UuidGenerator` |0..1 |To use a third-party xref:uuidgenerator.adoc[UuidGenerator].
 |=======================================================================
 
 And the following options have support for any number of beans defined.
@@ -54,14 +58,16 @@ And the following options have support for any number of beans defined.
 |=======================================================================
 |Type |Number of beans |Description
 |`CamelClusterService` |0..n |To detect xref:clustering.adoc[Clustering] services.
+|`DevConsole` |0..n |To add custom xref:camel-console.adoc[Developer Consoles].
 |`EndpointStrategy` |0..n |To use third-party endpoint strategies.
 |`EventNotifier` |0..n |To use third-party event notifiers.
 |`HealthCheckRepository` |0..n|To use Camel xref:health-check.adoc[Health Check] repositories.
-|`InterceptStrategy` |0..n |To use your own xref:components:eips:intercept.adoc[Intercept]that intercepts every processing step in all routes in the xref:camelcontext.adoc[CamelContext]. For instance, you can use this to do an AOP like performance timer interceptor.
+|`InterceptStrategy` |0..n |To use your own xref:components:eips:intercept.adoc[Intercept] that intercepts every processing step in all routes in the xref:camelcontext.adoc[CamelContext]. For instance, you can use this to do an AOP like performance timer interceptor.
 |`LifecycleStrategy` |0..n |To use third-party lifecycle strategies.
 |`LogListener` |0..n|To use custom `LogListener` implementations.
-|`MainListener` |0..n|To use custom `MainListener` implementations.
 |`ModelLifecycleStrategy` |0..n |To use third-party model lifecycle strategies.
 |`RoutePolicyFactory` |0..n |To use a third-party route policy factory to create a route policy for every route.
+|`ThreadPoolProfile` |0..n |To add xref:threading-model.adoc[thread pool profiles].
+|`TypeConverters` |0..n |To add xref:type-converter.adoc[type converters].
 |=======================================================================
 

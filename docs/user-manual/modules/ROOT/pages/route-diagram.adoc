@@ -56,11 +56,10 @@ TIP: See more options with `camel cmd route-diagram --help`.
 And if you run Camel CLI with `--console` then the developer console also comes with this functionality,
 by opening the link: http://localhost:8080/q/dev/route-diagram
 
-To see a topology diagram (how routes connect to each other) in the browser, use:
+To see a topology diagram (how routes connect to each other) in the browser, use
+`http://localhost:8080/q/dev/route-diagram?mode=topology`.
 
-    http://localhost:8080/q/dev/route-diagram?mode=topology
-
-The topology view supports the following query parameters:
+The `route-diagram` developer console supports the following query parameters, among others:
 
 - `mode=topology` — switch from route diagram (default) to topology diagram
 - `format=html` — interactive SVG web component (default)
@@ -68,7 +67,8 @@ The topology view supports the following query parameters:
 - `format=text` — ASCII art, `format=unicode` — Unicode box-drawing characters
 - `external=true|false` — include/exclude external systems such as Kafka, HTTP, etc. (default: `true`)
 - `metric=true|false` — show live exchange counters (default: `true`)
-- `zoom=detailed|compact|bare|fit` — with `format=text` or `format=unicode`, how much room a route takes (`rows` for
+- `errors=true|false` — show the error handling of the routes (default: `false`)
+- `zoom=detailed|compact|bare|overview|fit` — with `format=text` or `format=unicode`, how much room a route takes (`rows` for
   `fit`, default 40)
 
 
