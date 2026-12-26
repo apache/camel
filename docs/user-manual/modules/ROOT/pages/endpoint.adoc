@@ -10,7 +10,7 @@ to in the xref:dsl.adoc[DSL] via their endpoint xref:uris.adoc[URIs].
 == Example
 
 The following example route demonstrates the use of a xref:components::file-component.adoc[File]
-consumer endpoint and a * xref:components::jms-component.adoc[JMS] producer endpoint,
+consumer endpoint and a xref:components::jms-component.adoc[JMS] producer endpoint,
 by their xref:manual::uris.adoc[URIs]:
 
 [tabs]
@@ -52,8 +52,8 @@ YAML::
 When configuring endpoints using the URI syntax you can refer to beans
 in the xref:registry.adoc[Registry] using the `#bean:id` notation.
 
-NOTE: The older syntax with just `#id` has been deprecated due to ambiguity
-as Camel supports a number of additional functions that start with the # notation.
+NOTE: The short form `#id` also works, but `#bean:id` is preferred, as Camel has other functions that start
+with `#`.
 
 If the URI parameter value starts with `#bean:` then Camel will lookup in
 the xref:registry.adoc[Registry] for a bean of the given type by id. For instance:
@@ -114,7 +114,7 @@ Also beware that if the bean constructor is refactored then the string text woul
 
 ==== Referring beans by type
 
-When configuring endpoints using URI syntax you can now refer to bean by its type which
+When configuring endpoints using URI syntax you can refer to a bean by its type, which
 are used to lookup the bean by the given type from the xref:ROOT:registry.adoc[Registry].
 
 If there is one bean found in the registry of the given type, then that bean instance will be used;
@@ -125,7 +125,7 @@ in the xref:registry.adoc[Registry] that the file endpoint should use.
 
 [source,text]
 ----
-file://inbox?idempontentRepository=#type:org.apache.camel.spi.IdempotentRepository
+file://inbox?idempotentRepository=#type:org.apache.camel.spi.IdempotentRepository
 ----
 
 === Configuring endpoint URIs in XML escaping & sign
@@ -281,7 +281,7 @@ NOTE: you may find a corner case when you use both `)` and `&` character as part
 
 ==== Using ENV variables with raw values
 
-If you need to use environment variables, for example as username or passwords then this is now possible by inlining
+If you need to use environment variables, for example as username or passwords, then you can inline
 the xref:components:languages:simple-language.adoc[Simple] language
 using `+++$simple{xxx}+++` syntax in `RAW(...)` as shown below:
 
@@ -431,9 +431,11 @@ In Camel you can configure this in a more readable syntax as explained:
 [width="100%",cols="50%,50%",options="header",]
 |============
 |Syntax |Unit
+|d |day (Camel 4.24 or newer)
 |h |hour
 |m |minute
 |s |second
+|ms |millisecond (Camel 4.24 or newer)
 |============
 
 So for example the xref:components::timer-component.adoc[Timer] endpoint can be configured as
@@ -534,9 +536,11 @@ However, you can also use long syntax:
 [width="100%",cols="50%,50%",options="header",]
 |=========================
 |Syntax |Unit
+|day _or_ days |day (Camel 4.24 or newer)
 |hour _or_ hours |hour
-|minute _or_ minutes |minute
-|second _or_ seconds |second
+|min, mins, minute _or_ minutes |minute (min and mins: Camel 4.24 or newer)
+|sec, secs, second _or_ seconds |second (sec and secs: Camel 4.24 or newer)
+|milli _or_ millis |millisecond (Camel 4.24 or newer)
 |=========================
 
 [tabs]

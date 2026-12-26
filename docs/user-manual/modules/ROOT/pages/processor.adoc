@@ -33,13 +33,12 @@ Then you can easily call this processor from Camel routes:
 
 Java::
 +
-Notice that the processor is referred to by the class type `MyProcessor.class` in the route.
-Camel will during startup automatic create one new instance of the processor using xref:injector.adoc[Injector]
-to be used during routing messages.
+The route creates the processor with `new`. The XML and YAML routes refer to a bean named `myProcessor` in the
+xref:registry.adoc[Registry].
 +
 [source,java]
 ----
-from("activemq:myQueue").process(MyProcessor.class);
+from("activemq:myQueue").process(new MyProcessor());
 ----
 
 XML::

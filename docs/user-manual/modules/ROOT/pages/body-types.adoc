@@ -183,9 +183,10 @@ body is an object of that class, or null:
       uri: direct:order
       steps:
         - setBody:
-            simple:
-              expression: "${header.quantity}"
-              resultType: java.lang.Integer
+            expression:
+              simple:
+                expression: "${header.quantity}"
+                resultType: java.lang.Integer
         - to:
             uri: sql:select * from orders where id = :#id
             parameters:
@@ -279,8 +280,8 @@ is generated from the catalog.
 
 === Camel CLI and its MCP server
 
-`camel catalog doc` prints the same table for a component, data format, language or EIP, such as
-`camel catalog doc xslt` or `camel catalog doc eip:split`. The `camel_catalog_doc` tool of the
+`camel doc` prints the same table for a component, data format, language or EIP, such as
+`camel doc xslt` or `camel doc eip:split`. The `camel_catalog_doc` tool of the
 xref:camel-jbang-mcp.adoc[MCP server] gives each side as a line of text, so an AI assistant reads them with the
 options:
 
