@@ -1,5 +1,9 @@
 name: http-client-test
 description: The http-client example logs what its README promises
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use (CAMEL-28442)
+  - name: "port"
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
 actions:
   - camel:
       cli:
@@ -9,6 +13,9 @@ actions:
             file: "../http-client.camel.yaml"
             systemProperties:
               file: "../application.properties"
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
   - camel:
       cli:
         verify:

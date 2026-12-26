@@ -1,0 +1,128 @@
+# The shop restocks: for each request in restock/ it asks three suppliers for a quote at the same time, waits at
+# most two seconds, and picks the best price. Supplier B is slow, and supplier C does not sell hoodies.
+- route:
+    id: restock
+    from:
+      uri: file
+      parameters:
+        directoryName: restock
+        noop: true
+        sortBy: "file:name"
+        # one request at a time, a few seconds apart, so the log reads in order
+        maxMessagesPerPoll: 1
+        # sort all files before taking the first one
+        eagerMaxMessagesPerPoll: false
+        delay: 4000
+      steps:
+        - unmarshal:
+            json:
+              library: Jackson
+        - setVariable:
+            name: restockId
+            expression:
+              simple:
+                expression: "${body[restockId]}"
+        - log:
+            message: "Restock ${variable.restockId}: asking 3 suppliers for ${body[qty]} x ${body[sku]}"
+        # each supplier gets a copy of the request at the same time; the quotes that arrive within the timeout are
+        # collected into a list, a late quote is left out
+        - multicast:
+            parallelProcessing: true
+            timeout: "{{quote.timeout}}"
+            aggregationStrategy: "#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"
+            steps:
+              - to:
+                  uri: direct:supplier-a
+              - to:
+                  uri: direct:supplier-b
+              - to:
+                  uri: direct:supplier-c
+        # a supplier that failed gives an empty body instead of a quote
+        - setBody:
+            expression:
+              groovy:
+                expression: "body.findAll { it instanceof Map }"
+        - log:
+            message: "Restock ${variable.restockId}: ${body.size()} quote(s) in time"
+        # the lowest price wins; on the same price, the shortest delivery time
+        - setBody:
+            expression:
+              groovy:
+                expression: "body.min { a, b -> a.price <=> b.price ?: a.days <=> b.days }"
+        - log:
+            message: "Restock ${variable.restockId}: best price ${body[price]} from ${body[supplier]} (${body[days]}-day delivery)"
+
+# One route per supplier: it sets the supplier's name and asks it for a quote
+- route:
+    id: supplier-a
+    from:
+      uri: direct
+      parameters:
+        name: supplier-a
+      steps:
+        - setVariable:
+            name: supplier
+            expression:
+              constant:
+                expression: A
+        - to:
+            uri: direct:ask-supplier
+- route:
+    id: supplier-b
+    from:
+      uri: direct
+      parameters:
+        name: supplier-b
+      steps:
+        - setVariable:
+            name: supplier
+            expression:
+              constant:
+                expression: B
+        - to:
+            uri: direct:ask-supplier
+- route:
+    id: supplier-c
+    from:
+      uri: direct
+      parameters:
+        name: supplier-c
+      steps:
+        - setVariable:
+            name: supplier
+            expression:
+              constant:
+                expression: C
+        - to:
+            uri: direct:ask-supplier
+
+# Posts the request to the supplier and returns its quote; a supplier that fails is logged and gives no quote
+- route:
+    id: ask-supplier
+    from:
+      uri: direct
+      parameters:
+        name: ask-supplier
+      steps:
+        - doTry:
+            steps:
+              - marshal:
+                  json:
+                    library: Jackson
+              - toD:
+                  uri: "{{shop.suppliers.url}}/${variable.supplier}?httpMethod=POST"
+              - unmarshal:
+                  json:
+                    library: Jackson
+              - log:
+                  message: "Supplier ${body[supplier]} quotes ${body[price]} (${body[days]}-day delivery)"
+            doCatch:
+              - exception:
+                  - java.lang.Exception
+                steps:
+                  - log:
+                      message: "Supplier ${variable.supplier} failed: ${exception.message}"
+                  - setBody:
+                      expression:
+                        constant:
+                          expression: ""

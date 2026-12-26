@@ -1,0 +1,148 @@
+# Each order needs its customer, and the customer service is slow. The Cache EIP keeps the answer per customer for a
+# while, so the shop calls the service once for many orders of the same customer.
+- beans:
+    # the store of the cache; a named store, so the customer-changed route can remove an entry from it
+    - name: customerCache
+      type: org.apache.camel.support.MemoryKeyValueRepository
+
+# incoming/ holds the orders and, in between, a notice from the back office that a customer changed
+- route:
+    id: incoming
+    from:
+      uri: file
+      parameters:
+        directoryName: incoming
+        noop: true
+        sortBy: "file:name"
+        # one file a second, in name order, so the log reads in order
+        maxMessagesPerPoll: 1
+        eagerMaxMessagesPerPoll: false
+        delay: 1000
+      steps:
+        - unmarshal:
+            json:
+              library: Jackson
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body[customerChanged]} != null"
+                steps:
+                  - to:
+                      uri: direct:customer-changed
+            otherwise:
+              steps:
+                - to:
+                    uri: direct:order
+
+- route:
+    id: order
+    from:
+      uri: direct
+      parameters:
+        name: order
+      steps:
+        - setVariable:
+            name: orderId
+            expression:
+              simple:
+                expression: "${body[orderId]}"
+        - setVariable:
+            name: customerId
+            expression:
+              simple:
+                expression: "${body[customer]}"
+        # the steps inside the cache block run only on a miss, so this says where the customer came from
+        - setVariable:
+            name: source
+            expression:
+              constant:
+                expression: the cache
+        - doTry:
+            steps:
+              # on a hit, the cached customer becomes the body and the steps inside are skipped; on a miss, the steps
+              # run and their result is stored; a failed lookup is never stored
+              - cache:
+                  expression:
+                    simple:
+                      expression: "${variable.customerId}"
+                  keyValueRepository: customerCache
+                  ttl: "{{customer.cache.ttl}}"
+                  steps:
+                    - setVariable:
+                        name: source
+                        expression:
+                          constant:
+                            expression: the service
+                    - log:
+                        message: "Calling the customer service for ${variable.customerId}"
+                    - toD:
+                        uri: "{{shop.customers.url}}/${variable.customerId}?httpMethod=GET"
+                    # store the customer as text, not as the stream the HTTP call returns
+                    - convertBodyTo:
+                        type: String
+              - unmarshal:
+                  json:
+                    library: Jackson
+              - log:
+                  message: "Order ${variable.orderId} for ${body[name]} (${body[tier]}), customer from ${variable.source}"
+            doCatch:
+              - exception:
+                  - org.apache.camel.http.base.HttpOperationFailedException
+                steps:
+                  - log:
+                      message: "Order ${variable.orderId}: customer ${variable.customerId} not found (HTTP ${exception.statusCode})"
+
+# A customer changed: remove it from the cache, so the next order gets fresh data from the service
+- route:
+    id: customer-changed
+    from:
+      uri: direct
+      parameters:
+        name: customer-changed
+      steps:
+        - setVariable:
+            name: customerId
+            expression:
+              simple:
+                expression: "${body[customerChanged]}"
+        - bean:
+            ref: customerCache
+            method: "delete(${variable.customerId})"
+        - log:
+            message: "Customer ${variable.customerId} changed, removed from the cache"
+
+# The slow customer service, as a route of the same app: it reads customers/<id>.json and answers 404 when there is
+# no such customer
+- route:
+    id: customer-service
+    from:
+      uri: platform-http
+      parameters:
+        path: "/customers/{id}"
+        httpMethodRestrict: GET
+      steps:
+        - delay:
+            expression:
+              constant:
+                expression: "1000"
+        - pollEnrich:
+            expression:
+              simple:
+                expression: "file:customers?fileName=${header.id}.json&noop=true&idempotent=false"
+            timeout: 0
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == null"
+                steps:
+                  - setHeader:
+                      name: CamelHttpResponseCode
+                      expression:
+                        constant:
+                          expression: "404"
+                  - setBody:
+                      expression:
+                        simple:
+                          expression: '{"error": "no customer ${header.id}"}'

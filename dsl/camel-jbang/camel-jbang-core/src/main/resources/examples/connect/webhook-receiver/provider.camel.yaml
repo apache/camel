@@ -1,0 +1,34 @@
+# Plays the payment provider, so the example needs no other service: it posts each event in events/ to the shop's
+# webhook, signed with the shared secret. event-4-forged.json is signed with another key, as a forger would.
+- route:
+    id: provider
+    from:
+      uri: file
+      parameters:
+        directoryName: events
+        noop: true
+        sortBy: "file:name"
+        maxMessagesPerPoll: 1
+        eagerMaxMessagesPerPoll: false
+        delay: 1000
+      steps:
+        - convertBodyTo:
+            type: String
+        - setHeader:
+            name: X-Signature
+            expression:
+              groovy:
+                expression: >-
+                  def key = headers.CamelFileName.contains('forged') ? 'not-the-secret' : '{{webhook.secret}}';
+                  def mac = javax.crypto.Mac.getInstance('HmacSHA256');
+                  mac.init(new javax.crypto.spec.SecretKeySpec(key.getBytes('UTF-8'), 'HmacSHA256'));
+                  mac.doFinal(body.getBytes('UTF-8')).encodeHex().toString()
+        - removeHeaders:
+            pattern: "CamelFile*"
+        - to:
+            uri: "{{webhook.url}}"
+            parameters:
+              httpMethod: POST
+              throwExceptionOnFailure: false
+        - log:
+            message: "Provider: the shop answered ${header.CamelHttpResponseCode} ${body}"

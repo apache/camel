@@ -1,5 +1,9 @@
 name: rest-code-first-test
 description: The order API answers as the README shows
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use (CAMEL-28442)
+  - name: "port"
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
 actions:
   - camel:
       cli:
@@ -9,6 +13,9 @@ actions:
             file: "../rest-code-first.camel.yaml"
             systemProperties:
               file: "../application.properties"
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
           resources:
             - "Order.java"
             - "orders.json"
@@ -18,14 +25,14 @@ actions:
           integration: "rest-code-first"
           logMessage: "(rest-code-first) started"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         GET:
           path: "/orders/ORD-1002"
           # the client's default Content-Type text/plain makes the json binding skip writing the answer
           contentType: "application/json"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"
@@ -34,14 +41,14 @@ actions:
               - expression: "$.customer"
                 value: "C-207"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         GET:
           path: "/orders/ORD-9999"
           # the client's default Content-Type text/plain makes the json binding skip writing the answer
           contentType: "application/json"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "404"
@@ -50,7 +57,7 @@ actions:
               - expression: "$.error"
                 value: "unknown order ORD-9999"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         POST:
           path: "/orders"
@@ -58,7 +65,7 @@ actions:
           body:
             data: '{"orderId": "ORD-1004", "customer": "C-482", "country": "DK", "status": "paid", "lines": [{"sku": "CAMEL-MUG", "qty": 1, "price": 9.5}]}'
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "201"
@@ -67,7 +74,7 @@ actions:
               - expression: "$.orderId"
                 value: "ORD-1004"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         POST:
           path: "/orders"
@@ -75,17 +82,17 @@ actions:
           body:
             data: '{"orderId": "ORD-1005", "customer": "C-482", "country": "DK", "status": "paid", "lines": []}'
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "400"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         GET:
           path: "/openapi"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"
@@ -94,4 +101,4 @@ actions:
               - expression: "$.paths['/orders/{id}'].get.operationId"
                 value: "getOrder"
               - expression: "$.servers[0].url"
-                value: "http://localhost:8080"
+                value: "http://localhost:${port}"
