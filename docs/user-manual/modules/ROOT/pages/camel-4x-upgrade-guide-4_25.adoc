@@ -4049,6 +4049,13 @@ When the endpoint has a directory, an absolute name is relative to it, as before
 put the directory in the endpoint uri and use a relative file name, or set `jailStartingDirectory=false` on the
 endpoint. The `smb` producer is not affected: without a path, it writes in the root directory of the share.
 
+=== camel-file - a resume offset past the end of the file no longer fails a conversion that does not use the offset
+
+A type conversion that reads the `File` itself, such as to `ByteBuffer` or `SAXSource`, does not use the resume offset.
+With the `charset` option, it could fail with an `EOFException` for an offset past the end of the file. It no longer
+fails for that offset, as without the `charset` option. A conversion that uses the resume offset, such as to `String` or
+`InputStream`, treats such an offset as before.
+
 === camel-ssh, camel-mina-sftp - the ML-KEM key exchange is proposed before sntrup761
 
 When the `kex` option of `ssh` or the `keyExchangeProtocols` option of `mina-sftp` is not set, the client now proposes
@@ -4082,6 +4089,10 @@ For a `File`, the converter to `XMLStreamReader` now returns a `StreamReaderDele
 such as `XMLStreamReader2`, now fails. An `instanceof` check for such a type is now false. When the reader is one of
 these delegates, call its `getParent()` to get the reader of the implementation. Still close the reader itself, as
 closing its parent does not close the file.
+
+The file could also stay open for a file endpoint with the `charset` option. To convert its body to `XMLStreamReader` or
+`XMLEventReader`, the type converter of camel-file can open a `Reader` of the file. Closing the reader could leave this
+`Reader` open. The type converter now returns such a delegate in this case too, and closing it closes the file.
 
 === camel-jaxb - unmarshal closes what it gets from the type converter
 
