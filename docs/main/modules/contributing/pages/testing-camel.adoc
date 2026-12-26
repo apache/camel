@@ -2,18 +2,19 @@
 
 == Basic testing
 
-After you have xref:building.adoc[Build] the code, you should test your changes. Our project follows http://maven.apache.org[Apache Maven] conventions for building and testing the code.
+After you have xref:building.adoc[built] the code, test your changes. The project follows the https://maven.apache.org[Apache Maven] conventions for building and testing the code.
 
-The code base relies on the https://maven.apache.org/surefire/maven-surefire-plugin/[Maven Surefire Plugin] for running the unit tests and the https://maven.apache.org/surefire/maven-failsafe-plugin/[Maven Failsafe Plugin] for running the integration tests.
+The https://maven.apache.org/surefire/maven-surefire-plugin/[Maven Surefire Plugin] runs the unit tests and the https://maven.apache.org/surefire/maven-failsafe-plugin/[Maven Failsafe Plugin] runs the integration tests.
+Run them in the folder of the module you changed, not for the whole project.
 
-To run the unit tests, use the following command:
+To run the unit tests:
 
 [source,bash]
 ----
 mvn test
 ----
 
-To run the integration tests, use the following command:
+To run the integration tests:
 
 [source,bash]
 ----
@@ -29,22 +30,27 @@ The set of tests executed may differ according to the platform, operating system
 
 [NOTE]
 ====
-Our project has automation that will automatically test contributions made via pull-requests. Nonetheless, it's always better to ensure your contribution works before sending it.
+CI tests every pull request. Still, make sure that your change works before you send it.
 ====
 
 === Unit Tests versus Integration Tests
 
-Since Camel is an integration framework, which by definition depends on external systems, tools and platforms to produce or consume data, the distinction of unit/integration tests may not be so clear.
+Camel is an integration framework: it depends on external systems to produce and consume data, so the line between unit and integration tests is not always clear.
 
-Tests must follow the following naming convention:
+Tests must follow this naming convention:
 
-* `*Test.java` (i.e.: MyComponentTest.java) for unit tests.
-* `*IT.java` (i.e.: MyComponentIT.java) for integration tests.
-* `*ManualTest.java` (i.e.: MyComponentManualTest.java) for manual tests.
+[cols="1,1,2",options="header"]
+|===
+| Suffix | Example | Kind of test
+
+| `*Test.java` | `MyComponentTest.java` | Unit test, run by Surefire
+| `*IT.java` | `MyComponentIT.java` | Integration test, run by Failsafe
+| `*ManualTest.java` | `MyComponentManualTest.java` | Manual test, not run by the build
+|===
 
 == Implementing new tests
 
-If you need to implement tests for your changes, which is highly recommended, you will probably need to handle three separate things:
+Every change needs tests. Writing them involves three things:
 
 1. writing testable code
 2. writing Apache Camel tests
@@ -52,7 +58,7 @@ If you need to implement tests for your changes, which is highly recommended, yo
 
 === Writing testable code
 
-Camel has multiple features to simplify testing. You can use those features to maximize your ability to test your code contribution.
+Camel has many features that make testing easier.
 The xref:manual::testing.adoc[Testing] page in the User Manual provides detailed information and examples for writing Camel tests.
 
 [NOTE]
@@ -62,8 +68,7 @@ Although the testing information on the User Manual is aimed at Camel users, the
 
 === Writing Apache Camel tests
 
-Naturally, there is no rule of thumb for how the code changes, and test logic should be written. There are, however, a few things
-to avoid and good practices to follow when writing tests for Apache Camel.
+There is no single recipe for a test, but there are things to avoid and good practices to follow.
 
 *Things to avoid*:
 
@@ -75,10 +80,23 @@ to avoid and good practices to follow when writing tests for Apache Camel.
 
 *Good things to do*:
 
-- Use the http://www.awaitility.org/[Awaitility] library
+- Wait for asynchronous results with `MockEndpoint.assertIsSatisfied(context)`, or with the http://www.awaitility.org/[Awaitility] library and an explicit `atMost`
 - Writing small tests
-- Coordinating test execution using https://junit.org/junit5/docs/current/user-guide/#writing-tests-test-execution-order[JUnit's @Order annotation]
 - Providing fail messages for assertions
+
+=== Tests must survive CI load and parallelism
+
+On CI, the tests run on busy machines: modules build in parallel, several test forks run at the same time, and a fork
+runs many test classes. A test that passes on a quiet laptop can fail there. So:
+
+- Do not rely on timing: use a generous timeout (10 to 30 seconds) in Awaitility, and never assert exact durations.
+- Do not use fixed ports: use port 0 and read back the bound port, or `AvailablePortFinder.find()` of `camel-test-junit6`.
+- Do not share files: use a JUnit `@TempDir` or a folder below `target/` that is unique to the test.
+- Restore what the test changes (system properties, static fields, the default `Locale` or `TimeZone`), and stop what it starts.
+- Do not rely on the order of the test methods, nor on a fresh JVM.
+- When a test needs an exclusive resource, use `@ResourceLock` instead of hoping nobody else uses it.
+
+To reproduce a flaky test, run the module several times with `-Dcamel.surefire.forkCount=8`.
 
 === Simulating the test infrastructure
 
@@ -93,11 +111,11 @@ In many cases, it is necessary to evaluate the specific needs and requirements o
 For instance, assumptions about whether it's OK or not to reuse resources, whether data ordering matters, and a lot more have to be evaluated per-component.
 ====
 
-Camel has a growing library of reusable components to help providing the xref:manual::test-infra.adoc[test infra structure].
+Camel has a growing library of reusable services for the xref:manual::test-infra.adoc[test infrastructure].
 
 These components are located in the test-infra module and provide support for simulating message brokers, cloud environments, databases, and much more.
 
-Using these components is usually as simple as registering them as JUnit 5 extensions:
+Using them is usually as simple as registering them as JUnit extensions:
 
 [source,java]
 ----
@@ -105,6 +123,10 @@ Using these components is usually as simple as registering them as JUnit 5 exten
 static NatsService service = NatsServiceFactory.createService();
 ----
 
-Then you can access the service by using the methods and properties provided by the services. This varies according to each service.
+Then use the methods of the service, for example to get its address. They vary from service to service.
 
-If you need to implement a new test-infra service, check the xref:manual::test-infra.adoc[test infra structure] documentation for additional details.
+To write a new test-infra service, see xref:manual::test-infra.adoc[Test Infra].
+
+For timing bugs of a consumer (commit, acknowledge, reconnect), see the deterministic simulation tests of
+xref:next@components:others:test-dst.adoc[camel-test-dst]. To check that a processor or a component keeps the
+contract of `AsyncProcessor`, see xref:next@components:others:sanitizer.adoc[camel-sanitizer].

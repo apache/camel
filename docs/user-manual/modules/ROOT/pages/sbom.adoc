@@ -1,18 +1,42 @@
 = Generating SBOMs
 
-A Software Bill of Materials (SBOM) is a machine-readable inventory of every component in your software: direct
-dependencies, transitive dependencies, and their versions. SBOMs have become a key building block in supply chain
-security, enabling automated vulnerability scanning and license compliance analysis.
+A Software Bill of Materials (SBOM) is a machine-readable list of every component in your software: the direct
+dependencies, the transitive dependencies, and their versions. SBOMs are a key building block of supply chain
+security: tools read them to scan for known vulnerabilities and to check licenses.
 
-With the EU Cyber Resilience Act (CRA) requiring SBOM delivery for software sold in the EU, and US Executive
-Order 14028 making SBOMs a federal procurement expectation, many organizations now treat SBOM generation
-as a hard requirement.
+The EU Cyber Resilience Act (CRA) requires an SBOM for software sold in the EU, and US Executive Order 14028 makes
+SBOMs a federal procurement expectation. Many organizations now treat SBOM generation as a hard requirement.
+
+This page covers the SBOMs that Camel ships, how to generate one for your own application, and how to analyze them.
+
+[cols="1,2",options="header"]
+|===
+| You want | Go to
+
+| The SBOM of a Camel release
+| <<_camel_releases_ship_with_sboms,Camel releases ship with SBOMs>>
+
+| An SBOM of your application
+| <<_generating_sboms_for_your_own_applications,Generating SBOMs for your own applications>>
+
+| To scan or monitor an SBOM
+| <<_analyzing_sboms,Analyzing SBOMs>>
+|===
 
 == Camel releases ship with SBOMs
 
-Starting from Camel 4.0.3, every release ships with PGP-signed CycloneDX SBOMs (JSON and XML) covering all
-Camel modules and their dependencies. These are available on the
-link:/download/[download page] alongside the release artifacts.
+Starting from Camel 4.0.3, every release ships with PGP-signed CycloneDX SBOMs, in JSON and XML, that cover all
+Camel modules and their dependencies. They are on the link:/download/[download page] next to the release artifacts,
+as `apache-camel-<version>-sbom.json` and `apache-camel-<version>-sbom.xml`.
+
+The source tree also keeps an aggregate SBOM of the current code under `camel-sbom/` (`camel-sbom.json` and
+`camel-sbom.xml`). The *Generate SBOM* workflow regenerates it every week, for `main` and for each LTS branch. To
+generate it yourself, build Camel with the `sbom` profile:
+
+[source,bash]
+----
+./mvnw -Psbom -Dquickly verify
+----
 
 == Generating SBOMs for your own applications
 
@@ -21,15 +45,15 @@ that matches your runtime.
 
 === Camel CLI
 
-The Camel CLI has a built-in `sbom` command that generates an SBOM for your integration project without
-any extra tooling.
+The Camel CLI has a built-in `sbom` command that generates an SBOM for your integration, without any extra
+tooling:
 
 [source,bash]
 ----
 camel sbom
 ----
 
-This produces a `sbom.json` file in CycloneDX format by default.
+By default, this writes a `sbom.json` file in CycloneDX format.
 
 To use SPDX format instead:
 
@@ -38,7 +62,7 @@ To use SPDX format instead:
 camel sbom --sbom-format=spdx
 ----
 
-To generate for a specific target runtime:
+To generate the SBOM for a target runtime:
 
 [source,bash]
 ----
@@ -50,7 +74,7 @@ camel sbom --runtime=spring-boot
 camel sbom --runtime=quarkus
 ----
 
-The output format can be switched between JSON and XML:
+To write XML instead of JSON:
 
 [source,bash]
 ----
@@ -61,17 +85,30 @@ See the xref:jbang-commands/camel-jbang-sbom.adoc[camel sbom command reference] 
 
 === Camel Spring Boot
 
-Spring Boot 3.3+ has https://spring.io/blog/2024/05/24/sbom-support-in-spring-boot-3-3/[built-in SBOM support]:
-it generates a CycloneDX SBOM during the build, packages it inside the uber jar at
-`META-INF/sbom/application.cdx.json`, and can expose it via an actuator endpoint. Since Camel Spring Boot
-runs on top of Spring Boot, this automatically covers Camel and all its transitive dependencies — no extra
-plugin or Camel-specific configuration needed.
+Spring Boot 3.3 and later has https://spring.io/blog/2024/05/24/sbom-support-in-spring-boot-3-3/[built-in SBOM support]:
+it generates a CycloneDX SBOM during the build, packages it in the uber jar at `META-INF/sbom/application.cdx.json`,
+and can expose it through the `sbom` actuator endpoint. As Camel Spring Boot runs on Spring Boot, the SBOM covers Camel
+and all its transitive dependencies, with no Camel-specific configuration.
+
+With Maven, the `spring-boot-starter-parent` POM configures the CycloneDX plugin, but you still declare it in your
+`pom.xml`:
+
+[source,xml]
+----
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.cyclonedx</groupId>
+            <artifactId>cyclonedx-maven-plugin</artifactId>
+        </plugin>
+    </plugins>
+</build>
+----
 
 === Camel Quarkus
 
-Quarkus has its own dependency resolver that differs from standard Maven resolution, which means the generic
-CycloneDX Maven plugin will not capture the full dependency graph. Instead, use the native
-https://quarkus.io/guides/cyclonedx[Quarkus CycloneDX extension]. Add it to your project:
+Quarkus resolves dependencies its own way, so the generic CycloneDX Maven plugin does not capture the full
+dependency graph. Use the https://quarkus.io/guides/cyclonedx[Quarkus CycloneDX extension] instead:
 
 [source,xml]
 ----
@@ -81,24 +118,22 @@ https://quarkus.io/guides/cyclonedx[Quarkus CycloneDX extension]. Add it to your
 </dependency>
 ----
 
-This generates a distribution SBOM automatically every time you build. You can also generate a dependency
-SBOM before building with `mvn quarkus:dependency-sbom`.
+It generates a distribution SBOM at every build. To generate a dependency SBOM before you build, run
+`mvn quarkus:dependency-sbom`.
 
 == Analyzing SBOMs
 
-Once you have a CycloneDX SBOM — a released Camel SBOM from the link:/download/[download page],
-the aggregate SBOM kept in the source tree under `camel-sbom/`, or one you generated for your own
-application — you can feed it into vulnerability scanners, license and policy tools, and
-continuous-monitoring platforms. Because the SBOM already captures the resolved dependency graph,
-these tools work from the file alone: no rebuild or re-resolution of the project is required.
+Any CycloneDX SBOM works here: a released Camel SBOM from the link:/download/[download page], the aggregate SBOM
+in the source tree under `camel-sbom/`, or one you generated for your own application. Feed it to vulnerability
+scanners, license and policy tools, and monitoring platforms. The SBOM already holds the resolved dependency graph,
+so these tools work from the file alone: they do not rebuild the project or resolve its dependencies again.
 
-The examples below assume a CycloneDX JSON file named `camel-sbom.json`; substitute the file you
-actually have (for a release, e.g. `camel-4.23.0-sbom.json`).
+The examples below use a CycloneDX JSON file named `camel-sbom.json`. Use the file you have instead, such as
+`apache-camel-4.24.0-sbom.json` for a release.
 
 === Scanning for known vulnerabilities
 
-Several open source scanners read a CycloneDX SBOM directly and match its components against
-vulnerability databases:
+Several open source scanners read a CycloneDX SBOM and match its components against vulnerability databases:
 
 [source,bash]
 ----
@@ -112,14 +147,14 @@ trivy sbom camel-sbom.json
 osv-scanner scan source -L camel-sbom.json
 ----
 
-TIP: OSV-Scanner auto-detects CycloneDX files whose name is `bom.json` / `bom.xml` or ends in
-`.cdx.json` / `.cdx.xml`. For any other name, point it at the file explicitly with `-L` as above.
+TIP: OSV-Scanner detects CycloneDX files on its own only when the name is `bom.json` or `bom.xml`, or ends in
+`.cdx.json` or `.cdx.xml`. For any other name, point it at the file with `-L`, as above.
 
 === Inspecting, validating and converting
 
-The https://github.com/CycloneDX/cyclonedx-cli[CycloneDX CLI] validates, converts and diffs BOMs.
-Camel's SBOMs use CycloneDX specification version 1.6, and the CLI's `validate` defaults to a newer
-schema version, so pass `--input-version v1_6` explicitly:
+The https://github.com/CycloneDX/cyclonedx-cli[CycloneDX CLI] validates, converts and compares SBOMs.
+The SBOMs of Camel use version 1.6 of the CycloneDX specification, and `validate` of the CLI defaults to a newer
+version, so pass `--input-version v1_6`:
 
 [source,bash]
 ----
@@ -129,12 +164,11 @@ cyclonedx validate --input-file camel-sbom.json --input-format json --input-vers
 # Convert JSON to XML (use --output-format spdxjson to convert to SPDX)
 cyclonedx convert --input-file camel-sbom.json --output-format xml --output-file camel-sbom.xml
 
-# Diff two SBOMs — e.g. what dependencies changed between two Camel releases
-cyclonedx diff camel-4.22.0-sbom.json camel-4.23.0-sbom.json --component-versions
+# Compare two SBOMs, for example the dependencies that changed between two Camel releases
+cyclonedx diff apache-camel-4.22.0-sbom.json apache-camel-4.24.0-sbom.json --component-versions
 ----
 
-For quick, ad-hoc queries no dedicated tool is needed — the JSON can be sliced with
-https://jqlang.github.io/jq/[`jq`]:
+For a quick query, https://jqlang.github.io/jq/[`jq`] is enough:
 
 [source,bash]
 ----
@@ -147,29 +181,27 @@ jq -r '.components[] | select(.name | test("jackson")) | "\(.name) \(.version)"'
 
 === Continuous monitoring with OWASP Dependency-Track
 
-https://dependencytrack.org/[OWASP Dependency-Track] ingests CycloneDX SBOMs and continuously
-re-evaluates them as new CVEs are disclosed, so a component that is clean today but vulnerable next
-week surfaces without re-scanning. Upload the SBOM through the UI (*Projects* → your project →
-*Upload BOM*), or automate it from CI through the REST API:
+https://dependencytrack.org/[OWASP Dependency-Track] stores CycloneDX SBOMs and checks them again each time a
+new CVE is published. A component that is clean today and vulnerable next week shows up without a new scan.
+Upload the SBOM in the UI (*Projects* -> your project -> *Upload BOM*), or from CI with the REST API:
 
 [source,bash]
 ----
 curl -X POST "https://<dependency-track-host>/api/v1/bom" \
   -H "X-Api-Key: $DTRACK_API_KEY" \
   -F "projectName=apache-camel" \
-  -F "projectVersion=4.23.0" \
+  -F "projectVersion=4.24.0" \
   -F "autoCreate=true" \
   -F "bom=@camel-sbom.json"
 ----
 
-The `/api/v1/bom` endpoint expects `multipart/form-data`. Use `autoCreate=true` together with
-`projectName`/`projectVersion` to create the project on first upload, or target an existing one with
-`-F "project=<project-uuid>"` instead. See the
-https://docs.dependencytrack.org/usage/cicd/[Dependency-Track CI/CD guide] for the maintained
-GitHub Action, Jenkins plugin and CLI wrappers.
+The `/api/v1/bom` endpoint expects `multipart/form-data`. With `autoCreate=true`, `projectName` and
+`projectVersion`, the first upload creates the project. To upload to an existing project, use
+`-F "project=<project-uuid>"` instead. The
+https://docs.dependencytrack.org/usage/cicd/[Dependency-Track CI/CD guide] lists the GitHub Action, the Jenkins
+plugin and the CLI wrappers.
 
-Alongside each SBOM, Camel also publishes a CycloneDX VEX file (`camel-sbom.vex.json`). A
-https://cyclonedx.org/capabilities/vex/[VEX] (Vulnerability Exploitability eXchange) document records
-which known vulnerabilities in the dependency graph are *not* exploitable as Camel ships them, so
-tools such as Dependency-Track can apply it to suppress those findings and reduce false-positive
-noise.
+The source tree also has a CycloneDX VEX file, `camel-sbom/camel-sbom.vex.json`, next to the aggregate SBOM. A
+https://cyclonedx.org/capabilities/vex/[VEX] (Vulnerability Exploitability eXchange) document records which known
+vulnerabilities in the dependency graph are *not* exploitable in Camel. Tools such as Dependency-Track apply it to
+suppress those findings, so you see fewer false positives.

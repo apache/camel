@@ -1,40 +1,89 @@
 = Writing Components
 
-Apache Camel is designed to make it very easy to drop in new components
-whether they be routing components, transformers, transports etc. The
-idea of a component is to be a factory and manager of
-xref:endpoint.adoc[Endpoints].
+A component connects Camel to a system or a protocol. It is a factory of
+xref:endpoint.adoc[Endpoints]: Camel gives it a URI such as `foo:bar?size=10`, and the component creates the endpoint
+for it. The endpoint then creates the producers that send to the system and the consumers that receive from it.
 
-Here are the main steps to add a new component:
+Write your own component when no component of Camel talks to your system, or when you want to wrap an internal API
+so that routes use it with a URI. Look at the xref:components::index.adoc[list of components] first: there may
+already be one.
 
-* Write a POJO which implements the `Component` interface. The simplest approach is just to derive from `DefaultComponent`.
-* To support auto-discovery of your component, add a file of
-`META-INF/services/org/apache/camel/component/FOO` where FOO is the URI
-scheme for your component and any related endpoints created on the fly.
-This file should contain the information of the component class full name.
-For example if your component is implemented by the
-`com.example.CustomComponent` class, the file should contain the
-following line -- `class=com.example.CustomComponent`.
+TIP: To learn from existing code, start with a small component such as
+xref:components::log-component.adoc[Log] or xref:components::timer-component.adoc[Timer].
 
-Users can then either explicitly create your component, configure it and
-register it with a `CamelContext` or they can use a URI which auto-creates your component.
+== The parts of a component
 
-[NOTE]
-====
-It is recommended to bootstrap your initial component using xref:camel-maven-archetypes.adoc[Camel Maven Archetypes], as it will give you all the necessary bits to start developing your component with ease.
-You will need as well to make sure to have xref:camel-component-maven-plugin.adoc[Camel Component Maven Plugin] included in your component's `pom.xml` file, order to generate all the necessary metadata and Java files for your component.
-====
+[cols="1,1,3",options="header"]
+|===
+| Class | Extends | What it does
 
-== Writing Endpoints
+| Component
+| `DefaultComponent`
+| Creates the endpoints from their URIs, and holds the options and beans that all its endpoints share.
 
-When implementing an xref:endpoint.adoc[Endpoint] you typically may
-implement one or more of the following methods:
+| Endpoint
+| `DefaultEndpoint` or `ScheduledPollEndpoint`
+| Holds the options of one URI, and creates the producer and the consumer.
 
-* `createProducer` will create a producer for sending message exchanges to the endpoint
-* `createConsumer` implements the xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer]
-pattern for consuming message exchanges from the endpoint.
+| Consumer
+| `DefaultConsumer` or `ScheduledPollConsumer`
+| Starts a route: it creates an exchange for each message it receives.
 
-Typically, you just derive from `DefaultEndpoint`
+| Producer
+| `DefaultProducer`
+| Sends the message of an exchange to the external system and sets the reply.
+|===
+
+== Getting started
+
+The quickest way to a working component is the component archetype. It creates the four classes, a test, and a
+`pom.xml` that already uses the Camel Component Maven Plugin.
+
+. Generate the project with the `camel-archetype-component` of your Camel version (see
+xref:camel-maven-archetypes.adoc[Camel Maven Archetypes]). `name` is the prefix of the class names and `scheme` is the
+URI scheme:
++
+[source,bash]
+----
+mvn archetype:generate -B \
+    -DarchetypeGroupId=org.apache.camel.archetypes \
+    -DarchetypeArtifactId=camel-archetype-component \
+    -DarchetypeVersion=4.24.0 \
+    -DgroupId=com.example \
+    -DartifactId=camel-foo \
+    -Dversion=1.0.0-SNAPSHOT \
+    -Dname=Foo \
+    -Dscheme=foo
+----
+. Write the endpoint, the consumer and the producer, as the sections below show.
+. Annotate the options, see <<_annotating_the_options,Annotating the options>>.
+. Build with `mvn install`. The xref:camel-component-maven-plugin.adoc[Camel Component Maven Plugin] generates the
+metadata, the configurers and the service file of the component.
+. Test the component, see <<_testing_a_component,Testing a component>>.
+
+Users can then use the URI in a route, and Camel creates the component the first time it sees the scheme. They can
+also create the component themselves, configure it and add it to the `CamelContext`.
+
+=== How Camel finds your component
+
+Camel looks up the scheme of a URI in the registry first. If there is no bean of that name, it reads the file
+`META-INF/services/org/apache/camel/component/<scheme>` from the classpath. The file names the component class:
+
+[source,properties]
+----
+class=com.example.FooComponent
+----
+
+You do not write this file by hand. Annotate the component class with `@Component("foo")`
+(`org.apache.camel.spi.annotations.Component`), and the Camel Component Maven Plugin generates it.
+
+== Writing endpoints
+
+An xref:endpoint.adoc[Endpoint] usually extends `DefaultEndpoint` and implements one or both of these methods:
+
+* `createProducer` creates a producer that sends exchanges to the endpoint.
+* `createConsumer` creates a consumer that receives messages from the endpoint, as an
+xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer].
 
 === Writing a consumer
 
@@ -287,35 +336,15 @@ The component gets the bean in one of these ways:
 * With Spring and Spring Boot, Camel creates the component from its `META-INF/services` file through the Spring bean
   factory. So `@Autowired` works on a field of the component, but still not on the endpoint or the producer.
 
-== Annotating your Endpoint
+== Setting the options of an endpoint
 
-If you want to benefit from the automatic generation
-of metadata documentation for all the parameters on your endpoint as part of
-you need to xref:endpoint-annotations.adoc[annotate your Endpoint's parameters].
-This metadata allows tooling such as IDE plugins, the Camel CLI and others to better understand
-your custom component and provide code assistance.
+Camel sets the query parameters of the URI as options of the endpoint, through their setters, when it creates the
+endpoint. A component with the generated configurers sets them without reflection.
 
-So this means you add a `@UriEndpoint` annotation to your Endpoint class
-and then annotate each parameter you wish to be configured via the URI
-configuration mechanism with `@UriParam` (or `@UriParams` for nested
-configuration objects).
+To handle a parameter yourself, remove it from the parameter map. Camel checks that every parameter is used, and
+throws a `ResolveEndpointFailedException` that names the unknown ones.
 
-Refer to the xref:endpoint-annotations.adoc[Endpoint Annotations guide for details].
-
-
-== Options
-
-If your component has options you can let it have public getters/setters
-and Camel will automatically set the properties when the endpoint is
-created.
-
-If you however want to take the matter in your own hands, then
-you must remove the option from the given parameter list as Camel will
-validate that all options are used. If not Camel will throw a
-`ResolveEndpointFailedException` stating which options are unknown.
-
-The parameters are provided by Camel in the `createEndpoint` method from
-`DefaultComponent` class:
+Camel passes the parameters to the `createEndpoint` method of `DefaultComponent`:
 
 [source,java]
 ----
@@ -341,5 +370,190 @@ protected Endpoint createEndpoint(String uri, String remaining, Map<String, Obje
 }
 ----
 
-TIP: To learn how to build a custom component its recommended to take a look at any of the existing components
-from the source code. For a beginner component then look at the log or timer component.
+== Annotating the options
+
+Annotate the endpoint and its options, so that the Camel Component Maven Plugin can generate the metadata of the
+component. Tooling such as IDE plugins, the Camel CLI and the xref:camel-catalog.adoc[Camel Catalog] read this metadata
+to validate URIs and to offer code completion. The plugin also generates configurers from it, so that Camel sets the
+options without reflection.
+
+* `@UriEndpoint` on the endpoint class: the scheme, the title, the syntax of the URI, the category and the class of
+  the header constants (`headersClass`).
+* `@UriPath` on the options in the path of the URI, and `@UriParam` on the options in its query. Use `@UriParams` on
+  a nested configuration class.
+* `@Metadata` on the options of the component, and on the header constants.
+
+Each option needs a `description`:
+
+[source,java]
+----
+@UriParam(label = "producer", defaultValue = "10",
+          description = "The maximum number of messages to send in one batch.")
+private int batchSize = 10;
+----
+
+IMPORTANT: The `description` of `@UriParam`, `@UriPath` and `@Metadata` is the only source of the documentation of an
+option or a header. The plugin writes the Javadoc of the setter from it, and the build fails on an option that has
+only Javadoc. Do not edit the Javadoc of an option by hand: change the annotation and build again.
+
+See the xref:endpoint-annotations.adoc[Endpoint Annotations guide] for all the annotations and their attributes.
+
+=== Security flags
+
+Mark the options that matter for security, so that the xref:security-policy.adoc[security policy] of Camel can warn
+about them, or refuse to start, and tooling can mask them:
+
+[cols="1,3",options="header"]
+|===
+| Attribute | Use it on
+
+| `security = "secret"`
+| Passwords, tokens, API keys and other sensitive values. (`secret = true` is the older form, deprecated since 4.19.)
+
+| `security = "insecure:ssl"`
+| Flags that turn off the validation of TLS certificates or host names, such as `trustAllCertificates`.
+
+| `security = "insecure:serialization"`
+| Flags that turn on the deserialization of untrusted data, such as `allowJavaSerializedObject`.
+
+| `security = "insecure:dev"`
+| Features that are only safe during development.
+|===
+
+[source,java]
+----
+@UriParam(label = "security", security = "secret",
+          description = "The password to log in to the server.")
+private String password;
+----
+
+WARNING: An option that controls a security-relevant default must deny unless the user opts in: `false` by default
+for a flag such as `trustAllCertificates`, and no deserialization of untrusted data unless the user turns it on.
+Messages that reach a consumer come from untrusted senders. See the xref:security-model.adoc[Security Model] for the
+guidance for component authors.
+
+== Headers
+
+A component reads and writes message headers, for example to take the name of a file from the message, or to tell
+the route the offset of a Kafka record. Declare them as constants in a class of their own, such as `FooConstants`,
+and link that class from `@UriEndpoint(headersClass = FooConstants.class)`. Each constant has a `@Metadata`
+annotation, which the plugin turns into the documentation of the header:
+
+[source,java]
+----
+public final class FooConstants {
+
+    @Metadata(description = "The id of the message in the Foo system.", javaType = "String")
+    public static final String MESSAGE_ID = "CamelFooMessageId";
+}
+----
+
+The name of the header follows `"Camel" + ComponentName + Feature`, in PascalCase: `CamelKafkaTopic`,
+`CamelFileName`. Headers of an external protocol, such as the `Content-Type` of HTTP, keep the name of the protocol.
+The full rules are in the
+https://github.com/apache/camel/blob/main/design/headers.adoc[header naming design document].
+
+The prefix is a security boundary too. A component that copies headers between the Camel message and the message of
+a transport (HTTP, JMS, ...) filters them with a `HeaderFilterStrategy`. `DefaultHeaderFilterStrategy` drops the
+headers that start with `Camel` or `camel` in both directions, so an external sender cannot set the internal headers
+of a route. A header without the prefix is not filtered. See
+xref:component.adoc#_using_headerfilterstrategy_with_components[Using HeaderFilterStrategy with components].
+
+== Null annotations of the Camel API
+
+The packages of `camel-api` use the https://jspecify.dev/[JSpecify] annotations: they are `@NullMarked`, so a
+parameter or a return value is never `null` unless it has `@Nullable`. A tool such as NullAway can check your
+component against them. The dependency on `org.jspecify:jspecify` is optional: add it to your project to use the
+annotations in your own code.
+
+== Testing a component
+
+Test the component with routes, as users run it. The archetype creates a test that extends `CamelTestSupport` of
+xref:components:others:test-junit6.adoc[camel-test-junit6]. Name unit tests `*Test` and integration tests `*IT`. See
+xref:testing.adoc[Testing] for the test support of Camel.
+
+[cols="1,3",options="header"]
+|===
+| Tool | Use it to
+
+| xref:test-infra.adoc[Test Infra]
+| Run the external system in a container (brokers, databases, cloud emulators) for integration tests, with a JUnit
+extension such as `@RegisterExtension static KafkaService service = KafkaServiceFactory.createService();`.
+
+| xref:next@components:others:sanitizer.adoc[camel-sanitizer]
+| Check that your consumer, producer or `AsyncProcessor` keeps the contract of `AsyncProcessor`: each callback runs
+exactly once, and each commit of a consumer runs exactly once. A test fails with a report that names the step and
+the class.
+
+| xref:next@components:others:test-dst.adoc[camel-test-dst]
+| Find timing bugs of a consumer (commit, acknowledge, reconnect, suspend) with deterministic simulation tests: the
+real consumer runs on a seeded virtual-time scheduler, against a fake of the external system. Start with
+xref:next@components:others:test-dst.adoc#_writing_a_fake_world_a_guide_for_ai_agents_and_humans[Writing a fake world].
+|===
+
+xref:chaos-testing.adoc[Resilience and Chaos Testing] compares the sanitizer, chaos and DST, and lists the timeouts a
+component should document so that users notice a silent backend.
+
+NOTE: Tests of Camel run in parallel on busy CI machines. Do not use `Thread.sleep()`, fixed ports or shared
+directories. Wait with `MockEndpoint.assertIsSatisfied(context)` or with Awaitility and an explicit `atMost`.
+
+== Adding a component to Camel
+
+A component that you contribute to the Camel repository needs more than its classes. Read the
+xref:camel-core:contributing:index.adoc[contributing guide] first, and open a JIRA ticket for the new component.
+
+[cols="2,3,1",options="header"]
+|===
+| What | Where | Who
+
+| The module
+| `components/camel-foo/`, with `src/main/java`, `src/test/java` and `pom.xml`
+| You
+
+| The module list
+| `<module>` in the `pom.xml` of its parent folder, such as `components/pom.xml`
+| You
+
+| Components in a parent folder
+| A component inside `camel-aws`, `camel-azure`, `camel-ai`, ... is added to the `case` of its parent folder in
+`getComponentPath()` of `tooling/maven/camel-package-maven-plugin/.../MojoHelper.java`. Without it, the build does not
+pick up the component for the catalog and the docs.
+| You
+
+| Dependency management
+| `parent/pom.xml`, and `catalog/camel-allcomponents/pom.xml`
+| You
+
+| The doc page
+| `src/main/docs/foo-component.adoc`, with `:since:` and `:supportlevel: Preview`. The build fills in the header
+attributes and the tables of options and headers.
+| You, then the build
+
+| Generated metadata
+| `src/generated/`: the JSON descriptor, the configurers, the URI factory and the `META-INF/services` files
+| The build
+
+| Catalog
+| `catalog/camel-catalog/src/generated/`, by building `catalog/camel-catalog`
+| The build
+
+| Endpoint DSL and Component DSL
+| `dsl/camel-endpointdsl` and `dsl/camel-componentdsl`
+| The build
+
+| BOM
+| `bom/camel-bom/pom.xml`
+| The build
+
+| Doc symlink and navigation
+| A symlink to the doc page under `docs/components/modules/ROOT/pages/`, and the `nav.adoc` there, by building `docs`
+| The build
+
+| Tests
+| Unit tests, and integration tests with Test Infra
+| You
+|===
+
+Build the component without `-Dquickly`, so that the build formats the code and regenerates the files. Then build
+the catalog, the DSLs and the docs, and commit every generated file: CI fails on uncommitted changes.
+

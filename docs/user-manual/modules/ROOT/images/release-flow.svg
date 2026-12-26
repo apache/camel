@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="330" viewBox="0 0 880 330" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The release flow of Camel: build and stage the release, vote on the dev mailing list, and after the vote passes publish the release, the distribution, the camel-cli packages and the schemas. Camel Spring Boot follows the same steps after Camel</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="330" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Release flow</text>
+
+  <!-- phase 1: build and stage -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="56" width="300" height="214" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <rect x="24" y="56" width="300" height="5" rx="2" fill="#0066cc"/>
+  <circle cx="48" cy="86" r="13" fill="#0066cc"/>
+  <text x="48" y="91" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="70" y="91" font-size="14" font-weight="600" fill="#151515">Build and stage</text>
+  <g font-size="12" fill="#151515">
+    <text x="40" y="122">• sync the catalog, check licenses, dry run</text>
+    <text x="40" y="146">• <tspan font-family="'Red Hat Mono', Menlo, monospace" font-size="11" fill="#004080">release:prepare</tspan> and</text>
+    <text x="50" y="164"><tspan font-family="'Red Hat Mono', Menlo, monospace" font-size="11" fill="#004080">release:perform</tspan></text>
+    <text x="40" y="188">• stage the WinGet ZIP in dist/dev</text>
+    <text x="40" y="212">• close the Nexus staging repository</text>
+    <text x="40" y="236">• the same for Camel Spring Boot</text>
+  </g>
+
+  <line x1="324" y1="163" x2="358" y2="163" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- phase 2: vote -->
+  <g filter="url(#shadow)">
+    <rect x="360" y="96" width="160" height="134" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <rect x="360" y="96" width="160" height="5" rx="2" fill="#5e40be"/>
+  <circle cx="384" cy="126" r="13" fill="#5e40be"/>
+  <text x="384" y="131" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="406" y="131" font-size="14" font-weight="600" fill="#151515">Vote</text>
+  <text x="376" y="160" font-size="12" fill="#151515">on the dev list, with</text>
+  <text x="376" y="178" font-size="12" fill="#151515">the staging URLs and</text>
+  <text x="376" y="196" font-size="12" fill="#151515">the WinGet SHA-512</text>
+
+  <line x1="520" y1="163" x2="554" y2="163" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="537" y="152" font-size="10" fill="#6a6e73" text-anchor="middle">passed</text>
+
+  <!-- phase 3: publish -->
+  <g filter="url(#shadow)">
+    <rect x="556" y="56" width="300" height="214" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <rect x="556" y="56" width="300" height="5" rx="2" fill="#3e8635"/>
+  <circle cx="580" cy="86" r="13" fill="#3e8635"/>
+  <text x="580" y="91" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="602" y="91" font-size="14" font-weight="600" fill="#151515">Publish</text>
+  <g font-size="12" fill="#151515">
+    <text x="572" y="122">• release the Nexus repository</text>
+    <text x="572" y="146">• release the version in JIRA</text>
+    <text x="572" y="170">• copy the distribution, the SBOMs</text>
+    <text x="582" y="188">and the schemas</text>
+    <text x="572" y="212">• merge the release branch</text>
+    <text x="572" y="236">• publish the camel-cli packages</text>
+  </g>
+
+  <text x="440" y="300" font-size="12" fill="#6a6e73" text-anchor="middle">Then add the documentation of the new version to the website.</text>
+</svg>

@@ -1,19 +1,48 @@
 = Release Guide
 
-This guide covers how to create and announce a Camel release. Instructions on updating the website to include the new documentation version are xref:release-guide-website.adoc[here].
+This guide is for the release manager: it covers how to create and publish a release of Camel and of Camel Spring Boot.
+To add the documentation of the new version to the website, see xref:release-guide-website.adoc[Updating the website
+after a release].
+
+image::release-flow.svg[The release flow: build and stage the release (catalog sync, license check, dry run, release:prepare and release:perform, the WinGet ZIP in dist/dev, close the Nexus staging repository, the same for Camel Spring Boot), vote on the dev list, and after the vote passes publish it (release the Nexus repository and the JIRA version, copy the distribution, SBOMs and schemas, merge the release branch, publish the camel-cli packages)]
+
+The release has these phases:
+
+[cols="1,3",options="header"]
+|===
+| Phase | Steps
+
+| Once per release manager
+| <<ReleaseGuide-Prequisites,Prerequisites>>, <<ReleaseGuide-GPG,GPG setup>>, <<ReleaseGuide-MavenSetup,Maven setup>>
+
+| Build and stage
+| <<ReleaseGuide-CreatingTheRelease-Camel,Creating the release>>, then
+<<ReleaseGuide-CreatingTheRelease-Camel-spring-boot,the same for camel-spring-boot>>
+
+| After the vote passes
+| <<ReleaseGuide-PublishingTheRelease-Camel,Publishing the release>>,
+<<ReleaseGuide-PublishingCamelCli,publishing the camel-cli packages>>, <<Publish-xsd-schemas,publishing the schemas>>
+
+| Optional, later
+| <<Tagging-examples,Tagging the examples>>
+
+| New LTS line only
+| <<ReleaseGuide-CreatingNewLTSBranch,Creating a new LTS branch>>
+|===
 
 [[ReleaseGuide-Prequisites]]
 == Prerequisites
 
 To prepare or perform a release, you *must be* at least an Apache Camel committer.
 
-* The artifacts for each and every release must be *signed*.
-* Your public key must be added to the KEYS file.
-* Your public key should also be cross-signed by other Apache committers (this can be done at key signing parties at
-ApacheCon, for instance).
-* Make sure you have the correct maven configuration in `~/.m2/settings.xml`.
-* You may want to get familiar with the release settings in the parent Apache POM.
-* Make sure you are using the expected supported Java version.
+* The artifacts of every release must be *signed*.
+* Your public key must be in the `KEYS` file.
+* Your public key should also be cross-signed by other Apache committers (for example at a key signing party at
+ApacheCon).
+* Your `~/.m2/settings.xml` must have the Maven configuration below.
+* It helps to know the release settings of the parent Apache POM.
+* Use JDK 25 or newer. The `release` profile enforces it, so that the multi-release jars get all their layers
+(`java-21` and `java-25`).
 * The `-Prelease` Maven profile cross-compiles the native `camel-x64.exe` and `camel-arm64.exe`
 Windows bootstraps using the `x86_64-w64-mingw32-clang` and `aarch64-w64-mingw32-clang` compilers
 from https://github.com/mstorsjo/llvm-mingw/releases/tag/20260616[llvm-mingw 20260616]. For a
@@ -26,9 +55,11 @@ the Jenkins agents is required.
 [[ReleaseGuide-GPG]]
 == GPG setup
 
-NOTE: this step is required and is the same whether you're releasing the main Camel project or any of the subproject (eg, camel-k, camel-quarkus, ...).
+NOTE: This step is required, and it is the same whether you release the main Camel project or a subproject (such as
+camel-k or camel-quarkus).
 
-Here some quick notes about how to configure the GPG key (this will be required just once, typically the first time you do a release). If you're on a Linux distribution, you should have `gpg` binary available: try with `gpg --version`.
+You set up the GPG key once, typically before your first release. Check that the `gpg` binary is available with
+`gpg --version`.
 
 === Create a new GPG key
 
@@ -37,27 +68,32 @@ Here some quick notes about how to configure the GPG key (this will be required 
 gpg --full-gen-key
 ----
 
-This command will prompt a series of requests you'll need to fill. Have a look at the procedure described in https://cwiki.apache.org/confluence/display/PEGASUS/Configure+GPG+key[another Apache project page] for more details.
+The command asks a series of questions. See the procedure on
+https://cwiki.apache.org/confluence/display/PEGASUS/Configure+GPG+key[another Apache project page] for details.
 
-Once you have created your key, it is convenient you add it to the `KEYS` file in root Camel github repository. IMPORTANT: always export the GPG key to the main project, even if the release concerns a Camel subproject.
+Then add your key to the `KEYS` file in the root folder of the Camel repository.
+
+IMPORTANT: Always add the GPG key to the `KEYS` file of the main Camel project, even when you release a Camel
+subproject.
 
 [source,bash]
 ----
-gpg --list-sigs "pcongiusti@apache.org" >> KEYS && gpg --armor --export "pcongiusti@apache.org" >> KEYS
+gpg --list-sigs "you@apache.org" >> KEYS && gpg --armor --export "you@apache.org" >> KEYS
 ----
 
-In order to verify you haven't introduced any change which is breaking the integrity of the file, you need to make sure that an import is working correctly. To validate that you need to run:
+To check that you did not break the file, make sure that an import works:
 
 [source,bash]
 ----
 gpg --import-options show-only --verbose --import --dry-run KEYS
 ----
 
-Check that all the keys are listed. Just check that the latest entry you've added is listed and that will be enough. At this stage you should commit the change and provide a PR to the project with the changes done in the KEYS file.
+Check that the key you added is listed. Then commit the change and open a pull request with the new `KEYS` file.
 
 === Sync GPG keys
 
-Every time there is a change in the source GPG keys on the main project you need to synchronize with the dist Camel project, in order to correctly provide the KEYS file to the expected location. You need to use `svn` tool and authenticate with your Apache credentials. Once it's done you can proceed like the following:
+Each time the `KEYS` file of the main project changes, copy it to the Camel dist repository, which publishes it.
+Use `svn` with your Apache credentials:
 
 [source,bash]
 ----
@@ -67,11 +103,12 @@ cp /path/to/repo/camel/KEYS . # replace the path with your main project reposito
 svn commit -m "Add GPG key for Your Name"
 ----
 
-The change will be applied to the `dist` repository and after a few minutes will be synchronized with the https://downloads.apache.org/camel/ public repository which is the one we use to provide the GPG KEYS. After every change in this file it would be convenient to send a short email to dev@camel.apache.org to let everybody know about the new addition.
+After a few minutes, the change shows up on https://downloads.apache.org/camel/, where users get the `KEYS` file.
+After each change, send a short email to dev@camel.apache.org to let everybody know.
 
 === Promote the GPG key publicly
 
-You also need to recover your fingerprint and copy to the https://id.apache.org account:
+Copy the fingerprint of your key to your https://id.apache.org account:
 
 [source,bash]
 ----
@@ -79,11 +116,11 @@ $ gpg --fingerprint
 
 pub   rsa4096 2023-05-26 [SC]
       xyzz accc brrr dsad 1234  1234 1234 1234 1234 1234    <-- This is the fingerprint!
-uid           [ultimate] Pasquale Congiusti (gpg key) <pcongiusti@apache.org>
+uid           [ultimate] Your Name (gpg key) <you@apache.org>
 sub   rsa4096 2023-05-26 [E]
 ----
 
-Once this step is over, you will need to send your GPG key to certain serves used later when verifying the signed pushed artifacts:
+Then send your key to the key servers, which are used later to verify the signed artifacts:
 
 [source,bash]
 ----
@@ -91,7 +128,7 @@ $ gpg -k
 
 pub   rsa4096 2023-05-26 [SC]
       1234123412341234123412341132132131312123            <-- This is the key you need!
-uid           [ultimate] Pasquale Congiusti (gpg key) <pcongiusti@apache.org>
+uid           [ultimate] Your Name (gpg key) <you@apache.org>
 sub   rsa4096 2023-05-26 [E]
 
 gpg --keyserver hkp://keyserver.ubuntu.com --send-keys 1234123412341234123412341132132131312123
@@ -102,19 +139,19 @@ Now you can proceed with the release.
 
 [[ReleaseGuide-MavenSetup]]
 == Maven Setup
-Before you deploy anything to the https://repository.apache.org[Apache Nexus repository] using Maven, you should
-configure your `~/.m2/settings.xml` file so that the file permissions of the deployed artifacts are group-writable.
-If you do not do this, other developers will not be able to overwrite your SNAPSHOT releases with newer versions.
+Before you deploy anything to the https://repository.apache.org[Apache Nexus repository] with Maven, configure your
+`~/.m2/settings.xml` so that the deployed artifacts are group-writable. Otherwise, other developers cannot overwrite
+your SNAPSHOT releases with newer versions.
 
-The settings follow the guidelines used by the Maven project. Please pay particular attention to the
-http://maven.apache.org/guides/mini/guide-encryption.html[password encryption recommendations].
+The settings follow the guidelines of the Maven project. Pay attention to the
+https://maven.apache.org/guides/mini/guide-encryption.html[password encryption recommendations].
 
 [source,xml]
 ----
 <settings>
   ...
   <servers>
-    <!-- Per http://maven.apache.org/developers/committer-settings.html -->
+    <!-- Per https://maven.apache.org/developers/committer-settings.html -->
 
     <!-- To publish a snapshot of some part of Maven -->
     <server>
@@ -163,7 +200,8 @@ http://maven.apache.org/guides/mini/guide-encryption.html[password encryption re
 [[ReleaseGuide-CreatingNewLTSBranch]]
 == Creating a New LTS Branch
 
-When creating a new LTS release branch (e.g., `camel-4.22.x`), the following additional steps are required beyond the normal branch creation:
+When you create a new LTS release branch (for example `camel-4.22.x`), take these steps in addition to creating
+the branch:
 
 . Add branch protection in `.asf.yaml` (on the `main` branch):
 +
@@ -180,7 +218,7 @@ github:
     camel-4.22.x: {}   # <-- add new LTS branch here
 ----
 +
-NOTE: `.asf.yaml` does not support wildcard patterns — each branch must be listed explicitly.
+NOTE: `.asf.yaml` does not support wildcard patterns: each branch must be listed explicitly.
 Only the `.asf.yaml` on the default branch (`main`) is used for repository-level settings like branch protection.
 
 . Remove branch protection for EOL branches:
@@ -190,12 +228,12 @@ When an LTS branch reaches end of life, remove it from the `protected_branches` 
 [[ReleaseGuide-CreatingTheRelease-Camel]]
 == Creating the Release
 
-Complete the following steps to create a new Camel release:
+Take these steps to create a new Camel release:
 
-. Grab the latest source from Git, checkout the target branch (`BRANCH_NAME`) to build from, and create a release branch off of that branch:
+. Get the latest source from Git, check out the branch to build from (`BRANCH_NAME`), and create a release branch from
+it:
 
-
-  $ git clone https://git-wip-us.apache.org/repos/asf/camel.git
+  $ git clone https://gitbox.apache.org/repos/asf/camel.git
   $ cd camel
   $ git checkout BRANCH_NAME
   $ git checkout -b release/NEW-VERSION
@@ -221,9 +259,8 @@ Complete the following steps to create a new Camel release:
   grep -e ' !?????' target/rat.txt
 
 
-*  The latter command will provide a list of all files without valid license headers.
-  Ideally this list is empty, otherwise fix the issues by adding valid license headers and rerun the above commands before
-  proceeding with the next step.
+* The second command lists all files without a valid license header.
+  The list should be empty. Otherwise, add valid license headers and run the commands again before you go on.
 
 . Do a release dry run to check for problems:
 
@@ -233,20 +270,19 @@ Complete the following steps to create a new Camel release:
 
 * The release plugin will prompt for a release version, an SCM tag and the next release version.
 
-*  Use a three digit release version of the form: `MAJOR.MINOR.PATCH`, e.g. `3.0.0`.
+* Use a three-digit release version of the form `MAJOR.MINOR.PATCH`, for example `4.25.0`.
 
-*  For the tag use a string of the form: `camel-MAJOR.MINOR.PATCH`, e.g. `camel-3.0.0`.
+* For the tag, use `camel-MAJOR.MINOR.PATCH`, for example `camel-4.25.0`.
 
-*  For the next version increase the patch version and append `-SNAPSHOT`, e.g. `3.0.1-SNAPSHOT`.
+* For the next version, increase the patch version and append `-SNAPSHOT`, for example `4.25.1-SNAPSHOT`.
 
-* Make sure to check the generated signature files:
-
+* Check the generated signature files:
 
   $ gpg --verify core/target/core-4.25.0-SNAPSHOT.pom.asc
   gpg: assuming signed data in 'core/target/core-4.25.0-SNAPSHOT.pom'
   gpg: Signature made Thu 08 Jan 2026 10:07:47 AM CET
   gpg:                using EDDSA key D5A8412A12BFEBD9C7362CD8CED552456D5000FB
-  gpg: Good signature from "Aurélien Pupier <apupier@apache.org>" [ultimate]
+  gpg: Good signature from "Your Name <you@apache.org>" [ultimate]
 
 
 . Prepare the release:
@@ -263,17 +299,17 @@ Complete the following steps to create a new Camel release:
   $ ./mvnw release:prepare -Prelease
 
 
-*  This command will:
-.. Set the release version, build and tag it.
-.. Bump all POMs to the next development SNAPSHOT version.
-.. Run an additional `install` pass (the `completionGoals`) to regenerate all
+* This command:
+.. Sets the release version, builds and tags it.
+.. Bumps all POMs to the next development SNAPSHOT version.
+.. Runs an additional `install` pass (the `completionGoals`) to regenerate all
    `src/generated/` metadata files (JSON descriptors, configurer sources,
    endpoint-dsl, etc.) that embed the project version.
-.. Commit the regenerated files together with the SNAPSHOT version POMs in a
+.. Commits the regenerated files together with the SNAPSHOT version POMs in a
    single "prepare for next development iteration" commit.
 +
-The regeneration step eliminates the manual "refresh PR" that was previously
-required after every release to bring `src/generated/` up to date (CAMEL-23376).
+Thanks to the regeneration step, no manual "refresh" pull request is needed after the release to bring
+`src/generated/` up to date (CAMEL-23376).
 
 . Perform the release and publish to the Apache staging repository:
 
@@ -300,69 +336,60 @@ a superseded one (each RC directory carries its own self-consistent `.sha512` an
 
 . Close the Apache staging repository:
 
-* Login to https://repository.apache.org using your Apache LDAP credentials.
-Click on "Staging Repositories". Then select "org.apache.camel-xxx" in the list of repositories, where xxx represents
-your username and ip.
-Click "Close" on the toolbar above.
-This will close the repository from future deployments and make it available for others to view.
-If you are staging multiple releases together, skip this step until you have staged everything.
-Enter the name and version of the artifact being released in the "Description" field and then click "Close".
-This will make it easier to identify it later.
+* Log in to https://repository.apache.org with your Apache LDAP credentials.
+Click *Staging Repositories*, and select `org.apache.camel-xxx` in the list, where `xxx` is your user name and IP.
+Click *Close* in the toolbar.
+This closes the repository to further deployments and makes it available for others to view.
+If you stage several releases together, skip this step until you have staged everything.
+Enter the name and version of the release in the *Description* field, then click *Close*, so that you can find it
+later.
 
-. Verify staged artifacts:
+. Verify the staged artifacts:
 
-* If you click on your repository, a tree view will appear below.
-You can then browse the contents to ensure the artifacts are as you expect them.
-Pay particular attention to the existence of *.asc (signature) files.
-If you don't like the content of the repository, right-click your repository and choose "Drop".
-You can then roll back your release and repeat the process.
-Note the repository URL, you will need this in your vote email.
+* Click your repository to see its content in a tree view below.
+Check that the artifacts are as you expect, and in particular that the `*.asc` (signature) files are there.
+If something is wrong, right-click your repository and choose *Drop*. Then roll back your release and repeat the
+process.
+Note the repository URL: you need it in your vote email.
 
 [[ReleaseGuide-CreatingTheRelease-Camel-spring-boot]]
 == Creating the Release for camel-spring-boot
 
-Complete the following steps to create a new Camel-spring-boot release:
+Release camel-spring-boot after Camel, with the same version. Take these steps:
 
-. Grab the latest source from Git and checkout the target branch (`BRANCH_NAME`) to build from:
+. Get the latest source from Git and check out the branch to build from (`BRANCH_NAME`):
 
-  $ git clone https://git-wip-us.apache.org/repos/asf/camel-spring-boot.git
-  $ cd camel
+  $ git clone https://gitbox.apache.org/repos/asf/camel-spring-boot.git
+  $ cd camel-spring-boot
   $ git checkout BRANCH_NAME
 
-. From Camel 3.3.0 ahead, the camel-spring-boot project uses camel-dependencies as parent.
-You'll need to set the version here https://github.com/apache/camel-spring-boot/blob/master/pom.xml#L26
-To the version released from the main Camel repository as the first step.
+. camel-spring-boot uses `camel-dependencies` as its parent. In the root
+https://github.com/apache/camel-spring-boot/blob/main/pom.xml[pom.xml], set the version of that parent to the
+version you just released from the main Camel repository.
 
 . Perform a license check with http://creadur.apache.org/rat/apache-rat-plugin[Apache Rat]:
 
   ./mvnw -e org.apache.rat:apache-rat-plugin:check
   grep -e ' !?????' target/rat.txt
 
-*  The latter command will provide a list of all files without valid license headers.
-  Ideally this list is empty, otherwise fix the issues by adding valid license headers and rerun the above commands before
-  proceeding with the next step.
+* The second command lists all files without a valid license header.
+  The list should be empty. Otherwise, add valid license headers and run the commands again before you go on.
 
-. You already have built the main camel repo for releasing, so you already have a final version in your local repository.
-Change the camel-version property in https://github.com/apache/camel-spring-boot/blob/master/pom.xml accordingly and commit.
+. You built the main Camel repository for the release, so the released version is in your local Maven repository.
+Set the `camel-version` property in the root `pom.xml` to it, and commit.
 
 . Do a release dry run to check for problems:
 
   ./mvnw release:prepare -DdryRun -Prelease
 
- * The release plugin will prompt for a release version, an SCM tag and the next release version.
+* The release plugin asks for a release version, an SCM tag and the next development version, as for Camel.
 
-*  Use a three digit release version of the form: `MAJOR.MINOR.PATCH`, e.g. `3.0.0`.
+* Check the generated signature files:
 
-*  For the tag use a string of the form: `camel-MAJOR.MINOR.PATCH`, e.g. `camel-3.0.0`.
-
-*  For the next version increase the patch version and append `-SNAPSHOT`, e.g. `3.0.1-SNAPSHOT`.
-
-* Make sure to check the generated signature files:
-
-  $ gpg core/camel-spring-boot/target/camel-spring-boot-3.0.0-SNAPSHOT.jar.asc
-  gpg: assuming signed data in `core/camel-spring-boot/target/camel-spring-boot-3.0.0-SNAPSHOT.jar'
-  gpg: Signature made Sat 06 Apr 2019 03:58:01 AM PDT using RSA key ID 5942C049
-  gpg: Good signature from "Gregor Zurowski <gzurowski@apache.org>"
+  $ gpg --verify core/camel-spring-boot/target/camel-spring-boot-4.25.0-SNAPSHOT.jar.asc
+  gpg: assuming signed data in 'core/camel-spring-boot/target/camel-spring-boot-4.25.0-SNAPSHOT.jar'
+  gpg: Signature made ...
+  gpg: Good signature from "Your Name <you@apache.org>"
 
 . Prepare the release:
 
@@ -374,7 +401,7 @@ Change the camel-version property in https://github.com/apache/camel-spring-boot
 
   $ ./mvnw release:prepare -Prelease
 
-*  This command will create the tag and update all pom files with the given version number.
+* This command creates the tag and updates all POM files with the given version.
 
 . Perform the release and publish to the Apache staging repository:
 
@@ -382,48 +409,30 @@ Change the camel-version property in https://github.com/apache/camel-spring-boot
 
 . Close the Apache staging repository:
 
-* Login to https://repository.apache.org using your Apache LDAP credentials.
-Click on "Staging Repositories". Then select "org.apache.camel-xxx" in the list of repositories, where xxx represents
-your username and ip.
-Click "Close" on the tool bar above.
-This will close the repository from future deployments and make it available for others to view.
-If you are staging multiple releases together, skip this step until you have staged everything.
-Enter the name and version of the artifact being released in the "Description" field and then click "Close".
-This will make it easier to identify it later.
+* As for Camel, close the staging repository in https://repository.apache.org, with the name and version of the
+release in the *Description* field.
 
-. Verify staged artifacts:
+. Verify the staged artifacts, as for Camel, and note the repository URL for your vote email.
 
-* If you click on your repository, a tree view will appear below.
-You can then browse the contents to ensure the artifacts are as you expect them.
-Pay particular attention to the existence of *.asc (signature) files.
-If you don't like the content of the repository, right-click your repository and choose "Drop".
-You can then roll back your release and repeat the process.
-Note the repository URL, you will need this in your vote email.
+. When the vote has passed:
 
-. Once the release has been voted
-
-* Login to https://repository.apache.org using your Apache LDAP credentials.
-Click on "Staging Repositories". Then select "org.apache.camel-xxx" in the list of repositories, where xxx represents
-your username and ip.
-Click "Release" on the tool bar above.
-This will release the artifacts.
+* Log in to https://repository.apache.org, click *Staging Repositories*, select your `org.apache.camel-xxx`
+repository and click *Release* in the toolbar. This releases the artifacts.
 
 [[ReleaseGuide-PublishingTheRelease-Camel]]
 == Publishing the Release
 
-. Once the release has been voted:
+. When the vote has passed:
 
-* Login to https://repository.apache.org using your Apache LDAP credentials.
-Click on "Staging Repositories". Then select "org.apache.camel-xxx" in the list of repositories, where xxx represents
-your username and IP.
-Click "Release" on the tool bar above.
-This will release the artifacts.
+* Log in to https://repository.apache.org with your Apache LDAP credentials.
+Click *Staging Repositories*, and select `org.apache.camel-xxx` in the list, where `xxx` is your user name and IP.
+Click *Release* in the toolbar. This releases the artifacts.
 
 . Perform a release in JIRA:
 
 * Release the version in JIRA: https://issues.apache.org/jira/plugins/servlet/project-config/CAMEL/versions
 
-. Copy distribution to Apache website:
+. Copy the distribution to the Apache dist repository:
 
   cd ${CAMEL_ROOT_DIR}/etc/scripts
   ./release-distro.sh <Camel version> <temp-directory> <WinGet candidate number> <WinGet SHA-512>
@@ -445,21 +454,25 @@ approved local ZIP.
   svn rm https://dist.apache.org/repos/dist/dev/camel/apache-camel/<Camel version>-rc<WinGet candidate number> \
     -m "Remove promoted Apache Camel <Camel version> WinGet candidate"
 
-. Copy SBOMs to Apache website:
+. Copy the SBOMs to the Apache dist repository. The script downloads the CycloneDX SBOMs of the release from Nexus,
+signs them, and imports them as `apache-camel-<version>-sbom.json` and `.xml`:
 
   cd ${CAMEL_ROOT_DIR}/etc/scripts
   ./release-sbom.sh <Camel version>
 
-. Remove the old distribution version from the Apache website:
+. Remove the old distribution version from the Apache dist repository:
 
   svn rm https://dist.apache.org/repos/dist/release/camel/apache-camel/OLD_CAMEL_VERSION -m "Removed the old release"
 
-. Upload the new schema files (and the manual):
+. Copy the new schema files to the website (see <<Publish-xsd-schemas,Publish the schemas>>):
 
   cd ${CAMEL_ROOT_DIR}/etc/scripts
   ./release-website.sh <Camel version>
 
-. Merge the release branch back into the corresponding base branch (e.g., merge `release/3.2.0` into `camel-3.2.x`)
+* The script clones `camel-website` into a temporary folder and copies the schemas into it. Then review, commit and
+push the changes with the commands it prints.
+
+. Merge the release branch back into its base branch (for example, merge `release/4.22.3` into `camel-4.22.x`):
 
   git checkout BASE_BRANCH
   git pull
@@ -474,10 +487,9 @@ approved local ZIP.
 [[ReleaseGuide-PublishingCamelCli]]
 == Publishing camel-cli packages
 
-Once the `camel-launcher` binary artifacts (`camel-launcher-<version>-bin.tar.gz` / `.zip`) have
-been built and staged, `camel-publish.sh` drives the JReleaser-based publish to the camel-cli
-package destinations. It is a single resumable orchestrator, not something invoked destination by
-destination.
+When the binary artifacts of `camel-launcher` (`camel-launcher-<version>-bin.tar.gz` and `.zip`) are built and
+staged, `camel-publish.sh` publishes the camel-cli packages with JReleaser. It is one script that you can resume; you do
+not run it once per destination.
 
   cd ${CAMEL_ROOT_DIR}/dsl/camel-jbang/camel-launcher/src/jreleaser/bin
   ./camel-publish.sh <Camel version> --channel stable|lts [--lts-line X.Y]
@@ -489,97 +501,77 @@ Homebrew formula (`apache-camel@X.Y`); `--channel stable` targets the unversione
 `CHOCO_API_KEY`.
 * The `homebrew-core` and `winget-pkgs` destinations push to your own fork, not upstream. Fork
 both repositories first (`gh repo fork homebrew/homebrew-core --clone=false` and
-`gh repo fork microsoft/winget-pkgs --clone=false`) and make sure the `FORK_REMOTE`/
-`CAMEL_PUB_FORK_REMOTE` git remote used by the script is configured before running it.
+`gh repo fork microsoft/winget-pkgs --clone=false`), and configure the `FORK_REMOTE` or
+`CAMEL_PUB_FORK_REMOTE` git remote that the script uses before you run it.
 
-The script publishes to destinations in this order: JReleaser package → Homebrew tap → Camel
-website → WinGet → Scoop → SDKMAN → Chocolatey. `--channel lts` skips Scoop and SDKMAN (no
-versioned Scoop manifest, and SDKMAN only tracks the latest stable release).
+The script publishes to the destinations in this order:
 
-Progress is recorded in `target/jreleaser/publish-state.json`; re-running the same command after a
-partial failure resumes from the first incomplete destination instead of repeating completed ones.
-The script never merges the PRs it opens against `homebrew-core` or `winget-pkgs` — merge timing
-for those is up to each project's own maintainers.
+[cols="1,1,2",options="header"]
+|===
+| Order | Destination | With `--channel lts`
+
+| 1 | JReleaser package | Yes
+| 2 | Homebrew tap | Yes
+| 3 | Camel website | Yes
+| 4 | WinGet | Yes
+| 5 | Scoop | Skipped: there is no versioned Scoop manifest
+| 6 | SDKMAN | Skipped: SDKMAN only tracks the latest stable release
+| 7 | Chocolatey | Yes
+|===
+
+TIP: The script records its progress in `target/jreleaser/publish-state.json`. After a partial failure, run the same
+command again: it resumes from the first destination that did not complete.
+
+The script never merges the pull requests it opens against `homebrew-core` or `winget-pkgs`: when to merge them is up
+to the maintainers of those projects.
 
 [[Publish-xsd-schemas]]
 == Publish xsd schemas
 
-* On https://github.com/apache/camel-website/tree/main/static/schema the xsd related to cxf,spring-security and spring
-must be pushed to make them available to end users.
+* The XSDs of Spring XML, CXF, Spring Security and XML IO must be pushed to
+https://github.com/apache/camel-website/tree/main/static/schema to make them available to users.
 * The YAML DSL JSON Schemas (`camelYamlDsl-<version>.json` and `camelYamlDsl-canonical-<version>.json`) must be pushed
 to https://github.com/apache/camel-website/tree/main/static/schema/yaml-dsl in the same commit: llms.txt links the schemas
 of the latest and LTS releases from there.
-* `etc/scripts/release-website.sh` (see above) copies all of them into a camel-website checkout, in the folders they are published from.
+* `etc/scripts/release-website.sh` (see above) copies all of them into a camel-website checkout, in the folders they
+are published from.
 
 [[Tagging-examples]]
 == Tagging examples
 
-These steps are optional, and they could be done later too.
+These steps are optional, and you can do them later.
 
-Once the release train (camel and camel-spring-boot) has been voted and published, there are some additional steps needed for the camel examples.
+When the release train (Camel and Camel Spring Boot) has been voted and published, tag the examples. The steps are
+the same for both repositories:
 
-. Camel-examples
+[cols="1,2",options="header"]
+|===
+| Repository | Version to update in the root `pom.xml`
 
-* On https://github.com/apache/camel-examples in the examples/pom.xml file, the following steps are necessary:
+| https://github.com/apache/camel-examples[camel-examples]
+| The version of the `camel-dependencies` parent, and the Camel version properties
 
-* Update the camel-dependencies version to the version coming from the release-train
+| https://github.com/apache/camel-spring-boot-examples[camel-spring-boot-examples]
+| The version of the Camel Spring Boot parent, and the `camel-version` property
+|===
 
-* Update the `camel.version` properties to the version coming from the release-train
-
-* To be sure everything is fine, run:
+. Set the versions in the root `pom.xml` to the released version.
+. Check that everything builds:
 
   $ ./mvnw clean install
 
-* Commit
+. Commit, push, and tag (use `camel-examples-$version` or `camel-spring-boot-examples-$version` as the tag):
 
   $ git commit -a
-  $ git push origin master (or the branch related to the release, eg. camel-3.4.x)
+  $ git push origin main   # or the branch of the release, for example camel-4.22.x
   $ git tag -a camel-examples-$version -m "$version"
   $ git push origin camel-examples-$version
 
-* Now we pushed the tag, and we need to advance the version of the examples
+. Advance the versions in the root `pom.xml` to the next version, and replace the old version in the other files
+of the repository:
 
-* Update the camel-dependencies version to the next version
+  $ find . -type f -not -path './.git/*' -exec sed -i "s/${oldVersion}/${newVersion}/g" {} +
 
-* Update the `camel.version` properties to the next version
-
-* Run the following command to advance the version in the examples
-
-  $ find . -type f -exec sed -i 's/$oldVersion/$newVersion/g' {} +
-
-* To be sure everything is fine, run:
-
-  $ ./mvnw clean install
-
-. Camel-spring-boot-examples
-
-* On https://github.com/apache/camel-spring-boot-examples in the examples/pom.xml file the following steps are necessary:
-
-* Update the camel-dependencies version to the version coming from the release-train
-
-* Update the `camel.version` properties to the version coming from the release-train
-
-* To be sure everything is fine, run:
-
-  $ ./mvnw clean install
-
-* Commit
-
-  $ git commit -a
-  $ git push origin master (or the branch related to the release, eg. camel-3.4.x)
-  $ git tag -a camel-spring-boot-examples-$version -m "$version"
-  $ git push origin camel-spring-boot-examples-$version
-
-* Now we pushed the tag, and we need to advance the version of the examples
-
-* Update the camel-dependencies version to the next version
-
-* Update the `camel.version` properties to the next version
-
-* Run the following command to advance the version in the examples
-
-  $ find . -type f -exec sed -i 's/$oldVersion/$newVersion/g' {} +
-
-* To be sure everything is fine, run:
+. Check that everything builds again:
 
   $ ./mvnw clean install
