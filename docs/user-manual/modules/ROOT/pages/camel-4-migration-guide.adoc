@@ -3,9 +3,9 @@
 This document is intended to help you migrate your Apache Camel applications
 from version 3.20 or higher to 4.0. If you are upgrading from an older Camel 3.x release,
 such as 3.14, then make sure to read the individual xref:camel-3x-upgrade-guide.adoc[Camel 3.x Upgrade Guide]
-to upgrade to the 3.20 release, prior to upgrade to Camel 4.
+to upgrade to the 3.20 release, before you upgrade to Camel 4.
 
-IMPORTANT: If you are upgrading Camel 4.x to 4.y then use the
+IMPORTANT: If you are upgrading from Camel 4.x to 4.y, use the
 xref:camel-4x-upgrade-guide.adoc[Camel 4.x Upgrade Guide].
 
 == Java versions
@@ -82,11 +82,11 @@ this. Run the routes in one CamelContext, or connect the applications with a mes
 
 == Logging
 
-Camel 4 has upgraded logging facade API `slf4j-api` from 1.7 to 2.0.
+Camel 4 has upgraded the logging facade API `slf4j-api` from 1.7 to 2.0.
 
 == JUnit 4
 
-All the `camel-test` modules that were JUnit 4.x based has been removed. All test modules now use JUnit 5.
+All the `camel-test` modules that were based on JUnit 4.x have been removed. All test modules now use JUnit 5.
 
 == API Changes
 
@@ -108,8 +108,7 @@ All the `camel-test` modules that were JUnit 4.x based has been removed. All tes
 | Removed   | `configure` from the interface `org.apache.camel.main.Listener` |
 | Removed   | `getExtension` from the interface `CamelContext` | Use `getCamelContextExtension` instead. For example `ManagedCamelContext managed = context.getCamelContextExtension().getContextPlugin(ManagedCamelContext.class);`
 | Moved   | Moved `org.apache.camel.support.IntrospectionSupport` to `camel-core-engine` for internal use only | End users should use `org.apache.camel.spi.BeanIntrospection` instead.
-| Moved   | Exchange failure handling status has moved from being a property defined as `ExchangePropertyKey.FAILURE_HANDLED` to a member of the ExtendedExchange, accessible via `isFailureHandled()`method.
- |
+| Moved   | Exchange failure handling status has moved from being a property defined as `ExchangePropertyKey.FAILURE_HANDLED` to a member of the ExtendedExchange, accessible via the `isFailureHandled()` method. |
 | Replaced   | Replaced `adapt()` from `org.apache.camel.CamelContext` with `getCamelContextExtension` |
 | Replaced   | Replaced `adapt()` from `org.apache.camel.ExtendedExchange` with `getExchangeExtension` |
 | Added   | Added `position` method to `org.apache.camel.StreamCache` |
@@ -117,23 +116,22 @@ All the `camel-test` modules that were JUnit 4.x based has been removed. All tes
 | Decoupled   | Decoupled the `org.apache.camel.ExtendedExchange` from the `org.apache.camel.Exchange`. |
 | Changed   | The type for `dumpRoutes` on `CamelContext` has changed from `boolean` to `String` to allow specifying either xml or yaml. |
 | Changed   | The `org.apache.camel.health.HealthCheck` method `isLiveness` is now default `false` instead of `true`. |
-| Added   | Added `position` method to `org.apache.camel.StreamCache` |
 | Added   | The `org.apache.camel.support.EventNotifierSupport` abstract class now implements `CamelContextAware`. |
 |===
 
-TIP: The `org.apache.camel.support.PluginHelper` gives easy access to various extensions and context plugins, that
-was available previously in Camel v3 directly from `CamelContext`.
+TIP: The `org.apache.camel.support.PluginHelper` gives easy access to the extensions and context plugins that
+were available directly from `CamelContext` in Camel 3.
 
-NOTE: You can get access to the advanced APIs in `CamelContext` known as `ExtendedCamelContext` via `context.getCamelContextExtension()`.
+NOTE: You can access the advanced APIs of `CamelContext`, known as `ExtendedCamelContext`, via `context.getCamelContextExtension()`.
 
-To get hold of `ManagedCamelContext` then you should use the following way:
+To get hold of `ManagedCamelContext`, use the following:
 
 [source,java]
 ----
 ManagedCamelContext managed = camelContext.getCamelContextExtension().getContextPlugin(ManagedCamelContext.class);
 ----
 
-This can be done by many other advanced Camel features such as `RoutesLoader` or `ModelToXMLDumper`:
+The same works for many other advanced Camel features, such as `RoutesLoader` or `ModelToXMLDumper`:
 
 [source,java]
 ----
@@ -157,19 +155,19 @@ The `adapt()` calls of Camel 3 map to Camel 4 as follows:
 
 == EIP Changes
 
-Removed `lang` attribute for the `<description>` on every EIPs.
+The `lang` attribute of `<description>` has been removed from all EIPs.
 
-The `InOnly` and `InOut` EIPs has been removed.
-Instead, use `SetExchangePattern` or `To` where you can specify exchange pattern to use.
+The `InOnly` and `InOut` EIPs have been removed.
+Instead, use `SetExchangePattern`, or `To` where you can specify the exchange pattern to use.
 
 === Poll Enrich EIP
 
-The polled endpoint URI is now stored as property on the `Exchange` (with key `CamelToEndpoint`) like all other EIPs.
-Before the URI was stored as a message header.
+The polled endpoint URI is now stored as a property on the `Exchange` (with key `CamelToEndpoint`), like all other EIPs.
+Before, the URI was stored as a message header.
 
 == CircuitBreaker EIP
 
-The following options in `camel-resilience4j` was mistakenly not defined as attributes:
+The following options in `camel-resilience4j` were mistakenly not defined as attributes:
 
 |===
 | *Option*
@@ -182,7 +180,7 @@ The following options in `camel-resilience4j` was mistakenly not defined as attr
 | timeoutCancelRunningFuture
 |===
 
-These options were not exposed in YAML DSL, and in XML DSL you need to migrate from:
+These options were not exposed in the YAML DSL, and in the XML DSL you need to migrate from:
 
 [source,xml]
 ----
@@ -208,14 +206,14 @@ To use attributes instead:
 
 == XML DSL
 
-The `<description>` to set a description on a route or node, has been changed from an element to an attribute.
+The `<description>` that sets a description on a route or node has been changed from an element to an attribute.
 
 Before:
 
 [source,xml]
 ----
 <route id="myRoute">
-  <description>Something that this route do</description>
+  <description>Something that this route does</description>
   <from uri="kafka:cheese"/>
   ...
 </route>
@@ -225,7 +223,7 @@ After:
 
 [source,xml]
 ----
-<route id="myRoute" description="Something that this route do">
+<route id="myRoute" description="Something that this route does">
   <from uri="kafka:cheese"/>
   ...
 </route>
@@ -237,24 +235,24 @@ The `String` -> `java.io.File` converter has been removed.
 
 == Tracing
 
-The xref:tracer.adoc[Tracer] and xref:backlog-tracer.adoc[Backlog Tracer] no longer includes internal tracing events
-from routes that was created by Rest DSL or route templates or Kamelets. You can turn this on, by setting
+The xref:tracer.adoc[Tracer] and xref:backlog-tracer.adoc[Backlog Tracer] no longer include internal tracing events
+from routes that were created by Rest DSL, route templates or Kamelets. You can turn this on by setting
 `traceTemplates=true` in the tracer.
 
 The xref:backlog-tracer.adoc[Backlog Tracer] has been enhanced and _fixed_ to trace message headers (also streaming types).
-This means that previously headers of type `InputStream` was not traced before, but is now included. This could mean that
-the header stream is positioned at the end, and logging the header afterward may appear as the header value is empty.
+This means that headers of type `InputStream`, which were not traced before, are now included. This could mean that
+the header stream is positioned at the end, and logging the header afterward may show an empty value.
 
 == UseOriginalMessage / UseOriginalBody
 
 When `useOriginalMessage` or `useOriginalBody` is enabled in `OnException`, `OnCompletion` or error handlers,
 then the original message body is defensively copied and if possible converted to `StreamCache` to ensure
-the body can be re-read when accessed. Previously the original body was not converted to `StreamCache` which
-could lead to the body not able to be read or the stream has been closed.
+the body can be re-read when accessed. Previously the original body was not converted to `StreamCache`, which
+could lead to a body that could not be read, or a stream that was already closed.
 
 == Camel Health
 
-Health checks are now by default only readiness checks out of the box.
+Health checks are now readiness checks only, by default.
 
 Camel provides the `CamelContextCheck` as both readiness and liveness checks, so there is at least
 one of each out of the box.
@@ -266,13 +264,13 @@ Only consumer-based health checks are enabled by default.
 The option `camel.health.components-enabled` has been renamed to `camel.health.producers-enabled`.
 
 Some components, in particular AWS, also provide health checks for producers. In Camel 3.x
-these health checks did not work properly and has been disabled in the source.
-To continue this behaviour in Camel 4, then producer-based health checks are disabled.
+these health checks did not work properly and have been disabled in the source.
+To continue this behavior in Camel 4, producer-based health checks are disabled.
 
-Notice that `camel-kafka` comes with producer based health-check that worked in Camel 3,
-and therefore this change in Camel 4, means that this health-check is disabled.
+Notice that `camel-kafka` comes with a producer-based health check that worked in Camel 3,
+and therefore this change in Camel 4 means that this health check is disabled.
 
-You *MUST* enable producer health-checks globally, such as in `application.properties`:
+You *MUST* enable producer health checks globally, such as in `application.properties`:
 
 [source,properties]
 ----
@@ -281,16 +279,16 @@ camel.health.producers-enabled = true
 
 == JMX
 
-Camel now also include MBeans for `doCatch` and `doFinally` in the tree of processor MBeans.
+Camel now also includes MBeans for `doCatch` and `doFinally` in the tree of processor MBeans.
 
-The `ManagedChoiceMBean` have renamed `choiceStatistics` to `extendedInformation`.
-The `ManagedFailoverLoadBalancerMBean` have renamed `exceptionStatistics` to `extendedInformation`.
+The `ManagedChoiceMBean` has renamed `choiceStatistics` to `extendedInformation`.
+The `ManagedFailoverLoadBalancerMBean` has renamed `exceptionStatistics` to `extendedInformation`.
 
-The `CamelContextMBean` and `CamelRouteMBean` has removed method `dumpRouteAsXml(boolean resolvePlaceholders, boolean resolveDelegateEndpoints)`.
+The `CamelContextMBean` and `CamelRouteMBean` have removed the method `dumpRouteAsXml(boolean resolvePlaceholders, boolean resolveDelegateEndpoints)`.
 
 == YAML DSL
 
-The backwards compatible mode Camel 3.14 or older, which allowed to have _steps_ as child to _route_ has been removed.
+The backwards compatible mode for Camel 3.14 or older, which allowed _steps_ as a child of _route_, has been removed.
 
 The old syntax:
 
@@ -316,12 +314,12 @@ should be changed to:
 
 == Backlog Tracing
 
-The option `backlogTracing=true` now automatic enabled the tracer on startup. The previous behavior
-was _surprisingly_ that the tracer was only made available, and had to be manually enabled afterward.
-The old behavior can be archived by setting `backlogTracingStandby=true`.
+The option `backlogTracing=true` now automatically enables the tracer on startup. The previous behavior
+was _surprisingly_ that the tracer was only made available, and had to be enabled manually afterward.
+The old behavior can be achieved by setting `backlogTracingStandby=true`.
 
-Move the following class from `org.apache.camel.api.management.mbean.BacklogTracerEventMessage` in `camel-management-api` JAR
-to `org.apache.camel.spi.BacklogTracerEventMessage` in `camel-api` JAR.
+The class `org.apache.camel.api.management.mbean.BacklogTracerEventMessage` in the `camel-management-api` JAR has moved
+to `org.apache.camel.spi.BacklogTracerEventMessage` in the `camel-api` JAR.
 
 The `org.apache.camel.impl.debugger.DefaultBacklogTracerEventMessage` has been refactored into an interface `org.apache.camel.spi.BacklogTracerEventMessage`
 with some additional details about traced messages. For example Camel now captures a _first_ and _last_ trace
@@ -343,7 +341,7 @@ default that works out of the box with Spring Boot and Quarkus.
 === Category
 
 The number of enums for `org.apache.camel.Category` has been reduced from 83 to 37, which means custom components
-that are using removed values need to choose one of the remainder values. We have done this to consolidate
+that are using removed values need to choose one of the remaining values. We have done this to consolidate
 the number of categories of components in the Camel community.
 
 === camel-openapi-rest-dsl-generator
@@ -357,7 +355,7 @@ This means the feed object is changed from `org.apache.abdera.model.Feed` to `co
 
 === camel-azure-cosmosdb
 
-The `itemPartitionKey` has been updated. It's now a String a not a PartitionKey anymore. More details in CAMEL-19222.
+The `itemPartitionKey` has been updated. It is now a `String` and no longer a `PartitionKey`. More details in CAMEL-19222.
 
 === camel-bean
 
@@ -375,12 +373,12 @@ This also applies to Java types such as String, int, etc.:
 
 === camel-box
 
-Upgraded from Box Java SDK v2 to v4, which have some method signature changes.
+Upgraded from Box Java SDK v2 to v4, which has some method signature changes.
 The method to get a file thumbnail is no longer available.
 
 === camel-caffeine
 
-The `keyType` parameter has been removed. The Key for the cache will now be only `String` type. More information in CAMEL-18877.
+The `keyType` parameter has been removed. The key of the cache is now always of type `String`. More information in CAMEL-18877.
 
 === camel-fhir
 
@@ -389,42 +387,42 @@ The underlying `hapi-fhir` library has been upgraded from 4.2.0 to 6.2.4. Only t
 === camel-google
 
 The API-based components `camel-google-drive`, `camel-google-calendar`, `camel-google-sheets` and `camel-google-mail`
-has been upgraded from Google Java SDK v1 to v2 and to latest API revisions. The `camel-google-drive` and `camel-google-sheets`
-have some API methods changes, but the others are identical as before.
+have been upgraded from Google Java SDK v1 to v2 and to the latest API revisions. The `camel-google-drive` and `camel-google-sheets`
+components have some API method changes, but the others are the same as before.
 
 === camel-http
 
 The component has been upgraded to use Apache HttpComponents v5 which has an impact on how the underlying client is configured. There are 4 different
-timeouts (`connectionRequestTimeout`, `connectTimeout`, `soTimeout` and `responseTimeout`) instead of initially 3
-(`connectionRequestTimeout`, `connectTimeout` and `socketTimeout`) and the default value of some of them has changed so please refer to the documentation
+timeouts (`connectionRequestTimeout`, `connectTimeout`, `soTimeout` and `responseTimeout`) instead of 3
+(`connectionRequestTimeout`, `connectTimeout` and `socketTimeout`), and the default value of some of them has changed, so refer to the documentation
 for more details.
 
-Please note that the `socketTimeout` has been removed from the possible configuration parameters of `HttpClient`, use `responseTimeout` instead.
+Note that `socketTimeout` has been removed from the possible configuration parameters of `HttpClient`, use `responseTimeout` instead.
 
-Finally, the option `soTimeout` along with any parameters included into `SocketConfig`, need to be prefixed by `httpConnection.`,
-the rest of the parameters including those defined into `HttpClientBuilder` and `RequestConfig` still need to be prefixed by `httpClient.` like before.
+Finally, the option `soTimeout`, along with any parameters of `SocketConfig`, need to be prefixed by `httpConnection.`.
+The rest of the parameters, including those defined in `HttpClientBuilder` and `RequestConfig`, still need to be prefixed by `httpClient.` like before.
 
 === camel-http-common
 
 The API in `org.apache.camel.http.common.HttpBinding` has changed slightly to be more reusable.
-The `parseBody` method now takes in `HttpServletRequest` as input parameter. And all `HttpMessage`
-has been changed to generic `Message` types.
+The `parseBody` method now takes `HttpServletRequest` as input parameter, and all `HttpMessage` types
+have been changed to the generic `Message` type.
 
 === camel-kubernetes
 
 The `io.fabric8:kubernetes-client` library has been upgraded and some deprecated API usage has been removed. Operations previously prefixed with `replace` are now prefixed with `update`.
 
-For example `replaceConfigMap` is now `updateConfigMap`, `replacePod` is now `updatePod` etc. The corresponding 
+For example `replaceConfigMap` is now `updateConfigMap`, `replacePod` is now `updatePod` etc. The corresponding
 constants in class `KubernetesOperations` are also renamed. `REPLACE_CONFIGMAP_OPERATION` is now `UPDATE_CONFIGMAP_OPERATION`, `REPLACE_POD_OPERATION` is now `UPDATE_POD_OPERATION` etc.
 
 === camel-web3j
 
 The `camel-web3j` has upgraded the `web3j` JAR from 3.x to 5.0 which has many API changes, and so
-some previous API calls are no long provided.
+some previous API calls are no longer provided.
 
 === camel-main
 
-The following constants has been moved from `BaseMainSupport` / `Main` to `MainConstants`:
+The following constants have been moved from `BaseMainSupport` / `Main` to `MainConstants`:
 
 |===
 | Old Name | New Name
@@ -437,14 +435,15 @@ The following constants has been moved from `BaseMainSupport` / `Main` to `MainC
 
 === camel-micrometer
 
-The metrics has been renamed to follow Micrometer naming convention https://micrometer.io/docs/concepts#_naming_meters[Naming Meters].
+The metrics have been renamed to follow the Micrometer naming convention https://docs.micrometer.io/micrometer/reference/concepts/naming.html[Naming Meters].
 
 |===
 | Old Name | New Name
 | CamelExchangeEventNotifier | camel.exchange.event.notifier
 | CamelExchangesFailed | camel.exchanges.failed
 | CamelExchangesFailuresHandled | camel.exchanges.failures.handled
-| CamelExchangesInflight | camel.exchanges.external.redeliveries
+| CamelExchangesExternalRedeliveries | camel.exchanges.external.redeliveries
+| CamelExchangesInflight | camel.exchanges.inflight
 | CamelExchangesSucceeded | camel.exchanges.succeeded
 | CamelExchangesTotal | camel.exchanges.total
 | CamelMessageHistory | camel.message.history
@@ -458,11 +457,11 @@ The metrics has been renamed to follow Micrometer naming convention https://micr
 
 The command `camel dependencies` has been renamed to `camel dependency`.
 
-In Camel JBang the `-dir` parameter for `init` and `run` goal has been renamed to require 2 dashes `--dir` like all the other options.
+The `-dir` option of `camel init` and `camel run` has been renamed to `--dir`, with two dashes like all the other options.
 
-The `camel stop` command will now by default stop all running integrations (the option `--all` has been removed).
+The `camel stop` command now stops all running integrations by default (the option `--all` has been removed).
 
-The _Placeholders substitutes_ is changed to use `#name` instead of `$name` syntax.
+The _placeholder substitutes_ now use the `#name` syntax instead of `$name`.
 
 === camel-jpa
 
@@ -480,7 +479,7 @@ The related spring-boot starter components have been modified to use the new ret
 
 === camel-optaplanner
 
-The `camel-optaplanner` component has been change to use `SolverManager`. If you were using `SoverManager` in Camel 3, you don't need anymore the boolean useSolverManager in the Route.
+The `camel-optaplanner` component has been changed to use `SolverManager`. If you were using `SolverManager` in Camel 3, you no longer need the boolean `useSolverManager` in the route.
 Deprecated `ProblemFactChange` has been replaced by `ProblemChange`.
 
 The new URI path is:
@@ -499,7 +498,7 @@ You can pass the OptaPlanner SolverManager in 2 ways:
 
 When running `camel-optaplanner` on Spring Boot or Quarkus, it is preferable to use the Spring Boot or Quarkus way of creating the SolverManager.
 
-It is possible to migrate legacy Camel OptaPlanner Routes, by putting the XML config file, as show in the code below. Camel OptaPlanner will handle creating the SolverManager for those legacy Routes:
+It is possible to migrate legacy Camel OptaPlanner routes by setting the XML config file, as shown in the code below. Camel OptaPlanner will handle creating the SolverManager for those legacy routes:
 
 ._Java-only: legacy OptaPlanner route with XML config file_
 [source,java]
@@ -512,19 +511,19 @@ Solver Daemon solutions should be migrated to use SolverManager.
 
 === camel-platform-http-vertx
 
-If the route or consumer is suspended, then http status 503 is now returned instead of 404.
+If the route or consumer is suspended, then HTTP status 503 is now returned instead of 404.
 
 === camel-salesforce
 
-Property names of blob fields on generated DTOs no longer have 'Url' affixed. E.g., the `ContentVersionUrl` property is now just `ContentVersion`.
+Property names of blob fields on generated DTOs no longer have `Url` appended. For example, the `ContentVersionUrl` property is now just `ContentVersion`.
 
 === camel-slack
 
-The default delay (on Slack consumer) is changed from 0.5s to 10s to avoid being rate limited to often by Slack.
+The default delay (on Slack consumer) is changed from 0.5s to 10s to avoid being rate limited too often by Slack.
 
 === camel-spring-rabbitmq
 
-The option `replyTimeout` in `camel-spring-rabbitmq` has been fixed and the default value from 5 to 30 seconds
+The option `replyTimeout` in `camel-spring-rabbitmq` has been fixed, and its default value has changed from 5 to 30 seconds
 (this is the default used by Spring).
 
 === camel-rabbitmq to camel-spring-rabbitmq
@@ -568,21 +567,21 @@ with Camel on Spring Boot, then include the `camel-spring-boot-xml-starter` depe
 
 === Graceful Shutdown
 
-Apache Camel shutdowns a bit later during Spring Boot shutdown. This allows Spring Boot graceful shutdown
+Apache Camel shuts down a bit later during Spring Boot shutdown. This allows Spring Boot graceful shutdown
 to complete first (stopping Spring Boot HTTP server gracefully),
-and then afterward Camel is doing its own xref:graceful-shutdown.adoc[].
+and then Camel does its own xref:graceful-shutdown.adoc[].
 
 Technically `camel-spring` has changed `getPhase()` from returning `Integer.MAX_VALUE` to
 `Integer.MAX_VALUE - 2049`. This gives room for Spring Boot services to shut down first.
 
 === camel-micrometer-starter
 
-The `uri` tags are now static instead of dynamic (by default), as potential too many tags generated due to URI with dynamic values.
+The `uri` tags are now static instead of dynamic (by default), as URIs with dynamic values could generate too many tags.
 This can be enabled again by setting `camel.metrics.uriTagDynamic=true`.
 
 === camel-platform-http-starter
 
-The `platform-http-starter` has been changed from using `camel-servlet` to use Spring HTTP server directly.
+The `platform-http-starter` has been changed from using `camel-servlet` to using the Spring HTTP server directly.
 Therefore, all the HTTP endpoints are no longer prefixed with the servlet context-path (default is `camel`).
 
 For example:
@@ -594,12 +593,12 @@ from("platform-http:myservice")
   .to("...")
 ----
 
-Then calling _myservice_ would before require to include the context-path, such as `http://localhost:8080/camel/myservice`.
+Before, calling _myservice_ required the context-path, such as `http://localhost:8080/camel/myservice`.
 Now the context-path is not in use, and the endpoint can be called with `http://localhost:8080/myservice`.
 
 NOTE: The `platform-http-starter` can also be used with Rest DSL.
 
-If the route or consumer is suspended, then http status 503 is now returned instead of 404.
+If the route or consumer is suspended, then HTTP status 503 is now returned instead of 404.
 
 === camel-twitter
 
@@ -610,7 +609,7 @@ The component was updated to use Twitter4j version 4.1.2, which https://twitter4
 
 === camel-file
 
-The `readLock=changed` with using `readLockMinAge` has been restored to same behaviour as 3.x.
+The `readLock=changed` with `readLockMinAge` has been restored to the same behavior as in 3.x.
 
 For example, using `readLockMinAge=5s` would pick up files that are older than 5 seconds from startup time.
 If you have many existing files on startup that are old, then Camel will now again be fast,
@@ -621,17 +620,19 @@ and pick up these files immediately.
 
 === camel-aws2-sns
 
-The `queueUrl` parameter has been replaced by the `queueArn` parameter
+The `queueUrl` parameter has been replaced by the `queueArn` parameter.
 
-For Example before
+For example, before:
 
+[source,java]
 ----
 from("direct:start")
   .to("aws2-sns://mytopic?subject=mySubject&autoCreateTopic=true&subscribeSNStoSQS=true&queueUrl=https://xxxx")
 ----
 
-Should be changed to
+should be changed to:
 
+[source,java]
 ----
 from("direct:start")
   .to("aws2-sns://mytopic?subject=mySubject&autoCreateTopic=true&subscribeSNStoSQS=true&queueArn=arn:aws:sqs:xxxxx")
