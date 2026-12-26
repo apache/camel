@@ -103,6 +103,9 @@ class AuthoringToolsTest {
             assertTrue(ToolRegistry.findTool(reading).isReadOnly(), reading);
         }
         assertTrue(ToolRegistry.findTool("camel_control").isDestructive());
+        // a write replaces the whole file, an edit only the text it was given to find
+        assertTrue(ToolRegistry.findTool("camel_write_file").isDestructive());
+        assertFalse(ToolRegistry.findTool("camel_edit_file").isDestructive());
         // the core subset is what a local model gets: find turns a product or protocol into a component, the first
         // question of most tasks (CAMEL-24760); starting an integration is the TUI's own run form there
         assertTrue(ToolRegistry.findTool("camel_catalog_find").isCore(), "a local model asks for mqtt, not paho-mqtt5");
