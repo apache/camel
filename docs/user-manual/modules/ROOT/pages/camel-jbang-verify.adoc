@@ -99,7 +99,7 @@ The report says what it read and what it assumed:
 You can give several files, or a directory, which is read with the Java, XML and YAML files in it, as the runtime of
 the project runs them. Left out are the build output (`target`, `build`, `out`, `bin` and `node_modules` next to a
 `pom.xml` or Gradle build, but never below `src`, where they may be packages; in a folder without a build, such as a
-JBang folder, they are read),
+folder of files for `camel run`, they are read),
 `src/test`, hidden directories and files, and the configuration of the logging frameworks by its usual names
 (`log4j2.properties`, `log4j2.xml`, `log4j2-test.xml`, `log4j.properties`, `logback.xml`, `logback-test.xml`,
 `logback-spring.xml`, `logging.properties` and the like). Symbolic links are followed, and a file reached by two paths

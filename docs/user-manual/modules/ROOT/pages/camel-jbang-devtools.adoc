@@ -229,11 +229,12 @@ Camel route files can run as terminal scripts with pipes and filters.
 NOTE: Each execution starts a JVM, so this is best suited for tasks that benefit
 from Camel's connectors — sending or receiving data from external systems.
 
-Add the following shebang line at the top of the file:
+Add the following line at the top of the file. The shell runs it with the `camel` command of the Camel CLI on your
+`PATH`, while Java sees a comment:
 
 [source,text]
 ----
-///usr/bin/env jbang --quiet camel@apache/camel script "$0" "$@" ; exit $?
+///usr/bin/env camel script "$0" "$@" ; exit $?
 
 import org.apache.camel.builder.RouteBuilder;
 
@@ -279,8 +280,21 @@ Use `stream:in?readLine=false` for raw mode.
 
 == Editing code in an IDE
 
-Use `jbang edit` to set up a project with resolved dependencies for IDEA, VSCode, or Eclipse.
-Declare dependencies with https://www.jbang.dev/documentation/jbang/latest/dependencies.html[JBang `//DEPS` comments] in Java source files:
+To work on an integration in IDEA, VS Code or Eclipse, with code completion of the Camel classes, export it to a Maven
+project and open the project in your IDE (see xref:camel-jbang-projects.adoc[Export to Maven]):
+
+[source,bash]
+----
+$ camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --directory=../myproject
+----
+
+To edit a Camel file in the terminal, with suggestions and diagnostics, use `camel edit` (provided by the `edit` plugin).
+
+=== Using JBang
+
+If you use https://www.jbang.dev/[JBang], `jbang edit` sets up a project with the dependencies of a Java source file
+for your IDE. Declare the dependencies with
+https://www.jbang.dev/documentation/jbang/latest/dependencies.html[JBang `//DEPS` comments] in the Java source file:
 
 TIP: In YAML DSL, use `\#//DEPS` (YAML comment prefix).
 
@@ -292,7 +306,7 @@ Example `foo.java`:
 
 [source,java]
 ----
-//DEPS org.apache.camel:camel-bom:4.3.0@pom
+//DEPS org.apache.camel:camel-bom:4.24.0@pom
 //DEPS org.apache.camel:camel-endpointdsl
 //DEPS org.apache.camel:camel-http
 //DEPS org.apache.camel:camel-stream
@@ -334,23 +348,10 @@ Open in your IDE:
 $ jbang edit -b foo.java
 ----
 
-TIP: Use `camel dependency update foo.java` to keep `//DEPS` in sync with the components you actually use.
-
 == Updating dependencies
 
-Automatically insert or update JBang `//DEPS` lines in a Java source file:
-
-[source,bash]
-----
-$ camel dependency update foo.java
-----
-
-TIP: Use `--clean` to regenerate the dependency list from scratch.
-
-=== Maven projects
-
-The same command works on Maven projects — it scans routes for new Camel components
-and adds the corresponding dependencies to `pom.xml`:
+In a Maven project, `camel dependency update` scans the routes for new Camel components and adds the corresponding
+dependencies to `pom.xml`:
 
 [source,bash]
 ----
@@ -359,6 +360,18 @@ $ camel dependency update pom.xml
 
 NOTE: Only adding dependencies is supported (removal is manual).
 Only production code in `src/main` is scanned.
+
+=== JBang //DEPS lines
+
+The same command inserts or updates the JBang `//DEPS` lines of a Java source file, so they match the components you
+use:
+
+[source,bash]
+----
+$ camel dependency update foo.java
+----
+
+TIP: Use `--clean` to regenerate the dependency list from scratch.
 
 == Configuring JDBC DataSources
 

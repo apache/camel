@@ -133,8 +133,8 @@ Each recipe describes:
 - `exampleRoute`: the primary route snippet, including its DSL and source
 - `transportVariants` (optional): named transport-specific alternatives, each with its own component and YAML route snippet
 - `pitfalls`: limitations and operational considerations
-- `examples`: links to JBang examples, with repository, path, URL, coverage, and explanatory note
-- `exampleAvailability`: an explanation used when no suitable JBang example is available
+- `examples`: links to examples of the Camel CLI, with repository, path, URL, coverage, and explanatory note
+- `exampleAvailability`: an explanation used when no suitable example of the Camel CLI is available
 - `referenceDocs` (optional): version-neutral component or EIP names that can be resolved with
   `camel_catalog_doc` against the selected catalog version
 

@@ -13,7 +13,7 @@ image::images/route-diagram-sample.png[Foo Camel Route Diagram]
 
 == Generating Route Diagrams with Camel CLI
 
-You can generate route diagrams with JBang such:
+You can generate route diagrams with the Camel CLI:
 
 [source,bash]
 ----
