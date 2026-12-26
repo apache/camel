@@ -7201,7 +7201,7 @@ Usage: camel trace [-h] [--action=<action>] [--sort=<sort>] [--json]
                     [--show-exchange-variables] [--show-attachments]
                     [--show-headers] [--show-body] [--show-exception]
                     [--logging-color] [--compact] [--latest] [--mask] [--pretty]
-                    [<name>]
+                    [--save=<save>] [--route=<route>] [--count=<count>] [<name>]
 
 Options:
   -h, --help                Display this help and exit
@@ -7273,15 +7273,28 @@ Options:
                             necessary until complete and exit)
       --mask                Whether to mask endpoint URIs to avoid printing
                             sensitive information such as password or access
-                            keys
+                            keys, and with --save the values of sensitive
+                            headers
       --pretty              Pretty print message body when using JSon or XML
                             format
+      --save=<save>         Save the messages that entered the route of --route,
+                            as the tracer traced them, as a folder that camel
+                            cmd send --body=file:<folder> sends again: 001.json
+                            (or .xml, .txt) with the body and 001.properties
+                            with the headers. The messages may hold personal
+                            data and secrets: use --mask, and do not commit the
+                            folder
+      --route=<route>       The id of the route whose input messages --save
+                            saves
+      --count=<count>       The most messages --save saves
+                            Default: 20
   <name>                    Name or pid of running Camel integration. (default
                             selects all)
 
 Examples:
   camel trace hello
   camel trace *
+  camel trace hello --save=feeds/orders --route=orders --count=20 --mask
 
 == camel transform --help
 Transform message or Camel routes (use transform --help to see sub commands)

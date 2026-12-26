@@ -1110,6 +1110,38 @@ The `--show-...` options choose what is shown of each message, such as `--show-h
 `--show-exchange-properties`; they are the same for `camel debug`, `camel cmd send` and `camel cmd receive` (see
 xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]).
 
+=== Saving the messages of a route
+
+`--save` writes the messages that entered a route, as the tracer traced them, to a folder that `camel cmd send` sends
+again. Use the folder to replay real messages after a change, or to feed a chaos experiment with messages of the real
+shape:
+
+[source,bash]
+----
+camel trace md-shop --save=feeds/orders --route=orders --count=20 --mask
+Saved 3 messages of route orders in feeds/orders
+Send them again: camel cmd send md-shop --endpoint=orders --body=file:feeds/orders
+WARN: The messages may hold personal data and secrets: do not commit feeds/orders (--mask hid the values of sensitive headers, not the data in a body)
+----
+
+The folder has a file per message, in the order they came: `001.json` (or `.xml`, or `.txt` for any other body) with
+the body, and `001.properties` with its headers. The headers of Camel (`Camel*`) are left out, as they would change what
+a send does. `--mask` replaces the values of sensitive headers, such as `Authorization` or an API key, with `xxxxxx`.
+
+* `--save` takes the messages traced so far, and with `--follow` (the default in a terminal) waits for more, until
+`--count` messages (default 20) are saved, `--duration` ends, or you press Enter. Tracing must be started first.
+* The folder must not hold messages already, so two recordings do not mix.
+* A message whose body the tracer did not keep in full is not saved, and the command says why: a body longer than
+`camel.trace.bodyMaxChars` (32768 by default) is cut, and a stream or a file is not read unless
+`camel.trace.bodyIncludeStreams` or `camel.trace.bodyIncludeFiles` is set.
+* An exchange that enters the route twice, such as a loop back over `direct`, is saved once, as it came in the first
+time.
+
+The messages are real data: they may hold personal data and secrets. Keep the folder out of version control, or check
+and edit the files before you commit them.
+
+A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
+
 === OpenTelemetry spans
 
 When OpenTelemetry tracing is enabled, view collected spans:

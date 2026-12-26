@@ -353,6 +353,21 @@ camel run * --stub=remote --chaos
 camel cmd send --endpoint=kafka:refunds --body=file:samples/refund.json
 ----
 
+Messages of the real shape make a better feed than a made-up sample. `camel trace --save` records the messages that
+entered a route as a folder (a file per message, its headers in a `.properties` file beside it), which a send or the
+feed of an experiment takes as `--body=file:<folder>`:
+
+[source,bash]
+----
+camel trace --action=start
+camel trace --save=feeds/refunds --route=refunds --count=20 --mask
+camel cmd chaos-experiment --hypothesis='a failed refund is read again' \
+    --rule='route=refunds error rate=every:5 expect=refunds:failed<=0 within=30s' \
+    --feed=refunds --body=file:feeds/refunds/ --interval=200ms
+----
+
+The recorded messages may hold personal data and secrets: keep the folder out of version control.
+
 The rules match a stub by its URI (`endpoint=kafka:orders`, `route=refunds`), and chaos counts a stub as the component
 it stands in for:
 
