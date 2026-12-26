@@ -52,7 +52,7 @@ public class ExampleTools {
     public JsonObject camel_catalog_examples(
             @ToolArg(description = ToolRegistry.EXAMPLE_FILTER_DESC, required = false) String filter,
             @ToolArg(description = ToolRegistry.EXAMPLE_LEVEL_DESC, required = false) String level,
-            @ToolArg(description = "Maximum number of examples to return (default: 50)",
+            @ToolArg(description = "Maximum number of examples to return (default: all)",
                      required = false) Integer limit) {
         return call("list_examples", args("filter", filter, "level", level, "limit", limit));
     }

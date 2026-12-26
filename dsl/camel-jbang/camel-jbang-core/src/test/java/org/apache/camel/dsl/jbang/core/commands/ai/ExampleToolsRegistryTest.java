@@ -110,6 +110,24 @@ class ExampleToolsRegistryTest {
     }
 
     @Test
+    void withoutArgumentsListsEveryExample() throws Exception {
+        int all = rawCatalog().size();
+
+        Object result = ToolRegistry.execute("list_examples", new ToolContext(), Map.of());
+        JsonObject answer = (JsonObject) Jsoner.deserialize(result.toString());
+
+        // the whole ladder, also when there are more examples than a default limit would allow
+        assertThat(answer.getInteger("total")).isEqualTo(all);
+        assertThat(answer.getInteger("count")).isEqualTo(all);
+        assertThat(answer.<List<JsonObject>> getCollection("examples")).hasSize(all);
+
+        Object limited = ToolRegistry.execute("list_examples", new ToolContext(), Map.of("limit", "3"));
+        JsonObject three = (JsonObject) Jsoner.deserialize(limited.toString());
+        assertThat(three.getInteger("count")).isEqualTo(3);
+        assertThat(three.getInteger("total")).isEqualTo(all);
+    }
+
+    @Test
     void anUnknownExampleListsTheClosestNames() {
         // the group of 4.22 (beginner), a typo, and a name that is nowhere near an example
         assertThatThrownBy(() -> exampleFile("beginner/timer-log", "timer-log.camel.yaml"))
