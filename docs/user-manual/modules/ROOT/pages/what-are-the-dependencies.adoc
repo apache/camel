@@ -2,26 +2,30 @@
 
 == JDK support
 
-- Camel 2 requires JDK 8
-- Camel 3 requires JDK 8 and supports JDK 11
-- Camel 3.15.0+ requires JDK 11
-- Camel 3.17.0+ requires JDK 11 and supports JDK 17
-- Camel 4.0.0+ requires JDK 17 and supports JDK 21
-- Camel 4.24.0+ requires JDK 21
+[width="50%",cols="1,1",options="header"]
+|===
+| Camel | JDK
+| 4.24 and newer | 21, 25
+| 4.20 to 4.23 | 17, 21, 25
+| 4.2 to 4.19 | 17, 21
+| 4.0 and 4.1 | 17
+|===
 
-You can use Camel CLI which lists up-to-date JDK requirements for every Camel release.
+Camel 3 required JDK 11 (from 3.15) and supported JDK 17 (from 3.17). Camel 3 and Camel 2 are no longer supported.
+
+The Camel CLI lists the JDK versions of every Camel release, here the LTS releases:
 
 [source,bash]
 ----
 camel version list --lts --patch=false --fresh
- CAMEL VERSION   JDK   KIND     RELEASED     SUPPORTED UNTIL  DAYS
-     4.0.0         17   LTS     August 2023      August 2024   926
-     4.4.0      17,21   LTS   February 2024    February 2025   739
-     4.8.0      17,21   LTS  September 2024   September 2025   528
-    4.10.0      17,21   LTS   February 2025    February 2026   379
-    4.14.0      17,21   LTS     August 2025      August 2026   190
-    4.18.0      17,21   LTS   February 2026    February 2027     8
-Last updated: 2026-02-25 (use --fresh to update list from internet)
+ CAMEL VERSION    JDK     KIND     RELEASED     SUPPORTED UNTIL
+     4.0.0            17   LTS     August 2023      August 2024
+     4.4.0         17,21   LTS   February 2024    February 2025
+     4.8.0         17,21   LTS  September 2024   September 2025
+    4.10.0         17,21   LTS   February 2025    February 2026
+    4.14.0         17,21   LTS     August 2025      August 2026
+    4.18.0         17,21   LTS   February 2026    February 2027
+    4.22.0      17,21,25   LTS     August 2026      August 2027
 ----
 
 == Spring Boot support
@@ -45,11 +49,18 @@ camel version list --runtime=spring-boot
 
 == Camel JAR Dependencies
 
-Camel core itself is lightweight, and only requires the `slf4j-api` logging API jar.
+Camel core itself is lightweight. Besides its own JARs, it only requires the `slf4j-api` logging API and
+`jakarta.xml.bind-api` (the annotations of the route model, without a JAXB implementation). Add a logging
+implementation of SLF4J, such as Log4j 2 or Logback, to see the log.
 
 == Components
 
-All the xref:components::index.adoc[Components] have a range of 3rd party
-jars they depend on. They are listed in the maven pom files which files
-they require.
+Each of the xref:components::index.adoc[Components] adds the 3rd party JARs it needs as dependencies of its Maven
+artifact, so Maven or Gradle adds them for you.
 
+The Camel CLI lists the Camel dependencies that an integration needs:
+
+[source,bash]
+----
+camel dependency list hello.camel.yaml
+----
