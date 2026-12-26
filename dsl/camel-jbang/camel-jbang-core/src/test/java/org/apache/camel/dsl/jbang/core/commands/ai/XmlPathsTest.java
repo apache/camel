@@ -185,8 +185,9 @@ class XmlPathsTest {
         assertThat(XmlPaths.missing("available", item, null, ns))
                 .startsWith("a relative path starts at the document, not at the root element item: /*/available starts"
                             + " at the root element (the same in a split, where each part is its own document); the"
-                            + " elements of this path are in a namespace")
-                .contains("/*[local-name()='item']/*[local-name()='available'], which needs no namespaces");
+                            + " elements of this path are in a namespace (s=urn:acme:stock)")
+                .contains("; /*/s:available with options {\"namespace\": {\"s\": \"urn:acme:stock\"}} reads it",
+                        "; or /*/*[local-name()='available'], which needs no namespaces");
 
         // what the root element does not have, and a relative path that starts with the root element, as before
         assertThat(XmlPaths.missing("@nope", item, null, ns)).isNull();
@@ -194,6 +195,14 @@ class XmlPathsTest {
         assertThat(XmlPaths.missing("order/client", ORDER, null, null))
                 .startsWith("the element /order has no child element client");
         assertThat(XmlPaths.missing("order/@id", ORDER, null, null)).isNull();
+    }
+
+    /** CAMEL-28886: the prefix that the evaluation binds to the namespace, rather than a new one. */
+    @Test
+    void theNamespaceNoteUsesTheBoundPrefix() {
+        assertThat(XmlPaths.missing("/order/id", DEFAULT_NS, null, Map.of("o", "urn:acme:order")))
+                .contains("(o=urn:acme:order)", "; /o:order/o:id with options {\"namespace\": {\"o\": \"urn:acme:order\"}}")
+                .doesNotContain("ns:");
     }
 
     /** CAMEL-28886: concat gives the rest of its text when a relative path in it is empty: "Stock : ". */

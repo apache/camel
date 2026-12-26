@@ -73,8 +73,14 @@ final class XmlPaths {
     private static final Pattern TEXT_OF = Pattern.compile("(?:string|normalize-space)\\((.+)\\)");
     private static final Pattern CONCAT = Pattern.compile("concat\\s*\\((.+)\\)", Pattern.DOTALL);
 
-    /** An element step: its prefix (null for none), local name, whether in any namespace, and position (0 for any). */
-    private record Step(String prefix, String name, boolean anyNamespace, int position) {
+    /**
+     * An element step: its prefix (null for none), local name, whether in any namespace, position (0 for any), and
+     * whether it is written as * (any element), as the root element of a relative path that is read from there.
+     */
+    private record Step(String prefix, String name, boolean anyNamespace, int position, boolean any) {
+        Step(String prefix, String name, boolean anyNamespace, int position) {
+            this(prefix, name, anyNamespace, position, false);
+        }
     }
 
     /**
@@ -206,7 +212,7 @@ final class XmlPaths {
             }
         }
         List<Step> steps = new ArrayList<>();
-        steps.add(new Step(null, root.getLocalName(), true, 0));
+        steps.add(new Step(null, root.getLocalName(), true, 0, true));
         steps.addAll(path.steps());
         Path fromRoot = new Path(steps, path.attribute(), path.text(), false, false);
         String rest = text.startsWith("./") ? text.substring(2) : text;
@@ -300,7 +306,7 @@ final class XmlPaths {
             return noAttribute(last, found, path.attribute());
         }
         if (outsideNamespace || unbound.find() && !bound.containsKey(unbound.group(1))) {
-            return namespaceNote(path, found, outsideNamespace);
+            return namespaceNote(path, found, outsideNamespace, bound);
         }
         if (last != null && path.text() && ownText(last).isBlank() && !children(last).isEmpty()) {
             return "the element " + render(found) + " has no text of its own; its child elements are "
@@ -517,9 +523,11 @@ final class XmlPaths {
 
     /**
      * The path is in the document, but its elements are in a namespace that its names without a prefix do not match, or
-     * the evaluation binds no prefix: the XPath that reads it in the evaluation, and the one of a route.
+     * the evaluation binds no prefix: the XPath that reads it in the evaluation, and the one of a route. A prefix the
+     * evaluation binds to the namespace is used, else that of the document, else one made up.
      */
-    private static String namespaceNote(Path path, List<Element> found, boolean outsideNamespace) {
+    private static String namespaceNote(
+            Path path, List<Element> found, boolean outsideNamespace, Map<String, String> bound) {
         Map<String, String> bindings = new LinkedHashMap<>();
         StringBuilder route = new StringBuilder();
         // the steps without a prefix whose element is in a namespace, when other steps have one
@@ -529,12 +537,16 @@ final class XmlPaths {
             Element e = found.get(i);
             Step step = path.steps().get(i);
             route.append(start(found, i));
+            if (step.any()) {
+                route.append('*');
+                continue;
+            }
             String uri = e.getNamespaceURI();
             if (uri != null && !step.anyNamespace()) {
                 if (step.prefix() == null && prefixed && !unprefixed.contains(step.name())) {
                     unprefixed.add(step.name());
                 }
-                String prefix = step.prefix() != null ? step.prefix() : prefixFor(e, uri, bindings);
+                String prefix = step.prefix() != null ? step.prefix() : prefixFor(e, uri, bindings, bound);
                 bindings.putIfAbsent(prefix, uri);
                 route.append(prefix).append(':');
             } else if (step.anyNamespace()) {
@@ -548,7 +560,7 @@ final class XmlPaths {
         String end = path.attribute() != null ? "/@" + path.attribute() : path.text() ? "/text()" : "";
         StringBuilder here = new StringBuilder();
         for (int i = 0; i < found.size(); i++) {
-            here.append(start(found, i)).append(step(found.get(i)));
+            here.append(start(found, i)).append(path.steps().get(i).any() ? "*" : step(found.get(i)));
             appendPosition(here, path.steps().get(i));
         }
         String namespaces = bindings.entrySet().stream().map(b -> b.getKey() + "=" + b.getValue())
@@ -580,10 +592,18 @@ final class XmlPaths {
         }
     }
 
-    /** The prefix of the element when it has one, else one made up for its namespace (ns, ns2, ...). */
-    private static String prefixFor(Element e, String uri, Map<String, String> bindings) {
+    /**
+     * The prefix the evaluation binds to the namespace, else that of the element when it has one, else one made up for
+     * its namespace (ns, ns2, ...).
+     */
+    private static String prefixFor(Element e, String uri, Map<String, String> bindings, Map<String, String> bound) {
         for (Map.Entry<String, String> b : bindings.entrySet()) {
             if (b.getValue().equals(uri)) {
+                return b.getKey();
+            }
+        }
+        for (Map.Entry<String, String> b : bound.entrySet()) {
+            if (b.getValue().equals(uri) && !bindings.containsKey(b.getKey())) {
                 return b.getKey();
             }
         }

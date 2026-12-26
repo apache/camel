@@ -593,8 +593,8 @@ Namespaces ns = new Namespaces("s", "urn:acme:stock");
 
 from("direct:stock")
     .split(xpath("//s:item", ns))
-        .setHeader("sku", xpath("/*/@sku", String.class, ns))
-        .setHeader("available", xpath("/s:item/s:available", String.class, ns))
+        .setVariable("sku", xpath("/*/@sku", String.class, ns))
+        .setVariable("available", xpath("/s:item/s:available", String.class, ns))
         .to("mock:item");
 ----
 
@@ -607,12 +607,12 @@ XML::
     <from uri="direct:stock"/>
     <split>
       <xpath>//s:item</xpath>
-      <setHeader name="sku">
+      <setVariable name="sku">
         <xpath resultType="String">/*/@sku</xpath>
-      </setHeader>
-      <setHeader name="available">
+      </setVariable>
+      <setVariable name="available">
         <xpath resultType="String">/s:item/s:available</xpath>
-      </setHeader>
+      </setVariable>
       <to uri="mock:item"/>
     </split>
   </route>
@@ -635,13 +635,13 @@ YAML::
                   - key: s
                     value: urn:acme:stock
             steps:
-              - setHeader:
+              - setVariable:
                   name: sku
                   expression:
                     xpath:
                       expression: /*/@sku
                       resultType: String
-              - setHeader:
+              - setVariable:
                   name: available
                   expression:
                     xpath:
@@ -655,7 +655,7 @@ YAML::
 ----
 ====
 
-The first part gives the headers `sku=CAMEL-MUG` and `available=42`.
+The first part gives the variables `sku=CAMEL-MUG` and `available=42`.
 
 == Using XPath on Headers
 

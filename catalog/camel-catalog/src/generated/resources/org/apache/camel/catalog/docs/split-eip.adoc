@@ -247,7 +247,7 @@ YAML::
 ====
 
 When you split with XPath, each part is evaluated as its own document, with the node as its root element.
-An XPath inside the split, for example to set a header from the part, starts a relative path at that document,
+An XPath inside the split, for example to set a variable from the part, starts a relative path at that document,
 above the root element: `@sku` finds nothing there, and gives empty text with no error.
 Start the path at the root element instead:
 
@@ -262,8 +262,8 @@ Namespaces ns = new Namespaces("s", "urn:acme:stock");
 from("direct:stock")
     .split(xpath("//s:item", ns))
         // not @sku or s:available: they start above the item element
-        .setHeader("sku", xpath("/*/@sku", String.class, ns))
-        .setHeader("available", xpath("/s:item/s:available", String.class, ns))
+        .setVariable("sku", xpath("/*/@sku", String.class, ns))
+        .setVariable("available", xpath("/s:item/s:available", String.class, ns))
         .to("mock:item");
 ----
 
@@ -277,12 +277,12 @@ XML::
     <split>
       <xpath>//s:item</xpath>
       <!-- not @sku or s:available: they start above the item element -->
-      <setHeader name="sku">
+      <setVariable name="sku">
         <xpath resultType="String">/*/@sku</xpath>
-      </setHeader>
-      <setHeader name="available">
+      </setVariable>
+      <setVariable name="available">
         <xpath resultType="String">/s:item/s:available</xpath>
-      </setHeader>
+      </setVariable>
       <to uri="mock:item"/>
     </split>
   </route>
@@ -306,13 +306,13 @@ YAML::
                     value: urn:acme:stock
             steps:
               # not @sku or s:available: they start above the item element
-              - setHeader:
+              - setVariable:
                   name: sku
                   expression:
                     xpath:
                       expression: /*/@sku
                       resultType: String
-              - setHeader:
+              - setVariable:
                   name: available
                   expression:
                     xpath:
