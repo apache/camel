@@ -248,6 +248,14 @@ public final class CitrusTestDocs {
         if (isConfigurationPage(action)) {
             return configuration();
         }
+        if (CitrusTestExamples.isListPage(action)) {
+            return CitrusTestExamples.list();
+        }
+        String exampleKind = CitrusTestExamples.pageKind(action);
+        if (exampleKind != null) {
+            CitrusTestExamples.Example example = CitrusTestExamples.find(exampleKind);
+            return example != null ? CitrusTestExamples.doc(example) : CitrusTestExamples.unknown(exampleKind);
+        }
         CitrusFunctionDocs.Page function = CitrusFunctionDocs.page(action, false);
         if (function != null) {
             return CitrusFunctionDocs.doc(function);
@@ -587,15 +595,39 @@ public final class CitrusTestDocs {
         return s;
     }
 
-    /** The answer of camel_catalog_sample name=citrus-test. */
+    /**
+     * The answer of camel_catalog_sample name=citrus-test: the sample test, or with the name of an example (citrus-test
+     * kafka, or kafka with kind=citrus-test) the test of that example with the route it tests.
+     */
     public static JsonObject sampleAnswer(String name) {
         JsonObject answer = new JsonObject();
         answer.put("name", name != null ? name.trim() : NAME);
         answer.put("kind", NAME);
         answer.put("placement", placement());
         JsonObject one = new JsonObject();
-        one.put("source", "Camel CLI, checked against the test schema of Citrus " + CitrusTestChecks.version());
-        one.put("yaml", sample());
+        CitrusTestExamples.Example example = CitrusTestExamples.fromSampleName(name);
+        if (example != null) {
+            Map<String, String> files = CitrusTestExamples.files(example);
+            one.put("source", "Camel CLI example " + example.kind() + ", checked against the test schema of Citrus "
+                              + CitrusTestChecks.version() + " and run with camel test run");
+            one.put("file", example.test());
+            one.put("yaml", files.get(example.test()));
+            one.put("routeFile", example.route());
+            one.put("route", files.get(example.route()));
+            if (files.size() > 2) {
+                one.put("otherFiles", new JsonArray(
+                        files.keySet().stream()
+                                .filter(f -> !f.equals(example.test()) && !f.equals(example.route())).toList()));
+            }
+            answer.put("exampleHint", "camel_catalog_doc name=citrus-test docPage=example:" + example.kind()
+                                      + " gives all the files of the example");
+        } else {
+            one.put("source", "Camel CLI, checked against the test schema of Citrus " + CitrusTestChecks.version());
+            one.put("yaml", sample());
+            answer.put("testExamplesHint", "camel_catalog_sample name=\"citrus-test <kind>\" ("
+                                           + CitrusTestExamples.kinds()
+                                           + ") gives a test that works with the route it tests");
+        }
         answer.put("samples", new JsonArray(List.of(one)));
         answer.put("count", 1);
         answer.put("docHint", "camel_catalog_doc name=citrus-test lists the actions; docPage=<action> gives the keys of"
@@ -657,6 +689,9 @@ public final class CitrusTestDocs {
                                     + " value (citrus:randomNumber(5)), docPage=matchers the validation matchers of an"
                                     + " expected value (@greaterThan(3)@); docPage=functions:<name> gives the arguments"
                                     + " of one");
+        answer.put("testExamplesHint", "camel_catalog_doc name=citrus-test docPage=examples lists Citrus tests that"
+                                       + " work, each with the route it tests (" + CitrusTestExamples.kinds()
+                                       + "); docPage=example:<kind> gives the files of one");
         answer.put("examplesHint", "camel_catalog_examples filter=citrus lists the example projects with a Citrus test"
                                    + " (test/ has it)");
         return answer;
@@ -895,7 +930,7 @@ public final class CitrusTestDocs {
     }
 
     /** The properties of a node, through its references and branches (the methods of sendRequest are in a branch). */
-    private static Map<String, JsonNode> properties(JsonNode node) {
+    static Map<String, JsonNode> properties(JsonNode node) {
         Map<String, JsonNode> answer = new LinkedHashMap<>();
         collect(node, answer, 0);
         return answer;
@@ -926,7 +961,7 @@ public final class CitrusTestDocs {
     }
 
     /** The node a reference leads to; a reference to the test actions is kept, as they are not shown. */
-    private static JsonNode deref(JsonNode node) {
+    static JsonNode deref(JsonNode node) {
         for (int i = 0; i < 20 && node != null && node.has("$ref"); i++) {
             String ref = node.get("$ref").asString("");
             if (isActionRef(ref) || !ref.startsWith("#")) {
@@ -953,7 +988,7 @@ public final class CitrusTestDocs {
         return null;
     }
 
-    private static boolean isActions(JsonNode node) {
+    static boolean isActions(JsonNode node) {
         if (isActionRef(refOf(node))) {
             return true;
         }
@@ -967,7 +1002,7 @@ public final class CitrusTestDocs {
     }
 
     /** The items of a list, or null when the node is not a list. */
-    private static JsonNode items(JsonNode node) {
+    static JsonNode items(JsonNode node) {
         if (node == null) {
             return null;
         }
@@ -986,7 +1021,7 @@ public final class CitrusTestDocs {
     }
 
     /** A value of a node of the schema, from the node, its reference or the parts of an allOf. */
-    private static JsonNode value(JsonNode node, String key) {
+    static JsonNode value(JsonNode node, String key) {
         if (node == null) {
             return null;
         }
@@ -1004,13 +1039,13 @@ public final class CitrusTestDocs {
         return null;
     }
 
-    private static String description(JsonNode node) {
+    static String description(JsonNode node) {
         JsonNode d = value(node, "description");
         return d != null ? d.asString("").strip() : "";
     }
 
     /** The description with the values it takes and its default. */
-    private static String describe(JsonNode node) {
+    static String describe(JsonNode node) {
         StringBuilder sb = new StringBuilder(description(node));
         JsonNode e = value(node, "enum");
         if (e != null && e.isArray()) {
@@ -1025,12 +1060,12 @@ public final class CitrusTestDocs {
         return sb.toString();
     }
 
-    private static String type(JsonNode node) {
+    static String type(JsonNode node) {
         JsonNode t = value(node, "type");
         return t != null && t.isString() ? t.asString("") : "value";
     }
 
-    private static boolean isAdvanced(JsonNode node) {
+    static boolean isAdvanced(JsonNode node) {
         JsonNode c = value(node, "$comment");
         return c != null && c.asString("").contains("group:advanced");
     }

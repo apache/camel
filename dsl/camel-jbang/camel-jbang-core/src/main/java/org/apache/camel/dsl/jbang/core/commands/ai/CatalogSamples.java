@@ -490,9 +490,11 @@ public final class CatalogSamples {
     public static JsonObject sample(CamelCatalog catalog, String kind, String name, int limit) {
         String lower = name != null ? name.trim().toLowerCase(Locale.ROOT) : "";
         if (CitrusTestDocs.isCitrusTest(name) || CitrusTestDocs.isCitrusTest(kind)
-                || CitrusTestDocs.NAME.equalsIgnoreCase(kind)) {
-            // a Citrus test, which is not a route (q4f benchmark, Dec 2026: camel_catalog_sample name="citrus test")
-            return CitrusTestDocs.sampleAnswer(name);
+                || CitrusTestDocs.NAME.equalsIgnoreCase(kind) || CitrusTestExamples.isSampleName(name)) {
+            // a Citrus test, which is not a route (q4f benchmark, Dec 2026: camel_catalog_sample name="citrus test");
+            // an example of one by its kind in the name or as the kind: citrus-test kafka (CAMEL-27523)
+            boolean kindIsExample = CitrusTestDocs.isCitrusTest(name) && CitrusTestExamples.find(kind) != null;
+            return CitrusTestDocs.sampleAnswer(kindIsExample ? name.trim() + " " + kind.trim() : name);
         }
         if (lower.isEmpty()) {
             return PatternRecipes.find(catalog, null, null, 10, "markdown");

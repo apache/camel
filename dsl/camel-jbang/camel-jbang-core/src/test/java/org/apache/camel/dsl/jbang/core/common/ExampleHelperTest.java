@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.core.common;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
@@ -96,8 +97,12 @@ class ExampleHelperTest {
     void shouldFilterByName() {
         List<JsonObject> catalog = ExampleHelper.loadCatalog();
         List<JsonObject> filtered = ExampleHelper.filterExamples(catalog, "mqtt");
-        assertEquals(1, filtered.size());
-        assertEquals("connect-service/mqtt", filtered.get(0).getString("name"));
+        // the mqtt example, and the others that use MQTT (iot-telemetry): the catalog grows with each sync
+        assertTrue(filtered.stream().anyMatch(e -> "connect-service/mqtt".equals(e.getString("name"))),
+                String.valueOf(filtered));
+        assertTrue(filtered.size() < catalog.size(), "only the examples about mqtt");
+        assertTrue(filtered.stream().allMatch(e -> e.toJson().toLowerCase(Locale.ROOT).contains("mqtt")),
+                String.valueOf(filtered));
     }
 
     @Test

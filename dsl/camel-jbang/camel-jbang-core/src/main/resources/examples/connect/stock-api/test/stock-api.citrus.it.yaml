@@ -1,5 +1,9 @@
 name: stock-api-test
 description: The stock API answers one SKU as JSON and 404 for an unknown one
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use (CAMEL-28442)
+  - name: "port"
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
 actions:
   - camel:
       cli:
@@ -9,6 +13,9 @@ actions:
             file: "../stock-api.camel.yaml"
             systemProperties:
               file: "../application.properties"
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
           resources:
             - "stock.json"
   - camel:
@@ -17,12 +24,12 @@ actions:
           integration: "stock-api"
           logMessage: "(stock-api) started"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         GET:
           path: "/stock/CAMEL-MUG"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"
@@ -34,12 +41,12 @@ actions:
               - expression: "$.qty"
                 value: "42"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         GET:
           path: "/stock/CAMEL-SOCKS"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "404"

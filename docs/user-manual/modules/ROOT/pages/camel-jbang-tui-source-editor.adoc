@@ -25,6 +25,8 @@ routes.
 * <<_yaml_java_and_xml,*YAML, Java and XML*>> -- *Space* shows a route in any of the three DSLs.
 * <<_kamelets,*Kamelets*>> -- write your own Kamelets with the same checks, and *Tab* completes the properties of a
   Kamelet where a route uses it.
+* <<_citrus_tests,*Citrus tests*>> -- *Tab* completes the actions and keys of a Citrus test, its functions and
+  validation matchers, with their documentation.
 
 == Browsing and Editing
 
@@ -144,7 +146,7 @@ image::jbang/camel-tui-source-problems.png[A misspelled seda option marked while
 === Saving
 
 When you save, the file is checked first. A YAML or XML file with problems is not saved, and the problems are shown in
-a popup:
+a popup (a Citrus test is saved with its problems, see <<_citrus_tests,Citrus Tests>>):
 
 image::jbang/camel-tui-source-save-blocked.png[A YAML file with a problem is not saved]
 
@@ -411,6 +413,28 @@ image::jbang/camel-tui-source-kamelet-completion.png[Tab under the parameters of
 
 The template of a Kamelet is a route of the project: *g* lists it under the name of the Kamelet, a route's
 `to: kamelet:name` has a jump link to it, and the `from` of the template links back to the routes that use it.
+
+== Citrus Tests
+
+A xref:camel-jbang-test.adoc[Citrus test] (`test/name.citrus.it.yaml`) is YAML, but not a route: it opens with the test
+schema of Citrus instead of the Camel YAML DSL, and has completion and documentation of its own:
+
+* *Tab* lists the keys of the test: the top keys (`name`, `variables`, `actions`...), the actions under `actions:`
+  (inserted as a new item, `- http:`), the keys of an action or an endpoint, and the values of a key (`status` lists
+  `DRAFT`, `READY_FOR_REVIEW`...). The required keys come first, the advanced ones after a divider.
+* *Tab* after `citrus:` in a value lists the functions with their call, the arguments in the order the function takes
+  them (`citrus:changeDate(value, offset, dateFormat)`). After `@` it lists the validation matchers
+  (`@greaterThan()@`, `@ignore@`). The cursor goes inside the parentheses.
+* The quick documentation shows the action or key of the line, with the Citrus module of an action
+  (`http:sendRequest`, module `citrus-http`), and the function or matcher at the cursor with each of its arguments.
+* The checks of `camel validate` mark the problems of the test as you type, and *Shift+F8* asks the AI to fix one.
+  A problem does not keep the test from being saved, and the route refactorings of *Ctrl+R* are not offered.
+
+image::jbang/camel-tui-source-citrus-completion.png[Tab in an http action of a Citrus test lists its keys with their documentation]
+
+image::jbang/camel-tui-source-citrus-function-completion.png[Tab after citrus: lists the functions of Citrus with their arguments]
+
+The same completion works in `camel edit` on a Citrus test.
 
 == Keyboard Shortcuts
 

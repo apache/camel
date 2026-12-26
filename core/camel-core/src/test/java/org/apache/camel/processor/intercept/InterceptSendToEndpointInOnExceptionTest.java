@@ -20,14 +20,14 @@ import java.io.IOException;
 
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.ContextTestSupport;
-import org.apache.camel.Exchange;
-import org.apache.camel.Processor;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-public class InterceptSendToEndpointInOnException extends ContextTestSupport {
+public class InterceptSendToEndpointInOnExceptionTest extends ContextTestSupport {
 
     @Override
     protected RouteBuilder createRouteBuilder() {
@@ -43,6 +43,7 @@ public class InterceptSendToEndpointInOnException extends ContextTestSupport {
         };
     }
 
+    @Test
     public void testOk() throws Exception {
         getMockEndpoint("mock:io").expectedMessageCount(0);
         getMockEndpoint("mock:intercepted").expectedMessageCount(0);
@@ -55,6 +56,7 @@ public class InterceptSendToEndpointInOnException extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
+    @Test
     public void testAnotherError() throws Exception {
         getMockEndpoint("mock:io").expectedMessageCount(0);
         getMockEndpoint("mock:intercepted").expectedMessageCount(0);
@@ -62,29 +64,22 @@ public class InterceptSendToEndpointInOnException extends ContextTestSupport {
         getMockEndpoint("mock:result").expectedMessageCount(0);
 
         MockEndpoint foo = getMockEndpoint("mock:foo");
-        foo.whenAnyExchangeReceived(new Processor() {
-            public void process(Exchange exchange) {
-                throw new IllegalArgumentException("Forced");
-            }
+        foo.whenAnyExchangeReceived(exchange -> {
+            throw new IllegalArgumentException("Forced");
         });
 
-        try {
-            template.sendBody("direct:start", "Hello World");
-            fail("Should have thrown exception");
-        } catch (CamelExecutionException e) {
-            assertIsInstanceOf(IllegalArgumentException.class, e.getCause());
-        }
+        CamelExecutionException e1 = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody("direct:start", "Hello World"));
+        assertInstanceOf(IllegalArgumentException.class, e1.getCause());
 
-        try {
-            template.sendBody("direct:start", "Bye World");
-            fail("Should have thrown exception");
-        } catch (CamelExecutionException e) {
-            assertIsInstanceOf(IllegalArgumentException.class, e.getCause());
-        }
+        CamelExecutionException e2 = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody("direct:start", "Bye World"));
+        assertInstanceOf(IllegalArgumentException.class, e2.getCause());
 
         assertMockEndpointsSatisfied();
     }
 
+    @Test
     public void testIOError() throws Exception {
         getMockEndpoint("mock:io").expectedMessageCount(0);
         getMockEndpoint("mock:intercepted").expectedMessageCount(2);
@@ -92,10 +87,8 @@ public class InterceptSendToEndpointInOnException extends ContextTestSupport {
         getMockEndpoint("mock:result").expectedMessageCount(0);
 
         MockEndpoint foo = getMockEndpoint("mock:foo");
-        foo.whenAnyExchangeReceived(new Processor() {
-            public void process(Exchange exchange) throws Exception {
-                throw new IOException("Forced");
-            }
+        foo.whenAnyExchangeReceived(exchange -> {
+            throw new IOException("Forced");
         });
 
         template.sendBody("direct:start", "Hello World");

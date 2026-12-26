@@ -1,0 +1,94 @@
+# The payment provider tells the shop about payments with webhooks: a JSON event, signed with a secret that both
+# share. The shop checks the signature, answers at once, and records the payment afterwards, once per event.
+- beans:
+    - name: eventIds
+      type: org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository
+
+- route:
+    id: webhook
+    from:
+      uri: platform-http
+      parameters:
+        path: /webhooks/payments
+        httpMethodRestrict: POST
+      steps:
+        # the signature is computed over the body exactly as it arrived, so keep it as text
+        - convertBodyTo:
+            type: String
+        # X-Signature is the hex HMAC-SHA256 of the body with the shared secret
+        - setVariable:
+            name: signature
+            expression:
+              groovy:
+                expression: >-
+                  def mac = javax.crypto.Mac.getInstance('HmacSHA256');
+                  mac.init(new javax.crypto.spec.SecretKeySpec('{{webhook.secret}}'.getBytes('UTF-8'), 'HmacSHA256'));
+                  mac.doFinal(body.getBytes('UTF-8')).encodeHex().toString()
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.X-Signature} != ${variable.signature}"
+                steps:
+                  - log:
+                      message: "Rejected a webhook with a wrong signature"
+                  - setHeader:
+                      name: CamelHttpResponseCode
+                      expression:
+                        constant:
+                          expression: "401"
+                  - setBody:
+                      expression:
+                        constant:
+                          expression: '{"error": "invalid signature"}'
+                  - stop: {}
+        - unmarshal:
+            json:
+              library: Jackson
+        - log:
+            message: "Event ${body[eventId]}: ${body[type]} for ${body[orderId]}, accepted"
+        # the provider waits for the answer, so answer at once and record the payment afterwards
+        - wireTap:
+            uri: seda:payments
+        - setHeader:
+            name: CamelHttpResponseCode
+            expression:
+              constant:
+                expression: "202"
+        - setBody:
+            expression:
+              constant:
+                expression: '{"status": "accepted"}'
+
+# Records each payment once: the provider sends an event again when it is not sure it arrived
+- route:
+    id: payments
+    from:
+      uri: seda
+      parameters:
+        name: payments
+      steps:
+        - idempotentConsumer:
+            expression:
+              simple:
+                expression: "${body[eventId]}"
+            idempotentRepository: eventIds
+            skipDuplicate: false
+            steps:
+              - choice:
+                  when:
+                    - expression:
+                        simple:
+                          expression: "${exchangeProperty.CamelDuplicateMessage} == true"
+                      steps:
+                        - log:
+                            message: "Event ${body[eventId]} is a duplicate, skipped"
+                  otherwise:
+                    steps:
+                      # recording a payment is slow, which is why the webhook does not wait for it
+                      - delay:
+                          expression:
+                            constant:
+                              expression: "2000"
+                      - log:
+                          message: "Payment of ${body[amount]} ${body[currency]} for ${body[orderId]} recorded (event ${body[eventId]})"
