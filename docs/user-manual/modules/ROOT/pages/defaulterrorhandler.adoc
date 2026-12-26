@@ -4,8 +4,8 @@ This is the default xref:error-handler.adoc[Error Handler] in Camel.
 
 The default xref:error-handler.adoc[Error Handler] has the same power
 as the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel.]
-However, it does *not* support a _dead letter queue_, which is
-the only difference between the two of them.
+The differences are that it has no _dead letter queue_, it does not handle the exception (the exception is
+propagated back to the caller), and it logs exhausted failures at ERROR level.
 
 The `DefaultErrorHandler` is configured differently from
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] as
@@ -21,8 +21,7 @@ However, you can use the xref:exception-clause.adoc[Exception Clause] to
 catch a given exception and lower the exception by marking it as
 handled. If so, the exception will *not* be sent back to the caller, and
 the xref:exchange.adoc[Exchange] will succeed, but *not continue* being routed.
-See the _difference_ between `handled` and `continued` in the
-xref:exception-clause.adoc[Exception Clause] documentation.
+See the xref:exception-handling-patterns.adoc#_what_is_the_difference_between_handled_and_continued[difference between `handled` and `continued`].
 
 == Example
 

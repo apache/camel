@@ -3,8 +3,7 @@
 Camel provides support to probe the state of an integration via a pluggable Health Check strategy based on the following concepts:
 
 - *HealthCheck:* represents a health check and defines its basic contract.
-- *HealthCheckResponse:* represents a health check invocation response.
-- *HealthCheckConfiguration:* a basic configuration object that holds some basic settings like the minimum delay between calls, the number of times a service may be reported as unhealthy before marking the check as failed; besides these simple options, the check implementation is responsible for implementing further limitations where needed.
+- *HealthCheck.Result:* the result of invoking a health check, built with `HealthCheckResultBuilder`.
 - *HealthCheckRegistry:* a registry for health checks. There is a single default implementation and end users should really not implement their own.
 - *HealthCheckRepository:* a simple interface to define health check providers. By default there is one that grabs all the checks available in the registry so you can add your own check i.e. instantiating your bean in spring/spring-boot; components can provide their own repository.
 
@@ -13,21 +12,21 @@ Camel provides support to probe the state of an integration via a pluggable Heal
 Camel provides the following health checks out of the box:
 
 - _context_ - A `HealthCheck` which performs check whether the `CamelContext` is started. This can be used for readiness checks; to know when Camel is fully started and ready to handle traffic.
-- _routes_ - A `HealthCheckRegistry` which discovers all the available routes in `CamelContext` and checks whether they are all started.
+- _routes_ - A `HealthCheckRepository` which discovers all the available routes in `CamelContext` and checks whether they are all started.
 This can be used for readiness checks; to know when Camel is fully started and ready to handle traffic.
 Combining with the supervised `RouteController` this allows to perform readiness check for routes that are under supervising,
 such as troublesome routes that may not start up the first time, and are retried to be started in the background with backoff delays.
-- _consumers_ A `HealthCheckRegistry` which discovers all the consumers from all the routes in `CamelContext`
+- _consumers_ - A `HealthCheckRepository` which discovers all the consumers from all the routes in `CamelContext`
 enabling fine-grained checks for the route input. This means if the consumer is failing to poll new messages
 then the health check can detect this and report as un-healthy. Note that the consumer will be DOWN during its initialization and until at least
 one poll run has been executed, to know whether that poll was a success or not. And if the poll was a success
 then the consumer is UP. This is on purpose to avoid having the health check to be initially UP
 and then after first poll run then DOWN again because the consumer cannot poll from external system;
 which causes the health check to be _flaky_.
-- _producers_ A `HealthCheckRegistry` which are for producer based health-checks. There are a few components
+- _producers_ - A `HealthCheckRepository` which are for producer based health-checks. There are a few components
 which comes with producer health checks such as `camel-kafka` and many of the `AWS` components.
 However, producer health checks are by default disabled. See further below for how to enable producer health checks.
-- _registry_ - A `HealthCheckRegistry` which discovers all the available custom `HealthCheck` instances in the `Registry`.
+- _registry_ - A `HealthCheckRepository` which discovers all the available custom `HealthCheck` instances in the `Registry`.
 
 == IDs
 
@@ -336,8 +335,6 @@ There are the following levels:
 - _default_ - The default level will report UP if everything is okay, and only include detailed information for health check that was DOWN.
 - _oneline_ - The oneline level will only report either UP or DOWN.
 
-You can specify multiple patterns (and use wildcards) such as:
-
 For example to only report either as UP or DOWN then use:
 
 [source,properties]
@@ -391,7 +388,7 @@ public final class MyHealthCheck extends AbstractHealthCheck {
         builder.unknown();
 
         // Add some details to the check result
-        builder.detail("my.detail", camelContext.getName());
+        builder.detail("my.detail", getCamelContext().getName());
 
         if (unhealtyCondition) {
             builder.down();
@@ -411,7 +408,7 @@ Camel can discover and load custom health checks from classpath scanning. This r
 to annotate the custom health checks with `@HealthCheck` annotation on the class (see above).
 
 Then the xref:camel-component-maven-plugin.adoc[camel-component-maven-plugin] can be
-used to automatic generated service loader file in `META-INF/services/org/apache/camel/health-checks` that Camel uses
+used to automatic generated service loader file in `META-INF/services/org/apache/camel/health-check` that Camel uses
 to discover the custom health checks.
 
 You must also enable loading custom health check by setting:

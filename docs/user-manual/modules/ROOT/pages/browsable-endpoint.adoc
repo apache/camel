@@ -1,11 +1,14 @@
 = BrowsableEndpoint
 
-The `BrowseableEndpoint` is an extension interface an `Endpoint` may implement
+The `org.apache.camel.spi.BrowsableEndpoint` is an extension interface an `Endpoint` may implement
 to support the browsing of the Message xref:exchange.adoc[Exchanges]
 which are pending or have been sent on it.
 
 Some implementations include:
 
+* xref:components::activemq-component.adoc[ActiveMQ] for queues only
+* xref:components::browse-component.adoc[Browse]
+* xref:components::file-component.adoc[File] and xref:components::ftp-component.adoc[FTP]
 * xref:components::jms-component.adoc[JMS] for queues only
 * xref:components::mock-component.adoc[Mock]
 * xref:components::seda-component.adoc[SEDA]

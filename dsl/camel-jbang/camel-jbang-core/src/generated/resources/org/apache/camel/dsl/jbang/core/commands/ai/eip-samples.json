@@ -390,7 +390,7 @@
     },
     {
       "source": "try-catch-finally.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - doTry:\n            steps:\n              - process:\n                  ref: processorFail\n              - to:\n                  uri: mock:result\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                    - java.lang.IllegalStateException\n                  onWhen:\n                    simple: \"${exception.message} contains 'Damn'\"\n                  steps:\n                    - to:\n                        uri: mock:catch\n              - doCatch:\n                  exception:\n                    - org.apache.camel.CamelExchangeException\n                  steps:\n                    - to:\n                        uri: mock:catchCamel\n              - doFinally:\n                  steps:\n                    - to:\n                        uri: mock:finally\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - doTry:\n            steps:\n              - process:\n                  ref: processorFail\n              - to:\n                  uri: mock:result\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                    - java.lang.IllegalStateException\n                  onWhen:\n                    expression:\n                      simple:\n                        expression: \"${exception.message} contains 'Damn'\"\n                  steps:\n                    - to:\n                        uri: mock:catch\n              - doCatch:\n                  exception:\n                    - org.apache.camel.CamelExchangeException\n                  steps:\n                    - to:\n                        uri: mock:catchCamel\n              - doFinally:\n                  steps:\n                    - to:\n                        uri: mock:finally\n"
     },
     {
       "source": "try-catch-finally.adoc",
@@ -438,11 +438,11 @@
     },
     {
       "source": "error-handler.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - doTry:\n            steps:\n              - to:\n                  uri: direct:inventory\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                  steps:\n                    - setBody:\n                        constant: Inventory not available\n- route:\n    errorHandler:\n      defaultErrorHandler:\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"1000\"\n    from:\n      uri: direct:inventory\n      steps:\n        - bean:\n            ref: inventory\n            method: reserve\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - doTry:\n            steps:\n              - to:\n                  uri: direct:inventory\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                  steps:\n                    - setBody:\n                        expression:\n                          constant:\n                            expression: Inventory not available\n- route:\n    errorHandler:\n      defaultErrorHandler:\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"1000\"\n    from:\n      uri: direct:inventory\n      steps:\n        - bean:\n            ref: inventory\n            method: reserve\n"
     },
     {
       "source": "error-handler.adoc",
-      "yaml": "- route:\n    errorHandler:\n      deadLetterChannel:\n        deadLetterUri: mock:dead\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"250\"\n    from:\n      uri: direct:in\n      steps:\n        - filter:\n            simple: \"${header.status} != 'reserved'\"\n            steps:\n              - throwException:\n                  exceptionType: java.lang.IllegalStateException\n                  message: \"Order ${header.orderId} is not reserved\"\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    errorHandler:\n      deadLetterChannel:\n        deadLetterUri: mock:dead\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"250\"\n    from:\n      uri: direct:in\n      steps:\n        - filter:\n            expression:\n              simple:\n                expression: \"${header.status} != 'reserved'\"\n            steps:\n              - throwException:\n                  exceptionType: java.lang.IllegalStateException\n                  message: \"Order ${header.orderId} is not reserved\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "error-handler.adoc",
@@ -856,7 +856,7 @@
     },
     {
       "source": "oncompletion.adoc",
-      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onFailureOnly: true\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:sync\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:result\n"
+      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onFailureOnly: true\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:syncFail\n      - onCompletion:\n          onCompleteOnly: true\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:syncOK\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "oncompletion.adoc",
@@ -864,7 +864,7 @@
     },
     {
       "source": "oncompletion.adoc",
-      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onWhen:\n            simple: \"${body} contains 'Hello'\"\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:sync\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:original\n        - to:\n            uri: mock:result\n"
+      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onWhen:\n            expression:\n              simple:\n                expression: \"${body} contains 'Hello'\"\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:sync\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:original\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "oncompletion.adoc",
@@ -882,11 +882,11 @@
   "onException": [
     {
       "source": "exception-clause.adoc",
-      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- route:\n    from:\n      uri: seda:inputA\n      steps:\n        - to:\n            uri: validation:foo\/bar.xsd\n        - to:\n            uri: activemq:someQueue\n- route:\n    from:\n      uri: seda:inputB\n      steps:\n        - to:\n            uri: direct:foo\n        - to:\n            uri: rnc:mySchema.rnc\n        - to:\n            uri: activemq:anotherQueue\n"
+      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- route:\n    from:\n      uri: seda:inputA\n      steps:\n        - to:\n            uri: validation:foo\/bar.xsd\n        - to:\n            uri: activemq:someQueue\n- route:\n    from:\n      uri: seda:inputB\n      steps:\n        - to:\n            uri: direct:foo\n        - to:\n            uri: validator:mySchema.xsd\n        - to:\n            uri: activemq:anotherQueue\n"
     },
     {
       "source": "exception-clause.adoc",
-      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- onException:\n    exception:\n      - com.foo.ShipOrderException\n    handled:\n      constant: \"true\"\n    steps:\n      - to:\n          uri: activemq:shipFailed\n- route:\n    from:\n      uri: seda:order\n      steps:\n        - to:\n            uri: bean:processOrder\n"
+      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- onException:\n    exception:\n      - com.foo.ShipOrderException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:shipFailed\n- route:\n    from:\n      uri: seda:order\n      steps:\n        - to:\n            uri: bean:processOrder\n"
     }
   ],
   "pausable": [
@@ -1904,7 +1904,7 @@
     },
     {
       "source": "transformer.adoc",
-      "yaml": "- transformers:\n    loadTransformer:\n      packageScan: \"org.apache.camel.transformer.standard\"\n"
+      "yaml": "- transformers:\n    loadTransformer:\n      packageScan: \"com.example.transformers\"\n"
     },
     {
       "source": "transformer.adoc",

@@ -81,7 +81,7 @@ For custom setups, the thread type is determined lazily on first access based on
 
 === What Changes When Enabled
 
-When virtual threads are enabled, Camel's `DefaultThreadPoolFactory` (JDK 21+ variant) changes behavior:
+When virtual threads are enabled, Camel's `DefaultThreadPoolFactory` changes behavior:
 
 [cols="1,1,1"]
 |===
@@ -127,11 +127,8 @@ These components use Camel's `ExecutorServiceManager` and automatically benefit 
 |===
 | Component | How It Benefits
 
-| *SEDA / VM*
+| *SEDA*
 | Consumer threads become virtual; with `virtualThreadPerTask=true`, each message gets its own virtual thread
-
-| *Direct-VM*
-| Cross-context calls use virtual threads for async processing
 
 | *Threads DSL*
 | `.threads()` EIP uses virtual thread pools
@@ -347,7 +344,7 @@ YAML::
 * CPU-bound processing where thread creation overhead matters
 * Scenarios with predictable, steady throughput
 * When you need precise control over thread pool sizing
-* Platform threads (JDK < 21 or virtual threads disabled)
+* Platform threads (virtual threads not enabled)
 
 === Virtual Thread Per Task Model
 
@@ -485,13 +482,13 @@ flowchart TB
 
 === Enabling Virtual Threads
 
-To use virtual threads in Camel, you need JDK 21+ and must enable them via configuration:
+Enable virtual threads via configuration:
 
 ==== Application Properties
 
 [source,properties]
 ----
-camel.threads.virtual.enabled=true
+camel.main.virtualThreadsEnabled=true
 ----
 
 ==== System Property
@@ -784,25 +781,6 @@ With virtual threads and I/O-bound workloads, you can expect:
 * *Lower latency under load*: No thread pool exhaustion or queuing delays
 * *Simpler scaling*: Just increase concurrency limit, no thread pool tuning
 
-==== Benchmark
-
-Run the included load test to compare models:
-
-[source,bash]
-----
-# Platform threads, fixed pool
-mvn test -Dtest=VirtualThreadsLoadTest -pl core/camel-core
-
-# Virtual threads, fixed pool
-mvn test -Dtest=VirtualThreadsLoadTest -pl core/camel-core \
-    -Dcamel.threads.virtual.enabled=true
-
-# Virtual threads, thread-per-task (optimal)
-mvn test -Dtest=VirtualThreadsLoadTest -pl core/camel-core \
-    -Dcamel.threads.virtual.enabled=true \
-    -Dloadtest.virtualThreadPerTask=true
-----
-
 == Context Propagation with ContextValue
 
 One challenge with virtual threads is *context propagation* - passing contextual data (like transaction IDs, tenant info, or user credentials) through the call chain. Traditional `ThreadLocal` works but has limitations with virtual threads.
@@ -843,7 +821,7 @@ Apache Camel provides the `ContextValue` abstraction that automatically chooses 
 
 === ScopedValue Benefits (JDK 25+)
 
-https://openjdk.org/jeps/487[JEP 487: Scoped Values] provides:
+https://openjdk.org/jeps/506[JEP 506: Scoped Values] provides:
 
 * *Immutability*: Values cannot be changed within a scope (safer)
 * *Automatic inheritance*: Child virtual threads inherit values automatically
@@ -892,20 +870,17 @@ private static final ContextValue<Counter> COUNTER = ContextValue.newThreadLocal
 
 Camel uses `ContextValue` internally for various purposes:
 
-._Java-only: ContextValue usage in Camel's internal processor creation_
+._Java-only: ContextValue usage in Camel's CamelContext when starting routes_
 [source,java]
 ----
-// Example: Passing context during route creation
-private static final ContextValue<ProcessorDefinition<?>> CREATE_PROCESSOR
-    = ContextValue.newInstance("CreateProcessor");
+// a flag that is only set while the routes are being started
+private final ContextValue<Boolean> isStartingRoutes = ContextValue.newInstance("isStartingRoutes");
 
-// When creating processors, bind the context
-ContextValue.where(CREATE_PROCESSOR, this, () -> {
-    return createOutputsProcessor(routeContext);
-});
+// bind the value for the duration of the operation
+ContextValue.where(isStartingRoutes, true, operation);
 
-// Child code can access the current processor being created
-ProcessorDefinition<?> current = CREATE_PROCESSOR.orElse(null);
+// code called by the operation can check whether routes are being started
+boolean starting = isStartingRoutes.orElse(false);
 ----
 
 === Migration from ThreadLocal
@@ -968,10 +943,10 @@ The `ContextValue` version is cleaner and automatically handles cleanup.
 [source,properties]
 ----
 # Start with virtual threads disabled, benchmark, then enable
-camel.threads.virtual.enabled=false
+camel.main.virtualThreadsEnabled=false
 
 # When enabling, test thoroughly
-camel.threads.virtual.enabled=true
+camel.main.virtualThreadsEnabled=true
 ----
 
 ==== SEDA Tuning
@@ -1023,10 +998,11 @@ from:
 
 Virtual threads "pin" to carrier threads when:
 
-* Inside `synchronized` blocks
+* Inside `synchronized` blocks (on JDK 21 to 23; since JDK 24, https://openjdk.org/jeps/491[JEP 491],
+`synchronized` no longer pins)
 * During native method calls
 
-Prefer `ReentrantLock` over `synchronized`:
+On JDK 21 to 23, prefer `ReentrantLock` over `synchronized`:
 
 ._Java-only: using ReentrantLock instead of synchronized to avoid pinning_
 [source,java]
@@ -1072,11 +1048,13 @@ java -XX:StartFlightRecording=filename=recording.jfr,settings=default \
 
 [source,bash]
 ----
-# Log when virtual threads pin (JDK 21+)
+# Log when virtual threads pin (JDK 21 to 23; the option has no effect since JDK 24)
 java -Djdk.tracePinnedThreads=short \
      -Dcamel.threads.virtual.enabled=true \
      -jar myapp.jar
 ----
+
+On all JDK versions, the JFR event `jdk.VirtualThreadPinned` records pinning.
 
 == Complete Examples
 
@@ -1178,9 +1156,8 @@ Virtual threads in Apache Camel provide:
 
 To get started:
 
-1. Upgrade to JDK 21+
-2. Add `camel.threads.virtual.enabled=true` to your configuration
-3. For SEDA components, consider `virtualThreadPerTask=true` for I/O-bound workloads
-4. Monitor with `-Djdk.tracePinnedThreads=short` to detect issues
+1. Add `camel.main.virtualThreadsEnabled=true` to your configuration
+2. For SEDA components, consider `virtualThreadPerTask=true` for I/O-bound workloads
+3. Monitor with the JFR event `jdk.VirtualThreadPinned` to detect issues
 
 For advanced context propagation needs, especially on JDK 25+, use `ContextValue` instead of raw `ThreadLocal`.

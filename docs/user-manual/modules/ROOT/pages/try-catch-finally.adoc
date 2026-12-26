@@ -110,8 +110,8 @@ In our case, we only want to trigger if the caused exception message contains th
 
 [tabs]
 ====
-+
 Java::
++
 [source,java]
 ----
 from("direct:start")
@@ -174,7 +174,9 @@ YAML::
                     - java.io.IOException
                     - java.lang.IllegalStateException
                   onWhen:
-                    simple: "${exception.message} contains 'Damn'"
+                    expression:
+                      simple:
+                        expression: "${exception.message} contains 'Damn'"
                   steps:
                     - to:
                         uri: mock:catch

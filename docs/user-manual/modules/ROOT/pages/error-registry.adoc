@@ -30,6 +30,7 @@ camel.errorRegistry.enabled = true
 | Option | Default | Type | Description
 | `camel.errorRegistry.enabled` | `false` | boolean | Whether the error registry is enabled.
 | `camel.errorRegistry.maximumEntries` | `100` | int | Maximum number of error entries to keep. When exceeded, the oldest entries are evicted.
+| `camel.errorRegistry.maximumEntriesPerKind` | `3` | int | Maximum number of error entries of the same kind (same route, node and exception type) to keep, so a storm of one failure does not evict all the other errors.
 | `camel.errorRegistry.timeToLiveSeconds` | `0` | int | Time-to-live for error entries in seconds. Entries older than this are evicted. The default value is 0 (disabled).
 | `camel.errorRegistry.bodyMaxChars` | `32768` | int | Maximum number of characters for the message body in the snapshot.
 | `camel.errorRegistry.bodyIncludeStreams` | `false` | boolean | Whether to include stream-based message bodies.
@@ -70,7 +71,10 @@ A dev console named `errors` is available for browsing captured errors.
 Options:
 
 * `routeId` — filter by route id
-* `limit` — limit the number of entries displayed
+* `limit` — limit the number of entries displayed (unset or 0 shows all)
+* `exception` — only the errors whose exception class name contains this text (case insensitive)
+* `ago` — only the errors captured within this time before now, such as `60s`, `5m` or `1h`
+* `handled` — only the errors that an error handler handled (`true`) or that failed the exchange (`false`)
 * `stackTrace` — set to `true` to include stack traces in the output (stack traces are captured by default but not displayed unless this option is set, to keep the output concise)
 
 == JMX

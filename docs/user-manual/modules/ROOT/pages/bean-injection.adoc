@@ -61,7 +61,7 @@ xref:registry.adoc[Registry].
 
 == Bean Injection with Quarkus
 
-When using Camel with Spring Boot, or Quarkus, then the `@Inject`, or `@Named` annotations can
+When using Camel with Quarkus, the CDI annotations `@Inject` and `@Named` can
 be used to inject Camel resources as well.
 
 == Bean Injection with Spring Boot

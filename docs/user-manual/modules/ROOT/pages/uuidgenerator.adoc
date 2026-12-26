@@ -14,7 +14,7 @@ Camel, that it should use your custom implementation:
 
 Camel comes with the following implementations out of the box:
 
-* `org.apache.camel.support.ClassicUuidGenerator`: the classic generator, the default of Camel 2
+* `org.apache.camel.support.ClassicUuidGenerator`: the classic generator (32 characters or longer)
 * `org.apache.camel.support.DefaultUuidGenerator`: default generator (32 chars) optimized for Camel usage
 * `org.apache.camel.support.ShortUuidGenerator`: Is 50% the size of the default (16 chars) optimized for Camel usage
 * `org.apache.camel.support.SimpleUuidGenerator`: This implementation uses
@@ -22,8 +22,10 @@ internally a `java.util.concurrent.atomic.AtomicLong` and increases the
 ID for every call by one. Starting with 1 as the first id.
 * `org.apache.camel.support.RandomUuidGenerator`: type 4 (pseudo randomly generated) UUID. 
 The UUID is generated using a cryptographically strong pseudo random number generator.
+* `org.apache.camel.support.OffUuidGenerator`: turns off UUID generation (for development only).
 
-You can configure which standard generator to use in `application.properties`:
+You can configure which standard generator to use in `application.properties`, with the values `default`,
+`short`, `classic`, `simple` or `off` (the `RandomUuidGenerator` must be set up as a custom generator):
 
 [source,properties]
 ----

@@ -101,7 +101,7 @@ Camel JMX can be configured with the following options.
 |updateRouteEnabled |false |Whether to allow updating routes at runtime via JMX using the ManagedRouteMBean. This is disabled by default, but can be enabled for development and troubleshooting purposes, such as updating routes in an existing running Camel via JMX and other tools.
 |===
 
-TIP: Every option can also be specified as a JVM system property, such as `-Dorg.apache.camel.jmx.useHostIPAddress=true`.
+TIP: Most options can also be specified as a JVM system property (`-Dorg.apache.camel.jmx.<option>`), such as `-Dorg.apache.camel.jmx.useHostIPAddress=true`.
 
 
 === Registering MBeans for specific resources only
@@ -133,11 +133,10 @@ registered for new routes added later on. This feature can be disabled, for
 example, if you are adding and removing temporary routes that do not require
 management.
 
-In *Camel 4.5* onwards, there are additional options to configure whether routes created from route templates or Kamelets
-should be registered as MBeans or not. By default, Kamelets are now disabled with the intention to regard a Kamelet
-as a component, instead of a set of additional routes and processors MBeans that is essentially unnecessary for management
-and monitoring. The option `registerRoutesCreateByKamelet` can be set to `true` to enable MBeans, which is how Camel 4.4 or
-older behaves. On the other hand, routes created from route templates (not Kamelets) are default enabled.
+Routes created from Kamelets are not registered as MBeans by default, since a Kamelet is regarded as a component (a
+black box), and the MBeans of its routes and processors are unnecessary for management and monitoring. Set the option
+`registerRoutesCreateByKamelet` to `true` to register them. Routes created from route templates (not Kamelets) are
+registered by default.
 
 CAUTION: However, be cautious when using the `registerAlways` option in
 conjunction with dynamic EIP patterns, such as the xref:components:eips:recipientList-eip.adoc[Recipient List],
@@ -156,7 +155,7 @@ A `Processor` must implement the `org.apache.camel.Service` to be managed.
 All EIP that are implemented in `Processor` are a `Service`.
 
 Your custom `Processor` can implement `Service` or extend `ServiceSupport`,
-and information that should be exposed in JMX can be marked up with the following annotations from `camel-management` JAR:
+and information that should be exposed in JMX can be marked up with the following annotations from the `camel-management-api` JAR (package `org.apache.camel.api.management`):
 
 - `@ManagedResource` - on class level for general information
 - `@ManagedAttribute` - for JMX attributes
@@ -222,26 +221,26 @@ If there is a naming clash in the `JMXMBeanServer` then Camel
 will automatically fall back and use the `\#counter#` in the pattern to remedy
 this. Thus, the following patterns will then be used: `\#name#-\#counter#`
 
-If you set an explicit naming pattern, then that pattern is always used,
-and the default patterns above are *not* used.
+If you set an explicit naming pattern on the `ManagementNameStrategy`, then that pattern is always used,
+and the default patterns above are *not* used. A pattern without `\#counter#` is a fixed name: Camel does not fall
+back to a counter on a naming clash.
 
 This allows us to have full control, very easily, of the naming for both
 the `CamelContext` id in the Registry and the JMX MBeans in the `JMXMBeanRegistry`.
 
 So if we want to explicitly name both the `CamelContext` and to use fixed
-MBean names that do not change (i.e., without counters), then we can use
-the `managementNamePattern` attribute:
+MBean names that do not change (i.e., without counters), then we set the pattern in Java:
+
+[source,java]
+----
+context.getManagementNameStrategy().setNamePattern("#name#");
+----
+
+Or with the `managementNamePattern` attribute in Spring XML:
 
 [source,xml]
 ----
 <camelContext id="myCamel" managementNamePattern="#name#">
-----
-
-This can also be configured in `application.properties`:
-
-[source,properties]
-----
-camel.main.jmxManagementNamePattern = #name#
 ----
 
 Then the MBean names will always be as follows:
@@ -251,12 +250,15 @@ Then the MBean names will always be as follows:
 org.apache.camel:context=myCamel,type=context,name=myCamel
 ----
 
-In Java, you can configure the `managementNamePattern` as follows:
+In `application.properties`, `camel.main.jmxManagementNamePattern` changes the default pattern instead (`\#name#` by
+default), such as:
 
-[source,java]
+[source,properties]
 ----
-context.getManagementNameStrategy().setNamePattern("#name#");
+camel.main.jmxManagementNamePattern = #name#-app
 ----
+
+As a default pattern, it still falls back to `\#name#-\#counter#` on a naming clash.
 
 == Configuring performance statistics
 
@@ -289,7 +291,7 @@ Java::
 [source,java]
 ----
 // only enable routes when Camel starts
-context.getManagementStrategy().setStatisticsLevel(ManagementStatisticsLevel.RoutesOnly);
+context.getManagementStrategy().getManagementAgent().setStatisticsLevel(ManagementStatisticsLevel.RoutesOnly);
 ----
 
 Spring XML::

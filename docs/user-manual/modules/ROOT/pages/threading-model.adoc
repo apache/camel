@@ -58,7 +58,7 @@ profile.
 
 === Configuring default thread pool profile
 
-In Spring XML you can configure thread pool profile with `threadPoolProfile` as shown:
+You can configure the default thread pool profile as shown:
 
 [tabs]
 ====
@@ -98,7 +98,7 @@ camel.threadpool.max-pool-size = 5
 
 Suppose you want to use a custom thread pool profile for a Multicast EIP
 pattern in a Camel route you can do it using the `executorService`
-attribute as shown in Spring XML:
+option as shown:
 
 [tabs]
 ====
@@ -140,7 +140,7 @@ Spring XML::
 
 YAML::
 +
-To create a new profile, then use `camel.threadpool.config[profileId]` syntax as shown below:
+To create a new profile, use the `camel.threadpool.config[profileId]` syntax in `application.properties`:
 +
 [source,properties]
 ----
@@ -177,12 +177,27 @@ Camel route.
 
 == Creating custom thread pools
 
-You can also use the `<threadPool>` tag in Spring XML to create a
-Java thread pool (`ExecutorService`). Notice that any options you
+You can also create a Java thread pool (`ExecutorService`), with the `ThreadPoolBuilder` in Java or the
+`<threadPool>` tag in Spring XML. Notice that any options you
 do not explicit define, will have Camel to use the default thread pool
 profile as fallback. For example if you omit setting the `maxQueueSize`
 then Camel will fallback and use the value from the default thread pool
 profiles, which by default is `1000`.
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+ExecutorService myPool = new ThreadPoolBuilder(context).poolSize(20).maxPoolSize(50).build("myPool");
+
+from("direct:start")
+    .multicast(myStrategy).executorService(myPool)
+        ...
+    .end();
+----
 
 Spring XML::
 +
@@ -200,6 +215,7 @@ Spring XML::
     </route>
 </camelContext>
 ----
+====
 
 == What is the difference between thread-pool and thread-pool-profile?
 
@@ -234,7 +250,7 @@ In the pattern you can use the following placeholders
 
 Java::
 +
-In Javayou set the pattern on the `ExecutorServiceMananger` as shown:
+In Java you set the pattern on the `ExecutorServiceManager` as shown:
 +
 [source,java]
 ----
@@ -352,11 +368,11 @@ the same policies apply when the concurrency semaphore has no available permits 
 [[virtual-threads]]
 == Virtual Threads
 
-Starting from Java 21, the default `ThreadPoolFactory` can build `ExecutorService` and `ScheduledExecutorService` that
+The default `ThreadPoolFactory` can build `ExecutorService` and `ScheduledExecutorService` that
 use https://openjdk.org/jeps/444[virtual threads] instead of platform threads.
 
-To enable virtual threads, set the System property `camel.threads.virtual.enabled` to `true` and run Camel using
-Java 21 or above.
+To enable virtual threads, set `camel.main.virtualThreadsEnabled = true` in `application.properties`, or the JVM
+system property `-Dcamel.threads.virtual.enabled=true`.
 
 Be aware that even if it is enabled, there are some use cases where platform threads are still used, for example, if the
 thread factory is configured to create non-daemon threads since virtual threads can only be daemons, or when the

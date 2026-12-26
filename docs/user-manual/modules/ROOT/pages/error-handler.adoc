@@ -1,67 +1,48 @@
 = Error Handler
 
 Camel supports pluggable
-https://www.javadoc.io/doc/org.apache.camel/camel-base/current/org/apache/camel/processor/ErrorHandler.html[ErrorHandler]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/spi/ErrorHandler.html[ErrorHandler]
 strategies to deal with errors processing an xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer].
 
-An alternative is to specify the error handling directly in the xref:dsl.adoc[DSL]
-using the xref:exception-clause.adoc[Exception Clause].
+Use the error handler together with the xref:exception-clause.adoc[Exception Clause], which handles specific
+exceptions in the xref:dsl.adoc[DSL]. This combination is the recommended way to handle errors.
 
-== Exception Clause
+Related to error handling is the xref:try-catch-finally.adoc[Try Catch Finally] DSL, which you can use directly in a
+route, like the try catch finally of the Java language.
 
-Using Error Handler combined with
-Exception Clause is a very powerful
-combination. We encourage end-users to use this combination in your
-error handling strategies. See samples and
-Exception Clause.
+Error handlers can be applied to all the routes of a `RouteBuilder` or to a specific route, as the examples below
+show. The routes of a `RouteBuilder` inherit its error handler.
 
-== Using try ... catch ... finally
+== The provided Error Handlers
 
-Related to error handling is the xref:try-catch-finally.adoc[Try Catch
-Finally] as DSL you can use directly in your route. Its basically a
-mimic of the regular try catch finally in the Java language but with
-more power.
+Camel provides these error handlers out of the box:
 
-The current implementations Camel provides out of the box are:
-
-== Non transacted
-
-* DefaultErrorHandler is the default
-error handler in Camel. This error handler does not support a dead
-letter queue, it will propagate exceptions back to the caller, as if
-there were no error handler at all. It has a limited set of features.
-* Dead Letter Channel which supports
-attempting to redeliver the message exchange a number of times before
-sending it to a dead letter endpoint
-* NoErrorHandler for no error handling
-
-== Transacted
-
-* TransactionErrorHandler is the
-default error handler in Camel for transacted routes. See the
-Transactional Client EIP pattern.
-
-These error handlers can be applied in the DSL to an
-entire set of rules or a specific routing rule as we show in the next
-examples. Error handling rules are inherited on each routing rule within
-a single RouteBuilder
-
-== Short Summary of the provided Error Handlers
+* xref:defaulterrorhandler.adoc[DefaultErrorHandler], the default error handler
+* xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel], which moves failed messages to a dead letter
+endpoint
+* NoErrorHandler, for no error handling
+* TransactionErrorHandler, the default error handler for transacted routes (see the
+xref:components:eips:transactional-client.adoc[Transactional Client] EIP)
 
 === DefaultErrorHandler
 
-The DefaultErrorHandler is the default
-error handler in Camel. Unlike xref:components:eips:dead-letter-channel.adoc[Dead Letter
-Channel] it does not have any dead letter queue, and do *not* handle
-exceptions by default.
+The DefaultErrorHandler is the default error handler in Camel. It supports redelivery and the
+xref:exception-clause.adoc[Exception Clause] like the xref:components:eips:dead-letter-channel.adoc[Dead Letter
+Channel], but it has no dead letter endpoint: an exception that is not handled is propagated back to the caller.
 
 === Dead Letter Channel
 
-The Dead Letter Channel will redeliver at
-most 6 times using 1-second delay, and if the exchange failed it will be
-logged at ERROR level.
+The Dead Letter Channel can redeliver the message a number of times before it moves the message to the dead letter
+endpoint. By default it does not redeliver (`maximumRedeliveries=0`): it handles the exception, moves the message to
+the dead letter endpoint, and does not log the failure.
 
-You can configure the default dead letter endpoint to use:
+You configure the dead letter endpoint to use:
+
+[source,java]
+----
+errorHandler(deadLetterChannel("log:dead"));
+----
+
 or in Spring XML DSL:
 
 .Spring XML
@@ -109,7 +90,7 @@ TIP: If you have marked a route as transacted using the *transacted* DSL then
 Camel will automatically use a
 TransactionErrorHandler. It will try
 to lookup the global/per route configured error handler and use it if
-it is a `TransactionErrorHandlerBuilder` instance. If not Camel will
+it supports transactions (such as `springTransactionErrorHandler()` or `jtaTransactionErrorHandler()`). If not Camel will
 automatically create a temporary
 TransactionErrorHandler that
 overrules the default error handler. This is convention over
@@ -373,8 +354,12 @@ A scheduled polling consumer (such as `file`, `ftp` or `sql`) has more options f
 
 The error handler is scoped as either:
 
-- CamelContext - _Globally_ in XML or _globally only_ within the same `RouteBuilder` in Java DSL
+- Global - the routes of the same `RouteBuilder` in Java, the routes of the same file in YAML, or the routes of the
+`<camelContext>` in classic Spring XML. It is not global to the `CamelContext`: to share an error handler among all
+routes, use a xref:route-configuration.adoc[route configuration].
 - Route - _Individually per route_
+
+The xref:exception-clause.adoc#_scopes[Exception Clause] has the same scopes.
 
 The following example shows how you can register a global error handler for the `RouteBuilder`:
 
@@ -530,7 +515,9 @@ YAML::
                     - java.io.IOException
                   steps:
                     - setBody:
-                        constant: Inventory not available
+                        expression:
+                          constant:
+                            expression: Inventory not available
 - route:
     errorHandler:
       defaultErrorHandler:
@@ -548,18 +535,15 @@ YAML::
 
 == XML and YAML based configuration
 
-*Java DSL vs. Spring DSL*
-The error handler is configured a bit differently in Java DSL and XML or YAML
-DSL. Legacy Spring XML relies more on standard Spring `<beans>` XML configuration
-whereas Java DSL uses fluent builders.
+Java DSL uses fluent builders to configure the error handler. XML and YAML DSL use an `<errorHandler>` element
+(`errorHandler:` in YAML) on the route or in a xref:route-configuration.adoc[route configuration].
 
-The error handler can be configured as a legacy Spring XML bean and scoped in:
+Legacy Spring XML can also configure the error handler as a bean, and refer to it with the `errorHandlerRef`
+attribute, scoped in:
 
 * global (the `<camelContext>` tag)
 * per route (the `<route>` tag)
 * or per policy (the `<policy>`/`<transacted>` tag)
-
-The error handler is configured with the `errorHandlerRef` attribute.
 
 TIP: *Error Handler Hierarchy* +
 The error handlers are inherited, so if you only have set a global error
@@ -654,7 +638,9 @@ YAML::
       uri: direct:in
       steps:
         - filter:
-            simple: "${header.status} != 'reserved'"
+            expression:
+              simple:
+                expression: "${header.status} != 'reserved'"
             steps:
               - throwException:
                   exceptionType: java.lang.IllegalStateException
@@ -666,8 +652,7 @@ YAML::
 
 == Using the transactional error handler
 
-The transactional error handler is based on spring transaction. This
-requires the usage of the camel-spring or camel-jta component.
+The transactional error handler uses Spring transactions (camel-spring) or JTA (camel-jta).
 
 See xref:components:eips:transactional-client.adoc[Transactional Client] that has many
 samples for how to use and transactional behavior and configuration with

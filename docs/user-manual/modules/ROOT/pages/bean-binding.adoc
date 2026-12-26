@@ -382,11 +382,12 @@ use `.to` instead as shown:
 
 === Using type qualifiers to select among overloaded methods
 
-If you have a xref:components:eips:bean-eip.adoc[Bean] with overloaded methods, you can now
+If you have a xref:components:eips:bean-eip.adoc[Bean] with overloaded methods, you can
 specify parameter types (must use `.class` style, e.g. `com.foo.MyClass.class`) in the method name so Camel can match the method
 you intend to use.
 
-Given the following bean:
+For example, if `MyBean` has overloaded `hello` methods, you select the method with one `String` parameter as
+follows:
 
 ._Java-only: bean binding with type qualifier_
 [source,java]
@@ -396,8 +397,7 @@ Given the following bean:
     .to("mock:result");
 ----
 
-Then the `MyBean` has 2 overloaded methods with the names `hello` and
-`times`. So if we want to use the method which has two parameters, we can
+If we want to use the `hello` method which has two parameters, we can
 do as follows in the Camel route:
 
 ._Java-only: bean binding with multiple type qualifiers_
