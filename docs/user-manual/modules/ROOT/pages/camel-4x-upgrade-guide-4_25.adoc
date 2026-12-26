@@ -4096,6 +4096,17 @@ same rule.
 Some other bodies can hold the reader or the stream that the type converter returns. The data format now closes it, so a
 later read of such a body can fail. Before, such a read could return only what the unmarshal had not read.
 
+=== camel-jaxb - failures that were hidden
+
+* Unmarshal of an `InputStream` or a `Reader` that cannot be read as XML, such as one with an unsupported encoding, now
+fails with the `TypeConversionException` that has the cause. Before, it could fail with an `IOException` about an
+unexpected end of the file.
+* Unmarshal with `filterNonXmlChars=true` now fails when the charset of the exchange is not supported. Before, it could
+read the body with the default charset of the JVM.
+* Marshal with `fragment=true` together with `filterNonXmlChars=true` or an `xmlStreamWriterWrapper` now writes the XML.
+Before, the output could be empty.
+* The data format logs a warning when it starts with no `contextPath` and no `JAXBContext`.
+
 === camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
 
 The `XmlStringHelper` class, added in Camel 4.24 for the XML functions of the Simple language, is moved from
