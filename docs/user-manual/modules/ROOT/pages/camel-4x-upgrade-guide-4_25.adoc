@@ -5548,3 +5548,4 @@ That converter also silently ignored the time zone offset in values such as `202
 The Atom component itself is unaffected, as it has no `Date` option.
 Applications that relied on this global converter to convert strings to `java.util.Date` should register their own type converter, or convert the value explicitly.
 `AtomConverter.toDate(String)` remains available and now honours the offset when one is present, interprets values without an offset in the system default time zone, and throws a `ParseException` for values that are not valid ISO-8601 date-times, such as `2026-01-01T10:00:00+0500` or `2026-01-01T10:00:00+05`.
+The public `AtomConverter.DATE_PATTERN_NO_TIMEZONE` constant has also been removed.
