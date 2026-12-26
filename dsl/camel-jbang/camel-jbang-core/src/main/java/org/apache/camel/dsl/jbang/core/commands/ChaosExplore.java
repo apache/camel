@@ -363,6 +363,8 @@ public class ChaosExplore extends CamelCommand {
                 }
             }
         }
+        // the facts to compare it with other explorations by (CAMEL-26807)
+        lines.addAll(ListChaos.summaryLines(exploration, ""));
         return lines;
     }
 

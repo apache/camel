@@ -461,8 +461,12 @@ The journal has them as `experiments`, each with:
 
 * `number`, `hypothesis`, the `rules` (their ids) and `ruleTexts`
 * `open`, `startedAt` and `elapsed`
-* the `verdict` (and the `reason` of an `INCONCLUSIVE` one) and the `expectations`: per rule its `expect`, `state`
-(`met`, `unmet` or `pending`), the `actual` value, and the `value` in words
+* the `verdict` (and the `reason` of an `INCONCLUSIVE` one, with its `reasonKind`: `neverFired`, `noMessages`,
+`uncountedFailures` or `notDecided`) and the `expectations`: per rule its `expect`, `state` (`met`, `unmet` or
+`pending`), the `actual` value, the `value` in words, and `loose` (see below)
+* `gaps`, of a `FAIL`: what it found, as `route:kind` of each unmet expectation (`orders:failed`,
+`refunds->payment:lost`), and `lost at the dead letter channel <endpoint>`
+* `loosePass`, of a `PASS` whose expectations are all loose
 * `alsoFailed`: the routes that failed outside the expectations, when there are such
 * the `faults` per rule
 * the `routes` that did something while it ran, with the same counts as the baseline
@@ -479,12 +483,40 @@ $ camel get chaos --report
         note: orders has no error handler
 ----
 
+An expectation is `loose` when it bounds what should not happen above 0: `failed<=5`, `lost<=2` or
+`duplicates=1`. The counts of an experiment start when it begins, so 0 is the bound for them, and a loose bound lets
+the messages that broke through: a `PASS` that rests on loose expectations only says little (`loosePass`).
+
+The journal keeps the experiments that were refused while the exploration ran (`refused`: when, after its start, the
+hypothesis, the rules and the reason), such as one without an expectation or with a feed that misses its routes. They
+did not begin, so they have no number.
+
+The journal ends with a `summary` (CAMEL-26807): the facts to compare explorations by, such as two models on the same
+integration, or a nightly run with the last one. There is no weighted score; whoever compares weighs the facts:
+
+* `experiments`, `pass`, `fail`, `inconclusive` (and `open`), and `inconclusiveBy`, the inconclusive ones per
+`reasonKind`
+* `loosePass`: the passes on loose expectations only
+* `gaps`: the distinct gaps that the failures found, each with the `experiments` that found it: two failures of
+`orders:failed` are one gap
+* `refused`: how many experiments were refused
+* `budgetUsed`: the time from the start to the finish (or until now), `inExperiments`, the time in experiments, and
+`inExperimentsShare`, its share of the time used
+* `telling`: the share of the ended experiments that told something, a `FAIL` or a `PASS` that is not loose
+
+[source,text]
+----
+    summary: 4 experiments: 1 PASS (1 loose), 2 FAIL, 1 INCONCLUSIVE (1 never fired); 1 gap, 1 refused; telling 50%; 1m31s used, 78% of it in experiments
+    gaps: orders:failed (experiments 1, 2)
+----
+
 The Camel CLI runs an experiment in one call: `camel cmd chaos-experiment` begins it, sends its traffic (`--feed` with
 `--body`, `--repeat` and `--interval`, as `camel cmd send`), waits until its expectations are decided (at most
 `--wait`), and ends it. `camel cmd chaos-explore-start` and `chaos-explore-finish` start and finish the exploration.
 `camel cmd chaos-explore` hands a whole exploration to an AI: it runs the experiments by itself for the budget, and
 reports what held and what broke (the MCP prompt `camel_chaos_explore` is the same playbook). It saves the report in
-`test/chaos/reports`, and each experiment that failed as a scenario in `test/chaos`, to replay it.
+`test/chaos/reports` (the markdown ends its journal with the summary, and the JSON has it in `exploration.summary`),
+and each experiment that failed as a scenario in `test/chaos`, to replay it.
 
 == Scenarios
 
