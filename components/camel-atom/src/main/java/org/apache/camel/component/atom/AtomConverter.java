@@ -29,8 +29,8 @@ import java.util.Date;
  * Parses date-time values found in Atom feeds.
  * <p>
  * This class is intentionally not annotated with {@code @Converter}: camel-atom must not register a global
- * {@code String} to {@link Date} type converter, as that would affect type conversion in the whole Camel
- * application, far beyond Atom feeds.
+ * {@code String} to {@link Date} type converter, as that would affect type conversion in the whole Camel application,
+ * far beyond Atom feeds.
  */
 public final class AtomConverter {
 
@@ -38,9 +38,8 @@ public final class AtomConverter {
     }
 
     /**
-     * Parses an ISO-8601 date-time such as {@code 2026-01-01T10:00:00+05:00} or {@code 2026-01-01T10:00:00}.
-     * When an offset is present it is honoured; without an offset the value is interpreted in the system default
-     * time zone.
+     * Parses an ISO-8601 date-time such as {@code 2026-01-01T10:00:00+05:00} or {@code 2026-01-01T10:00:00}. When an
+     * offset is present it is honoured; without an offset the value is interpreted in the system default time zone.
      */
     public static Date toDate(String text) throws ParseException {
         try {
