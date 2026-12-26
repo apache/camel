@@ -1,9 +1,39 @@
 = Installing the Camel CLI Launcher
 
-*Available as of Camel 4.22*
+The installer scripts install the xref:camel-jbang-launcher.adoc[Camel CLI Launcher], the recommended way to get
+the Camel CLI. They need only Java, and no package manager or JBang. Once installed, `camel self-update` keeps the
+CLI up to date. This page covers how to install, pin and upgrade the CLI, nightly builds, where the files go, and how
+to uninstall.
 
-Two canonical installer scripts install the xref:camel-jbang-launcher.adoc[Camel CLI Launcher]
-without a package manager:
+NOTE: The installer scripts and `camel self-update` are available from Camel CLI 4.22.
+
+[cols="2,3",options="header"]
+|===
+| Task | Command
+
+| Install the latest release
+| `curl -fsSL https://camel.apache.org/install.sh \| sh`
+
+| Install the newest LTS release, and stay on LTS releases
+| `curl -fsSL https://camel.apache.org/install.sh \| sh -s -- --version LTS`
+
+| Upgrade
+| `camel self-update`
+
+| Check for a newer version only
+| `camel self-update --check`
+
+| Switch to another version
+| `camel self-update --version 4.23.0`
+
+| Try the nightly build of main
+| `camel self-update --version SNAPSHOT`
+
+| Find conflicting installations
+| `camel doctor`
+|===
+
+Both installer scripts, for Linux and macOS, and for Windows:
 
 [source,bash]
 ----
@@ -234,12 +264,11 @@ camel self-update --check         # report only, install nothing
 camel self-update --skip-plugins  # install the latest release, and leave the plugins as they are
 ----
 
-`camel self-update` checks whether an update is actually needed first (no network cost for the
-archive itself if you're already current), then re-runs the same, published `install.sh`/
-`install.ps1` installer described above, pinned to the exact version it just resolved, rather
-than re-implementing the download/verify/extract/activate steps a second time. The installer
-script itself is downloaded fresh and verified against a SHA-256 published alongside it
-(`install.sha256`) before it's run.
+`camel self-update` first checks whether an update is needed, so it downloads no archive when you are already
+on the newest version. Then it runs the published `install.sh` or `install.ps1` installer described above, with the
+exact version it resolved, so the download, verification and activation are the same as for a fresh install. The
+installer script is downloaded fresh, and verified against the SHA-256 published next to it (`install.sha256`) before
+it runs. When the installer does not finish within 5 minutes, `camel self-update` exits with code `124`.
 
 Once the new version is installed, `camel self-update` runs `camel plugin update` with it: a community plugin whose
 release `camel plugin add` selected moves to the release built for the new version, when the plugin has one (see
@@ -274,8 +303,9 @@ version gets no notice.
 camel: a new version is available (4.22.0 -> 4.23.0). Run 'camel self-update' to install it.
 ----
 
-The check runs on a background thread and never blocks or fails the command actually being run. Set
-`CAMEL_SELF_UPDATE_CHECK=false` to disable it entirely.
+The notice is printed on the error output, so it does not mix with the output of the command. The check runs on a
+background thread and never fails the command; once a day, the CLI waits at most 2 seconds after the command for it to
+finish. Set `CAMEL_SELF_UPDATE_CHECK=false` to disable it entirely.
 
 == Installed CLI version and the Camel version used to run
 
@@ -286,7 +316,7 @@ version (for example `--version LTS`).
 
 A Camel CLI installed with JBang can run integrations with a different Camel version than the
 installed CLI, with `camel run --camel-version=X.Y.Z` or a persistent `camel version set X.Y.Z` (see
-xref:camel-jbang-projects.adoc[Camel CLI - Projects]). This does not change the installed CLI
+xref:camel-jbang-projects.adoc#_version_management[Version management]). This does not change the installed CLI
 version, and `camel self-update` and the installers described here do not affect it.
 
 IMPORTANT: Use the same Camel version as the Camel CLI. An older Camel version with `--camel-version` is supported on a

@@ -1,44 +1,100 @@
 = Camel CLI - Java Beans
 
-When running Camel integrations with the CLI, the runtime is `camel-main` based — there is no
-Spring Boot or Quarkus container. However, annotation-based dependency injection is supported
-across all three styles: Camel-native, Spring Boot, and Quarkus annotations.
+A route often calls Java code: a bean with a method to call, a processor, a type converter, or a class that
+configures a component. With the Camel CLI, you give the `.java` files to `camel run` next to the routes, and the CLI
+compiles them at startup, without a Maven project. Utility classes and POJOs work too.
 
-NOTE: There is basic support for including regular Java source files together with Camel routes.
-The CLI compiles them at runtime, so you can include utility classes, POJOs, processors, and
-other classes your application needs.
+[source,java]
+----
+import org.apache.camel.BindToRegistry;
 
-== Using Camel dependency injection
+@BindToRegistry("greeter")
+public class Greeter {
 
-Camel-native annotations for standalone use:
+    public String greet(String name) {
+        return "Hello " + name;
+    }
+}
+----
 
-- `@BindToRegistry` on a class — creates an instance and registers it in the xref:registry.adoc[Registry]
-- `@Configuration` on a class — runs during Camel startup for custom setup code
-- `@BeanInject` on a field — injects a bean from the Registry
-- `@PropertyInject` on a field — injects a xref:using-propertyplaceholder.adoc[property placeholder] value
-- `@BindToRegistry` on a method — creates a bean by invoking the method
-- `@Converter` on a class — auto-registers xref:type-converter.adoc[type converters]
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer
+      parameters:
+        timerName: tick
+        period: "2000"
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: Camel
+        - bean:
+            ref: greeter
+            method: greet
+        - log:
+            message: "${body}"
+----
+
+[source,bash]
+----
+camel run greet.camel.yaml Greeter.java
+----
+
+The route logs `Hello Camel` every two seconds. In dev mode (`--dev`), a saved Java file is compiled again.
+
+With the default runtime, the integration runs on Camel Main, without a Spring Boot or Quarkus container. Still,
+the CLI understands the dependency injection annotations of all three: Camel, Spring Boot and Quarkus. So a bean
+written for a Spring Boot or Quarkus project runs with `camel run` as it is, and `camel export` takes it into such a
+project.
+
+== Dependency injection annotations
+
+[cols="2,2,2,2",options="header"]
+|===
+| To | Camel | Spring Boot | Quarkus
+
+| Register an instance of a class in the xref:registry.adoc[Registry]
+| `@BindToRegistry` on the class
+| `@Component` or `@Service` on the class
+| `@ApplicationScoped` or `@Singleton` on the class (`@Named` sets the bean id)
+
+| Create a bean with a method
+| `@BindToRegistry` on the method
+| `@Bean` on the method
+| `@Produces` on the method (`@Named` sets the bean id)
+
+| Inject a bean into a field
+| `@BeanInject`
+| `@Autowired` (`@Qualifier` sets the bean id)
+| `@Inject` (`@Named` sets the bean id)
+
+| Inject a xref:using-propertyplaceholder.adoc[property placeholder] value into a field
+| `@PropertyInject`
+| `@Value`
+| `@ConfigProperty`
+
+| Run setup code at startup
+| `@Configuration` on the class
+|
+|
+
+| Register xref:type-converter.adoc[type converters]
+| `@Converter` on the class
+|
+|
+|===
+
+The Spring and Jakarta (Quarkus) annotations work without a Spring or Quarkus container: the Camel CLI handles them,
+and the beans go into the Camel registry.
 
 IMPORTANT: `@BeanInject` can reference beans annotated with `@BindToRegistry`, but the dependency
 must be registered before the dependent bean.
 
-== Using Spring Boot dependency injection
-
-These Spring annotations work in Camel standalone (no Spring container required):
-
-- `@Component` or `@Service` on a class — registers an instance in the Registry
-- `@Autowired` on a field — injects a bean (`@Qualifier` specifies the bean id)
-- `@Value` on a field — injects a property placeholder
-- `@Bean` on a method — creates a bean by invoking the method
-
-== Using Quarkus dependency injection
-
-These Jakarta/MicroProfile annotations work in Camel standalone (no Quarkus container required):
-
-- `@ApplicationScoped` or `@Singleton` on a class — registers an instance (`@Named` specifies the bean id)
-- `@Inject` on a field — injects a bean (`@Named` specifies the bean id)
-- `@ConfigProperty` on a field — injects a property placeholder
-- `@Produces` on a method — creates a bean (`@Named` specifies the bean id)
+TIP: When beans of annotations fail with class loading errors, `camel run --lazy-bean` creates the beans of
+`@BindToRegistry`, `@Bean` and `@Produces` methods when they are first looked up, instead of at startup. Beans in a
+JAR that `camel run` downloads, such as one given with `--dep`, are found only with `--package-scan-jars`.
 
 == Using Groovy source files
 

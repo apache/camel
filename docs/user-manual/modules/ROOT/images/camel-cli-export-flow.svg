@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="350" viewBox="0 0 880 350" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>From prototype files to production: camel export makes a Maven project for Camel Main, Spring Boot or Quarkus that you build into a JAR or a container image; camel kubernetes export makes a project that also builds the image and deploys it with Eclipse JKube, and camel kubernetes run does all the steps in one command</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="350" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">From prototype to production</text>
+
+  <!-- files -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="110" width="172" height="120" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="40" y="134" font-size="14" font-weight="600" fill="#151515">Your files</text>
+  <text x="40" y="156" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">*.camel.yaml</text>
+  <text x="40" y="174" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">*.java</text>
+  <text x="40" y="192" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">application.properties</text>
+  <text x="40" y="214" font-size="11" fill="#6a6e73">that camel run ran</text>
+
+  <path d="M 196 150 L 208 150 L 208 102 L 222 102" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 196 190 L 208 190 L 208 252 L 222 252" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- lane 1: camel export -->
+  <g filter="url(#shadow)">
+    <rect x="224" y="64" width="176" height="76" rx="8" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  </g>
+  <text x="240" y="88" font-size="13" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">camel export</text>
+  <text x="240" y="108" font-size="11" fill="#6a6e73">--runtime=camel-main,</text>
+  <text x="240" y="124" font-size="11" fill="#6a6e73">spring-boot or quarkus</text>
+  <line x1="400" y1="102" x2="430" y2="102" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="432" y="64" width="196" height="76" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="448" y="88" font-size="13" font-weight="600" fill="#151515">Maven project</text>
+  <text x="448" y="108" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">pom.xml, mvnw, AGENTS.md</text>
+  <text x="448" y="124" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">src/main/docker</text>
+  <line x1="628" y1="102" x2="658" y2="102" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="643" y="94" font-size="10" fill="#6a6e73" text-anchor="middle">build</text>
+
+  <g filter="url(#shadow)">
+    <rect x="660" y="64" width="196" height="76" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="676" y="88" font-size="13" font-weight="600" fill="#151515">Your application</text>
+  <text x="676" y="108" font-size="11" fill="#6a6e73">a JAR, or a container image</text>
+  <text x="676" y="124" font-size="11" fill="#6a6e73">from the Dockerfile</text>
+
+  <!-- lane 2: kubernetes -->
+  <g filter="url(#shadow)">
+    <rect x="224" y="214" width="176" height="76" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="240" y="238" font-size="12" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">camel kubernetes</text>
+  <text x="240" y="254" font-size="12" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">export</text>
+  <text x="240" y="274" font-size="11" fill="#6a6e73">traits configure the manifest</text>
+  <line x1="400" y1="252" x2="430" y2="252" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="432" y="214" width="196" height="76" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="448" y="238" font-size="13" font-weight="600" fill="#151515">Maven project + JKube</text>
+  <text x="448" y="258" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">pom.xml</text>
+  <text x="448" y="274" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">src/main/jkube</text>
+  <line x1="628" y1="252" x2="658" y2="252" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="643" y="244" font-size="10" fill="#6a6e73" text-anchor="middle">deploy</text>
+
+  <g filter="url(#shadow)">
+    <rect x="660" y="214" width="196" height="76" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="676" y="238" font-size="13" font-weight="600" fill="#151515">Kubernetes cluster</text>
+  <text x="676" y="258" font-size="11" fill="#6a6e73">image, Deployment,</text>
+  <text x="676" y="274" font-size="11" fill="#6a6e73">Service, ...</text>
+
+  <!-- kubernetes run bracket -->
+  <path d="M 224 304 L 224 312 L 856 312 L 856 304" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="540" y="332" font-size="12" fill="#004080" text-anchor="middle"><tspan font-family="'Red Hat Mono', Menlo, monospace" font-weight="600">camel kubernetes run</tspan> does all these steps in one command</text>
+</svg>

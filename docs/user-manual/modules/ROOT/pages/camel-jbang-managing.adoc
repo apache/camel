@@ -1,6 +1,7 @@
 = Camel CLI - Managing Integrations
 
-Once your Camel integrations are running, the CLI provides comprehensive management and monitoring capabilities — from listing processes and tailing logs to tracing messages and checking health.
+Once your Camel integrations run, the Camel CLI manages and watches them from the terminal: list and stop them, see
+the state of their routes, endpoints and health, start and stop routes, tail their logs and trace their messages.
 
 TIP: Prefer a visual dashboard over individual commands?
 Just type `camel tui` — the plugin auto-installs on first use.
@@ -10,6 +11,44 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for details.
 For looking deeper into a misbehaving integration -- captured errors, blocked messages, memory leaks, heap and thread dumps,
 startup timing, SQL and Kafka -- see xref:camel-jbang-diagnostics.adoc[Diagnostics].
 
+== Cheat sheet
+
+[cols="2,3m",options="header"]
+|===
+| To | Run
+| List the running integrations | camel ps
+| See the state of one integration, with its problems | camel status myapp
+| See the routes and their counters | camel get route
+| See the busiest or slowest routes | camel top route
+| Find a `camel get` command | camel get --help
+| Stop, start, suspend or resume a route | camel cmd stop-route myapp --id=orders
+| See the messages waiting in a `seda` queue | camel cmd browse myapp
+| Send a message to a route | camel cmd send myapp --endpoint=direct:price --body=Mug
+| Tail the log | camel log myapp
+| Trace the messages through the routes | camel trace myapp --action=start
+| Stop an integration | camel stop myapp
+|===
+
+The commands take the name or the PID of an integration (`myapp` above). Most of them act on every running integration
+when you leave the name out. Add `--json` for output that a script reads, and `--watch` to refresh the output every two
+seconds, until you press Enter (or for as long as `--duration` says).
+
+== How the CLI reaches a running integration
+
+An integration that `camel run` starts has the CLI connector (`camel-cli-connector`), which talks with the Camel CLI
+through files in the `~/.camel` directory of your home directory, named after the PID of the integration:
+
+* every second the integration writes its state to `<pid>-status.json` (and its traces, errors and history to files of
+  their own): `camel ps`, `camel get`, `camel top` and the TUI read these files, so they answer at once and do not slow
+  the integration down;
+* `camel cmd` writes an action, such as stop a route, to a `<pid>-action-<id>.json` file, and the integration answers
+  in `<pid>-output-<id>.json`;
+* deleting the `<pid>` file stops the integration, which is what `camel stop` does.
+
+The connector only works on the same machine and for the same user. It needs no port and no HTTP server.
+
+image::camel-cli-connector-files.svg["How the Camel CLI reaches a running integration through files in ~/.camel: the CLI connector writes the PID-status.json file every second, which camel ps, get, top and the TUI read; camel cmd writes a PID-action file that the connector reads and answers in a PID-output file; camel stop deletes the PID file, and the integration stops"]
+
 == Controlling local Camel integrations
 
 List running integrations with `ps`:
@@ -17,10 +56,12 @@ List running integrations with `ps`:
 [source,bash]
 ----
 camel ps
-  PID   NAME                             READY  STATUS    AGE
- 61818  sample.camel.MyCamelApplica...   1/1   Running  26m38s
- 62506  dude                             1/1   Running   4m34s
+  PID   NAME     READY  STATUS   AGE   TOTAL  FAIL  INFLIGHT
+ 92468  md-shop   1/1   Running  2m0s    119     0         0
 ----
+
+TOTAL, FAIL and INFLIGHT count the exchanges of the integration: all of them, the failed ones, and the ones in
+progress now.
 
 Stop by name or PID:
 
@@ -72,15 +113,16 @@ Shutting down Camel integration (PID: 62506)
 
 === Watch mode
 
-Most management commands support `--watch` for continuous full-screen output:
+Most management commands support `--watch`, which shows the output full screen and refreshes it every two seconds:
 
 [source,bash]
 ----
 camel ps --watch
-  PID   NAME                             READY  STATUS    AGE
- 61818  sample.camel.MyCamelApplica...   1/1   Running  26m38s
- 62506  dude                             1/1   Running   4m34s
 ----
+
+Press Enter to stop watching, or give how long to watch with `--duration`, such as `--duration=1m`. Without an
+interactive terminal (in a script, or when an AI agent runs the command), `--watch` needs `--duration`; otherwise the
+output is shown once.
 
 == Controlling Spring Boot and Quarkus integrations
 
@@ -142,12 +184,49 @@ camel get
  49907  bar     4.25.0  Camel     dev       1/1   Running     0/0   4s    1/1   0.02      1     0         0     7     2s/2s/-
 ----
 
-The _Reload_ column shows the reloads and the failed reloads. The _Since Last_ column shows three time-since values:
-started/completed/failed.
+The _Route_ column shows the started routes and all routes. The _Reload_ column shows the reloads and the failed
+reloads. The _Since Last_ column shows three time-since values: started/completed/failed.
 For example, `0s/0s/-` means the last started and completed message just happened with no failures yet.
 Use `--remote` to break down TOTAL into remote/total pairs.
 
-TIP: Use `camel get --watch` for continuous updates.
+TIP: Use `camel get --watch` for continuous updates. To pick one integration, give its name to `camel get context`,
+such as `camel get context cheese`: `camel get` itself takes no name.
+
+=== The camel get commands
+
+`camel get` has a subcommand for each part of an integration. All of them take the name or PID of an integration (all
+integrations without it), `--json` and, except `camel get bean` and `camel get source`, `--watch`:
+
+[cols="1m,3",options="header"]
+|===
+| Command | What it shows
+| camel get context | The integrations, with their Camel version, profile, routes and exchanges (same as `camel get`)
+| camel get route | The routes, with their counters and timings (see <<Route status>>)
+| camel get group | The route groups (see <<Starting and stopping route groups>>)
+| camel get processor | The steps (processors) of each route, with their counters and timings
+| camel get endpoint | The endpoints, how often each is used, and the size of the messages (see <<_endpoints_consumers_and_producers,Endpoints, consumers and producers>>)
+| camel get consumer | The consumers (the `from` of the routes), with their state and polls
+| camel get producer | The producers (the `to` of the routes)
+| camel get count | The total and failed exchanges, as a number a script reads
+| camel get rest | The REST services of the REST DSL
+| camel get platform-http | The HTTP endpoints of the embedded HTTP server
+| camel get service | The network services the routes host or use, such as an HTTP server or a broker (see <<Listing services>>)
+| camel get properties | The configuration properties, and where each comes from
+| camel get variable | The global and route variables
+| camel get bean | The beans in the registry, with their properties
+| camel get source | The source code of the routes
+| camel get health | The health checks (see <<Health checks>>)
+| camel get metric | The Micrometer metrics (see <<Observability with metrics>>)
+| camel get circuit-breaker | The circuit breakers (see <<Circuit breaker status>>)
+| camel get history | The steps of the last completed message (see <<Message history>>)
+| camel get chaos | The camel-chaos rules and report (see <<Chaos rules>>)
+| camel get sanitizer | The violations the exchange sanitizer found (see <<Exchange sanitizer>>)
+| camel get error, about, timeline, inflight, blocked, event | Errors, what happened, inflight and blocked messages, events (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
+| camel get startup-recorder, route-controller, internal-task, transformer, groovy | Startup, route controller, internal tasks, data type transformers, Groovy (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
+| camel get datasource, sql-trace, kafka, vault | DataSources, SQL statements, Kafka consumers, vault secrets (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
+|===
+
+See xref:jbang-commands/camel-jbang-get.adoc[camel get] for the options of each command.
 
 === The state of one integration in one call
 
@@ -184,17 +263,34 @@ errors to show (20 and 5 by default).
 
 == Route status
 
-See per-route statistics across all running integrations:
+See the routes of all running integrations, with their counters and timings:
 
 [source,bash]
 ----
 camel get route
-  PID   NAME      ID      FROM                        STATUS    AGE   TOTAL  FAILED  INFLIGHT  MEAN  MIN  MAX  SINCE-LAST
- 61818  MyCamel   hello   timer://hello?period=2000   Running  29m2s    870       0         0     0    0   14     0s/0s/-
- 63051  dude      java    timer://java?period=1000    Running    46s     46       0         0     0    0    9     0s/0s/-
+  PID   NAME     ID      FROM                REMOTE  STATUS   AGE   COVER  MSG/S  TOTAL  FAIL  INFLIGHT  MEAN  MIN  MAX  LAST  DELTA  SINCE-LAST
+ 92468  md-shop  hello   rest://get:/api:/…    x     Started  4m16s    0/1   0.00      0     0         0          0    0                     -/-/-
+ 92468  md-shop  orders  seda://orders               Started  4m16s    1/1   0.50    128     0         0     0    0    1     0      0      1s/1s/-
+ 92468  md-shop  parked  seda://parked               Stopped           0/1   0.00      0     0         0          0    0                     -/-/-
+ 92468  md-shop  price   direct://price              Started  4m16s    2/2   0.00      1     0         0     2    2    2     2     +2  4m16s/4m16s/-
+ 92468  md-shop  tick    timer://tick?incl…          Started  4m16s    5/5   0.50    128     0         0     0    0    3     0      0      1s/1s/-
 ----
 
-Use `--remote` to break down TOTAL, FAILED and INFLIGHT into remote/total pairs: the exchanges that came from a remote
+[cols="1m,4",options="header"]
+|===
+| Column | Meaning
+| REMOTE | `x` when the route starts from a remote endpoint, such as HTTP, Kafka or JMS
+| COVER | The steps of the route that have processed a message, of all its steps
+| MSG/S | The messages per second
+| MEAN, MIN, MAX | The processing time, in millis
+| LAST, DELTA | The processing time of the last message, and how much it changed from the one before
+| SINCE-LAST | The time since the last message started, completed and failed
+|===
+
+Use `--wide-uri` to show the full endpoint URIs, `--filter` to show only some routes (by id, or a pattern such as
+`order*`), and `--running` to show only the routes that run.
+
+Use `--remote` to break down TOTAL, FAIL and INFLIGHT into remote/total pairs: the exchanges that came from a remote
 endpoint, such as Kafka or HTTP, of all the exchanges of the route. A route with a remote consumer has only remote
 exchanges, and a route such as `direct:audit` has the remote exchanges of the routes that call it. The same works with
 `camel get processor --remote` and `camel top route --remote`, and the JSON of these commands has the remote counters
@@ -205,11 +301,137 @@ checksum is the same in every run while the route is not changed, so comparing i
 changed; the revision counts the times a reload changed the route since the integration started. The JSON output
 (`--json`) always has them, as `checksum` and `revision`.
 
-TIP: Run `camel get --help` to see all available sub-commands.
+`camel get processor` shows the same for each step of the routes:
+
+[source,bash]
+----
+camel get processor md-shop
+  PID   NAME     ID            PROCESSOR                STATUS   TOTAL  FAIL  INFLIGHT  MEAN  MIN  MAX  LAST  DELTA  SINCE-LAST
+ 92468  md-shop  tick          timer://tick?includeMe…  Started    132     0         0     0    0    3     0      0        2s/-
+                 setVariable1    setVariable            Started    132     0         0     0    0    0     0      0        2s/-
+                 setBody1        setBody                Started    132     0         0     0    0    0     0      0        2s/-
+                 to1             to                     Started    132     0         0     0    0    0     0      0        2s/-
+                 to2             to                     Started    132     0         0     0    0    0     0      0        2s/-
+----
+
+== Endpoints, consumers and producers
+
+`camel get endpoint` lists the endpoints of an integration, in (consumed) and out (sent to), with how often each was
+used and the size of the messages. Remote endpoints, such as HTTP or Kafka, have the scope `remote`:
+
+[source,bash]
+----
+camel get endpoint md-shop
+  PID   NAME      AGE   DIR  TOTAL  STUB  SCOPE     BODY-SIZE  HDR-SIZE  URI
+ 92468  md-shop  4m19s   in      0        internal          -         -  seda://parked
+ 92468  md-shop  4m19s  out    128        internal        8 B      81 B  seda://parked
+ 92468  md-shop  4m19s   in    128        internal        0 B      81 B  timer://tick?includeMetadata=true&period=2000
+ 92468  md-shop  4m19s   in      0        remote            -         -  platform-http:///api/hello?httpMethodRestrict=GET
+ 92468  md-shop  4m19s   in    128        internal        8 B      81 B  seda://orders
+ 92468  md-shop  4m19s  out    128        internal        8 B      81 B  seda://orders
+----
+
+Use `--filter` to show the endpoints whose URI matches, such as `--filter=kafka*`, `--filter-direction=in` or `out`,
+and `--verbose` for the smallest and largest message sizes. The STUB column marks the endpoints that
+`camel run --stub` replaced.
+
+`camel get consumer` shows the consumers that the routes start from, with their state, the messages in progress
+(INFLIGHT) and, for a polling consumer, the number of polls. `camel get producer` shows the producers the routes send
+to:
+
+[source,bash]
+----
+camel get consumer md-shop
+  PID   NAME      AGE   ID      STATUS   TYPE                INFLIGHT  POLL  SINCE-LAST     URI
+ 92468  md-shop  4m19s  tick    Started  Timer                      0   128        1s/1s/-  timer://tick?includeMetadata=true&period=2000
+ 92468  md-shop  4m19s  orders  Started  Seda                       0              1s/1s/-  seda://orders
+ 92468  md-shop  4m19s  price   Started  Direct                     0        4m16s/4m16s/-  direct://price
+ 92468  md-shop  4m19s  hello   Started  DefaultPlatformHt…         0                -/-/-  platform-http:///api/hello?httpMethodRestrict=GET
+
+camel get producer md-shop
+  PID   NAME      AGE   ID    STATUS   TYPE  URI
+ 92468  md-shop  4m19s  tick  Started  Seda  seda://orders
+ 92468  md-shop  4m19s  tick  Started  Seda  seda://parked
+----
+
+`camel get count` prints only the total and failed exchanges. With `--total` or `--fail` it prints just that number,
+for a script to read:
+
+[source,bash]
+----
+camel get count md-shop
+  PID   NAME     AGE  TOTAL  FAIL
+ 88977  md-shop  19s     12     0
+----
+
+=== HTTP and REST endpoints
+
+`camel get rest` lists the REST services of the xref:rest-dsl.adoc[REST DSL], and `camel get platform-http` the HTTP
+endpoints of the embedded HTTP server, with the port they are served on:
+
+[source,bash]
+----
+camel get rest md-shop
+  PID   NAME     URL                       METHOD  CONTENT-TYPE
+ 88977  md-shop  http://0.0.0.0/api/hello  GET
+
+camel get platform-http md-shop
+  PID   NAME     URL                             METHOD  CONTENT-TYPE
+ 88977  md-shop  http://0.0.0.0:57339/api/hello  GET
+----
+
+== Configuration, variables, beans and source
+
+`camel get properties` lists the configuration properties of an integration, with the file or other place each comes
+from. Values that look secret, such as passwords and access keys, are masked (`--mask=false` shows them).
+`--startup` lists only the properties of the startup, and `--internal` adds the properties Camel sets itself:
+
+[source,bash]
+----
+camel get properties md-shop
+  PID   NAME     LOCATION                KEY                         VALUE
+ 92468  md-shop  application.properties  camel.main.name             md-shop
+ 92468  md-shop  application.properties  shop.greeting               Hi
+----
+
+`camel get variable` lists the xref:variables.adoc[variables] in the global and route repositories (the variables of
+an exchange live only as long as the exchange):
+
+[source,bash]
+----
+camel get variable md-shop
+  PID   NAME      REPO       TYPE       KEY          VALUE
+ 91924  md-shop  global  ….lang.String  lastOrder  Order 2
+----
+
+`camel get bean` lists the beans in the registry, with their properties. Use `--filter` to pick beans by name,
+`--scope=user` to leave out the beans of Camel, Spring, Quarkus and the JDK, and `--dsl` to show only the beans
+declared in YAML or XML:
+
+[source,bash]
+----
+camel get bean md-shop --dsl
+----
+
+`camel get source` prints the source code of the routes, with line numbers. `--filter` picks the files by name. To see
+which lines of the source are the busiest, use `camel top source` (see <<Top status>>).
 
 == Top status
 
-The `camel top` command shows utilization statistics sorted by heap usage:
+The `camel top` commands show what uses the most: memory, or processing time. Like the Linux `top` command, use
+`--watch` to keep them on screen.
+
+[cols="1m,3",options="header"]
+|===
+| Command | What it shows
+| camel top | The integrations, sorted by heap memory (same as `camel top context`)
+| camel top route | The routes, sorted by the slowest mean processing time
+| camel top group | The route groups, sorted by the slowest mean processing time
+| camel top processor | The steps of the routes, sorted by the slowest mean processing time
+| camel top source | The source lines of the slowest steps, with their counters and timings
+|===
+
+`camel top` shows the JVM of each integration:
 
 [source,bash]
 ----
@@ -222,17 +444,30 @@ camel top
 Columns: LOAD = the average load (inflight messages, not CPU) over 1, 5 and 15 minutes, HEAP = used/committed/max,
 NON-HEAP = used/committed, GC = time (runs), THREADS = current/peak.
 
-Show routes sorted by slowest mean processing time with `camel top route`:
+`camel top route` shows the routes, the slowest first:
 
 [source,bash]
 ----
 camel top route
-  PID   NAME     ID                     FROM                                 STATUS    AGE    TOTAL  FAILED  INFLIGHT  MEAN  MIN  MAX  SINCE-LAST
- 22104  chuck    timer-source-1         timer://tick?period=10000            Started     10s      1       0         0   163  163  163          9s
- 22116  bar      route1                 timer://yaml2?period=1000            Started      7s      7       0         0     1    0   11          0s
- 22104  chuck    chuck                  kamelet://timer-source               Started     10s      1       0         0     0    0    0          9s
- 22104  chuck    log-sink-2             kamelet://source?routeId=log-sink-2  Started     10s      1       0         0     0    0    0          9s
- 14242  MyCamel  hello                  timer://hello?period=2000            Started  31m41s    948       0         0     0    0    4          0s
+  PID   NAME     ID      FROM                REMOTE  STATUS    AGE   LOAD   TOTAL  FAIL  INFLIGHT  MEAN  MIN  MAX  SINCE-LAST
+ 92468  md-shop  price   direct://price              Started  4m16s  0/0/0      1     0         0     2    2    2  4m16s/4m16s/-
+ 92468  md-shop  hello   rest://get:/api:/…    x     Started  4m16s  0/0/0      0     0         0          0    0          -/-/-
+ 92468  md-shop  orders  seda://orders               Started  4m16s  0/0/0    128     0         0     0    0    1        1s/1s/-
+ 92468  md-shop  parked  seda://parked               Stopped         0/0/0      0     0         0          0    0          -/-/-
+ 92468  md-shop  tick    timer://tick?incl…          Started  4m16s  0/0/0    128     0         0     0    0    3        1s/1s/-
+----
+
+`camel top source` shows the code of the slowest steps, with the line of each step marked by `-->`:
+
+[source,text]
+----
+camel top source md-shop
+Route: tick	Source: file:shop.camel.yaml:19 Total: 10 Mean: 0 Max: 0 Min: 0 Last: 0
+  17:                 name: count
+  18:                 simple: "${exchangeProperty.CamelTimerCounter}"
+  19: -->         - setBody:
+  20:                 simple: "Order ${variable.count}"
+  21:             - to:
 ----
 
 == Visualizing routes
@@ -307,18 +542,39 @@ camel cmd start-route bar --id=route1
 
 TIP: Separate multiple IDs with commas: `--id=route1,hello`.
 
+A suspended route takes no new messages until it is resumed, but it is not shut down as a stopped route is. A route
+whose consumer cannot be suspended is stopped instead, and a route that is not started is left as it is:
+
+[source,bash]
+----
+camel cmd suspend-route md-shop --id=tick
+camel cmd resume-route md-shop --id=tick
+----
+
+`camel get route` shows the route as `Suspended` meanwhile.
+
+=== Resetting the statistics
+
+`camel cmd reset-stats` sets the counters and timings of the routes and their steps back to zero, for example before
+a load test, so that `camel get route` and `camel top` show only what happens from now on. Without a name it resets
+all integrations:
+
+[source,bash]
+----
+camel cmd reset-stats md-shop
+----
+
 == Starting and stopping route groups
 
-*Available since Camel 4.14*
-
-View group status (aggregate of all routes in each group):
+Routes with the same `group` form a route group, which you can watch and start or stop as one. View the status of
+the groups (the sum of the routes in each group):
 
 [source,bash]
 ----
 camel get group
-  PID   NAME  GROUP   ROUTES  STATUS   AGE  COVER  MSG/S  TOTAL  FAIL  INFLIGHT  MEAN  MIN   MAX   LAST  DELTA  SINCE-LAST
- 53173  foo   first        2  Started   8s    4/4   1.00     15     0         1   504   501   511   502     -3     0s/0s/-
- 53173  foo   second       3  Started  40s    7/7   0.00      8     0         0  2260  2256  2263  2263     +6     5s/2s/-
+  PID   NAME  GROUP   ROUTES  STATUS   AGE  COVER  TOTAL  FAIL  INFLIGHT  MEAN  MIN   MAX   LAST  DELTA  SINCE-LAST
+ 53173  foo   first        2  Started   8s    4/4     15     0         1   504   501   511   502     -3     0s/0s/-
+ 53173  foo   second       3  Started  40s    7/7      8     0         0  2260  2256  2263  2263     +6     5s/2s/-
 ----
 
 Stop a group:
@@ -339,8 +595,6 @@ Group commands work the same way as route commands (see above).
 
 == Enabling and disabling EIPs
 
-*Available since Camel 4.14*
-
 Disable individual processors at runtime without changing source code.
 List processors with `camel get processor`, then disable by id:
 
@@ -358,6 +612,68 @@ camel cmd enable-processor
 ----
 
 TIP: Separate multiple IDs with commas: `--id=log1,log2,setBody2`.
+
+== Browsing pending messages
+
+`camel cmd browse` shows the messages that wait in the endpoints that keep them, such as the queues of `seda`: for
+example the messages that a stopped or slow route has not taken yet. Without `--endpoint` it lists the endpoints with
+the number of messages in each:
+
+[source,bash]
+----
+camel cmd browse md-shop
+  PID   NAME      AGE   SIZE   SINCE    ENDPOINT
+ 92468  md-shop  4m20s     0            seda://orders
+ 92468  md-shop  4m20s   129  4m17s/1s  seda://parked
+----
+
+With `--endpoint` (a URI, a pattern or a route id) and `--dump` it shows the messages. `--limit` sets how many
+messages to show from the start (100 by default) and `--tail` how many from the end:
+
+[source,bash]
+----
+camel cmd browse md-shop --endpoint=seda:parked --dump --tail=1
+Browse Message: (132/132)
+ Endpoint  seda://parked
+ Message   (DefaultMessage)
+ Header    (Long)                     CamelMessageTimestamp  1798305611118 (2026-12-26 18:20:11 / 1s ago)
+ Header    (Date)                       CamelTimerFiredTime  Sat Dec 26 18:20:11 CET 2026
+ Body      (String) (size: 9 bytes)
+ Order 132
+----
+
+Browsing does not take the messages off the queue. Use `--show-headers=false`, `--only-body` and `--pretty` to change
+what is shown, and `--json` for a script.
+
+TIP: The endpoints that `camel run --stub` replaced are browsed with `camel cmd stub`
+(see xref:camel-jbang-tips.adoc[Tips]).
+
+== The camel cmd commands
+
+`camel cmd` performs an action in a running integration. The commands take the name or PID of the integration.
+
+[cols="1m,3",options="header"]
+|===
+| Command | What it does
+| camel cmd start-route, stop-route, suspend-route, resume-route | Start, stop, suspend or resume routes (see <<Starting and stopping routes>>)
+| camel cmd start-group, stop-group | Start or stop route groups (see <<Starting and stopping route groups>>)
+| camel cmd enable-processor, disable-processor | Turn steps of the routes on or off (see <<Enabling and disabling EIPs>>)
+| camel cmd reset-stats | Reset the counters and timings (see <<Resetting the statistics>>)
+| camel cmd browse | Show the messages waiting in endpoints (see <<Browsing pending messages>>)
+| camel cmd stub | Show the endpoints that `camel run --stub` replaced, and their messages
+| camel cmd send, receive | Send messages to endpoints, and receive messages from them (see xref:camel-jbang-devtools.adoc[Development Tools])
+| camel cmd logger | Show or change the logging levels (see <<Configuring logging levels>>)
+| camel cmd reload, load | Reload the routes, or load more routes (see xref:camel-jbang-running.adoc[Running])
+| camel cmd route-diagram, route-topology | Draw the routes, and how they connect (see <<Visualizing routes>>)
+| camel cmd route-structure, route-dump | Show the routes as a tree, or dump them as YAML, XML or Java (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
+| camel cmd span | Show the OpenTelemetry spans (see <<OpenTelemetry spans>>)
+| camel cmd chaos-add, chaos-change, chaos-remove, chaos-clear, chaos-load, chaos-suggest | Work with camel-chaos rules (see <<Chaos rules>>)
+| camel cmd chaos-explore, chaos-explore-start, chaos-explore-finish, chaos-experiment | Explore with camel-chaos (see <<Chaos explorations>>)
+| camel cmd thread-dump, heap-dump, heap-histogram, memory-leak, gc | Look into the JVM (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
+| camel cmd sql | Run a SQL statement on a DataSource (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
+|===
+
+See xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd] for the options of each command.
 
 == Semantic definitions and evaluation
 
@@ -590,8 +906,6 @@ You can combine this with REST routes defined in Java, YAML, or XML DSL. The fla
 
 == Message history
 
-*Available since Camel 4.17*
-
 The `camel get history` command shows a step-by-step summary of the last completed message
 — what each EIP did, with curated details at each step.
 
@@ -747,29 +1061,54 @@ quarkus.log.category."com.foo.something".level = TRACE
 
 == Tracing messages
 
-The `camel trace` command shows every step a message takes through your routes.
+The `camel trace` command shows every step a message takes through your routes, with the message at each step.
 Exchange ids are colour-grouped for correlation when traces are interleaved.
 
-Check tracing status:
+With the `dev` profile, which `camel run` uses by default, the tracer is installed in standby mode: it costs nothing
+until you start it. Check the status of tracing, then start it:
 
 [source,bash]
 ----
-camel trace
+camel trace md-shop
+  PID   NAME      AGE   STATUS   TOTAL  QUEUE  FILTER  PATTERN
+ 92468  md-shop  2m19s  Standby    694      0
+
+camel trace md-shop --action=start
 ----
 
-TIP: Since Camel 4.8, tracing starts in standby mode (dev profile). Enable on startup
-with `camel.trace.enabled=true` in `application.properties`.
+To trace from the start, run with `camel run --backlog-trace`, or set `camel.trace.enabled=true` in
+`application.properties`.
 
-Start, dump, and stop tracing:
+Dump the traced messages, and stop tracing:
 
 [source,bash]
 ----
-camel trace --action=start
-camel trace --action=dump
-camel trace --action=stop
+camel trace md-shop --action=dump
+camel trace md-shop --action=stop
 ----
 
-Use `--action=clear` to discard already-traced messages.
+Each step shows the message as it was after the step:
+
+[source,text]
+----
+2026-12-26 18:18:06.865  92468 --- [thread #6 - seda://orders]                              orders/log1 :   702 - Processed (0ms)
+  Exchange    (DefaultExchange)       InOnly       8D297A82552E2CF-000000000000008D
+  Variable    (Long)                                     count  70
+  Message     (DefaultMessage)
+  Header      (Long)                     CamelMessageTimestamp  1798305486865 (2026-12-26 18:18:06 / 2s ago)
+  Header      (Date)                       CamelTimerFiredTime  Sat Dec 26 18:18:06 CET 2026
+  Body        (String) (size: 8 bytes)
+  Order 70
+----
+
+The dump keeps following new traces until you press Enter; `--follow=false` prints what is there and exits.
+`--tail=10` shows only the last 10 traces, `--since=5m` the traces of the last 5 minutes, `--grep` only the traces with
+a text, and `--latest` only the last message, from start to end. `--source` shows the source file and line of each
+step instead of its id. Use `--action=clear` to discard the traces kept so far.
+
+The `--show-...` options choose what is shown of each message, such as `--show-headers=false` or
+`--show-exchange-properties`; they are the same for `camel debug`, `camel cmd send` and `camel cmd receive` (see
+xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]).
 
 === OpenTelemetry spans
 
@@ -803,10 +1142,11 @@ View health check status:
 [source,bash]
 ----
 camel get health
-  PID   NAME    AGE  ID             RL  STATE  RATE    SINCE   MESSAGE
- 61005  mybind   8s  camel/context   R   UP    2/2/-  1s/3s/-
+  PID   NAME        AGE  ID              RL  STATUS   RATE     SINCE    MESSAGE
+ 98231  md-metrics  47s  camel/context   RL    UP    90/86/-  0s/42s/-
 ----
 
+The RL column shows whether the check is a readiness (R) or liveness (L) check, or both.
 The RATE column shows total/success/failure counts. SINCE shows time-since for each.
 When a check starts failing, e.g., `77/-/3` means 77 total, 0 consecutive successes, 3 consecutive failures.
 
@@ -815,7 +1155,7 @@ Use `--level=full` for consumer and route-level checks. Use `--trace` to show ex
 [source,bash]
 ----
 camel get health --trace
-  PID   NAME      AGE   ID                                        RL  STATE    RATE       SINCE     MESSAGE
+  PID   NAME      AGE   ID                                        RL  STATUS   RATE       SINCE     MESSAGE
  61038  mykafka  6m19s  camel/context                             R   UP    187/187/-  1s/6m16s/-
  61038  mykafka  6m19s  camel/kafka-consumer-kafka-not-secure...  R  DOWN   187/-/187  1s/-/6m16s  KafkaConsumer is not ready - Error: Invalid url in bootstrap.servers: value
 
@@ -862,16 +1202,19 @@ TIP: Run `camel get health --help` for all options.
 
 == Listing services
 
-List hosted services (REST, TCP, etc.) across all running integrations:
+List the network services that the routes of the running integrations host or use, such as an HTTP server, a TCP
+server or a broker:
 
 [source,bash]
 ----
 camel get service
- PID   NAME       COMPONENT      PROTOCOL  SERVICE
- 1912  netty      netty          tcp       tcp:localhost:4444
- 2023  greetings  platform-http  rest      http://0.0.0.0:7777/camel/greetings/{name} (GET)
- 2023  greetings  platform-http  http      http://0.0.0.0:7777/q/dev
+  PID   NAME     COMPONENT      DIR  ROUTE  PROTOCOL  SERVICE               TOTAL  ENDPOINT
+ 92468  md-shop  platform-http  in   hello  http      http://0.0.0.0:57424      0  platform-http:///api/hello?httpMethodRestrict=GET
 ----
+
+DIR is `in` when a route consumes from the service, such as an HTTP server the integration hosts, and `out` when a
+route sends to it, such as a broker. TOTAL counts the messages. Use `--metadata` to show more details of the services
+that have them.
 
 NOTE: Components must advertise services via the xref:camel-console.adoc[Developer Console] to appear here.
 
@@ -897,20 +1240,21 @@ Access metrics at http://localhost:8080/observe/metrics or from the CLI:
 
 [source,bash]
 ----
-$ camel get metric
-  PID   NAME         TYPE   METRIC                         ROUTE                  VALUE  MEAN  MAX  TOTAL
- 11562  MyCoolCamel  timer  camel.exchange.event.notifier                             3    12   27     35
- 11562  MyCoolCamel  timer  camel.exchange.event.notifier                             3     1    2      3
- 11562  MyCoolCamel  gauge  camel.routes.added                                        3
- 11562  MyCoolCamel  gauge  camel.routes.running                                      3
- 11562  MyCoolCamel  gauge  jvm.info                                                  1
- 11562  MyCoolCamel  gauge  process.cpu.usage                     0.0045185067010171795
- 11562  MyCoolCamel  gauge  process.files.max                                     10240
- 11562  MyCoolCamel  gauge  process.files.open                                      288
- 11562  MyCoolCamel  gauge  system.cpu.count                                          8
- 11562  MyCoolCamel  gauge  system.cpu.usage                        0.15222772277227722
- 11562  MyCoolCamel  gauge  system.load.average.1m                        3.58935546875
+$ camel get metric --filter='camel*'
+  PID   NAME        TYPE     METRIC                          ID                VALUE  MEAN  MAX  TOTAL
+ 98231  md-metrics  timer    camel.exchange.event.notifier   tick                 35     1   21     48
+ 98231  md-metrics  gauge    camel.exchanges.last.timestamp        1.798305598606E12
+ 98231  md-metrics  counter  camel.exchanges.succeeded                            35
+ 98231  md-metrics  counter  camel.exchanges.succeeded       tick                 35
+ 98231  md-metrics  counter  camel.exchanges.total                                35
+ 98231  md-metrics  counter  camel.exchanges.total           tick                 35
+ 98231  md-metrics  timer    camel.route.policy                                   35     1    7     26
+ 98231  md-metrics  timer    camel.route.policy              tick                 35     1    7     27
+ 98231  md-metrics  gauge    camel.routes.added                                    1
+ 98231  md-metrics  gauge    camel.routes.running                                  1
 ----
+
+The ID column has the route (and step) of the metric, when it has one.
 
 Use `--filter` for the metrics of a type, or with a name or tags that contain the text or match a pattern such as
 `timer*`, `--custom` to leave out the metrics of Camel itself, and `--all` to include the metrics that are still `0`.
