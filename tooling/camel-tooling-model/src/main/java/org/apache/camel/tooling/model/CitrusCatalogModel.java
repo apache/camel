@@ -18,6 +18,7 @@ package org.apache.camel.tooling.model;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -83,7 +84,7 @@ public class CitrusCatalogModel {
         if (category == null) {
             return false;
         }
-        String key = category.replace("-", "").replace("_", "").toLowerCase(java.util.Locale.ROOT);
+        String key = category.replace("-", "").replace("_", "").toLowerCase(Locale.ROOT);
         return switch (key) {
             case "action", "actions", "testaction", "testactions", "container", "containers", "endpoint", "endpoints",
                     "function", "functions", "validationmatcher", "validationmatchers", "matcher", "matchers",
@@ -101,7 +102,7 @@ public class CitrusCatalogModel {
         if (category == null) {
             return Collections.emptyMap();
         }
-        String key = category.replace("-", "").replace("_", "").toLowerCase(java.util.Locale.ROOT);
+        String key = category.replace("-", "").replace("_", "").toLowerCase(Locale.ROOT);
         return switch (key) {
             case "action", "actions", "testaction", "testactions" -> actions;
             case "container", "containers" -> containers;

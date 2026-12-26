@@ -110,8 +110,8 @@ public final class CatalogDocs {
     /** The docPage argument of camel_catalog_doc; the MCP server describes it the same way. */
     public static final String DOC_PAGE_DESC
             = "Returned as text: a section title from sections (e.g. SSL support), a sub-page from docPages (e.g. main),"
-              + " or for simple: functions, operators, ognl, advanced; for name=citrus-test: actions, containers,"
-              + " functions, validationMatchers, or endpoints; an action name such as http:sendRequest gives its keys";
+              + " or for simple: functions, operators, ognl, advanced; for name=citrus-test: an action such as"
+              + " http:sendRequest, endpoints, configuration, functions or matchers (functions:changeDate gives one)";
     /** The optionsFilter argument of camel_catalog_doc. */
     public static final String OPTIONS_FILTER_DESC
             = "Words to match in option names or descriptions, comma-separated (logStackTrace,maximumRedeliveries),"

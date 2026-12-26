@@ -25,11 +25,11 @@ import java.util.Set;
 
 import org.apache.camel.dsl.jbang.core.commands.ai.CitrusFunctionDocs.Kind;
 import org.apache.camel.dsl.jbang.core.commands.ai.CitrusFunctionDocs.Page;
+import org.apache.camel.tooling.model.CitrusCatalogItemModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.JsonNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -66,9 +66,9 @@ class CitrusFunctionDocsTest {
 
     private static void checkOrder(Kind kind, Map<String, List<String>> table) {
         for (String name : CitrusFunctionDocs.names(kind)) {
-            JsonNode entry = CitrusFunctionDocs.entry(kind, name);
+            CitrusCatalogItemModel entry = CitrusFunctionDocs.entry(kind, name);
             Set<String> args = new LinkedHashSet<>();
-            entry.path("propertiesSchema").path("properties").propertyNames().forEach(args::add);
+            entry.getOptions().forEach(o -> args.add(o.getName()));
             args.addAll(CitrusFunctionDocs.MISSING_ARGUMENTS.getOrDefault(name, Map.of()).keySet());
             if (table.containsKey(name)) {
                 assertThat(table.get(name)).as("the arguments of %s", name).containsExactlyInAnyOrderElementsOf(args);

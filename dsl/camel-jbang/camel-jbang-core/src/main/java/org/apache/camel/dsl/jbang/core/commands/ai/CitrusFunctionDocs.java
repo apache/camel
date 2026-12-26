@@ -24,17 +24,16 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.camel.tooling.model.CitrusCatalogItemModel;
+import org.apache.camel.tooling.model.CitrusCatalogOptionModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The functions (citrus:randomNumber(5)) and validation matchers (@greaterThan(3)@) of a Citrus test as the catalog
  * tools answer them: camel_catalog_doc name=citrus-test docPage=functions lists the functions,
  * docPage=functions:changeDate gives one, and the same with matchers. The descriptions, modules and argument types come
- * from the function and matcher catalogs of Citrus.
+ * from the function and matcher catalogs of Citrus, as the Citrus catalog model of camel-tooling-model reads them.
  * <p/>
  * A function or matcher takes its arguments by position, but the catalogs of Citrus 5.2.1 list them by name, so the
  * order of an entry with more than one argument comes from {@link #FUNCTION_ARGUMENTS} and {@link #MATCHER_ARGUMENTS},
@@ -42,11 +41,6 @@ import tools.jackson.databind.json.JsonMapper;
  * drop the tables when it has it).
  */
 final class CitrusFunctionDocs {
-
-    /** The catalog of the functions of Citrus: description, module and arguments of each, by its name. */
-    static final String FUNCTION_CATALOG = "citrus-catalog-aggregate-functions.json";
-    /** The catalog of the validation matchers of Citrus, as the one of the functions. */
-    static final String MATCHER_CATALOG = "citrus-catalog-aggregate-validation-matcher.json";
 
     /**
      * The arguments of the functions with more than one, in the order a call takes them. The catalog lists them by
@@ -132,10 +126,6 @@ final class CitrusFunctionDocs {
     private static final String ARGUMENTS_NOTE
             = "The arguments go by position, separated by commas: write them in this order. " + QUOTE_NOTE
               + " Optional arguments at the end may be left out, but not one in the middle.";
-    private static final ObjectMapper JSON = JsonMapper.builderWithJackson2Defaults().build();
-
-    private static volatile JsonNode functionCatalog;
-    private static volatile JsonNode matcherCatalog;
 
     /** Functions or validation matchers. */
     enum Kind {
@@ -212,15 +202,14 @@ final class CitrusFunctionDocs {
 
     /** The answer for a page: the list of a kind, one entry, or an error with the names there are. */
     static JsonObject doc(Page page) {
-        JsonNode catalog = catalog(page.kind());
-        if (catalog.isEmpty()) {
+        if (catalog(page.kind()).isEmpty()) {
             return CatalogDocs.error("The " + page.kind().one + " catalog of Citrus " + CitrusTestChecks.version()
                                      + " could not be loaded");
         }
         if (page.name() == null) {
             return list(page.kind());
         }
-        JsonNode entry = entry(page.kind(), page.name());
+        CitrusCatalogItemModel entry = entry(page.kind(), page.name());
         if (entry == null) {
             JsonObject err = CatalogDocs.error("Citrus " + CitrusTestChecks.version() + " has no " + page.kind().one
                                                + " '" + page.name() + "'");
@@ -239,21 +228,21 @@ final class CitrusFunctionDocs {
     /** The names of the functions or matchers of the catalog, sorted. */
     static List<String> names(Kind kind) {
         List<String> answer = new ArrayList<>();
-        catalog(kind).propertyNames().forEach(answer::add);
+        answer.addAll(catalog(kind).keySet());
         answer.sort(String.CASE_INSENSITIVE_ORDER);
         return answer;
     }
 
     /** The entry of a function or matcher by its name (any case), or null. */
-    static JsonNode entry(Kind kind, String name) {
-        JsonNode catalog = catalog(kind);
-        JsonNode e = catalog.get(name);
+    static CitrusCatalogItemModel entry(Kind kind, String name) {
+        Map<String, CitrusCatalogItemModel> catalog = catalog(kind);
+        CitrusCatalogItemModel e = catalog.get(name);
         if (e != null) {
             return e;
         }
-        for (String n : catalog.propertyNames()) {
-            if (n.equalsIgnoreCase(name)) {
-                return catalog.get(n);
+        for (Map.Entry<String, CitrusCatalogItemModel> c : catalog.entrySet()) {
+            if (c.getKey().equalsIgnoreCase(name)) {
+                return c.getValue();
             }
         }
         return null;
@@ -263,21 +252,21 @@ final class CitrusFunctionDocs {
      * The arguments of a function or matcher in the order a call takes them: name, then type and description, from the
      * catalog, the order tables and the arguments the catalog lacks.
      */
-    static Map<String, String[]> arguments(Kind kind, JsonNode entry) {
-        String name = entry.path("name").asString("");
-        JsonNode props = entry.path("propertiesSchema").path("properties");
+    static Map<String, String[]> arguments(Kind kind, CitrusCatalogItemModel entry) {
+        String name = entry.getName();
+        Map<String, CitrusCatalogOptionModel> props = new LinkedHashMap<>();
+        entry.getOptions().forEach(o -> props.put(o.getName(), o));
         Map<String, String[]> missing = MISSING_ARGUMENTS.getOrDefault(name, Map.of());
         List<String> order = (kind == Kind.FUNCTION ? FUNCTION_ARGUMENTS : MATCHER_ARGUMENTS).get(name);
         if (order == null) {
-            order = new ArrayList<>();
-            props.propertyNames().forEach(order::add);
+            order = new ArrayList<>(props.keySet());
             order.addAll(missing.keySet());
         }
         Map<String, String[]> answer = new LinkedHashMap<>();
         for (String arg : order) {
-            JsonNode p = props.get(arg);
+            CitrusCatalogOptionModel p = props.get(arg);
             if (p != null) {
-                answer.put(arg, new String[] { p.path("type").asString("string"), describe(p) });
+                answer.put(arg, new String[] { p.getType() != null ? p.getType() : "string", describe(p) });
             } else if (missing.containsKey(arg)) {
                 answer.put(arg, missing.get(arg));
             }
@@ -305,12 +294,12 @@ final class CitrusFunctionDocs {
         answer.put("description", usage(kind));
         JsonArray entries = new JsonArray();
         for (String name : names(kind)) {
-            JsonNode entry = entry(kind, name);
+            CitrusCatalogItemModel entry = entry(kind, name);
             JsonObject o = new JsonObject();
             o.put("name", name);
             o.put("call", call(kind, name, arguments(kind, entry)));
-            o.put("description", entry.path("description").asString(""));
-            String module = entry.path("module").asString("");
+            o.put("description", orEmpty(entry.getDescription()));
+            String module = orEmpty(entry.getModule());
             if (!module.isEmpty() && !"citrus-base".equals(module)) {
                 o.put("module", module);
             }
@@ -325,15 +314,15 @@ final class CitrusFunctionDocs {
         return answer;
     }
 
-    private static JsonObject one(Kind kind, JsonNode entry) {
-        String name = entry.path("name").asString("");
+    private static JsonObject one(Kind kind, CitrusCatalogItemModel entry) {
+        String name = entry.getName();
         Map<String, String[]> args = arguments(kind, entry);
         Set<String> required = requiredOf(entry);
         JsonObject answer = new JsonObject();
         answer.put("kind", CitrusTestDocs.NAME);
         answer.put(kind.one, name);
-        answer.put("description", entry.path("description").asString(""));
-        answer.put("module", entry.path("module").asString(""));
+        answer.put("description", orEmpty(entry.getDescription()));
+        answer.put("module", orEmpty(entry.getModule()));
         answer.put("call", call(kind, name, args));
         JsonArray list = new JsonArray();
         for (Map.Entry<String, String[]> a : args.entrySet()) {
@@ -366,12 +355,14 @@ final class CitrusFunctionDocs {
                + " \"@greaterThan(3)@\" or \"@ignore@\" for a value that is not checked.";
     }
 
-    private static Set<String> requiredOf(JsonNode entry) {
+    private static Set<String> requiredOf(CitrusCatalogItemModel entry) {
         Set<String> answer = new HashSet<>();
-        for (JsonNode r : entry.path("propertiesSchema").path("required")) {
-            answer.add(r.asString(""));
+        for (CitrusCatalogOptionModel o : entry.getOptions()) {
+            if (o.isRequired()) {
+                answer.add(o.getName());
+            }
         }
-        String name = entry.path("name").asString("");
+        String name = entry.getName();
         if (Set.of("allOf", "anyOf", "not").contains(name)) {
             answer.addAll(MISSING_ARGUMENTS.get(name).keySet());
         }
@@ -379,19 +370,19 @@ final class CitrusFunctionDocs {
     }
 
     /** The description with the values it takes and its default. */
-    private static String describe(JsonNode p) {
-        StringBuilder sb = new StringBuilder(p.path("description").asString("").strip());
-        JsonNode e = p.get("enum");
-        if (e != null && e.isArray()) {
-            List<String> values = new ArrayList<>();
-            e.forEach(v -> values.add(v.asString("")));
-            sb.append(sb.isEmpty() ? "" : " ").append("One of ").append(String.join(", ", values)).append('.');
+    private static String describe(CitrusCatalogOptionModel p) {
+        StringBuilder sb = new StringBuilder(orEmpty(p.getDescription()).strip());
+        if (!p.getEnums().isEmpty()) {
+            sb.append(sb.isEmpty() ? "" : " ").append("One of ").append(String.join(", ", p.getEnums())).append('.');
         }
-        JsonNode def = p.get("default");
-        if (def != null && !def.isNull()) {
-            sb.append(sb.isEmpty() ? "" : " ").append("Default ").append(def.asString("")).append('.');
+        if (p.getDefaultValue() != null) {
+            sb.append(sb.isEmpty() ? "" : " ").append("Default ").append(p.getDefaultValue()).append('.');
         }
         return sb.toString();
+    }
+
+    private static String orEmpty(String s) {
+        return s != null ? s : "";
     }
 
     /** The name of a call without its arguments: randomNumber(5) gives randomNumber. */
@@ -400,23 +391,10 @@ final class CitrusFunctionDocs {
         return (i >= 0 ? text.substring(0, i) : text).trim();
     }
 
-    private static JsonNode catalog(Kind kind) {
-        JsonNode c = kind == Kind.FUNCTION ? functionCatalog : matcherCatalog;
-        if (c == null) {
-            try {
-                c = JSON.readTree(CitrusTestChecks.read(CitrusTestChecks.version(),
-                        kind == Kind.FUNCTION ? FUNCTION_CATALOG : MATCHER_CATALOG));
-            } catch (Exception e) {
-                // without it, there are no answers about functions or matchers
-                c = JSON.createObjectNode();
-            }
-            if (kind == Kind.FUNCTION) {
-                functionCatalog = c;
-            } else {
-                matcherCatalog = c;
-            }
-        }
-        return c;
+    /** The functions or matchers of the Citrus catalog, by name; empty when it cannot be read. */
+    private static Map<String, CitrusCatalogItemModel> catalog(Kind kind) {
+        return kind == Kind.FUNCTION
+                ? CitrusTestChecks.catalog().getFunctions() : CitrusTestChecks.catalog().getValidationMatchers();
     }
 
     /** A map in the order of its entries, from name, type and description triples. */

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.tooling.model;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -192,13 +193,10 @@ class CitrusCatalogMapperTest {
         assertThat(action.isTestVariablesDefined()).isTrue();
         assertThat(action.getTestVariables()).extracting(CitrusCatalogVariableModel::getName)
                 .containsExactly("CITRUS_HTTP_REPLY");
-        assertThat(action.getYamlSample()).contains("- http:", "sendRequest:", "client: <string>",
-                "mandatoryAdvanced: <string>")
-                .doesNotContain("timeout:");
     }
 
     @Test
-    void generatesRecursiveYamlSamplesForNestedObjectsAndArrayItems() {
+    void readsTheOptionsOfNestedObjectsAndArrayItems() {
         String index = """
                 {"version":"5.1.0","catalogs":{"actions":{"file":"actions.json"}}}
                 """;
@@ -244,16 +242,16 @@ class CitrusCatalogMapperTest {
         CitrusCatalogModel model = CitrusCatalogMapper.generateCitrusCatalogModel("5.1.0", index,
                 file -> "actions.json".equals(file) ? actions : null);
 
-        String sample = model.getActions().get("http:sendRequest").getYamlSample();
-        assertThat(sample).contains(
-                "- http:\n",
-                "  sendRequest:\n",
-                "    headers: # HTTP headers.\n",
-                "      - name: <string> # Header name.",
-                "        value: <string> # Header value.",
-                "    body: # Request body.\n",
-                "      data: <string> # Body text.")
-                .doesNotContain("timeout:");
+        List<CitrusCatalogOptionModel> options = model.getActions().get("http:sendRequest").getOptions();
+        assertThat(options).extracting(CitrusCatalogOptionModel::getName).containsExactly("headers", "body", "timeout");
+        CitrusCatalogOptionModel headers = options.get(0);
+        assertThat(headers.getType()).isEqualTo("array");
+        assertThat(headers.isRequired()).isTrue();
+        assertThat(headers.getOptions()).extracting(CitrusCatalogOptionModel::getName).containsExactly("name", "value");
+        assertThat(headers.getOptions().get(0).isRequired()).isTrue();
+        assertThat(headers.getOptions().get(1).getDescription()).isEqualTo("Header value.");
+        assertThat(options.get(1).getOptions()).extracting(CitrusCatalogOptionModel::getName).containsExactly("data");
+        assertThat(options.get(2).isAdvanced()).isTrue();
     }
 
     @Test
