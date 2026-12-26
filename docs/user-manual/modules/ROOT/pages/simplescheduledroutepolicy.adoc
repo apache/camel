@@ -1,6 +1,6 @@
 = SimpleScheduledRoutePolicy
 
-`SimpleScheduledRoutePolicy` is a xref:scheduledroutepolicy.adoc[ScheduledRoutePolicy]
+`SimpleScheduledRoutePolicy` is a xref:route-policy.adoc#_scheduledroutepolicy[ScheduledRoutePolicy]
 that facilitates route activation, de-activation, suspension and resumption of routes
 based on the xref:components::quartz-component.adoc[Quartz] simple trigger.
 

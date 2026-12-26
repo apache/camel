@@ -1,4 +1,5 @@
 = Data Format
+:page-aliases: json.adoc
 
 Camel supports a pluggable `DataFormat` to allow messages to be marshalled
 to and from binary or text formats to support a kind of
@@ -21,6 +22,17 @@ into a Java object; or some other representation according to the data format be
 
 There are more than 40 different data formats that
 support formats such as XML, CSV, JSON, YAML, Avro, Protobuf, and many more.
+See the list of xref:components:dataformats:index.adoc[Data Formats].
+
+=== JSON
+
+Camel can marshal Java objects to and from JSON with several JSON libraries, each a data format of its own:
+
+* xref:components:dataformats:jackson3-dataformat.adoc[JSON Jackson 3]
+* xref:components:dataformats:jackson2-dataformat.adoc[JSON Jackson 2]
+* xref:components:dataformats:gson-dataformat.adoc[JSON Gson]
+* xref:components:dataformats:jsonb-dataformat.adoc[JSON JSON-B]
+* xref:components:dataformats:fastjson-dataformat.adoc[JSON Fastjson]
 
 == Example
 

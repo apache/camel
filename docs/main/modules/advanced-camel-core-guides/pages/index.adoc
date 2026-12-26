@@ -13,7 +13,7 @@ On this page you can find guides and documents that can help you to discover how
 * xref:manual::route-controller.adoc[Route Controller]
 * xref:manual::route-policy.adoc[Route Policy]
 * xref:manual::cronscheduledroutepolicy.adoc[Cron Scheduled Route Policy]
-* xref:manual::scheduledroutepolicy.adoc[Scheduled Route Policy]
+* xref:manual::route-policy.adoc#_scheduledroutepolicy[Scheduled Route Policy]
 * xref:manual::simplescheduledroutepolicy.adoc[Simple Scheduled Route Policy]
 * xref:manual::threading-model.adoc[Threading Model]
 * xref:manual::context-reload.adoc[Context Reload]

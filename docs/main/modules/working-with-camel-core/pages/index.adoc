@@ -98,7 +98,7 @@ Learn about additional ways to customize your integrations. Explore alternatives
 ** xref:manual::configuring-route-startup-ordering-and-autostartup.adoc[Configuring Route Startup Ordering]
 ** xref:manual::endpoint.adoc[Endpoint]
 ** xref:manual::examples.adoc[Examples]
-** xref:manual::json.adoc[JSON Data Format]
+** xref:manual::data-format.adoc#_json[JSON Data Format]
 ** xref:manual::languages.adoc[Languages]
 ** xref:manual::parameter-binding-annotations.adoc[Parameter-Binding Annotations]
 ** xref:manual::property-binding.adoc[Property Binding]

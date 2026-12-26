@@ -1,7 +1,7 @@
 = CronScheduledRoutePolicy
 
 `CronScheduledRoutePolicy` is a
-xref:scheduledroutepolicy.adoc[ScheduledRoutePolicy] that facilitates
+xref:route-policy.adoc#_scheduledroutepolicy[ScheduledRoutePolicy] that facilitates
 route activation, deactivation, suspension and resumption of routes
 based on a xref:components::quartz-component.adoc[Quartz] cron trigger.
 

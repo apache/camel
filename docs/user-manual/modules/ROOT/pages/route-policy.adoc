@@ -1,4 +1,5 @@
 = RoutePolicy
+:page-aliases: scheduledroutepolicy.adoc
 
 A route policy `org.apache.camel.spi.RoutePolicy` is used to control
 route(s) at runtime. For example, you can use it to determine whether a
@@ -49,7 +50,7 @@ which handles Camel routes to become active if a node becomes leader in a cluste
 Camel also provides an ability to schedule routes to
 be activated, deactivated, suspended and/or resumed at certain times
 during the day using a
-xref:scheduledroutepolicy.adoc[ScheduledRoutePolicy] (offered via the
+<<_scheduledroutepolicy,ScheduledRoutePolicy>> (offered via the
 xref:components::quartz-component.adoc[Quartz] component).
 
 And route policy is also used as an implementation details for some of the Camel observability components.
@@ -197,7 +198,19 @@ YAML::
 
 == ScheduledRoutePolicy
 
-See xref:scheduledroutepolicy.adoc[Scheduled Route Policy] for scheduling based route policy.
+The `org.apache.camel.routepolicy.quartz.ScheduledRoutePolicy` of the xref:components::quartz-component.adoc[Quartz]
+component is an abstract route policy that schedules routes at runtime:
+
+* _Route activation_: starts a stopped route at a given time.
+* _Route deactivation_: stops a started route at a given time.
+* _Route suspension_: suspends the consumer of the route (the `from` endpoint), so it no longer takes new messages.
+The route is still started.
+* _Route resumption_: resumes the consumer of a suspended route, so it takes messages again.
+
+Camel provides two such policies:
+
+* xref:simplescheduledroutepolicy.adoc[SimpleScheduledRoutePolicy]: schedules the routes with a Quartz simple trigger.
+* xref:cronscheduledroutepolicy.adoc[CronScheduledRoutePolicy]: schedules the routes with a Quartz cron trigger.
 
 == Using RoutePolicy in Camel routes
 
