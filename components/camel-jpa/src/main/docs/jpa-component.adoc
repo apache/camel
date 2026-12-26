@@ -382,9 +382,10 @@ To fix it, do one of the following:
 With a `RESOURCE_LOCAL` `EntityManagerFactory`, do not set only `joinTransaction=false`: without `sharedEntityManager=true`,
 the `EntityManager` then has no transaction.
 
-If the single `PlatformTransactionManager` in the Registry belongs to something else, set the `transactionStrategy` option of
-the component to a `DefaultTransactionStrategy` that does not look in the Registry (no `CamelContext`), and so creates a
-`JpaTransactionManager` for the `EntityManagerFactory`:
+The setup with `sharedEntityManager=true` needs a `JpaTransactionManager`, but Camel uses the single
+`PlatformTransactionManager` in the Registry, if there is one. If that one belongs to something else, set the
+`transactionStrategy` option of the component to a `DefaultTransactionStrategy` that does not look in the Registry
+(no `CamelContext`), and so creates a `JpaTransactionManager` for the `EntityManagerFactory`:
 
 ._Java-only: a transaction strategy that does not use the transaction manager from the Registry_
 [source,java]
