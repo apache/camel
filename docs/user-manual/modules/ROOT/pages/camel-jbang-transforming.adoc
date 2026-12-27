@@ -4,6 +4,7 @@ The Camel CLI helps you write the data mapping of a route: try an expression, a 
 format on a sample message, and see the result change as you edit. It also converts routes between the YAML, XML and
 Java DSLs, and DataWeave scripts to DataSonnet. For the full overview, see xref:camel-jbang.adoc[Camel CLI].
 
+[summary="camel transform message with --body, --language, --template, --pretty and --watch to live-edit a JSON template with jq expressions",summary-hash=7b8d4775]
 == Transforming messages (data mapping)
 
 The `camel transform message` command takes an input message and a template, and shows the
@@ -121,6 +122,7 @@ Output:
 
 Continue editing the template until you have the desired result. Errors are shown in red with a stack trace.
 
+[summary="--source runs an expression of a route file, picked by line number or EIP id; --option for language options such as suppressExceptions",summary-hash=21cc6cc5]
 === Transforming directly from a Camel route
 
 Instead of an external template, you can transform directly inside a Camel route using `--source`.
@@ -262,6 +264,7 @@ Here JSONPath would normally throw for a missing path — `suppressExceptions=tr
  [Body is null]
 ----
 
+[summary="--language=groovy with a JsonSlurper and JsonBuilder script; groovyJson and groovyXml data formats with --dataformat",summary-hash=b2fb7649]
 === Transforming with Groovy
 
 Groovy is a powerful option for data transformation — its concise syntax and built-in JSON/XML
@@ -305,6 +308,7 @@ camel transform message --body=file:data.xml --dataformat=groovyXml
 These data formats have minimal configuration and are convenient for quick inspection
 or when combined with Groovy expressions in a route for further manipulation.
 
+[summary="--component=xslt (or Velocity, FreeMarker, Thymeleaf) with --template and --option; catalog component --filter=transform",summary-hash=2ccefd90]
 === Using components
 
 Components like XSLT, Velocity, FreeMarker, and Thymeleaf can also be used for transformation.
@@ -359,6 +363,7 @@ $ camel transform message --body=file:sample.xml --component=xslt --template=fil
 
 NOTE: Some components require complex options that cannot be set from the command line.
 
+[summary="--dataformat=csv unmarshals to an ArrayList; --option such as captureHeaderRecord; unknown options are an error listing the valid ones",summary-hash=4e080298]
 === Using data formats
 
 Data formats (Base64, CSV, FlatPack, etc.) can unmarshal input into Java objects for inspection.
@@ -415,6 +420,7 @@ The data format csv has no option useMap; its options are: format, commentMarker
 
 NOTE: Some data formats require complex options that cannot be set from the command line.
 
+[summary="--direction=marshal turns data into text or bytes, a JSON body as its Map or List; requires Camel 4.25",summary-hash=4410a55e]
 ==== Marshalling
 
 By default a data format unmarshals. Use `--direction=marshal` to go the other way, from data to text or bytes. A body of
@@ -428,6 +434,7 @@ $ camel transform message --body='[{"sku": "MUG", "qty": 2}]' --dataformat=csv -
 A body that is not JSON, such as the text to encode with `base64`, is marshalled as text. `--direction=marshal` requires
 Camel 4.25 or newer.
 
+[summary="--compare shows input and output side by side with their Java class and Map or List shape, such as CSV in and List of Map out",summary-hash=7c89ddba]
 ==== Comparing the input and the output
 
 Use `--compare` to see the input and the output side by side, each under its Java class, and the shape of a `Map`
@@ -470,6 +477,7 @@ TEE,1                                                      │     "sku" : "MUG"
 
 When the transformation fails, the exception is shown as without `--compare`.
 
+[summary="--json gives dataFormat, direction, status, output, outputClass and outputShape; the same answer as the camel_eval_dataformat MCP tool",summary-hash=1bc3006e]
 ==== The answer as JSON
 
 Use `--json` to get the answer of a data format as JSON, for a script or a test to read:
@@ -500,6 +508,7 @@ A failed transformation has `"status": "error"` and the `error`, and the command
 TIP: This is the answer the `camel_eval_dataformat` tool of the MCP server gives an AI agent, from the same code, so
 you see what the agent sees (see xref:camel-jbang-mcp.adoc[Camel MCP]).
 
+[summary="camel transform dataweave converts .dwl files, directories or an --expression to DataSonnet; --output, --include-comments=false",summary-hash=72455e8a]
 == Converting DataWeave to DataSonnet
 
 Migrating from MuleSoft? `camel transform dataweave` converts DataWeave (`.dwl`) scripts to
@@ -518,6 +527,7 @@ conversion are added as comments (turn them off with `--include-comments=false`)
 TIP: Camel can also run `.dwl` scripts as they are, converting them when they are loaded,
 see xref:components:languages:datasonnet-language.adoc#_dataweave_support[DataWeave Support].
 
+[summary="camel eval expression with --language, --template, --body, --predicate, --header, --variable; in a running integration or --isolated; TUI tab",summary-hash=b81e5367]
 == Evaluating expressions
 
 Quickly evaluate a Camel expression without writing a route:
@@ -549,6 +559,7 @@ after it.
 
 image::jbang/camel-tui-observe-transform.png["A message of History tried in three steps: unmarshal json, a groovy script that reads its header CamelFileName, and marshal jacksonXml, all run in the integration; the panes show step 3, with the output of step 2 as its Before and the XML as its After"]
 
+[summary="camel transform route --format=xml converts a YAML route to XML; the target format defaults to the other DSL",summary-hash=8efe6af9]
 == Transforming route DSL format
 
 The `camel transform route` command converts between the YAML, XML and Java DSL formats —
@@ -620,6 +631,7 @@ Output:
 
 TIP: When all input files share the same extension (e.g., `.yaml`), the target format defaults to the other DSL (XML) and vice versa.
 
+[summary="YAML output splits URIs into uri and parameters; --uri-as-parameters=false keeps them whole; --resolve-placeholders writes the values",summary-hash=9748a20d]
 === Endpoint URIs in YAML
 
 When the output is YAML, each endpoint URI is split into the `uri` (the scheme) and its `parameters`, as the YAML DSL
@@ -657,6 +669,7 @@ camel transform route --format=yaml --uri-as-parameters=false route.xml
 `--resolve-placeholders` writes the values of the property placeholders, such as `{{kafka.topic}}`, instead of the
 placeholders.
 
+[summary="--output writes to a file or one file per route file in a directory, listing overwritten ones; --output=clipboard",summary-hash=e36e0526]
 === Writing to files
 
 With `--output` the routes are written to a file, or to a directory with one file per route file, instead of being
@@ -672,6 +685,7 @@ Transformed: orders.yaml -> xml/orders.xml (overwritten)
 
 Use `--output=clipboard` to copy the routes into the clipboard.
 
+[summary="Java routes to YAML or XML read by the Java DSL parser without compiling; falls back to compiling for lambdas, --resolve-placeholders, or --compile",summary-hash=ef49247e]
 === Transforming Java routes
 
 Java DSL routes are transformed to YAML or XML the same way:
@@ -689,6 +703,7 @@ When a route cannot be read completely that way, for example a processor written
 at runtime, the routes are compiled and started to dump them, which takes a few seconds and may download dependencies.
 The same happens with `--resolve-placeholders`. Use `--compile` to always compile and start the routes.
 
+[summary="--format=java writes one route builder class per YAML or XML file, checked by reading it back; notes on comments and beans; refuses lossy files",summary-hash=305dfcef]
 === Transforming to Java
 
 YAML and XML routes are transformed to the Java DSL with `--format=java`, one route builder class per file, named

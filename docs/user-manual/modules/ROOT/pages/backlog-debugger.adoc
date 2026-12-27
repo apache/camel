@@ -12,6 +12,7 @@ debugger at runtime with the `enableDebugger` and `disableDebugger` operations.
 
 NOTE: This requires JMX, so add the `camel-management` JAR to the classpath.
 
+[summary="camel.debug.* options: enabled, standby, waitForAttach, breakpoints (_all_routes_), debugTemplates, fallbackTimeout, body includes, JMX connector port",summary-hash=97dee591]
 == Configuration
 
 With Camel Main (also the Camel CLI), the backlog debugger is configured with the `camel.debug.*` options, which are
@@ -65,6 +66,7 @@ camel.debug.waitForAttach = true
 camel.debug.breakpoints = _all_routes_
 ----
 
+[summary="MBean attributes: Enabled, Standby, SuspendedMode, SingleStepMode, DebugCounter; writable LoggingLevel, FallbackTimeout, BodyMaxChars, include flags",summary-hash=fb009287]
 === JMX attributes
 
 These attributes of the MBean can be read, and the writable ones changed, while Camel runs:
@@ -85,6 +87,7 @@ These attributes of the MBean can be read, and the writable ones changed, while 
 the variables and the attachments metadata are included.
 |===
 
+[summary="JMX operations: add, remove, enable and conditional breakpoints, attach, detach, step, resume, dump messages, set or remove body and headers",summary-hash=31771a80]
 == Operations
 
 [width="100%",cols="10%,20%,70%",options="header",]
@@ -133,6 +136,7 @@ the variables and the attachments metadata are included.
 |`validateConditionalBreakpoint(language, predicate)` |`String` |Used for validating if a given predicate is valid or not. Returns null if valid, otherwise a string with the error message.
 |=======================================================================
 
+[summary="camel.debug.enabled=true or camel.debug.standby=true with enableDebugger later; also enabled when camel-debug is on the classpath",summary-hash=4aa8dfec]
 == Enabling
 
 With Camel Main (also Camel CLI), set `camel.debug.enabled=true` to install and enable the backlog debugger at startup,
@@ -142,6 +146,7 @@ or `camel.debug.standby=true` to install it without enabling it, and enable it l
 The backlog debugger is also installed and enabled when `camel-debug` is on the classpath,
 see xref:debugger.adoc#_camel_route_debugger_through_jmx[Camel Route debugger through JMX].
 
+[summary="Typical client flow over JMX: addBreakpoint, poll suspendedBreakpointNodeIds, dump or evaluate, change the message, resumeBreakpoint or stepBreakpoint",summary-hash=2cbfcf98]
 == Driving the debugger from a client
 
 A client, such as a debugger in an IDE, uses the JMX operations above.
@@ -160,6 +165,7 @@ A suspended exchange continues on its own after the fallback timeout (300 second
 To not miss the first messages, the debugger can suspend all message processing until a client calls `attach`,
 see xref:debugger.adoc#_camel_route_debugger_through_jmx[Camel Route debugger through JMX].
 
+[summary="Link to the Debugger page",summary-hash=a0635d99]
 == See Also
 
 See xref:debugger.adoc[Debugger]

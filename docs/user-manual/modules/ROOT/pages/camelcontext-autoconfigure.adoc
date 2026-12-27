@@ -3,6 +3,7 @@
 The xref:camelcontext.adoc[CamelContext] is autoconfigured when running Camel with either
 xref:components:others:main.adoc[Camel Main], Camel Spring Boot, Camel Quarkus.
 
+[summary="Shared camel-main code autoconfigures Main, Spring Boot and Quarkus in two steps: properties from application.properties, then registry services",summary-hash=2ab9c93b]
 == Camel Autoconfiguration
 
 Under these runtimes then the autoconfiguration is performed by shared code from the `camel-main` JAR
@@ -13,6 +14,7 @@ The autoconfiguration is executed in several steps:
 1. Configure `CamelContext` (and more such as components) from xref:components::properties-component.adoc[properties] from external sources like `application.properties|yaml`
 2. Configure optional services that have been registered in the xref:registry.adoc[Registry]
 
+[summary="The 100+ Camel Main options of the camel.main.* table, also used on Spring Boot besides a few camel.springboot.* options",summary-hash=677e5fdf]
 === Autoconfiguration of Properties
 
 This is used for configuring the standard set of more than 100 options which are listed in the _Camel Main Options_ table at xref:components:others:main.adoc[Camel Main].
@@ -20,6 +22,7 @@ This is used for configuring the standard set of more than 100 options which are
 NOTE: The same `camel.main.*` options are used on Spring Boot; only a few Spring Boot specific options are named
 `camel.springboot.*`.
 
+[summary="SPI services looked up in the registry: singletons such as UnitOfWorkFactory, ShutdownStrategy, vault configs; multiple such as EventNotifier",summary-hash=ceb1db0c]
 === Autoconfiguration of Optional Services
 
 After configuring the standard options, then Camel will look in the xref:registry.adoc[Registry] for custom

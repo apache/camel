@@ -6,6 +6,7 @@ to find out whether a command worked.
 
 The exit codes and streams on this page apply from Camel 4.24 onwards.
 
+[summary="Codes 0 success, 1 failed, 2 usage error, 3 not found, 66 file not found, 70 internal error, 124 timed out; child process codes, durationHitExitCode",summary-hash=3f38ba21]
 == Exit codes
 
 [cols="1,2,4",options="header"]
@@ -58,6 +59,7 @@ with `--runtime=spring-boot` returns the exit code of Maven, and `camel run` ret
 which you can set with `camel.main.durationHitExitCode` for an integration that stops after a number of messages
 or seconds.
 
+[summary="Codes 126 and 127 from the shell, 130 for Ctrl+C SIGINT, 137 SIGKILL (camel stop --kill, OOM killer), 143 SIGTERM",summary-hash=9a160185]
 === Codes from the shell and from signals
 
 Exit codes from `126` up are not set by the Camel CLI:
@@ -82,6 +84,7 @@ Exit codes from `126` up are not set by the Camel CLI:
 TIP: `camel stop` stops an integration gracefully, and the `camel run` that ran it then exits with `0`.
 A `143` means that something else sent a `SIGTERM` to the process.
 
+[summary="stdout carries the command output; stderr carries lines starting with ERROR:, WARN: and Tip:, and progress; redirect example",summary-hash=801dce66]
 == Output and errors
 
 The Camel CLI follows the Unix convention for its two output streams:
@@ -100,6 +103,7 @@ so only the expression ends up in the file:
 camel transform dataweave --expression="payload.name" > expression.txt
 ----
 
+[summary="Errors are one line without stack trace except code 70; --verbose or CAMEL_CLI_DEBUG=true prints the stack trace",summary-hash=11f35878]
 === Stack traces
 
 An error is one line that says what went wrong, without a stack trace,
@@ -112,6 +116,7 @@ or set the environment variable `CAMEL_CLI_DEBUG` to `true`:
 CAMEL_CLI_DEBUG=true camel run hello.yaml
 ----
 
+[summary="--json (camel overview --format=json) prints one JSON document: arrays for lists, pid and name per row, error object with code; --watch",summary-hash=f68bd9cc]
 == JSON output
 
 The commands that print data have a `--json` option (`camel overview` has `--format=json`).
@@ -139,6 +144,7 @@ With `--watch`, every refresh prints one more document.
 camel get route --json | jq -r '.[] | select(.status != "Started") | .routeId'
 ----
 
+[summary="In scripts, CI or agents: --watch and camel log, trace, cmd receive show output once; --duration, --follow; camel debug, shell, tui exit 2",summary-hash=0bd913f5]
 == Without a terminal
 
 In a script, a CI job (the environment variable `CI` is set) or an AI agent, nobody can press Enter to stop a command,
@@ -154,6 +160,7 @@ so the commands do not wait for it:
 camel log orders --duration=10s > orders.log
 ----
 
+[summary="Next step for each exit code (fix input, check options, camel ps, check path, report bug, longer timeout); shell case example",summary-hash=a30b13e7]
 == Using the exit codes
 
 The exit code tells a script or an AI agent what to do next:

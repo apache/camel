@@ -9,6 +9,7 @@ The image runs the Camel CLI with JBang, as the user `ubuntu`.
 NOTE: All examples use `docker`. Replace it with `podman` if you prefer: the commands are the same.
 The examples use the 4.24.0 release; use the tag of the release you want.
 
+[summary="docker run of the apache/camel-jbang image with the version command, showing the JBang and Camel CLI versions",summary-hash=0cfe34ab]
 == Verify the version
 
 [source,bash]
@@ -18,6 +19,7 @@ JBang version: 0.141.0
 Camel CLI version: 4.24.0
 ----
 
+[summary="Mounting the route folder with -v and running it with camel run; -w /home/ubuntu for a writable work folder; -p 8080:8080 for platform-http",summary-hash=554c4eaf]
 == Running a route
 
 Mount the folder with your route files into the container and run them. For example, given a route in `test.yaml`
@@ -39,11 +41,13 @@ port 8080 of `platform-http`:
 docker run --rm -w /home/ubuntu -p 8080:8080 -v .:/integrations apache/camel-jbang:4.24.0 run /integrations/server.yaml
 ----
 
+[summary="Any Camel CLI command goes after the image name, such as catalog component",summary-hash=c9e3a967]
 == Any other `camel` command
 
 Any other command of the Camel CLI runs the same way: put it after the image name, such as
 `docker run --rm apache/camel-jbang:4.24.0 catalog component`.
 
+[summary="Image tags per release: the default on Java 21 for amd64 and arm64, Java version tags such as 4.24.0-21-jdk, and per-architecture tags",summary-hash=05b05d76]
 == Image tags
 
 The image is published for each Camel release, with tags for the Java version and the platform architecture:

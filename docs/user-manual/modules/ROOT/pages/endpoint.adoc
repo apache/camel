@@ -7,6 +7,7 @@ interface.
 Endpoints are created by a xref:component.adoc[Component] and these endpoints are referred
 to in the xref:dsl.adoc[DSL] via their endpoint xref:uris.adoc[URIs].
 
+[summary="A route from a file:messages/foo consumer to a jms:queue:foo producer by their URIs, in Java, XML and YAML",summary-hash=b86282f4]
 == Example
 
 The following example route demonstrates the use of a xref:components::file-component.adoc[File]
@@ -47,6 +48,7 @@ YAML::
 ----
 ====
 
+[summary="#bean:id notation (short form #id) to look up a registry bean in a URI option, e.g. sorter=#bean:mySpecialFileSorter, in Java, XML, YAML",summary-hash=37f5b231]
 === Referring beans from endpoints
 
 When configuring endpoints using the URI syntax you can refer to beans
@@ -96,6 +98,7 @@ YAML::
 
 Will lookup a bean with the id `mySpecialFileSorter` in the Registry.
 
+[summary="#class:com.foo.MySpecialSorter creates a new instance; constructor arguments limited to numbers, boolean, literal and null",summary-hash=6eb7a29c]
 ==== Referring beans by class
 
 Camel also supports to refer to beans by their class type, such as `#class:com.foo.MySpecialSorter`,
@@ -112,6 +115,7 @@ file://inbox?sorter=#class:com.foo.MySpecialSorter(10, 'Hello world', true)
 TIP: Inlining constructor arguments is only recommended for beans with a few options so the code is easy to understand and maintain.
 Also beware that if the bean constructor is refactored then the string text would need to be updated accordingly.
 
+[summary="#type: looks up the single registry bean of a type, e.g. idempotentRepository=#type:org.apache.camel.spi.IdempotentRepository; else an exception",summary-hash=abe92f0f]
 ==== Referring beans by type
 
 When configuring endpoints using URI syntax you can refer to a bean by its type, which
@@ -128,6 +132,7 @@ in the xref:registry.adoc[Registry] that the file endpoint should use.
 file://inbox?idempotentRepository=#type:org.apache.camel.spi.IdempotentRepository
 ----
 
+[summary="Escape & as &amp; (and < >) in XML DSL URIs to avoid SAXParseException; timer URI in Java and XML",summary-hash=3583ee6a]
 === Configuring endpoint URIs in XML escaping & sign
 
 If you try and use one of the Camel xref:ROOT:uris.adoc[URIs] in an
@@ -208,6 +213,7 @@ XML::
 ----
 ====
 
+[summary="RAW(value) keeps passwords with + or & as typed since %2B and %26 do not help; RAW with curly braces for a ), or #property:myPass",summary-hash=9644b1e3]
 === Configuring parameter values using raw values, such as passwords
 
 Camel decodes the option values of an endpoint URI as URL query values:
@@ -279,6 +285,7 @@ actual password would be as typed, eg `se+re?t&23`.
 
 NOTE: you may find a corner case when you use both `)` and `&` character as part of your password (ie, `se+re)t&23`). The parser will interpret the `)` as closing the `RAW` function and having a parameter started by `&`. In such case, you can instead use the `RAW{}` notation to let you include the `)` character and have it decoded as part of the password (ie, `RAW{se+re)t&23}`). As a safe alternative you can also use `password=#property:myPass` and then have `myPass` a xref:ROOT:property-binding.adoc[property placeholder value].
 
+[summary="$simple with env:MY_FTP_PASSWORD inside RAW() for passwords; literal for toD or pollEnrich, use a property placeholder there",summary-hash=51495d94]
 ==== Using ENV variables with raw values
 
 If you need to use environment variables, for example as username or passwords, then you can inline
@@ -328,6 +335,7 @@ endpoint whose uri is computed from the message at runtime, such as with `toD` o
 taken as literal text. Use a property placeholder such as `+RAW({{env:MY_FTP_PASSWORD}})+` there, which is resolved
 when the route is created.
 
+[summary="Externalize myFtpPassword to application.properties as a placeholder, with RAW() either in the properties file or in the route",summary-hash=fbfb113c]
 === Endpoint URIs with property placeholders
 
 Camel has extensive support for using xref:using-propertyplaceholder.adoc[].
@@ -401,6 +409,7 @@ And then we would need to remove the `RAW` from the properties file:
 myFtpPassword=se+re?t&23
 ----
 
+[summary="Endpoint LRU cache of 1000; Exchange.MAXIMUM_ENDPOINT_CACHE_SIZE global option set before the CamelContext starts",summary-hash=90c861ba]
 == Configuring CamelContext default cache size
 
 The xref:ROOT:camelcontext.adoc[CamelContext] will by default cache the last 1000
@@ -418,6 +427,7 @@ The default maximum cache size is 1000.
 
 You need to configure this before xref:ROOT:camelcontext.adoc[CamelContext] is started.
 
+[summary="Duration units d, h, m, s, ms and long names such as 45minutes or days for millisecond options, e.g. timer period=1h15m",summary-hash=7eeddf30]
 == Configuring time duration using hours, minutes syntax
 
 Some of the Camel xref:ROOT:component.adoc[components] offers options to
@@ -576,6 +586,7 @@ YAML::
 ====
 
 
+[summary="Endpoint methods createProducer(), createConsumer() for an Event Driven Consumer, and createPollingConsumer() for a Polling Consumer",summary-hash=8ae00262]
 == Java Endpoint API
 
 You will almost never have the need for creating endpoints manually via Java API.

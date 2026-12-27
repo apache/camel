@@ -9,6 +9,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 TIP: Not sure whether you want the AI panel, a coding agent or an MCP server? See
 xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI] for the options side by side.
 
+[summary="Feature list with links: any provider, slash commands, AI project overview, AI log, local models via Ollama or OpenAI-compatible servers",summary-hash=5e06971b]
 == Key Features
 
 * <<_choosing_an_ai_provider,*Any provider*>> -- a hosted model or a local one through Ollama or an OpenAI-compatible server
@@ -17,6 +18,7 @@ xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI] for the options side
 * <<_ai_log,*AI log*>> -- what was asked, which tools ran and what they returned
 * xref:camel-jbang-tui-local-models.adoc[*Local models*] -- Ollama or an OpenAI-compatible server on your own machine
 
+[summary="F8 opens the panel, provider detected as for camel ask; Ctrl+P switches; Shift+Enter or Ctrl+N; camel.tui.ai.provider, model, url; Panel Theme",summary-hash=462dbda8]
 == Choosing an AI provider
 
 Press *F8* to open the built-in AI prompt panel. The panel detects the provider from the environment
@@ -45,6 +47,7 @@ To run the model on your own machine, with Ollama or an OpenAI-compatible server
 xref:camel-jbang-tui-local-models.adoc[Camel TUI Local Models]: which models work well, the tool set they get,
 what a question costs and the Ollama tab.
 
+[summary="Table of /help, /provider, /model, /write confirm, auto or live, /tools, /context, /compact, /retry, /usage, /copy, /clear, /run, /overview, /send",summary-hash=bbe40eba]
 == AI panel slash commands
 
 When the AI panel is open, input that starts with `/` runs a local panel command instead of sending a question to the configured AI provider. `/provider` and `/model` are unavailable while a response or command is already in progress; the panel shows a message asking you to wait.
@@ -117,6 +120,7 @@ cycles backward.
 | Send a message through `camel cmd send`. A body that is exactly one `@file` token is sent as `file:<path>`; inline `@file` text is sent literally.
 |===
 
+[summary="/overview writes camel-summary.md, /overview apply; AI Overview auto; answer byline, 25 tool call limit; simple and code checks; Ctrl+U usage view",summary-hash=ef3ddbd1]
 == AI project overview
 
 A route diagram of many routes becomes spaghetti quickly, above all when the routes have no
@@ -228,6 +232,7 @@ input tokens served from the provider's prompt cache, when the provider reports 
 
 image::jbang/camel-tui-ai-usage-agent-runs.png["The AI Usage view of an integration whose agent calls a route tool, at GenAI level detailed"]
 
+[summary="Tools run without asking, except file writes, sends to endpoints the integration lacks, files outside the project, non-SELECT SQL, Groovy",summary-hash=c6f36040]
 == What asks first
 
 Camel TUI is a developer tool: the model works on your own machine, with your own integrations, and runs the
@@ -253,6 +258,7 @@ code ask you first, in a dialog that shows the call:
 `--record` plays one, nothing asks. The same applies to a coding agent driving the panel and to an MCP client
 (see xref:camel-jbang-tui-ai-agents.adoc[AI agents]).
 
+[summary="F2 AI Log or tui_get_ai_log: each question, tool call, result and Response line with ai and tool time, Ollama prefill and gen, cached tokens",summary-hash=5652c9e0]
 == AI log
 
 Every request the panel makes is recorded in the AI log (*F2* -> _AI & MCP_ -> _AI Log_, or the

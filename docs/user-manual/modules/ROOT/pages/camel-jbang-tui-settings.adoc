@@ -6,6 +6,7 @@ TUI in a browser.
 
 See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages.
 
+[summary="Links to the actions menu (F2), embedded shell (F6), 21 themes, settings, web browser access, and the screenshots and demo recordings page",summary-hash=d53d1d51]
 == Key Features
 
 * <<_actions_menu_f2,*Actions menu*>> -- F2: settings, themes, send a message, the doctor, MCP info
@@ -15,6 +16,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 * <<_web_browser_access,*Web browser access*>> -- the TUI in a browser tab
 * xref:camel-jbang-tui-recording.adoc[*Screenshots and demo recordings*] -- take screenshots, and record a session as a tape and convert it to a GIF
 
+[summary="Table of F2 entries: Go to, Switch Integration, Send Message, Run an Example, Open Project, Run Doctor, Settings, AI and MCP, Quit; Screen menu",summary-hash=1477edfe]
 == Actions Menu (F2)
 
 Press *F2* to open the actions menu with the operations that are not tied to one tab. Entries that need a selected
@@ -73,6 +75,7 @@ xref:camel-jbang-tui.adoc#_run_menu_f10[Camel TUI] page.
 
 image::jbang/camel-tui-actions-menu.png[The F2 actions menu over the Overview]
 
+[summary="Send Message form: pick route, body or file:path, headers, InOnly or InOut, F5 sends; response view keys p, b, h, w; History",summary-hash=0883e536]
 === Sending Test Messages
 
 Select *Send Message* from the *F2* menu to send a message to a route of the selected integration:
@@ -92,6 +95,7 @@ the body and header fields, *p* toggles pretty-printing for JSON and XML respons
 and the headers of the response, *w* wraps it, and *PgUp*/*PgDn* scroll it. The messages you sent are listed under
 *History*, where *Enter* fills the form with one again.
 
+[summary="Checks Java version, catalog Camel version, JBang, Maven repositories, Docker or Podman, Ollama models, port conflicts, disk space, AI and MCP",summary-hash=c230f62a]
 === Doctor
 
 The Doctor checks your development environment and reports issues:
@@ -106,6 +110,7 @@ The Doctor checks your development environment and reports issues:
 * Disk space in the temp directory
 * AI and MCP: the AI provider and model set up, and the MCP server of the session
 
+[summary="F6 opens a camel command shell in a panel; Shift+F6 height, PgUp/PgDn scroll, arrow history; shares space with the F8 AI panel",summary-hash=3f136870]
 == Embedded Shell (F6)
 
 Press *F6* to open an embedded Camel CLI shell at the bottom (or top) of the screen. Any `camel`
@@ -118,6 +123,7 @@ The shell and the AI prompt panel (*F8*) share the same space: opening one close
 open at the bottom by default; see *Panel Position* in <<_settings>>, and <<_panel_theme>> to draw
 them in a theme of their own.
 
+[summary="Table of the 21 theme names for --theme and camel.tui.theme; switching via Screen or Settings; how each theme colors source code",summary-hash=c2506217]
 == Theme
 
 The TUI ships with 21 color themes, defined as stylesheets. The name in the first column is the one to use with
@@ -177,6 +183,7 @@ the bright glow, comments in the darker half intensity green.
 A theme you pick in the TUI is saved as `camel.tui.theme` in `.camel-cli.properties` and restored the next time you
 open the TUI.
 
+[summary="--panel-theme or Panel Theme setting draws the F6 and F8 panels in their own theme; camel.tui.panelTheme, --panel-theme=same",summary-hash=8e6a7e91]
 === Panel theme
 
 The shell (*F6*) and AI (*F8*) panels can be drawn in a theme of their own, so they stand apart
@@ -194,6 +201,7 @@ main theme for one session.
 .Dark with a Light panel theme: the AI panel stands apart from the *Overview* tab
 image::jbang/camel-tui-panel-theme.png[The Overview tab in the Dark theme with the AI panel below it in the Light theme]
 
+[summary="Screenshots of the Nord, CRT and Catppuccin Latte themes on the Source and Overview tabs",summary-hash=0d9fd7bd]
 === Theme examples
 
 .Nord: a YAML route in the *Source* tab with the scheme's own code colors
@@ -205,6 +213,7 @@ image::jbang/camel-tui-theme-crt-source.png[A YAML route in the Source tab with 
 .Catppuccin Latte: a light theme on the *Overview* tab
 image::jbang/camel-tui-theme-latte.png[The Overview in the Catppuccin Latte theme]
 
+[summary="Settings keys and defaults: camel.tui.theme, startTab, logPin, panelPosition, confirmActions, proxyHost, osvDatabase, ai.provider; --defaults",summary-hash=1c5eed4e]
 == Settings
 
 Open the *F2* actions menu and choose *Settings...* to change TUI preferences in one place.
@@ -342,6 +351,7 @@ The TUI also keeps a few keys of its own in the same file, which are not in the 
 (`camel.tui.lastFolder`), and the zoom, folds, mini panels and live flow of the diagram (`camel.tui.routeZoom`,
 `camel.tui.routeFolds`, `camel.tui.groupFolds`, `camel.tui.diagramPanels`, `camel.tui.diagramFlow`).
 
+[summary="Up/Down recall in shell and AI prompt; camel.tui.shell.history and camel.tui.ai.promptHistory (default 100, 0 disables); files in ~/.camel",summary-hash=57f20045]
 === Input history
 
 The embedded shell (*F6*) and AI prompt (*F8*) keep a recall list for the command line and prompt
@@ -350,6 +360,7 @@ respectively. Use *↑*/*↓* on the input line to walk previous entries. Limits
 `100` each; set to `0` to disable recall and persistence). Shell history is stored in
 `~/.camel/tui-shell.history`; AI prompt history in `~/.camel/tui-ai-prompt.history`.
 
+[summary="Pasted line breaks become spaces in the AI prompt, and Enter in the shell so multi-line pastes run line by line",summary-hash=df1b215c]
 === Pasting
 
 Both panels accept text pasted from the terminal (for example a model name such as
@@ -357,6 +368,7 @@ Both panels accept text pasted from the terminal (for example a model name such 
 to spaces so the paste stays a single prompt you can review before pressing *Enter*. In the shell,
 line breaks are sent as *Enter*, so a multi-line paste runs line by line as in a regular terminal.
 
+[summary="camel tui --web serves an xterm.js TUI on 127.0.0.1:8090 (--web-port), no auth, one session per connection; without a terminal --mcp is refused",summary-hash=19771242]
 == Web Browser Access
 
 The TUI can also be reached from a web browser on the same host, using the same dashboard you'd see in a
@@ -380,6 +392,7 @@ external interfaces -- and there is no authentication beyond that. Each browser 
 gets its own independent TUI session (its own process discovery and navigation state), the
 same as if you'd run `camel tui` again in a new terminal.
 
+[summary="Link to the Camel TUI Screenshots and Demo Recordings page for screenshots, captions and GIF recordings",summary-hash=382464d2]
 == Recording Demos
 
 Screenshots, captions for a live demo, and recording a demo as an animated GIF have a page of their own:

@@ -6,6 +6,7 @@ watching and troubleshooting an integration.
 
 See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages.
 
+[summary="Links to the sections: About, Log, Timeline, message insight, Errors, spans, routes and endpoints, HTTP probe, Health, deep dives, More tabs",summary-hash=fbc0108f]
 == Key Features
 
 * <<_about,*About*>> -- what an integration does and what has happened, at a glance and without an AI
@@ -21,6 +22,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 * <<_highlighted_features,*Deep dives*>> -- chaos, CVE audit, Kafka, SQL, memory leaks, JFR profiling and the catalog
 * <<_more_tabs,*More tabs*>> -- the other tabs under *More*, with their keys
 
+[summary="Overview About view: purpose, In/Routes/Out, Last 5m, What happened strips with zoom, Watch, No status; Integrations table, top mode, infra services",summary-hash=e4f400cb]
 == About
 
 The Overview tab (key *1*) has two views, switched with *v*: *About* an integration, shown when one runs, and
@@ -59,6 +61,7 @@ on the tab of the *Select Tab* setting (Log by default). The infrastructure serv
 `camel infra run` (or *F2* > *Run Dev/Infra Service...*) are in a panel of their own below: *Tab* moves between the two
 panels, and *d* shows the connection details of the selected service.
 
+[summary="Log tab (key 3): live or paused, compact, wide and wide collapsed views, / find, h highlight, l changes the log level at runtime, Ctrl+L pins the log",summary-hash=9b715abf]
 == Log
 
 The Log tab (key *3*) shows the log of the selected integration, read from its log file. It follows the newest lines
@@ -81,6 +84,7 @@ it is not a filter of the screen.
 *Ctrl+L*, on any tab, pins the log below the other tabs, so you see the log while you look at the diagram or the
 routes; press it again to change its height, until it is unpinned. The *Log Pin* setting pins it at startup.
 
+[summary="Timeline tab (key 4): errors per second by exception and chaos rule, route outcomes, circuit breaker open, exchanges of a second; timeline dev console",summary-hash=be2cea30]
 == Timeline
 
 The Timeline tab (key *4*) shows the last minute of the selected integration on one time axis, one column per second:
@@ -124,6 +128,7 @@ route down too, and the seconds a circuit breaker was open. So the tab opens wit
 integration, and `camel get timeline` shows the same from the command line
 (see xref:camel-jbang-diagnostics.adoc#_timeline[Diagnostics]).
 
+[summary="Inspect tab (key 8): step through an exchange processor by processor to see the data at each step",summary-hash=91ce9a12]
 == Message Insight
 
 The Inspect tab (key *8*) lets you step through an exchange processor by processor, like scrubbing through a video
@@ -131,6 +136,7 @@ of the message's journey, to see what Camel does with your data at every step.
 
 image::jbang/camel-tui-inspect.png[Inspect tab showing message history and exchange details]
 
+[summary="Inspect shows the last completed exchange across routes; f keeps it; steps with direction, route, node id, BHPV change letters and elapsed time",summary-hash=b80beed6]
 === History of Last Exchange
 
 When you open the Inspect tab, it shows the last completed message: the exchange that finished last, with the steps
@@ -149,6 +155,7 @@ The top panel lists every processing step with:
 Select a step with arrow keys, and the detail panel below shows the full exchange state:
 body content, headers, properties, and variables at that exact point in the processing chain.
 
+[summary="Keys b, h, p, v toggle body, headers, properties, variables; w wrap, n labels; t tries the step message in the Transform tab",summary-hash=62db17b0]
 === Controlling What You See
 
 Toggle sections of the detail view:
@@ -163,6 +170,7 @@ Toggle sections of the detail view:
 Press *t* on a step to try its message in the <<_transform,Transform>> tab: the body at that step is the sample there,
 with its headers and variables, so a mapping is worked out on the message the route really has.
 
+[summary="g switches to a waterfall bar chart of processing time per processor, colour-coded green to red",summary-hash=902131e2]
 === Waterfall View
 
 Press *g* to switch to the waterfall view -- a horizontal bar chart showing how long each
@@ -172,6 +180,7 @@ The selected step is highlighted with `>>` and processing times are color-coded 
 
 image::jbang/camel-tui-observe-waterfall.png[The steps of an exchange as bars: the long ones show where the time went]
 
+[summary="d overlays the message path on the topology diagram; Up/Down step, info panel with changed values in yellow, Enter drills down, i panel size",summary-hash=c65b3043]
 === Replay on the Diagram
 
 Press *d* to overlay the message path on the route topology diagram, and replay the message step by step:
@@ -189,6 +198,7 @@ Press *d* to overlay the message path on the route topology diagram, and replay 
 This helps to follow a flow over several routes, where messages are routed through direct, seda, or kafka endpoints
 between routes.
 
+[summary="camel run --backlog-trace or camel trace --action=start; live trace panel of recent exchanges (up to 200 steps), sort with s, F5 clears; not --trace",summary-hash=afab2ef4]
 === Live Tracing
 
 Run your integration with backlog tracing enabled:
@@ -218,6 +228,7 @@ step -- the same step-by-step view and diagram replay work here too.
 Use *s* to cycle sort order (time, route, elapsed, exchange) and *S* to reverse.
 Press *F5* to clear captured traces.
 
+[summary="Errors tab (key 9): rows per kind with COUNT, [ and ] older exchanges, d diagram replay, ! chaos rule from an error, t Transform, Shift+F8 fix with AI",summary-hash=00ddfb9e]
 == Troubleshooting Errors
 
 The Errors tab (key *9*) collects failures with full stack traces and exchange context.
@@ -293,6 +304,7 @@ change, and changes no file unless you agree.
 
 image::jbang/camel-tui-observe-error-diagram.png["A failed order: the path from checkout to payment-provider, and the onException handler that parked it"]
 
+[summary="Routes tab: stats, steps, REDEL and HAND, p stop or start, P suspend; Endpoints tab: scope remote, internal, local; Chart, Detail and cxf WSDL views",summary-hash=1bd77bd8]
 == Routes and Endpoints
 
 The Routes tab (key *6*) lists the routes of the integration: where each starts from, its state, its messages per
@@ -327,6 +339,7 @@ all, remote, or remote and stubbed endpoints. The panel at the top shows one of 
 
 *!* on an endpoint opens the known chaos rules for it, when chaos is on (see <<_chaos,Chaos>>).
 
+[summary="OTel Spans tab (--dep=camel:opentelemetry): waterfall, trace grouping, Camel-only filter, GenAI agent runs and conversations, aiObservability.level",summary-hash=6544bfbf]
 == OpenTelemetry Spans
 
 The OTel Spans tab (under More > Observability) shows the OpenTelemetry traces collected from your
@@ -369,6 +382,7 @@ image::jbang/camel-tui-spans-agent-run.png["An agent run in the waterfall: two m
 
 image::jbang/camel-tui-spans-conversation.png["The conversation of an agent run: the question, the call of a route tool with its result, and the answer"]
 
+[summary="Process tab: PID, user, Camel version, runtime, profile, Java version and vendor, working directory, uptime and the full command line",summary-hash=36794bbd]
 == Process Information
 
 The Process tab (under More > JVM) shows the operating system process of the selected integration: its PID, the user
@@ -377,6 +391,7 @@ working directory and the uptime. Below the fields is the full command line that
 shows one argument per line. Use it to check which JVM, Camel version or profile an app really runs with, or to copy
 its command line.
 
+[summary="HTTP tab (More > Routing) lists HTTP and REST endpoints; Enter opens the probe, f filter, m management endpoints, c OpenAPI spec",summary-hash=56866b06]
 == HTTP Probe
 
 The HTTP tab (under More > Routing > HTTP) lists all HTTP/REST endpoints in your integration.
@@ -384,6 +399,7 @@ Press *Enter* on an endpoint to open the HTTP probe, which sends requests to you
 In the list, *f* filters the endpoints (all, REST, HTTP), *m* shows or hides the management endpoints, and *c* shows
 the OpenAPI specification when the integration has one.
 
+[summary="Request panel: method, path and path parameters, query parameters, Content-Type, Accept, headers, body or file:, history; response panel, p pretty",summary-hash=d4ff5831]
 === Probe Layout
 
 The probe screen is split into a request panel (left) and response panel (right):
@@ -412,11 +428,13 @@ Press *p* to toggle pretty-printing for JSON and XML responses.
 The resolved URL is shown at the top of the request panel as a clickable hyperlink that you
 can copy for use with `curl` or other tools.
 
+[summary="F5 sends the request, response shown in the right panel with a spinner while sending",summary-hash=feca5ba3]
 === Sending Requests
 
 Press *F5* to send the request (same pattern as the SQL tab). The response appears in the
 right panel. While sending, the status shows a spinner.
 
+[summary="Probe keys: F5 send, Enter, Tab, Left/Right cycle values, + add parameter or header, Backspace remove, p pretty-print, PgUp/PgDn, Esc",summary-hash=39e4e17c]
 === Keyboard Shortcuts (Probe)
 
 [cols="2,5",options="header"]
@@ -434,6 +452,7 @@ right panel. While sending, the status shows a spinner.
 | Esc | Exit probe mode
 |===
 
+[summary="Health tab: All good with ready and live, NOT READY or NOT LIVE checks first with history strip, t table with R/L kind, d only DOWN; camel get health",summary-hash=5546f0c2]
 == Health
 
 The Health tab (under More > Observability) opens on a page that says how the integration is at a glance. When every
@@ -453,10 +472,12 @@ are not UP (see <<_troubleshooting_errors,Troubleshooting Errors>>).
 
 `camel get health` shows the checks from the command line.
 
+[summary="Deep-dive tabs under More: Chaos, CVE Audit, Maven Dependencies, Tests, Kafka, SQL, Transform, Memory Leak, JFR and Catalog",summary-hash=48da2391]
 == Highlighted Features
 
 Beyond the main tabs described above, these tabs under *More* go deeper into one subject.
 
+[summary="Chaos tab (camel run --chaos): verdict, rules and effects, title badge, chaos marks; keys a, w, e, !, x, c, R, t, s, d; explorations with l and L",summary-hash=ee4ec7fa]
 === Chaos
 
 With xref:next@components:others:chaos.adoc[camel-chaos] (`camel run --chaos`, or *Chaos testing* in the run options
@@ -560,6 +581,7 @@ image::jbang/camel-tui-chaos-let-there-be-done.png["A rule tried for two minutes
 
 image::jbang/camel-tui-chaos-explore.png["The exploration of the chaos example on the Chaos tab: six experiments in five minutes on a strip of time, and the failed one in detail: 2 orders lost at the dead letter channel"]
 
+[summary="CVE Audit tab: OSV.dev and Camel advisories, FIX, VIA and USED columns, g group by artifact, / filter, r rescan; OSV Database setting, ~/.camel/osv",summary-hash=5a7ff8c5]
 === CVE Audit
 
 The CVE Audit tab (under More > Project) scans all Maven dependencies on your integration's classpath
@@ -587,6 +609,7 @@ day into `~/.camel/osv` and matched locally, so no coordinates leave the machine
 `offline OSV database, updated <date>`. A URL downloads the export from a mirror, such as the repository manager of
 the company, and a path reads a ZIP file on disk.
 
+[summary="Maven Dependencies tab: VIA, CAMEL, STATUS (conflict, mixed, override, managed, camel); u looks up NEWER, LATEST and CVES; camel dependency outdated",summary-hash=2dc9de03]
 === Maven Dependencies
 
 The Maven Dependencies tab (under More > Project) lists the dependencies the integration declares, and with `t` the
@@ -613,6 +636,7 @@ image::jbang/camel-tui-observe-maven-dependencies.png["The Maven Dependencies ta
 The same check is a command, `camel dependency outdated` (see
 xref:camel-jbang-projects.adoc#_checking_for_outdated_dependencies[Checking for outdated dependencies]).
 
+[summary="Tests tab: Citrus test runs with outcome, action steps as arrows, error and logs; camel test run --json, one at a time; r rerun, c clear",summary-hash=0e815b9a]
 === Tests
 
 The Tests tab (under More > Project) has the xref:camel-jbang-test.adoc[Citrus tests] run from the run options form,
@@ -643,6 +667,7 @@ integration it started.
 * *c* clears the runs that have ended
 * *Tab* moves between the table and the detail, which *PgUp*/*PgDn* scroll
 
+[summary="Kafka tab: consumers with group, topics, partitions, offsets, reconnection state, Shift+F8 fix; Recovery Tasks tab for reconnects",summary-hash=d70d7d82]
 === Kafka
 
 The Kafka tab (under More > Data) shows the Kafka consumers of the integration and their connection state: the
@@ -652,6 +677,7 @@ fix the selected consumer when it has an error, does not run or is paused (see
 When a broker connection drops, the Recovery Tasks tab shows the reconnection task with its
 Waiting/Attempting status, retry count, and error details.
 
+[summary="SQL Query on a DataSource: F5 run, Ctrl+E history, F4 edit a row saved with UPDATE, 100 rows; SQL Trace of statements with route and source line",summary-hash=2df77fbb]
 === SQL Query and SQL Trace
 
 When your integration includes a DataSource, two SQL tabs appear under More > Data:
@@ -667,6 +693,7 @@ When your integration includes a DataSource, two SQL tabs appear under More > Da
 
 image::jbang/camel-tui-observe-sql-query.png["A query in the SQL Query tab against the DataSource of the integration, with the key column marked"]
 
+[summary="Transform tab: Before, Script, After panes; steps in simple, jsonpath, jq, xpath, groovy or a data format; F7 diff, Shift+F8, Ctrl+S writes the steps",summary-hash=04a4d62c]
 === Transform
 
 The Transform tab (under More > Data) works out a data mapping by trying it. It has three panes, as other mapping
@@ -713,6 +740,7 @@ body is also tried as the data `unmarshal: json` gives a route. From the command
 xref:camel-jbang-transforming.adoc#_evaluating_expressions[camel eval expression] and
 xref:camel-jbang-transforming.adoc#_using_data_formats[camel transform message] do the same.
 
+[summary="Memory Leak tab uses two JFR recordings to classify classes as growing or stable; R start, X stop, v dominators, h heap dump for Eclipse MAT",summary-hash=1eb379df]
 === Memory Leak Detection
 
 The Memory Leak tab (under More > JVM) uses Java Flight Recorder (JFR) to diagnose memory leaks
@@ -725,6 +753,7 @@ size of the objects shown, and *h* writes a heap dump of the integration to anal
 
 image::jbang/camel-tui-observe-memory-leak.png["Two recordings compared: byte arrays grow 133% and are flagged as a leak, with the line of code that allocates them"]
 
+[summary="JFR tab with camel run --jfr: F5 snapshot of Camel events in Routes, Processors, Endpoints, Failures and Redeliveries views; jcmd JFR.start",summary-hash=8c774132]
 === JFR Runtime Profiling
 
 The JFR tab (under More > Observability) shows the timing data that Java Flight Recorder records about your running
@@ -754,6 +783,7 @@ Press *s* to cycle the sort columns, *S* to reverse, and *Esc* to go back. A rec
 Each snapshot is a point-in-time read -- the recording keeps running, so you can press *F5*
 again at any time to see updated statistics as more messages flow through the system.
 
+[summary="Catalog tab: components, data formats, languages and Kamelets the integration uses, a for full catalog, / filter, d docs, o options, f kind",summary-hash=22ab2603]
 === Catalog
 
 The Catalog tab (under More > Project) lets you browse the Camel catalog from within the TUI: the components, data
@@ -764,6 +794,7 @@ It lists Kamelets too: the project's own Kamelet files first, marked `project`, 
 routes use (all of them with the full catalog, *a*). *f* cycles the kind, `kamelet` included, and *d* shows the
 properties of a Kamelet: required, type, default and description.
 
+[summary="Table of the other More tabs and their keys: Browse Endpoints, Consumers, Inflight, Producers, Circuit Breaker, Metrics, Secrets, Threads, Beans, ...",summary-hash=e70c8055]
 == More Tabs
 
 The tabs below are under *More* (key *0*) and have no section of their own above. Each is listed in the More menu only
@@ -887,6 +918,7 @@ The tabs with their own sections are on this page: <<_chaos,Chaos>>, <<_health,H
 <<_maven_dependencies,Maven Dependencies>>, <<_tests,Tests>> and <<_semantic,Semantic>>. The Ollama tab is on the
 xref:camel-jbang-tui-local-models.adoc#_ollama_tab[Local Models] page.
 
+[summary="Keys of each tab; Source, Diagram and global keys are on the Source Editor, Diagram and Camel TUI pages",summary-hash=cbd24da5]
 == Keyboard Shortcuts
 
 The keys of the Source and Diagram tabs are on the
@@ -894,6 +926,7 @@ xref:camel-jbang-tui-source-editor.adoc#_keyboard_shortcuts[Source Editor] and
 xref:camel-jbang-tui-diagram.adoc#_keyboard_shortcuts[Diagram] pages, and the global keys on the
 xref:camel-jbang-tui.adoc#_keyboard_shortcuts[Camel TUI] page.
 
+[summary="Overview keys: v About or Integrations, Enter, + and - zoom, 4 Timeline, r README, s summary, f files, Tab, d service details, t top mode, a sparkline",summary-hash=898a9a19]
 === Overview Tab
 
 [cols="2,5",options="header"]
@@ -915,6 +948,7 @@ integration on the tab of the *Select Tab* setting
 | *s* / *S* | Integrations: cycle the sort column / reverse it
 |===
 
+[summary="Log keys: scrolling, Space or f pause, c next view, w wrap, / find with n and N, h highlight, l log level, Shift+F8 fix with AI, Esc",summary-hash=738e5bab]
 === Log Tab
 
 [cols="2,5",options="header"]
@@ -932,6 +966,7 @@ integration on the tab of the *Select Tab* setting
 | *Esc* | Clear the find, or back
 |===
 
+[summary="Timeline keys: Up/Down select, w window, Space pause, Left/Right cursor, Shift+Left/Right, Enter exchanges of a second, Esc, Shift+F8 explain",summary-hash=b4d08ebe]
 === Timeline Tab
 
 [cols="2,5",options="header"]
@@ -948,6 +983,7 @@ integration on the tab of the *Select Tab* setting
 | *Shift+F8* | Explain with AI what happened
 |===
 
+[summary="Routes keys: Enter diagram, p stop or start, P suspend or resume, c source, n descriptions, t top mode, s and S sort, Shift+F8",summary-hash=6993c582]
 === Routes Tab
 
 [cols="2,5",options="header"]
@@ -965,6 +1001,7 @@ xref:camel-jbang-tui-diagram.adoc#_keyboard_shortcuts[Diagram] tab apply there)
 | *Shift+F8* | Fix with AI a route whose exchanges fail, or explain where its time goes
 |===
 
+[summary="Endpoints keys: f filter remote or stubbed, d chart or options docs, w cxf WSDL, a chart scope, Tab, ! chaos rules, s and S sort",summary-hash=403601e1]
 === Endpoints Tab
 
 [cols="2,5",options="header"]
@@ -981,6 +1018,7 @@ xref:camel-jbang-tui-diagram.adoc#_keyboard_shortcuts[Diagram] tab apply there)
 | *s* / *S* | Cycle the sort column / reverse it
 |===
 
+[summary="Inspect keys: Enter detail, b h p v toggles, w wrap, g waterfall, d diagram replay, zoom + - z, i panel, t Transform, f follow, F5 clear traces",summary-hash=8ae1463a]
 === Inspect Tab
 
 [cols="2,5",options="header"]
@@ -1005,6 +1043,7 @@ xref:camel-jbang-tui-diagram.adoc#_keyboard_shortcuts[Diagram] tab apply there)
 | *F5* | Refresh / clear traces
 |===
 
+[summary="Errors keys: [ and ] kept exchanges, d diagram, i info panel, b h p v toggles, t Transform, ! chaos rule, Shift+F8 fix with AI, sort, scroll",summary-hash=0e5f3137]
 === Errors Tab
 
 [cols="2,5",options="header"]
@@ -1026,6 +1065,7 @@ xref:camel-jbang-tui-diagram.adoc#_keyboard_shortcuts[Diagram] tab apply there)
 | *Esc* | Back to the list, or back one route in the diagram
 |===
 
+[summary="Semantic tab (More > AI): Definitions, Experts and Relationships views of semantic definitions and expert contracts; Enter, Tab, / filter, r refresh",summary-hash=ee245d42]
 == Semantic
 
 The Semantic tab (*More > AI > Semantic*) inspects the selected running application's
@@ -1052,6 +1092,7 @@ expert, or returns from an expert to its selected definition. *Tab* changes pane
 Inspection reads published runtime declarations, so unsaved source edits are not reflected here.
 Reading the contracts does not run an inference.
 
+[summary="Experts playground: [ and ] operation, t edit, Instructions and Text to assess, Ctrl+r run, Ctrl+p params, Ctrl+t JSON mode, parameter form",summary-hash=32a092f6]
 === Try an expert directly
 
 In *Experts*, click the operation strip or use *[* and *]* to select an operation. The strip includes
@@ -1115,6 +1156,7 @@ appear inline and keep the input and parameter draft for an explicit retry. If t
 application disconnects, Run is disabled and the cached draft stays visible until that connection
 returns or another integration is selected. Inspecting a contract does not probe the provider by running inference.
 
+[summary="Monitoring view of cached answer counts, failures, durations and result distributions; g group by Expert or Definition, filters a, x, s; no history",summary-hash=c6dc0848]
 === Monitor semantic evaluations
 
 The *Monitoring* view reads the same cached measurements as the semantic monitoring CLI, MCP and JMX.
@@ -1144,6 +1186,7 @@ at most 100 series. It retains no time history and is cleared on restart. Source
 value with failure health; the observation timestamps remain visible. Changing integrations clears source,
 dimension and aggregation filters. There are no historical-period or comparison controls.
 
+[summary="e opens a sample form with body, headers and variables JSON; Ctrl+r runs the configured expert via its state expression; 50 second limit",summary-hash=d921c1aa]
 === Evaluate a definition with a sample exchange
 
 Press *e* in any of the three views to open the selected definition's sample form. Supply a JSON object
@@ -1176,6 +1219,7 @@ evaluations. Cancellation interrupts the worker, but stopping remote or native i
 on the provider. Use provider-specific timeouts as well.
 
 
+[summary="tui_get_table shows playground and sample state; tui_set_input fields input, inputMode, parameter.name, sample, sample.body; send Ctrl+r",summary-hash=767d477c]
 === Semantic screens through MCP
 
 `tui_get_table` includes the selected operation and focused pane. In Experts it also includes the
@@ -1193,6 +1237,7 @@ structured body. Fields cannot be edited while their evaluation is pending. Edit
 the TUI and use the same validation as manual input; send *Ctrl+r* explicitly to evaluate.
 
 
+[summary="Audit view of retained evaluations: field=value filters, breadcrumb, time presets, related records, input capture, image preview, tui_get_audit",summary-hash=1cdcdf14]
 === Semantic audit history
 
 The *Audit* view in the Semantic tab browses retained expert evaluations and request outcomes.

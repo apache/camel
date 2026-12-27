@@ -9,6 +9,7 @@ Download it from https://repo1.maven.org/maven2/org/apache/camel/camel-launcher/
 is `camel-launcher-<version>-bin.zip` or `camel-launcher-<version>-bin.tar.gz`, and the executable JAR is
 `camel-launcher-<version>.jar`.
 
+[summary="java -jar camel-launcher-<version>.jar with a command such as version or run hello.java",summary-hash=3f298b77]
 == Using the executable JAR directly
 
 [source,bash]
@@ -17,6 +18,7 @@ java -jar camel-launcher-<version>.jar version
 java -jar camel-launcher-<version>.jar run hello.java
 ----
 
+[summary="Unzip the bin zip or tar.gz, run bin/camel.sh or camel.bat; scripts start the launcher JAR with lib/ on its manifest class path",summary-hash=7ab6c371]
 == Using the distribution (recommended)
 
 Extract the distribution archive:
@@ -43,6 +45,7 @@ The distribution has the scripts in `bin/` and the JARs in `lib/`. The scripts r
 `java -jar lib/camel-launcher-<version>.jar`, whose manifest names the other JARs of `lib/` as its class path, which
 starts faster than the fat JAR.
 
+[summary="Per-command CDS archives in the camel-cli/cds cache, CAMEL_CDS=false; AOT cache on Java 25+ for short commands, built over three runs",summary-hash=ccf90ccb]
 === Class data sharing
 
 The scripts turn on class data sharing of the JVM: the classes that a command loads are kept in an archive, one per
@@ -78,6 +81,7 @@ version, and can be removed at any time. `CAMEL_CDS=false` and CDS or AOT option
 and so do CDS, AOT or class list options (such as `-Xshare:off`) in `JDK_JAVA_OPTIONS` or `JAVA_TOOL_OPTIONS`, with
 which the JVM does not start with an AOT cache.
 
+[summary="ps, get, doc, log, cmd, version, validate, stop and catalog run with C1 only (TieredStopAtLevel=1); JIT options in JAVA_OPTS win",summary-hash=4a39f907]
 === The compiler of the short commands
 
 The short commands, which read or send a little and end (`ps`, `get`, `doc`, `log`, `cmd`, `version`, `validate`,
@@ -89,12 +93,14 @@ inherit the option (nor the class data sharing archive or the AOT cache of the c
 A JIT option in `JAVA_OPTS` (such as `-XX:TieredStopAtLevel=4`, `-XX:-TieredCompilation` or `-Xint`) is used as given
 instead. A JVM without the option (such as OpenJ9) ignores it.
 
+[summary="No JBang needed, faster startup without dependency resolution, one Camel version upgraded with camel self-update",summary-hash=ac01c77c]
 == Benefits
 
 - No JBang installation required: Java is all it needs.
 - Faster startup: no dependency resolution at startup, and class data sharing in the distribution.
 - One Camel version: upgrade with `camel self-update`, or by downloading a newer launcher.
 
+[summary="camel run --camel-version and --open-telemetry-agent need JBang and exit with code 2; alternatives; use the same Camel version as the CLI",summary-hash=9923ae0c]
 == Limitations
 
 Two options of `camel run` need JBang, and the launcher refuses them with exit code `2`:
@@ -114,6 +120,7 @@ Two options of `camel run` need JBang, and the launcher refuses them with exit c
 Use the same Camel version as the Camel CLI in any case: an older Camel version is supported on a best-effort basis
 only.
 
+[summary="Links to Installing the Camel CLI Launcher (installer scripts, self-update, camel doctor) and the Camel CLI page",summary-hash=1708eba4]
 == More Information
 
 See xref:camel-jbang-launcher-install.adoc[Installing the Camel CLI Launcher] for the website

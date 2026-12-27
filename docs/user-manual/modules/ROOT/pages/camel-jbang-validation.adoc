@@ -27,6 +27,7 @@ camel plugin add validate
 | Not a check: rewrites YAML routes in the canonical (explicit) form.
 |===
 
+[summary="camel validate yaml output for errors and success; catalog checks of URIs, Simple and beans, --catalog=false, --canonical; exit code 1 and --json",summary-hash=fb9d21c9]
 == Validating YAML routes
 
 [source,bash]
@@ -53,6 +54,7 @@ schema and reports the deprecated compact notation (see <<_normalizing_yaml_rout
 NOTE: `camel validate yaml`, `source` and `properties` exit with code `1` when a file has an error, so they can run
 in CI. With `--json` they print the result as JSON, with the errors and notes of each file.
 
+[summary="camel validate source checks any file camel run loads: YAML routes, .properties camel.* keys, Java (compiled), XSLT and XML",summary-hash=2c458aeb]
 == Validating any source file
 
 `camel validate source` validates any file `camel run` would load: YAML routes, `.properties` files
@@ -63,6 +65,7 @@ in CI. With `--json` they print the result as JSON, with the errors and notes of
 camel validate source orders.yaml OrderRoute.java application.properties
 ----
 
+[summary="Java and XML routes read into the model without compiling: endpoint URIs with endpoint DSL and constants, Simple, a to that should be toD",summary-hash=b4c258f2]
 === Java and XML routes
 
 The routes of a Java or XML DSL file are also read into the Camel model, without compiling or running them,
@@ -75,6 +78,7 @@ and checked as YAML routes are:
 These are what the Java compiler cannot see inside the strings.
 A part of a Java route the parser cannot work out (a value computed at runtime) is left unchecked.
 
+[summary="Follows the body through the steps using catalog body types (field read on unparsed text); with message history, what the running app saw fills gaps",summary-hash=3c93ff3a]
 === What a running integration saw
 
 The YAML validator follows the message body through the steps of each route, and reports a step that cannot work on
@@ -102,6 +106,7 @@ of the payload (json, jacksonXml, csv, ...) to read its fields
 So the next version of a file is checked against what the integration does with the current one, before it is
 written or reloaded. The tools that write files for AI agents validate the same way.
 
+[summary="direct:, seda: or disruptor: endpoints sent to but consumed by no route in the directory; what counts as send and consume; when it stays quiet",summary-hash=5024b2e4]
 === Endpoints no route consumes
 
 As the routes of an application are spread over the files of its directory, `camel validate source` also reports
@@ -117,6 +122,7 @@ The check stays quiet when it cannot be certain: a route that consumes an endpoi
 property placeholder, an expression), route templates, Kamelets and Pipes, and a directory that is only a part of a
 Maven or Gradle project, such as `src/main/resources/camel`.
 
+[summary="Notes for deprecated components, endpoint options and EIP options with the catalog reason; still valid, exit code 0, notes in --json",summary-hash=05f2ab0d]
 === Deprecated components, options and EIPs
 
 `camel validate source` also lists what a route uses that is deprecated: a component (such as `paho`), an endpoint
@@ -135,6 +141,7 @@ Notes (notes:1)
 		Line 12: the option forceWrites of file is deprecated
 ----
 
+[summary="camel validate properties checks camel.* keys: wrong keys, unknown groups with the key meant (camel.trace.enabled, camel.main.profile)",summary-hash=ab1aaa77]
 == Validating configuration properties
 
 `camel validate properties` checks every `camel.*` key of `application.properties` (or any `.properties` file)
@@ -155,6 +162,7 @@ is near no Camel key is left alone, as `camel.` can also start a property of you
 
 `camel validate source` runs the same check on the `.properties` files it is given.
 
+[summary="camel validate normalize rewrites compact YAML shorthands into the canonical form, --output; placeholders kept; semantic block copied as is",summary-hash=c2023df7]
 == Normalizing YAML routes
 
 The YAML DSL accepts compact shorthands, such as `from:` at the top level or an expression without its
@@ -175,6 +183,7 @@ A top-level `semantic` block (the declarations of xref:next@components:languages
 part of the routes, so it is not rewritten: it is copied as it is, with the comment lines just above it, to the
 top of the output.
 
+[summary="--output as a directory writes one file per input; naming of clashing files, normalized.yaml; refuses to overwrite inputs; onException merge warning",summary-hash=862bc39b]
 === Normalizing several files
 
 When `--output` is a directory (an existing one, or a name ending with `/`), each input file is normalized
@@ -217,6 +226,7 @@ standard output keeps only the YAML, so it can be redirected to a file):
 WARN: the top-level onException of b.yaml applies to the routes of a.yaml too, as the routes of all the files are written together: use --output with a directory to write one file per input file
 ----
 
+[summary="--camel-version, --runtime=quarkus or spring-boot, --quarkus-version; that version catalog and camel-yaml-dsl schema, caching, --fresh",summary-hash=2abf8b0f]
 == Validating against another Camel version or runtime
 
 `camel validate yaml` and `camel validate source` validate against the CLI's own Camel version. A project that runs another version, or Camel

@@ -5,6 +5,7 @@ https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-
 Secure Socket Extension] (JSSE) API in order to greatly simplify the use
 of custom transport layer security (TLS) settings on Camel components.
 
+[summary="Components that take the JSSE configuration, among them Cometd, HTTP, Jetty, Netty and Mail",summary-hash=5f364a41]
 == Supported JSSE Components
 
 A number of Camel components support this (such as but not limited to):
@@ -15,6 +16,7 @@ A number of Camel components support this (such as but not limited to):
 * xref:components::netty-component.adoc[Netty]
 * xref:components::mail-component.adoc[Mail]
 
+[summary="The SSLContext, its socket factories and SSLEngine; SSLContextParameters as the central builder of the JSSE utility",summary-hash=a0477e19]
 == Configuring JSSE with Camel
 
 The key component in configuring TLS through the JSSE API is the `SSLContext`.
@@ -32,6 +34,7 @@ central builder in the JSSE configuration utility is the
 SSLContextParameters. This class serves as the entry point for most
 configuration in the JSSE utility.
 
+[summary="provider, secureSocketProtocol (TLSv1.3), certAlias, sessionTimeout, cipher suite and protocol filter defaults (TLSv1.2 minimum), namedGroups",summary-hash=d4cad47f]
 === SSLContextParameters
 
 `SSLContextParameters` (`<sslContextParameters>` XML tag)
@@ -165,6 +168,7 @@ the server side aspects of the SSLContext. If present, these settings
 override the settings specified at the SSLContextParameters level.
 
 
+[summary="keyPassword (PEM decryption, falls back to keystore password), provider, algorithm, keyManager bean reference (X509KeyManager), keyStore",summary-hash=9c36621d]
 === KeyManagersParameters
 
 KeyManagersParameters contain the following elements:
@@ -206,6 +210,7 @@ material to the key manager. This is typically configured with a key
 store containing a user or server private key. In some cases, such as
 when using PKCS#11, the key store is omitted entirely.
 
+[summary="provider, algorithm, trustManager to use an existing trust manager, keyStore with the trusted CA certificates",summary-hash=f7193439]
 === TrustManagersParameters
 
 TrustManagersParameters contain the following elements:
@@ -235,6 +240,7 @@ material to the trust manager. This is typically configured with a key
 store containing trusted CA certificates / public keys.  In some cases,
 such as when using PKCS#11, the key store is omitted entirely.
 
+[summary="type, password, provider, resource with file:, classpath:, http:, ref: prefixes; base64:, pem: and pem-base64: in-memory keystores",summary-hash=0a201021]
 === KeyStoreParameters
 
 KeyStoreParameters contain the following elements:
@@ -304,6 +310,7 @@ The same provider-neutral placeholder syntax works with `gcp:`, `azure:`, `hashi
 The PEM content is parsed in memory; Camel does not create temporary files. Use a Vault placeholder for inline
 private-key material rather than placing a literal PEM document in configuration.
 
+[summary="include and exclude regular expression patterns; excludes take precedence over includes",summary-hash=55602d03]
 === FilterParameters
 
 FilterParameters contain the following elements:
@@ -320,6 +327,7 @@ patterns for which matching values should be included. The list of
 excludes takes precedence over the includes patterns.
 
 
+[summary="algorithm (RNG algorithm name) and provider of the SecureRandom factory method",summary-hash=0992d252]
 === SecureRandomParameters
 
 SecureRandomParameters contain the following elements:
@@ -337,6 +345,7 @@ The optional provider identifier for the SecureRandom factory method
 used to create the SecureRandom represented by this object's
 configuration. If omitted, the default look-up behavior is used.
 
+[summary="clientAuthentication NONE, WANT or REQUIRE; server sessionTimeout; cipher suite, protocol and named group overrides not applied to the SSLEngine",summary-hash=bc8a9e2f]
 === SSLContextServerParameters
 
 SSLContextServerParameters contain the following elements:
@@ -387,6 +396,7 @@ This optional property overrides the value of this
 setting in the SSLContextParameters. This option has no effect on the
 SSLEngine configuration.
 
+[summary="sniHostNames, endpointIdentificationAlgorithm HTTPS for host name verification (off by default), signatureSchemes and its filter",summary-hash=a703e738]
 === SSLContextClientParameters
 
 SSLContextClientParameters contains the following elements:
@@ -454,6 +464,7 @@ schemes. Some JVMs (such as JDK 25 and older) do not provide their default
 signature schemes, and then the filter cannot be applied (a WARN is logged)
 and the defaults of the JVM are used; configure signatureSchemes explicitly instead.
 
+[summary="sslContextParameters in XML and YAML (Camel 4.19), Spring Boot camel.ssl properties and bean reference, camel.ssl.config for the global one",summary-hash=54e5a151]
 === Configuring SSLContextParameters in XML and YAML DSL
 
 *Available as of Camel 4.19*
@@ -514,6 +525,7 @@ or `camel.component.https.ssl-context-parameters=#sslContextParameters`.
 The global SSL configuration, which a component uses when its `useGlobalSslContextParameters` option is enabled,
 is set with the `camel.ssl.config.*` options instead, such as `camel.ssl.config.trust-managers.key-store.resource`.
 
+[summary="PQC at the TLS layer since Camel 4.19 against harvest-now-decrypt-later attacks; JDK, auto-configuration, explicit config, migration",summary-hash=11c39893]
 == Post-Quantum Cryptography (PQC) TLS Configuration
 
 Starting with Camel 4.19, Apache Camel supports Post-Quantum Cryptography (PQC) at the TLS transport layer.
@@ -521,6 +533,7 @@ This protects connections against _harvest-now-decrypt-later_ attacks, where an 
 encrypted traffic today with the intent to decrypt it once a cryptographically relevant quantum computer
 becomes available.
 
+[summary="JDK 27 (JEP 527) hybrid groups X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, jdk.tls.namedGroups; checking the enabled named groups",summary-hash=f2e318bc]
 === JDK Requirements
 
 PQC TLS support requires a JDK that implements post-quantum key exchange algorithms.
@@ -540,6 +553,7 @@ System.out.println(Arrays.toString(groups));
 // Look for X25519MLKEM768, SecP256r1MLKEM768 or SecP384r1MLKEM1024 in the output
 ----
 
+[summary="When Camel reorders named groups to prefer hybrid ML-KEM groups, the resulting order, the INFO log message, and when the JVM order is kept",summary-hash=5fd1e071]
 === Auto-Configuration (Zero-Config PQC)
 
 When running on a JDK that enables a hybrid ML-KEM group (`X25519MLKEM768`, `SecP256r1MLKEM768` or
@@ -579,6 +593,7 @@ A `DEBUG` message of `org.apache.camel.support.jsse.SSLContextParameters` says s
 enables no hybrid group at all. To verify which key exchange is preferred, read the named groups of a created
 `SSLEngine` or `SSLSocket` as shown above.
 
+[summary="Vert.x based components apply named groups but not signature schemes (WARN); jdk.tls.namedGroups and SignatureSchemes system properties",summary-hash=9ba29195]
 === Components with their own TLS stack
 
 The named groups, the signature schemes and the post-quantum preference are settings of the `SSLEngine` and the
@@ -601,6 +616,7 @@ For components that still cannot apply named groups or signature schemes from an
 whole JVM with the `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes`
 system properties of the JDK, which every TLS connection of the JVM uses.
 
+[summary="camel.ssl.namedGroups, signatureSchemes, namedGroupsInclude and namedGroupsExclude; explicit list wins over filters",summary-hash=3a35ec41]
 === Explicit Configuration via application.properties
 
 You can explicitly control PQC TLS settings in `application.properties`:
@@ -631,6 +647,7 @@ camel.ssl.namedGroupsExclude = ffdhe2048
 NOTE: When `namedGroups` is set explicitly, include/exclude filters are ignored.
 When neither `namedGroups` nor filters are set, auto-configuration applies.
 
+[summary="NamedGroupsParameters with a PQC-first list set on SSLContextParameters together with key managers, in Java",summary-hash=912f9679]
 === Explicit Configuration via Java DSL
 
 You can also configure PQC TLS programmatically using `SSLContextParameters`:
@@ -656,6 +673,7 @@ scp.setNamedGroups(ngp);
 SSLContext context = scp.createSSLContext(camelContext);
 ----
 
+[summary="Set camel.ssl.namedGroups to classical groups only, or exclude the hybrid groups with namedGroupsExclude",summary-hash=d5dee875]
 === Disabling PQC Auto-Configuration
 
 If you need to disable PQC auto-configuration (for example, for compatibility testing),
@@ -673,6 +691,7 @@ Or use a named groups filter:
 camel.ssl.namedGroupsExclude = X25519MLKEM768,SecP256r1MLKEM768,SecP384r1MLKEM1024
 ----
 
+[summary="Table comparing TLS PQC (camel.ssl, hybrid KEM, JDK 27) with camel-pqc payload encryption and signing (ML-KEM, ML-DSA, Bouncy Castle)",summary-hash=df5fb773]
 === TLS-Layer PQC vs. Application-Layer PQC
 
 Camel provides PQC protection at two distinct layers:
@@ -714,6 +733,7 @@ Both layers are complementary and can be used together for defense in depth:
 For full application-layer PQC documentation, see xref:components::pqc-component.adoc[PQC Component]
 and xref:components:dataformats:pqc-dataformat.adoc[PQC Data Format].
 
+[summary="Steps: upgrade to JDK 27 and Camel 4.19 (4.24 for NIST hybrids), no config change, check peers; fallback to classical groups",summary-hash=4af50ca3]
 === Migration from Classical TLS
 
 For users currently running classical TLS, migration to PQC TLS is straightforward:
@@ -727,8 +747,10 @@ at least accept the classical fallback groups (`x25519`, `secp256r1`)
 The hybrid nature of `X25519MLKEM768` ensures that even if the remote peer does not support
 PQC, the handshake gracefully falls back to classical key exchange using the next available group.
 
+[summary="Recipes: trusting a private certificate authority, mutual TLS, and the global SSL configuration of Camel Main",summary-hash=e3b0c442]
 == Common setups
 
+[summary="Fix PKIX path building failed by putting the private CA in a trust store set as TrustManagersParameters, in Java",summary-hash=e386ddb4]
 === Client that trusts a private certificate authority
 
 A client checks the certificate of the server against its trust managers.
@@ -752,6 +774,7 @@ SSLContextParameters scp = new SSLContextParameters();
 scp.setTrustManagers(tmp);
 ----
 
+[summary="Key managers and trust managers on both sides, clientAuthentication REQUIRE on the server via SSLContextServerParameters, in Java",summary-hash=d67be5a8]
 === Mutual TLS
 
 With mutual TLS, the server also checks a certificate of the client. Each side needs:
@@ -788,6 +811,7 @@ scp.setServerParameters(scsp);
 The client is configured the same way, with its own key store and a trust store with the certificate authority of
 the server, and without the server parameters.
 
+[summary="camel.ssl keyStore, trustStore and clientAuthentication options, useGlobalSslContextParameters; selfSigned and trustAllCertificates for dev only",summary-hash=42e479a8]
 === Global SSL configuration with Camel Main
 
 With Camel Main, the `camel.ssl` options create one SSL configuration for the CamelContext.
@@ -814,8 +838,10 @@ For development only, `camel.ssl.selfSigned = true` generates a self-signed cert
 and `camel.ssl.trustAllCertificates = true` turns off the check of the server certificate.
 Do not use them in production.
 
+[summary="Java examples of SSLContextParameters: requiring client authentication on the server side",summary-hash=e3b0c442]
 == Examples
 
+[summary="SSLContextServerParameters with clientAuthentication REQUIRE, a custom key store and the default trust store, in Java",summary-hash=6d352689]
 === Setting Client Authentication on the Server Side
 
 This configuration sets the server side aspects of the TLS configuration
@@ -844,6 +870,7 @@ SSLContext context = scp.createSSLContext(camelContext);
 SSLEngine engine = context.createSSLEngine();
 -------------------------------------------------------------------
 
+[summary="Shared key store; SSLContextClientParameters with a cipherSuitesFilter that includes all cipher suites, in Java",summary-hash=5360166c]
 == Configuring Different Options on the Client and Server Side
 
 In this example, both the client and server sides share the same custom

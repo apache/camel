@@ -23,6 +23,7 @@ handled. If so, the exception will *not* be sent back to the caller, and
 the xref:exchange.adoc[Exchange] will succeed, but *not continue* being routed.
 See the xref:exception-handling-patterns.adoc#_what_is_the_difference_between_handled_and_continued[difference between `handled` and `continued`].
 
+[summary="Jetty route whose exception goes back to the HTTP caller; onException(ValidationException) with handled(true) for a fixed reply; Java, XML, YAML",summary-hash=15b408b1]
 == Example
 
 In this route below, any exception thrown in, such as the `validateOrder`

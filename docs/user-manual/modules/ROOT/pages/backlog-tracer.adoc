@@ -5,6 +5,7 @@ trace message of each message as they are routed in Camel.
 The trace messages are stored in a backlog queue that keeps the last N
 traced messages (by default 100).
 
+[summary="BacklogTracer keeps captured messages in a backlog queue to pull on demand (JMX, POJO, XML or JSON dumps); Tracer logs them as they happen",summary-hash=b4578804]
 == What is the difference between BacklogTracer and Tracer
 
 Camel also provides a xref:tracer.adoc[Tracer] which has similar
@@ -22,6 +23,7 @@ the backlog queues on demand. The backlog tracer works better with JMX
 capable tooling as it is simpler, allowing to bulk dump all its traced
 messages in POJO, XML or JSON format.
 
+[summary="Table of options: standby, enabled, backlogSize, tracePattern, traceFilter, traceRests, traceTemplates, removeOnDump, bodyMaxChars, includeException",summary-hash=912dd0a1]
 == Options
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -78,6 +80,7 @@ name and headers, but not their data), see xref:components:others:attachments.ad
 |===
 
 [[BacklogTracer-Operations]]
+[summary="JMX operations: getTraceCounter, getQueueSize, resetTraceCounter, dumpTracedMessages, dumpAllTracedMessagesAsXml and AsJSon by node or route id",summary-hash=3bb431de]
 == Operations
 
 [width="100%",cols="10%,20%,70%",options="header",]
@@ -105,6 +108,7 @@ name and headers, but not their data), see xref:components:others:attachments.ad
 
 |===
 
+[summary="camelContext.setBacklogTracing(true), or camel.trace.enabled=true in application.properties; camel.trace vs camel.main.tracing for the Tracer",summary-hash=0ad162e0]
 == Enabling
 
 You can turn on backlog tracing on `CamelContext`
@@ -124,6 +128,7 @@ camel.trace.enabled = true
 NOTE: `camel.trace.*` configures the Backlog Tracer, while `camel.main.tracing*` configures the logging
 xref:tracer.adoc[Tracer].
 
+[summary="The backlog tracer reads and copies streaming bodies; stream caching covers the body only, so do not use InputStream headers",summary-hash=ff493233]
 === Tracing payloads of InputStream types
 
 Beware that when enabling backlog tracing, and the message payloads is streaming types (such as `java.io.InputStream`),
