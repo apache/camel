@@ -95,7 +95,8 @@ class VertxMcpServerEngineTargetServerTypeTest {
                         .extracting(McpSchema.Tool::name)
                         .contains("current_pid");
 
-                McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("current_pid", Map.of()));
+                McpSchema.CallToolResult result
+                        = client.callTool(McpSchema.CallToolRequest.builder("current_pid").arguments(Map.of()).build());
                 assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
                 assertThat(result.content().toString()).contains("pid-42");
 
