@@ -424,6 +424,12 @@ Camel dependencies (`org.apache.camel`) that no route uses. Other dependencies a
 $ camel dependency update pom.xml --scan-routes
 ----
 
+With only the `pom.xml` given, the routes are the source files of the Maven project (`src/main/java` and
+`src/main/resources`). Give route files with the `pom.xml` to scan only those. The core dependencies of the runtime
+(such as `camel-main` or `camel-spring-boot-starter`), the dependencies of another scope than `compile` (such as
+`camel-test-junit6` in `test` scope) and the entries of `<dependencyManagement>` are never removed. A new dependency is
+added after the last Camel dependency of `compile` scope.
+
 This works for the `//DEPS` lines of a Java source file too. `--scan-routes` and `--clean` cannot be used together.
 
 [summary="camel dependency update foo.java inserts or updates the //DEPS lines of a Java file; --clean regenerates them",summary-hash=a953bd93]

@@ -6366,6 +6366,22 @@ When the debugger is at a step that calls a Kamelet or a route template of the i
 `.kamelet.yaml` file of the project, `camel debug` now steps into it, instead of running it as one step. The Kamelets
 of the Kamelet catalog still run as one step. To debug as before, use `camel debug --templates=none`.
 
+=== Camel CLI - camel dependency update --scan-routes with only the pom.xml removes unused Camel dependencies
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel dependency update pom.xml --scan-routes`, with only the `pom.xml` given, now scans the source files of the Maven
+project (`src/main/java` and `src/main/resources`), and removes the Camel dependencies that no route uses. Before, it
+took the dependencies of the `pom.xml` as ones that the routes use, so it kept an unused one such as `camel-kafka`.
+With route files given with the `pom.xml`, only those are scanned, as before.
+
+`--scan-routes` no longer removes the core dependencies of the runtime (such as `camel-core`, `camel-main`,
+`camel-spring-boot-starter` or `camel-quarkus-core`) or the entries of `<dependencyManagement>`, which it removed
+before when no route named them. The dependencies of another scope than `compile`, such as `camel-test-junit6` in
+`test` scope, are kept as before. A dependency that `camel dependency update` adds, with or without `--scan-routes`,
+goes after the last Camel dependency of `compile` scope, not after a `test` scope one, and is not added when the
+`pom.xml` already has it in another scope.
+
 === Camel CLI - camel export options win over application.properties
 
 [.upgrade-impact-behavior]#Behavior change#
