@@ -17,6 +17,7 @@
 package org.apache.camel.component.weaviate;
 
 import io.weaviate.client6.v1.api.Authentication;
+import io.weaviate.client6.v1.api.Config;
 import io.weaviate.client6.v1.api.WeaviateClient;
 import io.weaviate.client6.v1.api.WeaviateException;
 import org.apache.camel.Category;
@@ -53,7 +54,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                           @BodyType.When(option = "action", value = "CREATE", carriers = Carrier.LIST),
                                           @BodyType.When(option = "action", value = "BATCH_CREATE", carriers = Carrier.LIST,
                                                          javaType = "java.util.List<io.weaviate.client6.v1.api.collections.WeaviateObject<java.util.Map<java.lang.String, java.lang.Object>>>"),
-                                          @BodyType.When(option = "action", value = "UPDATE_BY_ID", carriers = Carrier.LIST),
+                                          @BodyType.When(option = "action", value = "UPDATE_BY_ID",
+                                                         carriers = { Carrier.LIST, Carrier.NULL }),
                                           @BodyType.When(option = "action", value = "QUERY", carriers = Carrier.LIST),
                                           @BodyType.When(option = "action", value = "HYBRID_QUERY", carriers = Carrier.TEXT,
                                                          javaType = "java.lang.String"),
@@ -69,7 +71,8 @@ import org.apache.camel.support.DefaultEndpoint;
                                   description = "By the action in the action option or the CamelWeaviateAction header: the vector as a"
                                                 + " List of numbers, such as the List of Double a JSON array unmarshals to, or a float or"
                                                 + " double array for CREATE, UPDATE_BY_ID and QUERY, with the properties in the"
-                                                + " CamelWeaviateProperties header, a List of WeaviateObject for BATCH_CREATE, and the query"
+                                                + " CamelWeaviateProperties header (no body for an UPDATE_BY_ID that merges only the"
+                                                + " properties), a List of WeaviateObject for BATCH_CREATE, and the query"
                                                 + " text for HYBRID_QUERY and BM25_QUERY. CREATE_COLLECTION, DELETE_COLLECTION, QUERY_BY_ID,"
                                                 + " DELETE_BY_ID and AGGREGATE do not read the body, the id is in the CamelWeaviateIndexId"
                                                 + " header. Another body fails: the weaviate:embeddings data type transformer builds the"
@@ -178,31 +181,50 @@ public class WeaviateVectorDbEndpoint extends DefaultEndpoint {
     }
 
     private WeaviateClient createClient() throws WeaviateException {
+        return new WeaviateClient(createClientConfig());
+    }
+
+    Config createClientConfig() {
         String scheme = configuration.getScheme();
         String host = configuration.getHost();
         if (host == null) {
             throw new IllegalArgumentException("Weaviate host must be configured");
         }
 
-        // Parse host:port if port is embedded in the host string
-        String httpHost = host;
-        // Weaviate's default HTTP port; overridden below if host contains ":port"
-        int httpPort = 8080;
-        if (host.contains(":")) {
-            String[] parts = host.split(":");
-            httpHost = parts[0];
-            httpPort = Integer.parseInt(parts[1]);
+        int schemeEnd = host.indexOf("://");
+        if (schemeEnd >= 0) {
+            scheme = host.substring(0, schemeEnd);
+            host = host.substring(schemeEnd + 3);
         }
 
-        final String resolvedHttpHost = httpHost;
-        final int resolvedHttpPort = httpPort;
-        final String grpcHost = configuration.getGrpcHost() != null ? configuration.getGrpcHost() : httpHost;
-        final int grpcPort = configuration.getGrpcPort();
+        String httpHost = host;
+        String port = null;
+        if (host.startsWith("[")) {
+            int bracketEnd = host.indexOf(']');
+            httpHost = host.substring(0, bracketEnd + 1);
+            if (host.startsWith(":", bracketEnd + 1)) {
+                port = host.substring(bracketEnd + 2);
+            }
+        } else if (host.indexOf(':') != host.lastIndexOf(':')) {
+            // an IPv6 address without a port, which the URL of the REST API needs in brackets
+            httpHost = "[" + host + "]";
+        } else if (host.indexOf(':') >= 0) {
+            httpHost = host.substring(0, host.indexOf(':'));
+            port = host.substring(host.indexOf(':') + 1);
+        }
 
-        return WeaviateClient.connectToCustom(conn -> {
-            conn.scheme(scheme)
+        // the scheme of Config.Custom sets both ports to 443 or 80, so they are always set after it
+        boolean https = "https".equals(scheme);
+        final String resolvedScheme = scheme;
+        final String resolvedHttpHost = httpHost;
+        final int httpPort = port != null ? Integer.parseInt(port) : https ? 443 : 8080;
+        final String grpcHost = configuration.getGrpcHost() != null ? configuration.getGrpcHost() : httpHost;
+        final int grpcPort = configuration.getGrpcPort() != null ? configuration.getGrpcPort() : https ? 443 : 50051;
+
+        return Config.of(conn -> {
+            conn.scheme(resolvedScheme)
                     .httpHost(resolvedHttpHost)
-                    .httpPort(resolvedHttpPort)
+                    .httpPort(httpPort)
                     .grpcHost(grpcHost)
                     .grpcPort(grpcPort);
             if (configuration.getApiKey() != null) {

@@ -36,18 +36,21 @@ with the purpose of restoring the status that was present before the flow execut
 Compensating actions can be declared in Camel routes using the Java or XML DSL
 and will be invoked by Camel only when needed (if the saga is canceled due to an error).
 
+[summary="The table of options of the Saga EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Saga EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="The Long-Running-Action header: the globally unique saga id, set on actions, compensations and completions, propagated to remote systems",summary-hash=4d7ca49c]
 == Exchange headers
 
 The following exchange headers are set on each `Exchange` participating in a Saga (normal actions, compensating actions and completions):
@@ -58,6 +61,7 @@ The following exchange headers are set on each `Exchange` participating in a Sag
 | `Long-Running-Action` | `String` | A globally unique identifier for the Saga that can be propagated to remote systems using transport-level headers (e.g., HTTP).
 |===
 
+[summary="A CamelSagaService must be added to the CamelContext: InMemorySagaService (basic) or LRASagaService (remote propagation, consistency)",summary-hash=62f5fee9]
 == Saga Service Configuration
 
 The Saga EIP requires that a service implementing the interface `org.apache.camel.saga.CamelSagaService` is added to the `CamelContext.
@@ -67,6 +71,7 @@ Camel currently supports the following Saga Services:
 * `InMemorySagaService`: Is a *basic* implementation of the Saga EIP that does not support advanced features (no remote context propagation, no consistency guarantee in case of application failure).
 * `LRASagaService`: Is a *fully-fledged* implementation of the Saga EIP based on MicroProfile sandbox LRA specification that supports remote context propagation and provides consistency guarantees in case of application failure.
 
+[summary="context.addService(new InMemorySagaService()) from camel-support; not for production: no persistence, no remote context propagation",summary-hash=5530cf42]
 === Using the In-Memory Saga Service
 
 The in-memory Saga service is not recommended for production environments.
@@ -84,6 +89,7 @@ context.addService(new org.apache.camel.saga.InMemorySagaService());
 
 This service belongs in the `camel-support` module.
 
+[summary="camel-lra with a Narayana LRA coordinator: coordinatorUrl, localParticipantUrl, allowedCoordinatorUrls, Rest DSL, /lra-participant",summary-hash=7fff8af5]
 === Using the LRA Saga Service
 
 The LRA Saga Service is an implementation based on the MicroProfile sandbox LRA specification.
@@ -141,6 +147,7 @@ sagaService.setLocalParticipantUrl("http://my-host-as-seen-by-lra-service:8080/c
 context.addService(sagaService);
 ----
 
+[summary="callbackSecret (camel.lra.callbackSecret) signs enlisted callback URLs, HTTP 403 on a bad signature; same secret on all instances; unsigned exposure",summary-hash=2abea653]
 ==== Signing the participant callbacks
 
 The participant endpoints are meant to be called by the LRA coordinator only.
@@ -169,6 +176,7 @@ The coordinator calls back the URLs that were enlisted when each saga step start
 
 Without a callback secret, the callbacks are not verified, so the participant endpoints must only be reachable by the LRA coordinator, for example by not exposing the `/lra-participant` path outside the network of the coordinator.
 
+[summary="camel-lra-starter with camel-servlet-starter; camel.lra coordinator-url and local-participant-url in application.yaml; coordinator container image",summary-hash=162dd328]
 ==== Using the LRA Saga Service in Spring Boot
 
 Spring Boot users can use a simplified configuration model for the LRA Saga Service. Maven users can
@@ -226,6 +234,7 @@ it as a container with the `quay.io/jbosstm/lra-coordinator` image, which listen
 The https://github.com/apache/camel-spring-boot-examples/tree/main/saga[saga example] of the Camel Spring Boot
 examples starts it with Docker Compose, and uses `camel-servlet-starter` as shown above.
 
+[summary="Order and credit example: a direct:buy saga, participants with propagation MANDATORY and compensation routes using the Long-Running-Action header",summary-hash=4a0c69b6]
 == Examples
 
 Suppose you want to place a new order, and you have two distinct services in your system: one managing the orders and one managing the credit.
@@ -529,6 +538,7 @@ This completes the example. It can be run with both implementations of the Saga 
 
 Further, options will be shown next.
 
+[summary="Saga block: AUTO completion completes or compensates at its end; joining vs starting blocks; end() in Java; nested sagas; transacted",summary-hash=259b1cee]
 === Scope of a Saga
 
 A saga is a block, as the xref:circuitBreaker-eip.adoc[Circuit Breaker] EIP: it covers only the steps nested in it.
@@ -621,6 +631,7 @@ See <<Choosing Propagation>>.
 A `transacted` applies to the entire route, so it cannot be inside a saga: place the `transacted` before the saga.
 The same applies to the other route-level definitions, such as `onException`, `onCompletion` and `intercept`.
 
+[summary="completion endpoint direct:completeOrder runs when the saga completes, sending to a JMS queue; completions may be called more than once",summary-hash=8cf3ab28]
 === Handling Completion Events
 
 It is often required to do some processing when the Saga is completed.
@@ -738,6 +749,7 @@ In this example, the service listening to the `prepareOrder` JMS queue should be
 
 TIP: Check the xref:idempotentConsumer-eip.adoc[Idempotent Consumer EIP] for examples on how to handle duplicates.
 
+[summary="option CreditId with the body as a custom id, read as a header in the compensation route; propagation SUPPORTS, in Java, XML and YAML",summary-hash=4af415c6]
 === Using Custom Identifiers and Options
 
 The example shown so far uses the `Exchange.SAGA_LONG_RUNNING_ACTION` as identifier for the resources `order` and `credit`.
@@ -862,6 +874,7 @@ Since the `direct:creditReservation` endpoint can be now called also from outsid
 
 TIP: Multiple `option`(s) can be declared in a Saga route.
 
+[summary="No default timeout; timeout on participants (1m) and at saga level (5m), the earliest wins and cancels the saga, in Java, XML and YAML",summary-hash=549fa8ad]
 === Setting Timeouts
 
 Sagas are long-running actions, but this does not mean that they should not have a bounded timeframe to execute.
@@ -981,6 +994,7 @@ YAML::
 ====
 
 
+[summary="Table of propagation modes: REQUIRED (default), REQUIRES_NEW, MANDATORY, SUPPORTS, NOT_SUPPORTED, NEVER",summary-hash=89c18448]
 === Choosing Propagation
 
 In the examples above, we have used the `MANDATORY` and `SUPPORTS` propagation modes, but also the `REQUIRED` propagation mode,
@@ -999,6 +1013,7 @@ These propagation modes map 1:1 the equivalent modes used in transactional conte
 | `NEVER` | The current block must never be invoked within a saga.
 |===
 
+[summary="completionMode=MANUAL with a timeout for asynchronous sagas, completed by saga:complete or saga:compensate from a callback route",summary-hash=02ec386a]
 === Using Manual Completion (Advanced)
 
 When a Saga cannot be all executed in a synchronous way, but it requires e.g. communication with external services using asynchronous communication channels,

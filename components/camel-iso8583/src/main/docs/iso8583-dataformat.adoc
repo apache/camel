@@ -14,6 +14,7 @@ This iso8583 data format supports reading and writing ISO-8583 messages (using t
 ISO-8583 is a message format used for credit card transactions, banking and other commercial interaction between different systems.
 It has an ASCII variant and a binary one, and it is somewhat convoluted and difficult to implement.
 
+[summary="The table of options of the ISO-8583 data format",summary-hash=6a8a9705]
 == ISO-8583 Options
 
 
@@ -21,6 +22,7 @@ It has an ASCII variant and a binary one, and it is somewhat convoluted and diff
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Common message types 0200, 0210, 0400, 0410, 0600, 0610, 0800, 0810: payments, reversals, queries, echo; request and response digits",summary-hash=35c3ad5e]
 == ISO-Types
 
 These are some of the most common message types.
@@ -42,6 +44,7 @@ And sometimes repeated requests should end in 1 instead of 0, for example revers
 
 See more information at the https://j8583.sourceforge.net/iso8583.html[j8583 docs].
 
+[summary="j8583-config.xml mappings on the classpath; configFile with classpath:, file: or http: prefix; startup fails if the set file is missing",summary-hash=f574b92d]
 == Configuration
 
 The J8583 parser can be configured using `j8583-config.xml` configuration file that should be located
@@ -53,6 +56,7 @@ The `configFile` option sets another configuration file. It is loaded from the c
 and the prefixes `classpath:`, `file:` and `http:` select where to load it from, such as `file:/etc/myapp/j8583-config.xml`.
 The data format fails at startup when a `configFile` that is set cannot be found.
 
+[summary="Default ISO-Type on the data format, overridden by the CamelIso8583IsoType header; unmarshal example in Java, XML, YAML",summary-hash=b42b5b4c]
 == Specifying ISO-Type per message
 
 The data format requires to know the ISO-Type of the message to understand how to parse the data.
@@ -101,6 +105,7 @@ YAML::
 ----
 ====
 
+[summary="Unmarshal a 0210 response with isoType and transform fields to JSON with simple (body.getAt) in Java, XML, YAML; Groovy alternative in Java",summary-hash=84f65db2]
 == Example
 
 You can use this data format to unmarshal a ISO-8853 message such as a 0210 payment response, and then select the information
@@ -196,11 +201,13 @@ from("jms:queue:payment:response")
         .to("direct:payementResponse");
 ----
 
+[summary="Links to the J8583 project site and its source code",summary-hash=935d5100]
 == More Information
 
 Find more information see the http://j8583.sourceforge.net/[J8583 project]
 and the https://bitbucket.org/chochos/j8583/src/master/[J8583 source code].
 
+[summary="Maven dependency camel-iso8583 for pom.xml",summary-hash=38c648c6]
 == Dependencies
 
 To use ISO-8583 in your camel routes, you need to add the dependency

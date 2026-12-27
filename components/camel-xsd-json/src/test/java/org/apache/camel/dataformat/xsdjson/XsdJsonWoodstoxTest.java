@@ -16,12 +16,18 @@
  */
 package org.apache.camel.dataformat.xsdjson;
 
+import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicReference;
 
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLOutputFactory;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.support.SimpleTypeConverter;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -105,5 +111,44 @@ class XsdJsonWoodstoxTest extends XsdJsonTestSupport {
 
         assertThat(toXml(df, "{\"orderId\":\"42\"}")).endsWith(
                 "<tns:getOrder xmlns:tns=\"http://example.com/orders\"><tns:orderId>42</tns:orderId></tns:getOrder>");
+    }
+
+    @Test
+    void unmarshalClosesOnlyTheConvertedInputStream() throws Exception {
+        context.getTypeConverterRegistry().addTypeConverter(InputStream.class, StreamBody.class,
+                new SimpleTypeConverter(false, (type, exchange, body) -> ((StreamBody) body).stream()));
+        XsdJsonDataFormat df = dataFormat(WSDL, d -> {
+        });
+        String xml = "<getOrder xmlns=\"http://example.com/orders\"><orderId>42</orderId></getOrder>";
+
+        StreamBody converted = new StreamBody(new TrackingInputStream(xml));
+        assertThat(df.unmarshal(exchange(), converted)).isEqualTo("{\"orderId\":\"42\"}");
+        assertThat(converted.stream().closed)
+                .as("the stream the data format got by conversion is closed under Woodstox")
+                .isTrue();
+
+        TrackingInputStream callerOwned = new TrackingInputStream(xml);
+        assertThat(df.unmarshal(exchange(), callerOwned)).isEqualTo("{\"orderId\":\"42\"}");
+        assertThat(callerOwned.closed)
+                .as("an InputStream body belongs to the caller under Woodstox")
+                .isFalse();
+    }
+
+    private record StreamBody(TrackingInputStream stream) {
+    }
+
+    private static final class TrackingInputStream extends FilterInputStream {
+
+        private boolean closed;
+
+        TrackingInputStream(String xml) {
+            super(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+        }
+
+        @Override
+        public void close() throws IOException {
+            closed = true;
+            super.close();
+        }
     }
 }

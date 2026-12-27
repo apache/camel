@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="thymeleaf:templateName via the resolver; classpath:, file: or ref: names with templateMode; tables of options; headers set in a template stay",summary-hash=6f951500]
 == URI format
 
 ----
@@ -64,8 +65,10 @@ For example, to set the header value of `fruit` in the Thymeleaf template
 
 The `fruit` header is now on the message after the Thymeleaf endpoint.
 
+[summary="The Thymeleaf context and CamelThymeleafVariableMap, hot reloading with cacheable, and dynamic templates from headers",summary-hash=e3b0c442]
 == Usage
 
+[summary="Context keys body, header(s), variable(s), exception; others with allowContextMapAll=true; use request not in; CamelThymeleafVariableMap header",summary-hash=1a2e1fb2]
 === Thymeleaf Context
 
 Camel will provide exchange information in the Thymeleaf context (just a
@@ -109,6 +112,7 @@ variableMap.put("greeting", "Hello");
 exchange.getIn().setHeader("CamelThymeleafVariableMap", variableMap);
 ----
 
+[summary="cacheable=true by default for CLASS_LOADER, FILE, URL and WEB_APP resolvers; cacheable=false rereads the template per message",summary-hash=a5013877]
 === Hot reloading
 
 Thymeleaf caches the template by default (`cacheable` is `true` for the
@@ -118,6 +122,7 @@ when the resource never changes. If you set `cacheable=false`, the template is
 read again on every message, which makes it hot reloadable for both
 file and classpath resources (expanded jar).
 
+[summary="CamelThymeleafResourceUri and CamelThymeleafTemplate headers with allowTemplateFromHeader=true; template text with STRING and DEFAULT resolvers",summary-hash=d1f37704]
 === Dynamic templates
 
 Camel provides two headers by which you can define a different resource
@@ -136,6 +141,7 @@ endpoint configured.
 `STRING` and `DEFAULT` resolvers it is the template text, with the other resolvers a template name.
 |=======================================================================
 
+[summary="JMS reply and forward, cacheable=true, resolver=FILE, CamelThymeleafResourceUri and CamelThymeleafTemplate with resolver=STRING; Java, XML, YAML",summary-hash=d0582643]
 == Examples
 
 For a simple use case, you could use something like:
@@ -396,6 +402,7 @@ YAML::
 ----
 ====
 
+[summary="An order confirmation letter template using headers.lastName, headers.firstName, headers.item and body, with a Java unit test and route",summary-hash=55ab2c23]
 === The Email Example
 
 In this sample, we want to use Thymeleaf templating for an order

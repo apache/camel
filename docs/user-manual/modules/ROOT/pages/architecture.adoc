@@ -16,6 +16,7 @@ corresponding names in the DSLs. xref:component.adoc[Components] are the extensi
 for adding connectivity to other systems. To expose these systems to the rest of Camel,
 components provide an xref:endpoint.adoc[endpoint] interface.
 
+[summary="A route has one input endpoint and zero or more outputs; an ftp to activemq route coded in Java, XML and YAML DSL",summary-hash=af9fa030]
 == Routes 101
 
 You use Camel for integration, and a key concept in Camel is xref:routes.adoc[routes] which

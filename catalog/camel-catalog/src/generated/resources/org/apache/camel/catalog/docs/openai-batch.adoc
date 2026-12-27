@@ -14,6 +14,7 @@ Four operations cover the flow:
 * `batch-cancel` - cancels a batch that is still running
 * `batch-results` - downloads the output file, or the error file
 
+[summary="batch body as JSONL (File, InputStream, String) or a Map keyed by custom_id; String values built from model, systemMessage etc.; batchEndpoint",summary-hash=1747497b]
 == Building the input
 
 The body of the `batch` operation is either the JSONL itself (`File`, `Path`, `WrappedFile`, `InputStream`,
@@ -73,6 +74,7 @@ YAML::
 ----
 ====
 
+[summary="Aggregating messages with OpenAIBatchAggregationStrategy, CamelOpenAIBatchCustomId header; spooled() to a file for large batches",summary-hash=8a8a13d7]
 === Building a batch from a stream of messages
 
 A stream of prompts, one per message, becomes a batch with the aggregator and `OpenAIBatchAggregationStrategy`. The
@@ -94,6 +96,7 @@ batches, `OpenAIBatchAggregationStrategy.spooled()` writes them to a file in the
 memory, a persistent `AggregationRepository` stores a path rather than the requests, and the file is removed once
 the batch is created. Either way the `batch` operation streams the requests to the API one line at a time.
 
+[summary="batch-retrieve sets CamelOpenAIBatchStatus; poll in place with loopDoWhile, or store CamelOpenAIBatchId and poll from a scheduler and sql route",summary-hash=62a715f4]
 == Waiting for the batch
 
 `batch-retrieve` reads `CamelOpenAIBatchId` and reports the batch on the headers, leaving the body untouched. A
@@ -129,6 +132,7 @@ from("scheduler:batches?delay=600000")
 The row is marked `processed` only after `direct:collect` has read the results, so a failure while reading leaves
 it at `completed` and the next run retries it.
 
+[summary="batch-results gives an iterator of result Maps (custom_id, response.body), batchResultsFile=error; streaming split; embeddings into pgvector",summary-hash=4f2e176d]
 == Reading the results
 
 `batch-results` reads `CamelOpenAIBatchId`, downloads the output file and sets the body to an iterator of its lines,
@@ -172,6 +176,7 @@ from("direct:store")
     .end();
 ----
 
+[summary="Consume results inside the route; downloads only after completion; CamelOpenAIBatchErrors; 50,000 requests or 200 MB limit; options rejected",summary-hash=2d928f2d]
 == Notes
 
 * The result lines are read from the download as the splitter consumes them, so they must be consumed inside the

@@ -137,7 +137,7 @@ class McpServerMainAuthenticationTest {
         McpSyncClient client = null;
         try {
             client = McpClient.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + PORT)
-                    .httpRequestCustomizer((builder, method, uri, body, context) -> builder
+                    .addHttpRequestCustomizer((builder, method, uri, body, context) -> builder
                             .header("Authorization", "Basic " + credentials))
                     .build())
                     .requestTimeout(Duration.ofSeconds(10))
@@ -151,7 +151,8 @@ class McpServerMainAuthenticationTest {
                     .contains("say_hello");
 
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("say_hello", Map.of("name", "Camel")));
+                    = client.callTool(
+                            McpSchema.CallToolRequest.builder("say_hello").arguments(Map.of("name", "Camel")).build());
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(result.content().toString()).contains("Hello Camel");
         } finally {
@@ -169,7 +170,7 @@ class McpServerMainAuthenticationTest {
         McpSyncClient client = null;
         try {
             client = McpClient.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + PORT)
-                    .httpRequestCustomizer((builder, method, uri, body, context) -> builder
+                    .addHttpRequestCustomizer((builder, method, uri, body, context) -> builder
                             .header("Authorization", "Basic " + credentials))
                     .build())
                     .requestTimeout(Duration.ofSeconds(10))
@@ -179,7 +180,7 @@ class McpServerMainAuthenticationTest {
             client.initialize();
 
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("whoami", Map.of()));
+                    = client.callTool(McpSchema.CallToolRequest.builder("whoami").arguments(Map.of()).build());
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(result.content().toString()).contains("principal-present");
         } finally {
@@ -198,7 +199,7 @@ class McpServerMainAuthenticationTest {
         McpSyncClient client = null;
         try {
             client = McpClient.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + PORT)
-                    .httpRequestCustomizer((builder, method, uri, body, context) -> builder
+                    .addHttpRequestCustomizer((builder, method, uri, body, context) -> builder
                             .header("Authorization", "Basic " + credentials))
                     .build())
                     .requestTimeout(Duration.ofSeconds(10))
@@ -208,7 +209,7 @@ class McpServerMainAuthenticationTest {
             client.initialize();
 
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("whoami_name", Map.of()));
+                    = client.callTool(McpSchema.CallToolRequest.builder("whoami_name").arguments(Map.of()).build());
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(result.content().toString()).contains("name=camel");
         } finally {
@@ -228,7 +229,7 @@ class McpServerMainAuthenticationTest {
         McpSyncClient client = null;
         try {
             client = McpClient.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + PORT)
-                    .httpRequestCustomizer((builder, method, uri, body, context) -> builder
+                    .addHttpRequestCustomizer((builder, method, uri, body, context) -> builder
                             .header("Authorization", "Basic " + credentials))
                     .build())
                     .requestTimeout(Duration.ofSeconds(10))
@@ -238,7 +239,7 @@ class McpServerMainAuthenticationTest {
             client.initialize();
 
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("whoami_roles", Map.of()));
+                    = client.callTool(McpSchema.CallToolRequest.builder("whoami_roles").arguments(Map.of()).build());
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(result.content().toString()).contains("no-roles");
         } finally {
@@ -256,7 +257,7 @@ class McpServerMainAuthenticationTest {
         McpSyncClient client = null;
         try {
             client = McpClient.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + PORT)
-                    .httpRequestCustomizer((builder, method, uri, body, context) -> builder
+                    .addHttpRequestCustomizer((builder, method, uri, body, context) -> builder
                             .header("Authorization", "Basic " + credentials))
                     .build())
                     .requestTimeout(Duration.ofSeconds(10))
@@ -265,7 +266,7 @@ class McpServerMainAuthenticationTest {
             client.initialize();
 
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("blocked", Map.of()));
+                    = client.callTool(McpSchema.CallToolRequest.builder("blocked").arguments(Map.of()).build());
             assertThat(result.isError()).isEqualTo(Boolean.TRUE);
             assertThat(result.content().toString()).contains("blocked");
         } finally {

@@ -5,6 +5,7 @@ There are two different ways to send messages to any Camel xref:endpoint.adoc[En
 - Inject a `ProducerTemplate` with `@Produce` or `@EndpointInject`
 - Hide the Camel API behind an interface of your own
 
+[summary="@Produce injects a ProducerTemplate into a POJO to send to an endpoint such as activemq:foo; no errorHandler or onException applies",summary-hash=349c42cc]
 == Using @Produce
 
 To allow sending of messages from POJOs you can use the `@Produce` annotation.
@@ -37,6 +38,7 @@ TIP: See xref:pojo-consuming.adoc[POJO Consuming] for how to use a property
 on the bean as endpoint configuration, e.g., using the `property`
 attribute on `@Produce` or `@EndpointInject`.
 
+[summary="@Produce on a business interface injects a proxy that sends calls as InOut messages; @InOnly for one-way methods; ProxyBuilder",summary-hash=5edf6cea]
 == Hiding the Camel APIs From Your Code
 
 You can hide Camel APIs from your application code.
@@ -97,6 +99,7 @@ To create such a proxy without the annotation, for example in a Spring `@Bean` m
 MyListener listener = new ProxyBuilder(camelContext).endpoint("activemq:foo").build(MyListener.class);
 ----
 
+[summary="Link to the POJO Consuming page",summary-hash=f401b9e1]
 == See Also
 
 - xref:pojo-consuming.adoc[]

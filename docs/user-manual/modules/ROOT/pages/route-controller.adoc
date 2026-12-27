@@ -8,6 +8,7 @@ The controller is handling which routes, and in which order they should be start
 Camel offers two kinds of controllers. The classic default controller, and a supervising
 controller that can attempt to restart routes that failed during startup.
 
+[summary="Default controller: fail fast, starts routes one by one on a single thread; a Consumer failing to start, such as Salesforce, stops Camel",summary-hash=6ce7d5fe]
 == DefaultRouteController
 
 This is the default controller and strategy that has always been in use by Camel.
@@ -84,6 +85,7 @@ would very likely always start up as it is just using the file system that is re
 The second route, however, is using Salesforce, which can fail to start up if there is no network
 connecting to Salesforce.
 
+[summary="Starts routes after CamelContext and retries failed starts with back-off; state diagram; does not restart routes that fail later",summary-hash=711fa4ec]
 == SupervisingRouteController
 
 A supervising capable `RouteController` that delays the startup of the routes
@@ -151,6 +153,7 @@ YAML::
 Then we can tell Camel to use the supervising route controller to let Camel attempt to
 recover starting the salesforce route.
 
+[summary="Enable via getRouteController().supervising() in Java or camel.routecontroller.enabled; backoffDelay, backoffMaxAttempts, initialDelay",summary-hash=18833411]
 === Configuring Supervising Route Controller
 
 Enabling and configuring supervising route controller from Java:
@@ -187,6 +190,7 @@ camel.routecontroller.threadPoolSize = 2
 
 ====
 
+[summary="Options table: InitialDelay, BackOff delay, max attempts, multiplier, Include and ExcludeRoutes patterns, ThreadPoolSize, UnhealthyOnExhausted",summary-hash=7b367a2a]
 === Supervising Route Controller Options
 
 You can configure the `SupervisingRouteController` using the following options:
@@ -208,6 +212,7 @@ You can configure the `SupervisingRouteController` using the following options:
 | UnhealthyOnRestarting | `true` | Whether to mark the route as unhealthy (down) when the route failed to initially start, and is being controlled for restarting (backoff). If setting this to false will make health checks ignore this problem and allow reporting the Camel application as UP.
 |===
 
+[summary="Keep a critical route fail fast by excluding it from supervision with excludeRoutes=aws*, matched on route id or uri; Java and properties",summary-hash=57f00bed]
 === Filtering routes to fail fast
 
 When using supervising route controller, then all routes would by default be supervised
@@ -309,12 +314,14 @@ camel.routecontroller.excludeRoutes = aws*
 
 ====
 
+[summary="Route controllers have an MBean under the services node; needs camel-management on the classpath",summary-hash=94d995ba]
 == JMX management
 
 The route controllers are manageable in JMX, where you can find their MBean under the `services` node.
 
 NOTE: To use JMX with Camel then `camel-management` JAR must be included in the classpath.
 
+[summary="Links to Graceful Shutdown, Configuring Route Startup Ordering and Autostartup, and Startup Condition",summary-hash=5691c074]
 == More Information
 
 When Apache Camel is shutting down, then its xref:graceful-shutdown.adoc[Graceful Shutdown]

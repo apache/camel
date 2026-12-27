@@ -14,6 +14,7 @@
 
 *{component-header}*
 
+[summary="tahu-host://hostId with the Sparkplug Host Application ID, e.g. tahu-host:BasicHostApp?clientId=HostClient1; the tables of options and headers",summary-hash=818b1e81]
 == URI format
 
 .Host Application endpoints, where `hostId` is the Sparkplug Host Application ID
@@ -33,6 +34,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="One exchange per message with CamelTahuMessageType and CamelTahuMetric.name headers, one per metric with CamelTahuEdgeNodeDescriptor; YAML filter",summary-hash=2f416902]
 == Usage
 
 A Host Application consumer receives the Sparkplug messages of the Edge Nodes and Devices, and gives one exchange for
@@ -64,6 +66,7 @@ for each data message:
                   message: "Temperature: ${header[CamelTahuMetric.temperature].value}"
 ----
 
+[summary="Only one tahu-host route per JVM, also across CamelContexts and with autoStartup=false: the shared SequenceReorderManager feeds the last created",summary-hash=6e9a45fe]
 === One Host Application consumer per JVM
 
 Define only one `tahu-host` route in a JVM, also across CamelContexts, and including routes that are not started

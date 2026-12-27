@@ -29,6 +29,7 @@ Maven users will need to add the following dependency to their `pom.xml`:
 </dependency>
 ----
 
+[summary="spring-ai-image:imageId URI, where imageId is any string identifying the endpoint; the tables of options and headers",summary-hash=04d29dc5]
 == URI format
 
 ----
@@ -43,13 +44,16 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="ImageModel setup, prompts, image options, saving to files, Ollama, multiple images and type converters",summary-hash=e3b0c442]
 == Usage
 
+[summary="A Spring AI ImageModel bean is required; auto-configured by a Spring Boot starter such as spring-ai-starter-model-openai",summary-hash=7e0f6d97]
 === Configuring the ImageModel
 
 The component requires a Spring AI `ImageModel` bean. When using Spring Boot with a Spring AI starter
 (e.g., `spring-ai-starter-model-openai`), the `ImageModel` bean is auto-configured.
 
+[summary="Text prompt body with imageModel=#imageModel; the response Image holds b64Json or url per provider and responseFormat; converters to byte[]",summary-hash=3070ea29]
 === Basic Image Generation
 
 Send a text prompt as the message body to generate an image:
@@ -77,11 +81,13 @@ The component includes built-in type converters that automatically convert `Imag
 (by decoding the base64 data), `InputStream`, or `String`. This means downstream components like
 `file:` can consume the image directly without any intermediate processing.
 
+[summary="Image generation parameters set on the endpoint or in headers, headers override; or with an ImagePrompt body",summary-hash=8cdd6fcc]
 === Image Options
 
 Control image generation parameters via endpoint configuration or headers.
 Headers override endpoint configuration at runtime.
 
+[summary="Endpoint options model, width, height, responseFormat=b64_json and style in the URI; Java",summary-hash=4d0201ff]
 ==== Via Endpoint Configuration
 
 ._Java-only: Java string concatenation in URI_
@@ -95,6 +101,7 @@ from("direct:generate")
         + "&style=vivid");
 ----
 
+[summary="SpringAiImageHeaders WIDTH, HEIGHT, MODEL and RESPONSE_FORMAT set per message with a ProducerTemplate; Java",summary-hash=48d3c0f6]
 ==== Via Headers
 
 ._Java-only: Java test API (ProducerTemplate with lambda)_
@@ -109,6 +116,7 @@ Exchange exchange = template.request("direct:generate", e -> {
 });
 ----
 
+[summary="ImagePrompt options win per option, endpoint options and headers fill unset n, width, height, model, responseFormat, style; OpenAiImageOptions as is",summary-hash=f46f7a22]
 ==== With an ImagePrompt body
 
 When the message body is an `org.springframework.ai.image.ImagePrompt`, the options it sets win, and the endpoint
@@ -127,6 +135,7 @@ ImagePrompt prompt = new ImagePrompt("A red apple on a white table",
 template.sendBody("spring-ai-image:gen?imageModel=#imageModel&width=512&height=512", prompt);
 ----
 
+[summary="Image to byte[] converter lets the file component write the image directly; responseFormat=b64_json needed, URLs not downloaded; Java, XML, YAML",summary-hash=45e12877]
 === Saving Images to Files
 
 The component includes a built-in `TypeConverter` that automatically converts `Image` objects
@@ -179,6 +188,7 @@ The `Image` → `byte[]` conversion decodes the base64 data automatically. Set `
 provider returns a URL by default: the URL is not downloaded, so an `Image` with only a URL fails to convert to
 `byte[]` or `InputStream`, and the route fails instead of writing the URL text into the file.
 
+[summary="OpenAiImageModel on an openai-java OpenAIClient with the Ollama base URL and model x/flux2-klein:4b; endpoint width and height; Java, XML, YAML",summary-hash=7f73fe92]
 === Using with Ollama (Local Image Generation)
 
 Ollama supports image generation models via its OpenAI-compatible API. Configure the
@@ -248,6 +258,7 @@ YAML::
 ----
 ====
 
+[summary="n greater than 1 returns a List of Image instead of a single Image",summary-hash=fde15be4]
 === Multiple Image Generation
 
 Set the `n` parameter to generate multiple images. When `n > 1`, the body contains a
@@ -264,6 +275,7 @@ List<Image> images = template.requestBody("direct:batch",
     "A camel in different art styles", List.class);
 ----
 
+[summary="Image converts to byte[] (base64 decoded, URL-only fails), InputStream, and String (base64 or URL)",summary-hash=d1e867c3]
 === Type Converters
 
 The component registers automatic type converters for `Image` objects:
@@ -277,6 +289,7 @@ The component registers automatic type converters for `Image` objects:
 | `Image` | `String` | Returns base64 string or URL
 |===
 
+[summary="Links to the Spring AI Image API reference and the Spring AI Chat component",summary-hash=7de597f4]
 == See Also
 
 * https://docs.spring.io/spring-ai/reference/api/image.html[Spring AI Image API]

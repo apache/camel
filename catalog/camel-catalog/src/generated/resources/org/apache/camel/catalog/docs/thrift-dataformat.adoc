@@ -18,12 +18,14 @@ consumed by other language implementations.
 
 NOTE: Check the https://github.com/apache/thrift[Apache Thrift Implementation] for additional details.
 
+[summary="The table of options of the Thrift data format",summary-hash=6a8a9705]
 == Thrift Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="contentTypeFormat binary, json or write-only simple JSON; instanceClass needed to unmarshal; Java, XML and YAML examples",summary-hash=6843480a]
 == Content type format
 
 It's possible to parse JSON message to convert it to the Thrift format and serialize it back using native util converter.
@@ -75,12 +77,14 @@ YAML::
 ----
 ====
 
+[summary="Points to the Apache Thrift tutorial; the following sections define a .thrift file and generate Java classes",summary-hash=99ce5aa3]
 == Thrift overview
 
 This quick overview of how to use Thrift.
 For more details, see the
 https://thrift.apache.org/tutorial/[complete tutorial]
 
+[summary="A sample tutorial.thrift file with a namespace, an Operation enum and a Work struct for the exchange body",summary-hash=d33ac137]
 == Defining the thrift format
 
 The first step is to define the format for the body of your exchange.
@@ -107,6 +111,7 @@ struct Work {
 }
 ----
 
+[summary="thrift --gen java compiles the .thrift file; generated classes implement org.apache.thrift.TBase, required, or route creation fails",summary-hash=6666c689]
 == Generating Java classes
 
 The Apache Thrift provides a compiler which will generate the Java
@@ -126,6 +131,7 @@ Camel will throw an exception on route creation if you attempt to tell
 the Data Format to use a class that does not implement 
 org.apache.thrift.TBase.
 
+[summary="ThriftDataFormat instance with marshal and unmarshal, thrift() with a class name or default instance in Java; unmarshal in Java, XML and YAML",summary-hash=d3c965fe]
 == Examples
 
 You can use create the ThriftDataFormat instance and pass it to Camel
@@ -197,6 +203,7 @@ YAML::
 ----
 ====
 
+[summary="The Maven dependency camel-thrift to add to pom.xml",summary-hash=201abc4b]
 == Dependencies
 
 To use Thrift in your Camel routes, you need to add a dependency on

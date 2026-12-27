@@ -31,6 +31,7 @@ their `pom.xml` for this component:
 </dependency>
 ----
 
+[summary="The ehcache://cacheName form; the tables of component options, endpoint options and headers",summary-hash=20064a91]
 == URI format
 
 ----
@@ -43,8 +44,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Cache PUT and GET in routes, consumer events, and Ehcache based idempotent and aggregation repositories",summary-hash=e3b0c442]
 == Examples
 
+[summary="CamelEhcacheAction PUT and GET, CamelEhcacheKey, CamelEhcacheActionHasResult; shared CacheManager, keyType, valueType; configurationUri, eventTypes",summary-hash=d67a37a9]
 === Using the cache in a route
 
 The producer runs the action of the `CamelEhcacheAction` header (or of the `action` option) with the key of the
@@ -146,6 +149,7 @@ The `ehcache.xml` file configures the cache:
 </config>
 ----
 
+[summary="EhcacheIdempotentRepository built from a CacheManager and an ehcache.xml, used by idempotentConsumer; Java only",summary-hash=b95f063e]
 === Ehcache based idempotent repository example:
 
 ._Java-only: programmatic CacheManager and idempotent repository configuration_
@@ -161,6 +165,7 @@ from("direct:in")
 
  
 
+[summary="A test class using EhcacheAggregationRepository with setCacheManager and setCacheName in an aggregate route; Java only",summary-hash=de00edaf]
 === Ehcache based aggregation repository example:
 
 ._Java-only: full test class with aggregation repository configuration_

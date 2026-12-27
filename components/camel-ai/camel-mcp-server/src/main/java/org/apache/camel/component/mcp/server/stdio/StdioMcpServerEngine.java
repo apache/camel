@@ -397,9 +397,7 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     @Override
     public void resourceAdded(McpServerResource resource) {
-        McpSchema.Resource.Builder resourceBuilder = McpSchema.Resource.builder()
-                .uri(resource.uri())
-                .name(resource.name())
+        McpSchema.Resource.Builder resourceBuilder = McpSchema.Resource.builder(resource.uri(), resource.name())
                 .description(resource.description())
                 .mimeType(resource.mimeType());
         if (resource.title() != null && !resource.title().isBlank()) {
@@ -417,13 +415,16 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
                     }
                     McpSchema.ResourceContents contents;
                     if (result.blob() != null) {
-                        contents = new McpSchema.BlobResourceContents(
-                                resource.uri(), resource.mimeType(),
-                                Base64.getEncoder().encodeToString(result.blob()));
+                        contents = McpSchema.BlobResourceContents
+                                .builder(resource.uri(), Base64.getEncoder().encodeToString(result.blob()))
+                                .mimeType(resource.mimeType())
+                                .build();
                     } else {
-                        contents = new McpSchema.TextResourceContents(resource.uri(), resource.mimeType(), result.text());
+                        contents = McpSchema.TextResourceContents.builder(resource.uri(), result.text())
+                                .mimeType(resource.mimeType())
+                                .build();
                     }
-                    return new McpSchema.ReadResourceResult(List.of(contents));
+                    return McpSchema.ReadResourceResult.builder(List.of(contents)).build();
                 });
         synchronized (registrationLock) {
             if (server == null) {
@@ -487,15 +488,16 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
                     }
                     McpSchema.ResourceContents contents;
                     if (result.blob() != null) {
-                        contents = new McpSchema.BlobResourceContents(
-                                request.uri(), resourceTemplate.mimeType(),
-                                Base64.getEncoder().encodeToString(result.blob()));
+                        contents = McpSchema.BlobResourceContents
+                                .builder(request.uri(), Base64.getEncoder().encodeToString(result.blob()))
+                                .mimeType(resourceTemplate.mimeType())
+                                .build();
                     } else {
-                        contents = new McpSchema.TextResourceContents(
-                                request.uri(), resourceTemplate.mimeType(),
-                                result.text());
+                        contents = McpSchema.TextResourceContents.builder(request.uri(), result.text())
+                                .mimeType(resourceTemplate.mimeType())
+                                .build();
                     }
-                    return new McpSchema.ReadResourceResult(List.of(contents));
+                    return McpSchema.ReadResourceResult.builder(List.of(contents)).build();
                 });
         synchronized (registrationLock) {
             if (server == null) {

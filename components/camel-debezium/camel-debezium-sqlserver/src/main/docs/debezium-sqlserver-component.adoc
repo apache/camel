@@ -68,6 +68,7 @@ for this component.
 </dependency>
 ----
 
+[summary="debezium-sqlserver:name URI; the tables of options and headers; links to the Debezium engine and SQL Server connector properties",summary-hash=29225f0d]
 == URI format
 
 ----
@@ -84,8 +85,10 @@ For more information about configuration:
 https://debezium.io/documentation/reference/stable/development/engine.html#engine-properties[Debezium engine properties]
 https://debezium.io/documentation/reference/stable/connectors/sqlserver.html#sqlserver-connector-properties[Debezium SQL Server connector properties]
 
+[summary="The message body of change events, and encrypted JDBC connections to SQL Server",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body is the row after the event as Struct or Map, null for tombstones; ExtractNewRecordState unwrap, CamelDebeziumOperation via add.fields=op",summary-hash=d8975b92]
 === Message body
 
 If the message body is not `null` (in case of tombstones), it contains the state of the row after the event occurred. It is one of two formats:
@@ -101,6 +104,7 @@ transformation adds the operation, with `additionalProperties.transforms.unwrap.
 
 See below for more details.
 
+[summary="Driver encrypt=true by default; additionalProperties.driver.trustStore and trustStorePassword, driver.trustServerCertificate, driver.encrypt=false",summary-hash=dedad3f6]
 === Encrypted connections
 
 The Microsoft JDBC driver encrypts the connection by default (`encrypt=true`) and checks the certificate of the server.
@@ -122,6 +126,7 @@ See https://debezium.io/documentation/reference/stable/connectors/sqlserver.html
 in the Debezium documentation.
 
 
+[summary="FileOffsetBackingStore with offsetStorageFileName (folder must exist), FileSchemaHistory file; KafkaOffsetBackingStore with offsetStorageTopic, SASL",summary-hash=8643b817]
 == Where the position is saved
 
 Debezium saves how far the connector got, so that after a restart it goes on from there. With the default
@@ -141,8 +146,10 @@ The Kafka clients of the offset store take their other settings from `additional
 `additionalProperties.sasl.jaas.config=...` for a broker that requires authentication. The options of the
 xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not apply to Debezium.
 
+[summary="Consuming SQL Server change events and reading their headers, Struct and Schema",summary-hash=e3b0c442]
 == Examples
 
+[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=cddaba28]
 === Consuming events
 
 Here is a very simple route that you can use in order to listen to Debezium events from SQL Server connector.

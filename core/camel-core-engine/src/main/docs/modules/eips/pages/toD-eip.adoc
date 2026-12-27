@@ -23,18 +23,21 @@ In Camel the ToD EIP is used for sending xref:message.adoc[messages] to dynamic 
 
 The xref:to-eip.adoc[To] and ToD EIPs are the most common patterns to use in Camel xref:manual::routes.adoc[routes].
 
+[summary="The table of options of the ToD EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties set by the ToD EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="to sends to one static endpoint; toD computes the endpoint URI per message from an expression, Simple by default",summary-hash=345fe8bf]
 == Different between To and ToD
 
 The `to` is used for sending messages to a static xref:message-endpoint.adoc[endpoint].
@@ -45,6 +48,7 @@ The dynamic endpoint is evaluated _on-demand_ by an xref:manual::expression.adoc
 By default, the xref:languages:simple-language.adoc[Simple] expression is used to compute
 the dynamic endpoint URI.
 
+[summary="toD with a URI from a header, and with a static prefix such as mock: plus a header value, in Java, XML and YAML",summary-hash=b01022fa]
 == Using ToD
 
 For example, to send a message to an endpoint which is dynamically determined by a
@@ -123,6 +127,7 @@ In the example above, we compute the dynamic endpoint with a prefix "mock:" and
 then the header foo is appended. So, for example, if the header foo has
 value order, then the endpoint is computed as "mock:order".
 
+[summary="Prefix the URI with language: to use XPath or another language; calling the Language component needs language:simple:language: first",summary-hash=610fdad2]
 === Using other languages with toD
 
 You can also use other languages such as xref:languages:xpath-language.adoc[XPath].
@@ -168,6 +173,7 @@ As `language:` at the start of a `toD` names the language of the uri, a `toD` th
 xref:components::language-component.adoc[Language] component must name the language of the uri first, such as
 `toD("language:simple:language:groovy:resource:classpath:scripts/${header.type}.groovy")`.
 
+[summary="toD option values are URL-decoded (+ becomes space, ampersand ends a value); wrap computed values in RAW(...) to keep them as is",summary-hash=65bacb98]
 === Values with special characters
 
 The uri of `toD` is computed first, and then read like any endpoint uri: its option values are URL-decoded,
@@ -181,6 +187,7 @@ from("direct:search")
   .toD("http://myserver/search?q=RAW(${header.query})");
 ----
 
+[summary="Each distinct computed URI creates an endpoint and producer; cacheSize limits the toD cache but does not solve it; Java, XML, YAML",summary-hash=fff20b86]
 === Avoid creating endless dynamic endpoints that take up resources
 
 When using dynamic computed endpoints with `toD` then you may compute a lot of dynamic endpoints,
@@ -268,6 +275,7 @@ of being reused in case a message is routed with the same `userName` header. The
 will not solve the _endless dynamic endpoint_ problem. Instead, you should use static endpoints with `to` and
 provide the dynamic parts in Camel message headers (if possible).
 
+[summary="Use a single static HTTP endpoint and pass the dynamic parts in CamelHttpPath and CamelHttpQuery headers; Java, XML and YAML",summary-hash=cb6b148c]
 ==== Using static endpoints to avoid endless dynamic endpoints
 
 In the example above then the parameter `userid` is dynamically computed, and would result in one instance of endpoint and producer
@@ -327,6 +335,7 @@ YAML::
 However, you can use optimized components for `toD` that can _solve_ this out of the box,
 as documented next.
 
+[summary="Components optimized for toD (http, jms, kafka...); internal HTTP_PATH and HTTP_QUERY, CamelToEndpoint, allowOptimisedComponents(false), DEBUG log",summary-hash=70d05573]
 === Using optimized components with toD
 
 A better solution would be if the HTTP component could be optimized to handle the variations of dynamic computed endpoint uris.
@@ -447,6 +456,7 @@ during startup if `toD` was optimized, or if there was a failure loading the opt
 Detected SendDynamicAware component: http optimising toD: http:myloginserver:8080/login?userid=${header.userName}
 ----
 
+[summary="allowedSchemes allow-list of component schemes for the computed URI, rejecting others; Java, XML and YAML; wireTap honors it too",summary-hash=cd682e87]
 == Restricting the allowed component schemes
 
 Because `toD` computes its endpoint uri at runtime, a route that interpolates message content into the uri

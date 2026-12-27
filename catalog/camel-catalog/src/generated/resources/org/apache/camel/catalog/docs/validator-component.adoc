@@ -18,6 +18,7 @@ using the JAXP Validation API and based on any of the supported XML
 schema languages, which defaults to http://www.w3.org/XML/Schema[XML
 Schema].
 
+[summary="validator: with an XSD on the classpath, a file system path or a remote URL; provided in camel-core; the tables of options and headers",summary-hash=b12f3bf3]
 == URI format
 
 ----
@@ -40,6 +41,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="YAML doTry with doCatch of ValidationException routing to valid or invalid endpoints; headerName to validate a header instead of the body",summary-hash=9eb29563]
 == Example
 
 The following
@@ -91,6 +93,7 @@ To validate a header instead of the message body, set the `headerName` option:
             uri: mock:valid
 ----
 
+[summary="The clearCachedSchema JMX operation on ValidatorEndpoint clears the cached schema so it is reread on the next call",summary-hash=b0b638c8]
 == Advanced: JMX method `clearCachedSchema`
 
 You can force that the cached schema in the

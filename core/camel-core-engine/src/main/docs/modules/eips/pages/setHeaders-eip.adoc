@@ -8,12 +8,14 @@
 
 The SetHeaders EIP is used for setting multiple xref:message.adoc[message] headers at the same time.
 
+[summary="The generated table of options of the Set Headers EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The generated table of exchange properties of the Set Headers EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
@@ -21,6 +23,7 @@ include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
 
+[summary="setHeaders with name and expression pairs in Java, nested setHeader in XML, a headers list in YAML; constant and simple values",summary-hash=4e34580e]
 == Using Set Headers
 
 The following example shows how to set multiple headers in a Camel route using Java, XML or YAML. Note that the syntax is slightly different in each case.
@@ -129,6 +132,7 @@ YAML::
 ----
 ====
 
+[summary="Later headers use earlier ones: foo from the body, bar as a Boolean from header.foo greater than 10 with resultType; Java, XML, YAML",summary-hash=ab46ad1e]
 === Setting a header from another header
 
 You can also set several headers where later ones depend on earlier ones.
@@ -187,6 +191,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only setHeaders(Map): a LinkedHashMap of Expressions to keep the order, or Map.of when the order does not matter",summary-hash=18c79cad]
 === Using a Map with Java DSL
 
 It's also possible to build a Map and pass it as the single argument to `setHeaders().`

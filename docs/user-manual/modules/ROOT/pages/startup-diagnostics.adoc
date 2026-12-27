@@ -28,6 +28,7 @@ slowly, when a route does not behave as you wrote it, or when you need to know w
 The options are options of Camel Main, which you set in `application.properties`, or with `--prop` on
 `camel run`. They are all listed in xref:components:others:main.adoc[Camel Main].
 
+[summary="The Routes startup log and started line with build, init, start, boot times; startupSummaryLevel Verbose, Default, Brief, Oneline, Off",summary-hash=3ec5f918]
 == Startup summary
 
 When the `CamelContext` has started, Camel logs a summary of the routes and how long the startup took:
@@ -74,6 +75,7 @@ INFO  AbstractCamelContext : Routes startup (total:1)
 INFO  AbstractCamelContext :     Started hello (timer://hello) (source: hello.camel.yaml:4)
 ----
 
+[summary="camel.main.startupRecorder values off, logging, backlog, java-flight-recorder (jfr); dev profile defaults to backlog; tree of steps",summary-hash=7f0d79bd]
 == Startup recorder
 
 The startup recorder measures each step that Camel takes while it starts: creating the `CamelContext`, reading the
@@ -103,6 +105,7 @@ The `dev` xref:profiles.adoc[profile] sets `backlog` when you did not choose a r
 (whose default profile is `dev`) the steps are always there to look at. When the option is not set and `camel-jfr`
 is on the classpath, Camel uses the Java Flight Recorder recorder.
 
+[summary="camel get startup-recorder --sort=-duration, parent and child step times, logging recorder output, startupRecorderMaxDepth",summary-hash=0d3424e0]
 === Finding a slow startup step
 
 . Read the started line of the startup summary: is the time spent in Camel (`build`, `init`, `start`) or before it
@@ -146,6 +149,7 @@ INFO  LoggingStartupStepRecorder :     78 ms :   CamelContext - Init CamelContex
 TIP: A large application logs many steps. Use `camel.main.startupRecorderMaxDepth` to keep only the top levels of the
 tree, for example `2`.
 
+[summary="camel-jfr with startupRecorderRecording, startupRecorderDuration=-1 and startupRecorderDir; camel run --jfr saves a .jfr file",summary-hash=503ac7dd]
 === Recording with Java Flight Recorder
 
 With `camel-jfr` on the classpath, the `java-flight-recorder` recorder emits the steps as JFR events, which you see
@@ -164,6 +168,7 @@ With the Camel CLI, `camel run --jfr` does all of this and saves the recording t
 stops. It also turns on the runtime events of `camel-jfr`, one per exchange, route and processor, see
 xref:components:others:jfr.adoc[JFR].
 
+[summary="Table of startupRecorder, startupRecorderMaxDepth, Recording, Duration, Dir, Profile and RuntimeEnabled with defaults",summary-hash=dd4bfdc9]
 === Startup recorder options
 
 [cols="3,1,4",options="header"]
@@ -200,6 +205,7 @@ seconds.
 | Java Flight Recorder only: also emit events for every exchange, route and processor while the application runs.
 |===
 
+[summary="camel.main.dumpRoutes as xml, yaml, java, json or png; dumpRoutesInclude, Output, ResolvePlaceholders; secrets warning; camel cmd route-dump",summary-hash=1f919aea]
 == Route dump
 
 The route dump logs the routes as Camel has them after loading: with the property placeholders resolved, the
@@ -272,6 +278,7 @@ passwords and other secrets. Use it during development and troubleshooting, not 
 To dump the routes of an application that is already running, use the Camel CLI:
 `camel cmd route-dump orders` (see xref:jbang-commands/camel-jbang-cmd-route-dump.adoc[camel cmd route-dump]).
 
+[summary="camel.main.sourceLocationEnabled records file and line per route and EIP; log EIP logger name; on with dev profile or tracing",summary-hash=6f394cce]
 == Source location
 
 With `camel.main.sourceLocationEnabled=true`, Camel records the source file and line number of each route and each
@@ -287,6 +294,7 @@ Camel also records the source location when tracing or debugging is on or on sta
 xref:profiles.adoc[profile] turns it on. The cost is at startup only: for routes in Java (and other JVM languages)
 Camel finds the line from a stack trace while it builds each route. It does not slow down the routing.
 
+[summary="Links to Diagnostics with the Camel CLI, camel get startup-recorder, Profiles and JFR",summary-hash=e7ce31f3]
 == See also
 
 * xref:camel-jbang-diagnostics.adoc[Diagnostics with the Camel CLI]

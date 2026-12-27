@@ -10,6 +10,7 @@ It is the only operation of camel-openai that is consumed from. The endpoint is 
 runtime through its REST consumer factory, which is `camel-platform-http` unless another component is configured, and
 every request is verified against the signing secret before the route runs.
 
+[summary="openai:webhook consumer routing on CamelOpenAIWebhookEventType in Java, XML, YAML; response.completed then responses-retrieve by object id",summary-hash=11d84659]
 == Route
 
 [tabs]
@@ -116,6 +117,7 @@ YAML::
 ----
 ====
 
+[summary="webhookSecret (whsec_, required), webhookPath, httpServerComponent (RestConsumerFactory, platform-http), webhookMaxPayloadSize; dashboard URL",summary-hash=af878009]
 == Configuration
 
 [width="100%",cols="2,5",options="header"]
@@ -131,6 +133,7 @@ Configure the same path in the OpenAI dashboard, on a URL that OpenAI can reach,
 `webhookSecret`. A route that only receives events needs no API key; one that calls the API afterwards, such as the
 `responses-retrieve` example above, needs one as usual.
 
+[summary="Body is the SDK UnwrapWebhookEvent; headers CamelOpenAIWebhookEventType, EventId, ObjectId, CreatedAt; the HTTP request is not passed on",summary-hash=c3f702d8]
 == Message
 
 The body is the parsed event, an `UnwrapWebhookEvent` of the OpenAI SDK, with the type of the event to read it from:
@@ -157,6 +160,7 @@ same way:
 
 The request itself does not reach the route: the exchange carries only the event and these headers.
 
+[summary="Status codes: 200 handled, 400 bad or missing signature or too old, 413 too large, 500 route failed and OpenAI retries; idempotency",summary-hash=0b1e9707]
 == What OpenAI gets back
 
 * `200` when the route handled the event.

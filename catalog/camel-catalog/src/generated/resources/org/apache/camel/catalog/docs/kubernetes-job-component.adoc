@@ -24,8 +24,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The producer operations supported by the Kubernetes Job component",summary-hash=e3b0c442]
 == Usage
 
+[summary="The producer operations listJob, listJobByLabels, getJob, createJob, updateJob and deleteJob",summary-hash=97904ad6]
 === Supported producer operation
 
 - `listJob`
@@ -35,8 +37,10 @@ include::partial$component-endpoint-headers.adoc[]
 - `updateJob`
 - `deleteJob`
 
+[summary="Producer examples for the Kubernetes Job operations",summary-hash=e3b0c442]
 == Examples
 
+[summary="listJob in Java, XML and YAML; listJobByLabels with CamelKubernetesJobLabels; createJob with a Fabric8 JobSpec in CamelKubernetesJobSpec",summary-hash=6169f681]
 === Kubernetes Job Producer Examples
 
 - `listJob`: this operation lists the jobs on a kubernetes cluster

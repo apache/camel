@@ -5,6 +5,7 @@ This does not happen with every configuration, though: a few defaults and a few 
 message body into the heap. This page explains which ones, and how to configure the most common components to
 stream large payloads.
 
+[summary="Stream caching is on but spooling off, so big streams land in the heap; streamCachingSpoolEnabled and SpoolDirectory, or streamCache false",summary-hash=093fe850]
 == Stream caching
 
 xref:stream-caching.adoc[Stream caching] is enabled by default, but spooling to disk is *not*. When a message body
@@ -43,6 +44,7 @@ A body that is a file (`java.io.File`, `java.nio.file.Path`, or the file of the 
 component) is not cached, as it can already be read many times. Keeping a large payload as a file is often the
 cheapest option.
 
+[summary="Steps that read the whole body: convertBodyTo String, the body in Simple or log, unmarshal, Tracer, Split without streaming, Rest binding",summary-hash=c0b059df]
 == Route steps that load the whole body
 
 Even when the components stream, the following steps load the whole body into memory:
@@ -60,6 +62,7 @@ service that receives large bodies
 To process a large file record by record, split it in streaming mode, for example
 `split(body().tokenize("\n")).streaming()`.
 
+[summary="Marshal output goes to a stream cache, 2 GB byte array limit; maxDecompressedSize for GZip, Zip and Tar; usingIterator per entry",summary-hash=9629f1bd]
 == Data formats
 
 When a route marshals with any data format, Camel writes the result into a stream cache. The same happens when a
@@ -80,6 +83,7 @@ A zip or tar file with many entries can be split into one message per entry, wit
 Split EIP in streaming mode. Each entry is copied into a stream cache of its own, and `maxDecompressedSize` applies to
 each entry.
 
+[summary="Table of how File, FTP, SFTP, SCP, S3, Azure, Google Storage, MinIO, HTTP, Platform HTTP, Jetty, Undertow and Vert.x HTTP stream",summary-hash=a5709538]
 == Components
 
 The following table describes how the most common components handle large payloads, and which options make them
@@ -167,6 +171,7 @@ closed to release the connection.
 | The whole request body is loaded into memory, unless it is a Vert.x `ReadStream`.
 |===
 
+[summary="Request size limits: camel.server.maxBodySize (10 MB default), Quarkus and Spring Boot properties; useStreaming rejects multipart",summary-hash=f3bc0923]
 === Platform HTTP request size limits
 
 The size of an uploaded request is limited by the runtime:
@@ -181,6 +186,7 @@ multipart uploads. See the Spring Boot documentation.
 On Camel Main, the Camel CLI and Quarkus, `useStreaming=true` does not accept multipart requests; use a separate
 endpoint for multipart uploads.
 
+[summary="Streaming a large request through a Rest DSL operation: streamCache false, endpointProperty disableStreamCache or useStreaming; XML and YAML",summary-hash=0924a9f3]
 === Rest DSL
 
 The xref:rest-dsl.adoc[Rest DSL] creates a route for each operation, from the HTTP consumer to the endpoint in `to`,
@@ -247,8 +253,10 @@ The Java DSL of the Rest DSL has no method for the `streamCache` option of an op
 off for the whole CamelContext (`camel.main.streamCachingEnabled = false`), and turn it on with `streamCache("true")`
 for the routes that need it.
 
+[summary="Java examples streaming SFTP to HTTP, Platform HTTP to AWS S3, AWS S3 to SFTP, and a large HTTP download to a file",summary-hash=e3b0c442]
 == Examples
 
+[summary="Java: sftp with streamDownload=true and streamCache false to http, chunked; or localWorkDirectory to download to disk",summary-hash=82b2d10c]
 === From SFTP to HTTP
 
 Receive the remote file as a stream and send it on without copying it:
@@ -263,6 +271,7 @@ from("sftp:host/inbox?username=...&streamDownload=true")
 The HTTP producer sends the stream with chunked transfer encoding. Alternatively, keep stream caching and set
 `localWorkDirectory` on the SFTP endpoint, so the file is downloaded to disk and the body is a file.
 
+[summary="Java: multipart upload from platform-http to aws2-s3 from a temporary file; raw body with useStreaming=true and spooling",summary-hash=d2f6c047]
 === From Platform HTTP to AWS S3
 
 Multipart uploads are written to temporary files by the HTTP server, and the uploaded file is then sent to S3 from
@@ -288,6 +297,7 @@ from("platform-http:/upload?httpMethodRestrict=PUT&useStreaming=true")
 The request is written to the spool directory while it is received, and S3 uploads it from there with its known
 length.
 
+[summary="Java: aws2-s3 with includeBody=false and autocloseBody=true, streamCache false, upload to sftp with CamelFileName from the key",summary-hash=2bf34b73]
 === From AWS S3 to SFTP
 
 Receive the object as a stream and upload it without copying it:
@@ -300,6 +310,7 @@ from("aws2-s3:my-bucket?includeBody=false&autocloseBody=true")
     .to("sftp:host/outbox?username=...");
 ----
 
+[summary="Java: timer route with streamCache false calling http with disableStreamCache=true and writing the response to a file",summary-hash=5b507ac9]
 === Downloading a large file over HTTP
 
 [source,java]

@@ -15,12 +15,14 @@ This is a well-known and classic policy, which spreads the load randomly.
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties set by the Random Load Balancer EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="loadBalance().random() across three seda endpoints, shown in Java, XML (randomLoadBalancer) and YAML",summary-hash=3961d1e8]
 == Example
 
 We want to load balance between three endpoints in random mode.

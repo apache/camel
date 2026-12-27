@@ -24,8 +24,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The producer operations that the component supports, listed in the subsection",summary-hash=e3b0c442]
 == Usage
 
+[summary="Operations: listNamespaces, listNamespacesByLabels, getNamespace, createNamespace, updateNamespace, deleteNamespace",summary-hash=2ded250c]
 === Supported producer operation
 
 - `listNamespaces`
@@ -35,8 +37,10 @@ include::partial$component-endpoint-headers.adoc[]
 - `updateNamespace`
 - `deleteNamespace`
 
+[summary="Producer examples (list namespaces, list by labels) and a consumer of namespace events",summary-hash=e3b0c442]
 == Examples
 
+[summary="listNamespaces in Java, XML and YAML; listNamespacesByLabels with a Map in the CamelKubernetesNamespaceLabels header (Java)",summary-hash=e132ce16]
 === Kubernetes Namespaces Producer Examples
 
 - `listNamespaces`: this operation lists the namespaces on a kubernetes cluster
@@ -99,6 +103,7 @@ from("direct:listByLabels")
 
 This operation returns a list of namespaces from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
 
+[summary="Watch namespace events with oauthToken in Java, XML and YAML; narrow with labelKey plus labelValue, or resourceName",summary-hash=a62d8d47]
 === Kubernetes Namespaces Consumer Example
 
 [tabs]

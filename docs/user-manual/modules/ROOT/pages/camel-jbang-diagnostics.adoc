@@ -24,8 +24,10 @@ xref:camel-jbang-tui-observe.adoc[Camel TUI Observing Integrations].
 | What does the database get? | camel get sql-trace
 |===
 
+[summary="Commands for failures and activity: camel get error, about, timeline, inflight, blocked and event",summary-hash=e3b0c442]
 == Errors and timeline
 
+[summary="camel get error from the Error Registry: --route, --ago, --exception, --handled, --last, --detail, --show, --diagram; camel.errorRegistry.enabled",summary-hash=63661a59]
 === Routing errors
 
 `camel get error` lists the routing errors captured by the xref:error-registry.adoc[Error Registry]:
@@ -57,6 +59,7 @@ and `--show` picks the sections (`body`, `headers`, `properties`, `variables`, `
 NOTE: The error registry is enabled by the `dev` profile, which `camel run` uses by default.
 For another profile, or for a Spring Boot or Quarkus application, set `camel.errorRegistry.enabled=true`.
 
+[summary="camel get about: purpose, inputs, routes, outputs, exchange and send counts and recent timeline, without an AI; the TUI About view as text",summary-hash=ce69b638]
 === About
 
 `camel get about` says what an integration does and what has happened, without an AI: its purpose (the comment at the
@@ -73,6 +76,7 @@ camel get about myApp --json
 It is the About view of the TUI as text. The `camel_project_overview` MCP tool has the same purpose, and the running
 part when the project runs.
 
+[summary="camel get timeline per route: --seconds, --errors, --exchanges, --watch; chaos faults, DOWN and CB OPEN columns; camel.devConsole.timeline.seconds",summary-hash=b08f0f84]
 === Timeline
 
 `camel get timeline` shows what each route did in the last minute: how many exchanges completed, were recovered by a
@@ -104,6 +108,7 @@ The integration records the timeline itself, for the last 5 minutes, with the `t
 the dev consoles are, as with the `dev` profile that `camel run` uses by default. The number of seconds is set with
 `camel.devConsole.timeline.seconds` (60 to 3600).
 
+[summary="camel get inflight lists exchanges in flight with route, node and age; camel get blocked lists threads waiting on async processors",summary-hash=8b4f2a06]
 === Inflight and blocked messages
 
 `camel get inflight` lists the exchanges currently being processed, with the route and node they are at
@@ -118,6 +123,7 @@ camel get inflight --watch
 camel get blocked
 ----
 
+[summary="camel get event lists CamelContext, route and exchange events; --filter=context, route or exchange, with sample output",summary-hash=870b4156]
 === Events
 
 `camel get event` lists the latest events of Camel: the CamelContext and routes starting and stopping, and the
@@ -134,8 +140,10 @@ camel get event md-shop --filter=route
  92468  md-shop  RouteStarted   1m58s  Route started: tick
 ----
 
+[summary="JVM commands: memory-leak, heap-histogram, heap-dump, gc, thread-dump and Java Flight Recorder with --jfr",summary-hash=e3b0c442]
 == JVM and memory
 
+[summary="camel cmd memory-leak with JFR OldObjectSample: --mode=dual or single, --duration, trends growing or suspicious, --status, --query, --stop",summary-hash=95ccd202]
 === Memory leaks
 
 `camel cmd memory-leak` uses Java Flight Recorder (JFR) `OldObjectSample` events to find objects that survive
@@ -161,6 +169,7 @@ camel cmd memory-leak myApp --query --stacktrace
 
 `--stop` ends a recording early and shows the results.
 
+[summary="camel cmd heap-histogram shows classes using most heap: --filter, --top, --sort=instances, --watch",summary-hash=326998ab]
 === Heap histogram
 
 `camel cmd heap-histogram` shows which classes use the most heap memory:
@@ -172,6 +181,7 @@ camel cmd heap-histogram myApp --filter=org.apache.camel --top=20
 camel cmd heap-histogram myApp --sort=instances --watch
 ----
 
+[summary="camel cmd heap-dump writes an .hprof for Eclipse MAT or VisualVM: --dump-name, --live=false, heap-dump-<timestamp>.hprof",summary-hash=be473335]
 === Heap dump
 
 `camel cmd heap-dump` writes a heap dump (`.hprof`) in the working directory of the integration,
@@ -186,6 +196,7 @@ camel cmd heap-dump myApp --dump-name=mydump --live=false
 The file is named `heap-dump-<timestamp>.hprof` unless `--dump-name` is given.
 Only live objects are dumped unless `--live=false`. The command prints where the file was written.
 
+[summary="camel cmd gc triggers a garbage collection in one or, without a name, all running integrations",summary-hash=7a979997]
 === Garbage collection
 
 Trigger a garbage collection, for instance before taking a heap histogram:
@@ -197,6 +208,7 @@ camel cmd gc myApp
 
 Without a name, all running integrations are collected.
 
+[summary="camel cmd thread-dump: Camel threads by default, --filter=all, --state=BLOCKED, --trace with --depth for stack traces",summary-hash=eae530cf]
 === Thread dump
 
 List threads in a running Camel integration:
@@ -214,6 +226,7 @@ or `--state=BLOCKED` to find blocked threads. Add `--trace` to include stack tra
 camel cmd thread-dump myApp --filter=all --state=BLOCKED --trace --depth=10
 ----
 
+[summary="camel run --jfr records to <name>.jfr with Camel JFR events; --jfr-profile default or profile; camel.jbang.jfr properties; TUI JFR tab",summary-hash=182b88e6]
 === Java Flight Recorder
 
 To profile an integration with Java Flight Recorder (JFR), run it with `--jfr`. It records from the start, and saves
@@ -231,8 +244,10 @@ camel run orders.yaml --jfr-profile=profile
 TUI JFR tab shows the recording while it runs, see
 xref:camel-jbang-tui-observe.adoc#_jfr_runtime_profiling[JFR Runtime Profiling].
 
+[summary="Commands for startup and routes: startup-recorder, route-controller, route-structure with body types, and route-dump",summary-hash=e3b0c442]
 == Startup and route structure
 
+[summary="camel get startup-recorder step durations, --sort=duration; needs camel.main.startupRecorder=backlog (dev profile); none with --jfr",summary-hash=3de8e650]
 === Startup recording
 
 `camel get startup-recorder` shows the steps Camel took while starting, with how long each took,
@@ -264,6 +279,7 @@ camel get startup-recorder md-shop
 
 The durations are in millis, and a step is indented under the step it is part of.
 
+[summary="camel get route-controller: route states; with supervising controller the attempts, last error and stack trace, --trace=false, --depth",summary-hash=1132f8d6]
 === Route controller
 
 `camel get route-controller` shows the route controller and the state of each route. With the
@@ -284,6 +300,7 @@ Default Route Controller
  tick    timer://tick            Started
 ----
 
+[summary="camel cmd route-structure: EIP tree with source lines, from a running app or a file, --brief, --description, --compile; route checksum",summary-hash=4c5d133a]
 === Route structure
 
 `camel cmd route-structure` shows the routes as a tree of their EIPs, with the source file and line of each:
@@ -313,6 +330,7 @@ Checksum: aa4535cb1725
    4: route[orders]
 ----
 
+[summary="Body types, kinds and formats per step with message history on; --varied; Kamelet data types; bodyTypes, bodyKinds, bodyFormats in --json",summary-hash=8bb5ca23]
 ==== Body types
 
 When the integration runs with the message history on, such as with `camel run --dev`, each step also shows the body
@@ -356,6 +374,7 @@ The JSON output (`--json`) has the types, kinds and formats of each step as `bod
 running integration counts them per route: `variedBodyTypes` and `mixedBodyKinds` (the steps that need attention). See
 xref:components:eips:message-history.adoc[Message History] for what the kinds mean.
 
+[summary="camel cmd route-dump in YAML, XML or Java: --format, --filter; camel transform route converts files without running",summary-hash=d51ea7ed]
 === Route dump
 
 `camel cmd route-dump` dumps the routes of the running integration in YAML (default), XML or Java DSL:
@@ -369,8 +388,10 @@ camel cmd route-dump myApp --format=xml --filter=orders
 This shows the routes as the running Camel holds them. To convert route files without running them, use `camel transform route`
 (see xref:camel-jbang-transforming.adoc#_transforming_route_dsl_format[Transforming route DSL format]).
 
+[summary="Data commands: camel get datasource, sql-trace, camel cmd sql and camel get kafka",summary-hash=e3b0c442]
 == Data
 
+[summary="camel get datasource lists JDBC DataSources and pool stats: active, idle, total, max size, waiting threads; HikariCP and Agroal",summary-hash=646f03ff]
 === DataSources
 
 `camel get datasource` lists the JDBC DataSources in the registry with their connection pool:
@@ -382,6 +403,7 @@ HikariCP and Agroal pools are recognized.
 camel get datasource --watch
 ----
 
+[summary="camel get sql-trace lists recent statements of the sql and jdbc components with route, duration, rows and failure",summary-hash=b1dfa924]
 === SQL trace
 
 `camel get sql-trace` lists the recent SQL statements run by the `sql` and `jdbc` components,
@@ -393,6 +415,7 @@ camel get sql-trace myApp
 camel get sql-trace myApp --watch
 ----
 
+[summary="camel cmd sql runs a statement on the app DataSource: --query, file:query.sql, --datasource, --max-rows; UPDATE and DELETE change data",summary-hash=06ebec7d]
 === Running SQL queries
 
 `camel cmd sql` runs a SQL statement on a DataSource of the running integration, using its connection pool:
@@ -408,6 +431,7 @@ The DataSource is detected when there is only one; otherwise name it with `--dat
 
 WARNING: The statement is executed as given, so an `UPDATE` or `DELETE` changes the database.
 
+[summary="camel get kafka lists Kafka consumers with group id, topic, partition and offset; --committed asks the brokers",summary-hash=05a56b09]
 === Kafka consumers
 
 `camel get kafka` lists the Kafka consumers of the routes, with their group id, topic, partition and offset:
@@ -420,26 +444,32 @@ camel get kafka --committed
 
 `--committed` also shows the committed offset, which asks the Kafka brokers and is therefore slower.
 
+[summary="Internal commands: camel get internal-task, transformer and groovy",summary-hash=e3b0c442]
 == Internals
 
+[summary="camel get internal-task lists background retry tasks such as broker reconnects: status, attempts, delay, last failure",summary-hash=2b8d49df]
 === Internal tasks
 
 `camel get internal-task` lists the tasks Camel repeats in the background within a time or attempt budget, such as a
 consumer that reconnects to a broker, with their status, attempts, delay, the time of the last and next attempt and
 the last failure. A task that keeps failing tells why a consumer does not get messages.
 
+[summary="camel get transformer lists the data type transformers with the data types each transforms from and to",summary-hash=48b5ed36]
 === Data type transformers
 
 `camel get transformer` lists the xref:transformer.adoc[data type transformers], with the data types each transforms
 from and to.
 
+[summary="camel get groovy shows the Groovy compiler: compiled or pre-loaded files, time taken, classes; camel.main.groovyScriptPattern",summary-hash=e6511893]
 === Groovy
 
 `camel get groovy` shows the compiler of the Groovy source files of the integration (`camel.main.groovyScriptPattern`):
 how many were compiled or pre-loaded, how long it took, and the compiled classes.
 
+[summary="Security command: camel get vault for the vault secrets in use",summary-hash=e3b0c442]
 == Security
 
+[summary="camel get vault lists secret names from AWS, Google, Azure, HashiCorp, Kubernetes Secrets and ConfigMaps with update and refresh times",summary-hash=bc04a88a]
 === Vault secrets
 
 `camel get vault` lists the secrets the integration uses from the supported vaults (AWS Secrets Manager,
@@ -451,6 +481,7 @@ with when they were last updated and checked for refresh. Only the names of the 
 camel get vault
 ----
 
+[summary="Links to Managing Integrations (logs, tracing, health, metrics), Debugging (route debugger) and Camel TUI Observing Integrations",summary-hash=18c04e9f]
 == See Also
 
 * xref:camel-jbang-managing.adoc[Managing Integrations] — listing, stopping, logs, tracing, health checks and metrics

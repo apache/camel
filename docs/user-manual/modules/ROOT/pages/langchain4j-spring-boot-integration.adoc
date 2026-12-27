@@ -10,10 +10,12 @@
 
 This guide explains how to integrate LangChain4j Spring Boot starters with Apache Camel Spring Boot applications.
 
+[summary="LangChain4j Spring Boot starters auto-configure AI/LLM providers for the Camel langchain4j components in a Spring Boot application",summary-hash=96b18784]
 == Overview
 
 LangChain4j provides Spring Boot starters that offer auto-configuration for various AI/LLM providers. When using Camel's langchain4j components in a Spring Boot application, you can leverage these starters to simplify configuration and reduce boilerplate code.
 
+[summary="Auto-configuration, type-safe properties with IDE completion, one starter per provider, Actuator health checks and metrics, uniform config",summary-hash=603a0f91]
 == Benefits
 
 * *Auto-configuration*: Automatic bean creation and configuration based on properties
@@ -22,10 +24,12 @@ LangChain4j provides Spring Boot starters that offer auto-configuration for vari
 * *Production-ready*: Built-in health checks and metrics (when using Spring Boot Actuator)
 * *Consistent configuration*: Unified configuration approach across different LLM providers
 
+[summary="Lists the LangChain4j Spring Boot starters: chat models, embedding models and other components such as embedding stores",summary-hash=7d76646d]
 == Available LangChain4j Spring Boot Starters
 
 LangChain4j provides Spring Boot starters for various AI/LLM providers:
 
+[summary="Starter artifacts for OpenAI, Azure OpenAI, Google Gemini, Ollama, Anthropic Claude, Mistral AI, Hugging Face and Vertex AI",summary-hash=934c7d17]
 === Chat Models
 
 * `langchain4j-open-ai-spring-boot-starter` - OpenAI (GPT-3.5, GPT-4, etc.)
@@ -37,17 +41,21 @@ LangChain4j provides Spring Boot starters for various AI/LLM providers:
 * `langchain4j-hugging-face-spring-boot-starter` - Hugging Face
 * `langchain4j-vertex-ai-spring-boot-starter` - Google Vertex AI
 
+[summary="Most chat model starters also auto-configure an embedding model",summary-hash=b10cd560]
 === Embedding Models
 
 Most chat model starters also include embedding model auto-configuration.
 
+[summary="langchain4j-spring-boot-starter for core functionality, and embedding store starters such as Chroma, Pinecone and Qdrant",summary-hash=a9af4728]
 === Other Components
 
 * `langchain4j-spring-boot-starter` - Core LangChain4j functionality
 * Various embedding store starters (Chroma, Pinecone, Qdrant, etc.)
 
+[summary="Three steps: add the Maven dependencies, configure the provider properties, use the auto-configured beans in routes",summary-hash=e3b0c442]
 == Getting Started
 
+[summary="Maven pom: camel-spring-boot-starter, camel-langchain4j-chat-starter and langchain4j-open-ai-spring-boot-starter 1.10.0",summary-hash=0592facb]
 === Step 1: Add Dependencies
 
 Add the Camel Spring Boot starter and the LangChain4j component you need:
@@ -76,6 +84,7 @@ Add the Camel Spring Boot starter and the LangChain4j component you need:
 </dependencies>
 ----
 
+[summary="langchain4j.open-ai.chat-model and embedding-model api-key, model-name, temperature, max-tokens in application.properties and application.yml",summary-hash=e84d153d]
 === Step 2: Configure Properties
 
 Configure the LangChain4j provider in `application.properties` or `application.yml`:
@@ -109,6 +118,7 @@ langchain4j:
       model-name: text-embedding-ada-002
 ----
 
+[summary="Java RouteBuilder using langchain4j-chat with chatModel=#chatLanguageModel and langchain4j-embeddings with embeddingModel=#embeddingModel",summary-hash=cdd16e33]
 === Step 3: Use in Camel Routes
 
 The auto-configured beans are automatically available in your Camel routes:
@@ -132,8 +142,10 @@ public class MyRoutes extends RouteBuilder {
 }
 ----
 
+[summary="Three full examples: OpenAI chat, Azure OpenAI with RAG, and a local Ollama model",summary-hash=e3b0c442]
 == Complete Examples
 
+[summary="pom.xml, application.properties and a Java ChatRoute sending direct:chat to langchain4j-chat with the OpenAI chatLanguageModel",summary-hash=8bbdfe2e]
 === Example 1: OpenAI Chat Integration
 
 .pom.xml
@@ -183,6 +195,7 @@ public class ChatRoute extends RouteBuilder {
 }
 ----
 
+[summary="Azure OpenAI chat and embedding config in YAML; Java RagRoute using LangChain4jRagAggregatorStrategy with enrich and langchain4j-embeddingstore search",summary-hash=47150f91]
 === Example 2: Azure OpenAI with RAG
 
 .pom.xml
@@ -252,6 +265,7 @@ public class RagRoute extends RouteBuilder {
 }
 ----
 
+[summary="pom.xml with langchain4j-ollama-spring-boot-starter and langchain4j.ollama.chat-model base-url, model-name llama2, temperature",summary-hash=900ecd66]
 === Example 3: Ollama (Local LLM)
 
 .pom.xml
@@ -282,8 +296,10 @@ langchain4j.ollama.chat-model.model-name=llama2
 langchain4j.ollama.chat-model.temperature=0.8
 ----
 
+[summary="Property listings for the OpenAI, Azure OpenAI and Ollama chat and embedding models",summary-hash=e3b0c442]
 == Configuration Properties Reference
 
+[summary="langchain4j.open-ai.chat-model api-key, model-name, temperature, max-tokens, timeout, max-retries; embedding-model api-key and model-name",summary-hash=e7d70b78]
 === OpenAI Configuration
 
 [source,properties]
@@ -301,6 +317,7 @@ langchain4j.open-ai.embedding-model.api-key=
 langchain4j.open-ai.embedding-model.model-name=text-embedding-ada-002
 ----
 
+[summary="langchain4j.azure-open-ai chat-model and embedding-model endpoint, api-key, deployment-name; chat temperature",summary-hash=2bb99dd7]
 === Azure OpenAI Configuration
 
 [source,properties]
@@ -317,6 +334,7 @@ langchain4j.azure-open-ai.embedding-model.api-key=
 langchain4j.azure-open-ai.embedding-model.deployment-name=
 ----
 
+[summary="langchain4j.ollama chat-model base-url, model-name, temperature, timeout; embedding-model base-url and model-name nomic-embed-text",summary-hash=a22ca2ab]
 === Ollama Configuration
 
 [source,properties]
@@ -332,8 +350,10 @@ langchain4j.ollama.embedding-model.base-url=http://localhost:11434
 langchain4j.ollama.embedding-model.model-name=nomic-embed-text
 ----
 
+[summary="Several LLM providers in one application, custom ChatLanguageModel beans, and Spring profiles per environment",summary-hash=e3b0c442]
 == Advanced Configuration
 
+[summary="OpenAI and Ollama configured together in YAML; Java routes referencing #chatLanguageModel and #ollamaChatModel",summary-hash=b0baaa3a]
 === Using Multiple LLM Providers
 
 You can configure multiple LLM providers in the same application by using different bean names:
@@ -371,6 +391,7 @@ public class MultiProviderRoute extends RouteBuilder {
 }
 ----
 
+[summary="A @Configuration class with a @ConditionalOnProperty ChatLanguageModel bean built with OpenAiChatModel.builder",summary-hash=ecd62e77]
 === Custom Bean Configuration
 
 You can customize the auto-configured beans or create additional beans:
@@ -400,6 +421,7 @@ public class CustomLangChain4jConfig {
 }
 ----
 
+[summary="Spring profiles: application-dev.yml with Ollama, application-prod.yml with OpenAI, max-retries and timeout",summary-hash=09f97228]
 === Environment-Specific Configuration
 
 Use Spring profiles for environment-specific configuration:
@@ -426,8 +448,10 @@ langchain4j:
       timeout: 120s
 ----
 
+[summary="Secure API keys, timeouts and retries, streaming for long responses, logging of requests and responses",summary-hash=e3b0c442]
 == Best Practices
 
+[summary="Put API keys in environment variables such as OPENAI_API_KEY, or Spring Cloud Config or Vault, never hardcoded",summary-hash=3deb5af0]
 === 1. Secure API Keys
 
 Never hardcode API keys in your code or configuration files. Use environment variables or external configuration:
@@ -439,6 +463,7 @@ langchain4j.open-ai.chat-model.api-key=${OPENAI_API_KEY}
 
 Or use Spring Cloud Config, Vault, or other secret management solutions.
 
+[summary="langchain4j.open-ai.chat-model timeout, max-retries, log-requests and log-responses for production",summary-hash=75aeb48c]
 === 2. Configure Timeouts and Retries
 
 Set appropriate timeouts and retry policies for production:
@@ -451,6 +476,7 @@ langchain4j.open-ai.chat-model.log-requests=false
 langchain4j.open-ai.chat-model.log-responses=false
 ----
 
+[summary="Java route calling a StreamingChatLanguageModel with a StreamingResponseHandler: onNext, onComplete, onError",summary-hash=b8780f74]
 === 3. Use Streaming for Long Responses
 
 For long-running conversations, consider using streaming chat models:
@@ -490,6 +516,7 @@ public class StreamingChatRoute extends RouteBuilder {
 }
 ----
 
+[summary="log-requests and log-responses true in development, false in production",summary-hash=bd4e4866]
 === 4. Monitor and Log
 
 Enable logging for debugging during development:
@@ -505,10 +532,13 @@ langchain4j.open-ai.chat-model.log-requests=false
 langchain4j.open-ai.chat-model.log-responses=false
 ----
 
+[summary="Common issues: bean not found, API key errors, timeout errors",summary-hash=e3b0c442]
 == Troubleshooting
 
+[summary="Bean not found, API key and timeout errors, with checks for each",summary-hash=e3b0c442]
 === Common Issues
 
+[summary="No qualifying bean errors: check the starter dependency, the properties and the bean name referenced in routes",summary-hash=c656669b]
 ==== Bean Not Found
 
 If you encounter "No qualifying bean" errors, ensure:
@@ -517,6 +547,7 @@ If you encounter "No qualifying bean" errors, ensure:
 2. The configuration properties are correctly set
 3. The bean name matches what you're referencing in your routes
 
+[summary="Authentication errors: check the environment variable, the provider property name and the permissions of the key",summary-hash=9ce5aec6]
 ==== API Key Issues
 
 If you get authentication errors:
@@ -525,6 +556,7 @@ If you get authentication errors:
 2. Check that the property name matches the provider (e.g., `langchain4j.open-ai.chat-model.api-key`)
 3. Ensure the API key has the necessary permissions
 
+[summary="Raise langchain4j.open-ai.chat-model.timeout, check network connectivity and that the LLM service is available",summary-hash=dc3ca05b]
 ==== Timeout Errors
 
 If you experience timeout errors:
@@ -533,6 +565,7 @@ If you experience timeout errors:
 2. Check your network connectivity
 3. Verify the LLM service is available
 
+[summary="Links to the LangChain4j Spring Boot docs and the Camel LangChain4j Chat, Embeddings and Agent component pages",summary-hash=7ff72e9c]
 == Additional Resources
 
 * https://docs.langchain4j.dev/tutorials/spring-boot-integration[LangChain4j Spring Boot Integration Documentation]

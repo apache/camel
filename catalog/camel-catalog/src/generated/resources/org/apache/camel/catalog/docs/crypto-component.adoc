@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="How digital signatures work: private key signs a message digest, public key verifies it; Camel uses the JCE Signature service",summary-hash=4567bc68]
 == Introduction
 
 Digital signatures make use of Asymmetric Cryptographic techniques to
@@ -57,6 +58,7 @@ and how to leverage them with the JCE.
 * The ever insightful Wikipedia
 http://en.wikipedia.org/wiki/Digital_signature[Digital_signatures]
 
+[summary="crypto:sign and crypto:verify endpoints, CamelDigitalSignature header, body unchanged, empty body handling; options and headers tables",summary-hash=5a9abbcf]
 == URI format
 
 As mentioned, Camel provides a pair of crypto endpoints to create and
@@ -96,8 +98,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Ways to supply keys and tune signing: raw KeyPair, keystore aliases, provider and algorithm, signature header, dynamic keys",summary-hash=e3b0c442]
 == Usage
 
+[summary="Sign and verify with a Java KeyPair set in the CamelSignaturePrivateKey and CamelSignaturePublicKeyOrCert headers",summary-hash=07cee04b]
 === Raw keys
 
 The most basic way to sign and verify an exchange is with a
@@ -122,6 +126,7 @@ from("direct:verify")
 The same can be achieved with the xref:manual::spring-xml-extensions.adoc[Spring
 XML Extensions] using references to keys
 
+[summary="Create a keystore with keytool, sign and verify with alias, keystoreName and password in Java, XML, YAML; bind a KeyStore with @BindToRegistry",summary-hash=2dc24a01]
 === KeyStores and Aliases.
 
 The JCE provides a very versatile keystore concept for housing pairs of
@@ -214,12 +219,14 @@ public class KeystoreConfig {
 
 Again in Spring, a ref is used to look up an actual keystore instance.
 
+[summary="Set the algorithm and provider names; keys must be compatible with the chosen algorithm",summary-hash=2bcc46df]
 === Changing JCE Provider and Algorithm
 
 Changing the Signature algorithm or the Security provider is a simple
 matter of specifying their names. You will need to also use Keys that
 are compatible with the algorithm you choose.
 
+[summary="signatureHeaderName to store the signature in another header than CamelDigitalSignature; Java, XML and YAML examples",summary-hash=8f40e4e4]
 === Changing the Signature Message Header
 
 It may be desirable to change the message header used to store the
@@ -277,10 +284,12 @@ YAML::
 ----
 ====
 
+[summary="The bufferSize option for the size of the buffer; the text is only a stub sentence",summary-hash=98ce1db1]
 === Changing the bufferSize
 
 In case you need to update the size of the buffer...
 
+[summary="Per-exchange keys in CamelSignaturePrivateKey and CamelSignaturePublicKeyOrCert headers, precedence over endpoint keys; CamelSignatureKeyStoreAlias",summary-hash=2b8f849b]
 === Supplying Keys dynamically.
 
 When using a Recipient list or similar EIP, the recipient of an exchange
@@ -320,6 +329,7 @@ signed.getIn().setHeader("CamelSignatureKeyStoreAlias", "bob");
 template.send("direct:alias-verify", signed);
 ----
 
+[summary="PQC signatures such as ML-DSA with crypto:sign and crypto:verify via algorithm and provider options; camel-pqc for hybrid and key lifecycle",summary-hash=80ef18b7]
 == Using Post-Quantum Cryptography (PQC) Algorithms
 
 The Digital Signature EIP supports Post-Quantum Cryptography algorithms through the standard JCE provider mechanism.
@@ -328,6 +338,7 @@ Since the `algorithm` and `provider` options accept any value supported by the u
 This approach is useful when you want to apply PQC signatures directly using the `crypto:sign` / `crypto:verify` pair without the full `camel-pqc` component.
 For hybrid signatures (combining classical + PQC) or key lifecycle management, use the xref:components::pqc-component.adoc[PQC component] instead.
 
+[summary="Bouncy Castle bcprov-jdk18on and bcpkix-jdk18on dependencies and Security.addProvider(new BouncyCastleProvider())",summary-hash=1c778901]
 === Prerequisites
 
 Add the Bouncy Castle provider dependencies to your project:
@@ -356,10 +367,12 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 Security.addProvider(new BouncyCastleProvider());
 ----
 
+[summary="ML-DSA (formerly Dilithium), the primary NIST post-quantum signature algorithm; Java, YAML and parameter set details follow",summary-hash=da882759]
 === ML-DSA (NIST FIPS 204)
 
 ML-DSA (Module-Lattice Digital Signature Algorithm, formerly Dilithium) is the primary NIST-standardized post-quantum signature algorithm.
 
+[summary="ML-DSA in Java: keys from KeyPairGenerator bound with @BindToRegistry as privateKeyName and publicKeyName, or dynamic keys via headers",summary-hash=7bacd309]
 ==== Java DSL
 
 [tabs]
@@ -418,6 +431,7 @@ from("direct:verify")
 ----
 ====
 
+[summary="YAML sign and verify routes with algorithm ML-DSA, provider BC, privateKeyName and publicKeyName registry references",summary-hash=15ac97c7]
 ==== YAML DSL
 
 [source,yaml]
@@ -451,6 +465,7 @@ from("direct:verify")
             uri: mock:result
 ----
 
+[summary="Table of ml_dsa_44, ml_dsa_65 (recommended default) and ml_dsa_87 with NIST level and signature size",summary-hash=41ec47cd]
 ==== ML-DSA parameter sets
 
 The following ML-DSA parameter sets are available:
@@ -475,6 +490,7 @@ The following ML-DSA parameter sets are available:
 | Highest security
 |===
 
+[summary="SLH-DSA (formerly SPHINCS+), hash-based signatures: slh_dsa_sha2_128s key pair, algorithm=SLH-DSA&provider=BC Java example",summary-hash=6d434217]
 === SLH-DSA (NIST FIPS 205)
 
 SLH-DSA (Stateless Hash-Based Digital Signature Algorithm, formerly SPHINCS+) is the secondary NIST-standardized PQC signature algorithm, based on hash functions.
@@ -513,10 +529,12 @@ from("direct:verify")
     .to("mock:result");
 ----
 
+[summary="Combining a classical algorithm such as ECDSA with ML-DSA; camel-pqc recommended, or chaining crypto endpoints",summary-hash=4e1870e2]
 === Hybrid Signatures (Classical + PQC)
 
 For hybrid signatures that combine a classical algorithm (e.g., ECDSA) with a PQC algorithm (e.g., ML-DSA) in a single route, the recommended approach is to use the xref:components::pqc-component.adoc[PQC component] which provides built-in hybrid operations.
 
+[summary="pqc:hybrid with hybridSign and hybridVerify, signatureAlgorithm and classicalSignatureAlgorithm in Java and YAML; ED25519, RSA_3072, ECDSA_P384 combos",summary-hash=d11c263a]
 ==== Using the PQC component (recommended)
 
 The `camel-pqc` component has dedicated `hybridSign` and `hybridVerify` operations that produce a single combined signature:
@@ -582,6 +600,7 @@ Other hybrid combinations include:
 
 See the xref:components::pqc-component.adoc[PQC component] for the full list of supported classical algorithms and details on the hybrid wire format.
 
+[summary="Two crypto:sign and crypto:verify steps, classical SHA256withECDSA and ML-DSA, separate signatureHeaderName headers; Java, XML, YAML",summary-hash=f839ca61]
 ==== Chaining crypto: endpoints (manual approach)
 
 Alternatively, you can chain two `crypto:sign` / `crypto:verify` endpoints to produce both a classical and a PQC signature, storing each in a separate header:
@@ -670,6 +689,7 @@ YAML::
 NOTE: The chaining approach stores two independent signatures in separate headers, while the PQC component's hybrid operations produce a single combined signature.
 For new implementations, the PQC component's hybrid operations are recommended as they handle the wire format, key management, and verification logic in a single step.
 
+[summary="Comparison table: PQC-only, hybrid signatures, key lifecycle, KEM support, dependencies and best use of each component",summary-hash=54462df0]
 === Choosing Between camel-crypto and camel-pqc
 
 [cols="1,1,1"]

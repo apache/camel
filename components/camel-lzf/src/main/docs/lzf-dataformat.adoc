@@ -18,12 +18,14 @@ endpoint. The compression capability is quite useful when you deal with
 large XML and text-based payloads or when you read messages previously
 compressed using LZF algorithm.
 
+[summary="The table of options of the LZF data format",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Compress a text or XML payload with marshal().lzf() and send it to an ActiveMQ queue; Java, XML and YAML",summary-hash=57d07f39]
 == Marshal
 
 In this example, we marshal a regular text/XML payload to a compressed
@@ -65,6 +67,7 @@ YAML::
 ----
 ====
 
+[summary="Decompress an LZF payload from an ActiveMQ queue with unmarshal().lzf() before a processor; Java, XML and YAML",summary-hash=dc3a665b]
 == Unmarshal
 
 In this example we unmarshal a LZF payload from an ActiveMQ queue called
@@ -106,6 +109,7 @@ YAML::
 ----
 ====
 
+[summary="Maven dependency on camel-lzf, with the same version as Camel core",summary-hash=d698e8ca]
 == Dependencies
 
 To use LZF compression in your Camel routes, you need to add a dependency

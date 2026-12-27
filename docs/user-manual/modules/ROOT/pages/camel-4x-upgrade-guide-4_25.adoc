@@ -653,6 +653,18 @@ of the previous one can now keep running, where it could stop before: for exampl
 message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a
 number of messages or after a time.
 
+=== camel-main - startupRecorder jfr fails the start without camel-jfr, and the dev profile honors tracingStandby=false
+
+[.upgrade-impact-breaking]#Breaking#
+
+`camel.main.startupRecorder=jfr` is now handled as its long form `java-flight-recorder` everywhere, also by runtimes
+that configure Camel without Camel Main (such as Spring Boot). Without `camel-jfr` on the classpath, `jfr` now fails the
+start with `Cannot find Camel Java Flight Recorder on classpath`, as `java-flight-recorder` already did; before, Camel
+started without a recording. Add `camel-jfr`, or remove the option. `off` is handled as `false` in the same way.
+
+With the `dev` profile, `camel.main.tracingStandby=false` now wins over the default of the profile, as the other dev
+profile defaults do. Before, the dev profile always turned tracing standby on.
+
 === camel-main - typeConverterStatisticsEnabled tells what the statistics really do
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -3005,6 +3017,20 @@ Objects uploaded by the producer no longer carry a custom `Content-Length` metad
 `CamelGoogleCloudStorageContentLength` header is no longer used on upload. Use the size of the object instead (the
 consumer and the `getObject` operation set it in the `CamelGoogleCloudStorageContentLength` header).
 
+=== camel-google-vertexai - topP has no default value
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `topP` option no longer defaults to `0.95`. When it is not set, the request has no top-P, and the model uses its
+own default: the generate operations send no `topP` in the `GenerateContentConfig`, and the request that `rawPredict`
+and `streamRawPredict` build from a plain text prompt has no `top_p` (publisher `anthropic`) or `topP` (publisher
+`meta`). The newer Claude models reject a request that sets both `temperature` and `top_p`, which every prompt for
+publisher `anthropic` did before. To keep the old value, set `topP=0.95`.
+
+For publisher `anthropic`, a JSON request without an `anthropic_version` field now gets the `anthropicVersion`, and
+`streamRawPredict` adds `"stream": true` to a request without a `stream` field, also when the words occur elsewhere in
+the request, such as in the prompt. Before, any occurrence of the text in the request skipped the field.
+
 === camel-google-vision - an unknown operation fails at startup
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -3130,6 +3156,25 @@ now used by the endpoints that do not set their own `cookieStore`, so these endp
 set on the component must therefore be thread-safe. An endpoint `cookieStore` still takes precedence, an endpoint with
 `bridgeEndpoint` or a `cookieHandler` still keeps no cookies, and without a component `cookieStore` each endpoint keeps
 its own store as before.
+
+=== camel-http, camel-netty-http, camel-vertx-http - optimized toD keeps percent-encoded characters of the path
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes the path of its uri. For
+example, it keeps `/a%2Fb`, which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can
+change in the same way. The optimization is enabled by default: see the section "Using optimized components with toD" of
+the xref:components:eips:toD-eip.adoc[toD EIP].
+
+Before, such a `toD` decoded `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the server gets
+`%2F`, encode it once now. Such a `toD` no longer decodes the path of its uri for the `CamelHttpPath` header. So a space
+of that path is `%20` in the header. With camel-netty-http, the path in the `CamelHttpUrl` header can change in the same
+way. With camel-vertx-http, the HTTP method can change too, for example from GET to POST for `%3F` in the path.
+
+A plain `to`, and a `toD` without the optimization, do not change. Camel can still decode the path when it normalizes
+the uri of their endpoint. A `toD` that camel-undertow optimizes does not change either. A class of your own that
+extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can override `parsePath` to keep the
+decoded path.
 
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
@@ -3268,6 +3313,19 @@ retention policy with that name).
 The Spring Boot starter now reads its options from `camel.security.jasypt.*`, the same keys as Camel Main. Rename
 `camel.component.jasypt.<option>` to `camel.security.jasypt.<option>` (for example
 `camel.security.jasypt.password=sysenv:JASYPT_PASSWORD`). The old keys are no longer read.
+
+=== camel-jaxb - failures that were hidden
+
+* Unmarshal of an `InputStream` or a `Reader` that cannot be read as XML, such as one with an unsupported encoding, now
+fails with the `TypeConversionException` that has the cause. Before, it could fail with an `IOException` about an
+unexpected end of the file.
+* Unmarshal with `filterNonXmlChars=true` now fails when the charset of the exchange is not supported. Before, it could
+read the body with the default charset of the JVM.
+* Marshal with `fragment=true` together with `filterNonXmlChars=true` or an `xmlStreamWriterWrapper` now writes the XML.
+Before, the output could be empty.
+* Marshal of a `null` body still fails with an `IOException`, but its cause is now a `NoTypeConversionAvailableException`,
+or an `InvalidPayloadException` with `mustBeJAXBElement=true`. Before, the cause was a `NullPointerException`.
+* The data format logs a warning when it starts with no `contextPath` and no `JAXBContext`.
 
 === camel-jaxb - unmarshal closes what it gets from the type converter
 
@@ -4481,6 +4539,19 @@ number becomes an `Integer`, or a `Long` if it is too large for an `Integer`. Be
 converted (to a `Boolean`), and a number loaded from a resource stayed a `String`.
 A trailing line break or spaces around the number, or around `true` and `false`, do not matter: a resource with
 `123` and a line break becomes the `Integer` 123. Any other text from a resource is kept as is, line breaks included.
+
+=== camel-openai - audio replies are read as with Camel 4.22
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `audio-transcription` and `audio-translation` operations read the replies of the server as Camel 4.22 did. This
+changes the following, compared to Camel 4.23 and 4.24:
+
+* With `audioResponseFormat=verbose_json`, an `audio-transcription` reply without `duration` or `language`, which an
+  OpenAI-compatible server may send, no longer fails with `OpenAIInvalidDataException`. The body is the text of the
+  reply, and the `CamelOpenAIAudioDuration` and `CamelOpenAIAudioDetectedLanguage` headers are not set.
+* With `audioResponseFormat` set to `text`, `srt` or `vtt`, an `audio-translation` reply in JSON is parsed. The body is
+  now its `text`, instead of the whole JSON, and the duration and language headers are set when the reply has them.
 
 === camel-openai - audioKnownSpeakerReferences is split only before each data URL
 
@@ -6019,6 +6090,26 @@ connections per host. The `vertx-http` producer now provides endpoint options to
 These options are applied even when `webClientOptions` is configured. For example, set `maxPoolSize=100` on the
 endpoint URI to allow up to 100 HTTP/1.x connections per host.
 
+=== camel-weaviate - https uses port 443, scheme and IPv6 in the host, UPDATE_BY_ID without a vector
+
+[.upgrade-impact-breaking]#Breaking#
+
+With `scheme=https`, the HTTP (REST) port is now 443 when the `host` option has no port, and the gRPC port is 443 when
+the `grpcPort` option is not set. Before, they were 8080 and 50051, as with `http`. The `grpcPort` option no longer has
+a default value: without it, the gRPC port is 50051 with `http`, as before. To keep connecting to 8080 and 50051 with
+TLS, set them in the `host` and `grpcPort` options.
+
+The `host` option now accepts a scheme, such as `https://localhost:8443`, which wins over the `scheme` option, and an
+IPv6 address, such as `[::1]:8080` or `::1`. Before, both failed.
+
+`UPDATE_BY_ID` that merges (the default of the `CamelWeaviateUpdateWithMerge` header) now accepts a message without a
+body: it updates only the properties of the `CamelWeaviateProperties` header and keeps the vector of the object. A
+replace (`CamelWeaviateUpdateWithMerge=false`) now fails without the `CamelWeaviateProperties` header. Before, it sent
+no properties, which removed all properties of the object. To remove them, set the header to an empty `Map`.
+
+The `weaviate:embeddings` data type transformer no longer sets the `CamelWeaviateProperties` header for `QUERY`, which
+the `QUERY` action does not read.
+
 === camel-weaviate - the client option is autowired
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -6171,6 +6262,22 @@ A route that sets the header to choose the schema for each message must enable `
 A consumer with `pubsub=true` now routes a chat message (of type normal or chat, with a body, from a full JID) only
 once, and only when it comes from the participant. Before, a message of type normal was routed twice, and from every
 sender.
+
+=== camel-xsd-json - unmarshal closes the InputStream converted from the body
+
+[.upgrade-impact-behavior]#Behavior change#
+
+For a body such as a `File`, the `xsdJson` data format asks the type converter for an `InputStream`. It closed its
+`XMLStreamReader`, but not this stream. For a `File` body, the file could stay open, at least until a garbage
+collection.
+
+The data format now closes the stream, also after a failed unmarshal or when closing the `XMLStreamReader` fails,
+unless the stream is the body itself. A body that is itself an `InputStream` (or a `Reader`) belongs to the caller,
+and nothing changes for it.
+
+Some bodies can hold the stream that the type converter returns, such as a `StreamSource` when stream caching is off. A
+later read of such a body can now fail, as the stream is closed. Before, it could return only what the data format had
+not read.
 
 === camel-zookeeper - an unknown create mode fails
 
@@ -6375,6 +6482,15 @@ In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelIn
 `CamelInterceptedParentEndpointUri`.
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
+
+=== camel-jbang-mcp - camel_write_file is marked destructive
+
+The `camel_write_file` tool of the Camel CLI MCP server replaces a whole file, and is now marked destructive
+(`destructiveHint=true`). An MCP client may ask before it runs it. With the security layer enabled
+(`camel.mcp.security.enabled=true`), the `read-write` access level (`camel.mcp.security.access-level`) no longer offers
+it, only `admin` does. So a client at the `read-write` level can no longer create files. `camel_edit_file` is
+unchanged, and `read-write` still offers it to change an existing file, including its whole content. Use the `admin`
+level for a client that creates files.
 
 === camel-jbang-mcp - one format for headers and limits, typed arguments
 

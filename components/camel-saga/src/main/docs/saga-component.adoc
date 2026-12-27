@@ -19,6 +19,7 @@ with completionMode set to *MANUAL*.
 
 Refer to the xref:eips:saga-eip.adoc[Saga EIP] documentation for help on using sagas in common scenarios.
 
+[summary="The saga URI names the action; the tables of options and headers",summary-hash=9473766f]
 == URI format
 
 ----
@@ -31,6 +32,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="saga:complete and saga:compensate end a MANUAL completionMode saga; YAML example with InMemorySagaService, option headers, propagation MANDATORY",summary-hash=39d35b79]
 == Usage
 
 The two endpoints are `saga:complete` and `saga:compensate`.

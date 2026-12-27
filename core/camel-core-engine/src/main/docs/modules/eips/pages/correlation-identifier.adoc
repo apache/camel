@@ -26,6 +26,7 @@ and be useful when using xref:manual::tracer.adoc[Tracer] messages to log,
 or testing with simulation or canned data such as with the xref:ROOT:mock-component.adoc[Mock] testing framework.
 
 
+[summary="Exchange.CORRELATION_ID property linking a sub exchange to its source, set by Enrich, Multicast, Recipient List, Split and Wire Tap",summary-hash=c31d8cb4]
 == EIPs using correlation identifiers
 
 Some xref:enterprise-integration-patterns.adoc[EIP] patterns will spin off a sub message.
@@ -42,6 +43,7 @@ The following EIPs does this:
 - xref:split-eip.adoc[Split]
 - xref:wireTap-eip.adoc[Wire Tap]
 
+[summary="Request/reply over JMS with ExchangePattern.InOut, where the correlation id is handled automatically, in Java, XML and YAML",summary-hash=fcf08f81]
 == Example
 
 The following example uses a request/reply pattern in

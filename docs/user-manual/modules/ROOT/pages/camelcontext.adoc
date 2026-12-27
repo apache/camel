@@ -21,14 +21,17 @@ The following table lists the most common services provided by the `CamelContext
 |xref:registry.adoc[Registry] | Contains a registry that allows you to look up beans.
 |===
 
+[summary="What is inside the CamelContext: routing engine, routes, DSL, processors, exchange, variables, message, components, endpoints, consumers",summary-hash=d60ea941]
 == CamelContext 101
 
 To give you a better understanding of Apache Camel, we'll discuss what is inside the `CamelContext`.
 
+[summary="The routing engine moves messages under the hood; not exposed to the developer",summary-hash=642d2ebe]
 === Routing Engine
 
 Camel's routing engine moves messages under the hood and does all the heavy lifting to ensure that messages are routed properly. It is not exposed to the developer, but you should be aware that it's there.
 
+[summary="Routes as chains of processors that decouple clients from servers; unique route id to log, monitor, start and stop; one input endpoint per route",summary-hash=19e0472c]
 === Routes
 
 xref:routes.adoc[Routes] are a core abstraction for Camel. The simplest way to define a route is as a chain of xref:processor.adoc[Processors]. There are many reasons for using routers in messaging applications.
@@ -44,6 +47,7 @@ Each route in Camel has a unique identifier. You can use the identifier to log, 
 
 Routes have one and only one input source for messages. They are effectively tied to an input endpoint.
 
+[summary="The fluent Java DSL with EIP-named methods; a file to JMS route with an XPath filter in Java, XML and YAML",summary-hash=68311214]
 === Domain Specific Language (DSL)
 
 To wire processors and endpoints together to form routes, Camel defines a xref:dsl.adoc[DSL].
@@ -99,6 +103,7 @@ YAML::
 
 The DSLs provide a nice abstraction for Camel users to build applications. Under the hood, though, a route is composed of a graph of processors.
 
+[summary="A route as a graph of processors working on exchange.getMessage(); the exchange pattern InOnly or InOut decides if a reply goes back",summary-hash=b64bf061]
 === Processors
 
 The xref:processor.adoc[processor] is a core Camel concept that represents a node capable of using, creating,
@@ -116,6 +121,7 @@ receives. The xref:exchange-pattern.adoc[exchange pattern] of the exchange deter
 a reply needs to be sent back to the caller of the route. If the exchange pattern (MEP) is `InOnly`, no reply will be
 sent back. If it’s `InOut`, Camel returns the message as it is at the end of the route.
 
+[summary="The Exchange holds the message, exchange properties (copied to SEDA, shared with Direct, never sent out) and the exception; MEP InOnly or InOut",summary-hash=ef8f983e]
 === Exchange
 
 The xref:exchange.adoc[Exchange] is the message container that flows through a route. Every time a consumer receives a message, it wraps it in an Exchange and sends it through the route's processor chain.
@@ -129,6 +135,7 @@ of when to use headers, exchange properties or variables.
 
 The xref:exchange-pattern.adoc[Exchange Pattern] (MEP) determines whether the exchange is one-way (`InOnly`) or request-reply (`InOut`). For `InOut`, Camel returns the final message as the reply to the caller.
 
+[summary="Variables instead of exchange properties for user data; exchange, route, group and global scopes; variableSend and variableReceive on EIPs",summary-hash=5ab5ea61]
 === Variables
 
 xref:variables.adoc[Variables] are the recommended way to store user data during routing instead of exchange properties.
@@ -146,6 +153,7 @@ Variables also integrate with commonly used EIPs (`to`, `enrich`, `poll`, `unmar
 
 See xref:variables.adoc[Variables] for the full reference.
 
+[summary="Body of any Java type converted by type converters; headers such as CamelFileName sent to external systems; attachments via camel-attachments",summary-hash=ce6861e3]
 === Message
 
 A xref:exchange.adoc[Message] has two parts:
@@ -160,6 +168,7 @@ NOTE: Headers and exchange properties are different. Headers travel with the mes
 A producer may replace the message and its headers, for example with the reply of a request/reply call.
 Store a value that you need later in an exchange property or a xref:variables.adoc[variable], not in a header.
 
+[summary="Components as the extension point: a name used in URIs and a factory of endpoints, such as FileComponent creating FileEndpoint",summary-hash=dfc64be7]
 === Component
 
 xref:components::index.adoc[Components] are the main extension point in Camel.
@@ -170,6 +179,7 @@ with a name that’s used in a xref:uris.adoc[URI], and they act as a factory of
 For example, `FileComponent` is referred to by file in a URI, and it creates `FileEndpoint`. The endpoint
 is perhaps an even more fundamental concept in Camel.
 
+[summary="Endpoint URI parts of file:data/inbox?delay=5000: scheme, context path and options; an endpoint as factory of consumers, producers and exchanges",summary-hash=2ded446b]
 === Endpoint
 
 An xref:endpoint.adoc[endpoint] is the Camel abstraction that models the end of a channel through which a
@@ -194,6 +204,7 @@ image::endpoint-factory.svg["A component creates endpoints from URIs. An endpoin
 An endpoint acts as a factory for creating consumers and producers that are capable of
 receiving and sending messages to a particular endpoint.
 
+[summary="Producers send to an endpoint and adapt the message to its transport, such as FileProducer writing a file and JmsProducer mapping to a JMS message",summary-hash=4af75083]
 === Producer
 
 A producer is the Camel abstraction that refers to an entity capable of sending a message to
@@ -205,6 +216,7 @@ is an important feature in Camel, because it hides the complexity of interacting
 particular transports. All you need to do is route a message to an endpoint, and the producer
 does the heavy lifting.
 
+[summary="Consumers receive from external systems and wrap messages in exchanges; two kinds, event-driven and scheduled polling",summary-hash=a7b57330]
 === Consumer
 
 A consumer is the service that receives messages produced by some external system,
@@ -220,6 +232,7 @@ problems.
 
 image::consumer-event-driven-polling.svg["An event-driven consumer, such as jms, kafka or platform-http, waits until the system sends a message. A scheduled polling consumer, such as file, ftp, mail or sql, wakes up on a schedule and fetches the messages from the system."]
 
+[summary="Event-driven (asynchronous) consumers listen on a TCP port, JMS queue, Kafka topic, SQS queue or WebSocket and wake when a message arrives",summary-hash=e5190cf2]
 ==== Event Driven Consumer
 
 The most familiar consumer is the event-driven consumer.
@@ -231,6 +244,7 @@ queue, Kafka topic, Amazon SQS queue, WebSocket, and so on. It then waits for a
 client to send messages to it. When a message arrives, the consumer wakes up and takes
 the message for processing.
 
+[summary="Polling consumers fetch messages, as File, FTP and mail do on a schedule; on-demand PollingConsumer for pollEnrich or createPollingConsumer()",summary-hash=96fd00d3]
 ==== Polling Consumer / Scheduled Polling Consumer
 
 In contrast to the event-driven consumer, the polling consumer actively goes and
@@ -246,6 +260,7 @@ when using the xref:components:eips:pollEnrich-eip.adoc[Poll Enrich] EIP, or fro
 creating a `PollingConsumer` instance via the `createPollingConsumer()` method from `Endpoint`.
 
 
+[summary="Startup order: CamelContext services, components, endpoints, routes, then consumers last; getRouteController() or JMX to start and stop routes",summary-hash=6e40e16e]
 == Startup Order
 
 When the `CamelContext` starts, it initializes services in a specific order:
@@ -262,6 +277,7 @@ Routes can be started and stopped individually at runtime with `camelContext.get
 
 See xref:lifecycle.adoc[Lifecycle] for the full lifecycle details including suspend/resume and graceful shutdown.
 
+[summary="Link to the Architecture page for the high-level architecture of Camel",summary-hash=de23d7d1]
 == See Also
 
 See the following for high-level xref:architecture.adoc[architecture] of Apache Camel.

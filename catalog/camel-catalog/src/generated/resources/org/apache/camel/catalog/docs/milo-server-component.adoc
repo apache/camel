@@ -37,6 +37,7 @@ Messages sent to the endpoint from Camel will be available from the OPC UA serve
 Value write requests from OPC UA Client will trigger messages which are sent into Apache Camel.
 
 
+[summary="The milo-server URI names the itemId of the server item; the tables of options and headers",summary-hash=b69762f2]
 == URI format
 
 ------------------------
@@ -50,6 +51,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Endpoint as server item: producer writes the value, consumer gets client writes as DataValue; port, userAuthenticationCredentials; YAML",summary-hash=5b3e4f3f]
 == Usage
 
 A `milo-server` endpoint is an item of the OPC UA server that the component runs.
@@ -94,6 +96,7 @@ The body of the consumer is a `DataValue`, and `${body.value.value}` is the valu
             message: "A client wrote the setpoint: ${body.value.value}"
 ----
 
+[summary="CertificateValidator, certificate and username/password authentication, and the securityPolicies or securityPoliciesById options",summary-hash=2d36791c]
 === Security Configuration
 
 When configuring security for the OPC UA server, the following considerations apply:
@@ -102,6 +105,7 @@ When configuring security for the OPC UA server, the following considerations ap
 * The component supports both certificate-based and username/password authentication
 * Security policies can be configured using the `securityPolicies` or `securityPoliciesById` options
 
+[summary="defaultCertificateValidator trust list directory with rejected/certs, or a custom certificateValidator with certificateManager; not both",summary-hash=69101eb7]
 ==== Validating the certificates of the clients
 
 On an endpoint with a security policy other than `None`, the server validates the certificate of each client.
@@ -127,6 +131,7 @@ camel.component.milo-server.certificate-validator = #myCertificateValidator
 camel.component.milo-server.security-policies-by-id = Basic256Sha256
 ----
 
+[summary="System property org.apache.camel.milo.server.default.enableAnonymous=true offers the Anonymous token policy; for development only",summary-hash=480212d0]
 ==== Anonymous clients for development
 
 When neither `userAuthenticationCredentials` nor `enableAnonymousAuthentication` is set, the JVM system property
@@ -134,6 +139,7 @@ When neither `userAuthenticationCredentials` nor `enableAnonymousAuthentication`
 user token policy (next to UserName and X509), and lets clients connect without a user name.
 The property is off by default. It is meant for development and testing only: do not set it in production.
 
+[summary="ServerCertificateValidator replaced by org.eclipse.milo.opcua.stack.core.security.CertificateValidator in Milo 1.0.5",summary-hash=8f9fe8bb]
 ==== Milo 1.0.5 Migration Notes
 
 With Milo 1.0.5, several security-related API changes were introduced:

@@ -3,6 +3,7 @@
 
 xref:ROOT:cxf-component.adoc[Back to CXF Component]
 
+[summary="cxf:cxfEndpoint (camel-cxf-spring-soap) attributes and child elements: interceptors, cxf:properties, handlers, features such as WS-Addressing",summary-hash=5785edcf]
 == Configure the CXF endpoints with Spring
 
 The `cxf:cxfEndpoint` element of the `http://camel.apache.org/schema/cxf/jaxws` namespace is in the

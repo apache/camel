@@ -22,6 +22,7 @@ The body types help you:
 * *See what the body was when the routes ran.* With the message history on, Camel records the body each step has been
   reached with. A step reached with bodies of more than one kind is a part of the route that needs attention.
 
+[summary="Text diagram of a file, unmarshal json, log, to file route with needed and left bodies per step; the to step fails without marshal json",summary-hash=3017ffce]
 == How it works, in a picture
 
 Each step has two body types: the bodies it needs, and the body it leaves. A tool lines them up along a route, step by
@@ -45,6 +46,7 @@ step, before the route runs:
 The same body types tell what the body is where a route is not wrong: after `marshal: json` the body is JSON text
 again, which the `file` producer writes.
 
+[summary="Carriers null, text, bytes, stream, file, value, map, pojo, list, iterator with runtime kinds payload, data, collection; unchanged, any, unknown",summary-hash=dc9635c9]
 == Carriers: the kinds of body
 
 A body type names the _carriers_ of the body: the kinds of Java object it can be in. They are coarse on purpose: a
@@ -76,6 +78,7 @@ The _kinds_ are what Camel records at runtime (see xref:components:eips:message-
 step reached with bodies of one kind, such as `String` and `byte[]`, is dynamic but fine; a step reached with a payload
 for some messages and data for others needs attention.
 
+[summary="Sides per model: consumerOut, consumerReply, producerIn/Out, marshal and unmarshal In/Out, expressionIn/Out, transformerIn/Out, eipIn/Out, eipSteps",summary-hash=2abce480]
 == Sides: what a step needs and what it leaves
 
 The body types of a model are a set of _sides_. A side that is not listed is not known.
@@ -100,8 +103,10 @@ The body types of a model are a set of _sides_. A side that is not listed is not
 | `eipSteps` | The body the steps of the EIP start with, such as each part for `split`.
 |===
 
+[summary="Examples: a body a step cannot take, options that change the body, resultType-like options, EIPs, data type transformers, Kamelets",summary-hash=e3b0c442]
 == Examples
 
+[summary="YAML route unmarshal json then to file: the validator error, the source editor Error panel with Shift+F8, and the fix with marshal json",summary-hash=8ca38b6b]
 === A step that cannot take the body
 
 This route reads JSON files, parses them, and writes them to another directory:
@@ -151,6 +156,7 @@ With a `marshal` before it, the body is JSON text again, which the `file` produc
             uri: file:outbox
 ----
 
+[summary="The xslt producerOut JSON with byOption entries for output=bytes, DOM and file; dependsOn resultHandlerFactory makes the body not known",summary-hash=b207980e]
 === Options change the body
 
 The body after a step can depend on its options. The `xslt` producer leaves the result as text, unless its `output`
@@ -170,6 +176,7 @@ option says otherwise:
 With `output=bytes` the body is a `byte[]`. With a `resultHandlerFactory` the factory decides the body, which the
 catalog cannot know, so it is not known.
 
+[summary="resultType, unmarshalType, convertBodyTo type and sql outputClass make the body that class or null; YAML example with setBody and sql SelectOne",summary-hash=4e9e4d1d]
 === An option that names the class of the body
 
 Some options name the class the result is converted to: the `resultType` of a language, the `unmarshalType` of a JSON
@@ -198,6 +205,7 @@ body is an object of that class, or null:
 producer leaves a `List` of rows by default, and with `outputType=SelectOne` and `outputClass` one `com.acme.Order`,
 or null when there is no row.
 
+[summary="EIP eipOut with from such as marshalOut; variableReceive and variableSend with the * value; split eipSteps as each part and eipOut unchanged",summary-hash=154347f1]
 === EIPs
 
 The body after an EIP is often the body of something else: `marshal` leaves what its data format writes, `to` what
@@ -227,6 +235,7 @@ it the body is as it was before the split:
   "description": "Each part of what the expression gives, such as an element of a List or a line of text" }
 ----
 
+[summary="Body types of transformDataType transformers: application-json takes text, bytes, stream, map, list, pojo and writes Json bytes; toType naming",summary-hash=cca21152]
 === Data type transformers
 
 A data type transformer, which `transformDataType` runs for its `toType`, has body types as well. `application-json`
@@ -245,6 +254,7 @@ only set headers. The catalog entry of `application-json` (the descriptions shor
 `transformDataType` takes its body from them, by the name of its `toType`: `aws2-s3:application-cloudevents` is the
 transformer `aws2-s3-application-cloudevents` of the catalog.
 
+[summary="Kamelet spec.dataTypes formats name the transformer of the body; application-x-unchanged; the validator and camel_catalog_doc read them",summary-hash=66bc4eb2]
 === Kamelets
 
 A Kamelet says the body it takes and gives with its data types (`spec.dataTypes`), whose `format` names a data type
@@ -271,13 +281,16 @@ files. The YAML validator walks a route that starts with `from: kamelet:aws-s3-s
 that a Kamelet sink cannot take before a `to: kamelet:...`. `camel_catalog_doc` lists the data types of a
 Kamelet with the body of each. A Kamelet without data types says nothing about its body.
 
+[summary="Where body types show up: generated Message Body doc sections, camel doc and MCP, the YAML validator, AI assistants, visual editors, runtime",summary-hash=e3b0c442]
 == Tooling
 
+[summary="Each component, data format, language and EIP page has a generated Message Body section with a row per side",summary-hash=ab5ca203]
 === Documentation
 
 The page of each component, data format, language and EIP has a _Message Body_ section with a row per side, which
 is generated from the catalog.
 
+[summary="camel doc xslt or camel doc eip:split prints the body types table; camel_catalog_doc gives each side as a line of text",summary-hash=1d294c2a]
 === Camel CLI and its MCP server
 
 `camel doc` prints the same table for a component, data format, language or EIP, such as
@@ -291,6 +304,7 @@ text (java.lang.String). The result of the transformation. With output=bytes: by
 (org.w3c.dom.Document); output=file: file (java.io.File). Not known when resultHandlerFactory is set
 ----
 
+[summary="camel validate source follows the body: simple and Groovy field reads, toD, wireTap, enrich, pollEnrich variables, unmarshal of parsed data",summary-hash=c6e0c907]
 === YAML validator
 
 `camel validate source` follows the body through the steps of each route with the body types, and reports a step
@@ -311,6 +325,7 @@ The EIPs come from the catalog as well: their `eipOut` says which ones leave the
 `threads`, a `split` without an aggregation strategy), and their `eipSteps` whose steps start with the body at the EIP
 (`choice`, `filter`, `loop`), not with another body (`aggregate`, `split`) or one the validator cannot know (`doCatch`).
 
+[summary="An AI assistant calls camel_validate_source and camel_catalog_doc to find the missing marshal json; example chat; Shift+F8 in the source editor",summary-hash=f25d50c0]
 === Asking an AI assistant
 
 An AI assistant with the xref:camel-jbang-mcp.adoc[MCP server] of the Camel CLI can answer "is something wrong with
@@ -335,6 +350,7 @@ The assistant can also read the body types of a step with `camel_catalog_doc`, s
 with `useList`, and it validates a route before it writes the file. In the source editor of the Camel CLI, *Shift+F8*
 asks the AI of the Camel CLI to fix the problem of a line.
 
+[summary="A visual route editor can show the body on each arrow and a warning with the step to add; illustration of the example route",summary-hash=a455b7e3]
 === In a visual route editor
 
 As the body types are in the catalog, a visual route editor can show them too: the body on each arrow, and a warning
@@ -342,6 +358,7 @@ on the step that cannot take it, with the step to add. An illustration of the ro
 
 image::body-types-route-diagram.svg["An illustration of a route diagram: from file, unmarshal json, log and to file, with the body on each arrow, and a yellow warning triangle on the to step, whose callout says that the body is parsed data and offers to add marshal json before it"]
 
+[summary="Message history records body types per step: BodyTypeRegistry, body-type console, route-structure, camel-report route-coverage -Dcamel.bodyTypes",summary-hash=0a22d7cb]
 === At runtime
 
 With the message history on, such as with `camel run --dev`, Camel records the types and kinds of the bodies each
@@ -375,6 +392,7 @@ The `to` has been reached with a `LinkedHashMap` (data) by one message and a `St
 works for some messages only. The body types in the catalog tell this before the route runs; the ones recorded at
 runtime show what the messages really brought.
 
+[summary="The @BodyTypes and @BodyType annotations with Carrier values on endpoint, data format, language, transformer and EIP model classes; build checks",summary-hash=d07fb413]
 == Declaring body types
 
 A component declares its body types with the `@BodyTypes` annotation on its endpoint class, a data format and a
@@ -401,6 +419,7 @@ The values come from the code that sets the body. The build checks that:
 
 The runtime body types the message history records are checked against them in tests, such as for the EIPs of core.
 
+[summary="The bodyTypes object in catalog JSON: fields carriers, javaType, format, dependsOn, byOption, javaTypeOption, from, description",summary-hash=9012fa98]
 == Reference: the JSON of the body types
 
 This section is for the tools, and the AI assistants, that read the catalog.
@@ -429,6 +448,7 @@ of its expression), `marshalIn`, `marshalOut`, `unmarshalIn`, `unmarshalOut` (it
 | `description` | string | What to know about the body, in a sentence.
 |===
 
+[summary="Ordered rules to resolve a side with the options a step sets: byOption with *, from, placeholders, dependsOn, javaTypeOption; class to carrier mapping",summary-hash=6876c3f6]
 === Reading a side for a step
 
 To know the body a step leaves, or the bodies it needs, read its side with the options the step sets, in this order:
@@ -461,6 +481,7 @@ The carrier of a class that a `javaTypeOption` names follows the class: `String`
 `value`, a `Map` is `map`, a `Collection` or an array is `list`, an `Iterator` is `iterator`, `Object` is `unknown`, and
 any other class is `pojo`. The short names Camel takes, such as `String` and `int`, count too.
 
+[summary="CamelCatalog componentModel getBodyType, BodyTypeModel getCarriers and carrierOf, and BodyTypeResolver.resolve of camel-tooling-model; Java example",summary-hash=38a57900]
 === Java API
 
 The models of `camel-catalog` have the body types, and `BodyTypeResolver` of `camel-tooling-model` reads a side for the

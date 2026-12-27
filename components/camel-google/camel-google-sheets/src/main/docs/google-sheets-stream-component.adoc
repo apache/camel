@@ -48,6 +48,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The google-sheets-stream:spreadsheetId URI; tables of component options, endpoint options and headers",summary-hash=34b8a817]
 == URI Format
 
 The Google Sheets Component uses the following URI format:
@@ -64,6 +65,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Consumer polling a range with majorDimension and splitResults, one message per row with CamelGoogleSheetsValueIndex; OAuth options in YAML",summary-hash=8479302c]
 == Usage
 
 The consumer polls a range of the spreadsheet. With `splitResults`, each row is a message,
@@ -87,6 +89,7 @@ and the `CamelGoogleSheetsValueIndex` header is its position in the range:
             message: "Row ${header.CamelGoogleSheetsValueIndex}: ${body}"
 ----
 
+[summary="Link to the Google Sheets REST API reference for the endpoints and options",summary-hash=5afafa3d]
 == More information
 
 For more information on the endpoints and options see API documentation

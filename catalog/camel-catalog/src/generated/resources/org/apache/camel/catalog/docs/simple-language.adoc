@@ -31,6 +31,7 @@ uses `$simple{ }` as placeholders. This can be used in situations to avoid clash
 Spring property placeholder together with Camel.
 ====
 
+[summary="Content-Based Router choice with simple predicates on header foo routing to different endpoints; Java, XML and YAML",summary-hash=5a7857e3]
 == A quick Simple Language example
 
 You often use Simple together with xref:components:eips:enterprise-integration-patterns.adoc[EIPs] such as xref:eips:choice-eip.adoc[Content-Based Router] EIP.
@@ -103,6 +104,7 @@ YAML::
 ----
 ====
 
+[summary="Evaluate Simple in a processor or test: context.resolveLanguage, createExpression().evaluate, createPredicate().matches",summary-hash=252abd21]
 == Using Simple from Java code
 
 You can also evaluate Simple in Java code, such as a processor or a test.
@@ -116,12 +118,14 @@ String greeting = simple.createExpression("Hello ${body}").evaluate(exchange, St
 boolean isBar = simple.createPredicate("${header.foo} == 'bar'").matches(exchange);
 ----
 
+[summary="The table of options of the Simple language",summary-hash=2817f056]
 == Simple Language options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Links to sub-pages: Built-in Functions, Built-in Operators (ternary, elvis), OGNL Expressions, Advanced Features (init blocks)",summary-hash=38ce4ddb]
 == Detailed Reference
 
 For detailed documentation on each topic, see the following sub-pages:
@@ -131,6 +135,7 @@ For detailed documentation on each topic, see the following sub-pages:
 * xref:simple-ognl.adoc[OGNL Expressions] — OGNL dot-notation for invoking methods on POJOs
 * xref:simple-advanced.adoc[Advanced Features] — Init blocks, EIP examples, custom functions, and JavaScript validator
 
+[summary="The Simple language is part of camel-core; no extra dependency",summary-hash=1b15fdf2]
 == Dependencies
 
 The Simple language is part of *camel-core*.

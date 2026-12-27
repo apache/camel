@@ -6,6 +6,7 @@ route(s) at runtime. For example, you can use it to determine whether a
 route should be running or not. However, the policies can support any
 kind of use cases.
 
+[summary="Extend RoutePolicySupport; callbacks onInit, onRemove, onStart, onStop, onSuspend, onResume, onExchangeBegin, onExchangeDone",summary-hash=1f7c1583]
 == How it works
 
 You associate a route with a given `RoutePolicy` and then during
@@ -29,6 +30,7 @@ details; and also the implementation of the
 `org.apache.camel.throttling.ThrottlingInflightRoutePolicy` for a concrete
 example.
 
+[summary="Table of built-in policies: ThrottlingInflight, ThrottlingException, ScheduledRoutePolicy, DurationRoutePolicy, ClusteredRoutePolicy, custom",summary-hash=05340304]
 == Which route policy to choose
 
 Camel provides these policies out of the box:
@@ -70,12 +72,14 @@ tries again after `halfOpenAfter`.
 Route policies are also used as an implementation detail of some of the Camel observability components, such as the
 route metrics of `camel-micrometer`.
 
+[summary="Use SuspendableService for fine-grained dynamic suspend and resume of routes",summary-hash=497577a4]
 == SuspendableService
 
 If you want to dynamic suspend/resume routes, then it is advised to
 use `SuspendableService` as it allows for fine-grained
 suspend and resume operations.
 
+[summary="Triggers when an exchange completes; options table: scope (Route or Context), maxInflightExchanges, resumePercentOfMax, loggingLevel, logger",summary-hash=e54af9ed]
 == `ThrottlingInflightRoutePolicy`
 
 The *`ThrottlingInflightRoutePolicy`* is triggered when an
@@ -95,6 +99,7 @@ The throttling in flight route policy has the following options:
 |`logger` |`ThrottlingInflightRoutePolicy` |The logger category.
 |===
 
+[summary="The policy does not block and throttles approximately on inflight exchanges; the Throttler EIP is exact, messages per time unit",summary-hash=fbd32376]
 === ThrottlingInflightRoutePolicy compared to the Throttler EIP
 
 The `ThrottlingInflightRoutePolicy` compared to
@@ -110,6 +115,7 @@ is based its metrics on number of in flight exchanges whereas
 xref:components:eips:throttle-eip.adoc[Throttler] EIP is based on number o
 messages per time unit.
 
+[summary="Circuit breaker: failureThreshold, failureWindow, halfOpenAfter, exceptions, halfOpenHandler, keepOpen; handled errors do not count; Java, XML, YAML",summary-hash=da72f5a9]
 == `ThrottlingExceptionRoutePolicy`
 
 The *`ThrottlingExceptionRoutePolicy`* works like a circuit breaker on the route consumer:
@@ -217,6 +223,7 @@ YAML::
 ----
 ====
 
+[summary="Quartz route activation, deactivation, suspension and resumption; SimpleScheduledRoutePolicy and CronScheduledRoutePolicy",summary-hash=68ccc6a6]
 == ScheduledRoutePolicy
 
 The `org.apache.camel.routepolicy.quartz.ScheduledRoutePolicy` of the xref:components::quartz-component.adoc[Quartz]
@@ -233,6 +240,7 @@ Camel provides two such policies:
 * xref:simplescheduledroutepolicy.adoc[SimpleScheduledRoutePolicy]: schedules the routes with a Quartz simple trigger.
 * xref:cronscheduledroutepolicy.adoc[CronScheduledRoutePolicy]: schedules the routes with a Quartz cron trigger.
 
+[summary="routePolicy in Java and routePolicyRef in XML and YAML, with one policy or several separated by comma",summary-hash=d34f0446]
 == Using RoutePolicy in Camel routes
 
 On the route(s) that should use one or more route policies, you configure this as shown below:
@@ -325,6 +333,7 @@ YAML::
 ====
 
 
+[summary="RoutePolicyFactory.createRoutePolicy per route, null for none, by group or route properties; addRoutePolicyFactory, Spring Boot, Quarkus, XML, YAML",summary-hash=eae38550]
 == Using RoutePolicyFactory
 
 If you want to use a route policy for every route, you can use

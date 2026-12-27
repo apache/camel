@@ -8,6 +8,7 @@ The component supports asynchronous document conversion when using docling-serve
 - High-volume batch processing scenarios
 - Better resource utilization on the server side
 
+[summary="Java and YAML example of useDoclingServe=true with useAsyncMode=true, asyncPollInterval, asyncTimeout and contentInBody",summary-hash=33d39250]
 == Enabling Async Mode
 
 [tabs]
@@ -49,6 +50,7 @@ YAML::
 ----
 ====
 
+[summary="Java and YAML example raising asyncTimeout to 10 minutes and asyncPollInterval to 5 seconds for very large documents",summary-hash=490293bc]
 == Async Processing with Custom Timeout
 
 For very large documents, you may need to increase the timeout:
@@ -92,6 +94,7 @@ YAML::
 ----
 ====
 
+[summary="Per-message override with the CamelDoclingUseAsyncMode and CamelDoclingAsyncTimeout headers, e.g. async only for files over 10 MB (Java, YAML)",summary-hash=b23e2dca]
 == Using Headers to Control Async Behavior
 
 You can override async settings per-message using headers:
@@ -137,6 +140,7 @@ YAML::
 ----
 ====
 
+[summary="SUBMIT_ASYNC_CONVERSION and CHECK_CONVERSION_STATUS operations for own polling, retry and backoff, versus the built-in useAsyncMode=true",summary-hash=7bfed325]
 == Custom Async Workflows
 
 For advanced use cases, you can use the `SUBMIT_ASYNC_CONVERSION` and `CHECK_CONVERSION_STATUS` operations to build custom async workflows with full control over task submission and status polling.
@@ -157,6 +161,7 @@ For advanced use cases, you can use the `SUBMIT_ASYNC_CONVERSION` and `CHECK_CON
 
 NOTE: Custom polling workflows require Java processors and are more complex. The built-in async mode (`useAsyncMode=true`) is recommended for most use cases.
 
+[summary="Java ProducerTemplate loop: submit with SUBMIT_ASYNC_CONVERSION, poll CHECK_CONVERSION_STATUS until isInProgress is false, read getResult",summary-hash=1e23c92e]
 === Simple Manual Polling (Java)
 
 The simplest custom workflow uses a Java loop to poll for status:
@@ -188,6 +193,7 @@ if (status.isCompleted()) {
 }
 ----
 
+[summary="Java route with loopDoWhile, a polling helper, attempt counter and ConversionStatus checks; YAML variant delegating to a polling bean",summary-hash=c411c032]
 === Submit and Poll Pattern (Camel Route)
 
 [tabs]
@@ -299,6 +305,7 @@ YAML::
 ----
 ====
 
+[summary="ConversionStatus fields (taskId, status, result, errorMessage, progress), isCompleted; partial_success and failOnPartialSuccess",summary-hash=39d56fec]
 === ConversionStatus Object
 
 The `CHECK_CONVERSION_STATUS` operation returns a `ConversionStatus` object with the following properties:
@@ -322,6 +329,7 @@ header is set to `partial_success`, with the errors, if any, in the `CamelDoclin
 that the component does not know is checked on the server, which reports the status of the task only. See Document
 status in the xref:ROOT:docling-component.adoc[Docling component] page.
 
+[summary="Java: submitted task ids to seda with concurrentConsumers=5 and polling per task; YAML alternative with the built-in useAsyncMode",summary-hash=78981625]
 === Parallel Processing with Custom Workflow
 
 [tabs]

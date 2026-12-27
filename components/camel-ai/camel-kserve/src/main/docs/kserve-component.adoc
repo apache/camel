@@ -30,6 +30,7 @@ To use the KServe component, Maven users will need to add the following dependen
 </dependency>
 ----
 
+[summary="The kserve:api URI, where api is one of the KServe Open Inference Protocol gRPC APIs; the tables of options and headers",summary-hash=bc12c8a8]
 == URI format
 
 ----
@@ -44,6 +45,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="rpcDeadline and DEADLINE_EXCEEDED; table of APIs (infer, model/ready, model/metadata, server/*) with body types; InvalidPayloadException",summary-hash=e784ca96]
 == Usage
 
 Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For example,
@@ -110,8 +112,10 @@ the endpoint. Without a body, or with an empty one (a blank `String` or an empty
 the options and headers only, which is all that `model/ready` and `model/metadata` need. The `server/ready`,
 `server/live` and `server/metadata` APIs do not use the body.
 
+[summary="Examples for each API: infer, model/ready, model/metadata, server/ready, server/live and server/metadata",summary-hash=e3b0c442]
 == Examples
 
+[summary="Java-only: building a protobuf ModelInferRequest, calling kserve:infer with modelName and modelVersion, post-processing; headers variant",summary-hash=b516c985]
 === Infer (ModelInfer) API
 
 ._Java-only: requires protobuf ModelInferRequest builder and response post-processing_
@@ -174,6 +178,7 @@ from("direct:infer-with-headers")
 // ... Same as the previous example
 ----
 
+[summary="kserve:model/ready with modelName and modelVersion, or CamelKServeModelName and CamelKServeModelVersion headers; Java, XML, YAML",summary-hash=ba676dc0]
 === ModelReady API
 
 .Check if a model is ready
@@ -275,6 +280,7 @@ YAML::
 ----
 ====
 
+[summary="kserve:model/metadata with modelName and modelVersion, or CamelKServeModelName and CamelKServeModelVersion headers; Java, XML, YAML",summary-hash=c4bd6d49]
 === ModelMetadata API
 
 .Fetch model metadata
@@ -376,6 +382,7 @@ YAML::
 ----
 ====
 
+[summary="kserve:server/ready to check if the server is ready, logging body.ready; Java, XML and YAML",summary-hash=c9571cb3]
 === ServerReady API
 
 .Check if the server is ready
@@ -417,6 +424,7 @@ YAML::
 ----
 ====
 
+[summary="kserve:server/live to check if the server is live, logging body.live; Java, XML and YAML",summary-hash=59aed336]
 === ServerLive API
 
 .Check if the server is live
@@ -458,6 +466,7 @@ YAML::
 ----
 ====
 
+[summary="kserve:server/metadata to fetch server metadata; Java, XML and YAML",summary-hash=b5154c41]
 === ServerMetadata API
 
 .Fetch server metadata

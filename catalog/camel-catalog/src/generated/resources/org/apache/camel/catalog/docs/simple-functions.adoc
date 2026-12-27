@@ -3,6 +3,7 @@
 
 xref:simple-language.adoc[Back to Simple Language]
 
+[summary="Function arguments in parentheses separated by commas; commas in quotes or nested functions; left-out arguments mean defaults (body, comma, SHA-256)",summary-hash=4daace7d]
 == Built-in Simple Functions
 
 The Simple language has many built-in functions which allows access to various part of Camel and the current `Exchange`, the message payload such as body and headers, and much more.
@@ -17,6 +18,7 @@ separator of `pad`) and is refused otherwise; `''` is the empty text. In the
 values of `sum`, `max`, `min`, `average`, `distinct`, `reverse`, `shuffle`, `list` and `map` an empty value is no
 value.
 
+[summary="Result type prefixes int:, integer:, long:, boolean:, string: such as int:header.age or int:xpath; convertTo with the chain operator for other types",summary-hash=3f011837]
 === Inlined Result Type Function
 
 **Available as of Camel 4.21**
@@ -42,6 +44,7 @@ If you need to use a type that is not in the table above, then you can combine t
 
 `${xpath(//food[name='food1']/price/text())} ~> ${convertTo(java.math.BigDecimal)}`
 
+[summary="body, bodyAs, headerAs, variableAs, convertTo, exchangeProperty, setHeader, setVariable, val, exception.message, properties, routeId",summary-hash=b6a4c4d6]
 === Core Camel Functions
 
 The Camel functions are as the name implies specific to Apache Camel and these functions are primary used
@@ -238,6 +241,7 @@ This is different from the exchange created timestamp, as it reflects when the o
 Returns `0` if no timestamp is available.
 
 
+[summary="collate, distinct, forEach, list, listAdd, listRemove, map, mapAdd, mapRemove, createEmpty, filter, reverse, shuffle, size, skip, sort, split",summary-hash=60863d2f]
 === Array & List Functions
 
 The array and list functions are less commonly used as they are more advanced and require to work with data that are structured
@@ -341,6 +345,7 @@ For example if the body is `Camel,Dog,Cheese` then `${filter($\{body},$\{length(
 (only elements with more than 4 characters). You can also filter by content: `${filter($\{body},$\{contains(dog)})}` returns `[Dog]`.
 
 
+[summary="assert (SimpleAssertionException), contains (ignore case), iif inlined if, isEmpty, isAlpha, isAlphaNumeric, isNumeric and not, with examples",summary-hash=fdac06d1]
 === Boolean & Condition Functions
 
 The condition functions is small functions that mostly evaluates to a `boolean` value.
@@ -392,6 +397,7 @@ For example `${assert($\{body} == 'Hello', 'Must be Hello')}` will pass when the
 but throws a `SimpleAssertionException` with the message `Must be Hello` when the body is anything else.
 
 
+[summary="date:millis, date:now, date:exchangeCreated, date:header.xxx with offsets like now+8h, SimpleDateFormat patterns, date-with-timezone",summary-hash=739aa50a]
 === Date & Time Functions
 
 The date functions format dates and times. They do not parse text.
@@ -426,6 +432,7 @@ The `date:exchangeCreated` command returns the timestamp when the current exchan
 `${date:exchangeCreated:hh:mm:ss a}` formats it as a 12-hour time with AM/PM marker.
 
 
+[summary="abs, average, ceil, floor, max, min, random, range, round with digits, sum; Long or BigDecimal results; no arithmetic operators in Simple",summary-hash=fbb7fc38]
 === Math & Numeric Functions
 
 Various functions to work with numbers.
@@ -494,6 +501,7 @@ Assume message body is `[10, 20, 30]` (as `List<Integer>` or similar) then `${su
 You can also use the `sum` function to add or subtract numbers. For example if you want to add 2 to a number, you can do
 `${sum($\{body},2)}`, and likewise to subtract you use negative number, such as `${sum($\{body},-2)}`.
 
+[summary="env.key, sysenv.key, hash (SHA-256, SHA3-256), hostname, null, threadId, threadName, uuid kinds or custom UuidGenerator, load from classpath",summary-hash=deebfc80]
 === Other Functions
 
 Other kind of functions.
@@ -554,6 +562,7 @@ xref:constant-language.adoc[Constant] language with `resource:file:`, such as `r
 in a `setVariable` that keeps the content for the steps after it.
 
 
+[summary="capitalize, concat, escape and unescape (html, xml, json, js, sql, url), join, pad, replace, substring, trim, quote, unquote, safeQuote",summary-hash=29c8279a]
 === String Functions
 
 The string functions is various functions to work with values that are String and text based.
@@ -731,6 +740,7 @@ to call the `safeQuote` function as shown below:
 ----
 
 
+[summary="semantic(name) invokes a named Semantic evaluation, keeps the body and publishes CamelSemanticResult; needs camel-semantic",summary-hash=4cee4b83]
 === Semantic Functions
 
 [width="100%",cols="2,1,7",options="header"]
@@ -739,6 +749,7 @@ to call the `safeQuote` function as shown below:
 |`semantic(name)` | `Object` | Invokes a named xref:semantic-language.adoc[Semantic evaluation], for example `${semantic('injection')}`. Returns its typed result, preserves the body, and publishes `CamelSemanticResult`. Each occurrence invokes the expert. Requires camel-semantic.
 |===
 
+[summary="jq, jsonpath, simpleJsonpath, xpath for data mapping; toJson, pretty, compact, stripXml functions, canonicalXml, isValidXml, isValidJson",summary-hash=85f4f07b]
 === XML & JSON Functions
 
 Functions to work with XML and JSON payloads.
@@ -1207,6 +1218,7 @@ expanded and no file or URL is read, whoever sent the message. `isValidXml` retu
 and `compact`, `stripXmlComments` and `stripXmlNamespaces` return it as-is.
 
 
+[summary="header:name, exchangeProperty:name (property:name) or variable:name as first argument of jq, jsonpath, simpleJsonpath and xpath; no body input",summary-hash=038fe479]
 ==== Input source
 
 The `jq`, `jsonpath`, `simpleJsonpath` and `xpath` functions use the message body by default.
@@ -1228,6 +1240,7 @@ There is no `body` input: to use the message body, leave out the input, as in `$
 A function such as `${jsonpath(body, '$.id')}` does not read the body: the text `body, '$.id'` is
 then used as the expression, and it fails.
 
+[summary="attachmentContent, attachmentContentAsText, attachmentHeader, attachmentsKeys, attachments.size, setAttachment, clearAttachments",summary-hash=57960e92]
 === Attachment Functions
 
 From *Camel 4.10* onwards then Camel has built-in attachment functions making it easy to obtain
@@ -1295,6 +1308,7 @@ evaluated as a Simple expression. For binary content, or content to keep as it i
 or a stream as the value, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
 
 
+[summary="base64Encode and base64Decode of the body or an expression; needs camel-base64 (since Camel 4.18)",summary-hash=7b9e177e]
 === Base64 Functions
 
 From *Camel 4.18* onwards then Camel has built-in base64 functions to make it easy to encode/decode.
@@ -1318,6 +1332,7 @@ this by `${base64Decode(Q2FtZWw=)}` which then returns `Camel`.
 If you want to encode the message body then use `${base64Encode()}`, but you can also
 provide a nested function such as `${base64Encode(${header.myKey})}` to encode a header.
 
+[summary="htmlClean to sanitize untrusted HTML, htmlDecode to plain text for LLMs, htmlParse to a JSoup Document; needs camel-jsoup (since 4.21)",summary-hash=428c0365]
 === HTML Functions
 
 From *Camel 4.21* onwards then Camel has built-in HTML functions to make it easy to clean/parse and decode.
@@ -1346,6 +1361,7 @@ https://jsoup.org/cookbook/cleaning-html/safelist-sanitizer[sanitize untrusted H
 The `${htmlParse()`} is used to parse the HTML into a Java `org.jsoup.nodes.Document` structure which is similar to `org.w3c.Document`
 but uses the JSoup API instead.
 
+[summary="a2a:emit task progress with a state such as WORKING or INPUT_REQUIRED, a2a:text, a2a:data, a2a:file and a2a:card fields; needs camel-a2a",summary-hash=2f07cb21]
 === A2A Functions
 
 From *Camel 4.21* onwards, Camel has built-in Agent-to-Agent (A2A) functions to emit task progress and extract data
@@ -1384,6 +1400,7 @@ This requires having `camel-a2a` JAR on the classpath.
 For example, `${a2a:emit('Searching documents')}` emits a `WORKING` progress event for the current A2A task.
 Use `${a2a:emit(INPUT_REQUIRED,'Please provide your address')}` to emit progress with an explicit task state.
 
+[summary="Escaped symbols for newline, tab, carriage return and a literal closing brace, e.g. for JSON or the split function",summary-hash=6d44492a]
 == Built-in Symbols
 
 The following special symbols can be used when escaped with `\` as below:

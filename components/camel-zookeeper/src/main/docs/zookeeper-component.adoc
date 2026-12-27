@@ -35,6 +35,7 @@ for this component:
 </dependency>
 ----
 
+[summary="zookeeper://zookeeper-server[:port][/path]; the path is the target znode; the tables of options and headers",summary-hash=c97fa750]
 == URI format
 
 ----
@@ -51,8 +52,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Reading znodes with the consumer, the CamelZookeeperEventType header, and writing, creating and deleting znodes with the producer",summary-hash=e3b0c442]
 == Usage
 
+[summary="Consume a znode in Java, XML and YAML; waits until the node exists, reads once, repeat=true for each change, listChildren=true for children",summary-hash=ae3a4f67]
 === Reading from a _znode_
 
 The following snippet will read the data from the _znode_
@@ -98,6 +101,7 @@ The consumer reads the data of the node (or its list of children with `listChild
 follow later changes. To receive each change as well, set `repeat=true`, for example
 `zookeeper://localhost:39913/somepath/somenode?repeat=true`.
 
+[summary="CamelZookeeperEventType header holds the EventType of the WatchedEvent that triggered the read; not set on the initial read",summary-hash=d3f7fe42]
 === Reading from a _znode_
 
 When data is read due to a `WatchedEvent` received from the ZooKeeper
@@ -107,6 +111,7 @@ value from that `WatchedEvent`. If the data is read initially (not
 triggered by a `WatchedEvent`) the `CamelZookeeperEventType` header will not
 be set.
 
+[summary="Write the body as byte[]; CamelZooKeeperNode path header, create=true, CamelZooKeeperVersion, DELETE via CamelZookeeperOperation, createMode",summary-hash=453107be]
 === Writing to a _znode_
 
 The following snippet will write the payload of the exchange into the

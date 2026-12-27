@@ -27,6 +27,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="xmpp URI with login, hostname, port and participant; room and private chats, producer and consumer; tables of options and headers",summary-hash=39af81aa]
 == URI format
 
 ------------------------------------------------------
@@ -46,8 +47,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Shared connections, STARTTLS and certificates, which chat messages a consumer receives, and headers with Subject and Language",summary-hash=e3b0c442]
 == Usage
 
+[summary="Endpoints of one account share one XMPP connection; with connectionConfig only when they use the same ConnectionConfiguration instance",summary-hash=31fa5557]
 === Connections
 
 The consumers and producers of one account (the same host, port, service name, user, password, resource and login
@@ -55,6 +58,7 @@ settings) share one XMPP connection, also across endpoints with different partic
 `connectionConfig` option, endpoints share a connection only when they refer to the same `ConnectionConfiguration`
 instance, for example the same bean in the registry, because that class has no `equals()`.
 
+[summary="Required STARTTLS, JVM truststore; connectionConfig with XMPPTCPConnectionConfiguration and setCustomSSLContext; createAccount over TLS; Java example",summary-hash=955a80c7]
 === TLS
 
 The connection uses STARTTLS and requires it, which is the default security mode of Smack. The certificate of the
@@ -88,12 +92,14 @@ from("direct:start")
     .to("xmpp://camel@xmpp.example.org/joker@example.org?connectionConfig=#xmppConfig&password=secret");
 ----
 
+[summary="Consumer with a participant, without one, or with a room: which senders it routes; sender JID in the CamelXmppFrom header",summary-hash=057700df]
 === Receiving chat messages
 
 A consumer with a participant routes only the chat messages from that participant (any resource of its JID). A consumer
 without a participant routes the chat messages of every sender. The JID of the sender is in the `CamelXmppFrom` header.
 A consumer with a `room` routes the messages of the room, and the chat messages of every sender.
 
+[summary="IN headers become XMPP message properties, filtered by a HeaderFilterStrategy; Subject and Language set from headers",summary-hash=57bdff98]
 === Headers and setting Subject or Language
 
 Camel sets the message IN headers as properties on the XMPP message. You
@@ -102,6 +108,7 @@ headers.
 The *Subject* and *Language* of the XMPP message are also set if they
 are provided as IN headers.
 
+[summary="URIs to join a room or chat with a user; timer producer, private chat and room consumers, short room name, Google serviceName; Java, XML, YAML",summary-hash=a471b38b]
 == Examples
 
 User `superman` to join room `krypton` at `jabber` server with password,

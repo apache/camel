@@ -7,6 +7,7 @@ The Endpoint DSL is exclusively available as part of the Java DSL.
 The DSL can be accessed in several ways, but the main one is to switch to using an `EndpointRouteBuilder` instead of the usual
 `RouteBuilder`. This builder provides access to all of Camel endpoint builders which are defined through inheritance on the `org.apache.camel.builder.endpoint.EndpointRouteBuilder`.
 
+[summary="FTP route as a string URI vs EndpointRouteBuilder with ftp() builder methods; no RAW() needed, + and % wrapped in RAW() since 4.18.4/4.22.0",summary-hash=b925152b]
 == Using Endpoint DSL
 
 The following is an example of an FTP route using the standard `RouteBuilder` Java DSL:
@@ -48,11 +49,13 @@ For example a password with a `+` or a `%` is written as is: `.password("sec+ret
 From Camel 4.18.4 and 4.22.0, the builder wraps a value that has a `+` or a `%` in `RAW()` for you.
 On older versions, wrap such a value yourself: `.password("RAW(sec+ret%42)")`.
 
+[summary="Like the Component DSL, a fluent DSL per component generated from the JSON meta-model, giving type-safe parameters",summary-hash=086c2aee]
 === Type Safety
 
 Similar to the xref:component-dsl.adoc[Component DSL], uses the meta-model, which is extracted from the source and
 written in various JSON files, to generate a fluent DSL for each component. This fluent DSL provides type safety for parameters.
 
+[summary="Pass a custom component name as first builder argument, e.g. jms(myWMQ, cheese) and jms(myAMQ, smelly) for two JMS brokers",summary-hash=1182e3f3]
 === Using custom component names
 
 The Endpoint-DSL uses the default name of the xref:component.adoc[Component], so in the example above the name is `ftp`.
@@ -73,6 +76,7 @@ from(jms("myWMQ", "cheese").concurrentConsumers(5))
 Notice how we can refer to their names as the first parameter in the `jms` fluent builder.
 The example would then consume messages from WebSphereMQ queue named cheese and route to ActiveMQ on a queue named smelly.
 
+[summary="Type-safe header names via headers().file().fileName() or headers().kafka().kafkaKey(); static EndpointHeaderBuilders outside EndpointRouteBuilder",summary-hash=55041bcd]
 === Headers' name
 
 The endpoint-dsl provides type-safe access to component header names, so you don't need to
@@ -108,6 +112,7 @@ import static org.apache.camel.builder.endpoint.EndpointHeaderBuilders.*;
 TIP: Each component's header name builder includes Javadoc with the header description, type, and
 whether it applies to consumers, producers, or both.
 
+[summary="StaticEndpointBuilders with FluentProducerTemplate, resolve(context) to create an Endpoint, EndpointProducerBuilder field in a @BindToRegistry POJO",summary-hash=90b85a90]
 === Using Endpoint-DSL outside route builders
 
 You can use the type-safe endpoint-dsl outside route builders with:
@@ -186,6 +191,7 @@ method where we are using `FluentProducerTemplate` that is capable of using the 
 the endpoint as shown with: `.to(mqtt)`.
 
 
+[summary="Maven dependency camel-endpointdsl for pom.xml",summary-hash=c37f1bf8]
 == Dependency
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:

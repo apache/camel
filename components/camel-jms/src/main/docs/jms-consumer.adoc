@@ -3,6 +3,7 @@
 
 xref:ROOT:jms-component.adoc[Back to JMS Component]
 
+[summary="A subscription is identified by name and client id; changing the selector deletes it and its pending messages; durableSubscriptionName",summary-hash=5320fc95]
 == Durable Subscriptions
 
 The broker identifies a durable subscription by its name (and the client id).
@@ -11,10 +12,12 @@ subscription, with its pending messages, and creates a new one, as the JMS API d
 So keep the same `selector` on the endpoint, or use another `durableSubscriptionName` for a consumer that needs
 another selector.
 
+[summary="Durable topic subscriptions with JMS 2.0 need only durableSubscriptionName",summary-hash=9d162241]
 === Durable Subscriptions with JMS 2.0
 
 If you wish to use durable topic subscriptions, you need to specify the `durableSubscriptionName`.
 
+[summary="JMS 1.1 needs a unique clientId plus durableSubscriptionName; Virtual Topics in ActiveMQ Classic and Artemis avoid it",summary-hash=a6f492df]
 === Durable Subscriptions with JMS 1.1
 
 If you wish to use durable topic subscriptions, you need to specify both
@@ -33,6 +36,7 @@ or for https://activemq.apache.org/virtual-destinations.html[ActiveMQ Classic] f
 You can find more details about durable messaging for ActiveMQ Classic http://activemq.apache.org/how-do-durable-queues-and-topics-work.html[here].
 ====
 
+[summary="InvalidClientIDException; share one SingleConnectionFactory with clientId across routes with own durableSubscriptionName; useSingleConnection",summary-hash=e1a48371]
 === One client id for several durable subscriptions
 
 A client id belongs to one JMS connection. The broker refuses a second connection with a client id that is in use
@@ -125,6 +129,7 @@ The `useSingleConnection` option of the xref:ROOT:activemq-component.adoc[Active
 one connection per endpoint, a client id cannot be set on that connection, and it is not used when `connectionFactory`
 is set.
 
+[summary="concurrentConsumers on the component, the endpoint URI or setConcurrentConsumers on JmsEndpoint; Java, XML, YAML",summary-hash=4a07d90d]
 == Concurrent Consuming
 
 A common requirement with JMS is to consume messages concurrently in
@@ -173,6 +178,7 @@ You can configure this option in one of the following ways:
 * On the endpoint URI or,
 * By invoking `setConcurrentConsumers()` directly on the `JmsEndpoint`.
 
+[summary="Each concurrent topic consumer gets every message; subscriptionShared=true with subscriptionName and subscriptionDurable (JMS 2.0)",summary-hash=fbeac4b8]
 === Concurrent Consuming from a topic
 
 On a topic, each concurrent consumer is a subscriber of its own and receives every message. With
@@ -221,6 +227,7 @@ YAML::
 ----
 ====
 
+[summary="asyncConsumer=true picks up the next message while the previous is processed by the asynchronous routing engine",summary-hash=9106e8e2]
 === Concurrent Consuming with async consumer
 
 Notice that each concurrent consumer will only pick up the next available
@@ -268,6 +275,7 @@ YAML::
 ----
 ====
 
+[summary="Order only with one consumer; set JMSXGroupID so ActiveMQ Classic and Artemis deliver a group to the same consumer",summary-hash=9e402ee8]
 === Message order with concurrent consumers
 
 With the default `concurrentConsumers=1` (and without `asyncConsumer=true`), a route processes the messages of a
@@ -276,6 +284,7 @@ queue one at a time, in the order the broker delivers them. With more consumers 
 parallel and can complete in another order. To keep related messages in order, set the `JMSXGroupID` header when
 sending: ActiveMQ Classic and ActiveMQ Artemis deliver all the messages of a group to the same consumer.
 
+[summary="Client prefetch starves other consumers; Artemis consumerWindowSize=0, ActiveMQ Classic jms.prefetchPolicy.queuePrefetch",summary-hash=701f19c3]
 == Prefetch and concurrent consumers
 
 Most JMS clients send messages to a consumer before it asks for them, and buffer them in the client (prefetch). A
@@ -293,6 +302,7 @@ When the messages take long to process, lower the prefetch of the client, in the
 
 Other brokers have similar settings in their client library.
 
+[summary="acknowledgementModeName AUTO_ACKNOWLEDGE, CLIENT_ACKNOWLEDGE, DUPS_OK_ACKNOWLEDGE vs transacted; asyncConsumer and consumerType=Simple caveats",summary-hash=7421c0e4]
 == Acknowledgement modes
 
 The `acknowledgementModeName` option sets the JMS acknowledgement mode of the sessions of the consumer. With the
@@ -325,6 +335,7 @@ route processes it (https://issues.apache.org/jira/browse/CAMEL-27885[CAMEL-2788
 For a vendor-specific acknowledgement mode, set its integer value in Java with `setAcknowledgementMode` of the
 `JmsComponent`.
 
+[summary="transacted=true with a JmsTransactionManager; producers join the transaction only with the same connection factory and credentials",summary-hash=c2387033]
 == Enabling Transacted Consumption
 
 A common requirement is to consume from a queue in a transaction and
@@ -344,6 +355,7 @@ component, also when `username` and `password` are set on the component, or set 
 A producer endpoint with its own `connectionFactory`, or with other credentials, sends outside the transaction of the
 consumer.
 
+[summary="Request-reply cannot use one transaction; transacted applies only to InOnly; lazyCreateTransactionManager=false and cacheLevel",summary-hash=90456a47]
 === Transactions and Request Reply over JMS
 
 When using Request Reply over JMS, you cannot
@@ -375,6 +387,7 @@ level, and it is necessary to rely on a pooled connection factory. For more
 details about this kind of setup, see
 http://tmielke.blogspot.com/2012/03/camel-jms-with-transactions-lessons.html[this blog post].
 
+[summary="cacheLevelName CACHE_AUTO picks CACHE_CONSUMER or CACHE_NONE by transacted; use CACHE_CONSUMER for non-XA, no caching with XA",summary-hash=6b31226e]
 == Transactions and Cache Levels
 
 If you are consuming messages and using transactions
@@ -397,6 +410,7 @@ level accordingly to:
 So you can say the default setting is conservative. Consider using
 `cacheLevelName=CACHE_CONSUMER` if you are using non-XA transactions.
 
+[summary="recoveryInterval retries, testConnectionOnStartup, exceptionListener and exceptionHandler; no bridgeErrorHandler; reconnectOnException",summary-hash=255df47d]
 == Connection errors of the consumer
 
 A consumer that cannot connect to the broker, or loses its connection, does not stop its route: it tries again every
@@ -417,6 +431,7 @@ there. With a Spring `CachingConnectionFactory` or `SingleConnectionFactory`, se
 to `true`: the factory then registers itself as the exception listener of the connection, and drops the connection
 after an error, so that the next use opens a new one.
 
+[summary="Artemis callTimeout, shutdownAwaitTermination wait then WARN and background destroy; consumerType=Simple, asyncStopListener=true",summary-hash=c5b125ac]
 == Suspending or stopping a consumer when the broker does not answer
 
 Suspending or stopping a consumer (for example, when its route or the CamelContext is stopped) stops its listener

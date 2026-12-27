@@ -12,12 +12,14 @@
 The Header Expression Language allows you to extract values of named
 headers.
 
+[summary="The table of options of the Header language",summary-hash=2817f056]
 == Header Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="recipientList with header(myHeader) as the expression, the recipients taken from that header; Java, XML and YAML",summary-hash=39852e26]
 == Example usage
 
 The `recipientList` EIP can utilize a header:
@@ -62,6 +64,7 @@ YAML::
 In this case, the list of recipients are contained in the header
 'myHeader'.
 
+[summary="The Header language is part of camel-core; no extra dependency",summary-hash=ff465956]
 == Dependencies
 
 The Header language is part of *camel-core*.

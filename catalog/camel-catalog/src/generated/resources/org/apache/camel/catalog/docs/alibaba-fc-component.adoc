@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The alibaba-fc URI names the operation; the tables of component options, endpoint options and headers",summary-hash=f5cd433a]
 == URI format
 
 [source]
@@ -42,8 +43,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer details: invokeFunction and getFunction operations, payload, function errors, readTimeout, endpoint, an example",summary-hash=e3b0c442]
 == Usage
 
+[summary="The two producer operations: invokeFunction to invoke a function with a payload, getFunction for function metadata",summary-hash=d5df6cf2]
 === Operations
 
 The component supports the following operations:
@@ -51,6 +54,7 @@ The component supports the following operations:
 * `invokeFunction` - invoke a function with a payload (producer)
 * `getFunction` - retrieve function metadata (producer)
 
+[summary="Body as payload: String in UTF-8, byte[], InputStream or file as bytes; Map or POJO fails with InvalidPayloadException, marshal first",summary-hash=04c9facd]
 === Payload of invokeFunction
 
 The message body is the payload of the function. A `String` is sent in UTF-8, and a `byte[]`, an `InputStream` or a
@@ -58,18 +62,21 @@ file is sent as its bytes, so binary data is kept. Without a body the function i
 body that does not convert to bytes, such as a `Map` or a POJO, fails with an `InvalidPayloadException`, so marshal it
 first, for example to JSON with `marshal().json()`.
 
+[summary="A function error returned with status 200 does not fail the exchange; check the CamelAlibabaFcFunctionError header, e.g. in a choice",summary-hash=05de1333]
 === Function error
 
 A function error that Function Compute returns with the status 200 does not fail the exchange. The producer sets the
 `CamelAlibabaFcFunctionError` header to its error type, such as `UnhandledInvocationError`. A route detects such a
 function error by this header, for example in a choice.
 
+[summary="invokeFunction waits for the function; the client waits 10 seconds by default, set readTimeout (e.g. 60000) for longer functions",summary-hash=0483d5f8]
 === Read timeout
 
 The `invokeFunction` operation waits for the function to return. Without the `readTimeout` option, the client that the
 Camel endpoint creates waits 10 seconds for the response. So a function that runs longer than 10 seconds needs this
 option, for example `readTimeout=60000`.
 
+[summary="The endpoint option per account and region: public form account.region.fc.aliyuncs.com and the -internal endpoint form",summary-hash=b806db56]
 === Endpoint of Function Compute
 
 The `endpoint` option is the endpoint of Function Compute for your Alibaba Cloud account and region. The public
@@ -77,6 +84,7 @@ endpoint has the form `<account ID>.<region ID>.fc.aliyuncs.com`, for example `1
 the account ID 12345 and the region cn-hangzhou. The internal endpoint has the form
 `<account ID>.<region ID>-internal.fc.aliyuncs.com`.
 
+[summary="Invoking a function with a JSON body via invokeFunction with serviceName, functionName, endpoint, accessKey, secretKey; Java and YAML",summary-hash=e6398b8a]
 === Producer example
 
 [tabs]
@@ -113,6 +121,7 @@ YAML::
 ----
 ====
 
+[summary="Points to the unit tests of the camel-alibaba-fc module for more examples",summary-hash=401ce6f9]
 == Examples
 
 For more examples, see the unit tests in the `camel-alibaba-fc` module.

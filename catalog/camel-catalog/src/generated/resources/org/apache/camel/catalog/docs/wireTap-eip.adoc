@@ -13,18 +13,21 @@ forwarded to the ultimate destination.
 
 image::eip/WireTap.gif[image]
 
+[summary="The table of options of the Wire Tap EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Wire Tap EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Wire Tap copies the Exchange as InOnly and sends it in a separate thread; shallow copy only, deep clone via a custom onPrepare processor",summary-hash=697a71be]
 == Wire Tap
 
 Camel's Wire Tap will copy the original
@@ -37,6 +40,7 @@ only the `Exchange` is copied - Wire Tap won't do a deep clone (unless you
 specify a custom processor via *`onPrepare`* which does that). So all
 copies could share objects from the original `Exchange`.
 
+[summary="wireTap to a direct:tap route that delays, showing the tap runs independently of the original route; Java, XML and YAML",summary-hash=c8aa7c6b]
 === Using Wire Tap
 
 In the example below, the exchange is wire tapped to the direct:tap route.
@@ -112,6 +116,7 @@ YAML::
 ----
 ====
 
+[summary="Dynamic wireTap URI with Simple, e.g. jms:queue:backup- plus header.id, in Java, XML and YAML",summary-hash=28ca1a6d]
 === Wire tapping with dynamic URIs
 
 For example, to wire tap to a dynamic URI, then the URI
@@ -157,6 +162,7 @@ YAML::
 ----
 ====
 
+[summary="Tapped messages use a thread pool from the threading model; when exhausted the caller runs it; custom pool, rejection policy, queue size",summary-hash=9d0da08d]
 == WireTap Thread Pools
 
 The WireTap uses a thread pool to process the
@@ -168,6 +174,7 @@ will be executed synchronously by the calling thread. To remedy this,
 you can configure an explicit thread pool on the Wire Tap having either
 a different rejection policy, a larger worker queue, or more worker threads.
 
+[summary="Enable stream caching when wire tapping a stream body so each endpoint can read it",summary-hash=dd69807d]
 == Wire tapping Streaming based messages
 
 If you Wire Tap a stream message body, then you

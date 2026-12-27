@@ -25,6 +25,7 @@ The Server Message Block (SMB) component provides a way to connect natively to S
 </dependency>
 ----
 
+[summary="smb:hostname[:port]/shareName[/path]; the tables of options and headers",summary-hash=a8afc4dd]
 == URI format
 
 ----
@@ -37,6 +38,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Writes the body to a file named by CamelFileName or fileName, else from the message ID; YAML route with a dated file name",summary-hash=09032629]
 == Producer
 
 The SMB producer writes the message body to a file in the share. The `CamelFileName` header (or the `fileName` option)
@@ -67,8 +69,10 @@ The following route writes a file to the share, and sets its name in the `CamelF
               password: "{{smb.password}}"
 ----
 
+[summary="Consumer examples: polling and reading files, large directories with maxMessagesPerPoll, read locks, SmbFile access",summary-hash=e3b0c442]
 == Examples
 
+[summary="Poll a share and read each file as byte[] or InputStream (Java), log content (YAML); files stay unless move, delete or noop is set",summary-hash=f5ad6cdf]
 === Polling files
 
 For instance, polling all the files from an SMB file share and reading their contents would look like this:
@@ -109,6 +113,7 @@ In YAML, a route that polls the share and logs the content of each file looks li
 The consumer leaves the files on the share by default, and reads them again on the next poll.
 Set `move` (as above), `delete` or `noop`, so that each file is read once.
 
+[summary="maxMessagesPerPoll stops listing early, except with preSort, doneFileName, eagerMaxMessagesPerPoll=false or SMB 3 directory leases",summary-hash=27ff62a3]
 === Polling large directories
 
 With `maxMessagesPerPoll`, the consumer stops reading the directory once it has the files of the poll, rather than
@@ -119,6 +124,7 @@ It also reads the whole directory when the server supports SMB 3 directory lease
 `searchPattern` is set: the SMB client then serves a repeat listing from its cache while it holds the lease, which
 costs less than reading the start of the directory again.
 
+[summary="Only readLock none, rename and changed; other values, including false and off, fail with IllegalArgumentException ReadLock invalid",summary-hash=6f53fe74]
 === Read locks
 
 The smb consumer supports the read locks `none`, `rename` and `changed`.
@@ -126,6 +132,7 @@ Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, 
 and `idempotent-rename` read locks of the xref:file-component.adoc[File] component, and also `false`
 and `off`, fails when the consumer is created, with `IllegalArgumentException: ReadLock invalid`.
 
+[summary="Read the body as org.apache.camel.component.smb.SmbFile, a GenericFile not a java.io.File (Java); CamelSmbUncPath header with the full path",summary-hash=bb549c33]
 === Polling files (advanced)
 
 
@@ -157,6 +164,7 @@ To maintain backward compatibility, a new Camel Header `CamelSmbUncPath` has bee
 ====
 
 
+[summary="username, password and domain options; a username without password logs in with an empty one, such as Guest; anonymous login not supported",summary-hash=728c99ac]
 == Login
 
 The component logs in with the `username`, `password` and `domain` options. A `username` without a `password`
@@ -166,6 +174,7 @@ guest access (for Samba: `map to guest` and `guest ok = yes` on the share).
 The `username` is required: an anonymous login (no username) is not supported, and the connection fails with
 a message that no username is set.
 
+[summary="encryptData=true for SMB 3 encryption, fails on SMB 2 or guest; connectTimeout, readTimeout, writeTimeout, transactTimeout; smbConfig bean",summary-hash=7b389e2d]
 == Encryption and timeouts
 
 A share that requires encryption (for Samba `smb encrypt = required`) refuses the connection with
@@ -200,6 +209,7 @@ the endpoint fails to start when one of them is set as well. Set them on the `Sm
 (`withEncryptData`, `withSocketFactory(new ProxySocketFactory(connectTimeout))`, `withReadTimeout`, `withWriteTimeout`
 and `withTransactTimeout`).
 
+[summary="Share permissions needed: Read Data, Write Data plus Create Files, Delete for delete=true, Create Folders for autoCreate of the starting directory",summary-hash=12320c3e]
 == Permissions
 
 The Camel SMB component requires the authenticated user to have appropriate permissions on the SMB share.
@@ -212,6 +222,7 @@ The exact permissions depend on the operations being performed:
 `Create Folders` on the parent directory. When the directory cannot be created, the route still starts: the consumer
 logs a WARN and tries again on each poll.
 
+[summary="Delete fails when the user lacks Delete and Delete Child, or the NAS volume uses UNIX security style instead of NTFS ACLs",summary-hash=788c3568]
 === STATUS_ACCESS_DENIED (0xc0000022) when deleting files
 
 If you receive a `STATUS_ACCESS_DENIED` error when the consumer attempts to delete a file after processing,

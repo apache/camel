@@ -11,6 +11,7 @@ xref:ROOT:salesforce-component.adoc[Back to Salesforce Component]
 * <<getReportResults,getReportResults>> - Retrieves results for an instance of a report run asynchronously.
 
 [[getRecentReports]]
+[summary="getRecentReports: up to 200 of the most recently viewed reports, as List of RecentReport",summary-hash=6d2ba92d]
 == Report List
 
 `getRecentReports`
@@ -22,6 +23,7 @@ Gets up to 200 of the reports you most recently viewed.
 Type: `List<RecentReport>`
 
 [[getReportDescription]]
+[summary="getReportDescription: report, report type and metadata (tabular, summary or matrix) by reportId or body; returns ReportDescription",summary-hash=9afd3ba4]
 == Describe Report
 
 `getReportDescription`
@@ -40,6 +42,7 @@ Retrieves the report, report type, and related metadata for a report, either in 
 Type: `ReportDescription`
 
 [[executeSyncReport]]
+[summary="executeSyncReport: runs a report synchronously, optional filters; reportId, includeDetails, reportMetadata or ReportMetadata body",summary-hash=7ab0c1aa]
 == Execute Sync
 
 `executeSyncReport`
@@ -60,6 +63,7 @@ Runs a report synchronously with or without changing filters and returns the lat
 Type: `AbstractReportResultsBase`
 
 [[executeAsyncReport]]
+[summary="executeAsyncReport: runs a report instance asynchronously; reportId, includeDetails, reportMetadata; returns ReportInstance",summary-hash=c60b3820]
 == Execute Async
 
 `executeAsyncReport`
@@ -80,6 +84,7 @@ Runs an instance of a report asynchronously with or without filters and returns 
 Type: `ReportInstance`
 
 [[getReportInstances]]
+[summary="getReportInstances: list of ReportInstance for a report run asynchronously, by reportId or body",summary-hash=2d13ec4d]
 == Instances List
 
 `getReportInstances`
@@ -98,6 +103,7 @@ Returns a list of instances for a report that you requested to be run asynchrono
 Type: `List<ReportInstance>`
 
 [[getReportResults]]
+[summary="getReportResults: results of an asynchronous report run, by reportId and instanceId; returns AbstractReportResultsBase",summary-hash=c62d1f30]
 == Instance Results
 
 `getReportResults`

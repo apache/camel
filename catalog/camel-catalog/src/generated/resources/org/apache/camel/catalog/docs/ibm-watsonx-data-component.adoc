@@ -21,6 +21,7 @@ storage registrations programmatically.
 
 This component is built on top of the https://github.com/IBM/watsonxdata-java-sdk[IBM watsonx.data Java SDK].
 
+[summary="An IBM Cloud account with watsonx.data access, an IBM Cloud API key and the watsonx.data service URL of your region",summary-hash=d516c5d4]
 == Prerequisites
 
 You must have a valid IBM Cloud account with access to watsonx.data services.
@@ -31,6 +32,7 @@ To use this component, you need:
 * An IBM Cloud API key
 * The watsonx.data service URL for your region
 
+[summary="ibm-watsonx-data:label, where label is a logical endpoint name; the tables of options and headers",summary-hash=35ee79a4]
 == URI Format
 
 ----
@@ -54,6 +56,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component headers: START
 // component headers: END
 
+[summary="apiKey with serviceUrl (Java, XML, YAML); OAuth 2.0 client credentials via oauthProfile and camel-oauth as a Bearer token; IBM Cloud IAM needs apiKey",summary-hash=cd34467a]
 == Authentication
 
 The component supports authentication via IBM Cloud API Key:
@@ -139,10 +142,12 @@ YAML::
 ----
 ====
 
+[summary="Tables of the operations for catalogs, schemas, tables, Presto and Prestissimo engines, and storage registrations",summary-hash=001b8249]
 == Operations
 
 The component supports the following operations:
 
+[summary="listCatalogs, getCatalog and deleteCatalog; the last two require catalogName",summary-hash=bfd1f9db]
 === Catalog Operations
 
 [cols="1,3"]
@@ -154,6 +159,7 @@ The component supports the following operations:
 | `deleteCatalog` | Delete a catalog. Requires `catalogName`.
 |===
 
+[summary="listSchemas, createSchema and deleteSchema with catalogName and engineId; schemaName or CamelIBMWatsonxDataSchemaName, CamelIBMWatsonxDataCustomPath",summary-hash=c4e65129]
 === Schema Operations
 
 [cols="1,3"]
@@ -165,6 +171,7 @@ The component supports the following operations:
 | `deleteSchema` | Delete a schema. Requires `catalogName`, `engineId`, and `schemaName`.
 |===
 
+[summary="listTables, getTable, deleteTable, updateTable (JSON merge patch body), registerTable for Iceberg, getAllColumns; CamelIBMWatsonxDataTableName header",summary-hash=1f536d9b]
 === Table Operations
 
 [cols="1,3"]
@@ -179,6 +186,7 @@ The component supports the following operations:
 | `getAllColumns` | Get all columns for a catalog. Requires `catalogName`. Optionally filter by `schemaName` and `CamelIBMWatsonxDataTableName`.
 |===
 
+[summary="listPrestoEngines, getPrestoEngine, listPrestissimoEngines and getPrestissimoEngine (engineId required for get)",summary-hash=eb3ab358]
 === Engine Operations
 
 [cols="1,3"]
@@ -191,6 +199,7 @@ The component supports the following operations:
 | `getPrestissimoEngine` | Get details of a Prestissimo engine. Requires `engineId`.
 |===
 
+[summary="listStorageRegistrations and createStorageRegistration with the StorageDescription, DisplayName, ManagedBy and StorageType headers",summary-hash=33f1e913]
 === Storage Operations
 
 [cols="1,3"]
@@ -201,8 +210,10 @@ The component supports the following operations:
 | `createStorageRegistration` | Register a new storage location. Requires `CamelIBMWatsonxDataStorageDescription`, `CamelIBMWatsonxDataStorageDisplayName`, `CamelIBMWatsonxDataStorageManagedBy`, and `CamelIBMWatsonxDataStorageType` headers.
 |===
 
+[summary="Java, XML and YAML examples: listing catalogs and tables, creating a schema, renaming a table, and choosing the operation by header",summary-hash=e3b0c442]
 == Examples
 
+[summary="Java, XML and YAML route calling operation=listCatalogs with apiKey and serviceUrl property placeholders and logging the result",summary-hash=84e2c813]
 === List Catalogs
 
 [tabs]
@@ -246,6 +257,7 @@ YAML::
 ----
 ====
 
+[summary="Java, XML and YAML route calling listTables with catalogName, schemaName and engineId",summary-hash=ed6801ac]
 === List Tables in a Schema
 
 [tabs]
@@ -292,6 +304,7 @@ YAML::
 ----
 ====
 
+[summary="Java, XML and YAML: createSchema with the CamelIBMWatsonxDataSchemaName and CamelIBMWatsonxDataCustomPath (s3a path) headers",summary-hash=1f9c7d62]
 === Create a Schema
 
 [tabs]
@@ -351,6 +364,7 @@ YAML::
 ----
 ====
 
+[summary="Java, XML and YAML: updateTable with CamelIBMWatsonxDataTableName and a JSON text body patch that sets a new name",summary-hash=7e968577]
 === Rename a Table
 
 The patch of the table can be a JSON object as text, for example from a file or an HTTP request:
@@ -412,6 +426,7 @@ YAML::
 ----
 ====
 
+[summary="Java: the CamelIBMWatsonxDataOperation header set to a WatsonxDataOperations constant such as listPrestoEngines",summary-hash=b7144dd4]
 === Using Dynamic Operations via Headers
 
 ._Java-only: requires Java enum WatsonxDataOperations constant_

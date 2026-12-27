@@ -45,8 +45,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="What the mybatis-bean component sets as the message body after calling the mapper method",summary-hash=e3b0c442]
 == Usage
 
+[summary="The mapper method result goes to the body and the CamelMyBatisResult header; row count for insert, update, delete; void; outputHeader",summary-hash=88b8231c]
 === Message Body
 
 The value the mapper method returns is set as the body, and is also stored in
@@ -57,6 +59,7 @@ leaves the body as it was, which allows you to continue routing with the
 original body. With the `outputHeader` option the result is stored in that
 header instead, and the body is not changed.
 
+[summary="JMS queue to mybatis-bean:AccountService:insertBeanAccount in Java, XML and YAML; typeAlias config; Select and Insert annotations",summary-hash=27fb4743]
 == Examples
 
 For example, if you wish to consume beans from a JMS queue and insert

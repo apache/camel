@@ -41,6 +41,7 @@ of the property placeholder functionality.
 If multiple routes are created from this template, then each of the created routes have their own
 `S3Client` bean created.
 
+[summary="Local beans with bean() on TemplatedRouteBuilder or templatedRoute; groovy script factory in XML and YAML; bind an existing bean by reference",summary-hash=be773be4]
 == Binding beans to route templates from template builder
 
 The `TemplatedRouteBuilder` also allows to bind local beans when creating routes from existing templates.
@@ -187,6 +188,7 @@ ensures the route template has this out of the box. Otherwise, the bean must be 
 a new route is created from the route template. However, the latter gives freedom to create the bean in any other custom way.
 
 
+[summary="templateBean with typeClass or #class: and property values; default constructor, constructors, or a builder() method; Java, XML, YAML",summary-hash=cbc71779]
 == Binding beans to route templates using bean types
 
 You can create a local bean by referring to a fully qualified class name which Camel will use to create
@@ -300,6 +302,7 @@ In YAML, we specify the class FQN name using `#class:` syntax as shown:
 ====
 
 
+[summary="scriptLanguage groovy, java, jactl, mvel or bean; resource: for script files; rtc as root object; bean method factory createS3Client",summary-hash=59ecdbc6]
 == Binding beans to route templates using scripting languages (advanced)
 
 You can use scripting languages like Groovy, Java, to create the bean.
@@ -581,6 +584,7 @@ If you are using pure Java code (both template and creating local bean),
 then you can create the local bean using Java lambda style as previously documented.
 
 
+[summary="The optional type of a script- or builder-created bean, to bind it by type too, e.g. S3Client, in Java, XML and YAML",summary-hash=4dab8cb8]
 == Configuring the type of the created bean
 
 The `type` is optional for a bean that a script or a builder creates. Set it to bind the bean by its type as well.

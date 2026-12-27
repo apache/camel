@@ -11,6 +11,7 @@
 
 This module is used for running Camel standalone via a main class extended from `camel-main`.
 
+[summary="Configure Camel Main in application.properties; the option tables per group follow in the subsections",summary-hash=25b10110]
 == Configuration options
 
 When running Camel via `camel-main` you can configure Camel in the `application.properties` file.
@@ -197,7 +198,7 @@ The camel.routecontroller supports 12 options, which are listed below.
 
 
 === Camel Embedded HTTP Server (only for standalone; not Spring Boot or Quarkus) configurations
-The camel.server supports 61 options, which are listed below.
+The camel.server supports 62 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -224,6 +225,7 @@ The camel.server supports 61 options, which are listed below.
 | `camel.server.jwtKeystorePath` | The keystore with the keys for JWT token validation, as a file path or classpath resource. Vert.x only uses the keys whose alias is the name of a JWT algorithm, such as RS256 or HS256. |  | String
 | `camel.server.jwtKeystoreType` | The type of the keystore with the keys for JWT token validation, such as jks or pkcs12. Setting it selects JWT bearer token authentication when authenticationEnabled is set and basicPropertiesFile is not; jwtKeystorePath and jwtKeystorePassword are then required. |  | String
 | `camel.server.maxBodySize` | Maximum size in bytes of a request body the embedded HTTP server accepts; a larger request is rejected with HTTP 413. When not set, the Vert.x default of 10 MB applies; -1 means no limit. |  | Long
+| `camel.server.mcpAdvertisedScopes` | Comma-separated OAuth scopes advertised to clients for the MCP HTTP endpoint, in the scopes_supported of the RFC 9728 metadata and the scope of the WWW-Authenticate challenges. Set it when the authorization server expects other scope values in the authorization request than it puts in the access token, such as the resource-qualified scopes of Microsoft Entra ID. Access tokens are still checked against camel.server.mcp-required-scopes. When not set, the required scopes are advertised. Requires camel.server.mcp-oauth-profile to be configured. |  | String
 | `camel.server.mcpAllowedHosts` | Comma-separated list of hosts allowed in the Host header of a request to the MCP endpoint on the Vert.x streamable transport, such as mcp.example.com or localhost:*. Each entry is a host, or a host and a port, where the port may be an asterisk to match any port (or none). The host is compared ignoring case. When set, a request whose Host header is missing or not in the list is rejected with HTTP 421 (Misdirected Request), before its body is read and before any session is created; this protects a server on a private address against DNS rebinding. An entry with a scheme, a path or a wildcard for all hosts fails the startup. When not set, the Host header is not checked. |  | String
 | `camel.server.mcpAllowedOrigins` | Comma-separated list of origins allowed to call the MCP endpoint on the Vert.x streamable transport. Each entry is an exact origin (scheme, host and port), or ends with a colon and an asterisk to match any port. Scheme and host are compared ignoring case, and a default port (80 for http, 443 for https) may be left out. A wildcard for all origins is not supported: an entry that is not of the form scheme://host or scheme://host:port fails the startup. A request without an Origin header is always served; a request with an Origin header that is not allowed is rejected with HTTP 403. When not set, only loopback origins are allowed (localhost, 127.0.0.1 and ::1 on any port). |  | String
 | `camel.server.mcpEnabled` | Whether to expose ai-tool routes as MCP tools, ai-resource routes as MCP resources and ai-prompt routes as MCP prompts. Requires camel-mcp-server on the classpath. Use mcpTransport to choose streamable HTTP (default) or stdio for IDE subprocess integration. By default, the MCP server is not enabled. | false | boolean
@@ -1026,6 +1028,7 @@ The camel.cluster.infinispan supports 16 options, which are listed below.
 |===
 // main options: END
 
+[summary="Discover RouteBuilder, CamelConfiguration and @Converter classes from a base package set by option or the Main constructor",summary-hash=97df2985]
 == Package Scanning
 
 *Available since Camel 3.16*
@@ -1058,12 +1061,14 @@ by passing in the class in the `Main` constructor. This is similar with how Spri
 
 Camel will then scan from the base package and the sub packages.
 
+[summary="camel.main.basePackageScanEnabled=false turns package scanning off, avoiding its small startup overhead",summary-hash=f3d8b91a]
 === Disabling Package Scanning
 
 Package scanning can be turned off by setting `camel.main.basePackageScanEnabled=false`.
 
 There is a little overhead when using package scanning as Camel performs this scan during startup.
 
+[summary="application.properties and the profile file; CAMEL_MAIN_PROFILE, -pl locations, optional=true, which value wins; no YAML",summary-hash=83c551b5]
 == Where properties are loaded from
 
 By default, Camel Main loads `application.properties` from the classpath.
@@ -1102,6 +1107,7 @@ JVM system properties and OS environment variables override the values from the 
 For more ways to add properties, see the `camel.main.fileConfigurations` and `camel.main.cloudPropertiesLocation`
 options above.
 
+[summary="Configuration classes implementing CamelConfiguration with @BindToRegistry bean methods and an optional configure method",summary-hash=dbc52371]
 == Configuring Camel Main applications
 
 You can use _configuration_ classes to configure Camel Main applications from Java.
@@ -1136,6 +1142,7 @@ that creates the `MyBean` and registers it with the name `myAwesomeBean` (defaul
 This is similar to Spring Boot where you can also do this with the Spring Boot `@Bean` annotations,
 or in Quarkus/CDI with the `@Produces` annotation.
 
+[summary="Annotate a configuration class with org.apache.camel @Configuration instead of implementing CamelConfiguration",summary-hash=83b54db0]
 === Using annotation based configuration classes
 
 Instead of configuration classes that implements `CamelConfiguration`, you can annotate the class with `org.apache.camel.@Configuration` as shown:
@@ -1154,6 +1161,7 @@ public class MyConfiguration {
 }
 ----
 
+[summary="Declare beans with camel.beans.name = #class:FQCN and set their properties, e.g. a DataSource; refer with #name or #bean:name",summary-hash=a72b94de]
 == Specifying custom beans
 
 Custom beans can be configured in `camel-main` via properties (such as in the `application.properties` file).
@@ -1189,6 +1197,7 @@ and not just a text value that happens to start with a `+#+` sign:
 camel.component.sql.dataSource = #bean:myDS
 ----
 
+[summary="camel.beans.name[key] syntax creates a LinkedHashMap bean; #class picks another java.util.Map implementation",summary-hash=4042d93e]
 === Creating a custom map bean
 
 When creating a bean as a `java.util.Map` type, then you can use the `[]` syntax as shown below:
@@ -1215,6 +1224,7 @@ camel.beans.myApp[version] = 1.0.1
 camel.beans.myApp[username] = goofy
 ----
 
+[summary="Pass constructor arguments in #class:com.foo.MyBean(Hello World, true, 123) style in camel.beans properties",summary-hash=fe79d677]
 === Creating a custom bean with constructor parameters
 
 When creating a bean then parameters to the constructor can be provided.
@@ -1242,6 +1252,7 @@ Then we can create a bean instance with name `foo` and provide parameters to the
 camel.beans.foo = #class:com.foo.MyBean("Hello World", true, 123)
 ----
 
+[summary="Classes with a static builder() or newBuilder() method are created via build(); builderClass and builderMethod in YAML or XML",summary-hash=37c15b4c]
 === Creating custom beans from a builder
 
 A class that has no public no-arg constructor but a public static `builder()` or `newBuilder()` method
@@ -1263,6 +1274,7 @@ A class that has a public no-arg constructor is created with the constructor as 
 a class whose builder is a separate class, or has several methods that return the type, is declared in YAML or XML
 with `builderClass` and `builderMethod` (see the xref:components:others:yaml-dsl.adoc[YAML DSL]).
 
+[summary="Call a static factory method with arguments using #class:FQCN#factoryMethodName(...) in camel.beans properties",summary-hash=e3f72022]
 === Creating custom beans with factory method
 
 When creating a bean then parameters to a factorty method can be provided.
@@ -1299,6 +1311,7 @@ camel.beans.foo = #class:com.foo.MyBean#buildFoo("Hello World", true, 123)
 IMPORTANT: The syntax must use `#factoryMethodName` to tell Camel that the bean
 should be created from a factory method.
 
+[summary="Prefix a bean property with ? (camel.beans.foo.?company) to set it only if the bean has that option, instead of failing",summary-hash=cef879d8]
 === Optional parameters on beans
 
 If a parameter on a bean is not mandatory then the parameter can be marked as optional using `?` syntax, as shown:
@@ -1312,6 +1325,7 @@ camel.beans.foo.?company = Acme
 Then the company parameter is only set if `MyBean` has this option (silent ignore if no option present).
 Otherwise, if a parameter is set, and the bean does not have such a parameter, then an exception is thrown by Camel.
 
+[summary="An optional property placeholder (with ?) as a bean property value sets it only when the placeholder key exists",summary-hash=fe51b9af]
 === Optional parameter values on beans
 
 If a parameter value on a bean is configured using xref:manual:ROOT:using-propertyplaceholder.adoc[Property Placeholder]
@@ -1325,6 +1339,7 @@ camel.beans.foo.company = {{?companyName}}
 
 Then the company parameter is only set if there is a property placeholder with the key _companyName_ (silent ignore if no option present).
 
+[summary="A default value after a colon in an optional property placeholder is used when the placeholder key does not exist",summary-hash=94cc6480]
 ==== Default parameter values on beans
 
 It is possible to supply a default value (using `:defaultValue`) if the placeholder does not exist as shown:
@@ -1337,6 +1352,7 @@ camel.beans.foo.company = {{?companyName:Acme}}
 
 Here the default value is _Acme_ that will be used if there is no property placeholder with the key _companyName_.
 
+[summary="Set nested bean properties with dots, such as camel.beans.foo.country.iso; Camel creates the nested object",summary-hash=1f447c97]
 === Nested parameters on beans
 
 You can configure nested parameters separating them via `.` (dot).
@@ -1372,6 +1388,7 @@ camel.beans.foo.country.name = United States of America
 Camel will automatically create an instance of `Country` if `MyBean` has a getter/setter for this option, and that the `Country` bean
 has a default no-arg constructor.
 
+[summary="Refer to the single bean of a type with #type:, e.g. camel.component.sql.dataSource = #type:javax.sql.DataSource",summary-hash=52b68a7c]
 === Configuring singleton beans by their type
 
 In the example above the SQL component was configured with the name of the `DataSource`. There can be situations where you know there is only
@@ -1385,6 +1402,7 @@ camel.component.sql.dataSource = #type:javax.sql.DataSource
 
 If there is no bean in the registry with the type `javax.sql.DataSource` then the option isn't configured.
 
+[summary="#autowired makes Camel look up the single bean in the registry matching the option type, such as a DataSource",summary-hash=1d42e2e4]
 === Autowiring beans
 
 The example above can be taken one step further by letting `camel-main` try to autowire the beans.
@@ -1398,6 +1416,7 @@ In this situation then `#autowrired` will make Camel detect the type of the `dat
 Because type is a `javax.sql.DataSource` instance, then Camel will lookup in the registry if there is a single instance of the same type.
 If there is no such bean then the option isn't configured.
 
+[summary="java.util.Map beans in properties with the bracket syntax camel.beans.mymap[key]; registered under the map name",summary-hash=7b4aa68f]
 == Defining a Map bean
 
 You can specify `java.util.Map` beans in `camel-main` via properties (such as in the `application.properties` file).
@@ -1414,6 +1433,7 @@ camel.beans.mymap[quantity] = 1
 
 The Map is registered in the Camel Registry with the name `mymap`.
 
+[summary="Quote Map keys that contain dots with single quotes, e.g. java.naming.provider.url for an LDAP environment",summary-hash=e4bd8654]
 === Using dots in Map keys
 
 If the Map should contain keys with dots then the key must be quoted,
@@ -1426,6 +1446,7 @@ camel.beans.myldapserver['java.naming.security.principal'] = scott
 camel.beans.myldapserver['java.naming.security.credentials'] = tiger
 ----
 
+[summary="List beans in properties with index brackets camel.beans.myprojects[0], [1], [2]; registered under the list name",summary-hash=3bbe87a9]
 == Defining a List bean
 
 This is similar to Map bean where the key is the index, eg 0, 1, 2, etc:
@@ -1439,6 +1460,7 @@ camel.beans.myprojects[2] = Quarkus
 
 The List is registered in the Camel Registry with the name `myprojects`.
 
+[summary="run() vs start(); durationMaxSeconds, durationMaxIdleSeconds, durationMaxMessages, durationMaxAction; DurationRoutePolicy",summary-hash=27e76e8e]
 == Running until the work is done
 
 `Main.run()` starts Camel and blocks until Camel is stopped, for example when the JVM is terminated.
@@ -1483,6 +1505,7 @@ nothing to poll: with `sendEmptyMessageWhenIdle=true` it sends a message without
 The route can then stop itself, for example with the xref:components::controlbus-component.adoc[Control Bus]
 (`controlbus:route?routeId=current&action=stop`).
 
+[summary="Link to the Camel Examples repository with examples running Camel standalone with camel-main",summary-hash=12ac8ade]
 == Examples
 
 You can find a set of examples using `camel-main` in https://github.com/apache/camel-examples[Camel Examples]

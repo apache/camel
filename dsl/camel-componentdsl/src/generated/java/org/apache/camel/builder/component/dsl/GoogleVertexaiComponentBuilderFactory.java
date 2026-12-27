@@ -309,7 +309,6 @@ public interface GoogleVertexaiComponentBuilderFactory {
             return this;
         }
     
-        
         /**
          * The top-P value of nucleus sampling: tokens are selected from the
          * most to the least probable until the sum of their probabilities
@@ -318,11 +317,12 @@ public interface GoogleVertexaiComponentBuilderFactory {
          * generateChatStreaming, generateCode and generateMultimodal, where the
          * CamelGoogleVertexAITopP header overrides it, and in the request that
          * rawPredict and streamRawPredict build from a plain text prompt for
-         * publisher anthropic or meta.
+         * publisher anthropic or meta. Not set by default, so the model uses
+         * its own default (the newer Claude models do not accept both
+         * temperature and top-P).
          * 
          * The option is a: &lt;code&gt;java.lang.Float&lt;/code&gt; type.
          * 
-         * Default: 0.95
          * Group: producer
          * 
          * &#64;param topP the value to set

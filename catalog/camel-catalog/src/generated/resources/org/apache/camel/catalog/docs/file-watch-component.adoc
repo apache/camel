@@ -16,6 +16,7 @@
 This component can be used to watch file modification events in the folder.
 It is based on the project https://github.com/gmethvin/directory-watcher[directory-watcher].
 
+[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
 == URI Options
 
 // component options: START
@@ -25,8 +26,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="What can be watched (local directories only) and how to start faster on large directory trees",summary-hash=e3b0c442]
 == Usage
 
+[summary="Events come from the OS WatchService, or the native API on macOS; no FTP or SFTP; NFS and SMB may miss remote changes, use the File consumer",summary-hash=6bc311be]
 === Local directories
 
 The consumer gets the change events from the operating system (the Java `WatchService` of the file system of `path`,
@@ -35,6 +38,7 @@ such as an FTP or SFTP server: use the xref:ftp-component.adoc[FTP] or xref:sftp
 polls the server. On a network share (NFS, SMB), the operating system may not report the changes made by other
 machines: use the polling xref:file-component.adoc[File] consumer there.
 
+[summary="Startup walks and hashes every file below path; faster with fileHasher=#lastModifiedTimeFileHasher, useFileHashing=false or recursive=false",summary-hash=e39bffbc]
 === Large directory trees
 
 When the consumer starts, it walks the directory tree below `path` (all of it with the default `recursive=true`),
@@ -48,8 +52,10 @@ To start faster:
 * `recursive=false` hashes only the files directly in the directory, if the events of the subdirectories are not needed.
 
 
+[summary="Watching all events, only CREATE and DELETE of txt files, and snapshots on MODIFY, in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
+[summary="Logs every event with the CamelFileEventType, CamelFileName and CamelMessageTimestamp headers; Java, XML and YAML",summary-hash=f93a2416]
 === Recursive watch all events (file creation, file deletion, file modification):
 
 [tabs]
@@ -85,6 +91,7 @@ YAML::
 ----
 ====
 
+[summary="events=DELETE,CREATE with antInclude=**/*.txt to filter the events; Java, XML and YAML",summary-hash=bf71a8a0]
 === Recursive watch for creation and deletion of txt files:
 
 [tabs]
@@ -123,6 +130,7 @@ YAML::
 ----
 ====
 
+[summary="events=MODIFY and recursive=false; copies the file to a snapshots directory named with CamelFileLastModified; Java, XML and YAML",summary-hash=8f3d7894]
 === Create a snapshot of file when modified:
 
 [tabs]

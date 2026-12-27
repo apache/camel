@@ -4,6 +4,7 @@
 
 xref:ROOT:aws-bedrock-component.adoc[Back to AWS Bedrock Component]
 
+[summary="Model ids and request JSON schemas: Titan Text Express, Lite, Image Generator and Embeddings; Jurassic-2 Ultra, Mid; Claude Instant to 3 Haiku",summary-hash=ed1b32ea]
 == Supported AWS Bedrock Models
 
 - Titan Text Express V1 with id `amazon.titan-text-express-v1`

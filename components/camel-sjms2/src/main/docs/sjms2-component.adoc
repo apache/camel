@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ----
 
+[summary="sjms2:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; tables of options and headers",summary-hash=21c964e7]
 == URI format
 
 ----
@@ -66,6 +67,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="SJMS2 since 3.8 mirrors camel-jms without Spring; no shared request-reply queues, no Spring or JTA transactions, local transactions only",summary-hash=eba1aeab]
 == Usage
 
 The component was reworked from Camel 3.8 onwards
@@ -82,6 +84,7 @@ that would require substantial code to implement in SJMS2.
 The SJMS2 component does not support for Spring or JTA Transaction, however, support for internal local transactions
 is supported using JMS or Transaction or Client Acknowledge Mode. See further details below.
 
+[summary="connectionFactory option on component or endpoint; a single registry bean is used automatically; one connection per send, so use pooling",summary-hash=4fca91d6]
 === Configuring the ConnectionFactory
 
 The component needs the JMS `ConnectionFactory` of your broker, set with the `connectionFactory` option on the
@@ -90,6 +93,7 @@ creates, the component uses it, and no configuration is needed. With several, se
 `camel.component.sjms2.connection-factory = #myFactory`, or `connectionFactory=#myFactory` on the endpoint.
 The producer opens a connection for each message it sends, so use a pooling `ConnectionFactory`.
 
+[summary="CamelJmsDestinationName header overrides the endpoint destination, set by a bean, examples in Java, XML and YAML; the producer removes the header",summary-hash=4c21dbbc]
 === Reuse endpoint and send to different destinations computed at runtime
 
 If you need to send messages to a lot of different JMS destinations, it
@@ -174,6 +178,7 @@ message to avoid the accidental loops
 in the routes (in scenarios when the message will be forwarded to
 another JMS endpoint).
 
+[summary="Dynamic destinations with toD and simple, such as sjms2:order-${header.orderType}, in Java, XML and YAML",summary-hash=fc668476]
 === Using toD
 
 If you need to send messages to a lot of different JMS destinations, it
@@ -217,6 +222,7 @@ YAML::
 ----
 ====
 
+[summary="transacted=true on consumer and producer: the JMS Session commits or rolls back at the end of processing; example in Java, XML and YAML",summary-hash=0c2e8f94]
 === Local transactions
 
 When using `transacted=true` then JMS Transacted Acknowledge Mode are in use.
@@ -277,6 +283,7 @@ YAML::
 Here the consumer and producer are both transacted, which means that only at the end of processing the message,
 then both the consumer and the producer will commit (or rollback in case of an exception during routing).
 
+[summary="Header key rules: JMS and JMSX reserved, keys must be Java identifiers, dots and hyphens as _DOT_ and _HYPHEN_; jmsKeyFormatStrategy",summary-hash=2e3e8f67]
 === Message Header Format
 
 The SJMS2 Component uses the same header format strategy used in
@@ -298,6 +305,7 @@ the message.
 consumes the message.See also the option `jmsKeyFormatStrategy`,
 which allows use of your own custom strategy for formatting keys.
 
+[summary="Allowed header value types; body to TextMessage, BytesMessage, MapMessage, StreamMessage or ObjectMessage; jmsMessageType, mapJmsMessage",summary-hash=df928988]
 === Message Content
 
 The values of the headers sent as JMS properties must either be
@@ -325,6 +333,7 @@ With `jmsMessageType=Stream` the body is converted to an `InputStream`, and its 
 A received `StreamMessage` is mapped to an `InputStream` over its bytes, as in the JMS component.
 With `mapJmsMessage=false` the body is always the received `jakarta.jms.Message`.
 
+[summary="InOut in a cluster: TemporaryQueue or unique reply-to per producer, queues only; JMSCorrelationId correlation; failed replies and requestTimeout",summary-hash=5780a526]
 === Clustering
 
 When using _InOut_ with SJMS2 in a clustered environment, you must either
@@ -346,6 +355,7 @@ When the _InOut_ consumer cannot send the reply (for example, as its body cannot
 incoming message fails as if the route had failed: it is rolled back when `transacted=true` (or recovered with
 `CLIENT_ACKNOWLEDGE`), and the error is logged. No reply is sent, so the caller waits until its `requestTimeout`.
 
+[summary="batching=true: a List of Exchange with CamelSjmsBatchSize; batchSize, batchInterval, ack modes, redelivery, eagerLoadingOfProperties, eagerPoisonBody",summary-hash=0c06c413]
 === Batch consuming
 
 The consumer can be configured to receive messages in batches instead of one at a time, by setting

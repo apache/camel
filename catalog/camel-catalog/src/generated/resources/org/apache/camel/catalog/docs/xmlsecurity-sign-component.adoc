@@ -55,6 +55,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Enveloped, enveloping and detached signatures: the generated Signature structures with Reference, Transform, KeyInfo and Object elements",summary-hash=f3b8a449]
 == XML Signature Wrapping Modes
 
 XML Signature differs between enveloped, enveloping, and detached XML
@@ -161,6 +162,7 @@ Elements):
 
  
 
+[summary="xmlsecurity-sign and xmlsecurity-verify URIs with a free name; signer outputs the signature, verifier extracts the original content",summary-hash=04663c24]
 == URI Format
 
 The camel component consists of two endpoints which have the following
@@ -183,6 +185,7 @@ signature and set to the body of the out-message.
 * The `name` part in the URI can be chosen by the user to distinguish
 between different signer/verifier endpoints within the camel context.
 
+[summary="Sign and verify in Java, XML, YAML with keyAccessor and keySelector beans, DefaultKeyAccessor, DefaultKeySelector; signatureAlgorithm, parentLocalName",summary-hash=74e53425]
 == Basic Example
 
 The following example shows the basic usage of the component.
@@ -258,6 +261,7 @@ the parent element of the Signature element; see option
 For creating _detached_ XML signatures, see sub-chapter "Detached XML
 Signatures as Siblings of the Signed Elements".
 
+[summary="How DefaultXmlSignature2Message picks the output node after verify: one same-document object reference, direct or via Manifest",summary-hash=2a61382e]
 === Output Node Determination in Enveloping XML Signature Case
 
 After the validation, the node is extracted from the XML signature
@@ -326,6 +330,7 @@ or the structure:
 </Signature>
 ----
 
+[summary="Nested detached signatures with xpathsToIdAttributes, schemaResourceUri, allowSchemaFromHeader; Java, XML, YAML routes and Spring XPath filter bean",summary-hash=6517996e]
 == Detached XML Signatures as Siblings of the Signed Elements
 
 You can create detached signatures where the signature is a sibling of
@@ -455,6 +460,7 @@ YAML::
 ----
 
 
+[summary="XAdES-BES and EPES properties via XAdESSignatureProperties or DefaultXAdESSignatureProperties: policy, signing certificate, roles; Java and Spring XML",summary-hash=46120b98]
 == XAdES-BES/EPES for the Signer Endpoint
 
 *Since Camel 2.15.0* 
@@ -632,6 +638,7 @@ from("direct:xades").to("xmlsecurity-sign://xades?keyAccessor=#keyAccessorDefaul
 </bean>
 ----
 
+[summary="No XAdES-T, XAdES-C or verifier; no QualifyingPropertiesReference, CounterSignature, timestamps; one DataObjectFormat and CommitmentTypeIndication",summary-hash=2307ebb7]
 === Limitations with regard to XAdES version 1.4.2
 
 * No support for signature form XAdES-T and XAdES-C

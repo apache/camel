@@ -18,6 +18,7 @@ In Camel the Content Enricher can be done in several ways:
 The most natural Camel approach is using xref:enrich-eip.adoc[Enrich] EIP.
 
 
+[summary="Transform with a template such as velocity: between two endpoints; append to the body with body().append() or setBody with simple, in Java, XML, YAML",summary-hash=7a6c09b7]
 == Content enrichment using a Message Translator
 
 You can consume a message from
@@ -119,6 +120,7 @@ YAML::
 ----
 ====
 
+[summary="Enrich in Java with an inline Processor or a Processor class bound with @BindToRegistry and referenced by id (process ref) in Java, XML, YAML",summary-hash=db9e66d8]
 == Content enrichment using a Processor
 
 In this example, we add our own xref:manual::processor.adoc[Processor] using
@@ -194,6 +196,7 @@ YAML::
 ====
 
 
+[summary="Call any bean method as enricher: bean with ref myBeanName and method doTransform, in Java, XML and YAML",summary-hash=ab874d77]
 == Content enrichment using a Bean EIP
 
 We can use xref:bean-eip.adoc[Bean EIP] to use any Java
@@ -237,6 +240,7 @@ YAML::
 ----
 ====
 
+[summary="The two enricher EIPs: Enrich uses a Producer (request reply, web services); Poll Enrich uses a Polling Consumer (files, FTP)",summary-hash=fbf313bf]
 == Content enrichment using Enrich EIP
 
 Camel comes with two kinds of Content Enricher EIPs:

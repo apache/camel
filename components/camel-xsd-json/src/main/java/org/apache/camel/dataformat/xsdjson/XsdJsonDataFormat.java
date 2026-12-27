@@ -28,6 +28,7 @@ import java.util.regex.Pattern;
 
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLOutputFactory;
+import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.stream.XMLStreamWriter;
 
@@ -48,6 +49,7 @@ import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.processor.DefaultMaskingFormatter;
 import org.apache.camel.support.service.ServiceSupport;
+import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.json.DeserializationException;
 import org.apache.camel.util.json.Jsoner;
@@ -193,28 +195,64 @@ public class XsdJsonDataFormat extends ServiceSupport implements DataFormat, Dat
 
     @Override
     public Object unmarshal(Exchange exchange, Object body) throws Exception {
-        XMLStreamReader reader;
-        if (body instanceof String s) {
-            reader = inputFactory.createXMLStreamReader(new StringReader(s));
-        } else if (body instanceof Reader r) {
-            reader = inputFactory.createXMLStreamReader(r);
-        } else {
-            InputStream is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
-            String charset = exchange.getProperty(Exchange.CHARSET_NAME, String.class);
-            reader = charset != null
-                    ? inputFactory.createXMLStreamReader(is, charset) : inputFactory.createXMLStreamReader(is);
-        }
-        XmlToJson xmlToJson = new XmlToJson(model, ignoreUnknown, textName);
+        XMLStreamReader reader = null;
+        InputStream convertedStream = null;
         try {
-            Map.Entry<Element, Object> root = xmlToJson.read(reader, element(exchange));
-            Object value = root.getValue() == XmlToJson.NULL ? null : root.getValue();
-            Object json = includeRoot ? singletonMap(root.getKey().jsonName(), value) : value;
-            return JsonText.write(json, prettyPrint);
-        } catch (StackOverflowError e) {
-            // the depth limit is checked per element, but a small thread stack can be exhausted before that limit
-            throw XmlToJson.tooDeepForTheStack("XML", xmlToJson.deepest(), e);
+            if (body instanceof String s) {
+                reader = inputFactory.createXMLStreamReader(new StringReader(s));
+            } else if (body instanceof Reader r) {
+                reader = inputFactory.createXMLStreamReader(r);
+            } else {
+                InputStream is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, body);
+                if (is != null && is != body) {
+                    convertedStream = is;
+                }
+                String charset = exchange.getProperty(Exchange.CHARSET_NAME, String.class);
+                reader = createXmlStreamReader(is, charset);
+            }
+            XmlToJson xmlToJson = new XmlToJson(model, ignoreUnknown, textName);
+            try {
+                Map.Entry<Element, Object> root = xmlToJson.read(reader, element(exchange));
+                Object value = root.getValue() == XmlToJson.NULL ? null : root.getValue();
+                Object json = includeRoot ? singletonMap(root.getKey().jsonName(), value) : value;
+                return JsonText.write(json, prettyPrint);
+            } catch (StackOverflowError e) {
+                // the depth limit is checked per element, but a small thread stack can be exhausted before that limit
+                IllegalArgumentException wrapped = XmlToJson.tooDeepForTheStack("XML", xmlToJson.deepest(), e);
+                closeQuietly(reader, wrapped);
+                reader = null;
+                throw wrapped;
+            } catch (Exception e) {
+                closeQuietly(reader, e);
+                reader = null;
+                throw e;
+            }
         } finally {
-            reader.close();
+            try {
+                if (reader != null) {
+                    reader.close();
+                }
+            } finally {
+                if (convertedStream != null) {
+                    // the type converter gave this stream to this method, so this method closes it
+                    IOHelper.close(convertedStream, "input stream");
+                }
+            }
+        }
+    }
+
+    XMLStreamReader createXmlStreamReader(InputStream is, String charset) throws XMLStreamException {
+        return charset != null
+                ? inputFactory.createXMLStreamReader(is, charset) : inputFactory.createXMLStreamReader(is);
+    }
+
+    private static void closeQuietly(XMLStreamReader reader, Exception primary) {
+        if (reader != null) {
+            try {
+                reader.close();
+            } catch (Exception closeFailure) {
+                primary.addSuppressed(closeFailure);
+            }
         }
     }
 

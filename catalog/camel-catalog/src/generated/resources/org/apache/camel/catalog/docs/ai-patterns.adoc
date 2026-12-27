@@ -9,6 +9,7 @@ terms to the corresponding Camel EIPs.
 
 See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integration Patterns] index.
 
+[summary="Pipeline, fan-out, fan-in, scatter-gather, map, split, RAG chunking, merge, filter, router mapped to Multicast, Aggregator, Splitter, Chunk, Switch",summary-hash=6e3e1954]
 == Data Flow
 
 [width="100%",cols="20%,30%,50%"]
@@ -56,6 +57,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Route messages to different destinations based on content or rules.
 |===
 
+[summary="Enrich/hydrate, validate/guard, normalize and serialize/deserialize mapped to Enrich, Poll Enrich, Validate, Normalizer, Marshal",summary-hash=f85f4653]
 == Enrichment and Context
 
 [width="100%",cols="20%,30%,50%"]
@@ -79,6 +81,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Convert between objects and wire formats (JSON, XML, Avro, Protobuf, etc.).
 |===
 
+[summary="Retry, circuit breaker, fallback, dead letter/poison pill and compensate/rollback mapped to Error Handler, onFallback, Saga, Rollback",summary-hash=ebf48268]
 == Resilience and Error Handling
 
 [width="100%",cols="20%,30%,50%"]
@@ -106,6 +109,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Undo or compensate for completed steps when a multi-step process fails.
 |===
 
+[summary="Rate limit, debounce/delay, poll/pull, loop/iterate and sample mapped to Throttler, Delayer, Polling Consumer, Poll, Loop, Sampling",summary-hash=e2cfff22]
 == Rate Control and Scheduling
 
 [width="100%",cols="20%,30%,50%"]
@@ -133,6 +137,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Pick one message out of many in a time period to reduce volume.
 |===
 
+[summary="Load balance, round robin, failover, weighted and sticky/affinity mapped to the Load Balancer EIP and its balancer variants",summary-hash=9999fe3e]
 == Load Distribution
 
 [width="100%",cols="20%,30%,50%"]
@@ -160,6 +165,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Route related messages to the same endpoint based on a correlation key.
 |===
 
+[summary="Dedup mapped to Idempotent Consumer; claim check/stash mapped to Claim Check to reduce payload size",summary-hash=2514e28c]
 == Deduplication and Idempotency
 
 [width="100%",cols="20%,30%,50%"]
@@ -175,6 +181,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Temporarily store message data and retrieve it later to reduce payload size.
 |===
 
+[summary="Source/ingress, sink/egress, connector/adapter, webhook, gateway and wire tap mapped to From, To, To D, Channel Adapter, Wire Tap",summary-hash=f3a7a48d]
 == Connectivity
 
 [width="100%",cols="20%,30%,50%"]
@@ -206,6 +213,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Send a copy of the message to a secondary destination for monitoring.
 |===
 
+[summary="Intent routing, guardrails, tool calling, MCP server and client, tool authorization, SPIFFE, LLM observability, RAG ingestion, A2A",summary-hash=88aeeb74]
 == AI and Agent Integration
 
 [width="100%",cols="20%,30%,50%"]

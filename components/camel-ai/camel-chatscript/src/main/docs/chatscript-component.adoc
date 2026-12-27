@@ -28,6 +28,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="ChatScriptMessage or its JSON (username, botname, message), the reply field; conversation start, resetChat, connectTimeout, readTimeout; YAML",summary-hash=44b7314c]
 == Usage
 
 This component expects a `ChatScriptMessage`, or its JSON as a String with the following fields:

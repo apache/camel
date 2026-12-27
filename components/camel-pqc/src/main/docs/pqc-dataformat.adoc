@@ -13,12 +13,14 @@ The PQC data format supports encrypting and decrypting payload using Post Quantu
 
 xref:ROOT:pqc-component.adoc[Back to PQC Component]
 
+[summary="The table of options of the PQC data format",summary-hash=6a8a9705]
 == PGC DataFormat Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Combines a PQC key encapsulation (ML-KEM, BIKE, NTRU) with symmetric encryption (AES, Camellia) and handles encapsulation transparently",summary-hash=e6a24899]
 == Overview
 
 The PQC DataFormat simplifies quantum-resistant encryption by combining:
@@ -29,6 +31,7 @@ The PQC DataFormat simplifies quantum-resistant encryption by combining:
 
 This approach provides **defense-in-depth**: even if the symmetric algorithm is compromised, the shared secret is protected by quantum-resistant KEM.
 
+[summary="Single marshal and unmarshal instead of KEM steps, AEAD with GCM or ChaCha20-Poly1305, per-message header configuration, NIST ML-KEM",summary-hash=4419f0b5]
 == Benefits
 
 * **Simplified API** - Single marshal/unmarshal operation instead of multiple KEM steps
@@ -37,6 +40,7 @@ This approach provides **defense-in-depth**: even if the symmetric algorithm is 
 * **Standards-based** - Uses NIST-standardized ML-KEM and other PQC algorithms
 * **Drop-in Replacement** - Compatible with existing Camel DataFormat patterns
 
+[summary="v2 8-byte PQ header bound as AAD, v1 legacy auto-detected; GCM or ChaCha20-Poly1305; ECB data before 4.22; Bouncy Castle 1.87 NTRU and HQC breaks",summary-hash=734310e3]
 == Wire Format
 
 Since Camel 4.24, the PQC DataFormat produces wire format v2 with an 8-byte self-describing header that includes algorithm identifiers.
@@ -87,6 +91,7 @@ HQC key and ciphertext compatibility also changes between 1.86 and 1.87. Rotate 
 ML-KEM is the recommended production KEM. The compatibility notes above apply to the named experimental algorithms and should be part of the deployment and rollback plan when they are used.
 ====
 
+[summary="PQCDataFormat with keyEncapsulationAlgorithm MLKEM, symmetricKeyAlgorithm AES and symmetricKeyLength 256 to marshal and unmarshal; Java and YAML",summary-hash=bc36c682]
 == Basic Usage
 
 .PQC DataFormat basic encrypt and decrypt routes
@@ -143,6 +148,7 @@ YAML::
 ----
 ====
 
+[summary="Table of keyEncapsulationAlgorithm, symmetricKeyAlgorithm (AEAD ciphers only), symmetricKeyLength, keyPair, provider and keyGenerator",summary-hash=e5927c23]
 == Configuration Options
 
 [options="header"]
@@ -180,6 +186,7 @@ YAML::
 |Custom KeyGenerator for KEM operations, shared by every operation of the data format. If not set, a new one is created for every operation
 |===
 
+[summary="The KeyPair comes from the data format, the Camel registry or a message header",summary-hash=6d87ece3]
 == Registering KeyPair
 
 The DataFormat requires a KeyPair to be available either:
@@ -188,6 +195,7 @@ The DataFormat requires a KeyPair to be available either:
 2. Registered in the Camel Registry
 3. Provided via message header
 
+[summary="Bind an ML-KEM-768 KeyPair with @BindToRegistry as pqcKeyPair; the data format picks it up automatically",summary-hash=e8275788]
 === Option 1: Registry-based Configuration
 
 ._Java-only: registering ML-KEM KeyPair in Camel registry_
@@ -208,6 +216,7 @@ pqcFormat.setKeyEncapsulationAlgorithm("MLKEM");
 pqcFormat.setSymmetricKeyAlgorithm("AES");
 ----
 
+[summary="Generate an ML-KEM-768 KeyPair with KeyPairGenerator and set it with setKeyPair on PQCDataFormat",summary-hash=e9354ad8]
 === Option 2: Direct Configuration
 
 ._Java-only: configuring PQCDataFormat with KeyPair directly_
@@ -225,6 +234,7 @@ pqcFormat.setKeyEncapsulationAlgorithm("MLKEM");
 pqcFormat.setSymmetricKeyAlgorithm("AES");
 ----
 
+[summary="Supply the KeyPair per message in the PQCDataFormat.KEY_PAIR header before marshal",summary-hash=d801c728]
 === Option 3: Header-based Configuration
 
 ._Java-only: providing KeyPair via message header_
@@ -236,8 +246,10 @@ from("direct:encrypt")
     .to("direct:encrypted");
 ----
 
+[summary="The KEM and symmetric algorithms the data format accepts",summary-hash=e3b0c442]
 == Supported Algorithms
 
+[summary="MLKEM (FIPS 203, recommended); experimental BIKE, CMCE (deprecated, unsafe), HQC, FRODO, SABER, NTRU, NTRULPRime, SNTRUPrime, KYBER",summary-hash=8019cfd2]
 === Key Encapsulation Algorithms
 
 **Standardized (NIST)**
@@ -256,6 +268,7 @@ from("direct:encrypt")
 * SNTRUPrime - Streamlined NTRU Prime
 * KYBER - Kyber (pre-standardization version)
 
+[summary="AEAD only: AES, ARIA, CAMELLIA, CAST6, DSTU7624, GOST3412-2015, SEED, SM4 with GCM, CHACHA7539 with Poly1305; removed legacy ciphers",summary-hash=81eee3d7]
 === Symmetric Encryption Algorithms
 
 Only algorithms that support authenticated encryption (AEAD) are supported. All except CHACHA7539 are encrypted with GCM; CHACHA7539 is encrypted with ChaCha20-Poly1305 and requires a 256-bit key.
@@ -272,8 +285,10 @@ Only algorithms that support authenticated encryption (AEAD) are supported. All 
 
 The legacy ciphers RC2, RC5, CAST5, GOST28147 and DESEDE, and the unauthenticated stream ciphers GRAIN128, HC128, HC256 and SALSA20, cannot provide AEAD and are no longer supported.
 
+[summary="Java examples: file encryption, API message encryption, security levels with choice, header-based algorithm selection",summary-hash=e3b0c442]
 == Advanced Examples
 
+[summary="Encrypt files to a .pqc file name with CamelFileName and decrypt them in another file route; Java",summary-hash=88ddf585]
 === Secure File Transfer
 
 ._Java-only: PQC DataFormat for secure file encrypt and decrypt_
@@ -297,6 +312,7 @@ from("file:encrypted?noop=true")
     .log("File decrypted successfully");
 ----
 
+[summary="Marshal to JSON, encrypt, POST over HTTPS, then decrypt and parse the JSON response; Java",summary-hash=a1efa974]
 === API Message Encryption
 
 ._Java-only: PQC DataFormat for API message encrypt and decrypt_
@@ -312,6 +328,7 @@ from("direct:secure-api")
     .to("direct:result");
 ----
 
+[summary="Two PQCDataFormat instances (MLKEM with AES-256, KYBER with CAMELLIA-128) chosen by a SecurityLevel header in a choice; Java",summary-hash=7c3e1973]
 === Multiple Algorithm Support
 
 ._Java-only: PQC DataFormat with multiple security levels_
@@ -340,6 +357,7 @@ from("direct:classify")
     .to("direct:output");
 ----
 
+[summary="Set PQCDataFormat.KEM_ALGORITHM and PQCDataFormat.SYMMETRIC_ALGORITHM headers to choose algorithms per message",summary-hash=a4c73b2b]
 === Dynamic Algorithm Selection via Headers
 
 ._Java-only: PQC DataFormat with dynamic algorithm selection_
@@ -354,6 +372,7 @@ from("direct:dynamic-encrypt")
     .to("direct:encrypted");
 ----
 
+[summary="FileBasedKeyLifecycleManager bound in the registry to get or generate an ML-KEM key, with needsRotation and rotateKey",summary-hash=19c6d464]
 == Integration with Key Lifecycle Management
 
 The PQC DataFormat can be integrated with the xref:others:pqc-key-lifecycle.adoc[Key Lifecycle Manager] for automated key management:
@@ -389,6 +408,7 @@ public KeyPair createKeyPair() throws Exception {
 }
 ----
 
+[summary="Manual pqc:keyenc generate, extract and CryptoDataFormat steps versus one marshal with new PQCDataFormat(MLKEM, AES, keyPair)",summary-hash=268a67b1]
 == Comparison with Manual KEM Operations
 
 **Manual Approach (using PQC component endpoints):**
@@ -419,6 +439,7 @@ from("direct:dataformat-encrypt")
 
 The DataFormat approach is significantly simpler and handles all KEM operations internally.
 
+[summary="Private key protection (HSM, vault key managers), key rotation, ML-KEM and ML-KEM-1024, AES, rejected non-AEAD ciphers, encapsulation not secret",summary-hash=36f8b993]
 == Security Considerations
 
 **1. Key Management**
@@ -447,6 +468,7 @@ The DataFormat approach is significantly simpler and handles all KEM operations 
 * The encrypted data is protected by the symmetric key
 * The symmetric layer always uses authenticated encryption (GCM or ChaCha20-Poly1305), protecting integrity as well as confidentiality
 
+[summary="A new KeyGenerator per operation unless setKeyGenerator shares one; whole payload held in memory twice for AEAD; streamCache and spoolEnabled",summary-hash=f23af025]
 == Performance Considerations
 
 **1. KeyGenerator instances**
@@ -466,6 +488,7 @@ from("file:large-files?noop=true")
     .to("file:encrypted");
 ----
 
+[summary="JUnit round-trip test: Bouncy Castle providers, ML-KEM-512 KeyPair, marshal to mock:encrypted and unmarshal to mock:decrypted",summary-hash=22318b68]
 == Testing
 
 Example test demonstrating round-trip encryption/decryption:
@@ -497,6 +520,7 @@ void testPQCDataFormatRoundTrip() throws Exception {
         .to("mock:decrypted");
 ----
 
+[summary="Fixes for missing KeyPair IllegalStateException, NoSuchAlgorithmException, failed decryption and OutOfMemoryError with large files",summary-hash=7baeca5b]
 == Troubleshooting
 
 **Issue**: `IllegalStateException: A valid KeyPair with public key is required`
@@ -529,6 +553,7 @@ Security.addProvider(new BouncyCastlePQCProvider());
 from("file:large-files?noop=true").streamCache(true).marshal(pqcFormat)...
 ----
 
+[summary="camel-pqc plus Bouncy Castle bcprov-jdk18on, bcpkix-jdk18on and bcpqc-jdk18on Maven dependencies",summary-hash=dae6d09c]
 == Dependencies
 
 The PQC DataFormat is included in the camel-pqc component. Ensure you have:

@@ -16,12 +16,14 @@ The binding process will, for example, automatically convert the message payload
 of type of the first parameter in the method.
 The binding process has a lot more features, so it is recommended to read the xref:manual::bean-binding.adoc[Bean Binding] documentation for more details.
 
+[summary="The table of options of the Bean Method language",summary-hash=2817f056]
 == Bean Method options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="A filter calling method myBean isGoldCustomer from the registry in Java, XML and YAML; omitting the method name; Exchange or String parameters",summary-hash=c5383a7c]
 == Examples
 
 In the given route below, we call a Java Bean Method with `method`, where "myBean"
@@ -99,6 +101,7 @@ convert the message body to this type when calling the method:
 public boolean isGoldCustomer(String body) {...}
 ----
 
+[summary="Binding method parameters with Bean Integration annotations such as @Header, @Body and @Variable",summary-hash=d1fd9259]
 === Using Annotations for bean integration
 
 You can also use the xref:manual::bean-integration.adoc[Bean Integration]
@@ -114,6 +117,7 @@ So you can bind parameters of the method to the `Exchange`, the
 xref:eips:message.adoc[Message] or individual headers, properties, the body
 or other expressions.
 
+[summary="Calling a bean not in the registry: by class (beanType in XML and YAML), or on an existing instance in Java",summary-hash=b36731c0]
 === Non-Registry Beans
 
 The Bean Method Language also supports invoking beans

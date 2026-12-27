@@ -17,6 +17,7 @@ The Event component allows you to subscribe to Camel internal events such as rou
 and exchange events. The component leverages Camel's existing `EventNotifier` mechanism to receive events
 and dispatch them as exchanges into a route.
 
+[summary="event:eventTypes, a comma-separated list of CamelEvent.Type values; wildcards Route*, Exchange*, event:*; the tables of options and headers",summary-hash=6aa0c932]
 == URI format
 
 ----
@@ -51,10 +52,12 @@ include::partial$component-endpoint-headers.adoc[]
 // endpoint options: START
 // endpoint options: END
 
+[summary="The CamelEvent.Type values to subscribe to, grouped as CamelContext, route, exchange, step, service and AI events",summary-hash=702ed1c5]
 == Event Types
 
 The following event types are available (corresponding to `org.apache.camel.spi.CamelEvent.Type`):
 
+[summary="CamelContextInitializing, Starting, Started, Stopping, Stopped, Suspending, Resumed, Reloaded and the startup, stop, resume, reload failures",summary-hash=0bd3c0a9]
 === CamelContext Events
 - `CamelContextInitializing`
 - `CamelContextInitialized`
@@ -73,6 +76,7 @@ The following event types are available (corresponding to `org.apache.camel.spi.
 - `CamelContextResumeFailure`
 - `CamelContextReloadFailure`
 
+[summary="RouteAdded, RouteRemoved, RouteStarting, RouteStarted, RouteStopping, RouteStopped, RouteReloaded, RouteRestarting, RoutesStarted and more",summary-hash=f8e624c9]
 === Route Events
 - `RouteAdded`
 - `RouteRemoved`
@@ -88,6 +92,7 @@ The following event types are available (corresponding to `org.apache.camel.spi.
 - `RoutesStopping`
 - `RoutesStopped`
 
+[summary="ExchangeCreated, Completed, Failed, FailureHandling, FailureHandled, Redelivery, Sending, Sent; deprecated ExchangeAsyncProcessingStarted only by name",summary-hash=e83f812d]
 === Exchange Events
 - `ExchangeCreated`
 - `ExchangeCompleted`
@@ -101,18 +106,22 @@ The following event types are available (corresponding to `org.apache.camel.spi.
 The deprecated `ExchangeAsyncProcessingStarted` type is only received when it is named in the event types. A wildcard
 such as `Exchange*` or `*` does not turn it on.
 
+[summary="StepStarted, StepCompleted and StepFailed event types",summary-hash=7475f477]
 === Step Events
 - `StepStarted`
 - `StepCompleted`
 - `StepFailed`
 
+[summary="ServiceStartupFailure and ServiceStopFailure event types",summary-hash=a5250cd6]
 === Service Events
 - `ServiceStartupFailure`
 - `ServiceStopFailure`
 
+[summary="The Ai event type, fired by Camel AI components for tool calls and agentic loops (org.apache.camel.ai.AiEvent)",summary-hash=2f5f6ca1]
 === AI Events
 - `Ai` (events fired by Camel AI components, such as tool calls and agentic loops; see `org.apache.camel.ai.AiEvent`)
 
+[summary="A * suffix matches all event types with a prefix: event:Route*, event:Exchange*, event:*, mixed with specific types; Java, XML, YAML",summary-hash=58b02d96]
 == Wildcard Subscriptions
 
 Instead of listing each event type individually, you can use wildcard patterns with a `*` suffix
@@ -200,6 +209,7 @@ YAML::
 ----
 ====
 
+[summary="The include option limits events to route IDs, for route events and the from route of exchange events",summary-hash=4ed8201a]
 == Filtering
 
 You can filter events using the `include` option. For route events, this matches the route ID.
@@ -211,6 +221,7 @@ For example, to only receive events for routes `myRoute1` and `myRoute2`:
 event:RouteStarted,RouteStopped?include=myRoute1,myRoute2
 ----
 
+[summary="The exclude option drops events of the given routes, alone or combined with include",summary-hash=a6e2c6c0]
 === Exclusion Filter
 
 The `exclude` option allows you to exclude events from specific routes.
@@ -221,6 +232,7 @@ event:ExchangeCompleted?exclude=internalRoute
 event:Route*?include=myRoute1,myRoute2&exclude=myRoute2
 ----
 
+[summary="customEventClass restricts Custom events to instances of a given event class",summary-hash=f5198f47]
 === Custom Event Class Filter
 
 The `customEventClass` option allows filtering by a specific custom event class.
@@ -231,11 +243,13 @@ that are instances of the specified class.
 event:Custom?customEventClass=com.example.MyCustomEvent
 ----
 
+[summary="Headers set on the event exchanges, constants in CamelEventConstants: common, route, exchange, failure, sent, sending, redelivery, step",summary-hash=b434f7db]
 == Message Headers
 
 The following headers are set on exchanges created by this component.
 Header constants are defined in `org.apache.camel.component.camelevent.CamelEventConstants`.
 
+[summary="CamelEventType, the event type name, and CamelEventTimestamp, milliseconds since epoch",summary-hash=82877d49]
 === Common Headers
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -245,6 +259,7 @@ Header constants are defined in `org.apache.camel.component.camelevent.CamelEven
 | CamelEventTimestamp | Long | The event timestamp in milliseconds since epoch (if available)
 |===
 
+[summary="CamelEventRouteId, the route ID of a route event",summary-hash=525a8a9f]
 === Route Event Headers
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -253,6 +268,7 @@ Header constants are defined in `org.apache.camel.component.camelevent.CamelEven
 | CamelEventRouteId | String | The route ID
 |===
 
+[summary="CamelEventExchangeId, CamelEventRouteId of the from route, and CamelEventEndpointUri, the from endpoint URI",summary-hash=bfed5aed]
 === Exchange Event Headers
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -263,6 +279,7 @@ Header constants are defined in `org.apache.camel.component.camelevent.CamelEven
 | CamelEventEndpointUri | String | The from endpoint URI of the exchange
 |===
 
+[summary="CamelEventException, the exception message of ExchangeFailed, RouteRestartingFailure, ServiceStartupFailure and other failure events",summary-hash=8b24ff2c]
 === Failure Event Headers
 
 Set on any failure event (`ExchangeFailed`, `RouteRestartingFailure`, `ServiceStartupFailure`, etc.):
@@ -273,6 +290,7 @@ Set on any failure event (`ExchangeFailed`, `RouteRestartingFailure`, `ServiceSt
 | CamelEventException | String | The exception message from `FailureEvent.getCause()`
 |===
 
+[summary="ExchangeSent adds CamelEventEndpointUri, the endpoint the exchange was sent to, and CamelEventDuration in milliseconds",summary-hash=12e2d849]
 === ExchangeSent Event Headers
 
 In addition to the common exchange event headers, `ExchangeSent` events include:
@@ -284,6 +302,7 @@ In addition to the common exchange event headers, `ExchangeSent` events include:
 | CamelEventDuration | Long | The time taken in milliseconds
 |===
 
+[summary="ExchangeSending sets CamelEventEndpointUri to the endpoint the exchange is being sent to",summary-hash=e5caf17e]
 === ExchangeSending Event Headers
 
 In addition to the common exchange event headers, `ExchangeSending` events include:
@@ -294,6 +313,7 @@ In addition to the common exchange event headers, `ExchangeSending` events inclu
 | CamelEventEndpointUri | String | The endpoint URI the exchange is being sent to (overrides the from endpoint URI)
 |===
 
+[summary="CamelEventRedeliveryAttempt, the redelivery attempt number",summary-hash=7221f788]
 === ExchangeRedelivery Event Headers
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -302,6 +322,7 @@ In addition to the common exchange event headers, `ExchangeSending` events inclu
 | CamelEventRedeliveryAttempt | Integer | The redelivery attempt number
 |===
 
+[summary="CamelEventStepId, the step ID of a step event",summary-hash=2f653033]
 === Step Event Headers
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -310,11 +331,13 @@ In addition to the common exchange event headers, `ExchangeSending` events inclu
 | CamelEventStepId | String | The step ID
 |===
 
+[summary="The body is the CamelEvent object, to cast to the specific event sub-interface for details",summary-hash=fb2364c6]
 == Message Body
 
 The message body contains the `CamelEvent` object, which can be cast to the specific event
 sub-interface for additional details.
 
+[summary="Route started and stopped, Route* wildcard, include and exclude, ExchangeFailed errors, ExchangeSent latency, customEventClass; Java, XML, YAML",summary-hash=1c1cc118]
 == Examples
 
 Subscribe to route started and stopped events:
@@ -568,6 +591,7 @@ YAML::
 ----
 ====
 
+[summary="Events run on the event notifier thread by default; async=true hands them to a thread pool, asyncPoolSize (default 10); Java, XML, YAML",summary-hash=63997a57]
 == Async Processing
 
 By default, events are processed synchronously on the event notifier thread.
@@ -633,6 +657,7 @@ YAML::
 ----
 ====
 
+[summary="Bounded queue asyncQueueSize (default 1000); backpressurePolicy Block, Drop or Fail with IllegalStateException; bridgeErrorHandler",summary-hash=28dd2d92]
 === Backpressure
 
 When async processing is enabled, events are placed into a bounded blocking queue
@@ -705,6 +730,7 @@ YAML::
 ----
 ====
 
+[summary="batchSize and batchTimeout (default 1000ms) dispatch a List of CamelEvent per exchange; the CamelEventBatchSize header; Java, XML, YAML",summary-hash=0c79ff4a]
 == Event Batching
 
 For high-throughput scenarios, events can be collected into batches and dispatched as a single
@@ -774,6 +800,7 @@ YAML::
 ----
 ====
 
+[summary="An event-monitor.yaml with route and exchange event routes and a timer route, started with camel run",summary-hash=0bc9691c]
 == JBang Quick Start
 
 You can quickly try the Event component using xref:manual::camel-jbang.adoc[Camel CLI].
@@ -816,6 +843,7 @@ Then run it:
 camel run event-monitor.yaml
 ----
 
+[summary="Events are local to one CamelContext; forward them with a route to Kafka, JMS, AMQP or NATS to share across instances",summary-hash=1a9383df]
 == Distributed Events
 
 The Event component captures events within a single CamelContext (JVM). To propagate events across

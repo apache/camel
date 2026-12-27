@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The alibaba-sls:operation URI form; the tables of component options, endpoint options and headers",summary-hash=b521f1df]
 == URI format
 
 [source]
@@ -42,8 +43,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Operations putLogs, getLogs and listLogStores, and producer examples for each in Java and YAML",summary-hash=e3b0c442]
 == Usage
 
+[summary="The three producer operations: putLogs writes a log group, getLogs queries logs, listLogStores lists log stores of a project",summary-hash=67d0260f]
 === Operations
 
 The component supports the following operations:
@@ -52,6 +55,7 @@ The component supports the following operations:
 * `getLogs` - query logs from a log store (producer)
 * `listLogStores` - list log stores in a project (producer)
 
+[summary="putLogs needs a LogGroup or PutLogsRequest body, built by a bean; getLogs with CamelAlibabaSlsQuery, From and To headers; Java and YAML",summary-hash=cf6e3649]
 === Producer examples
 
 Put logs, where the message body must be a `LogGroup` or a `PutLogsRequest` of the SLS SDK: any other body, such as text, fails.
@@ -195,6 +199,7 @@ YAML::
 ----
 ====
 
+[summary="Points to the unit tests of the camel-alibaba-sls module for more examples",summary-hash=680156f9]
 == Examples
 
 For more examples, see the unit tests in the `camel-alibaba-sls` module.

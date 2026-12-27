@@ -26,6 +26,7 @@ can send messages as one-way (`InOnly`) or use request/reply messaging (`InOut`)
 
 TIP: See the related xref:requestReply-eip.adoc[Request Reply] message.
 
+[summary="exchangePattern=InOnly on an endpoint URI: sets the pattern on a consumer, only for that send on a producer; Java, XML, YAML",summary-hash=ec47ec84]
 == Using endpoint URI
 
 If you are using a component which defaults to `InOut` you can override
@@ -79,6 +80,7 @@ YAML::
 ----
 ====
 
+[summary="InOnly is a contract with the producer endpoint only; EIPs ignore it; JMS, SEDA, AMQP fire-and-forget, Direct still waits",summary-hash=ed2df719]
 == How It Works
 
 The `InOnly` exchange pattern is a contract between the route and the component endpoint.
@@ -97,6 +99,7 @@ Synchronous components such as xref:ROOT:direct-component.adoc[Direct] always pr
 in the same thread and call stack, so the pattern has no practical effect on the dispatch
 behavior — the caller still waits for the called route to complete.
 
+[summary="setExchangePattern(ExchangePattern.InOnly) changes the pattern from that point on, and back to InOut later; Java, XML, YAML",summary-hash=3cd1985b]
 == Using `setExchangePattern` EIP
 
 You can specify the
@@ -197,6 +200,7 @@ NOTE: Using `setExchangePattern` to change the xref:manual::exchange-pattern.ado
 is often only used in special use-cases where you must
 force to be using either `InOnly` or `InOut` mode when using components that support both modes (such as messaging components like ActiveMQ, JMS, RabbitMQ etc.)
 
+[summary="The JMS consumer picks InOut when JMSReplyTo is present; the JMS producer follows the exchange pattern",summary-hash=8cb9006f]
 == JMS component and InOnly vs. InOut
 
 When consuming messages from xref:ROOT:jms-component.adoc[JMS] a Request Reply is
@@ -207,6 +211,7 @@ Likewise, the JMS producer will check the current xref:manual::exchange-pattern.
 on the xref:manual::exchange.adoc[Exchange] to know whether to use `InOnly` or `InOut` mode (i.e., one-way vs. request/reply messaging)
 
 
+[summary="Message interface implementations per technology, such as JmsMessage; getters and setters for message id, body and headers",summary-hash=56fa4d44]
 == Other Implementation Details
 
 There are concrete classes that implement the `Message` interface for each Camel-supported communications technology. For example, the `JmsMessage` class provides a JMS-specific implementation of the `Message` interface. The public API of the `Message` interface provides getters and setters methods to access the _message id_, _body_ and individual _header_ fields of a message.

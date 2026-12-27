@@ -25,6 +25,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The producer has no operations, it only sends to the Hazelcast queue; route in Java, XML and YAML",summary-hash=20cf1d2c]
 == SEDA producer – to(“hazelcast-seda:foo”)
 
 The SEDA producer provides no operations. You only send data to the
@@ -63,6 +64,7 @@ YAML::
 ----
 ====
 
+[summary="The consumer has no operations, it only takes from the Hazelcast queue; route in Java, XML and YAML",summary-hash=22868094]
 == SEDA consumer – from(“hazelcast-seda:foo”)
 
 The SEDA consumer provides no operations. You only retrieve data from
@@ -101,6 +103,7 @@ YAML::
 ----
 ====
 
+[summary="transferExchange=true on producer and consumer keeps headers and exchange properties of simple types; by default only the body; YAML",summary-hash=38764e98]
 == Transferring the whole exchange
 
 By default only the message body goes on the queue. With `transferExchange=true` the producer puts the whole exchange

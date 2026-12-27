@@ -8,11 +8,13 @@ Exchange is complete. The callback API is defined in
 `org.apache.camel.spi.SynchronizationRouteAware` that have callbacks for
 route events.
 
+[summary="Get the org.apache.camel.spi.UnitOfWork of an exchange with Exchange.getUnitOfWork()",summary-hash=f546b13d]
 == UnitOfWork API
 
 You can get hold of the `org.apache.camel.spi.UnitOfWork` from
 `org.apache.camel.Exchange` with the method `getUnitOfWork()`.
 
+[summary="Features of the OnCompletion EIP: global or route scope, trigger, onWhen, mode, parallelProcessing; sync or async, before or after consumer",summary-hash=f73f4c3a]
 == OnCompletion DSL
 
 The OnCompletion EIP supports the following features:
@@ -32,6 +34,7 @@ allows to modify the exchange before the consumer writes back any
 response to the callee. You can use this to for example add customer
 headers, or send to a log to log the response message, etc.
 
+[summary="AfterConsumer mode runs on a copy of the exchange, synchronously after completion; BeforeConsumer; parallelProcessing or executorService",summary-hash=6261a2bd]
 === onCompletion with route scope
 
 The OnCompletion EIP allows you to add custom routes/processors when
@@ -43,6 +46,7 @@ after it is complete. In `BeforeConsumer` mode, it runs before the consumer writ
 To run it in a separate thread, concurrently with the original thread, set `parallelProcessing`
 or `executorService` (see <<Using onCompletion with or without thread pool>>).
 
+[summary="Route scoped onCompletion disables context scoped ones; onCompleteOnly and onFailureOnly; Exchange.ON_COMPLETION; Java, XML, YAML",summary-hash=02c61e29]
 === Multiple onCompletions
 
 You may define multiple onCompletions at both context and route level.
@@ -200,6 +204,7 @@ You can identify if the Exchange is an
 OnCompletion Exchange as Camel will add the
 property `Exchange.ON_COMPLETION` with a boolean value of `true`.
 
+[summary="Global onCompletion applies per RouteBuilder, YAML file or camelContext, not in XML DSL; route configuration for all routes; Java, XML, YAML",summary-hash=1e28a723]
 === onCompletion with global level
 
 This works just like the route level except from the fact that they are
@@ -272,6 +277,7 @@ IMPORTANT: If an `onCompletion` is defined in a route, it overrides *all* global
 scoped, and thus it is only the route scoped that is used. The globally
 scoped are not in use.
 
+[summary="onWhen predicate so onCompletion only triggers when the body contains Hello; examples in Java, XML and YAML",summary-hash=385abb07]
 === Using onCompletion with onWhen predicate
 
 As other DSL in Camel you can attach a predicate to
@@ -346,6 +352,7 @@ YAML::
 ----
 ====
 
+[summary="parallelProcessing=true or executorService to run onCompletion in a thread pool; examples in Java, XML and YAML",summary-hash=9f7adcbe]
 == Using onCompletion with or without thread pool
 
 To use a thread pool then either set a `executorService` or set
@@ -427,6 +434,7 @@ to be used, using the `executorService` option
 ----
 ====
 
+[summary="AfterConsumer (default, after the file is moved) and BeforeConsumer to change the reply; modeBeforeConsumer adds a header; Java, XML, YAML",summary-hash=791b57ee]
 === OnCompletion consumer modes
 
 OnCompletion supports two modes that affect the route consumer:

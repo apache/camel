@@ -3,6 +3,7 @@
 
 xref:ROOT:azure-storage-blob-component.adoc[Back to Azure Storage Blob Component]
 
+[summary="Consuming a blob into the file component, writing it directly with fileDir, and batch consuming a whole container; Java, XML and YAML",summary-hash=693f8d75]
 == Consumer Examples
 
 To consume a blob into a file using the file component, this can be done like this:
@@ -123,6 +124,7 @@ YAML::
 ----
 ====
 
+[summary="maxMessagesPerPoll (0 unlimited), page-by-page listing with continuation token, maxResultsPerPage, batch prefetch and CamelBatchSize",summary-hash=bb3def52]
 === Limiting the Number of Blobs per Poll
 
 The consumer supports the `maxMessagesPerPoll` option to limit how many blobs are retrieved in one polling cycle:
@@ -159,6 +161,7 @@ The consumer lists blobs page by page and retains unprocessed names from the cur
 
 NOTE: The consumer prepares the complete batch before routing its first exchange. This bounded prefetch preserves the exact Camel `CamelBatchSize`, `CamelBatchIndex` and `CamelBatchComplete` properties. It is not strict just-in-time retrieval immediately before each route invocation.
 
+[summary="deleteAfterRead=true deletes only on commit; default false re-reads blobs each poll; Idempotent Consumer on CamelAzureStorageBlobBlobName",summary-hash=167b2205]
 === Delete After Read
 
 The consumer supports automatic deletion of blobs after they have been successfully processed. This is useful when you want to ensure that blobs are only processed once.
@@ -209,6 +212,7 @@ NOTE: When `deleteAfterRead` is set to `false` (the default), the same blobs wil
 
 NOTE: A blob is not retrieved again while the exchange of a previous poll is still processing it, for example when the route continues asynchronously (such as `to("seda:...")`). It is retrieved again by a later poll once that exchange is done, unless it was deleted or moved. A blob that was deleted (for example by another consumer) between the listing and its download is skipped.
 
+[summary="moveAfterRead with destinationContainer, destinationBlobPrefix, destinationBlobSuffix, removePrefixOnMove; copy then delete after commit",summary-hash=e5c75a9d]
 === Move After Read
 
 The consumer can move blobs to a different container after successful processing. This is useful for archiving processed blobs or implementing a processing pipeline across containers.

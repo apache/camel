@@ -48,6 +48,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The google-mail://endpoint-prefix/endpoint form; options tables; Camel-prefixed headers override API params, strip them with removeHeaders",summary-hash=ff12a76b]
 == URI Format
 
 The GoogleMail Component uses the following URI format:
@@ -74,6 +75,7 @@ of the Google API are never set on the request from options or headers: the clie
 with the credential of the endpoint.
 ====
 
+[summary="google-mail:update-message-labels builds a ModifyMessageRequest, resolving label names to ids; uses the component credentials, not endpoint ones",summary-hash=bd47168e]
 == Data Type Transformer: update-message-labels
 
 The `google-mail:update-message-labels` data type transformer builds a `ModifyMessageRequest` from exchange variables, resolving label names to Gmail label IDs automatically.
@@ -82,6 +84,7 @@ This is useful for modifying Gmail message labels (categorizing, archiving, star
 
 The transformer calls the Gmail API with the credentials configured on the `google-mail` component (for example `camel.component.google-mail.clientId`, `clientSecret` and `refreshToken`, or `serviceAccountKey` and `delegate`). Credentials set only on an endpoint URI do not apply to the transformer.
 
+[summary="addLabels and removeLabels variables, comma separated or a List; at least one required; system labels like INBOX, UNREAD and custom labels resolved",summary-hash=535d4fad]
 === Exchange Variables
 
 [cols="1,1,3"]
@@ -101,6 +104,7 @@ At least one of the two variables must be set.
 
 Both system labels (INBOX, UNREAD, STARRED, SPAM, TRASH, IMPORTANT, etc.) and custom user-defined labels are resolved via the Gmail labels/list API.
 
+[summary="messages/modify with inBody=modifyMessageRequest and CamelGoogleMailId from google-mail-stream; add Work, remove INBOX,UNREAD; Java, YAML, XML",summary-hash=4c00192b]
 === Examples
 
 The `messages/modify` method takes the `ModifyMessageRequest` from the body with `inBody=modifyMessageRequest`,
@@ -159,6 +163,7 @@ XML::
 </route>
 ----
 ====
+[summary="google-mail:draft turns a String body into a Gmail Draft from mail headers that google-mail-stream sets, or that you set by hand",summary-hash=35e0e50c]
 == Data Type Transformer: draft
 
 The `google-mail:draft` transformer converts a String body into a Gmail `Draft` using mail headers from the exchange.
@@ -166,6 +171,7 @@ The `google-mail:draft` transformer converts a String body into a Gmail `Draft` 
 It works with `google-mail-stream`, which sets headers like `threadId`, `messageId`, `from`, `to`, `cc`, `bcc`, and `subject` automatically when consuming messages.
 You can also set these headers manually to create drafts from scratch.
 
+[summary="Optional CamelGoogleMailStream headers read: ThreadId, MessageId (In-Reply-To), From, To, Cc, Bcc, Subject",summary-hash=0eb69b67]
 === Headers
 
 The transformer reads the following headers:
@@ -205,6 +211,7 @@ The transformer reads the following headers:
 
 All headers are optional.
 
+[summary="String body, text/plain by default, set Exchange.CONTENT_TYPE to text/html; builds a Base64 URL-safe RFC 2822 MIME message; reply threading",summary-hash=b3b3e07e]
 === Message Body
 
 The message body is a `String` with the email content (plain text or HTML).
@@ -217,6 +224,7 @@ The transformer:
 * Sets `In-Reply-To` and `References` headers when `messageId` is present
 * Associates the draft with the correct thread when `threadId` is present
 
+[summary="drafts/create with inBody=content: a draft reply to a received message and a new draft from headers; Java, YAML and XML",summary-hash=25d83af3]
 === Examples
 
 [tabs]
@@ -321,6 +329,7 @@ XML::
 ====
 
 
+[summary="Points to the Gmail API reference for the endpoints and options",summary-hash=74916f6c]
 == More Information
 
 For more information on the endpoints and options see API documentation

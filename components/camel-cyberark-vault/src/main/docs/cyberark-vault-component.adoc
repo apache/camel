@@ -19,6 +19,7 @@ Prerequisites
 You must have access to a CyberArk Conjur instance and have the necessary credentials
 (username/password, API key, or auth token) to access it.
 
+[summary="cyberark-vault:label URI with the Conjur variable ID; secretId option and CamelCyberArkVaultSecretId header override it; options and headers tables",summary-hash=791e2ab3]
 == URI Format
 
 ----
@@ -41,6 +42,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Username/password, API key or authToken; startup fails without credentials or conjurClient; re-authenticate and retry once on HTTP 401",summary-hash=8ce09f22]
 === Authentication Methods
 
 The component supports multiple authentication methods with CyberArk Conjur:
@@ -57,6 +59,7 @@ again with the API key or the password, and retries the call once. A pre-authent
 call fails with the 401 response, and a new token has to be configured. The `authToken` takes precedence: when it is
 set, the component uses only that token, also when a `username` with an `apiKey` or a `password` is set as well.
 
+[summary="CAMEL_VAULT_CYBERARK_URL, ACCOUNT, USERNAME, PASSWORD or API_KEY env vars, or camel.vault.cyberark.* properties",summary-hash=41a101f0]
 === Using CyberArk Conjur Vault Property Function
 
 To use this function, you'll need to provide credentials to CyberArk Conjur Service as environment variables:
@@ -101,6 +104,7 @@ camel.vault.cyberark.username=host/myapp
 camel.vault.cyberark.apiKey=3ahx8dy3...
 ----
 
+[summary="getSecret (default) and createSecret, set as URI parameter or CamelCyberArkVaultOperation header",summary-hash=fcd94fc9]
 === Operations
 
 The component supports the following operations:
@@ -110,8 +114,10 @@ The component supports the following operations:
 
 You can specify the operation either as a URI parameter or via a message header (`CamelCyberArkVaultOperation`).
 
+[summary="Examples of property placeholders, JSON field lookup, getSecret and createSecret in Java, XML and YAML",summary-hash=e3b0c442]
 === Examples
 
+[summary="cyberark: property placeholder for a secret, with a default value after a colon; Java, XML and YAML",summary-hash=d4c1c1fa]
 ==== Property Placeholders
 
 At this point, you can access secrets using property placeholders in your routes:
@@ -198,6 +204,7 @@ YAML::
 ----
 ====
 
+[summary="Extract a field of a JSON secret with the cyberark:secret#field placeholder; Java, XML and YAML",summary-hash=49576783]
 ==== Retrieve JSON Field from Secret
 
 If your secret contains JSON data, you can extract specific fields:
@@ -249,6 +256,7 @@ YAML::
 ----
 ====
 
+[summary="getSecret with secretId URI parameter, CamelCyberArkVaultSecretId header, CamelCyberArkVaultSecretVersion; warning on header-chosen secret IDs",summary-hash=a0e4a9fe]
 ==== Retrieve a Secret (getSecret)
 
 You can retrieve a secret using the component endpoint:
@@ -406,6 +414,7 @@ YAML::
 ----
 ====
 
+[summary="createSecret with value in the body or CamelCyberArkVaultSecretValue header, dynamic secret ID; Java, XML, YAML; header risk note",summary-hash=60ffd559]
 ==== Create or Update a Secret (createSecret)
 
 To create or update a secret, use the createSecret operation with the secret value in the message body or header:
@@ -582,6 +591,7 @@ YAML::
 NOTE: When the secret ID comes from a message header, whoever sends the message chooses which secret is written.
 Check the value in the route before the `cyberark-vault` endpoint, or map it from a fixed set of secret IDs.
 
+[summary="JVM trust store by default; certificatePath with PEM or DER file, classpath: or file: prefix; verifySsl=false; endpoint options and prod profile",summary-hash=cf90928e]
 === SSL Certificate Verification
 
 By default, the certificate and the host name of the CyberArk Conjur server are verified with the default trust store
@@ -617,10 +627,12 @@ The `camel.vault.cyberark` properties configure the CyberArk Conjur Vault Proper
 `certificatePath` and `verifySsl` options, which do not apply when the endpoint has a `conjurClient`. The security
 policy (for example `camel.main.profile=prod`) reports `verifySsl` set to `false` as an insecure SSL setting.
 
+[summary="Set up a Conjur instance and policies for the secrets: Docker quickstart and policy loading",summary-hash=204f5b68]
 === Setting Up CyberArk Conjur for Testing
 
 Before you can use the component or run integration tests, you need to set up a CyberArk Conjur instance and configure policies to define which secrets (variables) are available.
 
+[summary="Conjur Quickstart with docker compose: data key, start, conjurctl account create; default URL, account, admin user and API key",summary-hash=25e8e9df]
 ==== Step 1: Start Conjur with Docker
 
 The easiest way to get started is using the official https://github.com/cyberark/conjur-quickstart[Conjur Quickstart]:
@@ -653,6 +665,7 @@ Default connection details:
 - **Username**: `admin`
 - **API Key**: See admin_data
 
+[summary="Variables must be defined in a policy: script that writes the policy file, conjur init, login and conjur policy load",summary-hash=97ff9140]
 ==== Step 2: Load Conjur Policy
 
 CyberArk Conjur requires you to define variables in a **policy file** before you can set their values. Here's how to create and load a policy:
@@ -710,16 +723,19 @@ rm test-secrets.yaml
 
 Save as `load-policy.sh`, make it executable (`chmod +x load-policy.sh`), update the API_KEY, and run it.
 
+[summary="Integration tests need a running Conjur and are disabled unless system properties are set",summary-hash=2567fa8e]
 === Running Integration Tests
 
 The component includes integration tests that require a running CyberArk Conjur instance. The tests are **disabled by default** and only run when specific system properties are provided.
 
+[summary="Running Conjur instance, loaded policy variables and valid URL, account, username and API key",summary-hash=1f2485f7]
 ==== Prerequisites
 
 1. A running CyberArk Conjur instance (see "Setting Up CyberArk Conjur for Testing" above)
 2. Conjur policies loaded with the required variables (see Step 2 above)
 3. Valid Conjur credentials (URL, account, username, API key)
 
+[summary="camel.cyberark.url, camel.cyberark.account, camel.cyberark.username and camel.cyberark.apiKey",summary-hash=cbce43f1]
 ==== Required System Properties
 
 The integration tests require these system properties:
@@ -729,6 +745,7 @@ The integration tests require these system properties:
 - `camel.cyberark.username` - Admin username (e.g., `admin`)
 - `camel.cyberark.apiKey` - Admin API key
 
+[summary="mvn clean verify in components/camel-cyberark-vault with the camel.cyberark.* system properties",summary-hash=b631fc3d]
 ==== Running All Integration Tests
 
 [source,bash]
@@ -744,6 +761,7 @@ mvn clean verify \
 
 Replace `YOUR_API_KEY_HERE` with the actual API key from your Conjur instance.
 
+[summary="-Dit.test=CyberArkVaultPropertiesSourceIT or CyberArkVaultProducerIT with the camel.cyberark.* properties",summary-hash=6d0662a4]
 ==== Running Specific Test Classes
 
 [source,bash]

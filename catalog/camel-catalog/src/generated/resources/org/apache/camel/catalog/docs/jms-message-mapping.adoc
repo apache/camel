@@ -3,6 +3,7 @@
 
 xref:ROOT:jms-component.adoc[Back to JMS Component]
 
+[summary="Body types to TextMessage, MapMessage, ObjectMessage (objectMessageEnabled), BytesMessage and back; MessageFormatException, streamMessageTypeEnabled",summary-hash=0e4222f2]
 == Message Mapping between JMS and Camel
 
 Camel automatically maps messages between `jakarta.jms.Message` and
@@ -71,6 +72,7 @@ following body type:
 |`jakarta.jms.StreamMessage` |`java.io.InputStream`
 |=============================================
 
+[summary="mapJmsMessage=false passes the jakarta.jms.Message through; forward as received with forceSendOriginalMessage=true; includeSentJMSMessageID",summary-hash=995a7d36]
 == Disabling auto-mapping of JMS messages
 
 You can use the `mapJmsMessage` option to disable the auto-mapping
@@ -126,6 +128,7 @@ header fields that the send method sets, such as `JMSDestination` and `JMSExpira
 `includeSentJMSMessageID=true` on the producer, the `JMSMessageID` header of the exchange is the ID of the message that
 was sent (only for `InOnly` messages).
 
+[summary="messageConverter option with a Spring MessageConverter for sending or consuming, in Java, XML and YAML",summary-hash=3a5b11ed]
 == Using a custom MessageConverter
 
 You can use the `messageConverter` option to do the mapping yourself in
@@ -172,6 +175,7 @@ YAML::
 You can also use a custom message converter when consuming from a JMS
 destination.
 
+[summary="jmsMessageType option (e.g. Text) forces the JMS message type; per message with the CamelJmsMessageType header and JmsMessageType enum",summary-hash=c95afdee]
 == Controlling the mapping strategy selected
 
 You can use the `jmsMessageType` option on the endpoint URL to force a
@@ -227,6 +231,7 @@ from("file://inbox/order").setHeader("CamelJmsMessageType", JmsMessageType.Text)
 The possible values are defined in the `enum` class,
 `org.apache.camel.jms.JmsMessageType`.
 
+[summary="Header key rules for JMSX, JMS_ vendor and JMS keys; _DOT_ and _HYPHEN_ replacement, jmsKeyFormatStrategy; allowed value types, dropped headers",summary-hash=98bf998e]
 == Message format when sending
 
 The exchange sent over the JMS wire must conform to the
@@ -269,6 +274,7 @@ at *DEBUG* level if it drops a given header value. For example:
   - Ignoring non primitive header: order of class: org.apache.camel.component.jms.issues.DummyOrder with value: DummyOrder{orderId=333, itemId=4444, quantity=2}
 ----
 
+[summary="JMS_vendor_ headers such as JMS_IBM_Character_Set sent as properties; refused ones logged; byte[] values need allowAdditionalHeaders",summary-hash=10796beb]
 === Vendor-specific properties
 
 The JMS specification keeps the `JMS_<vendor>_` prefix for the properties of a JMS provider, such as
@@ -284,6 +290,7 @@ message descriptor field `JMS_IBM_MQMD_MsgId`, unless the `allowAdditionalHeader
 `WMQ_MQMD_WRITE_ENABLED` property set to `true`, see
 xref:ROOT:jms-component.adoc#_setting_jms_provider_options_on_the_destination[Setting JMS provider options on the destination].
 
+[summary="Headers set on receive (JMSCorrelationID, JMSReplyTo, JMSXGroupID...); JMSXDeliveryCount to stop retries; body read before close in pollEnrich",summary-hash=69db2aee]
 == Message format when receiving
 
 Camel adds the following JMS properties to the In message headers when
@@ -335,6 +342,7 @@ The body is not read at receive time with `mapJmsMessage=false` (the body is the
 `StreamMessage` (the body is an `InputStream` that reads the message when it is used), and with a custom
 `jmsOperations` that is not a `CamelJmsTemplate` (the message is read after the session is closed, as before).
 
+[summary="Header names as Java identifiers for selectors, _DOT_ and _HYPHEN_; ClassicJmsHeaderFilterStrategy vs default JmsHeaderFilterStrategy",summary-hash=f7478f2f]
 == Message Header Mapping
 
 When using message headers, the JMS specification states that header
@@ -357,6 +365,7 @@ Camel comes with two implementations of `HeaderFilterStrategy`:
 - `org.apache.camel.component.jms.ClassicJmsHeaderFilterStrategy` - classic strategy used until Camel 4.8.
 - `org.apache.camel.component.jms.JmsHeaderFilterStrategy` - newer default strategy from Camel 4.9 onwards.
 
+[summary="Strategy of Camel 4.8 and older that sends Camel internal headers such as CamelFileName over JMS to another Camel",summary-hash=58418824]
 === ClassicJmsHeaderFilterStrategy
 
 A classic strategy for mapping header names is used in Camel 4.8 or older.
@@ -368,6 +377,7 @@ This is not desirable always, and therefore we changed default from Camel 4.9 on
 
 NOTE: You can always configure a custom `HeaderFilterStrategy` to remove all `Camel...` headers in Camel 4.8 or older.
 
+[summary="Default from Camel 4.9: removes Camel headers and only allows explicit user headers",summary-hash=bbfe8875]
 === JmsHeaderFilterStrategy
 
 The new default strategy from Camel 4.9 onwards behaves similar to other components, where `Camel...`

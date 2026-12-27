@@ -25,8 +25,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer operations listBuilds, listBuildsByLabels, getBuild and how the namespace and label headers are used",summary-hash=e3b0c442]
 == Usage
 
+[summary="listBuilds, listBuildsByLabels, getBuild; namespace from CamelKubernetesNamespaceName or the namespace option; CamelKubernetesBuildsLabels",summary-hash=409e5ffb]
 === Supported producer operation
 
 - `listBuilds`
@@ -37,8 +39,10 @@ The operations use the namespace of the `CamelKubernetesNamespaceName` header, o
 Without a namespace, `listBuilds` and `listBuildsByLabels` list the builds of all namespaces; `getBuild` requires one.
 `listBuildsByLabels` requires the `CamelKubernetesBuildsLabels` header.
 
+[summary="Producer examples of listing OpenShift builds, all or by labels",summary-hash=e3b0c442]
 == Examples
 
+[summary="listBuilds route in Java, XML and YAML; listBuildsByLabels in Java with a Map in the CamelKubernetesBuildsLabels header",summary-hash=4aa2110f]
 === Openshift Builds Producer Examples
 
 - `listBuilds`: this operation lists the builds on an Openshift cluster

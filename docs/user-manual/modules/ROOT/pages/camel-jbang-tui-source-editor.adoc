@@ -5,6 +5,7 @@ the Camel catalog: it checks your routes as you type, completes endpoint options
 cursor is on, and shows what each line of a running integration is doing. It works the same for YAML, Java and XML
 routes.
 
+[summary="Feature list: live run data, running as saved, problems as you type, quick fixes, fix with AI, completion, navigation, diff, Kamelets, Citrus",summary-hash=36e02478]
 == Top Features
 
 * <<_live_run_data,*Live run data*>> -- the exchanges and failures of each line of the running integration, next to
@@ -28,6 +29,7 @@ routes.
 * <<_citrus_tests,*Citrus tests*>> -- *Tab* completes the actions and keys of a Citrus test, its functions and
   validation matchers, with their documentation.
 
+[summary="File list and source panels, Enter to view, F4 to edit; Ctrl+R: replace URI, extract to property, extract step to a direct: route; Ctrl+S, F5",summary-hash=1073ea33]
 == Browsing and Editing
 
 The left panel lists the files of the integration's project, and the right panel shows the selected file with syntax
@@ -42,6 +44,7 @@ place), and extract a step to a new route file, called with `direct:` (YAML and 
 
 image::jbang/camel-tui-source-xml-refactor.png[Ctrl+R on a log step of an XML route: extract it to a new file or its message to a property]
 
+[summary="Column after line numbers with exchanges, failures and mean time per line of the running integration, as a heat map; works for YAML, Java and XML",summary-hash=e8c3458a]
 == Live Run Data
 
 While the integration runs, a column after the line numbers shows what the processors on each line do: the exchanges
@@ -57,6 +60,7 @@ In the example the timer fired 227 times; the `filter` let 137 of those through 
 The column keeps its width, so the code does not move as the numbers grow. It works for YAML, Java and XML routes, as
 `camel run` records the source line of every processor.
 
+[summary="Body types at line end with message history; warning for mixed kinds or formats such as String xml or csv; Kamelet in data type and transformer",summary-hash=768db0fa]
 === Body Types
 
 With the message history on, such as with `camel run --dev`, the body types each step has been reached with go at the
@@ -87,6 +91,7 @@ The live run data and the body types are of the version of the file the integrat
 file as saved (see <<_running_as_saved,Running as Saved>>), the numbers are dimmed and the body types are left out, as
 the lines of the version that runs may be others.
 
+[summary="Bottom border: running as saved, reloading, not running yet, reload failed, routes stopped; compare with route-structure and get route --checksum",summary-hash=079edb70]
 == Running as Saved
 
 The bottom border of the source says whether the integration runs the routes of the file as it is saved:
@@ -107,6 +112,7 @@ it, such as creating its beans. Edits not saved yet are not part of it: the titl
 To compare a file with the running routes one by one, `camel cmd route-structure <file>` gives the checksum of each
 route of the file, and `camel get route --checksum` the checksum of each running route.
 
+[summary="Checks options, Simple, to vs toD, YAML body types; errors and notes, F9; notes for unconsumed direct or seda endpoints and deprecated options",summary-hash=d0f1d320]
 == Problems as You Type
 
 The editor checks your routes while you type: endpoint URIs and their options against the Camel catalog, Simple
@@ -143,6 +149,7 @@ gives, such as `the option forceWrites of file is deprecated`, in YAML, Java and
 
 image::jbang/camel-tui-source-problems.png[A misspelled seda option marked while typing]
 
+[summary="YAML, XML and .properties files with problems are not saved, Java and Citrus files are; Validate on Save or camel.tui.validateOnSave=false",summary-hash=aacdda45]
 === Saving
 
 When you save, the file is checked first. A YAML, XML or `.properties` file with problems is not saved, and the
@@ -155,6 +162,7 @@ everything a Java route computes at runtime.
 
 The checks can be turned off in the Settings (*F2* > Settings > *Validate on Save*, or `camel.tui.validateOnSave=false`).
 
+[summary="Shift+F9 fixes option typos, enum values, to that should be toD, placeholder syntax, Simple function names, unused Kamelet dependencies",summary-hash=754876ca]
 == Quick Fixes
 
 Many problems say how to fix them: an option typo (`siz` instead of `size`), an enum value a letter off, a `to` that
@@ -166,6 +174,7 @@ image::jbang/camel-tui-source-quick-fix.png[Shift+F9 fixed the option typo]
 
 The same fixes are part of the result of the `camel_validate_source` MCP tool, so an AI agent can apply them too.
 
+[summary="Shift+F8 asks the AI with the source around the line, also for runtime failures; confirm with d diff, Enter or Esc; /write live; Ollama",summary-hash=b2ca9060]
 == Fix with AI
 
 When a problem has no quick fix, *Shift+F8* asks the AI. The file is saved as it is, and the AI panel opens with the
@@ -202,6 +211,7 @@ editor; see xref:camel-jbang-tui-ai-agents.adoc#_watching_the_ai_edit_live_mode[
 The AI panel works with a hosted provider or with a local model through Ollama; see
 xref:camel-jbang-tui-ai.adoc#_choosing_an_ai_provider[Choosing an AI provider].
 
+[summary="Tab completion: endpoint URIs and options, kamelet: and API paths, Java DSL chains, XML elements, YAML, Simple functions, application.properties",summary-hash=ab937e7a]
 == Completion
 
 In edit mode, *Tab* completes what the cursor is on. Type to filter the list (an exact or prefix match comes first),
@@ -259,6 +269,7 @@ image::jbang/camel-tui-source-java-completion.png["After a split in a Java route
 
 image::jbang/camel-tui-source-java-argument-completion.png["In the argument of a filter, Tab lists the methods of the header builder"]
 
+[summary="Tab on operation: or type: in YAML semantic.evaluation suggests operations of the declared expert; needs a running integration, else placeholders only",summary-hash=ddb47765]
 === Semantic evaluation operations
 
 In YAML `semantic.evaluation` declarations, *Tab* on `operation:` or `type:` suggests the operations declared by
@@ -275,6 +286,7 @@ unavailable or the expert cannot be resolved, completion offers property placeho
 expert's validation or inference methods. An unreadable semantic declaration must be corrected before its expert
 can be identified.
 
+[summary="Completion limits: Java chains in variables, lambdas, own builders, Spring XML wrappers, Simple names from the file only; use an ACP coding agent",summary-hash=e6115da0]
 === Known limitations
 
 *Tab* completion is light assistance for smaller, hand-written edits. It reads the line you are on and the text above
@@ -299,6 +311,7 @@ xref:camel-jbang-tui-ai.adoc[the AI panel] to ask about and change your routes f
 xref:camel-jbang-tui-ai-agents.adoc#_using_a_coding_agent_acp[using a coding agent] to work in the TUI with any coding
 agent that speaks the Agent Client Protocol (ACP); Claude Code, Codex and opencode are some known to work.
 
+[summary="Docs of the cursor line: endpoint options, EIP, language; placeholder values, bean declaration jump link, Simple functions, XML attributes",summary-hash=ba5a3252]
 == Quick Documentation
 
 The panel at the bottom shows the documentation of the line the cursor is on, from the Camel catalog: the component
@@ -333,6 +346,7 @@ keeps the documentation of its endpoint.
 
 image::jbang/camel-tui-source-xml-quick-doc.png[The documentation of the loggingLevel attribute the cursor is on]
 
+[summary="Jump links to routes and callers; g go to route, bean jumps, u usages, Ctrl+G go to node, Ctrl+T route tree, / search; YAML cursor path",summary-hash=dd3e592a]
 == Navigation
 
 * *Jump links* -- a line that sends to another route, such as `to("seda:shipping")`, shows `↵ shipping`. Press *Enter*
@@ -362,6 +376,7 @@ In a YAML route, the title shows where the cursor is in the route, such as `rout
 
 image::jbang/camel-tui-source-change-markers.png["The path of the cursor in the route, and the changed lines"]
 
+[summary="Changed lines have green line numbers; F7 shows the unsaved changes as a diff, F7 or Esc returns to the editor",summary-hash=4b551ab6]
 == Changes and Diff
 
 The line numbers of the lines you changed since the file was opened are green (see the picture above), so you see at a
@@ -370,6 +385,7 @@ returns to the editor.
 
 image::jbang/camel-tui-source-diff.png[F7 shows the unsaved changes]
 
+[summary="Space shows a route in YAML, Java or XML, p for plain mode; F12 Convert to YAML, XML or Java writes a new file and notes what did not carry over",summary-hash=0afefd72]
 == YAML, Java and XML
 
 When you open the source of a route from the Diagram or Route tab (*c*), *Space* shows that route in YAML, Java or
@@ -390,6 +406,7 @@ something it cannot say (a lambda processor, a predicate built in Java code) is 
 
 image::jbang/camel-tui-source-convert.png["An XML route converted to YAML, with the note of what did not carry over"]
 
+[summary="Kamelet checks: spec.definition, from kamelet:source, property typos and required ones on kamelet: endpoints, unused dependencies; Tab properties",summary-hash=24c1b41f]
 == Kamelets
 
 A Kamelet file (`name.kamelet.yaml`) in the project opens and edits like a route file, with syntax highlighting and the
@@ -414,6 +431,7 @@ image::jbang/camel-tui-source-kamelet-completion.png[Tab under the parameters of
 The template of a Kamelet is a route of the project: *g* lists it under the name of the Kamelet, a route's
 `to: kamelet:name` has a jump link to it, and the `from` of the template links back to the routes that use it.
 
+[summary="Citrus test YAML: Tab for keys, actions, citrus: functions and @ matchers; quick docs with module; camel validate checks; Shift+F8; camel edit",summary-hash=596bf514]
 == Citrus Tests
 
 A xref:camel-jbang-test.adoc[Citrus test] (`test/name.citrus.it.yaml`) is YAML, but not a route: it opens with the test
@@ -436,8 +454,10 @@ image::jbang/camel-tui-source-citrus-function-completion.png[Tab after citrus: l
 
 The same completion works in `camel edit` on a Citrus test.
 
+[summary="Key tables of the Source tab for viewing mode and for editing mode",summary-hash=e3b0c442]
 == Keyboard Shortcuts
 
+[summary="Viewing keys: Enter, Tab, F12 file actions, Space cycle format, / h n N search, w wrap, p plain, g, Ctrl+G, Ctrl+T, u, F9, Shift+F8, F4 edit",summary-hash=128879fa]
 === Viewing
 
 [cols="2,5",options="header"]
@@ -467,6 +487,7 @@ the text
 | *F4* | Enter edit mode (in the file list: open the file in edit mode)
 |===
 
+[summary="Editing keys: Tab, undo and redo, Alt+Up/Down, Ctrl+D, Ctrl+K, Ctrl+/ comment, Ctrl+R refactor, F9, Shift+F9, Shift+F8, F7, Ctrl+S, F5, Esc",summary-hash=0882ac7a]
 === Editing
 
 [cols="2,5",options="header"]

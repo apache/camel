@@ -27,6 +27,7 @@ image::threading-model-thread-hand-off.svg["The consumer thread runs the route u
 NOTE: After a Split or a Multicast with `parallelProcessing`, the route goes on in a thread of its pool, not in the
 thread that called it. The reactive executor that runs the steps of a route has no threads of its own.
 
+[summary="Default profile: poolSize 10, maxPoolSize 20, maxQueueSize 1000, keepAliveTime 60, rejectedPolicy CallerRuns; how pools grow; inheritance",summary-hash=e06d2de6]
 == Thread pool profiles
 
 By default, when a thread pool is to be created by Camel, then the pool configuration
@@ -64,6 +65,7 @@ from the default profile. Which means that any option you do not
 explicit define will fallback and use the option from the default
 profile.
 
+[summary="Change the default profile with getDefaultThreadPoolProfile in Java, or camel.threadpool.pool-size and max-pool-size properties",summary-hash=8ebf23d8]
 === Configuring default thread pool profile
 
 You can configure the default thread pool profile as shown:
@@ -92,6 +94,7 @@ camel.threadpool.max-pool-size = 5
 ----
 ====
 
+[summary="Register a profile with ThreadPoolProfileBuilder or camel.threadpool.config[id], use it as executorService on Multicast; lookup order",summary-hash=3305cb4e]
 === Using thread pool profiles
 
 Suppose you want to use a custom thread pool profile for a Multicast EIP
@@ -156,6 +159,7 @@ so the profile is used as base settings for creating a new `ExecutorService` whi
 handed back to the xref:components:eips:multicast-eip.adoc[Multicast] EIP to use in the
 Camel route.
 
+[summary="Build an ExecutorService with ThreadPoolBuilder or the Spring XML threadPool tag; unset options fall back to the default profile",summary-hash=a2c91ad9]
 == Creating custom thread pools
 
 You can also create a Java thread pool (`ExecutorService`), with the `ThreadPoolBuilder` in Java or the
@@ -175,6 +179,7 @@ from("direct:start")
     .end();
 ----
 
+[summary="A profile is a recipe for creating many ExecutorService pools with the same settings; a thread pool is the concrete ExecutorService",summary-hash=219d1085]
 == What is the difference between thread-pool and thread-pool-profile?
 
 A thread pool profile is a recipe for creating 1 or more actual thread pools (ie `ExecutorService`).
@@ -182,6 +187,7 @@ A thread pool is a concrete `ExecutorService` object.
 
 The purpose is to use profiles to make it easy to create many thread pools using the same settings.
 
+[summary="setThreadNamePattern on ExecutorServiceManager or camel.main.thread-name-pattern; placeholders #camelId#, #counter#, #name#, #longName#",summary-hash=2e39f217]
 == Customizing thread names
 
 On the `ExecutorServiceManager` you can
@@ -227,6 +233,7 @@ camel.main.thread-name-pattern = Riding the thread #counter#
 ====
 
 
+[summary="Pools close with the CamelContext; shutdownGraceful with 10000 ms timeout then shutdownNow; shutdown, awaitTermination; progress logs",summary-hash=caccc2b4]
 == Shutting down thread pools
 
 All thread pools created by Camel will be properly shutdown when
@@ -262,18 +269,21 @@ thread pool is as follows:
 |awaitTermination |To wait graceful for the termination of a thread pool (e.g. to wait for its tasks to complete). Will wait until all tasks are completed or timed out.
 |===
 
+[summary="Camel-created thread pools appear under the threadpools tree in JMX; needs camel-management",summary-hash=8a1c42b7]
 == JMX Management
 
 All the thread pools that Camel creates are managed, and thus you can see them in JMX under the `threadpools` tree.
 
 NOTE: This requires to enabled JMX by including `camel-management` JAR in the classpath.
 
+[summary="Components should create their thread pools through CamelContext.getExecutorServiceManager",summary-hash=a556e992]
 == Component developers
 
 If you develop your own Camel component and are in need of a thread pool,
 then it is advised to use the `ExecutorServiceManager` (from `CamelContext.getExecutorServiceManager()`)
 to create the thread pool you need.
 
+[summary="Implement ThreadPoolFactory; picked up as a single registry bean in Camel Main, Spring Boot, Spring XML, or setThreadPoolFactory",summary-hash=afdc569f]
 === Custom thread pool provider
 
 To hook in your own thread pool provider, implement the `org.apache.camel.spi.ThreadPoolFactory` interface.
@@ -281,6 +291,7 @@ Camel Main, Spring Boot and Spring XML use a `ThreadPoolFactory` bean from the x
 when there is exactly one. You can also set it with `setThreadPoolFactory` on the `ExecutorServiceManager`.
 
 [[rejected-policy]]
+[summary="rejectedPolicy CallerRuns (default), Abort with RejectedExecutionException, or Block; shut down pools fail Threads and Wire Tap exchanges",summary-hash=4c8d353f]
 == Rejected Policy
 
 The `rejectedPolicy` option controls what happens when a thread pool cannot accept a new task
@@ -309,6 +320,7 @@ With platform threads, these policies apply when the `ThreadPoolExecutor` work q
 the same policies apply when the concurrency semaphore has no available permits (see <<virtual-threads>>).
 
 [[virtual-threads]]
+[summary="camel.main.virtualThreadsEnabled or -Dcamel.threads.virtual.enabled=true; when platform threads are still used, such as non-daemon",summary-hash=058bca9e]
 == Virtual Threads
 
 The default `ThreadPoolFactory` can build `ExecutorService` and `ScheduledExecutorService` that
@@ -322,6 +334,7 @@ thread factory is configured to create non-daemon threads since virtual threads 
 `ExecutorService` or `ScheduledExecutorService` to build cannot have more than one thread or finally when `corePoolSize`
 is set to zero and `maxQueueSize` is set to a value less or equal to `0`.
 
+[summary="Positive maxQueueSize is a semaphore concurrency cap; poolSize unused; keepAliveTime is the permit timeout; nested submits run at once",summary-hash=c55efec8]
 === Bounded Concurrency with Virtual Threads
 
 When `maxQueueSize` is set to a positive value, Camel wraps the virtual thread executor with a semaphore-based

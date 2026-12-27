@@ -12,18 +12,21 @@ NOTE: The `delayer` option of a route or the `CamelContext` is not the Delay EIP
 It is a debugging aid that sleeps before each step of the route.
 See xref:manual::delay-interceptor.adoc[Delayer].
 
+[summary="The table of options of the Delay EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Delay EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Delay 1000 ms, a random delay with simple, a delay computed by a bean method, in Java, XML and YAML; closing the delay block with end()",summary-hash=90e3c805]
 == Example
 
 The example below will delay all messages received on *seda:b* 1 second before sending them to *mock:result*.
@@ -194,6 +197,7 @@ public class SomeBean {
 }
 ----
 
+[summary="asyncDelayed=true by default on a ScheduledExecutorService; syncDelayed() blocks; JMS asyncConsumer; transacted exchanges delay synchronously",summary-hash=5ac1131e]
 == Asynchronous delaying
 
 The Delayer uses non-blocking asynchronous delaying by default (`asyncDelayed=true`).

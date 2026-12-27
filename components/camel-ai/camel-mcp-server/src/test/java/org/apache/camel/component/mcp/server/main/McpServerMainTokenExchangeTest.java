@@ -173,7 +173,7 @@ class McpServerMainTokenExchangeTest {
     private McpSchema.CallToolResult callTool(String token) {
         McpSyncClient client = McpClient.sync(
                 HttpClientStreamableHttpTransport.builder("http://localhost:" + mcpPort.getPort())
-                        .httpRequestCustomizer((builder, method, uri, body, context) -> builder
+                        .addHttpRequestCustomizer((builder, method, uri, body, context) -> builder
                                 .header("Authorization", "Bearer " + token))
                         .build())
                 .requestTimeout(Duration.ofSeconds(30))
@@ -181,7 +181,7 @@ class McpServerMainTokenExchangeTest {
                 .build();
         try {
             client.initialize();
-            return client.callTool(new McpSchema.CallToolRequest("my_sessions", Map.of()));
+            return client.callTool(McpSchema.CallToolRequest.builder("my_sessions").arguments(Map.of()).build());
         } finally {
             client.closeGracefully();
         }

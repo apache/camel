@@ -20,6 +20,7 @@ were lost, with a verdict.
 Chaos is for development only. It stays off with profile `prod`, and does nothing without a rule.
 ====
 
+[summary="camel run --chaos or --dep camel:chaos with any runtime, Spring Boot and Quarkus (camel-quarkus-chaos), plain Main and tests via camel.chaos.enabled",summary-hash=919a50ce]
 == Getting it
 
 * `camel run`: add the dependency with `--chaos` (or `--dep camel:chaos`), with any runtime. `camel run` uses profile
@@ -39,6 +40,7 @@ component, so `camel.chaos.enabled=true` in the application properties switches 
 options are camel-main options; camel-main and Camel Spring Boot check `camel.chaos.rules` and `camel.chaos.scenario`
 against the security policy (see below).
 
+[summary="On with profile dev or camel.chaos.enabled=true, never with prod; WARN when the JAR is missing; insecure:dev check of rules and scenario",summary-hash=31ddba88]
 == Switching it on
 
 With the `camel-chaos` JAR on the classpath, chaos is switched on with profile `dev` (the default of `camel run`), or
@@ -61,6 +63,7 @@ start. Without a profile they are allowed with a WARN (as with `camel run --runt
 this check does not run, chaos stays off with profile `prod` anyway. Rules set from Java
 (`chaosConfig().withRules(...)`) are not checked either, as for every `insecure:dev` option.
 
+[summary="Table of camel.chaos.* options: enabled, seed, rules, maxDuration, scenario, reportOnShutdown, reportFile; ChaosManager Java API",summary-hash=94391038]
 == Options
 
 The options are read from the properties component, and are camel-main options (`ChaosConfigurationProperties`).
@@ -117,6 +120,7 @@ List<String> loaded = chaos.loadScenario("outage.chaos", Files.readString(Path.o
 `addRules` adds rules separated by `;`, as in `camel.chaos.rules`, all of them or none when one is not valid, so they
 are in place at the same time. `checkRule` says what a rule matches nothing of in the context now, see below.
 
+[summary="camel cmd chaos-add, chaos-change, chaos-remove, chaos-clear --reset, chaos-load, --dry-run, camel get chaos; match-nothing warnings",summary-hash=c670fcd1]
 == Control while it runs
 
 With the Camel CLI, against a running integration (`myapp` is its name or pid):
@@ -197,6 +201,7 @@ switched on in the integration (see <<_switching_it_on,Switching it on>>): they 
 The `chaos` developer console (`/q/dev/chaos` with `camel run --console`) shows the same rules and report, as text or
 JSON. It only reads: a rule cannot be added, changed or removed over HTTP.
 
+[summary="camel cmd chaos-suggest: rules per route with expectations and feed hints, combined faults, ChaosManager.suggest() JSON, replayFiles",summary-hash=4997b498]
 === What to try
 
 Where to start with a route you did not write? `camel cmd chaos-suggest` asks the running integration, and it suggests
@@ -308,6 +313,7 @@ route sends to has them too, with `replayRoute`, the file route to replay for it
 rules to add together. The chaos screen of the Camel TUI lists the suggestions (key `w`), where Enter types the rule
 in to change or add (the rules of two faults at once separated by `;`).
 
+[summary="The tried per route part of the report: fault kinds (errors, slow, lost, corrupt, duplicate, consumer, lifecycle, dlq), outcomes, notTried",summary-hash=30ba3278]
 === What has been tried
 
 When is a route done? The report says per route which kinds of fault were tried, how it went, and which kinds the
@@ -342,6 +348,7 @@ In JSON the report has `tried`: per `route` its `kinds` (`kind`, `rules`, `fired
 (`tried`): `camel cmd chaos-suggest` ends its line with `- tried`, and the what to try list of the Camel TUI (key `w`)
 shows both.
 
+[summary="camel run --stub=remote with chaos, camel trace --save recordings as feeds, rules matching stubs, stubbedConsumer and kept messages",summary-hash=b7676237]
 === With stubs
 
 `camel run --stub=remote` serves the remote components with the stub component, a queue in memory, so the integration
@@ -379,6 +386,7 @@ them. The stub does not read the message again, though, so the report says per r
 (`stubbedConsumer` in the JSON, `refunds (stub of kafka)` in `camel get chaos --report`, and `refunds (stub)` on the
 chaos screen of the Camel TUI): a kept message is then not lost, though nothing reads it again while the stub runs.
 
+[summary="camel_runtime_chaos_* MCP tools (list, report, suggest, check, add, change, remove, clear, load), destructiveHint, camel ask",summary-hash=efec6be2]
 === From an AI agent (MCP)
 
 The Camel MCP server (`camel mcp`, see xref:manual::camel-jbang-mcp.adoc[Camel MCP server]) has the same operations
@@ -399,6 +407,7 @@ adds or changes a rule, or loads a scenario. The development MCP tools that `cam
 serves over HTTP have only the list and the report (not the check either: the integration parses the rule, and
 `exception=` loads a class; nor what to try or a scenario).
 
+[summary="Time-boxed agent exploration: budget, deadline, baseline counts, explore-start, explore-finish, startExploration, journal in the report",summary-hash=62d460f7]
 === An exploration
 
 An agent that tries chaos rules on the integration by itself, for a time it was given, runs an exploration. camel-chaos
@@ -430,6 +439,7 @@ $ camel get chaos --report
     baseline (before the first rule): orders 30 completed, 0 failed
 ----
 
+[summary="Experiments: hypothesis and expect rules, verdicts FAIL, PASS, PENDING, INCONCLUSIVE, feedRoute, loose bounds, summary, chaos-experiment",summary-hash=11125f35]
 ==== Experiments
 
 The agent tries one thing at a time as an experiment: a hypothesis, such as "an order never fails when payment answers
@@ -533,6 +543,7 @@ reports what held and what broke (the MCP prompt `camel_chaos_explore` is the sa
 `test/chaos/reports` (the markdown ends its journal with the summary, and the JSON has it in `exploration.summary`),
 and each experiment that failed as a scenario in `test/chaos`, to replay it.
 
+[summary=".chaos files in test/chaos: one rule per line, comments, seed=, phases by from and until, camel run --chaos=file, chaos-load, TUI save",summary-hash=0faab90a]
 == Scenarios
 
 A scenario is the rules of an experiment in a file of the project, so it can be run again, shared and kept with the
@@ -601,6 +612,7 @@ expectation and the `camel run --chaos=<file> --max-seconds=<seconds>` command, 
 folder that runs with `camel run`. The test has the seed, and the rule with `draw=<its id>`, so it fails the same
 messages as the rule did (see <<_time_and_the_seed,Time and the seed>>).
 
+[summary="The one-line rule grammar: targets, faults, at, in, when, rate, from, until, expect, draw; how endpoint=, component=, route= and step= patterns match",summary-hash=67692b0b]
 == Rules
 
 A rule is one line: the target, the fault and its parameters as `name=value`, then `at`, `in`, `when`, `rate`,
@@ -646,6 +658,7 @@ the endpoint URI `netty-http://http://inventory/stock`, and a camel-netty-http c
 matched with `netty-http` in front too. A `route=` pattern is matched against the route id, and a `step=` pattern against the id of the step
 (`to1`, or the id set with `id("enrich")`).
 
+[summary="in=route id narrows endpoint=, component= and step= rules to the sends, steps and polls of matching routes; checked before rate",summary-hash=06e82622]
 === The sends and steps of a route
 
 `in=` narrows the target of a rule to the routes whose id it matches, for the sends, steps and polls that you know by
@@ -666,6 +679,7 @@ rule is about its route already, and `stall` and `lifecycle` act on the route of
 When no route matches `in=`, or the target matches no send, poll or step inside those routes, adding the rule warns,
 with what is there.
 
+[summary="when= Simple predicate checked before rate, stream caching for body conditions; also rule ids and versions, from=+30s, rate=burst",summary-hash=afab0b5e]
 === A condition on the message
 
 `when=` fires a rule only for the messages that meet a condition, written in the
@@ -707,6 +721,7 @@ time counts from its start, so `from=+30s until=1m` fires from 30 s to 1 m 30 s 
 counted from its start, and at none in between: outage windows, instead of the even spread of `rate=0.17`. The burst
 must be shorter than its period, and the period at most `camel.chaos.maxDuration`.
 
+[summary="Table of targets and their hooks (send, reply, dlq, poll, entry, step) with the faults each offers; hooks in the report; rule order",summary-hash=014dfe0e]
 === Targets and hooks
 
 Each target has hooks, and each hook offers some of the faults. A rule fires at every hook of its target that offers
@@ -754,6 +769,7 @@ that does not poll on a schedule (Kafka, JMS), fires 0 times, as the report show
 When several rules match the same send, poll, message or step, they are asked in the order they were added, and the
 first that fires decides the fault.
 
+[summary="Table of faults: error (exception, after, status per HTTP component), delay ranges, drop, duplicate, corrupt modes, lifecycle, stall",summary-hash=4b552cd6]
 === Faults
 
 [cols="1,2,4"]
@@ -844,6 +860,7 @@ route. See <<_route_lifecycle_faults,Route lifecycle faults>>.
 |Short for `lifecycle action=suspend duration=<time>`.
 |===
 
+[summary="Per hook: send inside the error handler, reply after success, dlq, poll around the poll strategy, entry, step hook; hook ordering",summary-hash=17d49eb8]
 === Where the faults are raised
 
 [cols="1,4"]
@@ -914,6 +931,7 @@ send and step asks every hook. The hooks of chaos have the lowest order (`Ordere
 and run innermost, right next to the producer or the processor: a hook that observes the sends or steps sees the
 faults of chaos as failures of the producer or the step.
 
+[summary="stall and lifecycle action=suspend, stop, remove with duration, repeat, every; comeback rules, supervising route controller, JSON states",summary-hash=66e590cb]
 == Route lifecycle faults
 
 `stall` and `lifecycle` act on a route, not on its messages: `route=poller stall duration=20s` suspends route
@@ -992,6 +1010,7 @@ round), `backIn` while the route is down, `endedEarly` when the rule was removed
 `reason` when it did not go as planned. `camel get chaos --json` and the
 `chaos` dev console give the same object.
 
+[summary="service= stall (docker pause) and lifecycle action=stop for camel infra run containers; service-down and service-hang suggestions",summary-hash=2907e5cc]
 == Faults on a camel infra service
 
 The faults above happen inside the integration. A broker or a database can also go away for real, and what then
@@ -1041,6 +1060,7 @@ rule while the service is down brings it back at once. Unlike a route, a service
 when the context stops while the service is down, chaos brings it back before it stops, instead of leaving it down. A JVM that is killed (`kill -9`) cannot do so: then `docker unpause`
 or `docker start` the container (`docker ps -a` lists it), or `camel infra restart` the service.
 
+[summary="ChaosManager.report() toText and toJson: rule states, per-route completed, failed, failedKeptByConsumer, handled, redeliveries; verdict",summary-hash=a75bd950]
 == The report
 
 `ChaosManager.report()` gives the report, as plain text (`toText()`) for a person and as JSON (`toJson()`) for a tool,
@@ -1091,6 +1111,7 @@ with a pending expectation as not decided yet. An expectation is cancelled when 
 when the context stops first (also when the context is started again): the messages may still arrive, so it is
 neither met nor unmet, and it does not keep the report from being final.
 
+[summary="expect=route:kind op count with kinds completed, handled, failed, redeliveries and ops >=, <=, =; example orders:handled<=0",summary-hash=120f8362]
 === Expectations on the error handler
 
 An exchange that the dead letter channel handled counts as completed, so `expect=orders:100` is met while every
@@ -1131,6 +1152,7 @@ give their reason only.
 In JSON an expectation has its `kind`, `op`, `count` and the `value` counted so far (and `completed`, the same value, for
 an expectation of completed exchanges).
 
+[summary="meanTime and maxTime expectations, orders->shipping:lost<=0 between two routes, duplicates; how times and losses are counted, within past until",summary-hash=b56b6acc]
 === Expectations on time and loss
 
 The delay faults slow a route down, and the question is whether the route stays fast enough: an expectation on time
@@ -1180,6 +1202,7 @@ most 0 expected (rule r2): 1 lost`. In JSON these expectations have their `spec`
 the `value` in milliseconds for a time, the `toRoute` of a loss, and the `samples` (the exchanges of the time, or the
 ones completed in the first route).
 
+[summary="payment:duplicates<=0 with the duplicate fault: message keys from the body or key=, CamelDuplicateMessage from an idempotent consumer, counting passes",summary-hash=fe26357f]
 ==== Duplicates
 
 A rule with the `duplicate` fault sends a message twice, as a sender or a broker that delivers it again. Whether that
@@ -1208,6 +1231,7 @@ key, such as `2 duplicates processed (41 completed in payment)`.
 
 The route statistics of Camel have no percentiles, so there is no `p99` yet.
 
+[summary="The description field of each rule, printed by chaos-add and chaos-change; table of example rules and their plain-word text",summary-hash=3776a35c]
 === A rule in plain words
 
 Each rule of the list and the report has its `description`: what it does, to which share of what, with the
@@ -1253,6 +1277,7 @@ seconds
 
 The words are for a person; a tool reads the rule itself (`rule`) and its fields.
 
+[summary="Observed rate, last fired, faults per second, effect on exchanges (recovered, handled, failed), recent faults, CamelChaosRule property, JSON fields",summary-hash=8544f6f0]
 === The live state of the rules
 
 While the rules run, the report tells how each one is doing, and what its faults do:
@@ -1299,6 +1324,7 @@ has no rate. The report has `recentFaults`, each with `timestamp`, `ago`, `rule`
 `error status 503` or `delay 2s`), `hook` (none for a lifecycle rule), `route`, `endpoint` or `step`, and `exchangeId`
 (none at a poll). `ChaosManager.reset()` (`chaos-clear --reset`) clears the recent faults too.
 
+[summary="Verdict as exit code of camel run --chaos=file --max-seconds, no verdict without expect=, --chaos-report JSON file, foreground runs only",summary-hash=44f7ca6c]
 == Chaos in a pipeline
 
 A run with chaos ends with the verdict of the report as its exit code, so a scenario can gate a build:
@@ -1324,6 +1350,7 @@ added.
 This is for runs in the foreground, with the default runtime or `--runtime=main`; a run in the background has no exit
 code to give.
 
+[summary="TimeSource and virtual time in camel-test-dst, ChaosLifecycleDstTest example, what the seed fixes with several threads, draw= keys per rule",summary-hash=51596177]
 == Time and the seed
 
 The `delay` fault (and an `error` with `after=`) waits through `TimeSource` of camel-util, and the start and the end
@@ -1352,6 +1379,7 @@ test, draws other choices there (it is the first rule, `r1`). `draw=<id>` names 
 draw=r2` with the same seed fails the same messages as rule `r2` did. The test that the Camel TUI makes of a rule (key
 `t`) writes it.
 
+[summary="Regression test with CamelTestSupport and ChaosAssertions: assertVerdict, assertExpectationMet, assertFired, awaitFinalReport; Java example",summary-hash=b45e33b3]
 == Chaos in a test
 
 A finding of a chaos session becomes a regression test: the same rules, the same seed, and assertions on the report.
@@ -1399,6 +1427,7 @@ with `ChaosManager.get(context).addRule(...)`. With `camel-test-main-junit6`, se
 configuration. In a deterministic simulation test (see <<_time_and_the_seed,Time and the seed>>), the times of the
 rules run in virtual time, and the report is read with `ChaosManager.report()` when the simulation is done.
 
+[summary="chaos-model.json in the JAR and CamelCatalog.chaosModelJSon(): targets, hooks, faults, parameters, expectation kinds, recipes with placeholders",summary-hash=814a825b]
 == The model of the rules
 
 The rules are also described as data, for the tools that help to write them (a form in a terminal UI, an AI that turns
@@ -1436,6 +1465,7 @@ not to use it, and what to watch while it runs, such as:
 The model is made from the tables of the parser, so it says what the parser accepts; a tool still adds a rule through
 `ChaosManager` or the CLI connector, which check it as for any other rule.
 
+[summary="Ended rules, at most 100 rules and report history, 2000 characters per rule, stall and lifecycle repeat at most 100",summary-hash=88017fe2]
 == Limits
 
 * A rule that ended stays in the rules (and the report) as `ended`. The hooks skip it at once, and the next change

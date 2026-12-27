@@ -22,6 +22,7 @@ Below is a list of some of the template engines that are provided by Camel:
 
 TIP: To see a wider list try Camel CLI to execute: `camel catalog component --filter=transform` from the CLI.
 
+[summary="Velocity and Mustache for text such as emails; Freemarker, MVEL, Thymeleaf for conditional logic and XML or HTML; JTE is fast; Route Templates",summary-hash=67c3dcce]
 == Which template engine to choose
 
 Velocity is a mature template engine. It can be used for text generation, such as emails.

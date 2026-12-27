@@ -13,6 +13,7 @@ Other books, posts and reference guides may use the terms In/Out and In/Only for
 
 You can also implement support for xref:components:eips:event-message.adoc[Event Messages] with Apache Camel, using the InOnly xref:exchange-pattern.adoc[pattern]. These are often called "fire and forget" (i.e., like sending a JMS message but not waiting for any response).
 
+[summary="InOut is the default, also for void methods; @InOnly on an interface method makes it a one-way call; Java example",summary-hash=424f1b72]
 == Specifying InOnly and InOut methods
 
 InOut is the default, also for a `void` method. Use the `@InOnly` annotation to make a method one-way. For instance:
@@ -34,6 +35,7 @@ The above code shows three methods on an interface:
 * the first two use the default InOut mechanism
 * the third one, `someInOnlyMethod` uses the `@InOnly` annotation to specify it as being a one-way method call.
 
+[summary="@InOnly on an interface sets the pattern of all its methods; Camel detects annotations on base classes and interfaces",summary-hash=b47afb86]
 == Class level annotations
 
 You can also use class level annotations to default all methods in an
@@ -59,6 +61,7 @@ public class MyFoo implements Foo {
 
 In this case, the methods inherited from Foo would all be `@InOnly`.
 
+[summary="@InOut on one method overrides a class level @InOnly for that method only; Java example",summary-hash=d9ef6f4c]
 === Overriding a class level annotation
 
 You can override a class level annotation on specific methods. Suppose you have a class or interface with many `@InOnly` methods, but you want to annotate just one or two methods as `@InOut`.
@@ -78,6 +81,7 @@ public interface Foo {
 
 In the above `Foo` interface only the `someInOutMethod` will be `@InOut`, and all the others will be `@InOnly`.
 
+[summary="Meta-annotate your own annotation, such as @MyAsyncService, with @Pattern(ExchangePattern.InOnly) to set the exchange pattern",summary-hash=6dc41587]
 == Using your own annotations for exchange patterns
 
 You might want to create your own annotations to represent a group of

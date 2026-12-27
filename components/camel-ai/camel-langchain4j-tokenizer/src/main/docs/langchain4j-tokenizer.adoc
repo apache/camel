@@ -37,8 +37,10 @@ for this component:
 </dependency>
 ----
 
+[summary="Using the Tokenizer EIP: the chunking DSL, splitters by paragraph to character, and the OpenAI, Azure and Qwen tokenizers",summary-hash=e3b0c442]
 == Usage
 
+[summary="Java tokenize(tokenizer().byParagraph().maxSegmentSize().maxOverlap().using(OPEN_AI)) gives an array of Strings to split",summary-hash=745b45a7]
 === Chunking DSL
 
 The tokenization process is done in route, using a DSL that handles the parameters of the tokenization:
@@ -66,6 +68,7 @@ The tokenization creates a composite message (i.e.: an array of Strings). This c
 using the xref:eips:split-eip.adoc[Split EIP] so that each text segment is separately to an endpoint. Alternatively, the
 contents of the composite message may be passed through a processor so that invalid data is filtered.
 
+[summary="tokenizer().byParagraph(), bySentence(), byWord(), byLine() and byCharacter()",summary-hash=70727fd0]
 === Supported Splitters
 
 The following type of splitters is supported:
@@ -76,6 +79,7 @@ The following type of splitters is supported:
 * By line: using the DSL `tokenizer().byLine()`
 * By character: using the DSL `tokenizer().byCharacter()`
 
+[summary="TokenizerType OPEN_AI, AZURE, QWEN with their LangChain4j dependencies; maxTokens with a model name to count tokens since 4.12",summary-hash=31262b28]
 === Supported Tokenizers
 
 The following tokenizers are supported:
@@ -145,6 +149,7 @@ from("direct:start")
 -------------------------------------------------------
 ====
 
+[summary="Replace with camel-langchain4j-chunker and chunk(chunker()...tokenCountEstimator, modelName); List result, Qwen needs a bean",summary-hash=9bb0116c]
 == Migrating to the Chunk EIP
 
 Replace the dependency `camel-langchain4j-tokenizer` with `camel-langchain4j-chunker`, and the Tokenizer EIP with the

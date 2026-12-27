@@ -33,6 +33,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Platform HTTP provider per runtime, OAuth Bearer token validation, reverse and path prefix proxies, contract-first unmatched requests, file uploads",summary-hash=e3b0c442]
 == Usage
 
 [summary="The HTTP server the routes run on: camel run starts it on port 8080, Camel Main needs camel.server.enabled=true",summary-hash=9c6af811]

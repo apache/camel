@@ -19,16 +19,19 @@ It reads and writes CSV text only. It does not read or write Excel workbooks
 dialect that Excel uses when it saves a sheet as CSV.
 
 
+[summary="The table of the CSV data format options, included from the catalog",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="The headers the CSV data format sets; see the producer-only CamelCsvHeaderRecord",summary-hash=4f760ba9]
 == Message Headers
 
 The following headers are supported by this component:
 
+[summary="CamelCsvHeaderRecord: the header record collected from the CSV when captureHeaderRecord is true",summary-hash=e8d20112]
 === Producer only
 
 [width="100%",cols="10%,90%",options="header",]
@@ -39,8 +42,10 @@ The following headers are supported by this component:
 
 |===
 
+[summary="Marshal and unmarshal examples: Maps, Lists, header lines, delimiters, useMaps, lazyLoad for large files",summary-hash=e3b0c442]
 == Examples
 
+[summary="Marshal a Java Map into one CSV line with marshal().csv(); Java, XML and YAML",summary-hash=629941b2]
 === Marshalling a Map to CSV
 
 The component allows you to marshal a Java Map (or any other message
@@ -105,6 +110,7 @@ then it will produce
 abc,123
 ----
 
+[summary="Unmarshal a CSV file into a List of Lists of String field values; Java, XML and YAML",summary-hash=da01e496]
 === Unmarshalling a CSV message into a Java List
 
 Unmarshalling will transform a CSV message into a Java List with CSV
@@ -177,6 +183,7 @@ for (List<String> line : data) {
 }
 ----
 
+[summary="Marshal a List of Map rows: columns from header or from the keys of the Maps, mixed record types, marshallerFactory, N squared growth",summary-hash=c50644f5]
 === Marshalling a List<Map> to CSV
 
 *Since Camel 2.1*
@@ -207,6 +214,7 @@ that each have keys of their own (such as sparse or pivoted data) gives
 about N²/2 fields for N rows; for such data, convert the rows to Lists, or
 set `header` to only the columns you need.
 
+[summary="headerFromMapKeys (since 4.24) writes the keys of the first Map as header line, e.g. JSON rows to CSV; Java, XML, YAML",summary-hash=2db6e48a]
 ==== Writing a header line from the keys of the first Map
 
 *Since Camel 4.24*
@@ -280,6 +288,7 @@ a key that only later rows have is not written. A body whose first row is not
 a Map (such as a List of Lists) gets no header line, and `skipHeaderRecord`
 leaves the header line out.
 
+[summary="header option writes a header line on every marshal; skipHeaderRecord when appending with fileExist=Append to write it once",summary-hash=a9ec9d07]
 ==== Writing a header line with `header`, and appending to a file
 
 When `header` is set, marshal writes its names as the first line, and then
@@ -324,6 +333,7 @@ id,name
 The check and the write are two steps, so use this when one exchange at a
 time writes to the file.
 
+[summary="A file consumer route that unmarshals CSV and passes the List of Lists to a bean method; Java, XML, YAML",summary-hash=c4ae47a3]
 === File Poller of CSV, then unmarshaling
 
 Given a bean which can handle the incoming data...
@@ -385,6 +395,7 @@ YAML::
 ----
 ====
 
+[summary="Marshal a Map with delimiter set to the pipe character; Java, XML and YAML",summary-hash=ffb59ec5]
 === Marshaling with a pipe as delimiter
 Considering the following body:
 
@@ -446,6 +457,7 @@ Then it will produce:
 abc|123
 ----
 
+[summary="captureHeaderRecord=true puts the header record of the CSV into the CamelCsvHeaderRecord message header",summary-hash=711eee0d]
 === Collecting header record
 
 You can instruct the CSV Data Format to collect the headers into
@@ -463,6 +475,7 @@ from("direct:start")
 ----
 
 
+[summary="skipHeaderRecord=true skips the header record on unmarshal; Java, XML and YAML",summary-hash=21fadcd0]
 === Skipping the header record while unmarshaling
 
 To skip the header record, set the `skipHeaderRecord` option:
@@ -512,6 +525,7 @@ YAML::
 ----
 ====
 
+[summary="Unmarshal CSV with delimiter set to the pipe character; Java, XML and YAML",summary-hash=331e3200]
 === Unmarshaling with a pipe as delimiter
 
 
@@ -561,6 +575,7 @@ YAML::
 
 ====
 
+[summary="useMaps and useOrderedMaps give each row as a Map of column names from header or the first line; Java, XML, YAML",summary-hash=81ceb38a]
 === Unmarshalling rows into Maps
 
 Set `useMaps` to get each row as a `Map` of the column names to the values,
@@ -636,6 +651,7 @@ YAML::
 The body after unmarshal is a `List<Map<String, String>>` with the rows
 `{id=1, item=apple, qty=3}` and `{id=2, item=pear, qty=5}`.
 
+[summary="Unmarshal into ordered Maps, change them in a Processor, marshal back with headerFromMapKeys",summary-hash=d55682c4]
 === Changing rows and writing them back
 
 To change the rows of a CSV file, unmarshal it into Maps, change the Maps, and
@@ -673,6 +689,7 @@ id,item,qty
 2,pear,10
 ----
 
+[summary="lazyLoad returns an Iterator that reads rows on demand; split with streaming, works with useMaps; Java, XML, YAML",summary-hash=4a67c0ef]
 === Reading large files
 
 By default, unmarshal reads all the rows into one `List`, so the whole file is
@@ -742,6 +759,7 @@ YAML::
 Each split message has one row as its body: a `Map` here, or a `List` of the
 values without `useMaps`.
 
+[summary="Maven dependency camel-csv for the CSV data format",summary-hash=20584e1c]
 == Dependencies
 
 To use CSV in your Camel routes, you need to add a dependency on

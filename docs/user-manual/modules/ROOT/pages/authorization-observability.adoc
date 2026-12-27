@@ -5,6 +5,7 @@ xref:next@components::spiffe-component.adoc[SPIFFE] components report each autho
 `AuthorizationDecisionEvent`. You can send these events to an audit log, or turn them into metrics, without changing
 how the authorization itself works.
 
+[summary="Register an EventNotifier for AuthorizationDecisionEvent before starting the CamelContext; no events without one; failing notifiers",summary-hash=735ecc04]
 == Listening to the events
 
 The events go through the usual Camel `EventNotifier` mechanism. Register a notifier before you start the
@@ -35,6 +36,7 @@ Good to know:
 * A notifier that fails does not change the authorization result, and does not keep the event from the other
   notifiers.
 
+[summary="AuthorizationDecisionEvent fields: engine (OPA_REST, OPA_WASM, OPENFGA, SPIFFE), operation, outcome, failure, duration, correlation, revision",summary-hash=c56be56c]
 == What an event records
 
 The event is the immutable class `org.apache.camel.support.security.AuthorizationDecisionEvent`, a `CamelEvent` of
@@ -74,6 +76,7 @@ type `Custom`. It records:
 IMPORTANT: The event never holds the `Exchange`, the credentials, the subject, the resource identifier, the full
 input or the text of an exception. It is safe to keep in an audit log.
 
+[summary="ALLOW, DENY, ERROR, UNAVAILABLE and FAILED_OPEN explained; batch outcome precedence and counts; operations that report no decision",summary-hash=f080a87b]
 === Outcomes
 
 [cols="1,3",options="header"]
@@ -109,6 +112,7 @@ The events change nothing else: the verdict headers, the failure handling and th
 and tuple maintenance operations do not report authorization decisions, and neither does fetching a local SVID, as
 it is not a decision about a peer.
 
+[summary="MicrometerAuthorizationEventNotifier from camel-micrometer: camel.authorization.duration, decisions and pool.wait meters; fixed enum labels; no spans",summary-hash=0bff5b8e]
 == Optional Micrometer metrics
 
 Add `camel-micrometer` and register its `MicrometerAuthorizationEventNotifier`. OPA, OpenFGA and SPIFFE do not need a
@@ -150,6 +154,7 @@ integration through a notifier.
 WARNING: Do not turn correlation ids, inputs or identities into metric labels: each distinct value creates a new
 metric series.
 
+[summary="SPIFFE mTLS identity, OPA policy and OpenFGA check in one route, mapping CamelSpiffePeerId to an OpenFGA user; Java, XML and YAML",summary-hash=d5a6bc81]
 == Compose verified identity with policy decisions
 
 The following example combines three engines: SPIFFE checks who the peer is, OPA decides whether the peer may call

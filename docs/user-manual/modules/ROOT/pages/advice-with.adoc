@@ -11,6 +11,7 @@ without editing it. With `adviceWith` you can:
 
 All these features are available from `AdviceWithRouteBuilder`, a specialized `RouteBuilder`.
 
+[summary="Builder methods: mockEndpoints, mockEndpointsAndSkip, replaceFromWith, weaveById, weaveByToUri, weaveByToString, weaveByType, weaveAddFirst/Last",summary-hash=fb83bb49]
 == AdviceWithRouteBuilder API
 
 The `AdviceWithRouteBuilder` extends the regular `RouteBuilder` with methods to _advise_ routes:
@@ -33,6 +34,7 @@ takes an `Endpoint`.
 |weaveAddLast() |Adds new nodes at the end of the route.
 |===
 
+[summary="Patterns match by exact id, wildcard (foo*) then regular expression, as in Intercept; match endpoint URIs by wildcard such as queue:foo?*",summary-hash=8a365ebd]
 === Pattern matching
 
 The patterns are matched with the same rules as in xref:components:eips:intercept.adoc[Intercept], in this order:
@@ -50,6 +52,7 @@ TIP: The order of the options in an endpoint URI may differ from what you expect
 rather than by its exact URI. For example, `mockEndpointsAndSkip("activemq:queue:foo?*")` matches the `foo` queue,
 whatever its options.
 
+[summary="Static AdviceWith.adviceWith by route id or index (null = first), lambda or AdviceWithRouteBuilder; adding routes or an error handler fails",summary-hash=023ae4b5]
 == Using AdviceWith
 
 Use the static `AdviceWith.adviceWith` method to advise a route. Select the route by its route id, or by its index
@@ -81,6 +84,7 @@ It cannot add new routes or an error handler: `adviceWith` then fails with an `I
 
 IMPORTANT: Tell Camel that the test uses advice before you advise the routes, as the next section shows.
 
+[summary="testConfiguration().withUseAdviceWith(true), @UseAdviceWith for Spring, @CamelMainTest advices; start the context after; advice cannot be undone",summary-hash=6bab755d]
 === Enabling advice during testing
 
 `adviceWith` replaces the route in the `CamelContext`. When the route is already running, Camel must:
@@ -159,6 +163,7 @@ test method a new `CamelContext` by default. The context is shared with `@TestIn
 Spring tests, where Spring caches the application context. There, advise the routes once, or use
 `@DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)`.
 
+[summary="Advised routes logged as XML at INFO, needs camel-xml-io or camel-xml-jaxb in test scope; pass false as third parameter to turn it off",summary-hash=6d50a7ae]
 === Logging the route before and after advice
 
 `adviceWith` logs each advised route as XML, before and after the advice, at INFO level.
@@ -186,6 +191,7 @@ AdviceWith.adviceWith(context, "myRoute", false, a ->
 );
 ----
 
+[summary="replaceFromWith(direct:start) swaps the from endpoint of a route for direct, seda or stub so a ProducerTemplate can send to it",summary-hash=abb1c6a5]
 === Replacing route endpoints
 
 Your routes may consume from databases, message brokers, cloud systems, or other external systems.
@@ -211,6 +217,7 @@ public void testReplaceFrom() throws Exception {
 This replaces the input endpoint (`from`) of the route with the id `myRoute` with a direct endpoint, so the test can
 send messages to the route with a `ProducerTemplate`.
 
+[summary="mockEndpoints logs mock:seda:camel URIs; context-wide, also ProducerTemplate and recipientList or toD URIs, never from; mockEndpointsAndSkip pitfall",summary-hash=81e3c7de]
 === Mocking endpoints
 
 When you advise routes with the `mockEndpoints` methods, Camel logs at startup which endpoints it advised and the URI
@@ -265,6 +272,7 @@ The route then never receives the message, so use a pattern that matches only th
 Replacing input endpoints and mocking endpoints is only the beginning. The next sections show how to change the
 route itself.
 
+[summary="The remove, replace, before and after actions on nodes picked by weaveBy methods, and the example route with a node of id bar",summary-hash=228af5de]
 === Using weave to amend routes
 
 The `weaveBy...` methods select nodes of the route, and these methods say what to do with them:
@@ -291,6 +299,7 @@ from("direct:start")
 
 Let's go over the four methods, and see how to use them in unit tests.
 
+[summary="weaveById(bar).replace() swaps the to(mock:bar) node for a multicast to mock:a and mock:b",summary-hash=4e07eae1]
 ==== Replace
 
 ._Java-only: weaving a node by ID and replacing it_
@@ -305,6 +314,7 @@ AdviceWith.adviceWith(context, null, a ->
 This replaces `.to("mock:bar").id("bar")` with `.multicast().to("mock:a").to("mock:b")`.
 Instead of sending the message to `mock:bar`, the route sends it to `mock:a` and `mock:b` with a Multicast.
 
+[summary="weaveById(bar).remove() deletes the to(mock:bar) node from the route",summary-hash=a5d5bdf8]
 ==== Remove
 
 This removes `.to("mock:bar").id("bar")` from the route:
@@ -317,6 +327,7 @@ AdviceWith.adviceWith(context, null, a ->
 );
 ----
 
+[summary="weaveById(bar).before() inserts to(mock:a) and a constant Bye World transform before the node, so mock:bar receives Bye World",summary-hash=2342461f]
 ==== Before
 
 This adds `to("mock:a").transform(constant("Bye World"))` before the node with the id `bar`:
@@ -331,6 +342,7 @@ AdviceWith.adviceWith(context, null, a ->
 
 The message sent to `mock:bar` is now the constant message `Bye World`.
 
+[summary="weaveById(bar).after() adds to(mock:a) and a Bye World transform after the node, so mock:result receives Bye World",summary-hash=11cf26c0]
 ==== After
 
 This adds `to("mock:a").transform(constant("Bye World"))` after the node with the id `bar`:
@@ -346,6 +358,7 @@ AdviceWith.adviceWith(context, null, a ->
 The message is transformed to the constant message `Bye World` after it was sent to `mock:bar`, so `mock:result`
 receives `Bye World`.
 
+[summary="weaveByType(SplitDefinition.class).before() selects nodes by their model type (name plus Definition) when they have no id",summary-hash=5a1d051a]
 === Weave without using ids
 
 When you weave a route, a `weaveBy...` method selects one or more nodes in the route.
@@ -377,6 +390,7 @@ weaveByType(SplitDefinition.class)
 
 This adds a message transformation before the Split: the message body gets `,Camel is awesome` appended.
 
+[summary="weaveByToUri(direct:branch*) replaces choice branches with a mock; Bean EIP has no endpoint, use weaveByType(BeanDefinition.class)",summary-hash=a93d43f3]
 === weaveByToUri
 
 `weaveByToUri` selects the nodes that send to an endpoint URI or pattern.
@@ -416,11 +430,13 @@ Select the Bean EIP by its type to replace it with a mock:
 weaveByType(BeanDefinition.class).replace().to("mock:bean");
 ----
 
+[summary="Shorthands that only add nodes at the start or the end of the route; use other weave methods to change existing nodes",summary-hash=0e4b6b5b]
 === weaveAddFirst and weaveAddLast
 
 `weaveAddFirst` and `weaveAddLast` are shorthands that add nodes to the route: `weaveAddFirst` at the beginning, and
 `weaveAddLast` at the end. They only add; to change existing nodes, use the other `weave` methods.
 
+[summary="selectFirst, selectLast, selectIndex, selectRange and maxDeep narrow the matches, e.g. weaveByType(FilterDefinition.class).selectIndex(1)",summary-hash=b6adc05f]
 === Weave using node selection
 
 A `weaveBy...` method selects all matching nodes: none, one, or more. To narrow the selection to specific nodes, use

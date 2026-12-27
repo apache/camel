@@ -3,6 +3,7 @@
 
 xref:ROOT:cxf-component.adoc[Back to CXF Component]
 
+[summary="wsSecurityUsername, wsSecurityPassword, wsSecurityPasswordType, wsSecurityCredentials, wsSecurityCallbackHandler; cxf-rt-ws-security, policies",summary-hash=65aebfd6]
 == WS-Security UsernameToken
 
 The `wsSecurity` options set up a WS-Security UsernameToken without Java code. The producer sends a UsernameToken in

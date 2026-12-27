@@ -8,6 +8,7 @@ You write one when the same piece of an integration is needed in several routes:
 personal data, a connection to a system with your company's settings, or a destination every route writes to.
 The routes then use it by name, with their own parameter values, like any other endpoint.
 
+[summary="source, sink and action by the camel.apache.org/kamelet.type label: kamelet:source and kamelet:sink ends, and how routes use each",summary-hash=a0683472]
 == The three kinds of Kamelet
 
 Every Kamelet is one of three kinds, set by the `camel.apache.org/kamelet.type` label. The kind decides where its
@@ -33,6 +34,7 @@ template starts and ends, and where a route uses it.
 | `to: kamelet:<name>`, as a step in the middle
 |===
 
+[summary="apiVersion, kind, metadata.name and labels, spec.definition JSON schema, spec.dependencies, spec.template; parameter placeholders, optional ones",summary-hash=7929fec0]
 == The file
 
 A Kamelet file is a YAML object (not a list of routes like a `.camel.yaml` file) with these parts:
@@ -50,6 +52,7 @@ optional `default`.
 In the template a parameter is written as a property placeholder: `+{{customer}}+`. A parameter that may be left out
 is written `+{{?customer}}+`, which removes the option it sets when no value is given, instead of failing.
 
+[summary="Placeholders not header or properties expressions; required list under spec.definition; template layout; no self reference; no --- separator",summary-hash=9e1050ea]
 == Mistakes to avoid
 
 * A parameter in the template is the placeholder `+{{tag}}+`, also inside an expression: `+simple: {expression: "${body} [{{tag}}]"}+`.
@@ -62,6 +65,7 @@ is written `+{{?customer}}+`, which removes the option it sets when no value is 
   create the Kamelet again and again.
 * The file is one YAML document, without a `---`.
 
+[summary="content-filter-action.kamelet.yaml keeps the JSON fields in an allowlist parameter with a jq expression",summary-hash=09696ee5]
 == An action Kamelet
 
 This action keeps only the fields of a JSON object that are named in its `allowlist` parameter, so personal data
@@ -99,6 +103,7 @@ spec:
                 expression: 'with_entries(select(.key as $k | "{{allowlist}}" | split(",") | index($k)))'
 ----
 
+[summary="order-source.kamelet.yaml: timer with a period parameter default 5000 and a required customer, ending at kamelet:sink",summary-hash=b1a34438]
 == A source Kamelet
 
 This source produces a sample order at a fixed interval. The route that uses it chooses the customer, and may change
@@ -145,6 +150,7 @@ spec:
             uri: kamelet:sink
 ----
 
+[summary="archive-sink.kamelet.yaml writes each message to a file in a directory parameter, with fileExtension default json",summary-hash=378a2609]
 == A sink Kamelet
 
 This sink writes each message to a file in a directory.
@@ -186,6 +192,7 @@ spec:
               fileName: "${exchangeId}.{{fileExtension}}"
 ----
 
+[summary="orders.camel.yaml uses kamelet:order-source, content-filter-action and archive-sink with endpoint parameters, overriding defaults",summary-hash=a9f1aeab]
 == Using the Kamelets in a route
 
 A route uses each Kamelet by name, passing the parameters as endpoint parameters. Parameters with a default can be
@@ -216,6 +223,7 @@ left out, or given to override the default:
 
 Each file written then holds only the fields that are allowed, such as `{"id":"...","country":"DK"}`.
 
+[summary="Loaded from the kamelet component location, classpath:kamelets by default, camel.component.kamelet.location; camel run with the files",summary-hash=f3c54af0]
 == Where Camel finds a Kamelet
 
 When a route uses `kamelet:<name>`, Camel loads `<name>.kamelet.yaml` from the `location` of the Kamelet component,
@@ -231,6 +239,7 @@ camel run orders.camel.yaml order-source.kamelet.yaml content-filter-action.kame
 
 A Kamelet can also call another Kamelet in its template, as any route can.
 
+[summary="camel validate yaml checks the template of a Kamelet file against the YAML DSL, with errors at their line",summary-hash=e00b449e]
 == Checking a Kamelet
 
 `camel validate yaml` checks a Kamelet file: the template against the YAML DSL, with the errors reported at their
@@ -241,6 +250,7 @@ line in the template.
 camel validate yaml content-filter-action.kamelet.yaml
 ----
 
+[summary="Citrus test YAML run with camel test run: camel cli run with resources, verify logMessage; check what the Kamelet changes",summary-hash=18637c63]
 == Testing a Kamelet
 
 A Kamelet is tested by running a route that uses it and checking what it does. The

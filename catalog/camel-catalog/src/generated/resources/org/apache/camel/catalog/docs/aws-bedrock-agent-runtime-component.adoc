@@ -24,6 +24,7 @@ signed up to use Amazon Bedrock. More information is available at
 https://aws.amazon.com/bedrock/[Amazon Bedrock].
 
 
+[summary="aws-bedrock-agent-runtime://label URI; tables of options and headers; bedrockAgentRuntimeClient, async client or accessKey and secretKey required",summary-hash=a964a6a7]
 == URI Format
 
 -------------------------
@@ -50,8 +51,10 @@ the https://aws.amazon.com/bedrock/[Amazon Bedrock] service. When you provide on
 endpoint builds the other one from the credentials, region, proxy and endpoint override options, and without
 credentials options that client uses the default credentials provider chain of the AWS SDK.
 
+[summary="Operations retrieve, retrieveAndGenerate, invokeFlow, invokeAgent and invokeInlineAgent; agent streaming output; credentials providers",summary-hash=e3b0c442]
 == Usage
 
+[summary="operation values retrieveAndGenerate, retrieve, invokeFlow, invokeAgent and invokeInlineAgent; CamelAwsBedrockAgentRuntimeOperation header override",summary-hash=aa2da8fc]
 === Supported operations
 
 The component supports the following operations on the `operation` URI option:
@@ -65,6 +68,7 @@ The component supports the following operations on the `operation` URI option:
 The `CamelAwsBedrockAgentRuntimeOperation` header overrides the `operation` option per exchange. With neither set,
 the exchange fails with an `IllegalArgumentException`.
 
+[summary="retrieve: knowledgeBaseId, query body or RetrieveRequest; NumberOfResults, SearchType and NextToken headers; List of KnowledgeBaseRetrievalResult",summary-hash=72424cc3]
 === Retrieving from a Bedrock Knowledge Base
 
 The `retrieve` operation performs a semantic search against a Bedrock Knowledge Base and returns the matching chunks
@@ -92,6 +96,7 @@ following headers:
 * `CamelAwsBedrockAgentRuntimeNextToken` — present when the response carries a pagination token.
 * `CamelAwsBedrockAgentRuntimeRetrieveGuardrailAction` — present when the knowledge base applies a guardrail action.
 
+[summary="invokeFlow with the async client: flowIdentifier, flowAliasIdentifier, enableTrace; String, FlowInput or List body; FlowOutputs, FlowTraces headers",summary-hash=20ee2d84]
 === Invoking a Bedrock Flow
 
 The `invokeFlow` operation streams flow events using the AWS SDK async client; the producer transparently allocates a
@@ -130,6 +135,7 @@ The producer collects emitted events into headers:
 The out-message body is the document of the last `FlowOutputEvent` (decoded as `String` when the document is a string,
 otherwise the raw `Document`). When the flow emits no outputs, the body is left untouched.
 
+[summary="invokeAgent: agentId, agentAliasId, InvokeAgentRequest with pojoRequest; sessionId to continue a conversation, echoed back; Java and YAML example",summary-hash=da189803]
 === Invoking a Bedrock Agent
 
 The `invokeAgent` operation invokes a deployed Bedrock Agent. Like `invokeFlow` it uses the AWS SDK async client, and
@@ -178,6 +184,7 @@ YAML::
 ----
 ====
 
+[summary="invokeInlineAgent: foundationModel and instruction options or headers; pojoRequest with InvokeInlineAgentRequest for action groups and guardrails",summary-hash=be0f4deb]
 === Invoking an inline Bedrock Agent
 
 The `invokeInlineAgent` operation defines the agent at invocation time instead of referencing a deployed one.
@@ -192,6 +199,7 @@ Mandatory options:
 For the richer inline options (action groups, knowledge bases, collaborators, guardrails), set `pojoRequest=true` and
 send an `InvokeInlineAgentRequest` body, which is passed to AWS unchanged.
 
+[summary="AgentTraces, AgentReturnControl, AgentFiles and Citations headers; streamOutputMode complete (full String) or chunks (List of String)",summary-hash=6a354d80]
 === Agent response and streaming output
 
 Both agent operations stream their response. The producer collects the emitted events into headers:
@@ -210,6 +218,7 @@ The out-message body depends on `streamOutputMode`:
 
 The mode can be overridden per exchange with the `CamelAwsBedrockAgentRuntimeAgentStreamOutputMode` header.
 
+[summary="useDefaultCredentialsProvider and its lookup order; useProfileCredentialsProvider with profileCredentialsName; only one credentials kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -229,6 +238,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Maven dependency camel-aws-bedrock for the pom.xml",summary-hash=52f1cb66]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

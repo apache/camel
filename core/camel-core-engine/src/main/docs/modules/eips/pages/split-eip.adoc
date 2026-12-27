@@ -14,18 +14,21 @@ Use a Splitter to break out the composite message into a series of individual me
 
 The http://www.enterpriseintegrationpatterns.com/patterns/messaging/Sequencer.html[Splitter] from the xref:enterprise-integration-patterns.adoc[EIP patterns] allows you to split a message into a number of pieces and process them individually.
 
+[summary="The table of options of the Split EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Split EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Splitting the body into lines with tokenize and a new-line token, sending each part to direct:b, in Java, XML and YAML",summary-hash=5022595f]
 == Using Split
 
 The following example shows how to take a request from the `direct:a` endpoint,
@@ -77,6 +80,7 @@ YAML::
 ----
 ====
 
+[summary="Default split by type: Collection, Map entries, arrays, Iterator, Iterable, NodeList, String by comma; delimiter=single; body() or simple",summary-hash=9638e8fa]
 === Splitting the message body
 
 A common use case is to split a list/set/collection/map, array, or something that is iterable
@@ -146,6 +150,7 @@ In YAML, you use xref:components:languages:simple-language.adoc[Simple] to refer
 ----
 ====
 
+[summary="The delimiter option instead of the Tokenize language, splitting the body on new lines, in Java, XML and YAML",summary-hash=a23b0b09]
 === Splitting with a delimiter
 
 The Split EIP has special support for splitting using a delimiter, instead of using
@@ -197,6 +202,7 @@ YAML::
 ----
 ====
 
+[summary="Splitting with any language such as XPath; an XPath inside the split starts above the part root element, use /*/@sku, with namespaces",summary-hash=3b5b3f8f]
 === Splitting with an expression
 
 The splitter can use any xref:manual:ROOT:expression.adoc[Expression],
@@ -328,6 +334,7 @@ YAML::
 
 See xref:next@components:languages:xpath-language.adoc#_xpath_inside_a_split[XPath inside a Split] for more.
 
+[summary="parallelProcessing processes each part on its own thread; synchronous to keep the calling thread; AggregationStrategy aggregates one at a time",summary-hash=0c3b2577]
 === Splitting with parallel processing
 
 You can enable parallel processing with Split EIP so each split message
@@ -396,6 +403,7 @@ thread that called the splitter, then make sure to enable the synchronous option
 With `parallelProcessing`, the split messages are processed in parallel, but the `AggregationStrategy` aggregates
 them one at a time. So do the slow work in the steps of the Split, and not in the `AggregationStrategy`.
 
+[summary="end() in Java DSL to continue routing after the split; the closing split tag in XML; YAML steps after the split",summary-hash=32df0108]
 === Ending a Split block
 
 You may want to continue routing the exchange after the Split EIP. In Java DSL you need to use `end()`
@@ -463,6 +471,7 @@ YAML::
 ----
 ====
 
+[summary="The original input message is returned unless a custom AggregationStrategy is used; an Aggregate EIP inside the split does not change it",summary-hash=d32d94b8]
 === What is returned from Split EIP when its complete
 
 The Splitter will by default return the original input message.
@@ -474,6 +483,7 @@ The aggregator works on copies of the split messages, and sends the combined mes
 That message never becomes the result of the Split EIP.
 To combine the split messages into the result, use the `AggregationStrategy` of the Split EIP, as shown in <<_aggregating,Aggregating>>.
 
+[summary="A Filter on CamelSplitComplete for the last part, CamelSplitSize for the total, also in streaming mode; split copies lose headers and variables",summary-hash=23f090e9]
 === Doing something after the last split message
 
 The split messages are copies of the input message, and the Splitter returns the original input message when it is
@@ -544,6 +554,7 @@ YAML::
 ----
 ====
 
+[summary="Split exchanges are shallow copies: maps copied, mutable values and body parts shared, thread safety; onPrepare with a deep copy Processor",summary-hash=f1b55b80]
 === What the split messages share
 
 Each split message is a new `Exchange`, which is a copy of the input exchange with the split part as its message body.
@@ -624,6 +635,7 @@ public class DeepCopyOrder implements Processor {
 }
 ----
 
+[summary="aggregationStrategy with a custom MyAggregationStrategy, #class: syntax in XML and YAML; aggregate with 3 exchanges to access the original input",summary-hash=d3de2221]
 === Aggregating
 
 The `AggregationStrategy` is used for aggregating all the split exchanges together
@@ -697,6 +709,7 @@ there has been a failure in one of the messages, which you then want to enrich o
 input message and return as response; it's the aggregate method with 3 exchange parameters.
 ====
 
+[summary="Default mode keeps all parts in memory and knows the split size; streaming mode iterates on demand without a known size",summary-hash=776cbd98]
 === Splitting modes
 
 The Split EIP operates in two modes when splitting:
@@ -704,6 +717,7 @@ The Split EIP operates in two modes when splitting:
 - _default mode_:  The message is split into sub messages, which allows to know the total split size. However, this causes all sub messages to be kept temporary in-memory.
 - _streaming mode_:  The message is split on-demand. This uses an iterator to keep track of the splitting index, but avoids loading all sub messages into memory. However, the total size cannot be known ahead of time.
 
+[summary="streaming with tokenize, or a custom bean splitter method returning a List or Iterator; returning a List of Message replaces headers, CamelFileName",summary-hash=5fcde1b0]
 === Using streaming mode
 
 You can split in streaming mode as shown:
@@ -843,6 +857,7 @@ public class MyCustomSplitter {
 }
 ----
 
+[summary="Streaming takes the next element after the previous part is done; hasNext and next returning null; CamelSplitComplete false, no CamelSplitSize",summary-hash=5b32f740]
 ==== Reading one element at a time
 
 In streaming mode (without parallel processing and without `group`), the Splitter takes the next element from the
@@ -864,6 +879,7 @@ To do something after the last element, use the steps after the Split, or the `o
 In the default (non-streaming) mode, the Splitter reads all the elements before it routes the first one (dropping
 the `null` element), so the size is known and the last split message is complete.
 
+[summary="XPath and Saxon load the whole XML into memory; stream big XML with the Tokenize or XML Tokenize language",summary-hash=5549c69b]
 === Streaming big XML payloads
 
 [NOTE]
@@ -881,6 +897,7 @@ There are two tokenizers that can be used to tokenize an XML payload:
 - xref:components:languages:tokenize-language.adoc[Tokenize] language
 - xref:components:languages:xtokenize-language.adoc[XML Tokenize] language
 
+[summary="tokenizeXML with start and end tags in streaming mode, xml=true, inheritNamespaceTagName (also *) for namespaces; StAX component alternative",summary-hash=9e4068cc]
 === Streaming big XML payloads using Tokenize language
 
 The first tokenizer uses the same principle as in the text tokenizer to scan the XML payload and extract a sequence of tokens.
@@ -1024,6 +1041,7 @@ YAML::
 You can set `inheritNamespaceTagName` property to `*` to include the preceding context in each token (i.e., generating each token enclosed in its ancestor elements). It is noted that each token must share the same ancestor elements in this case.
 The above tokenizer works well on simple structures but has some inherent limitations in handling more complex XML structures.
 
+[summary="xtokenize with a StAX parser, namespaces and path notation; extraction modes i, w, u, t; needs a StAX reader such as Woodstox",summary-hash=fd3d0c21]
 === Streaming big XML payloads using XML Tokenize language
 
 The second tokenizer (xref:components:languages:xtokenize-language.adoc[XML Tokenize]) uses a StAX parser
@@ -1161,6 +1179,7 @@ For example, the snippet could be wrongly terminated:
 <Start>...<</Start> .... <Start>...</</Start>
 ----
 
+[summary="tokenize with group=1000 to split big files into chunks of N lines in streaming mode; the output is always a String",summary-hash=523bdf52]
 === Splitting files by grouping N lines together
 
 The xref:components:languages:tokenize-language.adoc[Tokenize] language
@@ -1220,6 +1239,7 @@ and each line separated by the token (which is a new line token).
 
 The output when using the group option is always a `java.lang.String` type.
 
+[summary="Split on @ with a custom MyOrderStrategy AggregationStrategy, a handleOrder bean per part, and a combined response for an InOut caller",summary-hash=e02d2918]
 === Split and aggregate example
 
 This sample shows how you can split an Exchange, process each split message,
@@ -1371,6 +1391,7 @@ BuildCombinedResponse: (id=1,item=A);(id=2,item=B);(id=3,item=C)
 Response to caller: Response[(id=1,item=A);(id=2,item=B);(id=3,item=C)]
 ----
 
+[summary="The Split EIP group option combines N parts into one message with a List body; differs from the group option of Tokenize",summary-hash=6f7f4c35]
 === Chunking with group
 
 The `group` option on the Split EIP allows grouping N split items together into a single message
@@ -1427,12 +1448,14 @@ NOTE: This `group` option is on the Split EIP definition itself and works with a
 It is different from the `group` option on the xref:components:languages:tokenize-language.adoc[Tokenize] language,
 which groups tokenized text lines together.
 
+[summary="stopOnException is all or nothing; maxFailedRecords and errorThreshold let the split continue through some failures",summary-hash=8d7a8efe]
 === Error handling with maxFailedRecords and errorThreshold
 
 The `stopOnException` option is all-or-nothing: a single failure stops the entire split.
 For more fine-grained control, the Splitter provides two error threshold options that let processing
 continue through some failures while stopping when the error rate becomes unacceptable.
 
+[summary="maxFailedRecords sets the number of failed parts that aborts the split with an exception, in Java, XML and YAML",summary-hash=1de4877d]
 ==== maxFailedRecords
 
 The `maxFailedRecords` option sets the maximum number of failed split items before aborting.
@@ -1491,6 +1514,7 @@ YAML::
 In this example, the first 4 failures are tolerated and processing continues.
 When the 5th failure occurs, the splitter stops and the exchange will have an exception set.
 
+[summary="errorThreshold as a failure ratio 0.0-1.0; combined with maxFailedRecords; not with stopOnException; parallelProcessing gives varying ratios",summary-hash=887e4976]
 ==== errorThreshold
 
 The `errorThreshold` option sets the maximum allowed failure ratio as a fraction between 0.0 and 1.0.
@@ -1566,6 +1590,7 @@ between runs because the ratio is calculated as failures are reported, and the o
 parallel items complete is non-deterministic. For deterministic abort behavior with parallel
 processing, prefer `maxFailedRecords` (absolute count) over `errorThreshold` (ratio).
 
+[summary="The CamelSplitResult exchange property with SplitResult: total, success and failure counts, isAborted, and the failures with index and exception",summary-hash=d82db327]
 ==== SplitResult
 
 When `maxFailedRecords` or `errorThreshold` is configured, the splitter makes a
@@ -1592,6 +1617,7 @@ if (splitResult != null) {
 }
 ----
 
+[summary="Watermarks with the ResumeStrategy SPI to skip already processed items on repeated runs, in memory or backed by Kafka",summary-hash=65561263]
 === Watermark tracking
 
 The Splitter supports watermark tracking for incremental processing scenarios using Camel's
@@ -1603,6 +1629,7 @@ where you want to resume from where the last run left off. You can use any `Resu
 implementation for persistence — from a simple in-memory strategy for testing to a Kafka-backed
 strategy for production use.
 
+[summary="resumeStrategy with a watermarkKey stores the last processed split index and skips those items on the next run",summary-hash=8fbf241c]
 ==== Index-based watermark
 
 The simplest form uses the split index as the watermark. On each run, items up to and including
@@ -1659,6 +1686,7 @@ On the first run with 5 items, all are processed and the watermark is stored as 
 On the next run with the same 5 items, items 0 through 4 are skipped and nothing is processed.
 If the data source grows to 8 items, only items 5, 6, and 7 are processed.
 
+[summary="watermarkExpression stores a value of the last processed item; CamelSplitWatermark property; not updated on abort; sequential runs only",summary-hash=f93a3c18]
 ==== Value-based watermark
 
 For more control, you can use a `watermarkExpression` to extract a watermark value from each processed item.
@@ -1728,6 +1756,7 @@ IMPORTANT: Watermark tracking assumes sequential route invocations (e.g., batch 
 a `timer` or `scheduler`). If multiple exchanges hit the same route concurrently, they will read
 the same watermark and may process duplicate items. Use a single-consumer pattern for watermark-based routes.
 
+[summary="By default the split goes on after a failed part; stopOnException stops it and lets the error handler handle the exception",summary-hash=ef8e1879]
 === Stop processing in case of exception
 
 The Splitter will by default continue to process
@@ -1800,6 +1829,7 @@ YAML::
 In the example above, then `MyProcessor` is causing a failure and throws an exception.
 This means the Split EIP will stop after this, and not split anymore.
 
+[summary="The Stop EIP ends only the current part, or the whole split with stopOnException; reading only the first lines of a file in a processor",summary-hash=4bbc0290]
 === Stopping a split early
 
 By default, the Splitter goes through all the parts. The xref:stop-eip.adoc[Stop] EIP inside the split block ends
@@ -1832,6 +1862,7 @@ from("file:inbox")
 The body of the File consumer is the file, and each `getBody(InputStream.class)` opens the file again, so the body
 is still the whole file for the rest of the route.
 
+[summary="shareUnitOfWork with a dead letter channel and useOriginalMessage: the whole message goes to the DLQ; on completions; waitForTaskToComplete",summary-hash=84bf5611]
 === Sharing unit of work
 
 The Splitter will by default not share unit of work between the parent exchange and each split exchange.
@@ -2007,6 +2038,7 @@ file) run when the Splitter is done, with its outcome. A split message sent to a
 hands over only the on completions that the split message added itself; use `waitForTaskToComplete=Always` on the
 endpoint to make the split wait for it.
 
+[summary="The Multicast and Recipient List EIP pages, for features that Split shares with them",summary-hash=9d08964e]
 == See Also
 
 Because xref:multicast-eip.adoc[Multicast] EIP is a baseline for

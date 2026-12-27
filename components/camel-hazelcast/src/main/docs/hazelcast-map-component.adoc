@@ -17,6 +17,7 @@
 The http://www.hazelcast.com/[Hazelcast] Map component is one of Camel Hazelcast Components which allows you to access a Hazelcast distributed map.
 
 
+[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
 == Options
 
 // component options: START
@@ -26,6 +27,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Operations by CamelHazelcastOperationType: put, putIfAbsent, get, getAll, delete, update, query, evict and more; key in CamelHazelcastObjectId",summary-hash=2fe29451]
 == Map cache producer - to("hazelcast-map:foo")
 
 If you want to store a value in a map, you can use the map cache
@@ -59,6 +61,7 @@ You can call the samples with:
 template.sendBodyAndHeader("direct:[put|get|update|delete|query|evict]", "my-foo", "CamelHazelcastObjectId", "4711");
 ----
 
+[summary="put with CamelHazelcastOperationType, and put with eviction by CamelHazelcastObjectTtlValue and CamelHazelcastObjectTtlUnit; Java, XML, YAML",summary-hash=813f0616]
 === Example for *put*:
 
 [tabs]
@@ -157,6 +160,7 @@ YAML::
 ----
 ====
 
+[summary="A get route that sets CamelHazelcastOperationType to get and sends the result to seda:out, in Java, XML and YAML",summary-hash=d6b969b0]
 === Example for *get*:
 
 [tabs]
@@ -203,6 +207,7 @@ YAML::
 ----
 ====
 
+[summary="An update route that sets CamelHazelcastOperationType to update, in Java, XML and YAML",summary-hash=143622e6]
 === Example for *update*:
 
 [tabs]
@@ -245,6 +250,7 @@ YAML::
 ----
 ====
 
+[summary="A delete route that sets CamelHazelcastOperationType to delete, in Java, XML and YAML",summary-hash=2e5c62d9]
 === Example for *delete*:
 
 [tabs]
@@ -287,6 +293,7 @@ YAML::
 ----
 ====
 
+[summary="A query route in Java, XML and YAML; an SQL like predicate such as bar > 1000 sent in the CamelHazelcastQuery header",summary-hash=8994e078]
 === Example for *query*
 
 [tabs]
@@ -344,6 +351,7 @@ template.sendBodyAndHeader("direct:query", null, "CamelHazelcastQuery", q1);
 ----
 
 
+[summary="Events added, updated, removed, evicted, expired in CamelHazelcastListenerAction; listener headers; a choice on the action in Java, XML, YAML",summary-hash=687595ff]
 == Map cache consumer - from("hazelcast-map:foo")
 
 Hazelcast provides event listeners on their data grid. If you want to be

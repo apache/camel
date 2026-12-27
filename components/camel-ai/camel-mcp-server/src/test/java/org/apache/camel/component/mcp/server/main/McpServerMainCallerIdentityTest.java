@@ -83,7 +83,7 @@ class McpServerMainCallerIdentityTest {
         HttpClientStreamableHttpTransport.Builder transport
                 = HttpClientStreamableHttpTransport.builder("http://localhost:" + port);
         if (authenticated) {
-            transport.httpRequestCustomizer(
+            transport.addHttpRequestCustomizer(
                     (builder, method, uri, body, context) -> builder.header("Authorization", "Basic " + CREDENTIALS));
         }
         McpSyncClient client = McpClient.sync(transport.build())
@@ -93,13 +93,14 @@ class McpServerMainCallerIdentityTest {
         try {
             client.initialize();
 
-            assertThat(client.readResource(new McpSchema.ReadResourceRequest("camel:///whoami")).contents())
+            assertThat(client.readResource(McpSchema.ReadResourceRequest.builder("camel:///whoami").build()).contents())
                     .singleElement().isInstanceOfSatisfying(McpSchema.TextResourceContents.class,
                             text -> assertThat(text.text()).isEqualTo(expected));
-            assertThat(client.readResource(new McpSchema.ReadResourceRequest("crm://customers/42")).contents())
+            assertThat(client.readResource(McpSchema.ReadResourceRequest.builder("crm://customers/42").build()).contents())
                     .singleElement().isInstanceOfSatisfying(McpSchema.TextResourceContents.class,
                             text -> assertThat(text.text()).isEqualTo(expected));
-            assertThat(client.getPrompt(new McpSchema.GetPromptRequest("who_prompt", Map.of())).messages())
+            assertThat(
+                    client.getPrompt(McpSchema.GetPromptRequest.builder("who_prompt").arguments(Map.of()).build()).messages())
                     .singleElement().satisfies(message -> assertThat(message.content())
                             .isInstanceOfSatisfying(McpSchema.TextContent.class,
                                     text -> assertThat(text.text()).isEqualTo(expected)));

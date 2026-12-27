@@ -9,6 +9,7 @@ this entire website is in the GitHub repository you can send a pull request,
 so please join in and help us make the documentation better!
 
 [[FAQ-GeneralQuestions]]
+[summary="Links: commercial support, getting help, source code, becoming a committer, editing the website, what Camel is, supported languages, the name",summary-hash=4183fb77]
 == General Questions
 
 General questions about Camel

@@ -32,6 +32,7 @@ for this component:
 
 [[GoogleSpeechToText-AuthenticationConfiguration]]
 
+[summary="GCP service account key via serviceAccountKey (file: prefix, else classpath) or GOOGLE_APPLICATION_CREDENTIALS; set once on the component",summary-hash=fc61cd87]
 == Authentication Configuration
 
 Google Cloud Speech To Text component authentication is targeted for use with the GCP Service Accounts.
@@ -59,6 +60,7 @@ component, for example with
 `camel.component.google-speech-to-text.serviceAccountKey=file:/home/user/Downloads/my-key.json`.
 
 
+[summary="google-speech-to-text://operation URI with query options; recognize example in Java, XML, YAML; tables of options and headers",summary-hash=509b2069]
 == URI Format
 
 ----
@@ -113,14 +115,17 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Message body, the recognize operation and its header override, a custom SpeechClient, and recognize examples",summary-hash=e3b0c442]
 == Usage
 
+[summary="Audio data as a byte[] body, or a com.google.cloud.speech.v1.RecognizeRequest with pojoRequest=true",summary-hash=29570016]
 === Message body
 
 The message body should contain the audio data as a `byte[]`.
 
 When `pojoRequest=true`, the body should be a `com.google.cloud.speech.v1.RecognizeRequest` instance instead.
 
+[summary="The only operation is recognize, set in the endpoint URI or overridden with the CamelGoogleCloudSpeechToTextOperation header",summary-hash=4ff9059d]
 === Google Cloud Speech To Text Producer operations
 
 Google Cloud Speech To Text component provides the following operation on the producer side:
@@ -130,6 +135,7 @@ Google Cloud Speech To Text component provides the following operation on the pr
 The operation is specified as part of the endpoint URI (e.g., `google-speech-to-text://recognize`).
 You can override the operation at runtime by setting the `GoogleCloudSpeechToTextOperation` message header.
 
+[summary="Own SpeechClient instance referenced with client=#mySpeechClient, in Java, XML and YAML",summary-hash=62e6a91e]
 === Advanced component configuration
 
 If you need to have more control over the `SpeechClient` instance configuration, you can create your own instance and refer to it in your Camel google-speech-to-text component configuration:
@@ -169,6 +175,7 @@ YAML::
 ----
 ====
 
+[summary="recognize with encoding LINEAR16 or FLAC, sampleRateHertz, languageCode; RecognizeRequest with pojoRequest; operation header; response object header",summary-hash=f12a9369]
 === Google Cloud Speech To Text Producer Operation examples
 
 - `recognize`: this operation transcribes audio data to text. The message body should contain the audio data as a `byte[]`.

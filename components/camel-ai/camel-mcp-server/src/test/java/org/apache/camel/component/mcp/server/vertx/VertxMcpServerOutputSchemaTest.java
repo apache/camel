@@ -88,7 +88,8 @@ class VertxMcpServerOutputSchemaTest {
                 assertThat(weather.outputSchema()).isNotNull();
                 assertThat(weather.outputSchema()).containsKey("properties");
 
-                McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("getWeather", Map.of()));
+                McpSchema.CallToolResult result
+                        = client.callTool(McpSchema.CallToolRequest.builder("getWeather").arguments(Map.of()).build());
 
                 assertThat(result.isError()).isFalse();
                 assertThat(result.structuredContent()).isNotNull();

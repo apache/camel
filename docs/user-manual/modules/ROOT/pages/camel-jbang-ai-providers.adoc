@@ -4,6 +4,7 @@ The AI features of the Camel CLI -- `camel ask`, `camel explain`, `camel harden`
 and the xref:camel-jbang-tui-ai.adoc[AI panel of the Camel TUI] -- talk to a large language model (LLM).
 This page explains how the provider is chosen, and how to run a model on your own machine.
 
+[summary="Detection order: ANTHROPIC_API_KEY, Vertex, AZURE_OPENAI_*, GEMINI_API_KEY, OPENAI_API_KEY, LLM_API_KEY, watsonx, Ollama; --api-type, --url",summary-hash=a5d61650]
 == Choosing a provider
 
 The provider is detected from the environment. The first match wins:
@@ -43,8 +44,10 @@ In the Camel TUI, press *Ctrl+P* in the AI panel to switch provider or model, or
 (`camel.tui.ai.provider`, `camel.tui.ai.model`, `camel.tui.ai.url`).
 See xref:camel-jbang-tui-ai.adoc[Camel TUI AI Panel].
 
+[summary="Local LLMs: Ollama install, model choice, context window and keep-alive; OpenAI-compatible local servers",summary-hash=e3b0c442]
 == Running a model locally
 
+[summary="Install Ollama natively for GPU (brew, install script) rather than camel infra run ollama in Docker; auto-detected at localhost:11434",summary-hash=1e755b69]
 === Ollama
 
 Install Ollama natively for the best performance — the native binary uses GPU acceleration
@@ -69,6 +72,7 @@ camel ask "what routes are running?"
 Ollama at `localhost:11434` is auto-detected — no environment variable needed.
 The CLI checks what models are available and auto-selects a suitable one.
 
+[summary="Tool calling needs big models: qwen3.6:35b-a3b recommended (32 GB+), qwen3.6:35b-mlx on Apple Silicon with Ollama 0.40; RAM table",summary-hash=ae9b1501]
 ==== Model requirements
 
 `camel ask` and the TUI F8 panel rely on tool calling to inspect your running Camel process.
@@ -99,6 +103,7 @@ models, so every question re-processed the whole prompt.
 The CLI auto-selects the first installed `qwen3.6` model in the order Ollama lists them (the latest pulled first), so
 with both builds installed pick one: `--model qwen3.6:35b-mlx` for `camel ask`, or `/model qwen3.6:35b-mlx` in the TUI.
 
+[summary="30 minute keep-alive; num_ctx chosen from OLLAMA_CONTEXT_LENGTH, the loaded model, else 64k or 32k by memory; 32k floor for the prompt",summary-hash=622be28f]
 ==== Context window and keep-alive
 
 Every Ollama request from the CLI (`camel ask`, `camel explain`, `camel harden`) and from the TUI asks
@@ -120,6 +125,7 @@ value; if you set `OLLAMA_CONTEXT_LENGTH` for the CLI, set it for `ollama serve`
 tab shows the window in use, and xref:camel-jbang-tui-local-models.adoc#_working_with_a_local_ollama_model[Working
 with a local Ollama model] explains how the AI panel manages its history inside it.
 
+[summary="LLM_API_KEY and LLM_BASE_URL (or OPENAI_BASE_URL) for LM Studio, vLLM, llama.cpp server, GPT4All; first model on /v1/models",summary-hash=76ae405f]
 === OpenAI-compatible local servers
 
 Many local LLM servers expose an OpenAI-compatible API. Use `LLM_API_KEY` and `LLM_BASE_URL`
@@ -148,6 +154,7 @@ Common OpenAI-compatible servers:
 | https://gpt4all.io[GPT4All] | 4891 | Desktop app
 |===
 
+[summary="Links: AI Tools (camel ask, explain, overview --ai, harden), Camel TUI Local Models, Camel CLI MCP Server",summary-hash=07662940]
 == See also
 
 * xref:camel-jbang-ai.adoc[AI Tools] -- `camel ask`, `camel explain`, `camel overview --ai` and `camel harden`

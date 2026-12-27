@@ -50,6 +50,7 @@ YAML::
 ----
 ====
 
+[summary="The table of options of the Fastjson data format",summary-hash=6a8a9705]
 == Fastjson Options
 
 
@@ -58,6 +59,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
+[summary="JSON text bodies (files, InputStream, byte array, a String holding a JSON object or array) are written unchanged, not serialized",summary-hash=f4245632]
 == A body that is already JSON
 
 A body that already is the JSON text is written as it is, not serialized as a Java object: a file from a consumer
@@ -67,6 +69,7 @@ JSON with a template or a Simple expression, sends that JSON unchanged. Any othe
 string, and POJOs, maps and lists are marshalled as usual. The Jackson, Gson, Jsonb and Fastjson JSON data formats
 do the same.
 
+[summary="Maven dependency camel-fastjson",summary-hash=5a43e4f8]
 == Dependencies
 
 To use Fastjson in your camel routes, you need to add the dependency

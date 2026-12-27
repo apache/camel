@@ -7,6 +7,7 @@ The Data Format DSL is exclusively available as part of the Java DSL.
 
 The DSL can be accessed directly from the `RouteBuilder` thanks to the method `dataFormat()`.
 
+[summary="Java-only examples of a CsvDataFormat via setters, via marshal().csv(), and via the dataFormat().csv().delimiter().end() builder",summary-hash=a5d82550]
 == Using Data Format DSL
 
 In the following example, a `CsvDataFormat` is created using the legacy approach where the data format is instantiated explicitly and configured using setters:

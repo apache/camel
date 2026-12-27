@@ -11,6 +11,7 @@ image::eip/MessageHistory.gif[image]
 Attaching a Message History to the message will provide a list of all applications
 that the message has passed through since its origination.
 
+[summary="Off by default, small overhead; enable with setMessageHistory, the messageHistory attribute, camel.main.messageHistory or Quarkus",summary-hash=9d84e9b1]
 == Enabling Message History
 
 The message history is disabled by default (to optimize for lower footprint out of the box). You should only enable message history
@@ -72,6 +73,7 @@ camel.main.message-history = true
 ----
 ====
 
+[summary="Enable or disable per route with messageHistory() or messageHistory(false), overriding the global setting; Java, XML and YAML",summary-hash=336dcff7]
 === Route level Message History
 
 You can also enable or disable message history per route.
@@ -174,6 +176,7 @@ YAML::
 
 ====
 
+[summary="setSourceLocationEnabled, sourceLocationEnabled, camel.main.source-location-enabled or Quarkus property for file:line in the route stack-trace",summary-hash=bcec9096]
 === Enabling source location information
 
 Camel is capable of gathering precise source file:line-number for each EIPs in the routes.
@@ -231,6 +234,7 @@ camel.main.source-location-enabled = true
 ====
 
 
+[summary="Sample error handler logs of exhausted exceptions: full message history, brief history when disabled, and with source file and line numbers",summary-hash=f793839c]
 == Route stack-trace in exceptions logged by error handler
 
 If Message History is enabled, then Camel will include this information,
@@ -317,6 +321,7 @@ java.lang.IllegalArgumentException: The number is too low
 
 In this case we can see its the `MyJavaRouteBuilder` class on line 35 that is the problem.
 
+[summary="logExhaustedMessageHistory=false to stop logging it, logExhaustedMessageBody=true to log body and headers; redeliveryPolicy in XML and YAML",summary-hash=d129cd8d]
 === Configuring route stack-trace from error handler
 
 You can turn off logging Message History with `logExhaustedMessageHistory`
@@ -387,6 +392,7 @@ YAML::
 
 ====
 
+[summary="org.apache.camel.MessageHistory entries in the Exchange.MESSAGE_HISTORY property: route id, processor id, timestamp, elapsed time; Java access",summary-hash=1ca85586]
 == MessageHistory API
 
 When message history is enabled during routing Camel captures how the `Exchange` is routed,
@@ -406,6 +412,7 @@ for (MessageHistory history : list) {
 }
 ----
 
+[summary="getBodyType per entry; BodyTypeRegistry keeps types per step across messages; kinds null, payload, data, collection; mixed kinds; console output",summary-hash=be134ac7]
 == Body types across messages
 
 Each `MessageHistory` entry has the type of the message body as the node was reached (`getBodyType()`), for that one
@@ -469,6 +476,7 @@ When a step fails on the body, such as reading a field of text, its error says s
 step with data (LinkedHashMap), so the body here depends on the path a message takes`. The step is right for some
 messages, and a path to it, such as a branch that does not unmarshal, is what differs.
 
+[summary="Payload format from Content-Type: json, xml, csv, yaml, text, binary; getBodyTypes, getBodyKinds, getBodyFormats of BodyTypeRegistry; Camel CLI",summary-hash=15871c53]
 === The format of the payload
 
 The Java type alone often does not tell what the data is: a `byte[]` or a stream can hold JSON, XML, CSV or a PDF. So
@@ -508,6 +516,7 @@ The Camel CLI shows them as well, see xref:manual::camel-jbang-diagnostics.adoc[
 validator uses them where it cannot tell the body from the file itself, such as after an HTTP consumer, see
 xref:manual::camel-jbang-validation.adoc[Camel CLI validation].
 
+[summary="body-type dev console with varied and filter; JMX BodyTypes, BodyKinds, VariedBodyTypes, MixedBodyKinds; route coverage dump bodyTypes attributes",summary-hash=58567f6b]
 === Dumping the body types
 
 Run the messages of the expected workload, such as in a test, and then read what each step has been reached with:
@@ -520,6 +529,7 @@ Run the messages of the expected workload, such as in a test, and then read what
 * The route coverage dump (`dumpRoutesCoverageAsXml`, which the Camel test kits write when route coverage is enabled)
   has `bodyTypes` and `bodyKinds` attributes on each step a message has reached.
 
+[summary="String.format patterns in global options CamelMessageHistoryHeaderFormat and CamelMessageHistoryOutputFormat; MessageHelper defaults",summary-hash=64131d99]
 == Configuring MessageHistory format
 
 The  Message History format in Camel is controlled by `Java String.format` patterns stored as global options on the CamelContext.

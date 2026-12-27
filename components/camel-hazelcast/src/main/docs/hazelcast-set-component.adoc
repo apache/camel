@@ -23,6 +23,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Operations add, removeValue, clear, addAll, removeAll, retainAll, getAll from CamelHazelcastOperationType or defaultOperation; YAML example",summary-hash=22d31072]
 == set cache producer
 
 The set producer provides seven operations:
@@ -64,6 +65,7 @@ header is not set. `add` and `removeValue` take the item from the message body, 
             message: "Number of tags: ${body.size()}"
 ----
 
+[summary="Event on item added or removed: ItemEvent body with the item, CamelHazelcastListenerAction added or removed; YAML example",summary-hash=0c66fd9a]
 == set cache consumer
 
 The consumer receives an event when an item is added to or removed from the set.

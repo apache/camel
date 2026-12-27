@@ -15,6 +15,7 @@ not depend on a test framework, so any code can use it. The Camel CLI runs these
 it as an extension, and JUnit starts and stops it. A factory (`MyServiceFactory`) creates it.
 |===
 
+[summary="Add the camel-test-infra-myservice test dependency and a static @RegisterExtension field created by MyServiceFactory.createSingletonService()",summary-hash=072ecfdd]
 == Using the test infrastructure in tests
 
 Using a service in a test is like using any other library. First declare the dependency of the service:
@@ -42,6 +43,7 @@ manages its lifecycle:
 static MyService service = MyServiceFactory.createSingletonService();
 ----
 
+[summary="createSingletonService() shares one container per JVM: faster, parallel-safe; shutdown hook; unique topic or queue names; createService() for own",summary-hash=0ab10917]
 === Singleton services
 
 Most service factories have a `createSingletonService()` method that returns one instance for the whole JVM.
@@ -64,6 +66,7 @@ suffix or a UUID), or clean up the data between tests, so the tests do not inter
 Use `createService()` only when a test needs its own service instance, for example when it reconfigures the container
 in a way that would break other tests.
 
+[summary="-Dname.instance.type selects local container (default), remote or an alternative; factory builder addLocalMapping, addRemoteMapping, addMapping",summary-hash=eaca10ce]
 === Choosing the type and location of a service
 
 A service can have several implementations: a local container, a remote instance, an alternative product. A system
@@ -85,6 +88,7 @@ static MyService service = MyServiceFactory
     .build();
 ----
 
+[summary="Service methods or system properties such as my.service.host and my.service.port, used as property placeholders in routes and Spring XML",summary-hash=792d1664]
 === Using the connection details
 
 A test gets the connection details from the methods of the service, or from the system properties that the service
@@ -113,6 +117,7 @@ Spring XML files can use them too:
 <someSpringXmlElement httpHost="{{my.service.host}}" port="{{my.service.port}}" />
 ----
 
+[summary="JUnit @Order on @RegisterExtension fields to start a KafkaService before the CamelContextExtension",summary-hash=8e249f46]
 === Execution ordering
 
 When you combine several test infra modules, they may have to start in a given order, for example the broker before
@@ -130,6 +135,7 @@ protected static KafkaService service = KafkaServiceFactory.createSingletonServi
 protected static CamelContextExtension contextExtension = new DefaultCamelContextExtension();
 ----
 
+[summary="camel infra list, run (with an implementation such as kafka redpanda), ps, stop, run --background; test-infra/metadata.json in the catalog",summary-hash=45883c73]
 == Running services from the Camel CLI
 
 The same services run from the command line, for development and manual testing, with `camel infra`:
@@ -150,6 +156,7 @@ xref:jbang-commands/camel-jbang-infra.adoc[camel infra] for all the options.
 TIP: The list of services, with their aliases, implementations and versions, is what `camel infra list` shows.
 It is also in the Camel catalog, as `test-infra/metadata.json`.
 
+[summary="Services run in containers and are tested with Docker and Podman",summary-hash=e4481366]
 == Container runtime support
 
 Most services run in containers, so they need a container runtime.
@@ -158,11 +165,13 @@ The services have been written and tested with:
 * Docker
 * https://podman.io/[Podman]
 
+[summary="Configure Podman to behave like Docker (short names, docker.io registry) and export DOCKER_HOST before running the tests",summary-hash=97f592b7]
 === Podman support
 
 Podman must be installed and configured to behave like Docker (short name resolution, resolving the `docker.io`
 registry, and so on). Then the only requirement is to export the `DOCKER_HOST` variable before running the tests.
 
+[summary="export DOCKER_HOST=unix:///run/user/UID/podman/podman.sock, the usual Podman socket on Linux",summary-hash=62ba1230]
 ==== Linux
 
 On most systems the command looks like this:
@@ -172,11 +181,13 @@ On most systems the command looks like this:
 export DOCKER_HOST=unix:///run/user/$UID/podman/podman.sock
 ----
 
+[summary="Podman on macOS and Windows needs extra steps, has issues and is not recommended for now",summary-hash=401b41d7]
 ==== macOS and Windows
 
 Running the test infra with Podman on macOS and Windows works in many cases, but needs additional steps and has a few
 issues. It is not recommended at this time.
 
+[summary="For maintainers: service classes hide type and location; image license; container.properties with name.container and per-arch keys; no Docker Hub",summary-hash=a191f07a]
 == Writing a new test infrastructure module
 
 [NOTE]
@@ -218,6 +229,7 @@ A service can also be embedded when needed, although this usually means more cod
 
 NOTE: Support for embedded services may be removed in future versions.
 
+[summary="Classes in src/main; an InfrastructureService interface, @InfraService implementations, remote and container variants, factory, TestService callbacks",summary-hash=5b23998f]
 === Recommended structure
 
 All classes (service interfaces, container implementations, JUnit extensions and service factories) go in
@@ -257,6 +269,7 @@ model, when a service is initialized depends on whether its field in the test cl
 no assumption about when it is initialized.
 ====
 
+[summary="registerProperties sets my.service.host, port and address with System.setProperty during initialize, for placeholders in routes and Spring XML",summary-hash=b16da6ee]
 === Registering properties
 
 Every service registers the properties that give access to it with `System.setProperty`, in its
@@ -288,14 +301,17 @@ public void initialize() {
 Camel routes and Spring XML files then refer to them as `{{my.service.host}}`, `{{my.service.port}}` and
 `{{my.service.address}}`.
 
+[summary="Test infra modules are regular JAR artifacts packaged with the camel-test-infra-parent pom",summary-hash=4c75a224]
 === Packaging
 
 The test infra modules are packaged as regular JAR artifacts. The
 https://github.com/apache/camel/blob/main/test-infra/camel-test-infra-parent[parent pom] has everything needed to
 package them.
 
+[summary="Tips for services without a container image for every architecture",summary-hash=e3b0c442]
 == Known issues and tips
 
+[summary="No image for an architecture: use an alternative reputable image, build your own from a Dockerfile, or disable the tests there",summary-hash=13f184a1]
 === Multi-architecture support
 
 Some services have no image for all architectures. In that case:

@@ -129,7 +129,7 @@ final class McpOAuthProtectedResourceMetadata {
         return metadataUri;
     }
 
-    /** Returns the required scopes that are advertised and enforced by the transport. */
+    /** Returns the scopes advertised by the transport. */
     List<String> scopesSupported() {
         return scopesSupported;
     }

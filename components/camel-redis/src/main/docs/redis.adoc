@@ -12,6 +12,7 @@
 The Redis component provides an aggregation repository (`RedisAggregationRepository`) and a key-value repository
 (`RedisKeyValueRepository`) that use Redis as the backend datastore.
 
+[summary="Exchanges in Redis hashes via Java serialization; deserializationFilter and its default limits; codec option, Kryo5Codec for 4.23 data",summary-hash=70c32f0e]
 == Storage format
 
 The `RedisAggregationRepository` stores each exchange in a Redis hash: the field is the correlation key as a string,

@@ -6,6 +6,7 @@ the method invoked.
 
 NOTE: This requires to include `camel-bean` as dependency on the classpath.
 
+[summary="Order of method selection: method name and type qualifiers, @Handler, Processor, single method, body type; AmbiguousMethodCallException",summary-hash=d991a537]
 == Choosing the method to invoke
 
 Camel chooses the method to invoke in this order:
@@ -43,6 +44,7 @@ Camel chooses, or make the call ambiguous. Give the method name in the route to 
 
 By default, the return value is set in the outbound message body.
 
+[summary="Return a CompletionStage or CompletableFuture for async processing; no automatic timeout, InflightRepository, completing with null",summary-hash=2cecead0]
 == Asynchronous processing
 
 You can return a `CompletionStage` implementation (e.g. `CompletableFuture`)
@@ -79,6 +81,7 @@ Composite processor that do not modify exchange
  }
 ----
 
+[summary="Auto-bound types Exchange, Message, CamelContext, TypeConverter, Registry, Exception; body bound and converted to the first parameter",summary-hash=b522f2e6]
 == Parameter binding
 
 When a method has been chosen for invocation, Camel will bind to the
@@ -159,12 +162,14 @@ We can use annotations to help us or specify the binding in the method name opti
 
 See the following sections for more detail.
 
+[summary="Parameter Binding Annotations customize parameter values; examples of bean methods and the @Handler annotation",summary-hash=6328779f]
 == Binding Annotations
 
 You can use the xref:parameter-binding-annotations.adoc[Parameter
 Binding Annotations] to customize how parameter values are created from
 the xref:components:eips:message.adoc[Message]
 
+[summary="Java bean classes: a method taking the body as String and returning a reply, and a void method taking the Exchange",summary-hash=edeb458e]
 === Examples
 
 For example, a xref:components:eips:bean-eip.adoc[Bean] such as:
@@ -193,6 +198,7 @@ Or the Exchange example:
  }
 ----
 
+[summary="Mark the bean method with @Handler so the route needs no method name and survives method renames; Java example",summary-hash=e87581e7]
 === Using @Handler
 
 You can mark a method in your bean with the `@Handler` annotation to
@@ -215,6 +221,7 @@ public class Bar {
 }
 ----
 
+[summary="Method option values: booleans, numbers, quoted Strings, null, Simple expressions like the body, headers and OGNL; doSomething(*, true)",summary-hash=41e2920f]
 == Parameter binding using method option
 
 Camel uses the following rules to determine if it's a parameter value in
@@ -380,6 +387,7 @@ use `.to` instead as shown:
 .to("bean:orderService?method=doSomething(${body.asXml}, ${header.high})")
 ----
 
+[summary="Select overloaded methods with .class types such as hello(String.class), wildcards hello(*,*), and FQN type names",summary-hash=3f8c6e5f]
 === Using type qualifiers to select among overloaded methods
 
 If you have a xref:components:eips:bean-eip.adoc[Bean] with overloaded methods, you can
@@ -431,6 +439,7 @@ the FQN, and *not* the simple name "MyOrder", then follow this example:
 .bean(OrderService.class, "doSomething(com.foo.MyOrder.class)")
 ----
 
+[summary="Declare type and value together with the name.class value syntax, e.g. boolean.class with a header or int.class 123",summary-hash=f5c2283b]
 === Declaring parameter type and value
 
 You can declare both the type and the value of a parameter in the method name option, with the _name.class value_

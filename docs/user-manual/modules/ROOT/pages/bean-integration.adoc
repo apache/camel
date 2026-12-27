@@ -2,6 +2,7 @@
 
 Camel supports the integration of beans and POJOs in a number of ways.
 
+[summary="CamelBeanPostProcessor annotations: @EndpointInject, @BeanInject, @BeanConfigInject, @PropertyInject, @Produce, @Consume, @BindToRegistry",summary-hash=0a1a1b4f]
 == Annotations
 
 If a bean is defined in Spring XML or scanned using
@@ -46,6 +47,7 @@ See more details at:
 See the https://github.com/apache/camel-spring-boot-examples/tree/main/pojo[POJO Routing Example] (Spring Boot)
 for how to use the `@Consume` and `@Produce` annotations for routing and messaging.
 
+[summary="Inject placeholder values into fields and setters, several placeholders in the key, defaultValue; not for a RouteBuilder created with new",summary-hash=ea1b01a5]
 == Using @PropertyInject
 
 Camel allows injecting property placeholders in POJOs using
@@ -103,6 +105,7 @@ You can also add a default value if the key does not exist, such as:
 private int timeout;
 ----
 
+[summary="separator splits a property into String[], List, Set, int[] or a Map from key=value pairs, typed Map values; no nested generic types",summary-hash=c3471f45]
 === Using @PropertyInject with arrays, lists, sets or maps
 
 You can also use `@PropertyInject` to inject an array of values. For example, you may configure multiple hostnames
@@ -154,6 +157,7 @@ private Map<String, Integer> ports;
 
 NOTE: The generic type can only be a single class type, and cannot be a nested complex type such as `Map<String,Map<Kind,Priority>>`.
 
+[summary="Links to the Bean Injection and Bean Binding pages",summary-hash=78d2a3c9]
 == See Also
 
 ** xref:bean-injection.adoc[Bean Injection]

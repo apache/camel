@@ -185,6 +185,7 @@ YAML::
 ----
 ====
 
+[summary="Global scope is per RouteBuilder, YAML file or Spring camelContext, not CamelContext; share via route configuration; routes called via direct",summary-hash=aeabc88d]
 == Scopes
 
 Exception clauses is scoped as either:
@@ -220,6 +221,7 @@ handler of the called route does not deal with it, and the exception clauses of 
 xref:error-handler.adoc#_error_handling_across_routes[Error handling across routes] for what the calling route sees,
 and how to deal with the failure there instead.
 
+[summary="DefaultExceptionPolicyStrategy: instanceof on the exception and its causes, closest match wins, route beats RouteBuilder, onWhen, last one wins",summary-hash=5171d74a]
 == How Does Camel Select Which Clause Should Handle a Given Thrown Exception?
 
 Camel uses *`DefaultExceptionPolicyStrategy`* to determine a strategy
@@ -325,6 +327,7 @@ exception in the *`onException`* clause. Illustrated as:
 Since *`SocketException`* is an *`instanceof IOException`*, Camel will
 select the *`onException(IOException.class)`* clause.
 
+[summary="Sub-pages: Redelivery (policy, async delayed redelivery), Handling Patterns (handled, continued, original message), Advanced Usage (onWhen)",summary-hash=1c102597]
 == More Information
 
 For detailed documentation on specific topics, see the following sub-pages:

@@ -69,6 +69,7 @@ public class DefaultMcpServerFactory implements McpServerFactory {
         if (!isStdioTransport(configuration.getMcpTransport())) {
             mcpConfiguration.setOauthProfile(configuration.getMcpOauthProfile());
             mcpConfiguration.setRequiredScopes(configuration.getMcpRequiredScopes());
+            mcpConfiguration.setAdvertisedScopes(configuration.getMcpAdvertisedScopes());
             mcpConfiguration.setResourceUri(configuration.getMcpResourceUri());
         }
         return new McpServerBridge(mcpConfiguration);
@@ -82,13 +83,15 @@ public class DefaultMcpServerFactory implements McpServerFactory {
     private static void validateOAuthConfiguration(HttpServerConfigurationProperties configuration) {
         String profile = configuration.getMcpOauthProfile();
         String requiredScopes = configuration.getMcpRequiredScopes();
+        String advertisedScopes = configuration.getMcpAdvertisedScopes();
         String resourceUri = configuration.getMcpResourceUri();
         boolean hasProfile = profile != null && !profile.isBlank();
         boolean hasRequiredScopes = requiredScopes != null && !requiredScopes.isBlank();
+        boolean hasAdvertisedScopes = advertisedScopes != null && !advertisedScopes.isBlank();
         boolean hasResourceUri = resourceUri != null && !resourceUri.isBlank();
 
         if (isStdioTransport(configuration.getMcpTransport())) {
-            if (hasProfile || hasRequiredScopes || hasResourceUri) {
+            if (hasProfile || hasRequiredScopes || hasAdvertisedScopes || hasResourceUri) {
                 LOG.warn("MCP OAuth settings are ignored for stdio transport because stdio has no HTTP "
                          + "authentication or protected-resource metadata");
             }
@@ -98,6 +101,10 @@ public class DefaultMcpServerFactory implements McpServerFactory {
         if (hasRequiredScopes && !hasProfile) {
             throw new IllegalArgumentException(
                     "camel.server.mcp-required-scopes requires camel.server.mcp-oauth-profile to be configured");
+        }
+        if (hasAdvertisedScopes && !hasProfile) {
+            throw new IllegalArgumentException(
+                    "camel.server.mcp-advertised-scopes requires camel.server.mcp-oauth-profile to be configured");
         }
         if (hasResourceUri && !hasProfile) {
             throw new IllegalArgumentException(

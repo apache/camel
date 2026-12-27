@@ -17,6 +17,7 @@ The HL7 Terser language allows using this
 syntax to extract values from HL7 messages and to use them as expressions
 and predicates for filtering, content-based routing, etc.
 
+[summary="The table of options of the HL7 Terser language",summary-hash=2817f056]
 == HL7 Terser Language options
 
 // language options: START
@@ -24,6 +25,7 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
+[summary="hl7terser QRD-8(0)-1 sets a PATIENT_ID header in Java, XML, YAML; Java filter comparing the field with a header via isEqualTo",summary-hash=fba93908]
 == Examples
 
 In the example below, we want to set a header with the patent id
@@ -85,6 +87,7 @@ from("direct:test2")
    .to("mock:test2");
 ----
 
+[summary="validate(messageConformsTo(...)) with a HAPI ValidationContext such as DefaultValidation; PredicateValidationException; Java",summary-hash=5adeea25]
 === HL7 Validation
 
 Often it is preferable to first parse a HL7v2 message and in a separate
@@ -109,6 +112,7 @@ from("direct:test1")
    .to("mock:test1");
 ----
 
+[summary="HapiContext with a ValidationRuleBuilder on HL7DataFormat; CamelHL7Context header; validate(messageConforms()) reuses its rules; Java",summary-hash=6f06797c]
 === HL7 Validation using the HapiContext
 
 The HAPI Context is always configured with a
@@ -150,6 +154,7 @@ from("direct:test1")
    // route continues from here
 ----
 
+[summary="ack() expression makes an acknowledgement reply, a negative ack in onException after failed validation; Java example",summary-hash=9e076f25]
 === HL7 Acknowledgement expression
 
 A common task in HL7v2 processing is to generate an acknowledgement
@@ -179,6 +184,7 @@ from("direct:test1")
   .transform(ack())
 ----
 
+[summary="Custom ack without exceptions: ack(AcknowledgmentCode.AR, text, ErrorCode) into the CamelMllpAcknowledgement property; Java",summary-hash=d6614f1c]
 === Custom Acknowledgement for MLLP
 
 In special situations, you may want to set a custom acknowledgement without using Exceptions.

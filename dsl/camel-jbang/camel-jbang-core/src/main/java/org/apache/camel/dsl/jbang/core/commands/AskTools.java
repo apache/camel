@@ -53,6 +53,8 @@ public class AskTools {
     /** The shared tools that the tool groups (by their camel-jbang-mcp names) stand for. */
     static final Map<String, String> GROUP_TOOLS = Map.ofEntries(
             Map.entry(ToolGroups.SQL_TOOL, "execute_sql"),
+            // camel ask has one SQL tool: it asks the user before a statement that changes data
+            Map.entry(ToolGroups.SQL_SELECT_TOOL, "execute_sql"),
             Map.entry(ToolGroups.DATASOURCES_TOOL, "get_datasources"),
             Map.entry(ToolGroups.SQL_TRACE_TOOL, "get_sql_trace"),
             Map.entry(ToolGroups.SPANS_TOOL, "get_spans"),

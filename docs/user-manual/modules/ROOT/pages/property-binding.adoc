@@ -6,6 +6,7 @@ components, endpoints, xref:components:eips:enterprise-integration-patterns.adoc
 Together with xref:using-propertyplaceholder.adoc[property placeholders], then there is plenty of power, but also
 something that takes a little learning to master.
 
+[summary="PropertyBindingSupport conventions: placeholders, nested keys, map and list syntax, #bean:, #type:, #autowired, #class: factory or builder, #valueAs",summary-hash=c4e71c41]
 == Property binding features
 
 The core of Camels property binding is implemented in `PropertyBindingSupport.java` which is used internally in Camel,
@@ -41,6 +42,7 @@ The `PropertyBindingSupport` class supports binding String valued properties to 
 - _ignore case_ - Whether to ignore case for property keys (off by default; Camel turns it on when it configures
        components and endpoints)
 
+[summary="camel.component.kafka.brokers in properties equals calling setBrokers in Java; binding by id, by type, and nested object graphs",summary-hash=96333eda]
 == Property binding basics
 
 Do not get overwhelmed by the set of features and what they really do.
@@ -68,6 +70,7 @@ The configuration of Camel components, endpoints, routes etc can often require m
 the property binding has many features to bind by looking up existing objects by id, or anonymously by their type,
 and as well to walk down an object graph to bind nested parameters.
 
+[summary="Foo and Bar POJOs bound with bindProperties from a Map or the build().withTarget().withProperty() builder; nested instances created, #class:Bar(true)",summary-hash=cb2323de]
 == Using PropertyBindingSupport in Java
 
 Although `PropertyBindingSupport` is not primary intended for end users to use, but nevertheless its possible to use,
@@ -200,6 +203,7 @@ PropertyBindingSupport.build().withCamelContext(context).withTarget(foo)
     .bind();
 ----
 
+[summary="withFluentBuilder(true) and build(MyDriver.class) create a bean through a fluent builder class such as MyDriverBuilder; custom builder method name",summary-hash=f82898ed]
 === Using fluent builder class
 
 When you are in need to configure a bean via _fluent builder class_, such as the following example:
@@ -250,6 +254,7 @@ MyDriver driver = PropertyBindingSupport.build()
 Notice how we use the `build(MyDriver.class)` to build the bean via the target class `.withTarget(new MyDriverBuilder())`.
 The build method will by default invoke `build` as the builder method, but you can specify the name, such as `.build(MyDriver.class, "myBuilderMethod");`
 
+[summary="Property binding is used mainly with Camel Main; Spring Boot and Quarkus do their own injection and binding; link to Camel Main",summary-hash=faa34d90]
 == More details
 
 Property binding is notably used when running Camel in standalone mode such as with Camel Main.

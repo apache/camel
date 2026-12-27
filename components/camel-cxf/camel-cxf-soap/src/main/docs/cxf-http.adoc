@@ -3,6 +3,7 @@
 
 xref:ROOT:cxf-component.adoc[Back to CXF Component]
 
+[summary="CXF needs an HTTP server: Servlet transport in JEE, cxf-rt-transports-http-jetty or -undertow standalone, embedded on Spring Boot and Quarkus",summary-hash=0b161ff8]
 == HTTP Transport
 
 When using CXF to host a SOAP-WS then CXF needs to integrate with an HTTP server.
@@ -17,6 +18,7 @@ Using CXF with Spring Boot or Quarkus comes automatic integrated with the embedd
 
 See more details in the https://cxf.apache.org/docs/http-transport.html[CXF Transport] documentation.
 
+[summary="Camel JBang, and Camel Main with camel-cxf-platform-http, serve cxf consumers on platform-http; path address under /services (camel.cxf.path)",summary-hash=6e5ef683]
 === Camel JBang and Camel Main: the platform-http server
 
 In Camel JBang (the Camel CLI), a cxf consumer is served on the platform-http server, the same Vert.x HTTP server
@@ -41,6 +43,7 @@ The address of the consumer is then a path, served under `/services` (the `camel
 The service is at `\http://localhost:8080/services/orders`. An address with a scheme and a host, such as
 `\http://0.0.0.0:9000/orders`, fails when the route starts. The cxf producer still takes a full URL.
 
+[summary="Consumer TLS is the server's: server.ssl.* on Spring Boot, camel.ssl.* on platform-http, tlsServerParameters on the Undertow engine in Spring XML",summary-hash=c619a05d]
 === Configuring HTTPS for the consumer
 
 The `sslContextParameters` and `hostnameVerifier` options, and the `useGlobalSslContextParameters` option of the
@@ -102,6 +105,7 @@ The route then consumes from `cxf:bean:orderService`. When the address starts wi
 configuration for the port, the route fails to start. When no engine is configured for the port, the error of Undertow is
 `Protocol mismatch for port 8443: engine's protocol is http, the url protocol is https`.
 
+[summary="30s connect and 60s receive timeouts; HTTPClientPolicy via cxfConfigurer, http-conf:conduit or the request context; chunking; continuationTimeout",summary-hash=3cedb853]
 === Configuring the HTTP client of the producer
 
 The `cxf` producer sends its requests with the HTTP conduit of CXF. By default, the conduit waits 30 seconds to
@@ -176,6 +180,7 @@ route to complete.
 For HTTPS, set the `sslContextParameters` and `hostnameVerifier` options of the endpoint, or configure the conduit as
 in the HTTPS example at the end of this page.
 
+[summary="An http:conduit with tlsClientParameters in Spring XML and a properties file whose endpointUri switches https and http; disableCNCheck warning",summary-hash=6c202b65]
 == How to switch the CXF producer between HTTP and HTTPS without touching the Spring configuration?
 
 You can find general information on how to secure the HTTP client of CXF with HTTPS in the

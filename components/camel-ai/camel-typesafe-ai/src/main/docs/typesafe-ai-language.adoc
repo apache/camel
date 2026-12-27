@@ -15,6 +15,7 @@ and a configured threshold. Each evaluation makes a synchronous remote request, 
 charges, and preserves the message body. Use the component producer for structured questions,
 Choice classification, Score rubrics, or batching multiple questions in one request.
 
+[summary="camel.language.typesafe-ai endpoint, threshold, uncertainty, uncertainty-policy and state with defaults; Spring Boot uses component properties",summary-hash=9b662374]
 == Configuration
 
 [source,properties]
@@ -52,6 +53,7 @@ default `typesafe-ai:default` endpoint, use `camel.component.typesafe-ai.thresho
 `camel.component.typesafe-ai.uncertainty`, `camel.component.typesafe-ai.uncertainty-policy`, and
 `camel.component.typesafe-ai.state`, alongside the component credentials and transport settings.
 
+[summary="Filter and Choice examples in Java, XML and YAML; per-use settings through the Language SPI createPredicate array of endpoint, threshold, state",summary-hash=2db3e761]
 == Java, XML and YAML
 
 Use Camel's generic language expression. The same condition works in Filter, Choice, Validate
@@ -128,6 +130,7 @@ Per-use settings take precedence over language properties and endpoint defaults.
 initializes route predicates and manages their endpoints. Programmatic callers should call
 `init(context)` before evaluation. Evaluation does not restart a stopped endpoint.
 
+[summary="CamelTypeSafeAiResult property holds the full JsonObject response; TypeSafeAiUncertainResultException; HTTP and timeout errors; cost of repeated calls",summary-hash=60c5bdef]
 == Results and failures
 
 Each invocation selects fresh state and replaces `CamelTypeSafeAiResult` with the full response

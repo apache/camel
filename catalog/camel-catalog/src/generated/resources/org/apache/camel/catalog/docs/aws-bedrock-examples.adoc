@@ -3,6 +3,7 @@
 
 xref:ROOT:aws-bedrock-component.adoc[Back to AWS Bedrock Component]
 
+[summary="invokeTextModel, invokeImageModel, invokeEmbeddingsModel, streaming complete and chunks, converse, converseStream, multi-turn; Java, XML, YAML",summary-hash=8c8f666f]
 == Producer Examples
 
 - invokeTextModel: this operation will invoke a model from Bedrock. This is an example for both Titan Express and Titan Lite.
@@ -681,6 +682,7 @@ and you can then send to the direct endpoint something like
         System.out.println("Follow-up response: " + followUpResponse);
 ----
 
+[summary="guardrailIdentifier on endpoint or CamelAwsBedrockGuardrailConfig header, converseStream, applyGuardrail with headers or POJO, moderation pipeline",summary-hash=ce8a5663]
 == Guardrails Examples
 
 - Converse with Guardrails (Endpoint Configuration): Apply guardrails configured at the endpoint level.

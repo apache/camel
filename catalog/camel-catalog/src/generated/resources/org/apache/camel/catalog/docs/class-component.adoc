@@ -18,6 +18,7 @@ in the same way as the xref:bean-component.adoc[Bean] component, but instead of
 looking up beans from a Registry, it creates the bean
 based on the class name.
 
+[summary="class:className with the fully qualified class name of the bean to create; options and headers tables",summary-hash=72d93ba4]
 == URI format
 
 ----
@@ -33,6 +34,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Use like the Bean component with a class name, such as MyFooBean, and pick the method with method=hello; Java, XML, YAML",summary-hash=d0f450a1]
 == Usage
 
 You simply use the *class* component just as the xref:bean-component.adoc[Bean]
@@ -118,8 +120,10 @@ YAML::
 ----
 ====
 
+[summary="Example of setting bean properties on the instance created from the class",summary-hash=e3b0c442]
 == Examples
 
+[summary="bean.prefix=Bye calls setPrefix on the created instance; bean.cool=#foo looks up a registry bean; Java, XML, YAML",summary-hash=8efa84b7]
 === Setting properties on the created instance
 
 In the endpoint uri you can specify properties to set on the created

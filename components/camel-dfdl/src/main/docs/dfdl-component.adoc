@@ -22,6 +22,7 @@ it also defines how the conversion between the fixed format and XML is processed
 This component uses https://daffodil.apache.org/[Apache Daffodil] as an underlying DFDL
 implementation.
 
+[summary="The dfdl:schemaUri URI, with the DFDL schema file on the classpath; tables of options and headers",summary-hash=35de7f3e]
 == URI format
 
 ----
@@ -36,6 +37,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Free DFDL schemas from DFDLSchemas on GitHub: UN/EDIFACT, NACHA ACH payments, HL7 healthcare, PCAP packet capture",summary-hash=2413d414]
 == DFDL Schemas
 
 Many DFDL schemas are freely available at https://github.com/DFDLSchemas[DFDLSchemas on GitHub] including:
@@ -45,6 +47,7 @@ Many DFDL schemas are freely available at https://github.com/DFDLSchemas[DFDLSch
 - https://github.com/DFDLSchemas/HL7-v2.7[HL7] — healthcare messaging
 - https://github.com/DFDLSchemas/PCAP[PCAP] — network packet capture
 
+[summary="Parsing an X12 837P EDI message to XML, and back with parseDirection=UNPARSE, in Java, XML and YAML",summary-hash=09484a31]
 == Using DFDL endpoints
 
 The following format is an example of using DFDL to convert an EDI message to an XML using `X12-837P-dfdl.xsd` DFDL schema file.

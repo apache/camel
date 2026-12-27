@@ -12,6 +12,7 @@
 The Diagram module provides route diagram rendering capabilities for Apache Camel routes.
 It can generate visual route diagrams as PNG images or plain ASCII art text representations from route structure data.
 
+[summary="PNG images with colored nodes and scope boxes, ASCII art text, all EIPs, dark, light, transparent or custom themes, path highlighting",summary-hash=252e3089]
 == Features
 
 * Render route diagrams as PNG images with colored nodes and scope boxes
@@ -21,8 +22,10 @@ It can generate visual route diagrams as PNG images or plain ASCII art text repr
 * Multiple color themes: dark, light, transparent, or custom (PNG only)
 * Highlight specific paths through routes (e.g., error paths or message traces) with colored arrows
 
+[summary="Using camel-diagram: as a library with the Camel or standalone Java API, the Camel CLI, and the route-diagram developer console",summary-hash=e3b0c442]
 == Usage
 
+[summary="The camel-diagram Maven dependency",summary-hash=a0915015]
 === As a library
 
 Add the `camel-diagram` dependency to your project:
@@ -35,6 +38,7 @@ Add the `camel-diagram` dependency to your project:
 </dependency>
 ----
 
+[summary="RouteDiagramDumper from PluginHelper: dumpRoutesAsImage with a Theme, or dumpRoutesAsAsciiArt",summary-hash=4bfdfbac]
 ==== Using Camel Java API
 
 You can use the diagram renderer with the Camel API to render as PNG images:
@@ -55,6 +59,7 @@ RouteDiagramDumper dumper = PluginHelper.getRouteDiagramDumper(context);
 String ascii = dumper.dumpRoutesAsAsciiArt("*");
 ----
 
+[summary="RouteDiagramHelper.parseRoutes, RouteDiagramLayoutEngine with setCardStyle, RouteDiagramRenderer to PNG, RouteDiagramAsciiRenderer",summary-hash=040985e9]
 ==== Using standalone Java API
 
 Then use the API to render diagrams:
@@ -103,6 +108,7 @@ String ascii = renderer.renderDiagram(List.of(lr), lr.maxY + RouteDiagramLayoutE
 System.out.println(ascii);
 ----
 
+[summary="The camel cmd route-diagram command renders a route file",summary-hash=e82a5b45]
 === With Camel CLI
 
 The diagram rendering is used by the `camel cmd route-diagram` command in Camel CLI:
@@ -112,6 +118,7 @@ The diagram rendering is used by the `camel cmd route-diagram` command in Camel 
 camel cmd route-diagram MyRoute.java
 ----
 
+[summary="route-diagram console route mode and topology mode (?mode=topology), ?format=png, ascii or unicode themes, ?errors=true",summary-hash=a6de25d1]
 === Developer console
 
 When the developer console is enabled (for example with `camel run --console`), the `route-diagram`
@@ -130,6 +137,7 @@ frame below its steps, and in topology mode the routes reached only on error in 
 <<_error_handling_in_a_route_diagram,Error Handling in a Route Diagram>> and
 <<_error_handling_in_the_topology,Error Handling in the Topology>>.
 
+[summary="Built-in dark, light and transparent themes; custom color spec with bg, from, to, eip, choice, card, cardBorder, cardText; --theme",summary-hash=f13f8276]
 == Color Themes
 
 The following built-in themes are available:
@@ -162,6 +170,7 @@ To use dark theme
 camel cmd route-diagram MyRoute.java --theme=dark
 ----
 
+[summary="A step drawn as a card with icon, kind and detail; PNG output in the light theme by default; --node-label=both; Lucide icons",summary-hash=318a4ccd]
 === Steps as Cards
 
 An image of a route draws each step as a card: an icon for the kind of step, in a circle of the color of its kind,
@@ -183,6 +192,7 @@ and then the detail below its kind.
 
 The icons are from https://lucide.dev[Lucide] (ISC License), the same as the embeddable web components.
 
+[summary="Body class names from message history on the arrows of a running app; warning label for mixed body kinds; --body-types=false",summary-hash=3b251778]
 === Body Types on the Arrows
 
 The diagram of a running Camel application shows on each arrow the body types the step after it has been reached
@@ -203,6 +213,7 @@ camel cmd route-diagram myapp --output=myapp.png --body-types=false
 
 A diagram of a source file has no body types, as its routes have not run.
 
+[summary="Steps with camel validate problems get a yellow border, badge and callout, or a numbered list in branched routes; --problems=false",summary-hash=fa325576]
 === Problems of the Steps
 
 A diagram of source files marks the steps that the checks of `camel validate` find a problem with: the card has a
@@ -218,6 +229,7 @@ A YAML route is checked as `camel validate` does: the YAML DSL schema, the endpo
 catalog, and the body flow. A Java or XML route is checked with the checks that read the source without compiling it,
 as the route diagram reads Java routes without compiling them. Turn the problems off with `--problems=false`.
 
+[summary="Plain text boxes with +, - and | characters, L-shaped branch arrows, dashed scope boxes; examples; --theme=ascii",summary-hash=c6cfc0ec]
 == ASCII Art Rendering
 
 The ASCII art renderer produces plain text diagrams using box-drawing characters.
@@ -280,6 +292,7 @@ Use `--theme=ascii` for plain ASCII art:
 camel cmd route-diagram MyRoute.java --theme=ascii
 ----
 
+[summary="--theme=unicode draws boxes, arrows and dashed scope boxes with Unicode box-drawing characters; example output",summary-hash=78112352]
 == Unicode Rendering
 
 The `unicode` theme uses Unicode box-drawing characters for a cleaner look.
@@ -307,6 +320,7 @@ route1
 └──────────────────────┘
 ----
 
+[summary="--zoom detailed, compact, bare, overview or fit, with --rows and --height, for text and images; MCP tool and console parameters",summary-hash=df3f3b78]
 == Zoom Levels
 
 A large route makes a long diagram. A route diagram, as text or as an image, can be drawn at the zoom levels of the
@@ -369,6 +383,7 @@ too large for a detailed image is drawn smaller instead of failing.
 The `camel_render_route_diagram` MCP tool takes the same `zoom`, `rows` and `height`, and the developer console takes
 `?format=unicode&zoom=bare` (or `zoom=fit&rows=30`), and for an image `zoom=compact` (or `zoom=fit&height=2000`).
 
+[summary="camel cmd route-topology at detailed, compact, bare or fit with --rows; console and camel_render_route_topology; images always detailed",summary-hash=0ee46350]
 === Zoom Levels of the Topology
 
 A topology with many routes, such as with `--external`, Kamelets or utility routes, has the same zoom levels as text
@@ -405,6 +420,7 @@ The error handling (`--errors`) zooms with the topology. The developer console t
 (`?mode=topology&format=unicode&zoom=bare`, or `zoom=fit&rows=30`), and the `camel_render_route_topology` MCP tool
 draws the topology of source files with the same `zoom` and `rows`. A topology image is always drawn detailed.
 
+[summary="--errors draws routes reached only on error, such as dead letter targets, in a frame; handled, continued, own failures; TopologyErrorFrame",summary-hash=ffd437b2]
 == Error Handling in the Topology
 
 A topology diagram draws the happy path: how routes call each other. The error handling, the routes reached only
@@ -457,6 +473,7 @@ String text = new TopologyAsciiRenderer(engine.getNodeWidth(), true)
 For a PNG image, lay out with `TopologyImageRenderer.rowHeight(fontSize)` and pass the frame to
 `TopologyImageRenderer.renderImage`.
 
+[summary="--errors draws onException clauses in a frame below the route; on failure to, reached when, own failures; RouteErrorFrame Java API",summary-hash=f334a8c2]
 == Error Handling in a Route Diagram
 
 A route diagram draws the steps of a route. Its `onException` clauses (a global one is copied into every route) are
@@ -524,6 +541,7 @@ The error paths come from the topology (`TopologyErrorFrame.paths`); without the
 `onException` clauses only. The renderers draw the frame of each `LayoutRoute` that has one; for a PNG image, lay
 out with `RouteDiagramRenderer.rowHeight(fontSize)`.
 
+[summary="Color the arrows between given node ids: success (green, default) or fail (red); only routes with highlighted nodes are drawn",summary-hash=28a04e96]
 == Path Highlighting
 
 You can highlight specific paths through routes by specifying node IDs.
@@ -538,6 +556,7 @@ Two highlight styles are available:
 Only the arrows between highlighted nodes are colored — the node boxes remain unchanged.
 When highlighting is active, only routes that contain highlighted nodes are rendered.
 
+[summary="--highlight with a list of node ids such as from1,setBody1,log1 and --highlight-style success or fail",summary-hash=99d9e0ae]
 === With Camel CLI
 
 Use the `--highlight` and `--highlight-style` options:
@@ -558,6 +577,7 @@ The node IDs (e.g., `from1`, `setBody1`, `log1`) correspond to the IDs assigned 
 You can discover them by inspecting the route structure JSON from a running Camel application,
 or they typically follow the pattern `<eipName><index>`.
 
+[summary="Highlighted node ids and HighlightStyle with RouteDiagramAsciiRenderer.renderDiagramAnsi and the PNG RouteDiagramRenderer",summary-hash=ae21737b]
 === With Java API
 
 ._Java-only: path highlighting with ASCII and PNG renderers_
@@ -579,23 +599,27 @@ RouteDiagramRenderer pngRenderer = new RouteDiagramRenderer(
 BufferedImage image = pngRenderer.renderDiagram(layoutRoutes, totalHeight, colors, highlightedNodes, style);
 ----
 
+[summary="Two web components that render diagrams as SVG in the browser, served as static resources from the classpath",summary-hash=a1a3b3fc]
 == Embeddable Web Components
 
 `camel-diagram` ships two lightweight web components that render interactive diagrams
 as SVG directly in the browser. Any application with `camel-diagram` on the classpath
 automatically serves the components as static resources — no extra server configuration needed.
 
+[summary="camel-route-diagram renders the step-by-step flow of a single route: EIPs, processors and endpoints",summary-hash=5c56579a]
 === Route Diagram Component
 
 The `<camel-route-diagram>` web component renders individual route diagrams showing
 the step-by-step flow within a single route, including EIP patterns, processors, and endpoints.
 
+[summary="camel-topology-diagram renders how routes connect through shared endpoints across the application",summary-hash=90f4ea1e]
 === Topology Diagram Component
 
 The `<camel-topology-diagram>` web component renders inter-route topology diagrams showing
 how multiple routes connect to each other through shared endpoints, providing a high-level
 view of message flow across the entire application.
 
+[summary="Include camel-route-diagram.js and point src at the route-structure dev console JSON, such as /q/dev/route-structure; refresh, filter",summary-hash=4e9666b7]
 === Route Diagram Usage
 
 Include the bundled script served from `META-INF/resources/camel/diagram/camel-route-diagram.js`
@@ -617,6 +641,7 @@ The `src` attribute must point to an endpoint returning the `route-structure` de
 The component automatically appends `?metric=true` so that per-processor exchange statistics
 are included in the diagram.
 
+[summary="Include camel-topology-diagram.js and point src at the route-topology JSON, such as /q/dev/route-topology; external, interlink, metric",summary-hash=89aa70be]
 === Topology Diagram Usage
 
 Include the bundled script served from `META-INF/resources/camel/diagram/camel-topology-diagram.js`:
@@ -638,6 +663,7 @@ The `src` attribute must point to an endpoint returning the `route-topology` dev
 (for example the Quarkus Dev UI endpoint `/q/dev/route-topology`).
 This provides a high-level view showing how routes connect through shared endpoints.
 
+[summary="Attributes of camel-route-diagram: src, refresh, filter, errors and topology, with their defaults",summary-hash=d893059f]
 === Route Diagram Attributes
 
 [width="100%",cols="2,5,2",options="header"]
@@ -650,6 +676,7 @@ This provides a high-level view showing how routes connect through shared endpoi
 | `topology` | URL to fetch the route-topology JSON from: with `errors`, the frame says where the failures of the route go and where it is reached on error from | —
 |===
 
+[summary="Attributes of camel-topology-diagram: src, refresh, external, interlink, metric and errors, with their defaults",summary-hash=a02f8b68]
 === Topology Diagram Attributes
 
 [width="100%",cols="2,5,2",options="header"]
@@ -663,12 +690,14 @@ This provides a high-level view showing how routes connect through shared endpoi
 | `errors` | `true` draws the routes reached only on error in a frame below the others, with where their failures come from and the external systems only they use | `false`
 |===
 
+[summary="The components follow prefers-color-scheme for dark and light mode and expose CSS custom properties to override",summary-hash=fc9806de]
 === Theming
 
 Both components are theme-agnostic.
 They respect `prefers-color-scheme` automatically for dark/light mode,
 and expose CSS custom properties so the host application can override every visual aspect.
 
+[summary="CSS custom properties of camel-route-diagram: --crd-bg, --crd-fg, --crd-edge, fonts and --crd-color per node kind",summary-hash=6f13785a]
 ==== Route Diagram Theming
 
 [source,css]
@@ -697,6 +726,7 @@ camel-route-diagram {
 }
 ----
 
+[summary="CSS custom properties of camel-topology-diagram: --ctd-bg, --ctd-fg, --ctd-edge, fonts, route, trigger and external colors",summary-hash=7e94ce40]
 ==== Topology Diagram Theming
 
 [source,css]

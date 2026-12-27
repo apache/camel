@@ -19,12 +19,14 @@ It is recommended to use SpEL in Spring runtimes.
 Although you can use SpEL in other runtimes, there is some functionality that SpEL can only do in a Spring runtime.
 ====
 
+[summary="The table of options of the SpEL language",summary-hash=2817f056]
 == SpEL Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Root object variables: context, exchange, exchangeId, exception, request, message, body, headers, properties, variables; getHeader, getVariable",summary-hash=ea56080c]
 == Variables
 
 The following Camel related variables are made available:
@@ -56,6 +58,7 @@ called by their full name, as in `+#{getHeader('foo')}+` or `+#{getVariable('foo
 read as `+#{headers.foo}+` or `+#{variables['foo']}+`. `getVariable` also resolves global and route
 variables, such as `+#{getVariable('global:foo')}+`, which are not in the `variables` map.
 
+[summary="SpEL as a Message Filter predicate on request.headers.foo in Java, XML and YAML",summary-hash=cf243ca6]
 == Example
 
 You can use SpEL as an expression for xref:eips:recipientList-eip.adoc[Recipient
@@ -104,6 +107,7 @@ YAML::
 ----
 ====
 
+[summary="Hash-brace delimiters mix SpEL with text; static spel() import or fluent setBody().spel() in Java, XML, YAML; Hello World result",summary-hash=5a345908]
 === Expression templating
 
 SpEL expressions need to be surrounded by `+#{+` `}` delimiters since
@@ -183,6 +187,7 @@ template.sendBodyAndHeader("direct:example", "World", "dayOrNight", "day");
 The output on `mock:result` will be _"Hello World! What a beautiful
 day"_
 
+[summary="Calling a method on a registry bean with the @ prefix, e.g. @foo.bar in a SpEL expression",summary-hash=928f62f2]
 === Bean integration
 
 You can reference beans defined in the xref:manual::registry.adoc[Registry]
@@ -196,6 +201,7 @@ can then invoke the "bar" method on this bean like this:
 ----
 
 
+[summary="resource:scheme:location to load SpEL from classpath:, file: or http:, e.g. spel(resource:classpath:myspel.txt)",summary-hash=b3146277]
 == Loading script from external resource
 
 You can externalize the script and have Apache Camel load it from a resource

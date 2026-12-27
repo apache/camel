@@ -29,6 +29,7 @@ for this component:
 ----
 
 
+[summary="quartz://groupName/timerName with cron or simple trigger; default group Camel_ plus the context management name; options and headers tables",summary-hash=53679bd2]
 == URI format
 
 ----
@@ -50,10 +51,12 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Each endpoint is a Trigger and JobDetail: quartz.properties, own scheduler, JMX, clustering, headers, cron, time zone, dates, misfires",summary-hash=9ea40b46]
 == Usage
 
 Each endpoint represents a different timer (in Quartz terms, a `Trigger` and ``JobDetail`).
 
+[summary="Default org/quartz/quartz.properties; propertiesFile, properties and propertiesRef component options and their precedence; WARN for a root file",summary-hash=e84dbedd]
 === Configuring quartz.properties file
 
 By default, the Camel Quartz component loads the `quartz.properties` file
@@ -80,6 +83,7 @@ For example, on a `QuartzComponent` bean in Spring XML:
 </bean>
 ----
 
+[summary="scheduler option or the single registry Scheduler; ignored properties options; autoStartScheduler; spring.quartz.auto-startup=false",summary-hash=b708c037]
 === Using your own scheduler (spring-boot-starter-quartz)
 
 The component uses the Quartz `Scheduler` set with its `scheduler` option, or else the single `Scheduler` of the
@@ -101,6 +105,7 @@ spring.quartz.auto-startup=false
 
 The Quartz jobs of the application that are not Camel routes then also start when Camel starts the scheduler.
 
+[summary="JMX via org.quartz.scheduler.jmx.export=true in the Quartz properties, true by default",summary-hash=3dbd03a2]
 === Enabling Quartz scheduler in JMX
 
 You need to configure the quartz scheduler properties to enable JMX.
@@ -110,6 +115,7 @@ configuration file.
 
 This option is set to `true` by default, unless explicitly disabled.
 
+[summary="Clustered JDBC JobStoreTX properties example, isClustered, instanceId AUTO, same CamelContext name, Master component, one-shot triggers firing again",summary-hash=ee370385]
 === Clustering
 
 If you use Quartz in clustered mode, e.g., the `JobStore` is clustered.
@@ -159,6 +165,7 @@ A trigger that fires only once (no `cron` and `trigger.repeatCount=0`) is remove
 has fired. A node that starts later does not find it, and schedules it again, so it fires once more. To run such a job
 once for the whole cluster, use the Master component, which starts the route on one node only.
 
+[summary="deleteJob=false or pauseJob=true pause the trigger; CamelQuartzTriggerPausedByCamel mark resumes it; triggers paused outside Camel stay paused",summary-hash=20506a97]
 === Keeping the trigger when the route stops
 
 With `deleteJob=false` (also with `pauseJob=true`), the route keeps its trigger in the scheduler when it stops, and
@@ -171,6 +178,7 @@ mark, and stays paused when the route starts, also when the same route is stoppe
 A pre-configured trigger that you reuse with the Camel URI is resumed only if Camel paused it. To keep a trigger that
 Camel paused from firing, keep the route stopped.
 
+[summary="Headers from the Quartz execution context: fireTime, jobDetail, nextFireTime, previousFireTime, scheduledFireTime, trigger, triggerName and more",summary-hash=e3bdc55d]
 === Message Headers
 
 Camel adds the getters from the Quartz Execution Context as header
@@ -183,6 +191,7 @@ values. The following headers are added: +
 The `fireTime` header contains the `java.util.Date` of when the exchange
 was fired.
 
+[summary="cron URI parameter with + instead of spaces, e.g. every five minutes on weekdays, in Java, XML and YAML",summary-hash=22b3b92e]
 === Using Cron Triggers
 
 Quartz supports
@@ -245,6 +254,7 @@ valid URI syntax:
 |`+` | _Space_
 |===
 
+[summary="Re-add a route from a route template with a new cron, or rescheduleJob with TriggerKey and CronScheduleBuilder via the Quartz API",summary-hash=271072ee]
 === Changing the schedule at runtime
 
 The trigger of a route is created from the `cron` option of its endpoint when the endpoint starts. To change the
@@ -282,6 +292,7 @@ scheduler.rescheduleJob(key, trigger);
 The new schedule is kept when the route is stopped and started again, as the route only pauses and resumes its
 trigger. The cron of the URI applies again when the route is added again, or when the application restarts.
 
+[summary="trigger.timeZone option per trigger, with java.util.TimeZone values such as Europe/Stockholm",summary-hash=f8acbcaf]
 === Specifying time zone
 
 The Quartz Scheduler allows you to configure time zone per trigger. For
@@ -293,6 +304,7 @@ quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.timeZone=Europ
 
 The timeZone value is the values accepted by `java.util.TimeZone`.
 
+[summary="trigger.startAt option with a date in the yyyy-MM-ddTHH:mm:ssz format",summary-hash=51d65841]
 === Specifying start date
 
 The Quartz Scheduler allows you to configure start date per trigger. You can provide the start date 
@@ -302,6 +314,7 @@ in the date format yyyy-MM-dd'T'HH:mm:ssz.
 quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.startAt=2023-11-22T14:32:36UTC
 ----
 
+[summary="trigger.endAt option with a date in the yyyy-MM-ddTHH:mm:ssz format; time drift and daylight-saving caveats",summary-hash=50ec11cc]
 === Specifying end date
 
 The Quartz Scheduler allows you to configure end date per trigger. You can provide the end date 
@@ -315,6 +328,7 @@ Note: Start and end dates may be affected by time drifts and unpredictable behav
 daylight-saving time changes.
 Exercise caution, especially in environments where precise timing is critical.
 
+[summary="Simple trigger repeatInterval and repeatCount; negative triggerStartDelay to fire a cron trigger at startup; missed runs with deleteJob=false",summary-hash=10560a3c]
 === Firing at startup
 
 A simple trigger (no `cron`) fires when the scheduler starts, then every `trigger.repeatInterval` milliseconds. With
@@ -372,6 +386,7 @@ store (such as the JDBC job store, see "Clustering" above) with `deleteJob=false
 route stops"). When the application starts again after a missed fire time, Quartz fires the trigger once
 (`MISFIRE_INSTRUCTION_FIRE_ONCE_NOW`). When no fire time was missed, it waits for the next one.
 
+[summary="trigger.misfireInstruction option for simple and cron triggers with the MISFIRE_INSTRUCTION constants",summary-hash=732c9532]
 === Configuring misfire instructions
 
 The quartz scheduler can be configured with a misfire instruction
@@ -392,6 +407,7 @@ quartz://myGroup/myTimerName?cron=0/2+*+*+*+*+?&trigger.misfireInstruction=2
 
 The simple and cron triggers have the following misfire instructions representative:
 
+[summary="Fire now on a misfire; for one-shot triggers, with repeat count above 0 it acts as RESCHEDULE_NOW_WITH_REMAINING_REPEAT_COUNT",summary-hash=2e7a35f8]
 ==== SimpleTrigger.MISFIRE_INSTRUCTION_FIRE_NOW = 1 (default)
 
 Instructs the Scheduler that upon a mis-fire
@@ -401,6 +417,7 @@ This instruction should typically only be used for
 'one-shot' (non-repeating) Triggers. If it is used on a trigger with a
 repeat count greater than 0, then it is equivalent to the instruction `MISFIRE_INSTRUCTION_RESCHEDULE_NOW_WITH_REMAINING_REPEAT_COUNT`.
 
+[summary="Reschedule to now with the repeat count as-is, obeying the end-time; forgets the original start-time and repeat-count",summary-hash=81430aa1]
 ==== SimpleTrigger.MISFIRE_INSTRUCTION_RESCHEDULE_NOW_WITH_EXISTING_REPEAT_COUNT = 2
 
 Instructs the Scheduler that upon a mis-fire
@@ -415,6 +432,7 @@ the start-time and repeat-count that it was originally setup with.
 This is only an issue if you for some reason wanted to be able to tell what
 the original values were at some later time.
 
+[summary="Reschedule to now with the repeat count as if no firings were missed; may go to COMPLETE after firing now",summary-hash=89176978]
 ==== SimpleTrigger.MISFIRE_INSTRUCTION_RESCHEDULE_NOW_WITH_REMAINING_REPEAT_COUNT = 3
 
 Instructs the Scheduler that upon a mis-fire
@@ -437,6 +455,7 @@ This instruction could cause the Trigger
 to go to the 'COMPLETE' state after firing `now`, if all the
 repeat-fire-times where missed.
 
+[summary="Reschedule to the next time after now with the remaining count; may go directly to COMPLETE if all fire-times were missed",summary-hash=44546802]
 ==== SimpleTrigger.MISFIRE_INSTRUCTION_RESCHEDULE_NEXT_WITH_REMAINING_COUNT = 4
 
 Instructs the Scheduler that upon a mis-fire
@@ -448,6 +467,7 @@ repeat count set to what it would be, if it had not missed any firings.
 WARNING: This instruction could cause the Trigger
 to go directly to the 'COMPLETE' state if all fire-times where missed.
 
+[summary="Reschedule to the next time after now with the repeat count unchanged; may go to COMPLETE if the end-time has arrived",summary-hash=196c978d]
 ==== SimpleTrigger.MISFIRE_INSTRUCTION_RESCHEDULE_NEXT_WITH_EXISTING_COUNT = 5
 
 Instructs the Scheduler that upon a mis-fire
@@ -459,11 +479,13 @@ WARNING: This instruction could cause the Trigger
 to go directly to the 'COMPLETE' state if the end-time of the trigger
 has arrived.
 
+[summary="On a misfire the cron trigger is fired now by the scheduler",summary-hash=e6a07492]
 ==== CronTrigger.MISFIRE_INSTRUCTION_FIRE_ONCE_NOW = 1 (default)
 
 Instructs the Scheduler that upon a mis-fire
 situation, the CronTrigger wants to be fired now by Scheduler.
 
+[summary="On a misfire the cron trigger moves its next fire time to the next scheduled time, without firing now",summary-hash=94935e1f]
 ==== CronTrigger.MISFIRE_INSTRUCTION_DO_NOTHING = 2
 
 Instructs the Scheduler that upon a mis-fire
@@ -473,6 +495,7 @@ current time (taking into account any associated Calendar.
 However, it does not want to be fired now.
 
 
+[summary="scheduler=quartz with scheduler.cron for file or FTP polling consumers; quartzScheduler, triggerId, triggerGroup, timeZone; scheduler=spring",summary-hash=0c88b497]
 === Using QuartzScheduledPollConsumerScheduler
 
 The xref:quartz-component.adoc[Quartz] component provides a
@@ -625,10 +648,12 @@ YAML::
 ----
 ====
 
+[summary="The Quartz component can be the implementation of the Camel Cron component",summary-hash=d871d1db]
 === Cron Component Support
 
 The Quartz component can be used as implementation of the Camel Cron component.
 
+[summary="cron://name?schedule= route with a weekday cron expression backed by Quartz, in Java, XML and YAML",summary-hash=baaf28aa]
 == Example
 
 Users can then use the cron component instead of the quartz component, as in the following route:

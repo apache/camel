@@ -32,6 +32,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="cometd://host:port/channelName, cometds: for SSL; the channel is a topic to subscribe to; tables of options and headers",summary-hash=7152525e]
 == URI format
 
 ----------------------------------------
@@ -55,6 +56,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="baseResource from file or classpath for web resources; YAML routes that publish to and receive from a channel every five seconds",summary-hash=ae7d2af8]
 == Examples
 
 Below, you can find some examples of how to pass the parameters.
@@ -88,6 +90,7 @@ of that channel:
             uri: cometd://0.0.0.0:9099/channel/orders
 ----
 
+[summary="allowedTransports defaults to websocket,long-polling; add callback-polling for JSONP; applies to all endpoints of that host and port",summary-hash=60f0dcc6]
 === Allowed Transports and JSONP
 
 By default, the CometD server allows `websocket` and `long-polling` transports (`allowedTransports=websocket,long-polling`),
@@ -103,14 +106,17 @@ cometd://localhost:8080/service/mychannel?allowedTransports=websocket,long-polli
 Because `allowedTransports` configures the underlying Bayeux server for a given host and port, the setting applies to
 all endpoints sharing that server.
 
+[summary="Custom SecurityPolicy and Extension objects on the CometdComponent for authentication",summary-hash=df4f7455]
 === Authentication
 
 You can configure custom `SecurityPolicy` and `Extension`'s to the
 `CometdComponent` which allows you to use authentication as
 http://cometd.org/documentation/howtos/authentication[documented here]
 
+[summary="SSL/TLS for cometds endpoints, configured with the JSSE Configuration Utility",summary-hash=e3b0c442]
 === Setting up SSL for Cometd Component
 
+[summary="sslContextParameters on the CometdComponent: KeyStoreParameters, KeyManagersParameters, TrustManagersParameters in Java and Spring XML",summary-hash=efa8f568]
 ==== Using the JSSE Configuration Utility
 
 The Cometd component supports SSL/TLS configuration

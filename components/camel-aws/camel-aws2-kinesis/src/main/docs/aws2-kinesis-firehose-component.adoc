@@ -22,6 +22,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Kinesis Firehose. More information is available
 at https://aws.amazon.com/kinesis/firehose/[AWS Kinesis Firehose]
 
+[summary="aws2-kinesis-firehose://delivery-stream-name; the delivery stream must exist before it is used",summary-hash=72af7940]
 == URI Format
 
 [source,text]
@@ -35,6 +36,7 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
 
+[summary="The component, endpoint options and headers tables; a FirehoseClient in the registry with proxies and credentials is required",summary-hash=05f13167]
 == URI Options
 
 
@@ -52,8 +54,10 @@ Registry with proxies and relevant credentials
 configured.
 
 
+[summary="Credentials providers, a custom FirehoseClient, the producer operations and a batch records example",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credential kind at a time",summary-hash=867bfcc5]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -73,6 +77,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Refer to your own FirehoseClient with amazonKinesisFirehoseClient=#kinesisClient, in Java, XML and YAML",summary-hash=4fee7399]
 === Amazon Kinesis Firehose configuration
 
 You then have to reference the FirehoseClient in the `amazonKinesisFirehoseClient` URI option.
@@ -118,6 +123,7 @@ YAML::
 ----
 ====
 
+[summary="DefaultAWSCredentialsProviderChain is recommended; another AWSCredentialsProvider can be given when calling createClient",summary-hash=69350ef1]
 === Providing AWS Credentials
 
 It is recommended that the credentials are obtained by using the
@@ -127,6 +133,7 @@ however, a
 different http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/com/amazonaws/auth/AWSCredentialsProvider.html[AWSCredentialsProvider]
 can be specified when calling createClient(...).
 
+[summary="List of operations: SendBatchRecord, CreateDeliveryStream, DeleteDeliveryStream, DescribeDeliveryStream, UpdateDestination",summary-hash=f536c120]
 === Kinesis Firehose Producer operations
 
 Camel-AWS s3 component provides the following operation on the producer side:
@@ -137,6 +144,7 @@ Camel-AWS s3 component provides the following operation on the producer side:
 - DescribeDeliveryStream
 - UpdateDestination
 
+[summary="operation=sendBatchRecord with an iterable of Record built with SdkBytes, or a PutRecordBatchRequest body; Java only",summary-hash=92330e11]
 === Send Batch Records Example
 
 You can send an iterable of Kinesis Record (as the following example shows), or you can send directly a PutRecordBatchRequest POJO instance in the body.
@@ -155,6 +163,7 @@ from("direct:start")
 
 In the deliveryStream you'll find "Test1Test2".
 
+[summary="Maven dependency org.apache.camel:camel-aws2-kinesis for pom.xml, which holds the Firehose component",summary-hash=2802638c]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

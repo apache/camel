@@ -8,6 +8,7 @@ For running from GitHub or the clipboard, stub components and inline code, see
 xref:camel-jbang-tips.adoc[Tips and Recipes]. Every option is listed in the
 xref:jbang-commands/camel-jbang-run.adoc[camel run reference].
 
+[summary="Table of the most used camel run options: --dev, --source-dir, --prop, --profile, --port, --open-api, --dep, --logging-level, --max-seconds, --runtime",summary-hash=8dc51626]
 == Common run options
 
 [cols="2,3,2",options="header"]
@@ -86,6 +87,7 @@ xref:jbang-commands/camel-jbang-run.adoc[camel run reference].
 TIP: Most of these options can be set in `application.properties` too (see <<_using_properties,Properties>>), or
 as a default of your own with `camel config set` (see xref:camel-jbang-configuration.adoc[Configuration]).
 
+[summary="--dev and camel dev reload on save; camel.main.routesReloadInterval; camel cmd reload --wait --json; symlinks on Windows; YAML load error report",summary-hash=49c5d06f]
 == Dev mode with live reload
 
 Run with `--dev` to get automatic reload when you edit and save your source files:
@@ -148,6 +150,7 @@ The route file did not load. camel validate yaml says what to write:
   (camel validate yaml <file> for the full report; the loader's error follows)
 ----
 
+[summary="--source-dir or a directory argument watches subfolders for new, changed and deleted files; no mixing with files; only Citrus tests exits with 2",summary-hash=9ced8b79]
 === Source directory
 
 Use `--source-dir` for more flexibility — Camel watches the entire directory (including subfolders)
@@ -172,6 +175,7 @@ code `2` and says to run them with `camel test run` (see xref:camel-jbang-test.a
 Citrus tests given with routes, such as by `camel run *`, are skipped with a line each, and the routes run.
 A directory or `--source-dir` with a `test` folder runs as before.
 
+[summary="--data-dir or camel.jbang.dataDir stops dev mode reload loops for folders the routes write; test folder, logs, target and .camel are not watched",summary-hash=d5d1e1b3]
 === Data folders in the source directory
 
 Routes often read and write files in folders of their own, such as an `inbox` they consume and an `archive` they
@@ -202,6 +206,7 @@ Neither does dev mode watch the files that a run and the tools write in the sour
 as the output of `camel dev > run.log`), the build output in `target`, `.git`, and the `.camel-jbang` and `.camel`
 folders of the Camel CLI and the file consumer.
 
+[summary="Dev mode turns off contentCache of resource components such as xslt so edited resources apply; explicit settings are respected",summary-hash=2813c917]
 === Live reload of resource files
 
 In dev mode, Camel disables `contentCache` on resource-based components (such as `xslt`)
@@ -210,6 +215,7 @@ so that edits to resource files are picked up on the next message without restar
 User properties (e.g. `camel.component.xslt.contentCache=true`) and explicit endpoint settings
 are always respected.
 
+[summary="camel cmd load --source adds routes to a running integration without restart; give routes ids to avoid duplicates; --restart",summary-hash=fb798c1e]
 === Loading new routes into a running integration
 
 `camel cmd load` adds routes to an integration that runs already, without a restart:
@@ -224,6 +230,7 @@ and avoids duplicates.
 
 TIP: Use `--restart` to restart all routes after the new route is loaded.
 
+[summary="--prop and --properties files merged into application.properties; run options as properties such as camel.main.tracing; command line wins",summary-hash=0fe8606e]
 == Using properties
 
 Set properties with `--prop` (or `--property`), or load them from a file with `--properties`:
@@ -243,6 +250,7 @@ The options of `camel run` can also be set in `application.properties`, such as 
 which is the default for the options that are not given: with `camel.main.tracing=false` in the file,
 `camel run --trace` traces.
 
+[summary="The dev, test and prod profiles with --profile; prod fails on insecure options; application-dev.properties and application-prod.properties",summary-hash=3d20c53e]
 == Using profiles
 
 A profile selects a set of configuration, such as the connection to a local broker in `dev` and to the real one in
@@ -278,6 +286,7 @@ Use profile-specific configuration files:
 `camel run` and `camel export` pick up `application.properties` and the file of the profile from the current
 directory (or from `--source-dir`) by themselves.
 
+[summary="platform-http starts an embedded Vert.x HTTP server on port 8080, shared with Rest DSL; jetty uses its own server; servlet not supported",summary-hash=2f5684ce]
 == Using the platform-http component
 
 When a route uses `platform-http`, `camel run` starts an embedded HTTP server (Vert.x) on port 8080:
@@ -312,6 +321,7 @@ The REST DSL uses the same server. At startup, the log lists the HTTP endpoints 
 NOTE: A component with an HTTP server of its own, such as `jetty`, starts that server on the port of its endpoint.
 `camel-servlet` needs a servlet container, which `camel run` does not have: use `platform-http` instead.
 
+[summary="--port (0 for a random free port) for the HTTP server; management endpoints health and metrics on 9876, changed with --management-port",summary-hash=3518afe7]
 === HTTP server and management port
 
 `--port` sets the port of the embedded HTTP server, and turns the server on also when no route needs it. Use
@@ -337,6 +347,7 @@ HTTP Management endpoints summary
 See xref:camel-jbang-managing.adoc#_health_checks[Health checks] and
 xref:camel-jbang-managing.adoc#_developer_console[Developer Console] for what these endpoints show.
 
+[summary="--open-api serves an OpenAPI spec, each operation calls direct with its operationId, request validation, path parameters as headers, --openapi-ui",summary-hash=c85e77b3]
 == Contract-first REST from an OpenAPI specification
 
 With `--open-api`, `camel run` serves the REST API of an OpenAPI specification (JSON or YAML) without any REST DSL
@@ -426,6 +437,7 @@ change that, and for the other options. Add `--openapi-ui` for the Swagger UI at
       specification: greetings-api.yaml
 ----
 
+[summary="Options --logging-level, --logging-category, --logging-json (ECS), --logging-color, --logging-config-path and --logging=false; log file in ~/.camel",summary-hash=acc9fcd9]
 == Logging
 
 `camel run` logs to the console with colors in a terminal, and to a log file in `~/.camel` that `camel log` and
@@ -459,6 +471,7 @@ the TUI read. These options change the logging:
 To change the levels of a running integration, use `camel cmd logger` (see
 xref:camel-jbang-managing.adoc#_configuring_logging_levels[Configuring logging levels]).
 
+[summary="--max-seconds, --max-messages and --max-idle-seconds stop the integration with exit code 0; camel.main.durationHitExitCode",summary-hash=e29d7108]
 == Stopping after a while
 
 An integration runs until you stop it (Ctrl+C or `camel stop`). For a test, a script or an AI agent, let it stop
@@ -474,6 +487,7 @@ camel run orders.yaml --max-idle-seconds=5  # when no message came for 5 seconds
 The integration exits with code `0` then. Set `camel.main.durationHitExitCode` for another exit code (see
 xref:camel-jbang-exit-codes.adoc[Exit Codes and Output]).
 
+[summary="--open-telemetry-agent runs with the OTel Java agent; --open-telemetry-agent-export tui, otlp or observability; needs a JBang install",summary-hash=a4233e33]
 == OpenTelemetry Java agent
 
 `--open-telemetry-agent` runs the integration in a new JVM with the
@@ -506,6 +520,7 @@ NOTE: `--open-telemetry-agent` needs the Camel CLI installed with JBang (see
 xref:camel-jbang-installation.adoc#_installing_with_jbang[Installing with JBang]); the Camel CLI Launcher refuses it
 with exit code `2`. For Camel spans only, `--observe` is enough, and works with every installation.
 
+[summary="--mcp serves dev and diagnostics tools at /mcp on the management server; --mcp-stdio serves ai-tool routes over stdio, --mcp-tags",summary-hash=7d2cc437]
 == MCP tools of a running integration
 
 Two options let an AI agent reach a running integration over the Model Context Protocol:
@@ -523,6 +538,7 @@ camel run tools.yaml --mcp-stdio --mcp-tags=crm,agent
 See xref:next@components:others:mcp-server.adoc#_stdio_local_ide_agent_subprocess[MCP Server] for the `ai-tool`
 routes, and xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] for the MCP server of the Camel CLI itself.
 
+[summary="--dep with Maven GAV or camel- shorthand, camel.jbang.dependencies per runtime, added in dev mode on reload; local JAR files on the command line",summary-hash=89136b4a]
 == Adding custom JARs
 
 Camel CLI automatically detects and downloads dependencies for Camel components, and for the
@@ -583,6 +599,7 @@ camel run MyRoute.java lib/countryinfo.jar
 The files that are not Camel sources or properties files are added to the classpath (`camel.jbang.classpathFiles`),
 and `camel export` copies the JAR files into the `lib` directory of the exported project.
 
+[summary="--resource-dirs adds directories to the classpath keeping their structure; relative paths only, at most 1000 files",summary-hash=139ed46d]
 == Including resource directories
 
 To include entire directories of resource files (such as XSD schemas, WSDL files, etc.)
@@ -613,6 +630,7 @@ camel run route.yaml --resource-dirs=../shared/schemas
 NOTE: Absolute paths (e.g., `/some/path`) are not allowed.
 The directory is limited to at most 1000 files as a safety measure.
 
+[summary="--repos with URLs or names such as confluent, atlassian, jboss, redhat; camel.jbang.repos; camel.extra.repos system property with id=url",summary-hash=a2535d69]
 == Using 3rd-party Maven repositories
 
 By default, Camel CLI downloads from the local Maven repository and Maven Central.
@@ -662,6 +680,7 @@ NOTE: A custom Camel distribution can provide a baseline for this via the
 `camel.extra.repos` is not set, so setting `camel.extra.repos` replaces that baseline rather than
 adding to it. Apache Camel itself sets neither property.
 
+[summary="~/.m2/settings.xml for mirrors and credentials; --maven-settings, --maven-settings-security or false; encrypted passwords with mvn -emp and -ep",summary-hash=c9ff82d0]
 == Maven configuration
 
 By default, Camel CLI loads `~/.m2/settings.xml` for Maven mirrors, credentials, and repositories.
@@ -684,6 +703,7 @@ For encrypted passwords in Maven settings, configure a master password with `mvn
 store it in `~/.m2/settings-security.xml`, then encrypt repository passwords with `mvn -ep`.
 See the https://maven.apache.org/guides/mini/guide-encryption.html[Maven encryption guide] for details.
 
+[summary="Resolution order, --download=false, breadth-first collector, unreachable repository skipped; aether connectTimeout and requestTimeout properties",summary-hash=71b68f7b]
 == Downloading JARs over the internet
 
 Camel CLI automatically resolves and downloads dependencies in this order:
@@ -716,6 +736,7 @@ change the timeouts:
 export JAVA_TOOL_OPTIONS="-Daether.transport.http.requestTimeout=180000"
 ----
 
+[summary="Class lookup in the main, component and third-party known-dependencies files by class then package; activemq and debezium extras; --dep wins",summary-hash=1833f0c2]
 === Advanced: how a class becomes a dependency
 
 When a route, a bean declaration, a `#class:` value in `application.properties`, or an `import`
@@ -778,6 +799,7 @@ mapping, with an optional Maven Central search for the rest.
 A library that is missing from the mapping can be added in `known-third-party-libraries.properties` of
 `camel-kamelet-main` in the Camel source; the file explains the format.
 
+[summary="In-process jbang runtime vs --runtime=main, spring-boot or quarkus in a separate JVM via export and Maven; passed options, log files and limitations",summary-hash=72ee468c]
 == Runtimes
 
 By default `camel run` runs the integration in-process, inside the JVM of the Camel CLI itself.
@@ -843,6 +865,7 @@ When running an existing Maven project (`camel run pom.xml`) the runtime is dete
 `pom.xml`, as such a project cannot run in-process. The application logs to a file in `~/.camel`
 so `camel log` and the TUI can read the logs; see <<_running_a_maven_based_project>>.
 
+[summary="camel run pom.xml detects Spring Boot, Quarkus or Camel Main, injects camel-cli-connector in a temporary POM; passed options, log files",summary-hash=502a8945]
 == Running a Maven based project
 
 Camel CLI can run an existing Maven-based project:
@@ -867,6 +890,7 @@ The options `--profile`, `--port`, `--prop`, `--max-seconds`, `--max-messages`, 
 `--jvm-args` and `--jfr` are set via `MAVEN_OPTS`). A Camel Main project is expected to use log4j2
 for logging (the same as `camel export --runtime=main` generates).
 
+[summary="--local-kamelet-dir runs Kamelets from a local folder, with live reload in dev mode, or a GitHub folder without live reload",summary-hash=f396fbdc]
 == Running local Kamelets
 
 Run local Kamelets without publishing them:
@@ -887,6 +911,7 @@ camel run --local-kamelet-dir=https://github.com/apache/camel-kamelets-examples/
 
 NOTE: Kamelets loaded from GitHub cannot be live reloaded.
 
+[summary="camel init name.kamelet.yaml makes a source, sink or action Kamelet by its name; camel init --list; --from-kamelet to copy an existing one",summary-hash=98e4538a]
 == Creating a new Kamelet
 
 Create a new Kamelet with `camel init`. A name that ends with `.kamelet.yaml` makes a Kamelet, and the rest of the

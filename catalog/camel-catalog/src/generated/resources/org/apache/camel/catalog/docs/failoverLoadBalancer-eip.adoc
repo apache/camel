@@ -9,18 +9,21 @@
 This EIP allows using fail-over (in case of failures, the exchange will be tried on the next endpoint)
 with the xref:loadBalance-eip.adoc[Load Balancer] EIP.
 
+[summary="The table of options of the Failover Load Balancer EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Failover Load Balancer EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="loadBalance failover over three http services in Java, XML and YAML; default mode starts at the first, throws when all fail; circuit breaker tip",summary-hash=b5654c29]
 == Example
 
 In the example below, calling the three http services is done with the load balancer:
@@ -82,6 +85,7 @@ If all failed, then Camel will throw the caused exception which means the Exchan
 TIP: To skip a service while it is down, put a circuit breaker in front of each service. See
 xref:circuitBreaker-eip.adoc#_circuit_breaker_per_endpoint_in_a_failover_load_balancer[Circuit breaker per endpoint in a failover load balancer].
 
+[summary="roundRobin=true with maximumFailoverAttempts and inheritErrorHandler; failover(10, false, true) in Java, attributes in XML and YAML",summary-hash=a442bc32]
 === Using round-robin mode
 
 You can use the `roundRobin` mode to start again from the beginning, which then will keep
@@ -151,6 +155,7 @@ In XML and YAML DSL it is easier.
 ====
 
 
+[summary="sticky=true remembers the last good endpoint and starts there; failover(10, false, true, true) in Java, sticky attribute in XML and YAML",summary-hash=e9387682]
 === Using sticky mode
 
 The sticky mode is used for remember the last known good endpoint, so the next exchange
@@ -225,6 +230,7 @@ In XML and YAML DSL it is easier.
 ----
 ====
 
+[summary="Fail over only on IOException or HttpOperationFailedException, in Java, XML and YAML; causes matched like onException, suppressed ones not",summary-hash=5b6abca7]
 === Fail-over on specific exceptions
 
 The fail-over load balancer can be configured to only apply for a specific set of exceptions.
@@ -293,6 +299,7 @@ as a suppressed exception to the exception from the `doTry` block, so it does no
 `onException` block or the `onWhen` of a `doCatch` fails with a new exception, the original exception is added as a
 suppressed exception to the new exception, so the new exception decides whether to fail over.
 
+[summary="Failover is by exception only: set okStatusCodeRange on the http endpoint and fail over on HttpOperationFailedException, e.g. only on 422",summary-hash=cb7e4a9a]
 ==== Failing over on some HTTP status codes
 
 The failover is decided by the exception only. To fail over on some HTTP status codes only, make the HTTP endpoint

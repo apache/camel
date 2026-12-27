@@ -7,6 +7,7 @@ The `restConfiguration` sets up the Rest DSL for all REST services: the componen
 component, endpoint, consumer and data formats, OAuth and CORS. How request and response bodies are bound to Java
 objects is on xref:rest-dsl-binding.adoc[Rest DSL - Binding].
 
+[summary="Table of restConfiguration options: component, host, port, contextPath, bindingMode, apiContextPath, clientRequestValidation, enableCORS; levels",summary-hash=7dfa46bc]
 == Rest DSL configuration options
 
 The Rest DSL supports the following options:
@@ -104,6 +105,7 @@ header is set then that value takes precedence over the default value.
 You can set multiple options of the same level, so you can, for
 example, configure two component options, and three endpoint options, etc.
 
+[summary="oauthProfile set with endpointProperty in Java, XML and YAML; camel-oauth profile properties; CamelOAuthTokenValidationResult exchange property",summary-hash=54d37cec]
 == OAuth Bearer token validation
 
 For HTTP consumer components that support OAuth Bearer token validation, such as
@@ -154,6 +156,7 @@ OAuthTokenValidationResult result = exchange.getProperty(
     OAuthTokenValidationResult.class);
 ----
 
+[summary="Default Access-Control-Allow-* headers and Max-Age; corsAllowCredentials needs a set origin; one origin only, camel.server.corsOrigins for several",summary-hash=c14bb523]
 == Default CORS headers
 
 If CORS is enabled, then the following headers are used by default.

@@ -11,6 +11,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for details.
 For looking deeper into a misbehaving integration -- captured errors, blocked messages, memory leaks, heap and thread dumps,
 startup timing, SQL and Kafka -- see xref:camel-jbang-diagnostics.adoc[Diagnostics].
 
+[summary="Table of common commands: camel ps, status, get route, top route, cmd stop-route, cmd browse, cmd send, log, trace, stop; --json, --watch",summary-hash=d6a0a052]
 == Cheat sheet
 
 [cols="2,3m",options="header"]
@@ -33,6 +34,7 @@ The commands take the name or the PID of an integration (`myapp` above). Most of
 when you leave the name out. Add `--json` for output that a script reads, and `--watch` to refresh the output every two
 seconds, until you press Enter (or for as long as `--duration` says).
 
+[summary="The CLI connector exchanges files in ~/.camel: pid-status.json every second, action and output files for camel cmd; same machine and user only",summary-hash=7b5f2c7b]
 == How the CLI reaches a running integration
 
 An integration that `camel run` starts has the CLI connector (`camel-cli-connector`), which talks with the Camel CLI
@@ -49,6 +51,7 @@ The connector only works on the same machine and for the same user. It needs no 
 
 image::camel-cli-connector-files.svg["How the Camel CLI reaches a running integration through files in ~/.camel: the CLI connector writes the PID-status.json file every second, which camel ps, get, top and the TUI read; camel cmd writes a PID-action file that the connector reads and answers in a PID-output file; camel stop deletes the PID file, and the integration stops"]
 
+[summary="camel ps columns; camel stop by name prefix or PID, --timeout, --kill, --no-wait, --all, exit codes 2, 3, 124; camel restart",summary-hash=1360803e]
 == Controlling local Camel integrations
 
 List running integrations with `ps`:
@@ -111,6 +114,7 @@ Shutting down Camel integration (PID: 61818)
 Shutting down Camel integration (PID: 62506)
 ----
 
+[summary="--watch refreshes the output full screen every two seconds until Enter; --duration, required without an interactive terminal",summary-hash=72dffb39]
 === Watch mode
 
 Most management commands support `--watch`, which shows the output full screen and refreshes it every two seconds:
@@ -124,6 +128,7 @@ Press Enter to stop watching, or give how long to watch with `--duration`, such 
 interactive terminal (in a script, or when an AI agent runs the command), `--watch` needs `--duration`; otherwise the
 output is shown once.
 
+[summary="Add camel-cli-connector-starter (Spring Boot) or camel-quarkus-cli-connector (Quarkus) to manage these apps with the CLI",summary-hash=3c31649b]
 == Controlling Spring Boot and Quarkus integrations
 
 By default, the CLI only manages integrations started with `camel run`.
@@ -149,6 +154,7 @@ Quarkus:
 </dependency>
 ----
 
+[summary="camel run --background (Camel Main only), --background-wait, exit codes 1 and 124; logs in ~/.camel pid.log and pid-run.log",summary-hash=d7cbcc3c]
 == Running in background
 
 Use `--background` to run an integration as a background process (Camel Main only):
@@ -172,6 +178,7 @@ The logging of the integration goes to `~/.camel/<pid>.log`, which `camel log` r
 Its output goes to `~/.camel/<pid>-run.log`, which `camel stop` removes: the warnings and errors of the logging, and
 what the integration prints otherwise, such as why it cannot start.
 
+[summary="camel get (camel get context) columns: Route, Reload, Since Last started/completed/failed; --remote, --watch",summary-hash=6d6f351e]
 == Getting status
 
 The `camel get` command (equivalent to `camel get context`) shows overall status:
@@ -192,6 +199,7 @@ Use `--remote` to break down TOTAL into remote/total pairs.
 TIP: Use `camel get --watch` for continuous updates. To pick one integration, give its name to `camel get context`,
 such as `camel get context cheese`: `camel get` itself takes no name.
 
+[summary="Table of camel get subcommands: route, processor, endpoint, consumer, properties, variable, bean, health, metric, history, chaos, error and more",summary-hash=39f041ab]
 === The camel get commands
 
 `camel get` has a subcommand for each part of an integration. All of them take the name or PID of an integration (all
@@ -228,6 +236,7 @@ integrations without it), `--json` and, except `camel get bean` and `camel get s
 
 See xref:jbang-commands/camel-jbang-get.adoc[camel get] for the options of each command.
 
+[summary="camel status: problems first, then routes, health, HTTP endpoints, errors, reloads, JVM and log; --json, --log-lines, --errors",summary-hash=f0e7a48d]
 === The state of one integration in one call
 
 `camel status` shows one integration, with what `camel get route`, `camel get health`, `camel get error` and `camel log`
@@ -261,6 +270,7 @@ With `--json` it prints one document: `problems` is an empty list when all is we
 Without a name it shows the only integration that runs. `--log-lines` and `--errors` set how many log records and
 errors to show (20 and 5 by default).
 
+[summary="camel get route columns REMOTE, COVER, MSG/S, MEAN, SINCE-LAST; --wide-uri, --filter, --running, --remote, --checksum; camel get processor",summary-hash=7498ff8f]
 == Route status
 
 See the routes of all running integrations, with their counters and timings:
@@ -314,6 +324,7 @@ camel get processor md-shop
                  to2             to                     Started    132     0         0     0    0    0     0      0        2s/-
 ----
 
+[summary="camel get endpoint (direction, scope, sizes, STUB, --filter-direction), camel get consumer with polls, get producer, get count --total, --fail",summary-hash=9d7c8aa0]
 == Endpoints, consumers and producers
 
 `camel get endpoint` lists the endpoints of an integration, in (consumed) and out (sent to), with how often each was
@@ -364,6 +375,7 @@ camel get count md-shop
  88977  md-shop  19s     12     0
 ----
 
+[summary="camel get rest lists REST DSL services, camel get platform-http the embedded HTTP server endpoints with their port",summary-hash=1e9ee7b5]
 === HTTP and REST endpoints
 
 `camel get rest` lists the REST services of the xref:rest-dsl.adoc[REST DSL], and `camel get platform-http` the HTTP
@@ -380,6 +392,7 @@ camel get platform-http md-shop
  88977  md-shop  http://0.0.0.0:57339/api/hello  GET
 ----
 
+[summary="camel get properties (masked, --mask=false, --startup, --internal), get variable, get bean --scope=user --dsl, get source",summary-hash=7cd7930f]
 == Configuration, variables, beans and source
 
 `camel get properties` lists the configuration properties of an integration, with the file or other place each comes
@@ -416,6 +429,7 @@ camel get bean md-shop --dsl
 `camel get source` prints the source code of the routes, with line numbers. `--filter` picks the files by name. To see
 which lines of the source are the busiest, use `camel top source` (see <<Top status>>).
 
+[summary="camel top by heap, top route, group, processor by slowest mean time; columns LOAD, HEAP, GC, THREADS; camel top source marks slow lines",summary-hash=a2c289c0]
 == Top status
 
 The `camel top` commands show what uses the most: memory, or processing time. Like the Linux `top` command, use
@@ -470,6 +484,7 @@ Route: tick	Source: file:shop.camel.yaml:19 Total: 10 Mean: 0 Max: 0 Min: 0 Last
   21:             - to:
 ----
 
+[summary="camel cmd route-diagram in the terminal, --theme=ascii, --output=diagram.png, --errors, from source files; camel cmd route-topology --external",summary-hash=3705e94d]
 == Visualizing routes
 
 Render a visual diagram of routes in a running integration:
@@ -508,6 +523,7 @@ Both commands include live metrics by default — use `--metric=false` to disabl
 
 TIP: The xref:camel-jbang-tui.adoc[Camel TUI] shows route diagrams and topology interactively.
 
+[summary="camel cmd stop-route and start-route, all integrations or by name, --id with commas; suspend-route and resume-route, shown as Suspended",summary-hash=b817cb63]
 == Starting and stopping routes
 
 Stop all routes in an integration:
@@ -553,6 +569,7 @@ camel cmd resume-route md-shop --id=tick
 
 `camel get route` shows the route as `Suspended` meanwhile.
 
+[summary="camel cmd reset-stats sets route and step counters and timings to zero, e.g. before a load test; all integrations without a name",summary-hash=bc961f23]
 === Resetting the statistics
 
 `camel cmd reset-stats` sets the counters and timings of the routes and their steps back to zero, for example before
@@ -564,6 +581,7 @@ all integrations:
 camel cmd reset-stats md-shop
 ----
 
+[summary="Routes with the same group: camel get group columns, camel cmd stop-group and start-group --id",summary-hash=64d5cb2d]
 == Starting and stopping route groups
 
 Routes with the same `group` form a route group, which you can watch and start or stop as one. View the status of
@@ -593,6 +611,7 @@ camel cmd start-group foo --id=first
 
 Group commands work the same way as route commands (see above).
 
+[summary="camel cmd disable-processor --id=log1 turns a step off at runtime; enable-processor by id or all; ids from camel get processor",summary-hash=cdc59f4f]
 == Enabling and disabling EIPs
 
 Disable individual processors at runtime without changing source code.
@@ -613,6 +632,7 @@ camel cmd enable-processor
 
 TIP: Separate multiple IDs with commas: `--id=log1,log2,setBody2`.
 
+[summary="camel cmd browse lists seda queues with sizes; --endpoint, --dump, --limit, --tail, --only-body, --pretty; does not remove messages; cmd stub",summary-hash=36ffa79f]
 == Browsing pending messages
 
 `camel cmd browse` shows the messages that wait in the endpoints that keep them, such as the queues of `seda`: for
@@ -648,6 +668,7 @@ what is shown, and `--json` for a script.
 TIP: The endpoints that `camel run --stub` replaced are browsed with `camel cmd stub`
 (see xref:camel-jbang-tips.adoc[Tips]).
 
+[summary="Table of camel cmd actions: route and group control, processors, reset-stats, browse, send, logger, reload, diagrams, span, chaos, heap-dump, sql",summary-hash=73a4c175]
 == The camel cmd commands
 
 `camel cmd` performs an action in a running integration. The commands take the name or PID of the integration.
@@ -675,6 +696,7 @@ TIP: The endpoints that `camel run --stub` replaced are browsed with `camel cmd 
 
 See xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd] for the options of each command.
 
+[summary="camel semantic get lists definitions and experts; semantic eval with --evaluation, or --expert --operation --input; json:, file:, image: values",summary-hash=eb2b893b]
 == Semantic definitions and evaluation
 
 The CLI can inspect and try the running application's
@@ -763,6 +785,7 @@ is unavailable, the CLI attempts the request and applies the normal timeout.
 Each request has its own reply file, so concurrent commands do not consume each
 other's results.
 
+[summary="camel semantic audit filters --category, --expert, --route-id, --since, --until, --result-type, --score-min; --event-id, --max-records, cursors",summary-hash=52d32d02]
 === Semantic audit history
 
 `camel semantic audit` reads retained evaluations and request outcomes from the configured reader.
@@ -801,6 +824,7 @@ relationships. Association is not proven causality; completeness remains unknown
 case and bulk responses to 1..1000 (default 200), with a 4 MiB response budget. Missing IDs, bounded retrieval,
 cursor expiry and backend failures remain distinct. Backend failures return exit code 1 without partial success.
 
+[summary="camel semantic monitoring reads latest cached measurements of semantic metric producers, --source; no history, cleared on restart",summary-hash=fba7f90d]
 === Semantic monitoring
 
 `camel semantic monitoring` reads current cached measurements supplied by semantic metric producers.
@@ -818,6 +842,7 @@ values only and is cleared on restart. Historical queries, comparisons, alerting
 external monitoring systems. See xref:next@components:languages:semantic-language.adoc[Semantic evaluation]
 for the measurement contract and Micrometer follow-up scope.
 
+[summary="--json prints one document, errors with status, code and message; exit codes 0, 1, 2, 3, 4 (CLI timeout) and 70",summary-hash=c6b4c58d]
 === Semantic command output and exit codes
 
 With `--json`, stdout contains exactly one JSON document. Inspection returns the
@@ -842,6 +867,7 @@ xref:jbang-commands/camel-jbang-semantic-eval.adoc[camel semantic eval] and
 xref:jbang-commands/camel-jbang-semantic-audit.adoc[camel semantic audit]
 for the complete option reference.
 
+[summary="camel run --console serves /q/dev on 8080; URLs per runtime and with --observe; dev only, camel export --console; GET and POST examples",summary-hash=830646af]
 == Developer Console
 
 Enable the web-based developer console with `--console`:
@@ -887,6 +913,7 @@ curl -s -X POST -H "Accept: application/json" -H "Content-Type: application/json
   http://0.0.0.0:8080/q/dev/eval-language | jq
 ----
 
+[summary="camel run --openapi-ui serves Swagger UI at /q/openapi and the document at /q/openapi.json for REST DSL routes; adds camel-openapi-java",summary-hash=52a9ea86]
 == OpenAPI Swagger UI
 
 For integrations using the xref:manual::rest-dsl.adoc[REST DSL], you can browse the generated OpenAPI
@@ -904,6 +931,7 @@ You can combine this with REST routes defined in Java, YAML, or XML DSL. The fla
 `camel run --dev` and adds `camel-openapi-java`, `camel-platform-http-main` and the `org.webjars:swagger-ui` webjar
 (with the Swagger UI assets) to the runtime classpath when needed.
 
+[summary="camel get history --source shows each step of the last completed message, with a Java example of split, filter and HTTP call output",summary-hash=5913a8a6]
 == Message history
 
 The `camel get history` command shows a step-by-step summary of the last completed message
@@ -963,6 +991,7 @@ Message History of last completed (id:32E020F6050C165-0000000000000000 status:su
 
 Each split message gets its own exchange id linked to the parent. The HTTP call shows the 404 status and content type.
 
+[summary="camel get history --it steps through the message history with headers and body; ENTER to advance, P+ENTER to go back",summary-hash=17088e2e]
 === Interactive mode
 
 Use `camel get history --it` for an interactive step-through view (similar to `camel debug`),
@@ -970,6 +999,7 @@ showing full message details including headers and body. Press ENTER to advance,
 
 TIP: Run `camel get history --help` for all options.
 
+[summary="camel log for one, several or all integrations; --find highlights, --grep filters, --follow=false; not for Spring Boot or Quarkus",summary-hash=c3cca624]
 == Tailing logs
 
 Tail logs from one, several, or all integrations:
@@ -993,6 +1023,7 @@ camel log chuck --grep=error
 
 By default, `log` tails continuously. Use `--follow=false` to output matching lines and exit.
 
+[summary="camel log --previous shows why the last run ended (exit code 130, 143); kept as ~/.camel name-previous.log, last 10 MB, also on Maven runtimes",summary-hash=108b9d17]
 === The log of the previous run
 
 When an integration stops, its log is kept as the log of its previous run, like `kubectl logs --previous` in Kubernetes.
@@ -1024,6 +1055,7 @@ code of the app: it says how Maven ended when it failed, such as `Maven ended wi
 A run on a Maven runtime that was killed leaves its log behind as `~/.camel/<name>.log`. That log becomes the log of the
 previous run when the next run of that name starts.
 
+[summary="camel cmd logger shows levels; --logging-level=DEBUG changes them at runtime, for one or all integrations",summary-hash=2e7c0d26]
 == Configuring logging levels
 
 View and change logging levels at runtime:
@@ -1036,6 +1068,7 @@ camel cmd logger --logging-level=DEBUG foo
 
 TIP: Omit the integration name to change levels for all running integrations.
 
+[summary="camel run --logging-category=org.apache.kafka=DEBUG, or logging.level.* and quarkus.log.category keys in application.properties",summary-hash=60d6c8cd]
 === Per-category logging
 
 Set category-specific levels from the CLI (repeatable):
@@ -1059,6 +1092,7 @@ quarkus.log.category."org.apache.kafka".level = DEBUG
 quarkus.log.category."com.foo.something".level = TRACE
 ----
 
+[summary="camel trace standby in dev profile; --action=start, dump, stop, clear; --backlog-trace, camel.trace.enabled; --tail, --since, --grep, --latest",summary-hash=a902226e]
 == Tracing messages
 
 The `camel trace` command shows every step a message takes through your routes, with the message at each step.
@@ -1110,6 +1144,7 @@ The `--show-...` options choose what is shown of each message, such as `--show-h
 `--show-exchange-properties`; they are the same for `camel debug`, `camel cmd send` and `camel cmd receive` (see
 xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]).
 
+[summary="camel trace --save=folder --route --count --mask writes 001.json and 001.properties per message to replay with camel cmd send; bodyMaxChars limits",summary-hash=3f282aca]
 === Saving the messages of a route
 
 `--save` writes the messages that entered a route, as the tracer traced them, to a folder that `camel cmd send` sends
@@ -1142,6 +1177,7 @@ and edit the files before you commit them.
 
 A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
 
+[summary="camel cmd span lists OpenTelemetry spans; --filter by trace, route, component or exchange; --trace waterfall; --flat",summary-hash=7300abc0]
 === OpenTelemetry spans
 
 When OpenTelemetry tracing is enabled, view collected spans:
@@ -1167,6 +1203,7 @@ camel cmd span myApp --trace=abc123
 
 Use `--flat` for a flat list of individual spans instead of grouped traces.
 
+[summary="camel get health columns RL (readiness, liveness), RATE, SINCE; --level=full for consumer and route checks; --trace for stack traces",summary-hash=e29fa512]
 == Health checks
 
 View health check status:
@@ -1232,6 +1269,7 @@ camel get health --trace
 
 TIP: Run `camel get health --help` for all options.
 
+[summary="camel get service lists HTTP servers, TCP servers and brokers the routes host (in) or use (out); --metadata; advertised via the dev console",summary-hash=f8143fdd]
 == Listing services
 
 List the network services that the routes of the running integrations host or use, such as an HTTP server, a TCP
@@ -1250,6 +1288,7 @@ that have them.
 
 NOTE: Components must advertise services via the xref:camel-console.adoc[Developer Console] to appear here.
 
+[summary="--observe or camel.metrics.enabled and camel.management.metricsEnabled; /observe/metrics; camel get metric --filter, --custom, --all",summary-hash=f8df242d]
 == Observability with metrics
 
 Enable Micrometer metrics with `--observe` or configure in `application.properties`:
@@ -1291,6 +1330,7 @@ The ID column has the route (and step) of the metric, when it has one.
 Use `--filter` for the metrics of a type, or with a name or tags that contain the text or match a pattern such as
 `timer*`, `--custom` to leave out the metrics of Camel itself, and `--all` to include the metrics that are still `0`.
 
+[summary="camel get circuit-breaker: state, PENDING, SUCCESS, FAIL, REJECT, FALLBACK, TIMEOUT and BULKHEAD columns; --watch",summary-hash=37b56057]
 == Circuit breaker status
 
 View the state of xref:components:eips:circuitBreaker-eip.adoc[Circuit Breakers]:
@@ -1309,6 +1349,7 @@ the calls rejected by a full bulkhead is shown when a bulkhead is configured.
 
 TIP: Use `camel get circuit-breaker --watch` for continuous updates.
 
+[summary="camel run --chaos; camel cmd chaos-add --rule --dry-run, chaos-change, chaos-remove, chaos-clear, chaos-suggest; camel get chaos --report",summary-hash=1b000df7]
 == Chaos rules
 
 With xref:next@components:others:chaos.adoc[camel-chaos] (`camel run --chaos`), turn on faults in a running integration
@@ -1335,6 +1376,7 @@ why and the `chaos-add` command that adds it, with an expectation of what should
 been tried per route (the kinds of fault, how it went, and what the suggestions offer that no rule tried yet). Chaos is for
 development only: it stays off with profile `prod`, and the commands cannot switch it on.
 
+[summary="chaos-explore-start --budget, chaos-experiment --hypothesis --rule --feed (direct, seda, HTTP, file, replay:, brokers), verdicts; AI chaos-explore",summary-hash=d27bbdd8]
 === Chaos explorations
 
 An exploration is a time to try chaos rules in, which camel-chaos enforces: at its deadline the rules are removed,
@@ -1440,6 +1482,7 @@ It saves what it found in the project: the report and the journal in `test/chaos
 files cannot be fed by an experiment yet. MCP clients have the same playbook as the prompt `camel_chaos_explore`. See
 xref:next@components:others:chaos.adoc#_an_exploration[An exploration] in the camel-chaos documentation.
 
+[summary=".chaos files with one rule per line, seed=, from= and until= phases; camel run --chaos=file, chaos-load, --chaos-report; exit code 1 on FAIL",summary-hash=f71a7241]
 === Chaos scenarios
 
 A scenario keeps the rules of an experiment in a file of the project, such as `test/chaos/outage.chaos`: one rule per line,
@@ -1475,6 +1518,7 @@ Without an expectation (`expect=`) there is no verdict, and the run ends with ex
 xref:next@components:others:chaos.adoc#_scenarios[Scenarios] and
 xref:next@components:others:chaos.adoc#_chaos_in_a_pipeline[Chaos in a pipeline] in the camel-chaos documentation.
 
+[summary="camel run --sanitizer reports AsyncProcessor callback violations (R1, R3) and consumer commits (R2, camel.sanitizer.checks); get sanitizer",summary-hash=0a93230a]
 == Exchange sanitizer
 
 With xref:next@components:others:sanitizer.adoc[camel-sanitizer] (`camel run --sanitizer`), a running integration
@@ -1498,6 +1542,7 @@ still pending warnings. The sanitizer is on with profile `dev`, the default of `
 `prod`. The report holds ids, names, threads, stacks and the class and message of an exception, never bodies or headers
 (an exception message can still carry message data).
 
+[summary="camel jolokia attaches the Jolokia agent by PID or name, --stop removes it; camel hawtio downloads and opens Hawtio, connect via Discover",summary-hash=54a4fa02]
 == Using Jolokia and Hawtio
 
 https://hawt.io/[Hawtio] provides a web console for inspecting Camel integrations via JMX,
@@ -1538,6 +1583,7 @@ camel jolokia 62506 --stop
 
 TIP: Run `camel hawtio --help` for options.
 
+[summary="Links: Diagnostics (errors, memory leaks, dumps, SQL, Kafka), Camel Kubernetes Plugin, Camel Testing Plugin with Citrus",summary-hash=0b356b15]
 == See Also
 
 * xref:camel-jbang-diagnostics.adoc[Diagnostics] — errors, memory leaks, heap and thread dumps, startup, SQL and Kafka

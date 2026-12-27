@@ -31,6 +31,7 @@ the exception that the called route fails with, once that error handler is done 
 redeliveries). This is one way for a calling route to deal with the failure of a called route; see
 xref:error-handler.adoc#_error_handling_across_routes[Error handling across routes].
 
+[summary="Example route with doTry, doCatch for IOException and IllegalStateException, and doFinally, in Java, XML and YAML",summary-hash=c6116887]
 == Using doTry ... doCatch ... doFinally
 
 In the route below we have all of them in action:
@@ -103,6 +104,7 @@ YAML::
 ----
 ====
 
+[summary="A predicate with onWhen decides at runtime if a doCatch triggers, such as the exception message containing Damn; Java, XML and YAML",summary-hash=9293a75e]
 === Using onWhen with doCatch
 
 You can use xref:predicate.adoc[Predicate]s with `doCatch` to make it runtime determine if the block should be triggered or not.
@@ -193,6 +195,7 @@ YAML::
 ----
 ====
 
+[summary="In Java DSL end() closes the try block after doFinally or the last doCatch; endDoTry() ends and returns to the try scope",summary-hash=0de9018c]
 === Use end() to end the block
 
 Notice when using Java DSL we must use `end()` to indicate where the try ... catch ... finally block ends.
@@ -202,6 +205,7 @@ to indicate the end there.
 
 TIP: Instead of `end()` you can use `endDoTry()` to end and _return back_ to the try ... catch scope.
 
+[summary="Java DSL pitfall with nested doTry where a doCatch binds to the inner block; fix with endDoTry() twice; equivalent XML and YAML",summary-hash=27b116fa]
 === Using nested doTry ... doCatch EIPs
 
 When nesting `doTry ... doCatch` from an outer `doTry ... doCatch` EIP,

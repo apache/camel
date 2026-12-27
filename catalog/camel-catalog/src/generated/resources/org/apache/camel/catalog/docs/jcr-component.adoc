@@ -33,6 +33,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="jcr://user:password@repository/path/to/node; repository names the JCR Repository bean in the registry; tables of options and headers",summary-hash=ba1d6ccc]
 == URI format
 
 -------------------------------------------
@@ -49,6 +50,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer creating a node with CamelJcrNodeName and a property from the body; consumer EventListener with eventTypes=3 and deep=true; Java, XML, YAML",summary-hash=0aa81898]
 == Example
 
 The snippet below creates a node named `node` under the `/home/test`

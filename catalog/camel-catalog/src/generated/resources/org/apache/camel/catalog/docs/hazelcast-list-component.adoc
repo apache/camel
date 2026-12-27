@@ -16,6 +16,7 @@
 
 The http://www.hazelcast.com/[Hazelcast] List component is one of Camel Hazelcast Components which allows you to access a Hazelcast distributed list.
 
+[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
 == Options
 
 // component options: START
@@ -25,6 +26,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The producer operations add, addAll, setvalue, get, removevalue, removeAll, clear and retainAll",summary-hash=8bc9d7e0]
 == List producer – to(“hazelcast-list:foo”)
 
 The list producer provides eight operations:
@@ -38,6 +40,7 @@ The list producer provides eight operations:
 * clear
 * retainAll
 
+[summary="The add operation set with the CamelHazelcastOperationType header, in Java, XML and YAML",summary-hash=95a7855b]
 === Example for *add*:
 
 [tabs]
@@ -80,6 +83,7 @@ YAML::
 ----
 ====
 
+[summary="The get operation with the CamelHazelcastOperationType header, result sent to seda:out, in Java, XML and YAML",summary-hash=3fa1acb8]
 === Example for *get*:
 
 [tabs]
@@ -126,6 +130,7 @@ YAML::
 ----
 ====
 
+[summary="The setvalue operation set with the CamelHazelcastOperationType header, in Java, XML and YAML",summary-hash=5e7e17b0]
 === Example for *setvalue*:
 
 [tabs]
@@ -168,6 +173,7 @@ YAML::
 ----
 ====
 
+[summary="removevalue in Java, XML, YAML; the CamelHazelcastObjectIndex header, required by get; getAll returns a copy of the list as the body",summary-hash=59a8e68a]
 === Example for *removevalue*:
 
 [tabs]
@@ -215,6 +221,7 @@ purpose. The *get* operation needs it: without the header the producer fails.
 The *getAll* operation sets a copy of the items of the list as the message body.
 
 
+[summary="Consumer of add and remove events, the CamelHazelcastListenerAction header (added, removed) in a choice, in Java, XML and YAML",summary-hash=6ffd2da6]
 == List consumer – from(“hazelcast-list:foo”)
 
 The list consumer provides two operations:

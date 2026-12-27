@@ -29,6 +29,7 @@ for this component.
 </dependency>
 ----
 
+[summary="The jgroups:clusterName URI; the tables of component options, endpoint options and headers",summary-hash=6676e6da]
 == URI format
 
 ----
@@ -45,6 +46,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The consumer Java-deserializes cluster messages; default udp.xml stack is unauthenticated, logs a WARN; AUTH, SYM_ENCRYPT, jdk.serialFilter",summary-hash=3fa50aad]
 == Security
 
 The `jgroups` consumer converts an incoming cluster message into the exchange
@@ -81,6 +83,7 @@ defense-in-depth allow-list applied _after_ JGroups has deserialized the
 message; it complements, but does not replace, the JVM-wide `jdk.serialFilter`
 and the channel authentication and encryption above.
 
+[summary="deserializationFilter option, else jdk.serialFilter or the Camel allow-list; widen it for own classes; =* opts out; refusals go to ExceptionHandler",summary-hash=d45395c3]
 === The consumer deserialization filter
 
 The class check is applied by default. When the `deserializationFilter` option
@@ -112,6 +115,7 @@ A refused message is not routed. It is reported to the consumer's
 `ExceptionHandler`, which logs it at WARN level by default, and is passed to the
 route error handler when `bridgeErrorHandler=true` is set.
 
+[summary="Consumer refuses to start on the default channel without jdk.serialFilter, jgroups.deserialization.filter or AUTH/encryption; acceptAllObjects=true",summary-hash=97b7391d]
 === Startup guard on the default channel
 
 Because the post-read class check above cannot prevent code that runs _during_
@@ -143,6 +147,7 @@ out of the guard and also disables the post-read class check.
 from("jgroups:clusterName?acceptAllObjects=true").to("seda:queue");
 ----
 
+[summary="Consumer forwards JChannel messages asynchronously; producer needs a Serializable body, streams and files sent as byte[]; InvalidPayloadException",summary-hash=047354b7]
 == Usage
 
 Using `jgroups` component on the consumer side of the route will capture
@@ -226,6 +231,7 @@ YAML::
 ----
 ====
 
+[summary="JGroupsFilters.dropNonCoordinatorViews() with enableViewMessages=true to keep only the view changes of the coordinator (master) node",summary-hash=6e48ac61]
 === Predefined filters
 
 JGroups component comes with predefined filters factory class named `JGroupsFilters.`
@@ -249,6 +255,7 @@ from("jgroups:clusterName?enableViewMessages=true").
   to("seda:masterNodeEventsQueue");
 ----
 
+[summary="JGroupsExpressions.delayIfContextNotStarted to delay starting a singleton master route with controlbus until the context has started",summary-hash=4a10ad5e]
 === Predefined expressions
 
 JGroups component comes with predefined expressions factory class named `JGroupsExpressions.`
@@ -287,8 +294,10 @@ from("jgroups:clusterName?enableViewMessages=true").
 from("timer://master?repeatCount=1").routeId("masterRoute").autoStartup(false).to(masterMockUri); 
 ----
 
+[summary="Sending to and receiving from a cluster, and consuming cluster view change notifications",summary-hash=e3b0c442]
 == Examples
 
+[summary="Producer to jgroups:myCluster with a ProducerTemplate, and a consumer route asserting the body with a MockEndpoint (Java)",summary-hash=a94b9abb]
 === Sending (receiving) messages to (from) the JGroups cluster
 
 To send a message to the JGroups cluster, use producer endpoint,
@@ -317,6 +326,7 @@ from("jgroups:myCluster").to("mock:messagesFromTheCluster");
 mockEndpoint.assertIsSatisfied();
 ----
 
+[summary="enableViewMessages=true to consume org.jgroups.View membership change notifications; by default only regular messages (Java)",summary-hash=3f267be7]
 === Receive cluster view change notifications
 
 The snippet below demonstrates how to create the consumer endpoint

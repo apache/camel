@@ -28,6 +28,7 @@ To use the TensorFlow Serving component, Maven users will need to add the follow
 </dependency>
 ----
 
+[summary="The tensorflow-serving:api URI, where api is a TensorFlow Serving gRPC Client API; REST API not supported; tables of options and headers",summary-hash=8e3ee98a]
 == URI format
 
 ----
@@ -42,6 +43,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="rpcDeadline and DEADLINE_EXCEEDED; APIs model-status, model-metadata, classify, regress, predict with body types; InvalidPayloadException",summary-hash=85455fbb]
 == Usage
 
 Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For example,
@@ -113,8 +115,10 @@ or its `Builder`. The component does not parse any other body that is not empty,
 protobuf request before the endpoint. Without a body, or with an empty one (a blank `String` or an empty `byte[]`),
 the request is built from the options and headers only, which is all that `model-status` and `model-metadata` need.
 
+[summary="Examples for each API: model-status, model-metadata, classify, regress and predict",summary-hash=e3b0c442]
 == Examples
 
+[summary="tensorflow-serving:model-status with modelName and modelVersion, or CamelTensorFlowServingModelName and ModelVersion headers; Java, XML, YAML",summary-hash=a5d4d17c]
 === Model status API
 
 .Check model status
@@ -216,6 +220,7 @@ YAML::
 ----
 ====
 
+[summary="model-metadata asks for signature_def, the only metadata field; options or headers for model name and version; Java, XML and YAML",summary-hash=1f3e1c70]
 === Model Metadata API
 
 Currently, TensorFlow Serving only supports `signature_def` as the metadata field.
@@ -323,6 +328,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only: a protobuf Input of examples sent to classify with signatureName, or CamelTensorFlowServingSignatureName and other headers",summary-hash=da6acd8f]
 === Classify API
 
 The signature name should be resolved by looking up <<Model Metadata API,the model metadata>>.
@@ -366,6 +372,7 @@ from("direct:classify-with-headers")
     .log("Result: ${body.result.getClassifications(0).getClasses(0).score}");
 ----
 
+[summary="Java-only: a protobuf Input of examples sent to regress with signatureName, or CamelTensorFlowServingSignatureName and other headers",summary-hash=ea4112a3]
 === Regress API
 
 The signature name should be resolved by looking up <<Model Metadata API,the model metadata>>.
@@ -409,6 +416,7 @@ from("direct:regress-with-headers")
     .log("Result: ${body.result.getRegressions(0).value}");
 ----
 
+[summary="Java-only: a protobuf PredictRequest with a TensorProto input x, reading output y; model name and version as options or headers",summary-hash=3a901e2a]
 === Predict API
 
 The labels of inputs (`x`) and outputs (`y`) should be resolved by looking up <<Model Metadata API,the model metadata>>.

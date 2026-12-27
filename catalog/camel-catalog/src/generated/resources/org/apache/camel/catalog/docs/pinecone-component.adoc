@@ -16,6 +16,7 @@
 
 The Pinecone Component provides support for interacting with the https://pinecone.io/[Pinecone Vector Database].
 
+[summary="pinecone:collection names the collection for CREATE_COLLECTION and DELETE_COLLECTION; others use indexName; tables of options and headers",summary-hash=3e017f2b]
 == URI format
 
 ----
@@ -31,6 +32,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="action or CamelPineconeAction, CamelPineconeQueryTopK; vector body, CamelPineconeIndexId, CamelPineconeMetadata; pinecone:embeddings and pinecone:rag",summary-hash=5e8eb067]
 == Usage
 
 The `action` option, or the `CamelPineconeAction` header, selects the operation. The first route below creates a serverless index. The second route queries the index with a vector, and the `CamelPineconeQueryTopK` header sets how many matches it returns (10 without it):

@@ -21,6 +21,7 @@ Prerequisites
 
 You must have a valid IBM Cloud account and have provisioned a Watson Discovery service instance with a project.
 
+[summary="ibm-watson-discovery:label with query options; tables of options and headers; apiKey and projectId required, serviceUrl optional",summary-hash=1e00dfb4]
 == URI Format
 
 ------------------------------
@@ -45,12 +46,15 @@ Required IBM Watson Discovery component options
 
 You must provide the `apiKey` for authentication, `projectId` for your Watson Discovery project, and optionally the `serviceUrl` for your Watson service instance.
 
+[summary="What the component does, IBM Cloud IAM authentication with apiKey, projectId and serviceUrl, and the list of operations",summary-hash=e3b0c442]
 == Usage
 
+[summary="Integration with IBM Watson Discovery for document search, natural language querying and document management",summary-hash=5122b732]
 === IBM Watson Discovery
 
 This component integrates with IBM Watson Discovery service to perform intelligent document search, natural language querying, and document management operations.
 
+[summary="IBM Cloud IAM credentials: apiKey, projectId and optional serviceUrl (defaults to the public endpoint), from the IBM Cloud console",summary-hash=f1cf3327]
 === Authentication
 
 IBM Watson services use IBM Cloud IAM (Identity and Access Management) for authentication.
@@ -62,6 +66,7 @@ You need to provide:
 
 You can find your service credentials and project ID in the IBM Cloud console.
 
+[summary="The operations: query, listCollections, createCollection, deleteCollection, addDocument, updateDocument and deleteDocument",summary-hash=8d2deef3]
 === Operations
 
 1. `query` - Perform natural language queries against your document collections
@@ -72,8 +77,10 @@ You can find your service credentials and project ID in the IBM Cloud console.
 6. `updateDocument` - Update an existing document
 7. `deleteDocument` - Delete a document from a collection
 
+[summary="Java and YAML examples: query, filtered query, list and create collections, add and delete documents, custom serviceUrl",summary-hash=e3b0c442]
 == Examples
 
+[summary="Natural language query with operation=query, reading the QueryResponse matching results; Java and YAML",summary-hash=7fb17e04]
 === Query Documents
 
 Search for documents using natural language:
@@ -115,6 +122,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="Query narrowed with the CamelIBMWatsonDiscoveryFilter and CamelIBMWatsonDiscoveryCount headers; Java and YAML",summary-hash=38456976]
 === Query with Filters
 
 Apply filters to narrow down search results:
@@ -158,6 +166,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="operation=listCollections returning a ListCollectionsResponse with collection names and ids; Java and YAML",summary-hash=61d16f48]
 === List Collections
 
 List all collections in your project:
@@ -195,6 +204,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="operation=createCollection with CamelIBMWatsonDiscoveryCollectionName and CollectionDescription headers, returns CollectionDetails",summary-hash=52e4f179]
 === Create Collection
 
 Create a new document collection:
@@ -240,6 +250,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="Files from a file route added with operation=addDocument, CollectionId, DocumentFilename and DocumentContentType headers; DocumentId result",summary-hash=0f478afe]
 === Add Document
 
 Add a document to a collection:
@@ -290,6 +301,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="operation=deleteDocument with the CamelIBMWatsonDiscoveryCollectionId and CamelIBMWatsonDiscoveryDocumentId headers; Java and YAML",summary-hash=e543c36b]
 === Delete Document
 
 Delete a document from a collection:
@@ -332,6 +344,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="serviceUrl for a regional instance, e.g. api.us-south.discovery.watson.cloud.ibm.com; Java and YAML",summary-hash=827c636a]
 === Custom Service URL
 
 If your Watson service is in a specific region, specify the service URL:
@@ -363,6 +376,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="Maven dependency camel-ibm-watson-discovery for pom.xml",summary-hash=caaebbcd]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.

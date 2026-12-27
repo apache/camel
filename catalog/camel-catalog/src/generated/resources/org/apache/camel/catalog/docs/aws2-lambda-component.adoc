@@ -25,6 +25,7 @@ https://aws.amazon.com/lambda/[AWS Lambda].
 
 When creating a Lambda function, you need to specify an IAM role which has at least the AWSLambdaBasicExecuteRole policy attached.
 
+[summary="aws2-lambda://functionName; the options and headers tables; awsLambdaClient in the registry or accessKey and secretKey are required",summary-hash=9e6f5eba]
 == URI Format
 
 ----
@@ -48,8 +49,10 @@ You have to provide the awsLambdaClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/lambda/[Amazon Lambda] service.
 
+[summary="How to give AWS credentials: static keys, the default credentials provider or a profile",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credential kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -69,6 +72,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Operations: functions, invoke, event source mappings, tags, versions, aliases, function URLs, configuration, concurrency, permissions, policy",summary-hash=72cfe6bd]
 == List of Available Operations
 
 - listFunctions
@@ -103,12 +107,15 @@ For more information about this you can look at https://docs.aws.amazon.com/sdk-
 - removePermission
 - getPolicy
 
+[summary="Examples of the Lambda producer operations: create and invoke, function URLs, configuration, concurrency, permissions",summary-hash=e3b0c442]
 == Examples
 
+[summary="Points to the integration tests of the component on GitHub for full working examples",summary-hash=e105979b]
 === Producer Example
 
 To have a full understanding of how the component works, you may have a look at these https://github.com/apache/camel/tree/main/components/camel-aws/camel-aws2-lambda/src/test/java/org/apache/camel/component/aws2/lambda/integration[integration tests]
 
+[summary="createFunction code from body, CamelAwsLambdaZipFile or S3 headers; invokeFunction payload, CamelAwsLambdaFunctionError, invocationType, logType",summary-hash=cce8c6f1]
 === Producer Examples
 
 - CreateFunction: this operation will create a function for you in AWS Lambda
@@ -206,6 +213,7 @@ from("direct:start")
     .to("aws2-lambda://GetHelloWithName?operation=invokeFunction&invocationType=Event");
 ----
 
+[summary="create, get, update, delete and list function URL configs; CamelAwsLambdaFunctionUrlAuthType NONE or AWS_IAM; Java, XML, YAML",summary-hash=03eb6340]
 === Function URL Operations
 
 Function URLs provide a dedicated HTTP(S) endpoint for your Lambda function, enabling direct invocation via HTTP without needing API Gateway.
@@ -431,6 +439,7 @@ YAML::
 ----
 ====
 
+[summary="getFunctionConfiguration and updateFunctionConfiguration with memory size, timeout and description headers, in Java, XML and YAML",summary-hash=c4310497]
 === Function Configuration Operations
 
 Function Configuration operations allow you to view and modify your Lambda function's runtime settings.
@@ -538,6 +547,7 @@ YAML::
 ----
 ====
 
+[summary="putFunctionConcurrency with CamelAwsLambdaReservedConcurrentExecutions, deleteFunctionConcurrency, getFunctionConcurrency; Java, XML, YAML",summary-hash=9af5fe36]
 === Concurrency Operations
 
 Concurrency operations allow you to manage reserved concurrency for your Lambda functions.
@@ -672,6 +682,7 @@ YAML::
 ----
 ====
 
+[summary="addPermission (statement id, action, principal, source ARN headers), removePermission, getPolicy; CORS headers for function URLs in Java",summary-hash=af111268]
 === Permission Operations
 
 Permission operations allow you to manage the resource-based policy for your Lambda functions.
@@ -855,6 +866,7 @@ from("direct:createFunctionUrlWithCors")
     .to("mock:result");
 ----
 
+[summary="pojoRequest=true sends an AWS SDK request such as GetFunctionRequest from the body, instead of headers and options",summary-hash=88ce6a3c]
 == Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -872,6 +884,7 @@ from("direct:getFunction")
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
 
+[summary="Maven dependency org.apache.camel:camel-aws2-lambda for pom.xml",summary-hash=f4a2e2c5]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

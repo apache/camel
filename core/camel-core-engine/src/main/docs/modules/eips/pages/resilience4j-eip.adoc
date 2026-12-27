@@ -4,6 +4,7 @@
 The Resilience4j EIP provides integration with Resilience4j https://resilience4j.readme.io/[Resilience4j]
 to be used as xref:circuitBreaker-eip.adoc[Circuit Breaker] in the Camel routes.
 
+[summary="The two EIP options: resilience4jConfiguration (inline, end with end()) and configuration (a named Resilience4j configuration)",summary-hash=1062e147]
 == Configuration options
 
 The Resilience4j EIP supports two options which are listed below:
@@ -18,6 +19,7 @@ The Resilience4j EIP supports two options which are listed below:
 NOTE: See xref:resilience4jConfiguration-eip.adoc[Resilience4j Configuration] for all the configuration options
 on Resilience xref:circuitBreaker-eip.adoc[Circuit Breaker].
 
+[summary="circuitBreaker around an HTTP call with onFallback, in Java, XML and YAML; open state continues unless throwExceptionWhenHalfOpenOrOpenState",summary-hash=3d243dfb]
 == Using Resilience4j EIP
 
 Below is an example route showing a Resilience4j circuit breaker
@@ -86,6 +88,7 @@ If there is no fallback and the protected processor fails, the circuit breaker w
 However, when the circuit breaker is open and rejects a call, the message continues routing unchanged
 (no exception is thrown) unless `throwExceptionWhenHalfOpenOrOpenState` is enabled.
 
+[summary="ignoreExceptions and recordExceptions remove the exception and skip the fallback; CamelCircuitBreakerResponseIgnored, SuccessfulExecution",summary-hash=87c58393]
 === Ignored and not recorded exceptions
 
 The `ignoreExceptions` and `recordExceptions` options also decide whether the exchange fails:
@@ -102,6 +105,7 @@ include it there.
 
 TIP: For more information about fallback, see xref:onFallback-eip.adoc[onFallback].
 
+[summary="timeoutEnabled, timeoutDuration, TimeoutException; CircuitBreaker thread pool, RejectedExecutionException, bulkheadMaxConcurrentCalls",summary-hash=8c782a3a]
 === Configuring Resilience4j
 
 You can fine-tune Resilience4j by the many xref:resilience4jConfiguration-eip.adoc[Resilience4j Configuration] options.
@@ -182,6 +186,7 @@ size of the thread pool, or size the default thread pool profile for the load. A
 `timeoutExecutorService`, is used with its own rejected policy: with `CallerRuns`, a call that the full thread pool
 rejects runs on the caller thread, where the timeout does not apply.
 
+[summary="asynchronous=true with CompletionStage decorators; ScheduledExecutorService as timeoutExecutorService; CircuitBreakerTimeout thread pool",summary-hash=f52acc3e]
 === Asynchronous (non-blocking) processing
 
 By default, the Resilience4j circuit breaker processes exchanges synchronously,
@@ -271,6 +276,7 @@ thread of a cached thread pool of the Circuit Breaker, named `CircuitBreakerFall
 thread of the timeout: a fallback that blocks (such as a call to a backup HTTP service) does not hold
 the threads that fire the next timeouts.
 
+[summary="inheritErrorHandler=true lets the error handler redeliver the circuit breaker block (deadLetterChannel, 1 + 3 calls), in Java, XML and YAML",summary-hash=45237ef1]
 === Camel's Error Handler and Circuit Breaker EIP
 
 By default, the xref:circuitBreaker-eip.adoc[Circuit Breaker] EIP handles errors by itself.
@@ -352,12 +358,14 @@ That means the `mock:a` endpoint will receive the message again, and a total of 
 If we turn off the `inheritErrorHandler` option (default) then the Circuit Breaker EIP will only be
 executed once because it handled the error itself.
 
+[summary="Publishing circuit breaker, time limiter and bulkhead metrics to Micrometer with camel-resilience4j-micrometer or its Spring Boot starter",summary-hash=e2e7285f]
 === Metrics
 
 To publish the metrics of the circuit breakers (and of the time limiters and bulkheads) to Micrometer, add
 `camel-resilience4j-micrometer` (`camel-resilience4j-micrometer-starter` on Spring Boot). With it on the classpath, the
 metrics are published by default, see xref:others:resilience4j-micrometer.adoc[Resilience4j Micrometer].
 
+[summary="The camel-resilience4j Maven dependency; Resilience4j as one implementation of the Circuit Breaker EIP",summary-hash=056ef7d6]
 == Dependencies
 
 [NOTE]

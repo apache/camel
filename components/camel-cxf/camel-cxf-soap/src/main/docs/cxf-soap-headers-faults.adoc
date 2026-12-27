@@ -3,6 +3,7 @@
 
 xref:ROOT:cxf-component.adoc[Back to CXF Component]
 
+[summary="Only out-of-band SOAP headers in POJO mode, in the Header.HEADER_LIST header as SoapHeader objects; Java, XML, YAML; headers for a new request",summary-hash=d0427c51]
 == How to get and set SOAP headers in POJO mode
 
 `POJO` means that the data format is a _"list of Java objects"_ when the
@@ -119,6 +120,7 @@ from("direct:start")
     .to("cxf:bean:serviceEndpoint");
 ----
 
+[summary="CxfPayload.getHeaders() returns the SOAP headers; Header.HEADER_LIST works too, and client SOAP headers are forwarded unless removed",summary-hash=23a6fd06]
 == How to get and set SOAP headers in PAYLOAD mode
 
 We've already shown how to access the SOAP message as `CxfPayload` object in
@@ -169,11 +171,13 @@ forwarded to the CXF service. If you do not want that these headers are
 forwarded, you have to remove them in the Camel header
 `org.apache.cxf.headers.Header.list`.
 
+[summary="RAW mode skips SOAP processing, so SOAP headers are not available",summary-hash=8eccadf4]
 == SOAP headers are not available in RAW mode
 
 SOAP headers are not available in RAW mode as SOAP processing is
 skipped.
 
+[summary="Set a SoapFault as the body; a Fault element in PAYLOAD mode; the fault and RESPONSE_CODE in RAW mode; muteException faults on route failure",summary-hash=ed69a519]
 == How to throw a SOAP Fault from Camel
 
 If you are using a Camel CXF endpoint to consume the SOAP request, you
@@ -242,6 +246,7 @@ When the route fails, the consumer also replies with a SOAP fault, built from th
 `onException(...).handled(true)` or `doTry` and `doCatch`, and set the reply as the body: the response object in
 `POJO` mode, the payload in `PAYLOAD` mode, or the SOAP envelope in `RAW` mode.
 
+[summary="A SOAP fault fails the exchange with the declared exception (getFaultInfo) or SoapFault (getFaultCode, getDetail); doTry in Java, XML and YAML",summary-hash=03de4c53]
 == SOAP faults returned to the producer
 
 When the service replies with a SOAP fault, the `cxf` producer fails the exchange with the fault as its exception. The

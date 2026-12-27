@@ -63,6 +63,7 @@ for this component.
 </dependency>
 ----
 
+[summary="debezium-mysql:name URI; add the mysql-connector-j dependency (the Camel CLI downloads it); options and headers tables; Debezium property links",summary-hash=d1454a3c]
 == URI format
 
 ----
@@ -97,8 +98,10 @@ https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine
 https://debezium.io/documentation/reference/0.10/connectors/mysql.html#connector-properties[https://debezium.io/documentation/reference/0.10/connectors/mysql.html#connector-properties]
 
 
+[summary="The message body of change events: Struct or Map, and flattening with ExtractNewRecordState",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body is the row after the event as Struct or Map, null for tombstones; ExtractNewRecordState unwrap, CamelDebeziumOperation via add.fields=op",summary-hash=d8975b92]
 === Message body
 
 If the message body is not `null` (in case of tombstones), it contains the state of the row after the event occurred. It is one of two formats:
@@ -115,6 +118,7 @@ transformation adds the operation, with `additionalProperties.transforms.unwrap.
 See below for more details.
 
 
+[summary="FileOffsetBackingStore with offsetStorageFileName (folder must exist), FileSchemaHistory file; KafkaOffsetBackingStore with offsetStorageTopic, SASL",summary-hash=8643b817]
 == Where the position is saved
 
 Debezium saves how far the connector got, so that after a restart it goes on from there. With the default
@@ -134,8 +138,10 @@ The Kafka clients of the offset store take their other settings from `additional
 `additionalProperties.sasl.jaas.config=...` for a broker that requires authentication. The options of the
 xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not apply to Debezium.
 
+[summary="Consuming MySQL change events and reading their headers, Struct and Schema",summary-hash=e3b0c442]
 == Examples
 
+[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=9445e1eb]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from MySQL connector.

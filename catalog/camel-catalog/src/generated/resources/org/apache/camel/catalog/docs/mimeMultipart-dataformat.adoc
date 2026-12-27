@@ -52,12 +52,14 @@ Content-ID, not by form field name. Since Camel 4.10, the
 xref:ROOT:platform-http-component.adoc#_file_attachments_handling[Platform HTTP] component also reads file uploads
 without this data format.
 
+[summary="The table of options of the mimeMultipart data format",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Headers set or read by marshal: Message-Id, MIME-Version, Content-Type (multipart/mixed by default), Content-Encoding; headersInline effect",summary-hash=87baa22e]
 == Message Headers (marshal)
 
 [width="100%",cols="20%,20%,60%",options="header",]
@@ -82,6 +84,7 @@ body part. Furthermore, the given charset is applied for text to binary
 conversions.
 |=======================================================================
 
+[summary="Unmarshal reads Content-Type (must be multipart/*), sets Content-Encoding from the body part, reads and removes MIME-Version",summary-hash=e0a02346]
 == Message Headers (unmarshal)
 
 [width="100%",cols="20%,20%,60%",options="header",]
@@ -102,6 +105,7 @@ from MIME encoding descriptor to Java encoding descriptor)
 MIME multipart. The header is removed afterward
 |=======================================================================
 
+[summary="Marshal in Java and YAML with default options and with multipartSubType, headersInline, includeHeaders, binaryContent; resulting headers and body",summary-hash=fbf01b57]
 == Examples
 
 [tabs]
@@ -220,6 +224,7 @@ Content-Disposition: attachment; filename="Attachment File Name"
 ------=_Part_0_1134128170.1447659361365
 ----
 
+[summary="First part becomes the body, other parts attachments keyed by file name or Content-ID; read them with attachmentsKeys and attachmentContentAsText",summary-hash=4d0722aa]
 === Unmarshalling
 
 The message to unmarshal must have the `Content-Type` header set to a `multipart/*` type, as marshal sets it. Without
@@ -271,6 +276,7 @@ To process each attachment as a message of its own, split the message with `Spli
 xref:ROOT:mail-component.adoc#_how_to_split_a_mail_message_with_attachments[How to split a mail message with
 attachments].
 
+[summary="Add the camel-mail Maven dependency, which implements this data format",summary-hash=9a6c2dac]
 == Dependencies
 
 To use MIME-Multipart in your Camel routes, you need to add a dependency

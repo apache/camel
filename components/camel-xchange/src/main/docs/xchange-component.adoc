@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="The xchange URI names the cryptocurrency exchange, such as binance; the tables of options and headers",summary-hash=355e2d92]
 == URI format
 
 ---------------------------------
@@ -44,8 +45,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Authentication with API keys, services and methods, currency pair input, and the JSON data type transformer",summary-hash=e3b0c442]
 == Usage
 
+[summary="apiKey and secretKey options from placeholders or a vault; else the exchange module may read a keys file such as ~/.ssh/binance-secret.keys",summary-hash=9173472c]
 === Authentication
 
 This component communicates with supported cryptocurrency exchanges via REST API. Some API requests use simple unauthenticated GET request.
@@ -70,6 +73,7 @@ apiKey = GuRW0*********
 secretKey = nKLki************
 ----
 
+[summary="Methods per service: account balances, fundingHistory, wallets; marketdata ticker; metadata currencies, currencyPairs and their metadata",summary-hash=1ffb4c61]
 === Services and methods
 
 Each method belongs to one service, and an endpoint with a method of another service fails when it is created:
@@ -82,6 +86,7 @@ Each method belongs to one service, and an endpoint with a method of another ser
 | `metadata` | `currencies`, `currencyMetaData`, `currencyPairs`, `currencyPairMetaData`
 |===
 
+[summary="CurrencyPair and Currency headers, then body, then currencyPair or currency option; as XChange objects or text like BTC/USDT; unknown fail",summary-hash=ab197617]
 === Currency and currency pair
 
 The `ticker` and `currencyPairMetaData` methods use the currency pair of the `CurrencyPair` header, else of the
@@ -93,6 +98,7 @@ The header, the body and the option can be an XChange `CurrencyPair` or `Currenc
 register a new currency in XChange for text that comes with a message. A `currency` or `currencyPair` option with a
 currency that XChange does not know fails the creation of the endpoint.
 
+[summary="xchange:application-json serializes DTOs, lists and maps with Jackson, nulls kept, epoch millis dates, Content-Type; YAML transformDataType",summary-hash=22122e9a]
 === JSON data type transformer
 
 The `xchange:application-json` data type transformer converts XChange response payloads to JSON strings. It accepts:
@@ -147,6 +153,7 @@ The following YAML route fetches a ticker and transforms the response to JSON:
             message: "JSON result: ${body}"
 ----
 
+[summary="Get the Bitcoin ticker in USDT from binance with service=marketdata and method=ticker; Java, XML and YAML",summary-hash=dfb444e1]
 == Examples
 
 In this sample we find the current Bitcoin market price in USDT:

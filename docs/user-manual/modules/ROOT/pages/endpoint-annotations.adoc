@@ -11,6 +11,7 @@ The documentation is then included into the jar as JSON schema files.
 The Camel project uses this to automatic keep the website documentation up-to-date
 with all the latest options on the Camel xref:components::index.adoc[Components].
 
+[summary="Table of @UriEndpoint, @UriParam, @UriPath, @UriParams, @Metadata and @BodyTypes; TimerEndpoint as example; use for validation and tooling",summary-hash=28e4e608]
 == Supported Annotations
 
 [width="100%",cols="50%,50%",options="header",]

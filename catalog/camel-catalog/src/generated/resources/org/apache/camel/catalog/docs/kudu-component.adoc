@@ -27,6 +27,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="A running Apache Kudu instance is required",summary-hash=3f979ccd]
 == Prerequisites
 
 You must have a valid Kudu instance running. More information is available at https://kudu.apache.org/[Apache Kudu].
@@ -39,23 +40,29 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Body formats for write operations and scan, a YAML example, and the KuduRowErrorException on row errors",summary-hash=e3b0c442]
 == Usage
 
+[summary="Input body formats of the write operations: a Map per row",summary-hash=e3b0c442]
 === Input Body formats
 
+[summary="The input body is a java.util.Map of column name to column value, representing one table row",summary-hash=111a4548]
 ==== Insert, delete, update, and upsert
 
 The input body format has to be a `java.util.Map<String, Object>`.
 This map will represent a row of the table whose elements are columns, where the key is the column name and the value is the value of the column.
 
+[summary="Output body format of the scan operation: a List of row Maps",summary-hash=e3b0c442]
 === Output Body formats
 
+[summary="scan returns a java.util.List of Map, one Map of column name to column value per table row",summary-hash=b1198c36]
 ==== Scan
 
 The output body format will be a `java.util.List<java.util.Map<String, Object>>`.
 Each element of the list will be a different row of the table.
 Each row is a `Map<String, Object>` whose elements will be each pair of column name and column value for that row.
 
+[summary="YAML routes: insert a row from JSON unmarshalled to a Map with operation=insert, and a timer route with operation=scan",summary-hash=7d8d1a23]
 === Example
 
 The first route inserts a row from a JSON message, which the JSON data format turns into a `Map`. The second route scans the table:
@@ -86,6 +93,7 @@ The first route inserts a row from a JSON message, which the JSON data format tu
             message: "Rows: ${body}"
 ----
 
+[summary="KuduRowErrorException and getRowError() for rejected rows (duplicate key, missing row; use upsert) or failed requests such as timeouts",summary-hash=5e797ed0]
 === Row errors
 
 The producer fails the exchange with a `KuduRowErrorException` when the answer to an insert, delete, update or upsert

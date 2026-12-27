@@ -3,6 +3,7 @@
 The `RouteBuilder` is a base class which is derived from to create routing rules using the Java DSL.
 Instances of `RouteBuilder` are then added to the `CamelContext`.
 
+[summary="Java class extending RouteBuilder with configure(); add it with context.addRoutes, camel.main.basePackageScan, routesBuilderClasses, @Component",summary-hash=4e3bf55b]
 == RouteBuilder example
 
 The following shows an example of a `RouteBuilder` in Java DSL:
@@ -42,6 +43,7 @@ With a plain `CamelContext`, add the routes with `context.addRoutes(new MyRouteB
 `RouteBuilder` classes in the packages of `camel.main.basePackageScan`, or the ones listed in
 `camel.main.routesBuilderClasses`. Spring Boot uses the `RouteBuilder` beans, so annotate the class with `@Component`.
 
+[summary="Links to the DSL, Java DSL and Routes pages",summary-hash=c79375d0]
 == More Information
 
 See more in xref:dsl.adoc[DSL], xref:java-dsl.adoc[Java DSL] and xref:routes.adoc[Routes].

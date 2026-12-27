@@ -10,6 +10,7 @@ Camel uses UUIDs in the exchange and message ids, and other unique ids it uses.
 You only have to implement `org.apache.camel.spi.UuidGenerator` and tell
 Camel, that it should use your custom implementation:
 
+[summary="ClassicUuidGenerator, DefaultUuidGenerator, ShortUuidGenerator, SimpleUuidGenerator, RandomUuidGenerator, OffUuidGenerator; camel.main.uuidGenerator",summary-hash=495a4108]
 == Standard UUID Generators
 
 Camel comes with the following implementations out of the box:
@@ -32,6 +33,7 @@ You can configure which standard generator to use in `application.properties`, w
 camel.main.uuidGenerator = simple
 ----
 
+[summary="Implement UuidGenerator and set it with camelContext.setUuidGenerator",summary-hash=ea4f21ed]
 === Configuring custom UuidGenerator
 
 You can implement a custom `UuidGenerator` which you can set up in Camel to use:

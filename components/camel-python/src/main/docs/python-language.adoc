@@ -16,6 +16,7 @@ in Camel routes.
 For example, you can use Python in a xref:manual::predicate.adoc[Predicate]
 with the xref:eips:choice-eip.adoc[Content-Based Router] EIP.
 
+[summary="The table of options of the Python language",summary-hash=2817f056]
 == Python Options
 
 
@@ -24,6 +25,7 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
+[summary="Bindings exchange, camelContext, message, body, headers, exchangeProperties, variables, exception; no in; result types, resultType",summary-hash=c06ec64c]
 == Variables
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -58,6 +60,7 @@ The result of a script is its Java value: `None` is `null`, a string, a number o
 number or `Boolean`, a dict, list, tuple or set is a `Map`, `List` or `Set` of Java values, and a Java object, such as
 the body, is returned as it is. Set `resultType` to convert the result to another type.
 
+[summary="YAML examples: a Python predicate in a choice on a priority header, and a setBody expression from the body and a header",summary-hash=ad41c903]
 == Examples
 
 A Python predicate in a xref:eips:choice-eip.adoc[Content-Based Router]:
@@ -99,6 +102,7 @@ A Python expression that sets the message body from the body and a header:
 ----
 
 
+[summary="Maven dependency camel-python",summary-hash=8a38ad60]
 == Dependencies
 
 To use Python in your Camel routes, you need to add the dependency on

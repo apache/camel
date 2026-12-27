@@ -40,8 +40,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Checking the result of a cache operation through the status headers",summary-hash=e3b0c442]
 == Usage
 
+[summary="The CamelCaffeineActionHasResult and CamelCaffeineActionSucceeded headers give the status of each cache operation",summary-hash=b1f74e1f]
 === Checking the operation result
 
 Each time you'll use an operation on the cache, you'll have two different headers to check for status:
@@ -49,6 +51,7 @@ Each time you'll use an operation on the cache, you'll have two different header
 * `CamelCaffeineActionHasResult`
 * `CamelCaffeineActionSucceeded`
 
+[summary="Route that does action=PUT then action=GET with key=1 on the same cache in the registry; Java, XML and YAML",summary-hash=cef2a27b]
 == Examples
 
 You can use your cache with the following code:

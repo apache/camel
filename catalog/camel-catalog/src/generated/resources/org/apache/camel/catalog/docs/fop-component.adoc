@@ -28,14 +28,17 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="fop://outputFormat URI with query options",summary-hash=50522500]
 == URI format
 
 ----------------------------
 fop://outputFormat?[options]
 ----------------------------
 
+[summary="Output formats, the FOP configuration file, the CamelFop render and encrypt headers, and an XSLT to PDF example",summary-hash=e3b0c442]
 == Usage
 
+[summary="PDF, PS, PCL, PNG, JPEG, SVG, XML area tree, MIF, RTF, TXT; URI as fop:pdf or fop:application/pdf; tables of options and headers",summary-hash=04d016b8]
 === Output Formats
 
 The primary output format is PDF, but other output
@@ -79,6 +82,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="FOP configuration file location, loaded from the classpath by default; file: or classpath: prefix",summary-hash=06bdc6c8]
 === Configuration file
 
 The location of a configuration file with the following
@@ -88,6 +92,7 @@ default. You can use `file:`, or `classpath:` as prefix to load the
 resource from file or classpath. In previous releases, the file is always
 loaded from the file system.
 
+[summary="CamelFop.Output.Format, CamelFop.Encrypt.* PDF passwords and permissions, CamelFop.Render.* metadata and rendering headers; case-insensitive names",summary-hash=164bacc6]
 === Message Operations
 
 The `+CamelFop.Render.*+` headers set the metadata and rendering options of each document, and the `+CamelFop.Encrypt.*+`
@@ -154,6 +159,7 @@ agent settings are set in the <<Configuration file>> or on a custom `FopFactory`
 |`CamelFop.Render.conserveMemoryPolicy` |  |Whether FOP writes pages to a temporary file to save memory
 |=======================================================================
 
+[summary="Render PDFs from XML data via an XSLT template with fop:pdf and save them to files, in Java, XML and YAML",summary-hash=d65447c0]
 === Example
 
 Below is an example route that renders PDFs from XML data and XSLT

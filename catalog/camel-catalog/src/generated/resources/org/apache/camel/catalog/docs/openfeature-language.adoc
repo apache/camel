@@ -14,6 +14,7 @@ for use in EIP constructs such as `filter()`, `choice()`, and `validate()`.
 
 The expression string is the feature flag key.
 
+[summary="The language comes with the camel-openfeature Maven dependency",summary-hash=fd628083]
 == Dependencies
 
 This language is provided by the `camel-openfeature` component:
@@ -27,6 +28,7 @@ This language is provided by the `camel-openfeature` component:
 </dependency>
 ----
 
+[summary="Predicate on a flag key, or expression giving the string or Boolean value or defaultValue; uses openfeature:flags; does not modify the exchange",summary-hash=7c75d057]
 == Usage
 
 As a predicate, the language evaluates the given flag key as a boolean.
@@ -40,6 +42,7 @@ from message headers but does not set any properties or headers itself.
 This means it is safe to use before a producer `to("openfeature:...")`
 call without leaking settings.
 
+[summary="filter() with the openfeature language on a flag key, in Java and YAML",summary-hash=20fe526a]
 === Filter
 
 [tabs]
@@ -73,6 +76,7 @@ YAML::
 ----
 ====
 
+[summary="choice() with when() on an openfeature flag key and otherwise(), in Java and YAML",summary-hash=6b197bf9]
 === Choice
 
 [tabs]
@@ -114,6 +118,7 @@ YAML::
 ----
 ====
 
+[summary="Store the flag value in an exchange property instead of resultProperty; variant string or Boolean; number and object flags give TYPE_MISMATCH",summary-hash=5e596424]
 === Expression with setProperty
 
 The language can also be used as an expression to store the evaluation
@@ -163,6 +168,7 @@ evaluated as a boolean instead, and the property receives a `Boolean`. Number
 and object flags are not supported: they give the `defaultValue` and log a
 `TYPE_MISMATCH` warning.
 
+[summary="Targeting key and context attributes such as user ID or customer tier, used by providers for targeting rules and fractional rollouts",summary-hash=c7579bbe]
 == Evaluation context
 
 The language supports the OpenFeature evaluation context — metadata about
@@ -171,6 +177,7 @@ can apply targeting rules. The *targeting key* uniquely identifies the
 subject of the evaluation (e.g. a user or session) and is used by
 providers for consistent fractional rollouts.
 
+[summary="CamelOpenFeatureTargetingKey and CamelOpenFeatureEvaluationContext (a Map) headers before the filter; Java and YAML with a Groovy map",summary-hash=792cfa02]
 === Via message headers
 
 Set the targeting key and context attributes as message headers before the
@@ -226,6 +233,7 @@ YAML::
 
 In YAML, the Groovy expression `[customer_tier: 'ENTERPRISE']` makes the map of the evaluation context.
 
+[summary="Positional properties: endpoint URI, targeting key, context map, evaluation type boolean, isEnabled or variant; evaluate with Boolean.class",summary-hash=df048715]
 === Via createPredicate / createExpression
 
 When building a predicate or expression programmatically, pass the
@@ -280,6 +288,7 @@ Boolean result = flag.evaluate(exchange, Boolean.class); // returns Boolean
 Pass `null` for the endpoint URI to use the default (`openfeature:flags`).
 Pass `null` for the targeting key or context map when not needed.
 
+[summary="Configure the openfeature component for the openfeature:flags endpoint: flags-resource file, flagd host and port, or a custom provider bean",summary-hash=a95995b7]
 == Configuration
 
 The language evaluates against a managed `openfeature:` endpoint. The

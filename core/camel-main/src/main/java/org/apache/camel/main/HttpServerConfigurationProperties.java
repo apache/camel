@@ -327,6 +327,16 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
     private String mcpRequiredScopes;
 
     @Metadata(label = "security",
+              description = "Comma-separated OAuth scopes advertised to clients for the MCP HTTP endpoint, in the"
+                            + " scopes_supported of the RFC 9728 metadata and the scope of the WWW-Authenticate"
+                            + " challenges. Set it when the authorization server expects other scope values in the"
+                            + " authorization request than it puts in the access token, such as the resource-qualified"
+                            + " scopes of Microsoft Entra ID. Access tokens are still checked against"
+                            + " camel.server.mcp-required-scopes. When not set, the required scopes are advertised."
+                            + " Requires camel.server.mcp-oauth-profile to be configured.")
+    private String mcpAdvertisedScopes;
+
+    @Metadata(label = "security",
               description = "Canonical public HTTPS resource identifier for the MCP endpoint, used by RFC 9728 metadata."
                             + " Requires camel.server.mcp-oauth-profile to be configured. It is never inferred from HTTP"
                             + " request headers.")
@@ -1095,6 +1105,21 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
         this.mcpRequiredScopes = mcpRequiredScopes;
     }
 
+    public String getMcpAdvertisedScopes() {
+        return mcpAdvertisedScopes;
+    }
+
+    /**
+     * Comma-separated OAuth scopes advertised to clients for the MCP HTTP endpoint, in the scopes_supported of the RFC
+     * 9728 metadata and the scope of the WWW-Authenticate challenges. Set it when the authorization server expects
+     * other scope values in the authorization request than it puts in the access token, such as the resource-qualified
+     * scopes of Microsoft Entra ID. Access tokens are still checked against camel.server.mcp-required-scopes. When not
+     * set, the required scopes are advertised. Requires camel.server.mcp-oauth-profile to be configured.
+     */
+    public void setMcpAdvertisedScopes(String mcpAdvertisedScopes) {
+        this.mcpAdvertisedScopes = mcpAdvertisedScopes;
+    }
+
     public String getMcpResourceUri() {
         return mcpResourceUri;
     }
@@ -1655,6 +1680,18 @@ public class HttpServerConfigurationProperties implements BootstrapCloseable {
      */
     public HttpServerConfigurationProperties withMcpRequiredScopes(String mcpRequiredScopes) {
         this.mcpRequiredScopes = mcpRequiredScopes;
+        return this;
+    }
+
+    /**
+     * Comma-separated OAuth scopes advertised to clients for the MCP HTTP endpoint, in the scopes_supported of the RFC
+     * 9728 metadata and the scope of the WWW-Authenticate challenges. Set it when the authorization server expects
+     * other scope values in the authorization request than it puts in the access token, such as the resource-qualified
+     * scopes of Microsoft Entra ID. Access tokens are still checked against camel.server.mcp-required-scopes. When not
+     * set, the required scopes are advertised. Requires camel.server.mcp-oauth-profile to be configured.
+     */
+    public HttpServerConfigurationProperties withMcpAdvertisedScopes(String mcpAdvertisedScopes) {
+        this.mcpAdvertisedScopes = mcpAdvertisedScopes;
         return this;
     }
 

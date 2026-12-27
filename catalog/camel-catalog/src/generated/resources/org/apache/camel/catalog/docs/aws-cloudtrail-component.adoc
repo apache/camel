@@ -23,6 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon CloudTrail. More information is available
 at https://aws.amazon.com/cloudtrail/[AWS CloudTrail]
 
+[summary="aws-cloudtrail://label URI with query options; tables of options and headers",summary-hash=2609b915]
 == URI Format
 
 -----------------------------------
@@ -40,8 +41,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Credentials (static, default provider, profile) and what LookupEvents consumes, late events, a YAML example",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, STS, ECS, EC2); useProfileCredentialsProvider, profileCredentialsName",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -61,6 +64,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="LookupEvents gives management events only, no Insights or S3 trail logs; late events via lookBackInterval and lookBackWindow; request rate",summary-hash=e22062ab]
 === CloudTrail Events consumed
 
 The CloudTrail consumer will use an API method called LookupEvents.
@@ -89,6 +93,7 @@ themselves send at least one request every `delay` (5 seconds by default), and o
 events. Set `lookBackWindow=0` to disable the late-event lookup. A negative `lookBackWindow`,
 or a `lookBackInterval` of 0 or less while the late-event lookup is enabled, fails the start of the consumer.
 
+[summary="YAML route consuming S3 management events by eventSource and logging CamelAwsCloudTrailEventName and CamelAwsCloudTrailEventUsername",summary-hash=1d01b3f7]
 === Example
 
 The following route consumes the management events of S3 and logs who did what:

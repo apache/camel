@@ -41,6 +41,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Config. More information is available at
 https://aws.amazon.com/config/[Amazon Config].
 
+[summary="The aws-config://label form; the tables of options and headers; a ConfigClient in the registry, or accessKey and secretKey, is required",summary-hash=87202986]
 == URI Format
 
 -------------------------
@@ -64,8 +65,10 @@ You have to provide the ConfigClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/config/[Amazon Config] service.
 
+[summary="Credentials (static, default provider, profile) and a YAML example adding a managed config rule",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, STS, ECS, EC2); useProfileCredentialsProvider, profileCredentialsName",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -85,6 +88,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="YAML putConfigRule for the S3_BUCKET_VERSIONING_ENABLED managed rule, with CamelAwsConfigRuleName, RuleSource, RuleSourceIdentifier headers",summary-hash=27d61f1c]
 === Example
 
 The following route adds the AWS managed rule that checks that S3 buckets have versioning enabled.

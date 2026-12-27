@@ -69,6 +69,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="The disruptor-vm:someId form, where someId is any string that uniquely names the endpoint",summary-hash=98d6660d]
 == URI format
 
 --------------------------------
@@ -78,6 +79,7 @@ for this component:
 Where _someId_ can be any string that uniquely identifies the
 endpoint within the current CamelContext.
 
+[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
 == Options
 
 // component options: START
@@ -86,6 +88,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="YAML: a timer route sends to disruptor-vm:orders, a second route reads with concurrentConsumers=4; readable from another CamelContext of the JVM",summary-hash=700dc649]
 == Example
 
 The first route below sends a message to a `disruptor-vm` endpoint every second.
@@ -118,6 +121,7 @@ of the same JVM.
             message: "Processing ${body}"
 ----
 
+[summary="Points to the Disruptor component page for more information",summary-hash=3b004753]
 == More Documentation
 
 See the xref:disruptor-component.adoc[Disruptor] component for more information.

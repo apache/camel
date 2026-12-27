@@ -4,6 +4,7 @@ Component-DSL is a builder API that allows using type-safe construction of Camel
 
 The Component DSL is exclusively available as part of the Java DSL.
 
+[summary="ComponentsBuilderFactory.kafka() with brokers and register(camelContext, name) instead of new KafkaComponent and addComponent",summary-hash=49c0c6a8]
 == Using Component DSL
 
 The following is an example of a Kafka component that is constructed using the typical constructor initialization:
@@ -31,12 +32,14 @@ In order to explain it better, we can break down the above Java statement into 3
 . `.brokers("{{kafka.host}}:{{kafka.port}}")`: This is the equivalent of `kafka.getConfiguration().setBrokers("localhost:9092")` using DSL fluent builder.
 . `.register(camelContext, "kafka")`: Here we register directly the component under name `kafka` into Camel context, of course you can use any component name you like, just like `addComponent` API. 
 
+[summary="Like the Endpoint DSL, the fluent builder per component is generated from the JSON meta-model, giving type-safe parameters",summary-hash=17a07674]
 === Type Safety
 
 Similar to the xref:Endpoint-dsl.adoc[Endpoint DSL], uses the meta-model, which is extracted from the source and
 written in various JSON files, to generate a fluent DSL for each component. This fluent DSL provides type safety for parameters.
 
 
+[summary="The camel-componentdsl Maven dependency needed to use the Component DSL",summary-hash=62d9c177]
 == Dependency
 
 In order to use this feature, Maven users will need to add the following dependency to their `pom.xml` for this component:
