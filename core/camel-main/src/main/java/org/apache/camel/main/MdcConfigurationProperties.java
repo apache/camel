@@ -35,11 +35,15 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
     private boolean enabled;
 
     @Metadata(description = "The message headers to also put in the MDC, with the header name as key, separated by commas. A"
-                            + " name may contain * as a wildcard, and * alone adds all headers.")
+                            + " name may contain * as a wildcard for any characters, and then matches the whole header name:"
+                            + " foo* matches the names that start with foo, and *foo* the names that contain foo. * alone adds"
+                            + " all headers.")
     private String customExchangeHeaders;
 
     @Metadata(description = "The exchange properties to also put in the MDC, with the property name as key, separated by"
-                            + " commas. A name may contain * as a wildcard, and * alone adds all properties.")
+                            + " commas. A name may contain * as a wildcard for any characters, and then matches the whole"
+                            + " property name: foo* matches the names that start with foo, and *foo* the names that contain"
+                            + " foo. * alone adds all properties.")
     private String customExchangeProperties;
 
     public MdcConfigurationProperties(MainConfigurationProperties parent) {
@@ -74,7 +78,8 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain
-     * * as a wildcard, and * alone adds all headers.
+     * * as a wildcard for any characters, and then matches the whole header name: foo* matches the names that start
+     * with foo, and *foo* the names that contain foo. * alone adds all headers.
      */
     public void setCustomExchangeHeaders(String customExchangeHeaders) {
         this.customExchangeHeaders = customExchangeHeaders;
@@ -86,7 +91,8 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may
-     * contain * as a wildcard, and * alone adds all properties.
+     * contain * as a wildcard for any characters, and then matches the whole property name: foo* matches the names that
+     * start with foo, and *foo* the names that contain foo. * alone adds all properties.
      */
     public void setCustomExchangeProperties(String customExchangeProperties) {
         this.customExchangeProperties = customExchangeProperties;
@@ -104,7 +110,8 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain
-     * * as a wildcard, and * alone adds all headers.
+     * * as a wildcard for any characters, and then matches the whole header name: foo* matches the names that start
+     * with foo, and *foo* the names that contain foo. * alone adds all headers.
      */
     public MdcConfigurationProperties withCustomExchangeHeaders(String customExchangeHeaders) {
         this.customExchangeHeaders = customExchangeHeaders;
@@ -113,7 +120,8 @@ public class MdcConfigurationProperties implements BootstrapCloseable {
 
     /**
      * The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may
-     * contain * as a wildcard, and * alone adds all properties.
+     * contain * as a wildcard for any characters, and then matches the whole property name: foo* matches the names that
+     * start with foo, and *foo* the names that contain foo. * alone adds all properties.
      */
     public MdcConfigurationProperties withCustomExchangeProperties(String customExchangeProperties) {
         this.customExchangeProperties = customExchangeProperties;
