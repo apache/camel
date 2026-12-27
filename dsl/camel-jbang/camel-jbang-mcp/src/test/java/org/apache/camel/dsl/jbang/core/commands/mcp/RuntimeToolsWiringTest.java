@@ -69,34 +69,79 @@ class RuntimeToolsWiringTest {
     }
 
     @Test
-    void memoryLeakStartsOneRecordingByDefault() {
-        tools.camel_runtime_memory_leak(null, "start", null, null, null, null);
-        tools.camel_runtime_memory_leak(null, "compare", null, null, null, null);
+    void heapLeakStartsOneRecordingByDefault() {
+        leak("start", null, null, null, null);
+        leak("compare", null, null, null, null);
 
+        assertThat(runtime.actions).extracting(r -> r.getString("action")).containsOnly("jfr-memory-leak");
         assertThat(runtime.actions).extracting(r -> r.getString("command")).containsExactly("start", "compare");
         assertThat(runtime.actions.get(0).getString("duration")).isEqualTo("60");
         assertThat(runtime.actions.get(1)).doesNotContainKey("duration");
     }
 
     @Test
-    void memoryLeakRefusesABadDurationOrMode() {
-        assertThatThrownBy(() -> tools.camel_runtime_memory_leak(null, "start", -1, null, null, null))
+    void heapLeakRefusesABadDurationOrMode() {
+        assertThatThrownBy(() -> leak("start", -1, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("whole number of seconds");
-        assertThatThrownBy(() -> tools.camel_runtime_memory_leak(null, "start", 30, "triple", null, null))
+        assertThatThrownBy(() -> leak("start", 30, "triple", null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("single or dual");
         assertThat(runtime.actions).isEmpty();
     }
 
     @Test
-    void memoryLeakKeepsAZeroDurationForAManualStop() {
-        tools.camel_runtime_memory_leak(null, "start", 0, null, true, 2048L);
+    void heapLeakKeepsAZeroDurationForAManualStop() {
+        leak("start", 0, null, true, 2048L);
 
         JsonObject request = runtime.actions.get(0);
         assertThat(request.getString("duration")).isEqualTo("0");
         assertThat(request.getString("stacktrace")).isEqualTo("true");
         assertThat(request.getString("minSize")).isEqualTo("2048");
+    }
+
+    @Test
+    void heapDumpGivesTheFileToTheSharedTool() {
+        // the shared write_heap_dump refuses a directory before it asks the integration for a dump
+        assertThatThrownBy(
+                () -> tools.camel_runtime_heap(null, " Dump ", "../before", null, null, null, null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining("without a directory")
+                .hasMessageContaining("../before");
+    }
+
+    @Test
+    void heapRefusesAnUnknownViewOrALeakWithoutACommand() {
+        // the view of the histogram is a tool of its own, which a read-only client is offered too
+        for (String view : new String[] { null, " ", "histogram" }) {
+            assertThatThrownBy(() -> tools.camel_runtime_heap(null, view, null, null, null, null, null, null, null))
+                    .isInstanceOf(ToolCallException.class)
+                    .hasMessageContaining("dump or leak")
+                    .hasMessageContaining("camel_runtime_heap_histogram");
+        }
+        assertThatThrownBy(() -> leak(null, null, null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining("command is required for view=leak");
+        assertThat(runtime.actions).isEmpty();
+    }
+
+    @Test
+    void heapRefusesAnArgumentOfTheOtherView() {
+        // a dump pauses the application: a model that meant the leak view must not get one
+        assertThatThrownBy(() -> tools.camel_runtime_heap(null, "dump", null, null, "start", null, null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessage("command is an argument of view=leak, not of view=dump");
+        assertThatThrownBy(() -> tools.camel_runtime_heap(null, "dump", null, null, null, null, null, null, 1024L))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessage("minSize is an argument of view=leak, not of view=dump");
+        assertThatThrownBy(() -> tools.camel_runtime_heap(null, "leak", null, false, "start", null, null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessage("live is an argument of view=dump, not of view=leak");
+        assertThat(runtime.actions).isEmpty();
+    }
+
+    private JsonObject leak(String command, Integer duration, String mode, Boolean stacktrace, Long minSize) {
+        return tools.camel_runtime_heap(null, "leak", null, null, command, duration, mode, stacktrace, minSize);
     }
 
     @Test
@@ -146,11 +191,10 @@ class RuntimeToolsWiringTest {
                 .containsExactly(String.class, String.class, Integer.class, Integer.class);
         assertThat(argTypes("camel_runtime_history", String.class, Boolean.class))
                 .containsExactly(String.class, Boolean.class);
-        assertThat(argTypes("camel_runtime_heap_dump", String.class, String.class, Boolean.class))
-                .containsExactly(String.class, String.class, Boolean.class);
-        assertThat(argTypes("camel_runtime_memory_leak", String.class, String.class, Integer.class, String.class,
-                Boolean.class, Long.class))
-                .containsExactly(String.class, String.class, Integer.class, String.class, Boolean.class, Long.class);
+        assertThat(argTypes("camel_runtime_heap", String.class, String.class, String.class, Boolean.class,
+                String.class, Integer.class, String.class, Boolean.class, Long.class))
+                .containsExactly(String.class, String.class, String.class, Boolean.class, String.class, Integer.class,
+                        String.class, Boolean.class, Long.class);
     }
 
     private static List<Class<?>> argTypes(String tool, Class<?>... types) throws Exception {

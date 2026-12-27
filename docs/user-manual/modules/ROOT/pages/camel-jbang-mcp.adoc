@@ -335,14 +335,14 @@ MCP clients that support prompts offer them as workflows to pick, such as `camel
 validated route), `camel_migrate_project` (a `pom.xml` to a migration plan) and `camel_diagnose_route` (a failing route
 to its cause). The six prompts are listed in <<_available_prompts>>.
 
-[summary="The server registers 87 tools: catalog and authoring, security, dependencies, migration and runtime tools; also resources and prompts",summary-hash=b2e97b05]
+[summary="The server registers 88 tools: catalog and authoring, security, dependencies, migration and runtime tools; also resources and prompts",summary-hash=05a9f872]
 == Available Tools
 
-The server registers 87 tools: catalog and authoring tools for building routes, tools for security, dependencies and
+The server registers 88 tools: catalog and authoring tools for building routes, tools for security, dependencies and
 migration, and runtime tools that inspect and control the integrations running on the machine. It also has
 <<_available_resources,resources>> and <<_available_prompts,prompts>>.
 
-[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint, which clients and the security layer use",summary-hash=3526596e]
+[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint, which clients and the security layer use",summary-hash=31a05a8a]
 === All tools at a glance
 
 *Read-only* is the `readOnlyHint` of the tool and *Destructive* its `destructiveHint`. A client that honors them can
@@ -359,7 +359,7 @@ The sections below describe each tool.
 | `camel_catalog_sample` | A validated YAML sample for an EIP, component or task, and the pattern recipes | yes | no
 | `camel_validate_source` | Validates YAML, Java or XML routes or `.properties` without writing | yes | no
 | `camel_get_files` | Lists the source files of a project directory, or reads one | yes | no
-| `camel_write_file` | Writes a file in the project directory, validated first | no | no
+| `camel_write_file` | Writes a file in the project directory, validated first | no | yes
 | `camel_edit_file` | Changes a file in the project directory by replacing a snippet | no | no
 | `camel_run` | Starts an integration with `camel run`, in dev mode by default | no | no
 | `camel_test_run` | Runs a Citrus test with `camel test run` and answers whether it passed | no | no
@@ -406,6 +406,7 @@ The sections below describe each tool.
 | `camel_runtime_route_structure` | The routes as a tree of processors | yes | no
 | `camel_runtime_processor_detail` | The configured options of every processor of a route | yes | no
 | `camel_runtime_route_control` | Starts, stops, suspends or resumes a route | no | yes
+| `camel_runtime_route_resume` | Starts a stopped route or resumes a suspended one | no | no
 | `camel_runtime_route_topology` | How the routes connect to each other and to endpoints | yes | no
 
 4+h| Runtime: observability and memory
@@ -417,13 +418,13 @@ The sections below describe each tool.
 | `camel_runtime_timeline` | What happened per second in the last minutes | yes | no
 | `camel_runtime_memory` | JVM memory, garbage collection and threads | yes | no
 | `camel_runtime_heap_histogram` | Instance counts and bytes per class | yes | no
-| `camel_runtime_heap_dump` | Writes a heap dump file | no | no
-| `camel_runtime_memory_leak` | Looks for memory leaks with Java Flight Recorder | no | no
+| `camel_runtime_heap` | Writes a heap dump file, or looks for memory leaks with Java Flight Recorder | no | no
 | `camel_runtime_history` | The message history of the last completed exchange | yes | no
 | `camel_runtime_thread_dump` | A JVM thread dump | yes | no
 
 4+h| Runtime: data, resilience and analysis
 | `camel_runtime_sql` | Runs a SQL statement against a datasource of the integration | no | yes
+| `camel_runtime_sql_select` | Runs one SELECT statement against a datasource of the integration | no | no
 | `camel_runtime_http_endpoints` | The HTTP endpoints the integration serves | yes | no
 | `camel_runtime_http_request` | Sends an HTTP request to the integration's own server | no | no
 | `camel_runtime_tool_groups` | Which runtime tool groups the integration needs | yes | no
@@ -1255,7 +1256,7 @@ accept `nameOrPid`). A call that names the integration with another argument the
   Returns nodes and edges describing the route graph.
 |===
 
-[summary="camel_runtime_health, endpoints, inflight, blocked, top, timeline, memory, heap_histogram, heap_dump, memory_leak with JFR, history, thread_dump",summary-hash=e1783ee7]
+[summary="camel_runtime_health, endpoints, inflight, blocked, top, timeline, memory, heap_histogram, heap (dump, or leak with JFR), history, thread_dump",summary-hash=9d2820ee]
 ==== Observability
 
 [cols="1,3",options="header"]
@@ -1292,13 +1293,15 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | Get a class-level heap histogram showing instance counts and byte usage per class.
   Useful for diagnosing memory leaks and understanding which classes dominate heap usage.
 
-| `camel_runtime_heap_dump`
-| Write a heap dump (`.hprof`) from a running integration for deep memory analysis with tools such as Eclipse MAT,
-  VisualVM or jhat. The dump is written to the process working directory, named by `file`; a `file` with a
-  directory is refused. `live` is a boolean (default true; a live dump triggers a GC first).
+| `camel_runtime_heap`
+| Write a heap dump of a running integration, or diagnose a memory leak in it. The required `view` picks one, and an
+  argument of the other view is refused.
 
-| `camel_runtime_memory_leak`
-| Diagnose memory leaks in a running Camel integration using Java Flight Recorder (JFR).
+  `view=dump` writes a heap dump (`.hprof`) for deep memory analysis with tools such as Eclipse MAT, VisualVM or
+  jhat. The dump is written to the process working directory, named by `file`; a `file` with a directory is refused.
+  `live` is a boolean (default true; a live dump triggers a GC first).
+
+  `view=leak` uses Java Flight Recorder (JFR) and needs a `command`:
   `start` begins a recording of `duration` seconds (default 60) and returns at once; `status` checks it, `query`
   (or `stop`, to end it early) returns the results, and `compare` compares the last two recordings (growth and
   trend per class). For a trend, record X seconds, then 2X seconds, then compare. `mode=dual` does all of this in one
