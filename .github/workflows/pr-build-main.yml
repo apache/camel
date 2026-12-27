@@ -103,6 +103,11 @@ jobs:
           PR_NUMBER: ${{ github.event.number || inputs.pr_number }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # A dispatched build of an older PR ref does not have the script: full build
+          if [[ ! -f .github/actions/incremental-build/docs_only.sh ]]; then
+            echo "docs-only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           source .github/actions/incremental-build/pr_diff.sh
           source .github/actions/incremental-build/docs_only.sh
           files=$(fetchDiff "$PR_NUMBER" "$GITHUB_REPOSITORY" "${GITHUB_BASE_REF:-main}" | diffFiles)
