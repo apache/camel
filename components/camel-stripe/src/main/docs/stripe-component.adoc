@@ -36,6 +36,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="stripe:operation: charges, customers, paymentIntents, paymentMethods, refunds, subscriptions, invoices, products, prices...; CamelStripeOperation",summary-hash=7ae94dd5]
 == URI format
 
 ----
@@ -59,6 +60,7 @@ The `CamelStripeOperation` header overrides the operation of the endpoint for a 
 
 // component-configure options: START
 
+[summary="Options are set on the component level, inherited by the endpoints, and on the endpoint level",summary-hash=084c5238]
 == Configuring Options
 
 Camel components are configured on two separate levels:
@@ -66,6 +68,7 @@ Camel components are configured on two separate levels:
 - component level
 - endpoint level
 
+[summary="Shared component-level options set in Java or with the properties component, such as StripeComponent.setApiKey",summary-hash=970704fa]
 === Configuring Component Options
 
 At the component level, you set general and shared configurations that are, then, inherited by the endpoints.
@@ -78,6 +81,7 @@ StripeComponent stripe = context.getComponent("stripe", StripeComponent.class);
 stripe.setApiKey("sk_test_...");
 ----
 
+[summary="Endpoint options for the API operation and per-call parameters; the tables of component options, endpoint options and headers",summary-hash=af540095]
 === Configuring Endpoint Options
 
 You usually use the endpoint for configuring the API operation and parameters specific to each call.
@@ -88,12 +92,15 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="A Stripe secret API key is required: how to get it from the Stripe Dashboard and how to set it in Camel",summary-hash=fd4439e8]
 == Authentication
 
 The Stripe component requires a Stripe API key for authentication. You can obtain your API keys from the Stripe Dashboard.
 
+[summary="Steps to get a secret API key: create a Stripe account, open the Dashboard, copy the test key; security notes",summary-hash=e3b0c442]
 === Getting Your Stripe API Key
 
+[summary="Sign up on the Stripe website with email, password and country, verify the email and complete the business information",summary-hash=7e063a87]
 ==== Step 1: Create a Stripe Account
 
 . Go to https://stripe.com/[Stripe's website]
@@ -102,11 +109,13 @@ The Stripe component requires a Stripe API key for authentication. You can obtai
 . Verify your email address by clicking the link sent to your email
 . Complete your account setup by providing business information
 
+[summary="Log in at dashboard.stripe.com to reach the Dashboard home page",summary-hash=7557395f]
 ==== Step 2: Access the Stripe Dashboard
 
 . Log in to your Stripe account at https://dashboard.stripe.com/[dashboard.stripe.com]
 . You will land on the Stripe Dashboard home page
 
+[summary="Developers, API keys in the Dashboard; the secret key, not the publishable key; sk_test_ test mode keys versus sk_live_ live keys; Reveal test key",summary-hash=a6f35f2b]
 ==== Step 3: Get Your API Keys
 
 . In the Stripe Dashboard, click on the "Developers" link in the left sidebar
@@ -125,6 +134,7 @@ The Stripe component requires a Stripe API key for authentication. You can obtai
 . Click "Reveal test key" to view your secret API key
 . Copy the key starting with `sk_test_...`
 
+[summary="Never commit or expose API keys; environment variables, test keys for development, key rotation and restricted keys in production",summary-hash=2eaba710]
 ==== Important Security Notes
 
 * *Never commit API keys to version control* (Git, SVN, etc.)
@@ -134,10 +144,12 @@ The Stripe component requires a Stripe API key for authentication. You can obtai
 * *Rotate your API keys regularly* for security
 * *Use restricted API keys* in production for least privilege access
 
+[summary="Ways to set apiKey: on the component, as an endpoint option with a property placeholder, or from a system property",summary-hash=1795037a]
 === Configuring Authentication in Camel
 
 You can configure the API key in several ways:
 
+[summary="Java StripeComponent.setApiKey on the component, recommended when there is a single key",summary-hash=40f3360f]
 ==== Option 1: Component Level (Recommended for Single Key)
 
 ._Java-only: programmatic API key configuration_
@@ -147,6 +159,7 @@ StripeComponent stripe = context.getComponent("stripe", StripeComponent.class);
 stripe.setApiKey("sk_test_...");
 ----
 
+[summary="apiKey endpoint option from the stripe.apiKey property placeholder in Java, XML and YAML, set in application.properties",summary-hash=aac4157a]
 ==== Option 2: Endpoint Level with Property Placeholder
 
 [tabs]
@@ -189,6 +202,7 @@ Then in `application.properties`:
 stripe.apiKey=sk_test_...
 ----
 
+[summary="apiKey from the STRIPE_API_KEY placeholder, set as a system property with mvn camel:run; Java, XML and YAML",summary-hash=d779a9b4]
 ==== Option 3: System Property (Recommended for Production)
 
 [tabs]
@@ -231,11 +245,13 @@ Set via system property:
 mvn camel:run -DSTRIPE_API_KEY=sk_test_...
 ----
 
+[summary="The body is a Map or JSON (String, bytes or stream); examples for customers, payment intents, products, prices and refunds",summary-hash=a1fb738c]
 == Usage Examples
 
 The Stripe component accepts both Map objects and JSON strings as input, providing flexibility for different integration scenarios.
 The JSON can also be bytes or a stream, such as the body of an HTTP request.
 
+[summary="Create a customer on stripe:customers with a Map body in Java, or a JSON body in Java, XML and YAML",summary-hash=2107ded3]
 === Creating a Customer
 
 Using a Map:
@@ -306,6 +322,7 @@ YAML::
 ----
 ====
 
+[summary="Create a payment intent from a Map (amount, currency, payment_method_types) or from the JSON body of a rest route; Java, XML and YAML",summary-hash=4b085402]
 === Creating a Payment Intent
 
 Using a Map:
@@ -370,6 +387,7 @@ YAML::
 ----
 ====
 
+[summary="Retrieve a customer with the CamelStripeObjectId header and CamelStripeMethod=retrieve; Java, XML and YAML",summary-hash=d617f95c]
 === Retrieving a Customer
 
 [tabs]
@@ -425,6 +443,7 @@ YAML::
 ----
 ====
 
+[summary="Java: CamelStripeObjectId and CamelStripeMethod=update with a Map body of description and metadata",summary-hash=5a88e1ba]
 === Updating a Payment Intent
 
 ._Java-only: uses `Map.of()` with nested `Map.of()` to construct request parameters_
@@ -440,6 +459,7 @@ from("direct:updatePayment")
     .to("stripe:paymentIntents?apiKey={{stripe.apiKey}}");
 ----
 
+[summary="Java: CamelStripeMethod=list on stripe:customers with a limit parameter in a Map body",summary-hash=4c67da63]
 === Listing Customers
 
 ._Java-only: uses `Map.of()` to construct request parameters_
@@ -452,6 +472,7 @@ from("direct:listCustomers")
     .log("Found ${body.data.size()} customers");
 ----
 
+[summary="Java: create a product on stripe:products, then a recurring monthly price for it on stripe:prices with the product id",summary-hash=9962ec52]
 === Creating a Product with Price
 
 ._Java-only: uses `Map.of()` and `process` lambda to construct multi-step request_
@@ -476,6 +497,7 @@ from("direct:createProduct")
     .log("Created product ${exchangeProperty.productId} with price ${body.id}");
 ----
 
+[summary="Java: refund a charge with a Map body of charge, amount and reason sent to stripe:refunds",summary-hash=cff30722]
 === Processing a Refund
 
 ._Java-only: uses `Map.of()` to construct request parameters_
@@ -491,6 +513,7 @@ from("direct:refund")
     .log("Refund processed: ${body.id}");
 ----
 
+[summary="Cancel with CamelStripeObjectId and CamelStripeMethod=cancel on stripe:paymentIntents; Java, XML and YAML",summary-hash=00527531]
 === Canceling a Payment Intent
 
 [tabs]
@@ -546,16 +569,19 @@ YAML::
 ----
 ====
 
+[summary="Integration tests of the component against the Stripe API: prerequisites, mvn commands, test safety, results in the Dashboard",summary-hash=f093d37c]
 == Running Integration Tests
 
 The Stripe component includes comprehensive integration tests that verify functionality against the Stripe API.
 
+[summary="A Stripe account, a test API key, Maven 3.x and Java 21 or higher",summary-hash=78524508]
 === Prerequisites
 
 . A Stripe account (free to create)
 . A test API key (obtained from the Stripe Dashboard as described above)
 . Maven 3.x and Java 21 or higher
 
+[summary="mvn verify -Dtest=Stripe*IntegrationTest with the API key in the STRIPE_API_KEY system property",summary-hash=bd0c02d8]
 === Running the Tests
 
 Provide the API key via system property:
@@ -565,6 +591,7 @@ Provide the API key via system property:
 mvn verify -Dtest=Stripe*IntegrationTest -DSTRIPE_API_KEY=sk_test_51...
 ----
 
+[summary="mvn verify commands for StripeCustomerIntegrationTest, StripePaymentIntentIntegrationTest and StripeProductIntegrationTest",summary-hash=98f08722]
 ==== Running Specific Test Classes
 
 [source,bash]
@@ -579,6 +606,7 @@ mvn verify -Dtest=StripePaymentIntentIntegrationTest -DSTRIPE_API_KEY=sk_test_51
 mvn verify -Dtest=StripeProductIntegrationTest -DSTRIPE_API_KEY=sk_test_51...
 ----
 
+[summary="mvn verify with -DSTRIPE_API_KEY runs all the tests",summary-hash=b33f2a82]
 ==== Running All Tests
 
 [source,bash]
@@ -586,6 +614,7 @@ mvn verify -Dtest=StripeProductIntegrationTest -DSTRIPE_API_KEY=sk_test_51...
 mvn verify -DSTRIPE_API_KEY=sk_test_51...
 ----
 
+[summary="The tests only use sk_test_ keys, clean up their test data, process no real payments and skip without an API key",summary-hash=a5f3d5c2]
 === Test Safety
 
 All integration tests:
@@ -596,6 +625,7 @@ All integration tests:
 * *Can be run unlimited times* without cost
 * *Automatically skip* if no API key is provided
 
+[summary="See the test data in the Stripe Dashboard in Test mode: the customers, payments and products pages",summary-hash=d60dc9f2]
 === Viewing Test Results in Stripe Dashboard
 
 . Log in to the Stripe Dashboard
@@ -607,8 +637,10 @@ All integration tests:
 
 You can see all the test data created during integration test runs.
 
+[summary="Methods per operation, from charges and customers to prices and balance transactions: create, retrieve, update, delete, list, cancel, capture",summary-hash=e3b0c442]
 == Supported Operations and Methods
 
+[summary="Charge methods: create, retrieve, update metadata, list, and capture a previously uncaptured charge",summary-hash=3fa6990a]
 === Charges
 
 [width="100%",cols="20%,80%",options="header"]
@@ -621,6 +653,7 @@ You can see all the test data created during integration test runs.
 |`capture` |Capture a previously uncaptured charge
 |===
 
+[summary="Customer methods: create, retrieve by ID, update, delete and list",summary-hash=cc89c7d9]
 === Customers
 
 [width="100%",cols="20%,80%",options="header"]
@@ -633,6 +666,7 @@ You can see all the test data created during integration test runs.
 |`list` |List all customers
 |===
 
+[summary="Payment intent methods: create, retrieve by ID, update, cancel and list",summary-hash=1d32e303]
 === Payment Intents
 
 [width="100%",cols="20%,80%",options="header"]
@@ -645,6 +679,7 @@ You can see all the test data created during integration test runs.
 |`list` |List all payment intents
 |===
 
+[summary="Payment method methods: create, retrieve by ID, update and list",summary-hash=3b4453f7]
 === Payment Methods
 
 [width="100%",cols="20%,80%",options="header"]
@@ -656,6 +691,7 @@ You can see all the test data created during integration test runs.
 |`list` |List all payment methods
 |===
 
+[summary="Refund methods: create, retrieve by ID, update metadata and list",summary-hash=834cf8d6]
 === Refunds
 
 [width="100%",cols="20%,80%",options="header"]
@@ -667,6 +703,7 @@ You can see all the test data created during integration test runs.
 |`list` |List all refunds
 |===
 
+[summary="Subscription methods: create, retrieve by ID, update, cancel and list",summary-hash=cf8f21e6]
 === Subscriptions
 
 [width="100%",cols="20%,80%",options="header"]
@@ -679,6 +716,7 @@ You can see all the test data created during integration test runs.
 |`list` |List all subscriptions
 |===
 
+[summary="Invoice methods: create, retrieve by ID, update and list",summary-hash=b8423111]
 === Invoices
 
 [width="100%",cols="20%,80%",options="header"]
@@ -690,6 +728,7 @@ You can see all the test data created during integration test runs.
 |`list` |List all invoices
 |===
 
+[summary="Product methods: create, retrieve by ID, update, delete and list",summary-hash=f037361c]
 === Products
 
 [width="100%",cols="20%,80%",options="header"]
@@ -702,6 +741,7 @@ You can see all the test data created during integration test runs.
 |`list` |List all products
 |===
 
+[summary="Price methods: create, retrieve by ID, update metadata and list",summary-hash=aa10c62a]
 === Prices
 
 [width="100%",cols="20%,80%",options="header"]
@@ -713,6 +753,7 @@ You can see all the test data created during integration test runs.
 |`list` |List all prices
 |===
 
+[summary="Balance transaction methods: retrieve by ID and list",summary-hash=3b748499]
 === Balance Transactions
 
 [width="100%",cols="20%,80%",options="header"]
@@ -722,6 +763,7 @@ You can see all the test data created during integration test runs.
 |`list` |List all balance transactions
 |===
 
+[summary="Stripe errors propagate as exceptions: Java doTry and doCatch of CardException, InvalidRequestException, AuthenticationException, ApiException",summary-hash=ab5b3d44]
 == Error Handling
 
 The Stripe API may return various errors. The component propagates these as exceptions:
@@ -744,6 +786,7 @@ from("direct:createPayment")
     .end();
 ----
 
+[summary="Links to the Stripe API documentation, the testing guide, the API keys documentation and the Stripe Java SDK",summary-hash=83fe6c46]
 == Additional Resources
 
 * https://stripe.com/docs/api[Stripe API Documentation]

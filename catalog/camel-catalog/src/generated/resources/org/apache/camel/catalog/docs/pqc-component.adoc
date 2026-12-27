@@ -14,6 +14,7 @@
 
 The PQC component supports signing and verifying payload using Post Quantum Cryptography algorithms, as well as key lifecycle management for Post-Quantum cryptographic keys.
 
+[summary="Digital signatures, key encapsulation (KEM), key lifecycle management, file-based and in-memory key storage, PEM, DER, PKCS8, X.509 export",summary-hash=f35624d0]
 == Features
 
 * **Digital Signatures** - Sign and verify data using NIST-standardized and experimental PQC signature algorithms
@@ -24,6 +25,7 @@ The PQC component supports signing and verifying payload using Post Quantum Cryp
 
 Prerequisites
 
+[summary="pqc://label URI syntax with query options; the tables of component options, endpoint options and message headers",summary-hash=a134723b]
 == URI Format
 
 -------------------------
@@ -41,6 +43,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Signature algorithms ML-DSA, SLH-DSA, LMS, HSS, XMSS, XMSSMT; experimental Dilithium, Falcon, SNOVA, MAYO, SPHINCS+ (mapped to ML-DSA, SLH-DSA)",summary-hash=9239ccb8]
 == Supported Algorithms
 
 The component supports the following algorithms for signature and verification.
@@ -65,6 +68,7 @@ Experimental and non-standardized
 NOTE: `DILITHIUM` and `SPHINCSPLUS` are kept for backward compatibility: they generate ML-DSA and SLH-DSA keys, the
 standardized versions of these algorithms.
 
+[summary="parameterSpec picks the NIST parameter set (ML-DSA-87, ML-KEM-768...); defaults per algorithm, shared keys, generateKeyPair; not for XMSS, LMS, hybrid",summary-hash=c54114bc]
 == Parameter Sets (NIST Security Levels)
 
 By default each algorithm uses a fixed parameter set - for example ML-DSA-65 for `MLDSA` and ML-KEM-512 for `MLKEM`.
@@ -116,6 +120,7 @@ NOTE: `parameterSpec` is not supported for the stateful hash-based signature alg
 for the hybrid operations: those either have no name-addressable BouncyCastle parameter set, or pair a fixed classical
 key set with a matching PQC key set. For those, register a `KeyPair` bean in the registry instead.
 
+[summary="sign, verify; generate and extract secret key encapsulation; hybrid sign, verify and KEM; generateKeyPair, exportKey, importKey, rotateKey, revokeKey",summary-hash=55820ab0]
 == Supported Operations
 
 The component supports the following operations:
@@ -154,6 +159,7 @@ See xref:others:pqc-hybrid.adoc[PQC Hybrid Cryptography] for configuration detai
 
 See xref:others:pqc-key-lifecycle.adoc[PQC Key Lifecycle Management] for full details.
 
+[summary="Micrometer meters camel.pqc.operations (by operation, algorithm, outcome) and camel.pqc.stateful.key.remaining when a MeterRegistry bean exists",summary-hash=6626b6c4]
 == Metrics
 
 When https://micrometer.io[Micrometer] is on the classpath and a `MeterRegistry` bean is available in the Camel
@@ -178,6 +184,7 @@ a `MeterRegistry`) no metrics are emitted and there is no runtime overhead.
 To enable the metrics, add `camel-micrometer` (or Micrometer directly) to your application and bind a `MeterRegistry` in
 the registry - for example a `SimpleMeterRegistry`, or the registry provided by Spring Boot or Quarkus.
 
+[summary="Links to Key Lifecycle Management (key managers, Vault, AWS, Azure Key Vault), Hybrid Cryptography (wire format v2) and the PQC DataFormat",summary-hash=c5a4a4f2]
 == Sub-Pages
 
 The PQC component documentation is split into focused sub-pages:
@@ -186,6 +193,7 @@ The PQC component documentation is split into focused sub-pages:
 * xref:others:pqc-hybrid.adoc[Hybrid Cryptography] - Combining classical and post-quantum algorithms for defense-in-depth, including wire format v2
 * xref:dataformats:pqc-dataformat.adoc[PQC DataFormat] - DataFormat for quantum-resistant encryption/decryption using KEM
 
+[summary="BC and BCPQC JCA providers resolved at runtime; keep Bouncy Castle artifacts on one release; tests cover 1.86 and 1.87 plus latest stable",summary-hash=778600c8]
 == Bouncy Castle Runtime Compatibility
 
 `camel-pqc` uses the JCA services advertised by the Bouncy Castle (`BC`) and Bouncy Castle PQC (`BCPQC`) providers.
@@ -199,6 +207,7 @@ target deployment. The Camel compatibility tests currently cover Bouncy Castle 1
 also tests the latest stable release; it is an early-warning compatibility check and does not automatically change
 Camel's pinned dependency or by itself constitute a supported-version guarantee.
 
+[summary="KeyGenerator service preferred over javax.crypto.KEM, the fallback for KEM-only providers; BouncyCastleKemSupport keeps SecretKeyWithEncapsulation",summary-hash=446db428]
 === KEM API boundary
 
 On the Java 21 baseline, `camel-pqc` prefers a provider's `KeyGenerator` service when both `KeyGenerator` and
@@ -214,6 +223,7 @@ carrier when that class is available, so routes that use `getEncapsulation()` co
 is kept in typed support code and checked by the PQC production import-fence test; production code does not use
 reflective API access.
 
+[summary="BC 1.87 moved LMS, HSS, XMSS, XMSSMT specs to org.bouncycastle.jcajce; BouncyCastlePqcCompatibility picks the API layout at runtime, no reflection",summary-hash=0642dc93]
 === Stateful-key compatibility
 
 Bouncy Castle 1.87 moved the LMS/HSS and XMSS/XMSSMT JCA parameter specifications and key interfaces to the newer
@@ -229,6 +239,7 @@ This compatibility path is used for stateful LMS, HSS, XMSS and XMSSMT key handl
 not need to query the stateful-key compatibility support. The compatibility implementation is part of `camel-pqc`;
 applications do not need to add separate BC compatibility adapter artifacts.
 
+[summary="A platform BOM such as Quarkus may pick another Bouncy Castle version: align artifacts, test it, avoid several BC versions in class loaders",summary-hash=d2285631]
 === Runtime dependency alignment
 
 A platform BOM, including a Quarkus BOM, may select a Bouncy Castle runtime version that differs from Camel's
@@ -236,6 +247,7 @@ compile-time dependency. Keep the related Bouncy Castle artifacts aligned to one
 version selected by the application. Avoid packaging multiple Bouncy Castle versions in separate application or
 plugin class loaders.
 
+[summary="Camel Quarkus PQC with camel-quarkus-support-bouncycastle: bcprov and bcpkix versions, BC and BCPQC provider registration, native-image metadata",summary-hash=445021ab]
 === Quarkus BOM and native-image integration
 
 The Camel Quarkus PQC runtime extension depends on `camel-pqc` and
@@ -255,6 +267,7 @@ cross-version KEM interoperability. This component-level matrix is useful for va
 it does not replace testing the application in its target runtime, including JVM or native deployment where
 applicable.
 
+[summary="BC 1.87: HQC keys and ciphertexts incompatible, NTRU KEMs derive keys with KDF-3/SHA-256, LMS and XMSS package moves, CMCE deprecated",summary-hash=83e18fde]
 === Bouncy Castle 1.87 upgrade considerations
 
 * **HQC:** Bouncy Castle 1.87 implements the HQC specification published on 12 October 2026. HQC keys and ciphertexts
@@ -277,6 +290,7 @@ A Bouncy Castle upgrade must still be reviewed and tested before being adopted. 
 provider availability, the component test suite, and cross-version KEM vectors; it does not rewrite stored keys,
 ciphertexts, or application data during an upgrade.
 
+[summary="KeyPair and Signature beans or defaults; sign and verify stream byte[], InputStream, File, Path, GenericFile; UTF-8 strings; InvalidPayloadException",summary-hash=1a8500da]
 == Signature and Verification
 
 The component expects to find a KeyPair and a Signature Objects in to the Camel Registry.
@@ -289,10 +303,12 @@ TIP: To combine a classical signature (ECDSA, Ed25519, RSA) with a PQC signature
 
 NOTE: The sign and verify operations stream the message body. A `byte[]` or `InputStream` body is fed to the signature in chunks without being materialised as a String, so large payloads (files, large messages) can be signed and verified without loading them fully into memory. A `java.io.File` or `java.nio.file.Path` body, and a file from a file consumer (a `GenericFile` body), is read the same way from the file, so the signature covers the bytes of the file. When the body is a re-readable `StreamCache` (for example with stream caching enabled) it is reset after reading so downstream processors still see the payload. A `String` (or any `CharSequence`) body is encoded as **UTF-8** so that signing and verifying agree regardless of the JVM default charset. Any other body that has a binary type converter (for example a `java.nio.ByteBuffer`, a `java.io.ByteArrayOutputStream`, a Netty `ByteBuf` or a Vert.x `Buffer`) is signed over those bytes. A body with no binary representation (for example a `Map` or a POJO) is rejected with an `InvalidPayloadException`; convert it to a `String`, `byte[]` or other binary type earlier in the route. The hybridSign and hybridVerify operations handle the body types the same way, but read the whole body into memory.
 
+[summary="Signature route examples: a complete ML-DSA example and a reference table for the other signature algorithms",summary-hash=6b09892e]
 == Examples
 
 All signature algorithms follow the same route pattern. Below is a complete example using ML-DSA, followed by a reference table for the other algorithms.
 
+[summary="ML-DSA sign and verify in Java, XML and YAML with KeyPair and Signature beans, or signatureAlgorithm=MLDSA and PQCDefaultMLDSAMaterial (ML-DSA-65)",summary-hash=0aed41d7]
 === ML-DSA (complete example)
 
 [tabs]
@@ -419,6 +435,7 @@ With this approach the component will use the class `org.apache.camel.component.
 
 The Spec used for the KeyPair will be, in this case, `ML-DSA-65`.
 
+[summary="Table of signatureAlgorithm values, JCA names, providers, default specs and material classes for SLH-DSA, LMS, XMSS, XMSSMT, HSS, Falcon and others",summary-hash=744ef9c0]
 === Other Signature Algorithms
 
 All other signature algorithms follow the exact same route pattern shown above for ML-DSA. The only differences are the algorithm name, the bean registration parameters, and the default material class. Use the following reference table:
@@ -486,6 +503,7 @@ All other signature algorithms follow the exact same route pattern shown above f
 
 To use any algorithm, set `signatureAlgorithm` in the URI (e.g., `signatureAlgorithm=SLHDSA`). Alternatively, register a KeyPair and Signature in the registry using the JCA Algorithm Name and Provider from the table above.
 
+[summary="KEM phases: generate, extract encapsulation, extractSecretKeyFromEncapsulation; ML-KEM and experimental KEMs; KeyGenerator beans and thread safety",summary-hash=7061186d]
 == Key Encapsulation and Extraction
 
 In Post Quantum Cryptography it has been introduced the concept of Key Encapsulation Algorithm.
@@ -530,6 +548,7 @@ TIP: To combine a classical key agreement (X25519, ECDH) with a PQC KEM (ML-KEM)
 
 A possible flow of the operation could be the following:
 
+[summary="ML-KEM encapsulate and extract routes in Java, XML and YAML with KeyPair and KeyGenerator beans, or keyEncapsulationAlgorithm=MLKEM (ML-KEM-512)",summary-hash=0be0a1eb]
 === ML-KEM Example
 
 [tabs]
@@ -663,6 +682,7 @@ With this approach the component will use the class `org.apache.camel.component.
 
 The Spec used for the KeyPair will be, in this case, `ML-KEM-512`.
 
+[summary="Java route: extractSecretKeyFromEncapsulation sets the CryptoDataFormat.KEY header to encrypt with AES; the PQC DataFormat as a simpler way",summary-hash=a5dac1b7]
 === Extract Secret Key from Encapsulation for downstream usage
 
 Once you have the encapsulation you're able to decapsulate the secret key by using private key.

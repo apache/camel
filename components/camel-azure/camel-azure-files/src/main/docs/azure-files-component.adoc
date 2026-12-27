@@ -40,6 +40,7 @@ for this component:
 </dependency>
 ----
 
+[summary="URI with account, port, share and directory; autoCreate for the directory; credentialType AZURE_IDENTITY, SHARED_ACCOUNT_KEY or AZURE_SAS",summary-hash=4d874223]
 == Endpoint URI Format
 
 ----
@@ -81,6 +82,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Two example URIs: credentialType=AZURE_SAS with the SAS token parts, and sharedKey with delete=true on a nested directory",summary-hash=fa1822c5]
 === Endpoint URI Examples
 
 ----
@@ -91,8 +93,10 @@ azure-files://camelazurefiles.file.core.windows.net/samples?credentialType=AZURE
 azure-files://camelazurefiles/samples/inbox/spam?sharedKey=FAKE502UyuBD...3Z%2BASt9dCmJg%3D%3D&delete=true
 ----
 
+[summary="Usage details: paths, concurrency, consuming and producing files, timeouts, local work directory, filtering, proxy, logging",summary-hash=e3b0c442]
 == Usage
 
+[summary="The path separator is a slash; absolute paths are relative to the share root, not the endpoint directory, and exclude the share name",summary-hash=cd7e3e4f]
 === Paths
 
 The path separator is `/`. The absolute paths start with the path separator.
@@ -104,10 +108,12 @@ appears, and the relative paths are relative to the share root (rather than
 to the current working directory or to the endpoint starting directory)
 so interpret them with a grain of salt.
 
+[summary="The component does not support concurrency on its endpoints",summary-hash=99908038]
 === Concurrency
 
 This component does not support concurrency on its endpoints.
 
+[summary="The component mimics the FTP component, whose page has more samples; it uses the Azure Java SDK libraries",summary-hash=a569da1c]
 === More Information
 
 This component mimics the FTP component.
@@ -116,6 +122,7 @@ component page.
 
 This component uses the Azure Java SDK libraries for the actual work.
 
+[summary="The consumer leaves files untouched by default; delete=true or move=.done; dot-prefixed folders are skipped in recursive polling",summary-hash=e974f8f6]
 === Consuming Files
 
 The remote consumer will by default leave the consumed
@@ -132,6 +139,7 @@ default move files to a `.camel` sub directory. The reason Camel does
 *not* do this by default for the remote consumer is that it may lack
 permissions by default to be able to move or delete files.
 
+[summary="Consumed body type: byte[] by default, InputStream with streamDownload=true, java.io.File with localWorkDirectory",summary-hash=2d65d63a]
 ==== Body Type Options
 
 For each matching file, the consumer sends to the Camel exchange
@@ -144,6 +152,7 @@ a message with a selected body type:
 The body type configuration should be tuned to fit available resources,
 performance targets, route processors, caching, resuming, etc.
 
+[summary="Read locks none, rename and changed (last modified, 5 s precision); other readLock values fail with ReadLock invalid; move stays in the share",summary-hash=cb7188fe]
 ==== Limitations
 
 The option *readLock* can be used to force Camel *not* to consume files
@@ -170,6 +179,7 @@ When moving files using `move` or `preMove` option, the files are
 restricted to the share. That prevents consumer from moving files
 outside the endpoint share.
 
+[summary="Exchange properties set by the consumer: CamelBatchIndex, CamelBatchSize and CamelBatchComplete",summary-hash=960d585e]
 === Exchange Properties
 
 The consumer sets the following exchange properties
@@ -185,6 +195,7 @@ The consumer sets the following exchange properties
 |`CamelBatchComplete` | True if there are no more files in this batch.
 |=======================================================================
 
+[summary="Producer body types InputStream with CamelFileLength, or byte[]; how the file size is taken, and corrupted files on a length mismatch",summary-hash=913af0c6]
 === Producing Files
 
 The Files producer is optimized for two body types:
@@ -203,6 +214,7 @@ only used for a stream whose length is not known otherwise: a file consumer
 sets this header, and it is not updated when the route changes the body.
 Any other body is converted to `byte[]`.
 
+[summary="Azure Files cannot grow files: the length must be known at creation, so CamelFileLength matters and append mode is not supported",summary-hash=2257b6c5]
 ==== Limitations
 
 The underlying Azure Files service does not allow growing files. The file
@@ -213,6 +225,7 @@ length must be known at its creation time, consequently:
   - No appending mode is supported.
 
 
+[summary="connectTimeout for connect and disconnect, timeout as data timeout, the meta-data operations timeout; uploads have no timeout",summary-hash=946503fa]
 === About Timeouts
 
 You can use the `connectTimeout` option to set
@@ -227,6 +240,7 @@ For now, the file upload has no timeout. During the upload,
 the underlying library could log timeout warnings. They are
 recoverable and upload could continue.   
 
+[summary="localWorkDirectory downloads to a local .inprogress file instead of memory, then routes the java.io.File; examples in Java, XML and YAML",summary-hash=d6e36f1e]
 === Using Local Work Directory
 
 Camel supports consuming from remote files servers and downloading the
@@ -285,6 +299,7 @@ The `java.io.File` handle is then used as the Exchange body. The file producer l
 As Camel knows it's a local work file, it can optimize and use a rename instead of a file copy, as the work file is meant to be deleted anyway.
 ====
 
+[summary="A GenericFileFilter set with the filter option; the properties of the file passed to accept: endpoint path, relative path, directory, length",summary-hash=373cb175]
 === Custom Filtering
 
 Camel supports pluggable filtering strategies. This strategy it to use
@@ -307,6 +322,7 @@ The accept(file) file argument has properties:
   - file length: if not a directory, then a length of the file in bytes
 
 
+[summary="antInclude and antExclude wildcards (?, *, **) versus fileName, include and exclude; example in Java, XML and YAML",summary-hash=4afc838d]
 === Filtering using ANT path matcher
 
 The ANT path matcher is a filter shipped out-of-the-box with the file component: the `antInclude` and `antExclude`
@@ -355,12 +371,14 @@ YAML::
 ----
 ====
 
+[summary="Proxy configuration is left to the Azure SDK library documentation, linked",summary-hash=789543f7]
 === Using a Proxy
 
 Consult the https://learn.microsoft.com/en-us/azure/developer/java/sdk/proxying[underlying library]
 documentation.
 
 
+[summary="The FTP combination useList=false, fileName and ignoreFileNotFoundOrPermissionError is not available; use regular filters with list permission",summary-hash=3d317922]
 === Consuming a single file using a fixed name
 
 Unlike FTP component that features a special combination of options:
@@ -373,6 +391,7 @@ to optimize _the single file using a fixed name_ use case,
 it is necessary to fall back to regular filters (i.e. the list
 permission is needed). 
 
+[summary="The component logs at TRACE level to help troubleshooting",summary-hash=f5b44272]
 === Debug logging
 
 This component has log level *TRACE* that can be helpful if you have

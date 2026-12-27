@@ -5,6 +5,7 @@ The Keycloak security policy provides route-level authorization using Keycloak a
 
 For an overview of the Keycloak component, see xref:ROOT:keycloak-component.adoc[Keycloak Component].
 
+[summary="Role-based and permission-based authorization, access token validation, client credentials and resource owner password flows",summary-hash=dd89974e]
 == Features
 
 The Keycloak security policy supports:
@@ -14,8 +15,10 @@ The Keycloak security policy supports:
 * **Token validation** - Verify access tokens from Keycloak
 * **Flexible configuration** - Support for client credentials and resource owner password flows
 
+[summary="KeycloakSecurityPolicy setup: audience, typ and azp checks, JWKS key cache, required roles and permissions, password flow",summary-hash=e3b0c442]
 == Configuration
 
+[summary="KeycloakSecurityPolicy with serverUrl, realm, clientId, clientSecret in Java and YAML; tokens always verified, requests without token rejected",summary-hash=14998206]
 === Basic Setup
 
 [tabs]
@@ -62,6 +65,7 @@ verification, or active state and issuer when token introspection is enabled - r
 token has been verified. A request without a token is rejected. Audience validation (see below) is optional and
 applied in addition to these checks when `expectedAudience` is configured.
 
+[summary="expectedAudience rejects tokens whose aud claim lacks the configured audiences; comma-separated list, off by default",summary-hash=1d2a21c2]
 === Audience Validation
 
 By default, the security policy does not check the token's `aud` (audience) claim. In a multi-client Keycloak
@@ -116,6 +120,7 @@ YAML::
 `expectedAudience` accepts a comma-separated list (e.g., `"my-client,my-other-client"`) when a token must carry
 several audiences at once. Disabled by default for backward compatibility.
 
+[summary="expectedTokenTypes allow-list for the typ claim (e.g. Bearer) and expectedAuthorizedParty for azp; both off by default",summary-hash=3e3e8a4b]
 === Token Type and Authorized Party Validation
 
 By default, the security policy does not check the token's `typ` (token type) or `azp` (authorized party) claim.
@@ -144,6 +149,7 @@ from("direct:protected")
     .to("mock:result");
 ----
 
+[summary="Public keys fetched and cached from the realm JWKS certs endpoint; autoFetchPublicKey, jwksRefreshInterval, minJwksRefreshInterval, publicKey",summary-hash=d1c96936]
 === JWKS Public Key Resolution and Cache Options
 
 When using local JWT signature verification (the default when token introspection is not enabled), `KeycloakSecurityPolicy` automatically resolves and caches public keys from Keycloak's JWKS endpoint (`+{serverUrl}/realms/{realm}/protocol/openid-connect/certs+`).
@@ -159,6 +165,7 @@ Keys are cached in memory and refreshed periodically or on demand when key rotat
 | `publicKey` | `PublicKey` | A static RSA public key to use for signature verification instead of fetching keys from the JWKS endpoint. |
 |===
 
+[summary="minJwksRefreshInterval cooldown for unknown kid refreshes, failed refreshes, concurrent requests, rejected tokens; no background refresh",summary-hash=7f72f487]
 ==== Rate Limiting on Key Rotation
 
 When a token arrives with an unknown `kid`, it may be because Keycloak has rotated its signing keys. `KeycloakSecurityPolicy` triggers an on-demand refresh of the JWKS keys. However, if multiple requests arrive concurrently or if tokens carry unknown or invalid `kid` headers, refreshing on every miss would overload the Keycloak server.
@@ -215,6 +222,7 @@ YAML::
 ----
 ====
 
+[summary="requiredRoles as a comma-separated list and allRolesRequired=true to need all of them; Java and YAML",summary-hash=b861c91d]
 === Role-based Authorization
 
 [tabs]
@@ -262,6 +270,7 @@ YAML::
 ----
 ====
 
+[summary="requiredPermissions such as read:documents,write:documents with allPermissionsRequired=false for any; Java and YAML",summary-hash=ad5d707a]
 === Permission-based Authorization
 
 [tabs]
@@ -309,6 +318,7 @@ YAML::
 ----
 ====
 
+[summary="Policy with username and password, useResourceOwnerPasswordCredentials=true in YAML; Java constructor with user credentials",summary-hash=2130d7c1]
 === Resource Owner Password Credentials
 
 [tabs]
@@ -352,10 +362,12 @@ YAML::
 ----
 ====
 
+[summary="Real-time token validation against the Keycloak introspection endpoint to detect revoked tokens before expiry",summary-hash=874f0476]
 == OAuth 2.0 Token Introspection (RFC 7662)
 
 Token introspection provides real-time validation of access tokens by querying Keycloak's introspection endpoint. This enables detection of revoked tokens before their expiration time, providing enhanced security compared to local JWT validation.
 
+[summary="Local JWT parsing (default) versus token introspection; uses: token revocation, centralized validation, sensitive endpoints, compliance",summary-hash=30bb35a2]
 === Overview
 
 The Keycloak security policy supports two token validation methods:
@@ -370,6 +382,7 @@ Token introspection is particularly useful for:
 * **Security-Critical Operations**: Add an extra layer of validation for sensitive endpoints
 * **Compliance Requirements**: Meet regulatory requirements for real-time token validation
 
+[summary="Enable introspection with useTokenIntrospection, introspectionCacheEnabled and introspectionCacheTtl in Java and YAML",summary-hash=2e40a439]
 === Configuration
 
 [tabs]
@@ -425,6 +438,7 @@ YAML::
 ----
 ====
 
+[summary="Table of useTokenIntrospection, introspectionCacheEnabled, introspectionCacheTtl (bounded by token exp); needs a confidential client",summary-hash=74f5d001]
 === Introspection Options
 
 [width="100%",cols="20%,10%,70%",options="header"]
@@ -438,6 +452,7 @@ YAML::
 
 NOTE: Token introspection requires a confidential client with client credentials (client ID and client secret).
 
+[summary="Comparison table: performance, revocation detection, offline support, caching, security and best use of each method",summary-hash=5eba56a3]
 === Local JWT vs. Token Introspection
 
 [width="100%",cols="30%,35%,35%",options="header"]
@@ -452,6 +467,7 @@ NOTE: Token introspection requires a confidential client with client credentials
 | **Best For** | High-throughput, trusted environments | Security-critical operations
 |===
 
+[summary="Introspection with short cache TTL for a payments REST route, local JWT for regular routes; Java and YAML",summary-hash=7be752c9]
 === Security-Critical Endpoints
 
 Use introspection for endpoints that require the highest level of security:
@@ -548,6 +564,7 @@ YAML::
 ----
 ====
 
+[summary="Introspection policy for admin delete routes, local JWT policy for read routes with property placeholders; Java and YAML",summary-hash=fc4fa979]
 === Hybrid Approach - Different Policies for Different Endpoints
 
 [tabs]
@@ -635,6 +652,7 @@ YAML::
 ----
 ====
 
+[summary="Recommended introspection cache TTL per use case, from 30 seconds for payments to 600 for internal services; cache bounded by exp",summary-hash=65bd07f6]
 === Cache TTL Recommendations
 
 [width="100%",cols="30%,15%,55%",options="header"]
@@ -649,16 +667,19 @@ YAML::
 
 NOTE: When a token is introspected and cached, subsequent requests with the same token will use the cached result until the TTL expires or the token's own expiry (`exp`) is reached, whichever comes first. A cached result is never returned after the token has expired. Balance security requirements with performance needs.
 
+[summary="Introspection results support pluggable caches: cache types, Caffeine setup, selection guidelines, best practices",summary-hash=ff750e20]
 === Pluggable Cache Implementation
 
 The token introspection feature supports pluggable cache implementations for flexible caching strategies.
 
+[summary="ConcurrentMap cache (default), Caffeine cache (recommended for production) and no cache",summary-hash=b8b15c70]
 ==== Available Cache Types
 
 1. **ConcurrentMap Cache** (default) - Simple in-memory cache using `ConcurrentHashMap`. No external dependencies, suitable for basic use cases.
 2. **Caffeine Cache** (recommended for production) - High-performance cache with time-based expiration, size-based eviction, and detailed statistics.
 3. **No Cache** - Disables caching completely. Every token is introspected on each request.
 
+[summary="introspectionCacheType CAFFEINE with introspectionCacheTtl, introspectionCacheMaxSize and introspectionCacheStats; Java and YAML",summary-hash=242e0f00]
 ==== Using Caffeine Cache
 
 [tabs]
@@ -709,6 +730,7 @@ YAML::
 ----
 ====
 
+[summary="Table of recommended cache type, TTL and maxSize for development, production traffic levels, strict security and debugging",summary-hash=0e77b1ab]
 ==== Cache Selection Guidelines
 
 [width="100%",cols="30%,35%,35%",options="header"]
@@ -723,6 +745,7 @@ YAML::
 | **Testing/Debugging** | NONE | Disable caching for fresh validation
 |===
 
+[summary="TTL shorter than token expiry, Caffeine maxSize by concurrent users, statistics in production, introspector.close() on shutdown",summary-hash=2fdc4b3f]
 ==== Best Practices
 
 1. **TTL Configuration**: Set TTL slightly shorter than your token expiration time to balance security and performance
@@ -731,6 +754,7 @@ YAML::
 4. **Cleanup**: Always call `introspector.close()` when shutting down to release resources properly
 5. **Different Policies**: Use Caffeine cache for high-traffic endpoints and stricter settings for security-critical endpoints
 
+[summary="Revoke a session with keycloak:admin operation=revokeSession; revoked tokens fail with CamelAuthorizationException, handled as 401",summary-hash=c0e72bba]
 === Token Revocation Workflow
 
 When using token introspection, you can implement a complete token revocation workflow:
@@ -755,6 +779,7 @@ onException(CamelAuthorizationException.class)
     .transform().constant("{\"error\": \"Token has been revoked\"}");
 ----
 
+[summary="Protect the client secret, HTTPS for introspection, Keycloak availability, introspection rate limits, token leakage",summary-hash=e6ab00dc]
 === Security Considerations
 
 * **Client Secret Protection**: Introspection requires a client secret. Store it securely (environment variables, vault services).
@@ -763,6 +788,7 @@ onException(CamelAuthorizationException.class)
 * **Rate Limiting**: Be aware of Keycloak's rate limits for introspection endpoints.
 * **Token Leakage**: Even with introspection, protect tokens from leakage as they remain valid until revoked.
 
+[summary="Fixes for high latency, cache not working (introspectionCacheEnabled, TTL) and introspection failures (client secret, permissions)",summary-hash=2718af9c]
 === Troubleshooting
 
 **High Latency**:
@@ -782,8 +808,10 @@ onException(CamelAuthorizationException.class)
 - Check Keycloak logs for errors
 - Verify network connectivity to Keycloak
 
+[summary="Examples: role and permission policies, REST API protection, sending tokens, error handling, Spring config, Keycloak permission setup",summary-hash=e3b0c442]
 == Examples
 
+[summary="Policy requiring the admin role applied to a route with transform; Java and YAML",summary-hash=9d4b7736]
 === Basic Role-based Authorization
 
 [tabs]
@@ -837,6 +865,7 @@ YAML::
 ----
 ====
 
+[summary="requiredRoles admin,user with allRolesRequired=false for OR logic; Java and YAML",summary-hash=f623e9d0]
 === Multiple Role Authorization
 
 [tabs]
@@ -885,6 +914,7 @@ YAML::
 ----
 ====
 
+[summary="Separate read, write and admin policies on REST GET, POST and DELETE document routes; Java and YAML",summary-hash=4de7d3e8]
 === REST API with Keycloak Protection
 
 [tabs]
@@ -1012,6 +1042,7 @@ YAML::
 ----
 ====
 
+[summary="Pass the token in the CamelKeycloakAccessToken header, an Authorization Bearer header or a CamelKeycloakAccessToken exchange property",summary-hash=6f918649]
 === Sending Requests with Tokens
 
 ._Java-only: HTTP client authentication_
@@ -1041,6 +1072,7 @@ Exchange exchange = ExchangeBuilder.anExchange(camelContext)
 template.send("direct:protected-endpoint", exchange);
 ----
 
+[summary="onException CamelAuthorizationException returning 403 JSON, and doTry/doCatch around the policy; Java and YAML",summary-hash=fde3a263]
 === Advanced Error Handling
 
 [tabs]
@@ -1115,6 +1147,7 @@ YAML::
 ----
 ====
 
+[summary="application.properties keys keycloak.server-url, keycloak.realm, keycloak.client-id and keycloak.client-secret",summary-hash=52b49d91]
 === Configuration Properties
 
 [source,properties]
@@ -1126,6 +1159,7 @@ keycloak.client-id=my-service
 keycloak.client-secret=your-client-secret
 ----
 
+[summary="Spring @Configuration with @Value properties and @Bean KeycloakSecurityPolicy definitions for admin and user policies",summary-hash=6ca2b948]
 === Spring Configuration
 
 ._Java-only: Spring configuration class_
@@ -1166,6 +1200,7 @@ public class SecurityConfiguration {
 }
 ----
 
+[summary="Policy requiring the admin role and any of read:documents,write:documents permissions; Java and YAML",summary-hash=a091074b]
 === Combined Roles and Permissions
 
 [tabs]
@@ -1223,21 +1258,25 @@ YAML::
 ----
 ====
 
+[summary="Ways to put permissions into tokens: claims mapper, client scopes or Authorization Services",summary-hash=6559fba4]
 === Setting up Permissions in Keycloak
 
 For permissions-based authorization, you have several options to include permissions in tokens:
 
+[summary="User Attribute mapper named permissions-mapper adding a permissions JSON claim to tokens, and the permissions user attribute",summary-hash=92c6b8f6]
 ==== Option 1: Custom Claims Mapper
 
 1. In your realm, go to **Client Scopes** -> **roles** -> **Mappers** -> **Create mapper**
 2. Set Mapper Type: `User Attribute`, Name: `permissions-mapper`, User Attribute: `permissions`, Token Claim Name: `permissions`, Claim JSON Type: `JSON`, Add to ID/access token: `ON`
 3. Add the `permissions` attribute to users with value like `["read:documents", "write:documents"]`
 
+[summary="Create a client scope such as documents and add it to the client as Default or Optional",summary-hash=924a45ba]
 ==== Option 2: Scope-based Permissions
 
 1. Go to **Client Scopes** -> **Create client scope** (e.g., `documents`)
 2. Add scope to your client as **Default** or **Optional**
 
+[summary="Enable Authorization on the client and configure resources, scopes and policies in the Authorization tab",summary-hash=b05416af]
 ==== Option 3: Authorization Services (Advanced)
 
 1. Go to **Clients** -> Your client -> **Settings** -> **Authorization Enabled**: `ON`

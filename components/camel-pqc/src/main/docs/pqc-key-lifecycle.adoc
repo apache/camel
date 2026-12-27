@@ -7,6 +7,7 @@ The PQC component provides comprehensive key lifecycle management capabilities f
 
 Key lifecycle management is critical for maintaining security in production environments, especially with stateful hash-based signature algorithms (XMSS, XMSSMT, LMS, HSS) that have limited signature capacity.
 
+[summary="KeyLifecycleManager operations: generate, store with metadata, rotate, expire, revoke, export and import (PEM, DER, PKCS8, X.509), list",summary-hash=0a472a3d]
 == Key Lifecycle Manager Interface
 
 The `KeyLifecycleManager` interface provides the following operations:
@@ -20,10 +21,12 @@ The `KeyLifecycleManager` interface provides the following operations:
 * **Key Listing** - List all keys with their metadata
 * **Rotation Detection** - Check if keys need rotation based on age or usage
 
+[summary="The KeyLifecycleManager implementations: file, in-memory, HashiCorp Vault, AWS Secrets Manager, Azure Key Vault, and a comparison table",summary-hash=4522eeb0]
 == Available Implementations
 
 The component provides four implementations of `KeyLifecycleManager`:
 
+[summary="Keys persisted to disk as .key and .metadata files, in-memory cache, loaded on startup; for single-instance production; Java example",summary-hash=1dea2f45]
 === FileBasedKeyLifecycleManager
 
 A production-ready implementation that persists keys and metadata to disk.
@@ -59,6 +62,7 @@ KeyMetadata metadata = keyManager.getKeyMetadata("app-signing-key");
 logger.info("Key created: {}", metadata);
 ----
 
+[summary="Non-persistent ConcurrentHashMap storage for tests and ephemeral workloads, clear() and size(); Java example",summary-hash=59e7df1b]
 === InMemoryKeyLifecycleManager
 
 A lightweight implementation that stores keys in memory only.
@@ -92,6 +96,7 @@ KeyPair keyPair = keyManager.generateKeyPair("FALCON", "test-key");
 keyManager.clear();
 ----
 
+[summary="Keys in Vault KV v2, PKCS#8 and X.509 on separate paths; spring-vault-core, VaultTemplate, HCP Vault, YAML beans, layout, ACL policies",summary-hash=bbf4c6b6]
 === HashicorpVaultKeyLifecycleManager
 
 An enterprise-grade implementation that integrates with HashiCorp Vault for centralized secret management.
@@ -414,6 +419,7 @@ public HashicorpVaultKeyLifecycleManager createKeyManager() {
 }
 ----
 
+[summary="Keys as three AWS secrets (private, public, metadata); SecretsManagerClient, direct and LocalStack config, YAML, IAM policy examples",summary-hash=fb79dcb7]
 === AwsSecretsManagerKeyLifecycleManager
 
 An enterprise-grade implementation that integrates with AWS Secrets Manager for centralized secret management.
@@ -665,6 +671,7 @@ public AwsSecretsManagerKeyLifecycleManager createKeyManager() {
 }
 ----
 
+[summary="Keys as Key Vault secrets named prefix-keyId-private, -public, -metadata; soft-delete; SecretClient, client secret and DefaultAzureCredential examples",summary-hash=c716810f]
 === AzureKeyVaultKeyLifecycleManager
 
 An enterprise-grade implementation that integrates with Azure Key Vault for centralized secret management. PQC keys
@@ -759,6 +766,7 @@ AzureKeyVaultKeyLifecycleManager keyManager =
     );
 ----
 
+[summary="Table comparing the five managers: persistence, distribution, audit, access control, encryption at rest, HA, dependencies, use case",summary-hash=ebef743d]
 === Comparison of Implementations
 
 [options="header"]
@@ -822,10 +830,12 @@ AzureKeyVaultKeyLifecycleManager keyManager =
 |Production/Enterprise (Azure)
 |===
 
+[summary="generateKeyPair with default parameter specs for signature and key encapsulation algorithms",summary-hash=6a1b91b3]
 == Key Generation
 
 The key lifecycle manager supports all PQC algorithms with sensible default parameter specifications.
 
+[summary="generateKeyPair examples for MLDSA, DILITHIUM, FALCON, XMSS, XMSSMT and LMS with their defaults; Java",summary-hash=153d3f25]
 === Signature Algorithms
 
 ._Java-only: generating key pairs for various PQC signature algorithms_
@@ -851,6 +861,7 @@ KeyPair xmssmtKey = keyManager.generateKeyPair("XMSSMT", "xmssmt-key");
 KeyPair lmsKey = keyManager.generateKeyPair("LMS", "lms-key");
 ----
 
+[summary="generateKeyPair examples for MLKEM, NTRU, SNTRUPrime and BIKE with their defaults; Java",summary-hash=4d9d4247]
 === Key Encapsulation Algorithms
 
 ._Java-only: generating key pairs for various PQC KEM algorithms_
@@ -869,6 +880,7 @@ KeyPair sntrupKey = keyManager.generateKeyPair("SNTRUPrime", "sntrup-key");
 KeyPair bikeKey = keyManager.generateKeyPair("BIKE", "bike-key");
 ----
 
+[summary="KeyMetadata getters (status, age, usage count, expiresAt, nextRotationAt); statuses ACTIVE, EXPIRED, REVOKED, PENDING_ROTATION, DEPRECATED",summary-hash=c4deffd1]
 == Key Metadata
 
 Each key is associated with metadata that tracks its lifecycle:
@@ -896,6 +908,7 @@ System.out.println("Next rotation: " + metadata.getNextRotationAt());
 * `PENDING_ROTATION` - Key should be rotated soon
 * `DEPRECATED` - Key has been rotated and replaced
 
+[summary="needsRotation by max age and usage, rotateKey deprecates the old key; the new key keeps the parameter set except across algorithms",summary-hash=2085dd7f]
 == Key Rotation
 
 Key rotation is essential for maintaining security. The lifecycle manager supports automated rotation:
@@ -922,6 +935,7 @@ The new key is generated with the parameter set of the old key, for example `ML-
 level. The default parameter set is used when the rotation moves to another algorithm, and for the stateful algorithms
 (XMSS, XMSSMT, LMS, HSS), whose parameter set cannot be selected by name.
 
+[summary="KeyRotationScheduler: checkInterval, maxKeyAge, maxKeyUsage (signing with CamelPQCKeyId only), listener; key-rotation-* component options",summary-hash=0b4355f7]
 === Automated Rotation Scheduling
 
 Rather than calling `needsRotation()`/`rotateKey()` by hand, the `KeyRotationScheduler` can evaluate all managed keys
@@ -1017,6 +1031,7 @@ which keys are considered. The scheduler also exposes counters (`getChecksPerfor
 `getRotationFailures()`, `getLastCheckAt()`) for monitoring. A single pass can be triggered on demand with
 `checkAndRotate()`.
 
+[summary="Formats PEM, DER, PKCS8, X509; exportPublicKey, exportKey with or without the private key, importKey and storeKey; Java examples",summary-hash=c67b83b1]
 == Key Export and Import
 
 Keys can be exported and imported in multiple formats:
@@ -1065,6 +1080,7 @@ KeyMetadata metadata = new KeyMetadata("imported-key", "DILITHIUM");
 keyManager.storeKey("imported-key", imported, metadata);
 ----
 
+[summary="setExpiresAt with updateKeyMetadata, expireKey, isExpired; revokeKey with a reason sets REVOKED; Java examples",summary-hash=600fb72c]
 == Key Expiration and Revocation
 
 **Expire a Key:**
@@ -1099,6 +1115,7 @@ assert metadata.getStatus() == KeyMetadata.KeyStatus.REVOKED;
 assert metadata.getDescription().contains("Revoked: Private key exposed");
 ----
 
+[summary="listKeys, filtering by status, finding keys that need rotation, deleteKey for old DEPRECATED keys; Java example",summary-hash=05de803f]
 == Listing and Managing Keys
 
 ._Java-only: listing, filtering, and deleting keys_
@@ -1129,6 +1146,7 @@ for (KeyMetadata metadata : allKeys) {
 }
 ----
 
+[summary="Binding the manager and a signing KeyPair in the registry (Java, YAML beans); a daily timer route calling needsRotation and rotateKey in Java and YAML",summary-hash=7d4c9a98]
 == Integration with Camel Routes
 
 The key lifecycle manager can be registered in the Camel registry and used in routes:
@@ -1227,6 +1245,7 @@ YAML::
 ----
 ====
 
+[summary="Table of default parameter specs per algorithm: DILITHIUM ML-DSA-44, FALCON, SPHINCSPLUS, XMSS, LMS/HSS, NTRU, SABER, BIKE, HQC, CMCE",summary-hash=8a41f314]
 == Default Parameter Specifications
 
 The lifecycle manager provides sensible defaults for all algorithms:
@@ -1250,6 +1269,7 @@ The lifecycle manager provides sensible defaults for all algorithms:
 |CMCE (deprecated) |mceliece460896
 |===
 
+[summary="Regular rotation with needsRotation, secure storage for file keys, updateLastUsed metadata tracking, care with stateful XMSS, LMS, HSS keys",summary-hash=49b5fd74]
 == Best Practices
 
 **1. Regular Key Rotation**
@@ -1299,6 +1319,7 @@ For XMSS, XMSSMT, LMS, and HSS algorithms:
 * Set appropriate `maxSignatures` based on tree height
 * Give the key a single owner - see <<_single_ownership_of_a_stateful_key>>
 
+[summary="Producers claim a stateful key: FileLock for the file manager, refused for vault stores, allowSharedStatefulKey=true, claimStatefulKey",summary-hash=3bd4629a]
 === Single Ownership of a Stateful Key
 
 XMSS, XMSSMT, LMS and HSS are one-time-signature schemes: every signature consumes an index, and signing twice from
@@ -1374,6 +1395,7 @@ public void cleanup() {
 }
 ----
 
+[summary="File and in-memory managers are thread-safe within one process via ConcurrentHashMap; not across processes; concurrent generation example",summary-hash=b95935bd]
 == Thread Safety
 
 Both implementations are thread-safe:
@@ -1407,6 +1429,7 @@ executor.shutdown();
 executor.awaitTermination(1, TimeUnit.MINUTES);
 ----
 
+[summary="Moving keys from InMemoryKeyLifecycleManager to FileBasedKeyLifecycleManager with listKeys, getKey and storeKey; Java example",summary-hash=3273d764]
 == Migration Between Implementations
 
 To migrate from InMemoryKeyLifecycleManager to FileBasedKeyLifecycleManager:

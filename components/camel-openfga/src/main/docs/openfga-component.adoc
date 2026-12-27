@@ -46,6 +46,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 </dependency>
 ------------------------------------------------------------
 
+[summary="The openfga URI names the operation: check, batchCheck, listObjects, readTuples, readChanges, writeTuples, write and more; options tables",summary-hash=5bc05cef]
 == URI Format
 
 ------------------------------------------------------------
@@ -61,6 +62,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="user, object and relation are Simple expressions per exchange, no toD; take the subject from an exchange property such as CamelKeycloakTokenSubject",summary-hash=87851c74]
 == Resolving the subject and the object
 
 `user`, `object` and `relation` are evaluated as xref:languages:simple-language.adoc[Simple] expressions against
@@ -120,8 +122,10 @@ Taking the **object** from a header is a different matter and is entirely normal
 *which* resource it wants, and the check is what decides whether it may have it.
 ====
 
+[summary="Usage: check with a filter, OpenFgaSecurityPolicy, batchCheck and listObjects, streamed queries, writing and deleting tuples, atomic write",summary-hash=e3b0c442]
 == Usage
 
+[summary="check sets the CamelOpenFgaAllowed header and keeps the body; a choice serves the document or returns 403; Java and YAML",summary-hash=c6d57ca8]
 === As a producer, deciding with a filter
 
 The `check` operation records the verdict in the `CamelOpenFgaAllowed` header and leaves the message body
@@ -178,6 +182,7 @@ YAML::
 ----
 ====
 
+[summary="OpenFgaSecurityPolicy as an AuthorizationPolicy; a denial throws CamelAuthorizationException; Java and YAML bean examples",summary-hash=a418c032]
 === As a security policy, stopping the route
 
 `OpenFgaSecurityPolicy` is an `AuthorizationPolicy`, so the check guards a section of the route and a denial throws
@@ -228,6 +233,7 @@ YAML::
 ----
 ====
 
+[summary="batchCheck keeps the allowed identifiers of the body; batchCheckMode client or server, maxBatchSize, maxParallelRequests; listObjects, listUsers",summary-hash=737bc914]
 === Filtering a collection
 
 `batchCheck` takes the object identifiers from the body and replaces it with the ones the check allowed, in the
@@ -305,6 +311,7 @@ YAML::
 `listRelations` and `listUsers` round this out: what a subject may do with one object, and who may do something
 with it. Both replace the body with a `List<String>`.
 
+[summary="streamedListObjects returns a closeable OpenFgaObjectIterator for a streaming split; streamMaxResults, streamMaxLineLength, streamingClient",summary-hash=91febe91]
 === Streaming object queries
 
 `streamedListObjects` uses OpenFGA's streamed object query and returns an
@@ -386,6 +393,7 @@ the application owns the SPI client's lifecycle. Endpoint credentials are not us
 to guess the configuration of an injected SDK client.
 
 
+[summary="writeTuples and deleteTuples from the endpoint user, relation, object or a body of Maps or ClientTupleKey; conditions; the endpoint wins",summary-hash=9b1e10e3]
 === Granting and revoking access
 
 A route that creates a resource usually has to grant access to it too. `writeTuples` takes its tuple from the
@@ -454,6 +462,7 @@ producer fails and names the part that is missing.
 A typed wildcard — `user:*`, OpenFGA's "everyone" — is accepted here, because writing that tuple is how a resource
 is shared publicly and is a deliberate act by the route. It is *refused* as the subject of a check; see below.
 
+[summary="onDuplicate and onMissing; write grants and revokes in one atomic request, at most 100 tuples; CamelOpenFgaWrittenTuples and DeletedTuples",summary-hash=c504012d]
 === Mutation conflicts and atomic updates
 
 By default, `onDuplicate=error` makes an existing relationship fail a write, and `onMissing=error` makes an absent
@@ -490,8 +499,10 @@ Successful mutations preserve the input body. `CamelOpenFgaWrittenTuples` and `C
 number of submitted operations, including any that the selected ignore mode skipped; they do not report the number of
 rows changed in storage. The combined `write` operation sets both counters, including zero for an omitted side.
 
+[summary="Security posture: fail closed, endpoint-only questions, missing identity and wildcard denials, model pinning, consistency, auth, timeouts",summary-hash=e3b0c442]
 == Security
 
+[summary="Errors deny; failOpen (insecure:dev) only for check and the policy on 429, 5xx, transport errors, timeouts, never 4xx; CamelOpenFgaFailedOpen",summary-hash=7fff9098]
 === It fails closed
 
 An OpenFGA server that cannot be reached, or that answers with an error, denies. The `failOpen` option reverses
@@ -523,6 +534,7 @@ The query operations ignore `failOpen` entirely: a `batchCheck` or `listObjects`
 proceed, since handing back the objects it never managed to filter would be exactly the leak the filtering was there
 to prevent.
 
+[summary="storeId, authorizationModelId, relation and operation come from the endpoint; CamelOpenFga headers are outputs, cleared on entry",summary-hash=0d4007d7]
 === What is asked is not up to the message
 
 `storeId`, `authorizationModelId`, `relation` and the `operation` all come from the endpoint. An inbound message
@@ -533,6 +545,7 @@ The `CamelOpenFga*` headers are outputs only. They are cleared on entry — befo
 written on every evaluation, and never read back as inputs, so a verdict a message arrived with never survives into
 the route, including down the paths that throw.
 
+[summary="A blank user or object denies with CamelOpenFgaDenyReason missing-user or missing-object without asking OpenFGA; failOpen does not apply",summary-hash=9d1a46dc]
 === A missing identity is a denial, not a failure
 
 If the `user` or `object` expression resolves to blank — or to a bare `user:` prefix, which is what a configured
@@ -543,6 +556,7 @@ This split matters. OpenFGA would reject a blank subject with an HTTP 400, which
 verdict — and with `failOpen` set a failure becomes an allow. An Exchange that carried no identity has not been
 authorized by anything, so it is denied, and `failOpen` does not reach it.
 
+[summary="A user resolving to a typed wildcard such as user:* is denied for a check with CamelOpenFgaDenyReason wildcard-subject",summary-hash=c50bac15]
 === A wildcard subject is refused
 
 `user:*` is a legitimate thing to write a tuple for. It is not a legitimate thing to *check*: asking "may everyone
@@ -550,6 +564,7 @@ read this" is not asking whether the caller may, and OpenFGA answers `true` for 
 exists. A `user` expression that resolved to a typed wildcard would therefore hand out every publicly shared
 object, so it is denied with `CamelOpenFgaDenyReason` set to `wildcard-subject`.
 
+[summary="Leaving authorizationModelId unset follows the latest model and logs a warning at startup; pin it in production",summary-hash=72a78480]
 === Pin the authorization model
 
 `authorizationModelId` is optional, and leaving it out means "whichever model the store considers latest". A store
@@ -558,6 +573,7 @@ endpoint can start answering a different question than the one it was reviewed w
 The component logs a warning at startup when it is unset. Pin it in production, so that a model rollout is a
 deliberate, reviewable configuration change.
 
+[summary="consistency=HIGHER_CONSISTENCY avoids stale replica reads right after a revoke; unrecognised values are refused at startup",summary-hash=6479e706]
 === Consistency
 
 OpenFGA's default read consistency may answer from a replica that has not caught up, which right after a revoke
@@ -567,6 +583,7 @@ that window matters, at the cost of latency.
 The value is checked when the endpoint starts, and an unrecognised one — `higher_consistency`, say — is refused
 rather than accepted and quietly sent as `unknown_default_open_api` on every request.
 
+[summary="apiToken for preshared keys; clientId, clientSecret, apiTokenIssuer, apiAudience for OIDC; sslContextParameters, mutual TLS with SPIFFE",summary-hash=e6024b26]
 === Authentication and TLS
 
 For a server started with `--authn-method preshared`, set `apiToken`. For one behind an OIDC provider, set
@@ -580,6 +597,7 @@ loop: the workload authenticates to the authorization decision point as itself.
 NOTE: `useGlobalSslContextParameters` on the component does not reach `OpenFgaSecurityPolicy`, which is a bean rather
 than an endpoint of the component. Set `useGlobalSslContextParameters`, or `sslContextParameters`, on the policy itself.
 
+[summary="connectTimeout, readTimeout and maxRetries; the component supplies the SDK HTTP client so connectTimeout takes effect",summary-hash=c5582453]
 === Timeouts
 
 `connectTimeout` and `readTimeout` bound the call, and `maxRetries` bounds how often a retryable failure is
@@ -587,6 +605,7 @@ re-attempted. The component supplies the SDK's HTTP client itself so that `conne
 the SDK's own `connectTimeout` setting is accepted and then never read, and the client it builds by default sets
 none, leaving the connect phase bounded only by the operating system.
 
+[summary="Readiness checks probe /healthz and require SERVING within 5 seconds; none for an injected client; healthCheckProducerEnabled, healthCheckEnabled",summary-hash=8622f308]
 == Health checks
 
 Each check owns its HTTP client and releases it when the check stops. The five-second
@@ -604,6 +623,7 @@ No check is registered for an injected `openFgaClient`, which can point anywhere
 about. Set `healthCheckProducerEnabled=false` on the component, or `healthCheckEnabled=false` on the policy, to
 turn them off.
 
+[summary="contextualTuples triples and a registry conditionContext map, typed values in YAML, on endpoints and the policy; a contextual tuple grants",summary-hash=b80056e1]
 === Contextual tuples and condition context
 
 `contextualTuples` hands OpenFGA relationships that are true for one request and never stored — a group membership
@@ -765,6 +785,7 @@ stricter, but it would silently answer a different question than the endpoint wa
 Contextual tuples supplied by the *message* are deliberately not supported. If you need them, the tuple has to come
 from somewhere the caller cannot reach, which in practice means the endpoint.
 
+[summary="readTuples filters returning maps that feed deleteTuples; accepted read filters; readChanges change log; pageSize, CamelOpenFgaContinuationToken",summary-hash=b6348d74]
 === Reading the graph
 
 `readTuples` answers "what access exists", as opposed to `check`'s "may this subject do this". Here `user`, `relation`
@@ -834,6 +855,7 @@ when the changed tuple has one.
 Both are paged. `pageSize` bounds one request, and the token the page returns arrives on
 `CamelOpenFgaContinuationToken`; feed it back through `continuationToken` to read on.
 
+[summary="readChanges consumer: checkpointRepository, checkpointKey, at least once, changePollTimeout, startTime; how reads signal done; expand UsersetTree",summary-hash=8c01c398]
 === Consuming the change log with durable checkpoints
 
 Only `readChanges` supports consumption. It polls one bounded page per scheduled
@@ -967,12 +989,14 @@ a tree of usersets rather than a list. The `UsersetTree` goes on the body as the
 exactly what would destroy the information the operation exists to provide. Reach for it when a check answered
 something surprising and you need to see how it got there.
 
+[summary="Store and authorization model management such as createStore, deleteStore and writeAuthorizationModel is not supported",summary-hash=fbf71917]
 == What this component does not do yet
 
 * Store and authorization-model management — `createStore`, `deleteStore`, `writeAuthorizationModel` and the rest.
   These are administrative rather than integration operations, and a component that can delete the store it
   authorizes against is a different proposition from one that can only ask it questions.
 
+[summary="Guarding a platform-http endpoint: an authentication step, then check with can_view and a filter on CamelOpenFgaAllowed; Java and YAML",summary-hash=260f061b]
 == Examples
 
 Guarding an HTTP endpoint, with the identity coming from an authentication step earlier in the route:
@@ -1022,6 +1046,7 @@ YAML::
 ----
 ====
 
+[summary="Links the Authorization observations page for decision events, metrics and verified-identity composition examples",summary-hash=9316e55d]
 == Authorization observations
 
 See xref:manual::authorization-observability.adoc[Authorization observations]
@@ -1029,6 +1054,7 @@ for optional decision events, low-cardinality metrics and verified-identity
 composition examples. Observations preserve the component's existing decision
 headers and error handling.
 
+[summary="asyncProcessing=true completes operations from the SDK CompletableFuture without blocking a routing thread; timeouts, cancellation, the policy flag",summary-hash=3f95592a]
 == Asynchronous SDK requests
 
 Set `asyncProcessing=true` to complete producer operations from the SDK's

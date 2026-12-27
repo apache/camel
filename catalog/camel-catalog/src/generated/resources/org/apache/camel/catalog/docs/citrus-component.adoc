@@ -19,6 +19,7 @@ modules.
 
 This component is intended for use in Camel route unit and integration tests.
 
+[summary="The camel-test-citrus Maven dependency with test scope",summary-hash=1d9ea7a8]
 == Maven dependency
 
 [source,xml]
@@ -30,6 +31,7 @@ This component is intended for use in Camel route unit and integration tests.
 </dependency>
 ----
 
+[summary="citrus:operation/name URI: validate for pass-through validation, receive for simulated responses; the tables of options and headers",summary-hash=3e252936]
 == URI format
 
 ----
@@ -50,6 +52,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer-only endpoint the route sends to; set up specs before exchanges arrive (async consumers like SEDA, timer); YAML route with messageType",summary-hash=516143fe]
 == Usage
 
 The Citrus endpoint acts as a producer-only endpoint. Routes send exchanges *to* `citrus:validate`,
@@ -74,6 +77,7 @@ the sections below show. In YAML:
               messageType: json
 ----
 
+[summary="Citrus validation modules to add to the test classpath: citrus-validation-json, xml, text, yaml, binary and hamcrest",summary-hash=933b860b]
 === Validation modules
 
 The component does not bundle Citrus validation modules. You must add the required validation
@@ -106,12 +110,14 @@ All modules use the `org.citrusframework` group ID. Refer to the
 https://citrusframework.org/citrus/reference/html/[Citrus reference documentation] for detailed
 usage of each validation module.
 
+[summary="Template-based validation: an expected message template compared format-aware against the received message",summary-hash=699d9f82]
 === Citrus empowered message validation
 
 Citrus uses a powerful template-based approach to message validation: you provide an expected message template and
 Citrus compares it against the received message using format-aware comparison. This brings several
 capabilities beyond simple string equality.
 
+[summary="The @ignore@ placeholder for dynamic values in JSON, XML and YAML; positional @ignore@ and @ignore(n)@ for plain text",summary-hash=f6566c00]
 ==== Ignore expressions
 
 Use the `@ignore@` placeholder anywhere in an expected message template to skip validation of dynamic
@@ -152,6 +158,7 @@ Your current id is "@ignore(12)@", it expires on @ignore(10)@
 This ignores the next 12 characters starting at the position of the ignore expression in the template.
 This also includes whitespace and non-word characters (e.g. `Your current id is "1234/ 34567 D", it expires on 01/01/2030`).
 
+[summary="Inline matchers such as equalsIgnoreCase, greaterThan, matches, matchesDatePattern, isNumber; @variable to extract; @assertThat with Hamcrest",summary-hash=27e8e3c8]
 ==== Validation matchers
 
 Citrus validation matchers are inline assertions embedded directly in the expected message template,
@@ -183,6 +190,7 @@ later use, and `@assertThat(hamcrestMatcher)@` to use Hamcrest matchers inline (
 }
 ----
 
+[summary="Order-independent JSON comparison; strict or non-strict via citrus.json.message.validation.strict; JsonPath, JSON schema, matchers",summary-hash=c87d8cd5]
 ==== JSON validation
 
 Citrus JSON validation compares JSON object structures regardless of property order.
@@ -200,6 +208,7 @@ JSON validation also supports:
 * **JSON schema validation** against JSON Schema V3/V4 definitions
 * **`@ignore@` and validation matchers** within JSON values
 
+[summary="Namespace-aware DOM comparison; XSD and WSDL schema validation; XPath with namespace context; @ignore@ in elements and attributes",summary-hash=3313785c]
 ==== XML validation
 
 Citrus XML validation performs a structural DOM tree comparison that correctly handles:
@@ -213,6 +222,7 @@ Citrus XML validation performs a structural DOM tree comparison that correctly h
   prefixes differ between the control template and the received message.
 * **`@ignore@` and validation matchers** within XML element values and attributes.
 
+[summary="Exact string comparison with positional @ignore@, @ignore(n)@, @variable, whitespace normalization, gzip-base64 and binary/base64",summary-hash=2621243d]
 ==== Plain text validation
 
 Plain text validation performs exact string comparison with support for:
@@ -224,6 +234,7 @@ Plain text validation performs exact string comparison with support for:
   or all whitespace.
 * **Gzip-base64** and **binary/base64** content comparison via the respective message types.
 
+[summary="Structural YAML comparison; strict mode via citrus.yaml.message.validation.strict; path expressions to ignore elements; matchers",summary-hash=81192a49]
 ==== YAML validation
 
 YAML validation compares YAML documents structurally, similar to JSON validation:
@@ -232,6 +243,7 @@ YAML validation compares YAML documents structurally, similar to JSON validation
 * **Path expressions** for ignoring specific elements in the YAML structure.
 * **`@ignore@` and validation matchers** within YAML values.
 
+[summary="Body read as text from String, byte[], File, Path or stream; bytes for binary, binary_base64, gzip_base64; streams cached; Map via toString",summary-hash=0bb59371]
 ==== Message body types
 
 The endpoint reads the message body as text before it validates it: a `String`, a `byte[]`, a file
@@ -242,12 +254,14 @@ A stream body (an `InputStream` or a `Reader`) is cached first when stream cachi
 next step in the route can still read it. Any other body (such as a `Map`) is handed to Citrus as is, and
 compared by its `toString()`, so convert it to a `String` first.
 
+[summary="Fluent API for expectations: one validation for all exchanges, or one per exchange in sequence",summary-hash=05086b7f]
 === Validation specification API
 
 The endpoint provides a fluent API for specifying validation expectations. You can define a single
 validation that applies to all incoming exchanges, or specify individual validations for each
 exchange in sequence.
 
+[summary="validateAll() returns a MessageValidationSpec with body(), header() and validate(); expectedMessageCount and assertIsSatisfied in Java",summary-hash=a4ba084c]
 ==== Single validation for all exchanges
 
 Use `validateAll()` to define one validation specification that is applied to every exchange.
@@ -270,6 +284,7 @@ template.sendBodyAndHeader("direct:start", "{\"status\": \"ok\"}", "operation", 
 citrus.assertIsSatisfied();
 ----
 
+[summary="validate() auto-increments, validate(index) is 1-based; implied minimum message count; indexed spec replaces validateAll fallback; unmatched pass",summary-hash=d7db2422]
 ==== Per-exchange sequential validation
 
 Use `validate()` to specify different validation expectations for the 1st, 2nd, 3rd, etc.
@@ -314,12 +329,14 @@ citrus.validateAll().body("{\"event\": \"progress\"}").header("type", "status");
 // Exchange 2, 3, ... → validated against validateAll() (body + header)
 ----
 
+[summary="The receive operation adds response simulation with a when/then fluent API, to simulate backend services in route tests",summary-hash=001721b1]
 === Receive operation (request/response simulation)
 
 The `receive` operation extends the validation endpoint with response simulation. It uses a
 Gherkin-style fluent API to define what the endpoint expects to receive (`when`) and what it
 should respond with (`then`). This is useful for simulating backend services in route tests.
 
+[summary="citrus:receive/service with when().receiveAll().body(...).then().respond().body(...) in Java; route calling it in YAML",summary-hash=95e62f9f]
 ==== Basic usage
 
 [source,java]
@@ -359,6 +376,7 @@ body:
             message: "Response: ${body}"
 ----
 
+[summary="WhenSpec methods: receive(index), receive(), receiveAll(), then().respond() and its alias send(), with body() and header()",summary-hash=348aa3c6]
 ==== Gherkin-style API
 
 The `when()` method returns a `WhenSpec` that provides a chained fluent syntax:
@@ -370,6 +388,7 @@ The `when()` method returns a `WhenSpec` that provides a chained fluent syntax:
 
 Both the `receive()` / `receiveAll()` spec and the `respond()` / `send()` spec support `body()` and `header()` methods.
 
+[summary="when().receive(1) and receive(2) with a different expected request and response each; indexed specs win over receiveAll",summary-hash=c106aa78]
 ==== Per-exchange request/response
 
 You can define different request expectations and responses for each exchange in sequence:
@@ -391,6 +410,7 @@ Indexed specs take priority over `receiveAll()` for both request validation and 
 simulation. When a specific exchange has no indexed spec, the `receiveAll()` spec is used as
 a fallback.
 
+[summary="respond() with body() and several header() calls such as Content-Type and X-Status",summary-hash=148328e9]
 ==== Response with headers
 
 [source,java]
@@ -403,6 +423,7 @@ citrus.when().receiveAll()
     .header("X-Status", "ok");
 ----
 
+[summary="Exchange properties and variables as Citrus variables in response body and header templates, for dynamic responses",summary-hash=616b43fb]
 ==== Citrus variables in responses
 
 Exchange properties and exchange variables are available as Citrus test variables in response
@@ -417,6 +438,7 @@ citrus.when().receiveAll()
     .header("X-Correlation-Id", "${correlationId}");
 ----
 
+[summary="Response simulation without request validation: when().receive().then().respond() with no body on receive",summary-hash=6a198013]
 ==== Response-only mode
 
 When you only need response simulation without request validation, omit the body on `receive()`:
@@ -431,6 +453,7 @@ citrus.when().receive().then().respond()
 citrus.expectedMessageCount(1);
 ----
 
+[summary="validate clears the exception, no onException or redelivery; receive keeps it, onException and redelivery trigger; retries count as new exchanges",summary-hash=839184aa]
 === Error handling and redelivery
 
 The two operations handle validation failures differently with respect to Camel's error handling:
@@ -448,6 +471,7 @@ NOTE: Each redelivery attempt counts as a new exchange in the mock counter. So i
 passes without validation and the earlier failure is not recorded, so set
 `expectedMessageCount(...)` to catch the extra exchange.
 
+[summary="Exchange properties and variables become Citrus test variables for placeholders; @variable extractions are written back as exchange variables",summary-hash=f2bcc06f]
 === Exchange properties and variables as Citrus variables
 
 All exchange properties and exchange variables are automatically propagated to the Citrus test
@@ -457,6 +481,7 @@ in expected message templates and response bodies.
 Variables extracted by Citrus during validation (e.g., via `@variable('name')@`) are written back
 to the exchange as exchange variables, making them available for downstream route processing.
 
+[summary="validate() with DefaultValidations jsonPath() and xpath() expression checks on validateAll, in Java",summary-hash=aff3a2c9]
 === Path validation
 
 Use the `validate()` method on a `MessageValidationSpec` to add Citrus validation context builders

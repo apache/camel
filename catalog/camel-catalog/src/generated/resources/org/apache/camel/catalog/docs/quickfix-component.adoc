@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="quickfix:configFile with the classpath QuickFIX/J config, optional sessionID format and lazyCreateEngine; example URIs",summary-hash=7bb06672]
 == URI format
 
 ----
@@ -67,6 +68,7 @@ quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange
 quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange&lazyCreateEngine=true
 ----
 
+[summary="FIX sessions as endpoints: one session or all of an engine; without sessionID the producer must set session fields; options tables",summary-hash=11a8dac4]
 == Endpoints
 
 FIX sessions are endpoints for the quickfix component. An endpoint URI
@@ -89,6 +91,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The DataDictionary exchange property (DATA_DICTIONARY_KEY) to parse string messages with repeating groups, as instance or FIX44.xml",summary-hash=4d68620b]
 == Usage
 
 The `DataDictionary` exchange property is useful if string messages are
@@ -102,6 +105,7 @@ dictionary resource, such as `FIX44.xml`. When the property is not set,
 the data dictionary of the session identified by the `SessionID` header
 is used, if that session exists.
 
+[summary="The component creates logging, message store and connector instances from the configuration file and adds defaults and JMX",summary-hash=223dc46d]
 === QuickFIX/J Configuration Extensions
 
 When using QuickFIX/J directly, one typically writes code to create
@@ -116,6 +120,7 @@ the QuickFIX/J configuration. For comprehensive information about
 QuickFIX/J configuration, see the
 http://www.quickfixj.org/quickfixj/usermanual/usage/configuration.html[user manual].
 
+[summary="ConnectionType=initiator or acceptor creates connectors; ThreadModel=ThreadPerConnector or ThreadPerSession",summary-hash=77a6b839]
 ==== Communication Connectors
 
 When the component detects an initiator or acceptor session setting in
@@ -145,6 +150,7 @@ and must be placed in the settings default section.
 `ThreadedSocketAcceptor`
 |=======================================================================
 
+[summary="Log by settings: ScreenLog default, SLF4J settings for SLF4JLog, FileLogPath, JdbcLog with JdbcLogEventTable; log factory on component",summary-hash=762d7df7]
 ==== Logging
 
 The QuickFIX/J logger implementation can be specified by including the
@@ -172,6 +178,7 @@ will cause this log to be used.
 |`JdbcDriver` or `JdbcDataSourceName`, with `JdbcLogEventTable` |Use a `JdbcLog`
 |=======================================================================
 
+[summary="Store by settings: MemoryStore default, JdbcStore, FileStorePath for FileStore, SleepycatStore; message store factory on component",summary-hash=0f93d1b3]
 ==== Message Store
 
 The QuickFIX/J message store implementation can be specified by
@@ -191,6 +198,7 @@ QuickFIX/J settings file.
 |`SleepycatDatabaseDir` |Use a `SleepycatStore`
 |=============================================
 
+[summary="DefaultMessageFactory builds domain objects from raw FIX messages; a custom message factory can be set on the component",summary-hash=4ca7da8d]
 ==== Message Factory
 
 A message factory is used to construct domain objects from raw FIX
@@ -198,6 +206,7 @@ messages. The default message factory is `DefaultMessageFactory`.
 However, advanced applications may require a custom message factory.
 This can be set on the QuickFIX/J component.
 
+[summary="UseJmx=Y enables QuickFIX/J JMX",summary-hash=1c327ce2]
 ==== JMX
 
 [width="100%",cols="10%,90%",options="header",]
@@ -206,6 +215,7 @@ This can be set on the QuickFIX/J component.
 |`UseJmx` |if `Y`, then enable QuickFIX/J JMX
 |============================================
 
+[summary="SessionStartTime and SessionEndTime default to 00:00:00, HeartBtInt defaults to 30 seconds",summary-hash=d8729738]
 ==== Other Defaults
 
 The component provides some default settings for what are normally
@@ -214,6 +224,7 @@ and `SessionEndTime` default to "00:00:00", meaning the session will not
 be automatically started and stopped. The `HeartBtInt` (heartbeat
 interval) defaults to 30 seconds.
 
+[summary="A minimal SESSION section with ConnectionType=initiator, BeginString, SenderCompID and TargetCompID",summary-hash=66f77915]
 ==== Minimal Initiator Configuration Example
 
 ----
@@ -224,6 +235,7 @@ SenderCompID=YOUR_SENDER
 TargetCompID=YOUR_TARGET
 ----
 
+[summary="Request-reply pairs in FIX, such as OrderStatusRequest, with a single request and a single reply message",summary-hash=756d61ff]
 === Using the InOut Message Exchange Pattern
 
 Although the FIX protocol is event-driven and asynchronous, there are
@@ -234,6 +246,7 @@ be a single request message and single reply message to the request.
 Examples include an
 OrderStatusRequest message and UserRequest.
 
+[summary="exchangePattern=InOut on the consumer; reply is the final body for AppMessageReceived; null body for no reply; same session; Java, YAML",summary-hash=7c393254]
 ==== Implementing InOut Exchanges for Consumers
 
 Add `exchangePattern=InOut` to the QuickFIX/J endpoint URI. The
@@ -301,6 +314,7 @@ Changing the `SessionID` header while routing does not change where the
 reply goes. To send a message to another session, use a QuickFIX/J
 producer endpoint with the `sessionID` option.
 
+[summary="CorrelationCriteria with a MessagePredicate (required) and CorrelationTimeout (1000 ms) exchange properties; replier session ID",summary-hash=8595e6e5]
 ==== Implementing InOut Exchanges for Producers
 
 For producers, sending a message will block until a reply is received or
@@ -341,6 +355,7 @@ exchange.setProperty(QuickfixjProducer.CORRELATION_CRITERIA_KEY,
         .withField(OrderID.FIELD, request.getString(OrderID.FIELD)));
 ----
 
+[summary="QuickfixjConfiguration for session settings and the session ID type converter; Spring XML acceptor and initiator example",summary-hash=66bde1ba]
 === Spring Configuration
 
 The QuickFIX/J component includes a `QuickfixjConfiguration` class for
@@ -354,6 +369,7 @@ settings for both sessions.
 include::{examplesdir}/components/camel-quickfix/src/test/resources/org/apache/camel/component/quickfixj/QuickfixjSpringTest-context.xml[tags=e1]
 ----
 
+[summary="RejectLogon to reject a logon; modify the outgoing logon on AdminMessageSent synchronously to add credentials",summary-hash=02e57b21]
 === Exception handling
 
 QuickFIX/J behavior can be modified if certain exceptions are thrown
@@ -371,6 +387,7 @@ being processed __synchronously__. If it is processed asynchronously (on
 another thread), the FIX engine will immediately send the unmodified
 outgoing message when its callback method returns.
 
+[summary="Application exceptions in synchronous processing cause resends; persist messages first; wait for the SessionLogon event before sending",summary-hash=5246bc90]
 === FIX Sequence Number Management
 
 If an application exception is thrown during _synchronous_ exchange
@@ -396,8 +413,10 @@ sending messages.
 See the FIX protocol specifications and the QuickFIX/J documentation for
 more details about FIX sequence number management.
 
+[summary="Route examples of the trade executor simulation, and the RequestReplyExample",summary-hash=e3b0c442]
 == Examples
 
+[summary="Trade executor routes: filter on AppMessageReceived, send with session in the message, consume ExecutionReport type 8; Java, YAML",summary-hash=56ea0f99]
 === Route Examples
 
 Several examples are included in the QuickFIX/J component source code
@@ -501,6 +520,7 @@ YAML::
 
 The type of an ExecutionReport is `8`.
 
+[summary="RequestReplyExample: HTTP order status request to FIX OrderStatusRequest with correlation criteria, JSON response",summary-hash=dcd81d2c]
 === Additional Examples
 
 The source code contains an example called `RequestReplyExample` that
