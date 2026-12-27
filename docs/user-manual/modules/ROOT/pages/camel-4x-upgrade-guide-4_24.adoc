@@ -5033,7 +5033,7 @@ The producer now keeps the headers of the message, which it used to drop.
 
 === camel-chunk - message data printed with a direct tag is rendered literally
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 Previously the `chunk` component bound the message body, headers and variables into the Chunk engine so that
 Chunk re-parsed those values as template source: a value that itself contained Chunk tags (such as a body of
@@ -6091,7 +6091,7 @@ sent without them. A client set with the `restClient` option is not changed.
 
 === camel-elasticsearch-rest-client - the document id and the index name are each sent as one path segment
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 The producer now percent-encodes the document id and the index name, so each is sent as one path segment of the
 request and Elasticsearch takes it literally. Before, they were placed into the path as given: a `/`, `?` or `+#+` in
@@ -6296,7 +6296,7 @@ already were.
 
 === camel-flowable - xml inbound channels parse the event with the Camel XML settings
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 The `flowable` producer now parses the event of an inbound channel of type `camel` with `deserializerType` set to
 `xml` with the XML parser settings that Camel uses, which are also the settings of Flowable 8: external DTDs are not
@@ -6518,7 +6518,7 @@ system property.
 
 === camel-ftp, camel-mina-sftp - a stepwise recursive poll skips a listed directory whose name is not one name
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 A recursive consumer with `stepwise=true` (the default) changes into each sub directory by its name, and back to its
 parent afterwards. It now skips a directory from the listing of the server whose name is blank, `.` or `..`, or has a
@@ -6840,7 +6840,7 @@ the commit instead of the name of the GitHub profile, and are not set when the c
 
 === camel-github2 - getCommitFile
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 getCommitFile now takes the commit from the `CamelGitHubCommitSha` header, which must be a commit id of 40
 hexadecimal characters, and the path of the file from the new `CamelGitHubFilePath` header, or else the body, and gives
@@ -7169,7 +7169,7 @@ only, without a conversation history.
 
 === camel-graphql - the credentials are only sent to the authority of httpUri
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 The `accessToken` (with its `jwtAuthorizationType`) is now added to a request only when the request goes to the
 scheme, host and port of `httpUri`, and the `username` and `password` are registered for that authority only.
@@ -10335,7 +10335,7 @@ A `List` reply is now written as its `toString()`, as a `Map` or a POJO already 
 
 === camel-netty-http - an ambiguous request path is rejected when a security constraint is configured
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 A `netty-http` consumer configured with a `securityConstraint` now rejects, with HTTP 400, a request whose path
 contains `.` or `..` segments (including their percent-encoded `%2e` form). Such a path is ambiguous: the security
@@ -13439,7 +13439,7 @@ A route that needs the old single header can set the header to a String, for exa
 
 === camel-vertx-http - an https:// address always uses TLS
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 A `vertx-http` endpoint with an `https://` address now always calls it with TLS, also when no `sslContextParameters`
 is configured. The server certificate is then checked with the default trust store of the JVM, and the host name is
