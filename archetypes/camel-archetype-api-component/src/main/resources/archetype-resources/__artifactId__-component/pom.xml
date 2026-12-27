@@ -50,15 +50,6 @@
       <version>${version}</version>
     </dependency>
 
-    <!-- Component API javadoc in provided scope to read API signatures -->
-    <dependency>
-      <groupId>${groupId}</groupId>
-      <artifactId>${artifactId}-api</artifactId>
-      <version>${version}</version>
-      <classifier>javadoc</classifier>
-      <scope>provided</scope>
-    </dependency>
-
     <!-- logging -->
     <dependency>
       <groupId>org.apache.logging.log4j</groupId>
@@ -119,7 +110,6 @@
               <excludeConfigNames/>
               <excludeConfigTypes/>
               <extraOptions/>
-              <fromJavadoc/>
               <aliases/>
               <nullableOptions/>
               -->
