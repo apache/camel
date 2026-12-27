@@ -13,7 +13,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.23 to 4.24
 
-=== API components - the inBody body is converted to the type of its parameter
+=== camel-support - API components: the inBody body is converted to the type of its parameter
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -97,7 +97,7 @@ versions. When upgrading a system where both producers and consumers run indepen
 side). Regenerate any stored encrypted data when bidirectional interoperability with an older Camel version
 is required, or keep the old version on the decryption side.
 
-=== Camel K Pipe and Integration resources are removed (camel bind)
+=== camel-yaml-dsl, Camel CLI - Camel K Pipe and Integration resources and camel bind are removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -249,7 +249,7 @@ after `unmarshal().json()` in Camel JBang, pass the body between them as JSON te
 bodies. A `com.fasterxml.jackson.databind.JsonNode` is an ordinary bean to its mapper: pass it as JSON text, or produce it
 with `camel-jackson3`. Where a component reads the whole body, a body that is a Jackson 2 node is read as its JSON text.
 
-=== Jackson 3 - camel generate schema
+=== Jackson 3 - Camel CLI - camel generate schema
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -279,7 +279,7 @@ Changes to API types:
   annotations such as `@JsonSerialize`, and it writes a Jackson 2 `JsonNode` as a bean, with properties such as `nodeType`,
   instead of as its JSON. Use a Jackson 3 `JsonNode` or a `Map` instead.
 
-=== Jackson 3 - camel-cbor, camel-jsonata and camel-xj
+=== Jackson 3 - camel-cbor, camel-jsonata, camel-xj
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -320,7 +320,7 @@ WARNING: A Jackson 2 mapper writes a Jackson 3 `JsonNode` as a bean, without any
 `tools.jackson.core.exc.StreamReadException`. The public classes `XmlJsonStreamWriter`, `JsonXmlStreamReader`,
 `JsonSourceHandlerFactoryImpl` and the result handlers now take the Jackson 3 `JsonFactory`, `JsonGenerator` and `JsonParser`.
 
-=== Jackson 3 - camel-jackson3 is the Jackson line of the catalog, Camel JBang and the Kamelets
+=== Jackson 3 - camel-jackson3 - the Jackson line of the catalog, the Camel CLI and the Kamelets
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -631,7 +631,7 @@ Exceptions: `camel-huaweicloud-dms` and `camel-huaweicloud-iam` let a failure to
 unchecked `tools.jackson.core.JacksonException`, which is not an `IOException`, so `onException(IOException.class)` does not
 match it.
 
-=== Jackson 3 - the MCP JSON module of camel-mcp-server and camel-openai
+=== Jackson 3 - camel-mcp-server, camel-openai
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1253,7 +1253,7 @@ for the Jira sinks or `key` for `redis-sink`), or call the Camel component direc
   `CamelCryptoKey` header set before the Kamelet no longer changes the key: use the `key` option, or the `crypto` data
   format directly for a key that differs for each message. The new `mode` option accepts only `CBC`.
 
-=== Producers that pick their operation by a header - an unknown value fails
+=== camel-support - producers that pick their operation by a header: an unknown value fails
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1269,7 +1269,7 @@ The strategy of a parent class is now tried only for `NO_METHOD`, so a void meth
 strategy too; a third-party producer with a parent class that has its own strategy must have its strategies
 regenerated with the 4.24 tooling.
 
-=== Semantic image input and audit output
+=== camel-semantic - image input and audit output
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1323,7 +1323,7 @@ Spring Web Services 5.1 removed the deprecated `WebServiceMessageSender.supports
 A custom `WebServiceMessageSender` configured on the `spring-ws` component must implement
 `supports(URI, WebServiceMessageSender.UriSource)` instead.
 
-=== Undertow servlet implementation
+=== camel-undertow - the servlet implementation comes from Undertow EE
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2938,7 +2938,7 @@ Camel sees the `&` only when it is written in the YAML as the value of an option
 placeholder, or is in a value of a map option (such as `additionalProperties`), write the value in RAW yourself, such
 as `+RAW({{name}})+`.
 
-=== KeyValueRepository and State Store - namespace partitioning on shared backends
+=== camel-state-store - namespace partitioning on shared KeyValueRepository backends
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -3405,7 +3405,7 @@ Commons Codec 1.23.0 changed how a `quoted-printable` part is decoded. The line 
 the part are now kept in the decoded payload, as RFC 2045 says. Before, every CR and LF was dropped. A soft line break
 written as `=CR` without the LF is now rejected with a `DecoderException`. Messages that Camel encodes are not affected.
 
-=== camel-as2 - server/listen - signature and MIC over the message as received
+=== camel-as2 - server/listen: signature and MIC over the message as received
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -4604,7 +4604,7 @@ set. Routes that read this header can now see `timeout` as well as `size`.
 When the share refuses to create the starting directory of the `azure-files` consumer as the route starts
 (`autoCreate=true`), such as `403 AuthorizationPermissionMismatch`, or refuses the connection, such as
 `403 AuthenticationFailed`, the route now starts and the consumer tries again on each poll, as the
-xref:camel-4x-upgrade-guide-4_13.adoc#_camel_file_camel_ftp_camel_smb_camel_azure_files[Camel 4.13 upgrade guide]
+xref:camel-4x-upgrade-guide-4_13.adoc#_camel_file_camel_ftp_camel_smb_camel_azure_files_eagermaxmessagesperpoll_defaults_to_true_starting_directory_creation_retried[Camel 4.13 upgrade guide]
 describes. Before, the route failed to start. `FilesOperations.connect` and `FilesOperations.buildDirectory` now throw a
 `GenericFileOperationFailedException` with the `ShareStorageException` of the Azure SDK as its cause, as the ftp and sftp
 operations do with the error of their client. The producer and the moves that connect or create a directory get this
@@ -5399,7 +5399,7 @@ The names of the `header` option are now trimmed, so `header=id, name` gives the
 second column was named ` name`: marshalling a `Map` with the key `name` wrote an empty field, and unmarshalling with
 `useMaps=true` gave maps with the key ` name`.
 
-=== camel-cxf - in Camel JBang a cxf consumer is served on the platform-http server, and its address is a path
+=== camel-cxf - in the Camel CLI a cxf consumer is served on the platform-http server, and its address is a path
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -5461,7 +5461,7 @@ the header.
 [.upgrade-impact-behavior]#Behavior change#
 
 The `CamelCxfOperationName` and `CamelCxfOperationNamespace` headers replaced the `operationName` and
-`operationNamespace` headers (see the xref:camel-4x-upgrade-guide-4_21.adoc#_camel_cxf[4.21 upgrade guide]). The
+`operationNamespace` headers (see the xref:camel-4x-upgrade-guide-4_21.adoc#_camel_cxf_header_names_renamed[4.21 upgrade guide]). The
 `cxf` producer does not read the former names. It now logs a WARN once when one of them is set without its replacement.
 The default `CxfHeaderFilterStrategy` filters `operationName` and `operationNamespace` again, as it did before the
 rename, so the service no longer receives them as HTTP headers. A route that maps a header named `operationName` to
@@ -6895,7 +6895,7 @@ that says the body must be a Google Calendar `Event` when the body is not one, a
 Before, it failed with a `NullPointerException`. The body of the `google-calendar-stream` consumer is always an
 `Event`, so routes that use the transformer after that consumer are not affected.
 
-=== camel-google-calendar-stream
+=== camel-google-calendar-stream - the consumer follows all result pages with considerLastUpdate
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -7701,7 +7701,7 @@ stream cache, a file), and uses the `CamelIBMCOSContentLength` header only for a
 the header won, so a route that read an object, changed the body and wrote it failed, as the header still had the
 length of the object it read.
 
-=== camel-ibm-cos - the producer takes the bucket from the CamelIBMCOSOverrideBucketName header (Breaking change)
+=== camel-ibm-cos - the producer takes the bucket from the CamelIBMCOSOverrideBucketName header
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -8045,7 +8045,7 @@ Both are now deprecated with a note that says so. Remove `retentionPolicy` from 
 header: they are silently ignored. To control how long the data is kept, set the retention period on the bucket the
 endpoint writes to.
 
-=== camel-jackson and camel-jackson3 - the bodies of the data type transformers
+=== camel-jackson, camel-jackson3 - application-json writes a Map as an object, a List as an array
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -10492,7 +10492,7 @@ The producer no longer reads the `CamelOaimphIgnoreSSLWarnings` header, and the 
 constant is removed. Use the `ignoreSSLWarnings` option of the endpoint instead; when only some repositories need it,
 send to them through an endpoint URI that sets the option.
 
-=== camel-oauth
+=== camel-oauth - bearer tokens, session rotation and audience validation
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -10575,7 +10575,7 @@ Before, a byte array was sent as a JSON array of numbers, and a stream or a file
 A response that is a JSON array or a plain value is now the body as it is parsed (a `List`, a number, a `String` or a
 boolean). Before, the producer failed with `Expected an OData JSON object response`.
 
-=== camel-ognl removed
+=== camel-ognl - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -10754,7 +10754,7 @@ multi-host cluster still receives them. Previously they were registered for any 
 including the host of a node with another scheme or port, is now sent without them. A client set with the `client` or
 `openSearchClient` option is not changed.
 
-=== camel-openstack - potential breaking change
+=== camel-openstack - remaining Swift header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -12041,7 +12041,7 @@ read. A custom `httpBinding` set on the component is now used by the Rest DSL co
 `ServletRestHttpBinding`. Any other binding set on the component is still used only by `servlet:` routes, as it does
 not map the path placeholders such as `+{id}+` to headers.
 
-=== camel-servlet and camel-jetty - gzip request body that arrives after the headers
+=== camel-servlet, camel-jetty - gzip request body that arrives after the headers
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -12183,7 +12183,7 @@ with `camel.main.profile=prod`. Configure it with a property placeholder or a va
 
 When the server refuses to create the starting directory of the `smb` consumer as the route starts (`autoCreate=true`),
 such as `STATUS_ACCESS_DENIED` on a read-only share, the route now starts and the consumer tries again on each poll, as
-the xref:camel-4x-upgrade-guide-4_13.adoc#_camel_file_camel_ftp_camel_smb_camel_azure_files[Camel 4.13 upgrade guide]
+the xref:camel-4x-upgrade-guide-4_13.adoc#_camel_file_camel_ftp_camel_smb_camel_azure_files_eagermaxmessagesperpoll_defaults_to_true_starting_directory_creation_retried[Camel 4.13 upgrade guide]
 describes. Before, the route failed to start. `SmbOperations.buildDirectory` now throws a
 `GenericFileOperationFailedException` with the smbj exception as its cause, as the ftp and sftp operations do. The
 producer and the moves that create a directory get this exception type too, and still fail as before when the server
@@ -13231,7 +13231,7 @@ detect and parse fail with an `InvalidPayloadException` for a body that does not
 instead of a `NullPointerException`. parse now sets the charset of the exchange to `tikaParseOutputEncoding`, so the
 output converts to text in that charset.
 
-=== camel-toon - the lengthMarker option is removed (Breaking change)
+=== camel-toon - the lengthMarker option is removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -13532,7 +13532,7 @@ consumer resume from an older offset. A log that rolled over and was cut short b
 log rewrote itself after the roll-over holds fewer entries and is replayed: the last entry of a key in it can then be
 an older offset, so the consumer can process again the messages after that offset.
 
-=== camel-wasm - the endpoint runs WASI command modules (Breaking change)
+=== camel-wasm - the endpoint runs WASI command modules
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -13914,7 +13914,7 @@ it has when it is not set.
 
 Tools that read the default value from the catalog get none for these options (null with `camel-tooling-model`).
 
-=== camel-jbang - a boolean option given without a value is on
+=== Camel CLI - a boolean option given without a value is on
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -13924,7 +13924,7 @@ configuration, `camel cmd receive --show-body` shows the body, and `camel kubern
 deployment when it stops. Such a flag turned the option off before (picocli sets a flag to the opposite of its default).
 Turn the option off with `=false`, such as `--maven-wrapper=false`, which works as before.
 
-=== camel-jbang - a Camel version that does not exist exits with 3
+=== Camel CLI - a Camel version that does not exist exits with 3
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -13935,7 +13935,7 @@ that the version exists before it stores it: a version that does not exist exits
 the repositories cannot be reached the version is stored with a warning. `camel version set` without a version,
 `--runtime`, `--repo` or `--reset` is now a usage error (exit code `2`) instead of doing nothing.
 
-=== camel-jbang - a local camel-cli.properties no longer hides the global one
+=== Camel CLI - a local camel-cli.properties no longer hides the global one
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -13944,7 +13944,7 @@ When the current directory has a `camel-cli.properties`, the Camel CLI used it i
 `camel-version` or `runtime`. The local file is now laid over the global one: its keys win, and the other global keys
 still apply.
 
-=== camel-jbang - a Maven repository that does not answer fails the download after 60 seconds
+=== Camel CLI - a Maven repository that does not answer fails the download after 60 seconds
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -13954,7 +13954,7 @@ stops sending no longer hangs the download for that long. Set the `aether.connec
 (in millis) for a longer timeout. A repository that cannot be connected to is now logged with a WARN and not used
 for the rest of the run.
 
-=== camel-jbang - a name of a running integration matches only that integration
+=== Camel CLI - a name of a running integration matches only that integration
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -13965,7 +13965,7 @@ is still a prefix, but when an integration has exactly that name, the name now m
 applies to the CamelContext name, and to the `nameOrPid` argument of the runtime tools of the MCP server. To act on
 all integrations whose names start with `orders`, use `+orders*+`.
 
-=== camel-jbang - an LLM given with --url is the only one used
+=== Camel CLI - an LLM given with --url is the only one used
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -13974,7 +13974,7 @@ on to another provider, such as the Ollama of the host, or a hosted provider wit
 sent the prompts there. The AI panel of the Camel TUI does the same with the URL of its settings. Without `--url` the
 provider is detected as before.
 
-=== camel-jbang - an unknown sort key is a usage error
+=== Camel CLI - an unknown sort key is a usage error
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -13982,7 +13982,7 @@ The commands that sort their rows by `--sort`, such as `camel ps`, `camel get ro
 `camel catalog component`, exit with `2` and list their keys when the key is unknown: `camel ps --sort=nmae` printed
 the integrations unsorted. A row without the value of the key now comes first, instead of failing the command.
 
-=== camel-jbang - camel ask asks before a call that changes something, reaches out or runs code
+=== Camel CLI - camel ask asks before a call that changes something, reaches out or runs code
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -13997,7 +13997,7 @@ local model gets a core set of tools (`--tools=auto`, the default), a hosted mod
 of `--max-iterations` is now 25 instead of 10, and `--model llama3.2` now selects that model also when a
 model better at tool calling, such as `qwen3.6`, is installed.
 
-=== camel-jbang - camel ask: the exit code and the output of a question
+=== Camel CLI - camel ask: the exit code and the output of a question
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14006,7 +14006,7 @@ model better at tool calling, such as `qwen3.6`, is installed.
 * `camel ask` with a question prints only the answer on stdout. The model it uses, the integration it asks about, the
   note about a small model, and the output of `--show-tools` and `--show-stats` go to stderr.
 
-=== camel-jbang - camel catalog kamelet
+=== Camel CLI - camel catalog kamelet
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14014,7 +14014,7 @@ model better at tool calling, such as `qwen3.6`, is installed.
 unknown `--type` exits with `2` (it showed nothing), a `--filter` that matches nothing says so on stderr, and `--json`
 prints the Kamelets as JSON, as the other `camel catalog` commands do.
 
-=== camel-jbang - camel cmd actions report failures and timeouts
+=== Camel CLI - camel cmd actions report failures and timeouts
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14057,14 +14057,14 @@ option: `camel cmd thread-dump`, `heap-histogram`, `heap-dump`, `browse`, `span`
 `camel trace` (the status of tracing). `camel get history --json` prints one JSON array instead of one document per
 line.
 
-=== camel-jbang - camel cmd browse of an endpoint that cannot be browsed
+=== Camel CLI - camel cmd browse of an endpoint that cannot be browsed
 
 [.upgrade-impact-behavior]#Behavior change#
 
 `camel cmd browse --endpoint` with an endpoint that the integration cannot browse, or that it does not have, exits with
 `3` (it printed an empty table and exited with `0`).
 
-=== camel-jbang - camel eval expression with quotes and slashes
+=== Camel CLI - camel eval expression with quotes and slashes
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14073,7 +14073,7 @@ line.
 body as they are. They escaped them, which the integration does not undo: an expression with a double quote failed,
 such as `+${body} == "hello"+`, and a slash (as in every XPath) or a quote in the body became part of the text.
 
-=== camel-jbang - camel cmd route-diagram and camel cmd span
+=== Camel CLI - camel cmd route-diagram and camel cmd span
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14083,7 +14083,7 @@ such as `+${body} == "hello"+`, and a slash (as in every XPath) or a quote in th
 * `camel cmd span --trace` with a trace id that matches no trace exits with `3` (it printed a message and exited with
   `0`), and an unknown `--sort` key of the traces exits with `2` (it sorted the newest first).
 
-=== camel-jbang - camel cmd send without a name sends to the integration that runs
+=== Camel CLI - camel cmd send without a name sends to the integration that runs
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14094,7 +14094,7 @@ a route id) waited for the timeout. Now both go to the integration that runs. Wi
 command exits with `3` and says what to give. A send without an endpoint to an integration without routes is now
 an error, rather than reported as sent.
 
-=== camel-jbang - camel config set checks the value, and camel config unset of a key that is not set exits with 3
+=== Camel CLI - camel config set checks the value, and camel config unset of a key that is not set exits with 3
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14105,7 +14105,7 @@ configuration file now fails a command with a message that names the file, the k
 command of the CLI has is still stored, with a warning. `camel config unset` of a key that is not set now exits with
 code `3` (not found) and says so, as `camel config get` does; it exited with `0`.
 
-=== camel-jbang - camel dependency copy, update run and get error
+=== Camel CLI - camel dependency copy, update run and get error
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14122,7 +14122,7 @@ code `3` (not found) and says so, as `camel config get` does; it exited with `0`
   `2`: the first showed every error, the second none. The errors of `--diagram` are printed on stderr, and a graphical
   `--theme` in a terminal without graphics exits with `2`.
 
-=== camel-jbang - camel dirty removes only the files of processes that are gone
+=== Camel CLI - camel dirty removes only the files of processes that are gone
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14132,7 +14132,7 @@ a Spring Boot or Quarkus app that `camel run` runs (`<name>.log`), also while th
 tools keep, and the history of the AI prompt. Directories are not counted, and `--clean` counts only the files it
 removed.
 
-=== camel-jbang - camel explain and camel harden
+=== Camel CLI - camel explain and camel harden
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14143,7 +14143,7 @@ removed.
   answers in one go, also with `--stream`.
 * An API key of eight characters or fewer is not shown in the configuration (the last four characters of a key were).
 
-=== camel-jbang - camel export boots the integration in the same JVM, no longer through camel run
+=== Camel CLI - camel export boots the integration in the same JVM, no longer through camel run
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -14164,7 +14164,7 @@ To find the dependencies, `camel export` boots the integration silently, as befo
   as `prod`, which fails on an insecure option) does not fail the export, nor does `camel.security.policy=fail`: the
   export only warns. Without `--profile` the dependencies are the same as before.
 
-=== camel-jbang - camel export no longer deletes the files of a directory that no export created
+=== Camel CLI - camel export no longer deletes the files of a directory that no export created
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -14182,7 +14182,7 @@ A directory that an earlier Camel version exported to has no `.camel-export` fil
 `--clean-dir --yes`. An empty directory, one with only hidden files (such as `.git`), and the current directory are
 exported to as before.
 
-=== camel-jbang - camel generate rest --dto
+=== Camel CLI - camel generate rest --dto
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14192,7 +14192,7 @@ The DTOs of `camel generate rest --dto` use Jakarta EE (`jakarta.validation`, `j
 Spring (`@DateTimeFormat`). The OpenAPI Generator no longer prints its banner on stdout after the REST DSL, and
 `--input` takes an `http://` or `https://` URL.
 
-=== camel-jbang - camel get bean, get route-controller and top source
+=== Camel CLI - camel get bean, get route-controller and top source
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14204,7 +14204,7 @@ Spring (`@DateTimeFormat`). The OpenAPI Generator no longer prints its banner on
 * `camel top source --json` has the counters `total`, `mean`, `min`, `max` and `last` as numbers instead of text, as
   the other listings.
 
-=== camel-jbang - camel get endpoint and the other listings mask the passwords in endpoint URIs
+=== Camel CLI - camel get endpoint and the other listings mask the passwords in endpoint URIs
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14215,7 +14215,7 @@ such as `password`, `secretKey`, `authenticationToken` or `keyStorePassword`, an
 shown as `xxxxxx`. This applies to the table and to the `--json` output. To see the URIs as configured, use
 `--mask=false`.
 
-=== camel-jbang - camel get endpoint shows the scope of an endpoint
+=== Camel CLI - camel get endpoint shows the scope of an endpoint
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14225,7 +14225,7 @@ shown as `xxxxxx`. This applies to the table and to the `--json` output. To see 
 `bean`). Scripts that read the `REMOTE` column of the table must read `SCOPE` instead. The `--json` output keeps
 `remote` and adds `internal`.
 
-=== camel-jbang - camel get history
+=== Camel CLI - camel get history
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14234,7 +14234,7 @@ shown as `xxxxxx`. This applies to the table and to the `--json` output. To see 
   stderr, and a graphical `--theme` in a terminal without graphics exits with `2`.
 * `camel get history --json --mask` masks the secrets of the endpoints in the JSON too, as in the table.
 
-=== camel-jbang - camel get route, processor, metric and health
+=== Camel CLI - camel get route, processor, metric and health
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14249,7 +14249,7 @@ shown as `xxxxxx`. This applies to the table and to the `--json` output. To see 
   (`CamelExchangesTotal`).
 * `camel get health --level` other than `full` or `default` exits with `2` (it showed every check, as `full` does).
 
-=== camel-jbang - camel get, top and ps: not found, unreadable status, and the JSON of the listings
+=== Camel CLI - camel get, top and ps: not found, unreadable status, and the JSON of the listings
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14283,7 +14283,7 @@ The JSON of the listings (`--json`) changes, so that a script can use the values
   the state is `status` (it was `state` in `camel get circuit-breaker`). `camel get consumer` has `total` instead of
   `poll`. Every row of `camel get processor` has the `name` of its integration.
 
-=== camel-jbang - camel infra run --background waits for the service to start
+=== Camel CLI - camel infra run --background waits for the service to start
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14301,7 +14301,7 @@ could not start, such as with Docker down, was gone without a word. Now:
 The output of the service goes to `~/.camel/<pid>-run.log`, instead of a pipe that nobody read. `camel infra stop`
 removes it.
 
-=== camel-jbang - camel infra run artemis maps MQTT and AMQP only on request
+=== Camel CLI - camel infra run artemis maps MQTT and AMQP only on request
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -14313,7 +14313,7 @@ The `withFixedPort()` container of `camel-test-infra-artemis` maps the same port
 A service that does not start because a port it maps on the host is taken now fails with one line that names the port,
 and the infra service that has it, instead of the stack trace of the container runtime.
 
-=== camel-jbang - camel infra run names the connection details as properties
+=== Camel CLI - camel infra run names the connection details as properties
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14327,7 +14327,7 @@ ClickHouse, Neo4j, OpenSearch, Pinecone, Weaviate, OPA, OpenFGA and Apicurio Reg
 named as the options of their component, such as `serverUrl` of `camel-clickhouse`. A script that reads a `get...` key
 should read the key without `get`, or the Camel option.
 
-=== camel-jbang - camel init does not overwrite a file
+=== Camel CLI - camel init does not overwrite a file
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14336,7 +14336,7 @@ file before). Use `--force` to overwrite it. The same holds for the files `camel
 of which it writes none when one of them exists. When the template is picked in the terminal (`camel init` without a
 file), the command asks there whether to overwrite the file.
 
-=== camel-jbang - camel kubernetes volumes, --property and trait values
+=== Camel CLI - camel kubernetes volumes, --property and trait values
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14349,7 +14349,7 @@ file), the command asks there whether to overwrite the file.
 * A quoted trait value, and the value of `cronjob.schedule`, is one value also with a comma in it
   (`+cronjob.schedule=0 1,13 * * *+`): it was split into a list, which failed with exit code `70`.
 
-=== camel-jbang - camel log, trace, cmd receive, cmd send, transform message and cmd memory-leak
+=== Camel CLI - camel log, trace, cmd receive, cmd send, transform message and cmd memory-leak
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14369,7 +14369,7 @@ file), the command asks there whether to overwrite the file.
   (it said the recording started), and after a recording that its results can be queried (it said that no samples were
   captured).
 
-=== camel-jbang - camel overview and camel transform route
+=== Camel CLI - camel overview and camel transform route
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14378,7 +14378,7 @@ file), the command asks there whether to overwrite the file.
   nothing), and a route that cannot be read, such as invalid YAML, exits with `1` and the error of the parser (it failed
   with an internal error, `70`, and a stack trace).
 
-=== camel-jbang - camel plugin add selects the plugin release built for the CLI
+=== Camel CLI - camel plugin add selects the plugin release built for the CLI
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14394,7 +14394,7 @@ version, with a warning. When the CLI is newer than all the releases, or the rel
 `--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins
 registered before are not changed. See xref:camel-jbang-projects.adoc#_plugin_versions[Plugin versions].
 
-=== camel-jbang - camel run and camel export add the JDBC driver of debezium-mysql and debezium-db2
+=== Camel CLI - camel run and camel export add the JDBC driver of debezium-mysql and debezium-db2
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14406,7 +14406,7 @@ with that version, to the exported project (Camel Main, Spring Boot and Quarkus)
 `--dep`, `camel.jbang.dependencies` or in the project's POM, is used instead. Remove the driver from the exported
 project if its license does not suit you.
 
-=== camel-jbang - camel run exits with 1 when the integration fails to start
+=== Camel CLI - camel run exits with 1 when the integration fails to start
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14415,7 +14415,7 @@ with code `1` (fix the route) instead of `70` (internal error), and prints the e
 The stack trace is in the log of the integration, and is no longer printed a second time on stderr (add `--verbose`
 for it). Scripts that checked for `70` after a failed start should check for `1`.
 
-=== camel-jbang - camel run keeps the log of the previous run
+=== Camel CLI - camel run keeps the log of the previous run
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14425,7 +14425,7 @@ ends replaces both, and at most the last 10 MB of a log are kept. `camel log <na
 `kubectl logs --previous` in Kubernetes. The log of an integration that was killed is kept the same way, the next time a
 previous run is looked up. `camel dirty --clean` cleans these files too.
 
-=== camel-jbang - camel run loads one version of each library
+=== Camel CLI - camel run loads one version of each library
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14436,7 +14436,7 @@ with the `dependencyManagement` of a Maven project.
 Before, the other version was added as well. The classpath could then hold, for example, three versions of Netty, and a
 class came from whichever JAR was first. Use `--verbose` to see the JARs added for each dependency.
 
-=== camel-jbang - camel run of a folder without routes exits with 1
+=== Camel CLI - camel run of a folder without routes exits with 1
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14445,7 +14445,7 @@ class came from whichever JAR was first. Use `--verbose` to see the JARs added f
 integration reported Running, did nothing, and exited with `0`. In dev mode (`--dev`, `camel dev`) the run still waits
 for files to be added. The message names the `.yml` files of the folder, as the YAML DSL reads `.yaml` files only.
 
-=== camel-jbang - camel run options win over application.properties
+=== Camel CLI - camel run options win over application.properties
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14458,7 +14458,7 @@ the file won for most options: with `camel.main.tracing=false` in the file, `--t
 Maven settings options and the logging options. An
 option that is not given still takes its value from the file.
 
-=== camel-jbang - camel run stops when a dependency it was given cannot be downloaded
+=== Camel CLI - camel run stops when a dependency it was given cannot be downloaded
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14471,7 +14471,7 @@ they were. Other commands of the Camel CLI that fail to download a dependency al
 instead of exiting with 70 and printing the stack trace (use `--verbose` for the stack trace). `camel export` still
 writes the dependency to the exported project.
 
-=== camel-jbang - camel run uses MariaDB Connector/J 4
+=== Camel CLI - camel run uses MariaDB Connector/J 4
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -14493,7 +14493,7 @@ changes:
 See the https://github.com/mariadb-corporation/mariadb-connector-j/blob/main/CHANGELOG.md[MariaDB Connector/J changelog]
 for the other changes.
 
-=== camel-jbang - camel run uses the Microsoft SQL Server JDBC driver 13
+=== Camel CLI - camel run uses the Microsoft SQL Server JDBC driver 13
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14504,7 +14504,7 @@ JSON string.
 
 See the https://github.com/microsoft/mssql-jdbc/releases[mssql-jdbc release notes] for the other changes.
 
-=== camel-jbang - camel run: startup in the background, and input errors
+=== Camel CLI - camel run: startup in the background, and input errors
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14532,7 +14532,7 @@ See the https://github.com/microsoft/mssql-jdbc/releases[mssql-jdbc release note
   run. A directory or `--source-dir` with a `test` folder runs as before. The `camel_run` tool of the AI tools does the
   same: it starts nothing for Citrus tests only, and its answer lists the tests it skipped.
 
-=== camel-jbang - camel self-update updates the plugins
+=== Camel CLI - camel self-update updates the plugins
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14548,7 +14548,7 @@ changed. Use `camel self-update --skip-plugins` to leave the plugins as they are
 and older does not update the plugins: run `camel plugin update` once after updating. See
 xref:camel-jbang-projects.adoc#_updating_plugins[Updating plugins].
 
-=== camel-jbang - camel stop and camel restart wait for the integration
+=== Camel CLI - camel stop and camel restart wait for the integration
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14563,7 +14563,7 @@ xref:camel-jbang-projects.adoc#_updating_plugins[Updating plugins].
   integration that stops right away prints the end of its log and exits with `1`; one that is still starting after
   `--timeout` exits with `124` and is left running.
 
-=== camel-jbang - camel stop without a name
+=== Camel CLI - camel stop without a name
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14571,7 +14571,7 @@ xref:camel-jbang-projects.adoc#_updating_plugins[Updating plugins].
 lists them and exits with `2`. Use `camel stop --all` (or `+camel stop '*'+`) to stop them all, as `camel stop` did. A
 bare `camel stop`, such as of an AI agent, stopped the integrations of the user and of other agents too.
 
-=== camel-jbang - camel validate and camel overview report the same endpoints no route consumes
+=== Camel CLI - camel validate and camel overview report the same endpoints no route consumes
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14589,7 +14589,7 @@ that a route sends to and no route consumes, so they report the same endpoints o
 
 So `camel validate` can report an endpoint it did not report before.
 
-=== camel-jbang - camel validate exits with 66 for a missing file or nothing to validate
+=== Camel CLI - camel validate exits with 66 for a missing file or nothing to validate
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14598,7 +14598,7 @@ So `camel validate` can report an endpoint it did not report before.
 `camel validate normalize` given no file they can handle (such as `notes.txt`) now exit with code `66`; before, they
 reported success with code `0`.
 
-=== camel-jbang - camel validate normalize writes one file per input file to an output directory
+=== Camel CLI - camel validate normalize writes one file per input file to an output directory
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14618,7 +14618,7 @@ With `--output=<file>` or without `--output`, the routes are still merged, and t
 the standard error, when the top-level `onException` of one file applies to the routes of the other files
 in the merged output.
 
-=== camel-jbang - camel validate properties reports a key of a group Camel does not have
+=== Camel CLI - camel validate properties reports a key of a group Camel does not have
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14629,7 +14629,7 @@ Camel does not have when a Camel key is near it, such as `camel.tracing.enabled`
 ignores such a key without a warning, so the line had no effect. A file with one, which passed before, now fails the
 check.
 
-=== camel-jbang - camel version list
+=== Camel CLI - camel version list
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14638,7 +14638,7 @@ check.
   `yyyy-MM-dd` format (such as `2025-01-31`), exit with `2`: the first showed the dates unformatted, and the others were
   ignored.
 
-=== camel-jbang - dependencies are resolved with the breadth-first collector of Maven Resolver
+=== Camel CLI - dependencies are resolved with the breadth-first collector of Maven Resolver
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14648,7 +14648,7 @@ instead of the depth-first one Maven uses by default. It resolves the same depen
 components downloads them about a third faster. Set the `aether.dependencyCollector.impl=df` system property to go back.
 The dependencies given with `--dep` or `camel.jbang.dependencies` are now resolved together, as one dependency graph.
 
-=== camel-jbang - exit codes and errors of more commands
+=== Camel CLI - exit codes and errors of more commands
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14671,7 +14671,7 @@ The dependencies given with `--dep` or `camel.jbang.dependencies` are now resolv
   `--verbose`), and exits with `124` when the pod is not running after 10 minutes.
 * `--jvm-args` keeps a quoted value with spaces as one argument.
 
-=== camel-jbang - exit codes of config set, dependency list, jolokia and cmd memory-leak
+=== Camel CLI - exit codes of config set, dependency list, jolokia and cmd memory-leak
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14690,7 +14690,7 @@ The dependencies given with `--dep` or `camel.jbang.dependencies` are now resolv
   of the CLI (`3.27.3.1` came after `3.27.4`), and a `-SNAPSHOT` always comes before its release, as in Maven
   (`4.24.10-SNAPSHOT` came after `4.24.10`).
 
-=== camel-jbang - exit codes, and errors on stderr
+=== Camel CLI - exit codes, and errors on stderr
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14746,7 +14746,7 @@ as JSON. If a script reads the error text of a command from stdout, read stderr 
 not installed, after `camel` and `camel --help` (no longer after the help of a command, such as `camel run --help`),
 is printed on stderr, and only in an interactive terminal.
 
-=== camel-jbang - export to Quarkus keeps the names in `+quarkus.*+` keys
+=== Camel CLI - export to Quarkus keeps the names in `+quarkus.*+` keys
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14765,7 +14765,7 @@ A name in camel case that starts with a lower-case letter, such as the datasourc
 looks like an option name and is written in dash case as a whole, underscores included (`my-orders`,
 `my-data-source`). Quote it to keep it: `quarkus.datasource."myOrders".db-kind`.
 
-=== camel-jbang - finding integrations by name or PID
+=== Camel CLI - finding integrations by name or PID
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14778,7 +14778,7 @@ All commands find running integrations the same way:
 * The `--timeout` of `camel cmd send`, `camel cmd receive`, `camel eval expression`, `camel transform message` and the
   `camel semantic` commands also takes a duration such as `30s` (a number is still millis).
 
-=== camel-jbang - JSON output
+=== Camel CLI - JSON output
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14810,7 +14810,7 @@ New `--json` options: `camel doctor` (the status `OK`, `WARN` or `FAIL` of each 
 `camel_validate_source` answers), `camel doc` (the documentation the MCP tool `camel_catalog_doc` gives),
 `camel config get`, `camel config list`, `camel plugin get` and `camel plugin list`.
 
-=== camel-jbang - no command waits for a terminal that is not there
+=== Camel CLI - no command waits for a terminal that is not there
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14851,7 +14851,7 @@ NOTE: The annotation default (`appliesTo = {}`) is not equivalent to `appliesTo:
 An unset annotation value means no filtering (backward compatible — the plugin is loaded for `run` and `export`),
 whereas an explicit empty list in the config restricts the plugin to its own command only.
 
-=== camel-jbang - processes started by the CLI stop with it
+=== Camel CLI - processes started by the CLI stop with it
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14861,7 +14861,7 @@ whereas an explicit empty list in the config restricts the plugin to its own com
 * A plugin that cannot be loaded ends the command with exit code `1` and the error, as before, but no longer exits the
   JVM while the plugins load, which ended a program that embeds the CLI.
 
-=== camel-jbang - route-diagram, route-structure and route-topology read Java sources without compiling them
+=== Camel CLI - route-diagram, route-structure and route-topology read Java sources without compiling them
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14872,7 +14872,7 @@ cannot work out, such as a lambda or a processor, is shown as a placeholder, and
 listed (with `--json`, as an `unread` array in the JSON). Use the new `--compile` option to compile the sources and
 load their routes as before.
 
-=== camel-jbang - runtime catalogs use the selected Camel version
+=== Camel CLI - runtime catalogs use the selected Camel version
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14893,7 +14893,7 @@ catalog version for Camel core dependencies in the generated project. For exampl
 uses Camel 4.8.0 instead of the running CLI's version when that catalog is available. Set `--camel-version` explicitly
 to retain a different core dependency version.
 
-=== camel-jbang - the AI file tools stay inside the project directory, also through a symbolic link
+=== Camel CLI - the AI file tools stay inside the project directory, also through a symbolic link
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14904,7 +14904,7 @@ refused for reading and for writing, where it used to be read or written. Name t
 its real directory instead. An absolute `file` inside the project directory is now accepted, as the same file named
 relative to it.
 
-=== camel-jbang - the AI tools report failures as errors
+=== Camel CLI - the AI tools report failures as errors
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14920,7 +14920,7 @@ relative to it.
   answered at once), and `camel_control stop-routes` and `start-routes` answer with what was done instead of the
   answer of the integration.
 
-=== camel-jbang - the AI tools wait for Camel to start, and read the log of the previous run
+=== Camel CLI - the AI tools wait for Camel to start, and read the log of the previous run
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14932,7 +14932,7 @@ relative to it.
   `camel log --previous`), and its message says how that run ended. `previous=true` asks for that log also when the
   integration runs again. `camel_get_errors` of an integration that is not running says how its previous run ended.
 
-=== camel-jbang - the AI write and edit tools repair YAML shapes that have one reading
+=== Camel CLI - the AI write and edit tools repair YAML shapes that have one reading
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -14956,7 +14956,7 @@ edits was written, also not the ones before it that matched.
 `reloadNote` first in the answer. The note of `camel_get_errors` on errors from before the last reload is now the first
 key of its answer, and says how many exchanges failed since.
 
-=== camel-jbang - the Camel CLI runs Camel 4 only
+=== Camel CLI - runs Camel 4 only
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -14965,7 +14965,7 @@ Camel 4.0 or newer and exit with code `2` (usage). Before, the run went on with 
 does not know the options of the current CLI, and Camel 3 is no longer maintained. A Camel 3 version stored earlier
 with `camel version set` is refused by `camel run` as well: set a Camel 4 version, or use `camel version set --reset`.
 
-=== camel-jbang - the Camel CLI uses aesh instead of picocli
+=== Camel CLI - uses aesh instead of picocli
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -14992,7 +14992,7 @@ built for Camel 4.24:
 * A test sets the options of a command with `CommandLineTestHelper.parse(command, args...)` (in the test jar of
   `camel-jbang-core`) instead of `CommandLine.populateCommand`.
 
-=== camel-jbang - the console output of an integration that the AI tools start
+=== Camel CLI - the console output of an integration that the AI tools start
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -15002,7 +15002,7 @@ built for Camel 4.24:
 integration that still runs when the server exits keeps the file while it runs: `camel stop` removes it, and
 `camel dirty --clean` once the integration has ended.
 
-=== camel-jbang - the default name of a run of a whole directory
+=== Camel CLI - the default name of a run of a whole directory
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -15012,7 +15012,7 @@ with another name, and `.` is the working directory. Before, the name was the on
 the file system lists them, which could be any file, such as a Java class that a route uses. `--name`, and
 `camel.main.name` in application.properties, still win.
 
-=== camel-jbang - the errors of a streamed answer of an LLM
+=== Camel CLI - the errors of a streamed answer of an LLM
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -15022,7 +15022,7 @@ the file system lists them, which could be any file, such as a Java class that a
 * `camel ask` with an OpenAI-compatible server that gives the arguments of a tool call as a JSON object, instead of JSON
   text, calls the tool with these arguments (it called it without arguments).
 
-=== camel-jbang - the export to Quarkus keeps camel-quarkus-microprofile-health
+=== Camel CLI - the export to Quarkus keeps camel-quarkus-microprofile-health
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -15037,7 +15037,7 @@ A project that lists the dependency but does not want the health extension in th
 Without the dependency nothing changes: the health extension then only comes with `--observe` (which
 `camel kubernetes export` always sets), as part of `camel-quarkus-observability-services`.
 
-=== camel-jbang - the options of camel update and catalog --filter
+=== Camel CLI - the options of camel update and catalog --filter
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -15048,7 +15048,7 @@ Without the dependency nothing changes: the health extension then only comes wit
 * `--filter` of the `camel catalog` commands matches a part of the name, as it does for the description:
   `--filter=aws2` lists the `+aws2-*+` components (it listed nothing, as only a whole name matched).
 
-=== camel-jbang - the Quarkus Platform is looked up only for the Quarkus runtime
+=== Camel CLI - the Quarkus Platform is looked up only for the Quarkus runtime
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -15080,7 +15080,7 @@ of the run, which can be another one than the platform of the export, for exampl
 an earlier `camel run`. An `io.quarkus` dependency that is given with its version (`--dep` or
 `camel.jbang.dependencies`) keeps that version. Nothing else changes for the Quarkus runtime.
 
-=== camel-jbang - the route-parser plugin is removed
+=== Camel CLI - the route-parser plugin is removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -15089,7 +15089,7 @@ The `route-parser` plugin (`camel route-parser`) and its `camel-jbang-plugin-rou
 without compiling it, and of YAML and XML sources too. If you installed the plugin, remove it with
 `camel plugin delete route-parser`.
 
-=== camel-jbang - the runtime tools of camel ask and the MCP servers
+=== Camel CLI - the runtime tools of camel ask and the MCP servers
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -15110,7 +15110,7 @@ integration share, are deprecated. A plugin command sends an action with `Action
 a file of its own, so that two clients cannot overwrite each other's action or answer, and uses the shared files only
 for an integration before Camel 4.21. `camel debug` sends its commands this way too.
 
-=== camel-jbang - where the CLI writes its log files
+=== Camel CLI - where the CLI writes its log files
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -15286,7 +15286,7 @@ file, including those of a route builder created inside a test, so `validate` ca
 not see before. An endpoint uri that is only a method call, such as `from(inboxQueue())`, is not validated (it was
 validated as a property placeholder without a component before); with `logUnparseable=true` it is logged.
 
-=== camel-report-maven-plugin:validate / configuration-validate
+=== camel-report-maven-plugin, camel-jbang-mcp - all camel.* groups of camel-main are validated
 
 [.upgrade-impact-breaking]#Breaking#
 
