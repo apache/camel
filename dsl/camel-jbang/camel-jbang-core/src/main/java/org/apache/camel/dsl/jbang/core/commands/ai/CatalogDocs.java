@@ -452,7 +452,19 @@ public final class CatalogDocs {
                 String adoc = docName != null ? catalog.asciiDoc(docName + "-component") : null;
                 List<JsonObject> pages = componentDocPages(docName, adoc);
                 List<Section> sections = docSections(adoc);
-                ComponentAnswer how = new ComponentAnswer(catalog, lowerFilter, limit, sections);
+                // the sections of the sub-pages too (kafka-security, kafka-commits), each with its sub-page: a big
+                // page split into sub-pages keeps its sections (CAMEL-28900)
+                Map<Section, String> subSections = subPageSections(catalog, docName, pages);
+                List<Section> all = new ArrayList<>(sections);
+                all.addAll(subSections.keySet());
+                // the component answer lists the sections of its page, and those of the sub-pages that match the
+                // filter, so a filter such as commit still finds the sections of kafka-commits
+                List<Section> listed = new ArrayList<>(sections);
+                if (lowerFilter != null) {
+                    subSections.keySet().stream().filter(s -> containsTerm(s.own().toLowerCase(Locale.ROOT), lowerFilter))
+                            .forEach(listed::add);
+                }
+                ComponentAnswer how = new ComponentAnswer(catalog, lowerFilter, limit, listed);
                 if (page != null && !page.isEmpty()) {
                     // a sub-page the component page links to, such as how to write a custom Kamelet
                     String sub = pages.stream().anyMatch(p -> page.equals(p.getString("page")))
@@ -460,8 +472,8 @@ public final class CatalogDocs {
                     if (sub != null) {
                         return componentDoc(cm, how, OptionScope.NONE, false, sub, null, pages);
                     }
-                    // else a section of the page, by its title (CAMEL-25541)
-                    Section section = findSection(sections, page);
+                    // else a section of the page or of a sub-page, by its title (CAMEL-25541)
+                    Section section = findSection(all, page);
                     if (section == null && "citrus".equals(cm.getScheme()) && CitrusTestDocs.isAction(docPage)) {
                         // an action of a Citrus test (http:sendRequest), which the component page does not have
                         return CitrusTestDocs.doc(docPage, scope == OptionScope.ALL);
@@ -469,11 +481,14 @@ public final class CatalogDocs {
                     if (section == null) {
                         JsonObject err = error("No doc page or section '" + page + "' for component " + name);
                         err.put("docPages", new JsonArray(pages));
-                        err.put("sections", sectionTitles(sections, lowerFilter));
+                        err.put("sections", sectionTitles(all, lowerFilter));
                         return err;
                     }
                     JsonObject answer = componentDoc(cm, how, OptionScope.NONE, false, section.text(), null, List.of());
                     answer.put("section", section.title());
+                    if (subSections.containsKey(section)) {
+                        answer.put("page", subSections.get(section));
+                    }
                     answer.remove("sections");
                     answer.remove("sectionsHint");
                     answer.remove("moreSections");
@@ -3413,6 +3428,21 @@ public final class CatalogDocs {
             }
         }
         return pages;
+    }
+
+    /**
+     * The sections of the sub-pages of a component page, in the order of the pages, each with the name of its sub-page
+     * as docPage takes it (security for kafka-security).
+     */
+    static Map<Section, String> subPageSections(CamelCatalog catalog, String docName, List<JsonObject> pages) {
+        Map<Section, String> answer = new LinkedHashMap<>();
+        for (JsonObject p : pages) {
+            String sub = p.getString("page");
+            for (Section s : docSections(catalog.asciiDoc(docName + "-" + sub))) {
+                answer.putIfAbsent(s, sub);
+            }
+        }
+        return answer;
     }
 
     private static JsonObject dataFormatDoc(
