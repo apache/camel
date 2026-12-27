@@ -498,10 +498,12 @@ public class GoogleVertexAIProducer extends DefaultProducer {
         String requestJson = buildRawPredictRequestBody(exchange, config);
 
         // Add stream: true for Anthropic
-        if ("anthropic".equals(publisher) && !requestJson.contains("\"stream\"")) {
+        if ("anthropic".equals(publisher)) {
             Map<String, Object> jsonMap = OBJECT_MAPPER.readValue(requestJson, Map.class);
-            jsonMap.put("stream", true);
-            requestJson = OBJECT_MAPPER.writeValueAsString(jsonMap);
+            if (!jsonMap.containsKey("stream")) {
+                jsonMap.put("stream", true);
+                requestJson = OBJECT_MAPPER.writeValueAsString(jsonMap);
+            }
         }
 
         LOG.debug("Request body: {}", requestJson);
@@ -579,10 +581,12 @@ public class GoogleVertexAIProducer extends DefaultProducer {
         // If body is already a JSON string, use it as-is (but add anthropic_version if needed)
         if (bodyStr.trim().startsWith("{")) {
             // It's JSON - add anthropic_version if Anthropic publisher and not already present
-            if ("anthropic".equals(publisher) && !bodyStr.contains("anthropic_version")) {
+            if ("anthropic".equals(publisher)) {
                 Map<String, Object> jsonMap = OBJECT_MAPPER.readValue(bodyStr, Map.class);
-                jsonMap.put("anthropic_version", anthropicVersion);
-                return OBJECT_MAPPER.writeValueAsString(jsonMap);
+                if (!jsonMap.containsKey("anthropic_version")) {
+                    jsonMap.put("anthropic_version", anthropicVersion);
+                    return OBJECT_MAPPER.writeValueAsString(jsonMap);
+                }
             }
             return bodyStr;
         } else {
@@ -630,11 +634,14 @@ public class GoogleVertexAIProducer extends DefaultProducer {
             request.put("instances", new Object[] {
                     Map.of("prompt", prompt)
             });
-            request.put("parameters", Map.of(
-                    "maxOutputTokens", config.getMaxOutputTokens(),
-                    "temperature", config.getTemperature(),
-                    "topP", config.getTopP(),
-                    "topK", config.getTopK()));
+            Map<String, Object> parameters = new HashMap<>();
+            parameters.put("maxOutputTokens", config.getMaxOutputTokens());
+            parameters.put("temperature", config.getTemperature());
+            parameters.put("topK", config.getTopK());
+            if (config.getTopP() != null) {
+                parameters.put("topP", config.getTopP());
+            }
+            request.put("parameters", parameters);
         } else if ("mistralai".equals(publisher)) {
             // Mistral format
             request.put("messages", new Object[] {

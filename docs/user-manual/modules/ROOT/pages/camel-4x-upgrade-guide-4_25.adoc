@@ -3005,6 +3005,20 @@ Objects uploaded by the producer no longer carry a custom `Content-Length` metad
 `CamelGoogleCloudStorageContentLength` header is no longer used on upload. Use the size of the object instead (the
 consumer and the `getObject` operation set it in the `CamelGoogleCloudStorageContentLength` header).
 
+=== camel-google-vertexai - topP has no default value
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `topP` option no longer defaults to `0.95`. When it is not set, the request has no top-P, and the model uses its
+own default: the generate operations send no `topP` in the `GenerateContentConfig`, and the request that `rawPredict`
+and `streamRawPredict` build from a plain text prompt has no `top_p` (publisher `anthropic`) or `topP` (publisher
+`meta`). The newer Claude models reject a request that sets both `temperature` and `top_p`, which every prompt for
+publisher `anthropic` did before. To keep the old value, set `topP=0.95`.
+
+For publisher `anthropic`, a JSON request without an `anthropic_version` field now gets the `anthropicVersion`, and
+`streamRawPredict` adds `"stream": true` to a request without a `stream` field, also when the words occur elsewhere in
+the request, such as in the prompt. Before, any occurrence of the text in the request skipped the field.
+
 === camel-google-vision - an unknown operation fails at startup
 
 [.upgrade-impact-behavior]#Behavior change#
