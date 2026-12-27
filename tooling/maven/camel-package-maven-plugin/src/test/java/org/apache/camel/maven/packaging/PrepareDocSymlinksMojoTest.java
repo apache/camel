@@ -159,6 +159,63 @@ class PrepareDocSymlinksMojoTest {
         assertThat(entries).containsExactly(a1, a2, b1);
     }
 
+    // ----- pages below a component or language (CAMEL-28889) ---------------------------------------------------------
+
+    @Test
+    void findOwner_isThePageInTheSameFolderWithTheLongestName(@TempDir Path dir) throws Exception {
+        Path bedrock = Files.createFile(dir.resolve("aws-bedrock-component.adoc"));
+        Path agent = Files.createFile(dir.resolve("aws-bedrock-agent-component.adoc"));
+        Path simple = Files.createFile(dir.resolve("simple-language.adoc"));
+
+        assertThat(PrepareDocSymlinksMojo.findOwner(dir.resolve("aws-bedrock-models.adoc"))).isEqualTo(bedrock);
+        assertThat(PrepareDocSymlinksMojo.findOwner(dir.resolve("aws-bedrock-agent-examples.adoc"))).isEqualTo(agent);
+        assertThat(PrepareDocSymlinksMojo.findOwner(dir.resolve("simple-functions.adoc"))).isEqualTo(simple);
+    }
+
+    @Test
+    void findOwner_isNullForAPageOfItsOwn(@TempDir Path dir) throws Exception {
+        Path bedrock = Files.createFile(dir.resolve("aws-bedrock-component.adoc"));
+        Path agent = Files.createFile(dir.resolve("aws-bedrock-agent-component.adoc"));
+
+        assertThat(PrepareDocSymlinksMojo.findOwner(bedrock)).isNull();
+        assertThat(PrepareDocSymlinksMojo.findOwner(agent)).as("a component is not below another component").isNull();
+        assertThat(PrepareDocSymlinksMojo.findOwner(dir.resolve("aws-bedrock-summary.adoc"))).isNull();
+        assertThat(PrepareDocSymlinksMojo.findOwner(dir.resolve("aws-bedrocks.adoc"))).as("only whole words").isNull();
+        assertThat(PrepareDocSymlinksMojo.findOwner(dir.resolve("jta.adoc"))).isNull();
+    }
+
+    @Test
+    void subPageLines_areSortedBelowTheOwnerWithAShortTitle(@TempDir Path dir) throws Exception {
+        List<PrepareDocSymlinksMojo.SubPage> pages = List.of(
+                subPage(dir, "others", "kafka-transactions.adoc", "Kafka - Transactions"),
+                subPage(dir, "others", "kafka-commits.adoc", "Kafka - Commits and Idempotency"),
+                subPage(dir, "ROOT", "kafka-tuning.adoc", "Tuning Kafka"));
+
+        assertThat(PrepareDocSymlinksMojo.subPageLines("ROOT", "Kafka", "** ", pages)).containsExactly(
+                "*** xref:others:kafka-commits.adoc[Commits and Idempotency]",
+                "*** xref:others:kafka-transactions.adoc[Transactions]",
+                "*** xref:kafka-tuning.adoc[Tuning Kafka]");
+        assertThat(PrepareDocSymlinksMojo.subPageLines("ROOT", "Kafka", "*** ", pages))
+                .allMatch(line -> line.startsWith("**** xref:"));
+    }
+
+    @Test
+    void subPageLines_shortenTheTitleOnlyAfterTheNameOfTheOwner(@TempDir Path dir) throws Exception {
+        List<PrepareDocSymlinksMojo.SubPage> pages = List.of(
+                subPage(dir, "ROOT", "aws2-s3-streaming.adoc", "AWS S3 - Streaming Upload"),
+                subPage(dir, "ROOT", "aws2-s3-other.adoc", "AWS S - Other"));
+
+        assertThat(PrepareDocSymlinksMojo.subPageLines("ROOT", "AWS S3 Storage Service", "** ", pages)).containsExactly(
+                "*** xref:aws2-s3-other.adoc[AWS S - Other]",
+                "*** xref:aws2-s3-streaming.adoc[Streaming Upload]");
+    }
+
+    private static PrepareDocSymlinksMojo.SubPage subPage(Path dir, String module, String name, String title)
+            throws Exception {
+        return new PrepareDocSymlinksMojo.SubPage(
+                module, name, Files.writeString(dir.resolve(name), "= " + title + "\n"));
+    }
+
     // ----- disambiguate (CAMEL-23531) -------------------------------------------------------------------------------
 
     @Test
