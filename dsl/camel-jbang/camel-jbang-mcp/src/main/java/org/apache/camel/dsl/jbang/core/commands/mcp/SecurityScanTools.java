@@ -86,7 +86,7 @@ public class SecurityScanTools {
                         + "and other violations from the Camel security model. "
                         + "Returns findings with severity, line number, and remediation guidance. "
                         + "With includeContext=true also returns the security-sensitive components of the route "
-                        + "(risk level and considerations) and the published CVE advisories that affect any "
+                        + "(risk level, unrated without specific advice, and considerations) and the published CVE advisories that affect any "
                         + "component of the route at the given Camel version (advisoriesNote says which version was checked; "
                         + "advisory data from https://camel.apache.org/security/ shipped with the Camel catalog).")
     public SecurityScanResult camel_security_scan(
@@ -135,8 +135,8 @@ public class SecurityScanTools {
                     CamelCatalog catalog = catalogService.loadCatalog(runtime, camelVersion, platformBom);
 
                     List<String> componentNames = RouteComponents.of(route, format, catalog);
-                    securityComponents = securityComponents(catalog, securityData.getSecuritySensitiveComponents().stream()
-                            .filter(componentNames::contains)
+                    securityComponents = securityComponents(catalog, componentNames.stream()
+                            .filter(name -> securityData.isSecuritySensitive(catalog, name))
                             .toList());
 
                     // a version that is not a number matches no affected range, which would look like no advisories

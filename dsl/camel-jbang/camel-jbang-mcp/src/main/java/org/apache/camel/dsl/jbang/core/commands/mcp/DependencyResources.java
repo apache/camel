@@ -43,13 +43,14 @@ public class DependencyResources {
     DependencyData dependencyData;
 
     /**
-     * Core transitive artifacts that do not need explicit declaration in pom.xml.
+     * Core transitive artifacts that do not need explicit declaration in a pom.xml with camel-core.
      */
     @Resource(uri = "camel://dependency/core-transitive-artifacts",
               name = "camel_dependency_core_transitive_artifacts",
               title = "Camel Core Transitive Artifacts",
               description = "Set of Maven artifact IDs that are transitive dependencies of camel-core "
-                            + "and do not need to be declared explicitly in a project's pom.xml. "
+                            + "and do not need to be declared explicitly in a pom.xml that declares camel-core "
+                            + "(or camel-spring-boot-starter, for the components). "
                             + "Includes core modules (camel-core, camel-api, camel-support, etc.) "
                             + "and built-in components (camel-direct, camel-seda, camel-log, camel-timer, etc.).",
               mimeType = "application/json")
@@ -68,7 +69,10 @@ public class DependencyResources {
         result.put("totalCount", artifacts.size());
         result.put("description",
                 "These artifacts are included transitively via camel-core and do not need explicit "
-                                  + "<dependency> declarations. Adding them explicitly is harmless but unnecessary.");
+                                  + "<dependency> declarations in a project that declares camel-core. "
+                                  + "camel-spring-boot-starter brings the components too. camel-main, "
+                                  + "camel-core-engine, the other starters and Camel Quarkus do not bring them all: declare "
+                                  + "the components (camel-direct, camel-timer, ...) there.");
 
         return new TextResourceContents(
                 "camel://dependency/core-transitive-artifacts", result.toJson(),

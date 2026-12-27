@@ -50,10 +50,10 @@ public class TestInfraResources {
     @Resource(uri = "camel://testing/infra-services",
               name = "camel_testing_infra_services",
               title = "Camel Test Infrastructure Services",
-              description = "Registry of all available Camel Testcontainers-based test infrastructure services "
+              description = "Registry of the Camel test infrastructure services (most of them Testcontainers-based) "
                             + "including Kafka, Artemis (JMS), MongoDB, PostgreSQL, Redis, RabbitMQ, FTP, and more. "
-                            + "Each service lists its supported component schemes, service/factory classes, "
-                            + "and Maven artifact ID.",
+                            + "Each service lists its supported component schemes, service class, factory class (if any), "
+                            + "the expression that creates it with its imports, and Maven artifact ID.",
               mimeType = "application/json")
     public TextResourceContents infraServices() {
         JsonObject result = new JsonObject();
@@ -70,10 +70,7 @@ public class TestInfraResources {
         for (Map.Entry<TestInfraData.TestInfraInfo, List<String>> entry : serviceToSchemes.entrySet()) {
             TestInfraData.TestInfraInfo info = entry.getKey();
             JsonObject serviceJson = new JsonObject();
-            serviceJson.put("serviceClass", info.serviceClass());
-            serviceJson.put("factoryClass", info.factoryClass());
-            serviceJson.put("artifactId", info.artifactId());
-            serviceJson.put("package", info.packageName());
+            putService(serviceJson, info);
 
             JsonArray schemesJson = new JsonArray();
             for (String scheme : entry.getValue()) {
@@ -98,8 +95,8 @@ public class TestInfraResources {
                       name = "camel_testing_infra_service_detail",
                       title = "Test Infrastructure Service Detail",
                       description = "Test infrastructure detail for a specific Camel component scheme including "
-                                    + "the Testcontainers service class, factory class, Maven artifact ID, "
-                                    + "and a usage snippet with @RegisterExtension.",
+                                    + "the service class, factory class (if any), Maven artifact ID, "
+                                    + "and a usage snippet with @RegisterExtension and its imports.",
                       mimeType = "application/json")
     public TextResourceContents infraServiceDetail(
             @ResourceTemplateArg(name = "scheme") String scheme) {
@@ -119,16 +116,11 @@ public class TestInfraResources {
         JsonObject result = new JsonObject();
         result.put("scheme", scheme);
         result.put("found", true);
-        result.put("serviceClass", info.serviceClass());
-        result.put("factoryClass", info.factoryClass());
-        result.put("artifactId", info.artifactId());
-        result.put("package", info.packageName());
+        putService(result, info);
 
         // Usage snippet
-        String fieldName = Character.toLowerCase(info.serviceClass().charAt(0)) + info.serviceClass().substring(1);
         String snippet = "@RegisterExtension\n"
-                         + "static " + info.serviceClass() + " " + fieldName
-                         + " = " + info.factoryClass() + ".createService();";
+                         + "static " + info.serviceClass() + " service = " + info.creation() + ";";
         result.put("usageSnippet", snippet);
 
         // Maven dependency
@@ -140,5 +132,18 @@ public class TestInfraResources {
                                       + "</dependency>");
 
         return new TextResourceContents(uri, result.toJson(), "application/json");
+    }
+
+    private static void putService(JsonObject json, TestInfraData.TestInfraInfo info) {
+        json.put("serviceClass", info.serviceClass());
+        if (info.factoryClass() != null) {
+            json.put("factoryClass", info.factoryClass());
+        }
+        json.put("creation", info.creation());
+        JsonArray imports = new JsonArray();
+        imports.addAll(info.imports());
+        json.put("imports", imports);
+        json.put("artifactId", info.artifactId());
+        json.put("package", info.packageName());
     }
 }

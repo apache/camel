@@ -16,6 +16,24 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.xpath.XPathConstants;
+import javax.xml.xpath.XPathFactory;
+
+import org.w3c.dom.NodeList;
+
 import io.quarkiverse.mcp.server.TextResourceContents;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -81,6 +99,45 @@ class DependencyResourcesTest {
 
         DependencyData data = new DependencyData();
         assertThat(result.getInteger("totalCount")).isEqualTo(data.getCoreTransitiveArtifacts().size());
+    }
+
+    // the list is what a project gets with camel-core, so it follows the poms
+    @Test
+    void coreTransitiveArtifactsAreTheDependenciesOfCamelCore() throws Exception {
+        Map<String, Path> poms = new HashMap<>();
+        for (String dir : List.of("core", "components", "tooling")) {
+            try (Stream<Path> modules = Files.list(Path.of("../../..", dir))) {
+                modules.map(m -> m.resolve("pom.xml")).filter(Files::exists)
+                        .forEach(p -> poms.put(p.getParent().getFileName().toString(), p));
+            }
+        }
+
+        Set<String> expected = new TreeSet<>();
+        Deque<String> todo = new ArrayDeque<>(List.of("camel-core"));
+        while (!todo.isEmpty()) {
+            String artifact = todo.pop();
+            if (expected.add(artifact)) {
+                assertThat(poms).containsKey(artifact);
+                todo.addAll(compileDependencies(poms.get(artifact)));
+            }
+        }
+
+        assertThat(new DependencyData().getCoreTransitiveArtifacts())
+                .as("the list in DependencyData follows the poms").containsExactlyInAnyOrderElementsOf(expected);
+    }
+
+    /** The Camel dependencies written in the pom itself: these poms have no inherited, managed or profile ones. */
+    static List<String> compileDependencies(Path pom) throws Exception {
+        NodeList nodes = (NodeList) XPathFactory.newInstance().newXPath().evaluate(
+                "/project/dependencies/dependency[groupId='org.apache.camel' or groupId='${project.groupId}']"
+                                                                                   + "[not(scope) or scope='compile' or scope='runtime']"
+                                                                                   + "[not(optional='true')][not(type='test-jar')]/artifactId",
+                DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(pom.toFile()), XPathConstants.NODESET);
+        List<String> answer = new ArrayList<>();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            answer.add(nodes.item(i).getTextContent().trim());
+        }
+        return answer;
     }
 
     // ---- BOM template for known runtimes ----

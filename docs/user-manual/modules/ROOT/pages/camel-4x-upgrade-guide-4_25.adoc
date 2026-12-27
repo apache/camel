@@ -6618,6 +6618,32 @@ In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelIn
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
 
+=== camel-jbang-mcp - camel_dependency_check reports missing core components
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `camel_dependency_check` tool of the Camel CLI MCP server now reports a core component that the routes use, such as
+`camel-direct` or `camel-timer`, as a missing dependency when the `pom.xml` declares neither the component itself, nor
+`camel-core` or `camel-spring-boot-starter`. Before, it never reported them, although `camel-main`, the other Spring Boot
+starters and Camel Quarkus do not bring them all. Only the declared dependencies are read: a project that gets such a
+component through another dependency, such as `camel-kamelet-main`, may see a suggestion that it does not need.
+
+The reference data of the server changed too:
+
+* `camel_security_scan` with `includeContext=true`, `camel://security/components` and
+  `camel://security/component/\{name}` now treat every component with a secret or insecure option in the catalog as
+  security-sensitive. Such a component without specific advice has the risk level `unrated`. The components resource
+  lists it by name in the new `otherComponents`, and counts it in `totalComponents`.
+* The names in the `camel://security` resources that are not component schemes are gone: use `cql`, `spring-redis`,
+  `spring-rabbitmq`, `aws-secrets-manager` and `vertx-websocket` for `cassandraql`, `redis`, `rabbitmq`,
+  `aws2-secrets-manager` and `websocket`. `ldaps` is part of `ldap`.
+* The `camel://testing/infra-services` and `camel://testing/infra-service/\{scheme}` resources know more component
+  schemes. `spring-rabbitmq` replaces `rabbitmq`, and `elasticsearch-rest-client` replaces `elasticsearch-rest`. The usage
+  snippets of the JMS and FTP schemes called a factory method that does not exist. They now compile, and `sftp` and
+  `ftps` get a server of their own protocol. The new `creation` and `imports` have the expression that creates the
+  service and the types it needs. `factoryClass` is absent for a service that is created with its constructor (`sftp` and
+  `mina-sftp`), and several entries of the list can have the same `serviceClass`.
+
 === camel-jbang-mcp - camel_write_file is marked destructive
 
 The `camel_write_file` tool of the Camel CLI MCP server replaces a whole file, and is now marked destructive

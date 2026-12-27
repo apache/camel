@@ -132,6 +132,22 @@ class SecurityScanToolsAdvisoryTest {
                 .doesNotContain("bean");
     }
 
+    @Test
+    void componentsWithASecretOptionAreInTheContext() {
+        SecurityScanTools.SecurityScanResult result = scanTools(stubService()).camel_security_scan("""
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to: salesforce:createSObject
+                        - to: file:out
+                """, "yaml", true, null, null, null);
+
+        // salesforce is known by its options in the catalog, file by its advice
+        assertThat(result.securitySensitiveComponents()).extracting(SecurityScanTools.SecurityComponent::name)
+                .containsExactlyInAnyOrder("salesforce", "file");
+    }
+
     private static AdvisoryService affects4100() {
         return stubService(AdvisoryServiceTest.advisory("CVE-2025-27636", "MEDIUM",
                 "Apache Camel 4.10.0 before 4.10.2.", "camel-kafka"));

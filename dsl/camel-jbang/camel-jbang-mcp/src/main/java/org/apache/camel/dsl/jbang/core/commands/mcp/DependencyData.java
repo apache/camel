@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
@@ -31,7 +32,9 @@ import jakarta.enterprise.context.ApplicationScoped;
 public class DependencyData {
 
     /**
-     * Artifacts that are transitive dependencies of camel-core and do not need to be declared explicitly.
+     * Artifacts that are transitive dependencies of camel-core and do not need to be declared explicitly in a project
+     * that declares camel-core. The other core artifacts, such as camel-main and camel-core-engine, do not bring the
+     * components in this list.
      */
     private static final Set<String> CAMEL_CORE_TRANSITIVE_ARTIFACTS = Set.of(
             "camel-core", "camel-core-model", "camel-core-engine", "camel-core-processor",
@@ -43,7 +46,15 @@ public class DependencyData {
             "camel-timer", "camel-validator", "camel-xpath", "camel-xslt",
             "camel-xml-io", "camel-xml-jaxb", "camel-xml-jaxp", "camel-yaml-io",
             "camel-api", "camel-base", "camel-base-engine", "camel-management-api",
-            "camel-support", "camel-util");
+            "camel-support", "camel-util", "camel-util-json", "camel-tooling-model",
+            "camel-xml-io-util", "camel-xml-jaxp-util");
+
+    /**
+     * The artifacts that a project declares to get all the core components (camel-direct, camel-timer, ...). Another
+     * starter or a Camel Quarkus extension brings the core engine and what its own component needs. An artifact that
+     * brings camel-core transitively, such as camel-kamelet-main, is not recognized.
+     */
+    private static final Set<String> CORE_COMPONENT_PROVIDERS = Set.of("camel-core", "camel-spring-boot-starter");
 
     private static final List<BomTemplate> BOM_TEMPLATES = List.of(
             new BomTemplate(
@@ -64,10 +75,15 @@ public class DependencyData {
     }
 
     /**
-     * Check if an artifact is a transitive dependency of camel-core.
+     * Check if a project gets a core component from camel-core or camel-spring-boot-starter.
+     *
+     * @param artifactId the artifact
+     * @param declared   the artifact ids as written in the pom.xml, not normalized: camel-core-starter is not
+     *                   camel-core
      */
-    public boolean isCoreTransitive(String artifactId) {
-        return CAMEL_CORE_TRANSITIVE_ARTIFACTS.contains(artifactId);
+    public boolean isProvidedByCore(String artifactId, Collection<String> declared) {
+        return CAMEL_CORE_TRANSITIVE_ARTIFACTS.contains(artifactId)
+                && declared.stream().anyMatch(CORE_COMPONENT_PROVIDERS::contains);
     }
 
     /**
