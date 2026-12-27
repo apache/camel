@@ -22,3 +22,8 @@ nav:
 - modules/ROOT/nav.adoc
 - modules/ROOT/references.adoc
 - modules/faq/nav.adoc
+
+asciidoc:
+  attributes:
+    # links to the previous and next page of the menu, at the end of each page
+    page-pagination: ''
