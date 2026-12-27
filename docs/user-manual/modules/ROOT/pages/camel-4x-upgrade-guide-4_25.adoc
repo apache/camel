@@ -6371,6 +6371,16 @@ already did not offer them. Other tools that `camel run --mcp` no longer offers 
   without `kind`, the component is answered. The options leave out the advanced ones by default; `includeOptions=all`
   lists them.
 
+=== Camel CLI - camel run --observe adds camel-ai-observability for the GenAI components that a route uses
+
+[.upgrade-impact-info]#Good to know#
+
+`camel run --observe` (or `camel.aiObservability.enabled=true`) added `camel-ai-observability` only when a GenAI
+component, such as `camel-openai` or `camel-langchain4j-chat`, was declared as a dependency (`--dep` or
+`camel.jbang.dependencies`). It is now also added when such a component is downloaded because a route uses it, so the
+model calls of these routes have spans and metrics, and `camel get genai` shows them.
+`camel.aiObservability.enabled=false` still turns GenAI observability off. `camel export` is unchanged.
+
 === Camel CLI - camel update run updates to the version of the CLI by default
 
 [.upgrade-impact-behavior]#Behavior change#

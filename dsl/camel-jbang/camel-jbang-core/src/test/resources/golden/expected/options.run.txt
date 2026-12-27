@@ -26,6 +26,7 @@ camel.jbang.dependencies=camel\:observability-services
 
 # initial properties
 camel.component.kamelet.location=classpath:kamelets
+camel.jbang.aiObservability=true
 camel.jbang.camel-version=${camel.version}
 camel.jbang.compileWorkDir=${dir}/compile
 camel.jbang.console=true

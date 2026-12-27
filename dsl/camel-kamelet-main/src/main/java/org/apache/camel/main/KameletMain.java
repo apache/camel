@@ -758,8 +758,10 @@ public class KameletMain extends MainCommandLineSupport {
             answer.getCamelContextExtension().addContextPlugin(PeriodTaskResolver.class, ptr);
 
             answer.getCamelContextExtension().registerEndpointCallback(new DownloadEndpointStrategy(answer, export));
+            // camel run --observe: a GenAI component that a route uses brings camel-ai-observability
+            boolean aiObservability = "true".equals(getInitialProperties().get(getInstanceType() + ".aiObservability"));
             answer.getCamelContextExtension().addContextPlugin(ComponentResolver.class,
-                    new DependencyDownloaderComponentResolver(answer, stubPattern, silent, transform));
+                    new DependencyDownloaderComponentResolver(answer, stubPattern, silent, transform, aiObservability));
             answer.getCamelContextExtension().addContextPlugin(DataFormatResolver.class,
                     new DependencyDownloaderDataFormatResolver(answer, stubPattern, silent));
             answer.getCamelContextExtension().addContextPlugin(LanguageResolver.class,
