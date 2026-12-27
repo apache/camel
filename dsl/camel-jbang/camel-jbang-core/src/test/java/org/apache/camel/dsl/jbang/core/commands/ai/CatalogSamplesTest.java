@@ -421,7 +421,8 @@ public class CatalogSamplesTest {
         assertThat(o.getString("kind")).isEqualTo("component");
         assertThat(o.getString("placement")).contains("from:").contains("to:");
         assertThat((JsonArray) o.get("samples")).hasSize(2);
-        // the first example of the kafka page is an idempotent consumer with a SQL repository: a kafka endpoint first
+        // the first example of the kafka page is a consumer with a dead letter channel: a kafka endpoint first, and the
+        // examples of its sub-pages (kafka-commits, kafka-security) after those of the page (CAMEL-28900)
         assertThat(yaml(o, 0)).contains("kafka:");
         assertThat(source(o, 0)).startsWith("kafka-component.adoc (Camel ");
         assertThat(o.get("note")).isNull();
