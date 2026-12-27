@@ -146,6 +146,14 @@ class SecurityScanToolsAdvisoryTest {
         // salesforce is known by its options in the catalog, file by its advice
         assertThat(result.securitySensitiveComponents()).extracting(SecurityScanTools.SecurityComponent::name)
                 .containsExactlyInAnyOrder("salesforce", "file");
+        // the generic advice for salesforce says to review the marked options, so the result names them
+        assertThat(result.securitySensitiveComponents()).filteredOn(c -> "salesforce".equals(c.name())).singleElement()
+                .satisfies(c -> {
+                    assertThat(c.riskLevel()).isEqualTo("unrated");
+                    assertThat(c.securityOptions()).containsEntry("clientSecret", "secret").doesNotContainKey("loginUrl");
+                });
+        assertThat(result.securitySensitiveComponents()).filteredOn(c -> "file".equals(c.name())).singleElement()
+                .satisfies(c -> assertThat(c.securityOptions()).isEmpty());
     }
 
     private static AdvisoryService affects4100() {

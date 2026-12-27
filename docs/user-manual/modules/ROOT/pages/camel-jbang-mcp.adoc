@@ -955,7 +955,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
   "Writing a fake world" of the camel-test-dst page.
 
-[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=72efbdf2]
+[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=f9e05a48]
 === Security Analysis
 
 [cols="1,3",options="header"]
@@ -975,9 +975,9 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `Camel*` header filters on
   consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a
   severity, a line number and remediation guidance. With `includeContext=true` it also returns the
-  security-sensitive components of the route, with their risk level and considerations, and the published CVE
-  advisories that affect any component of the route at the given Camel version. `advisoriesNote` says which version
-  was checked.
+  security-sensitive components of the route, with their risk level, considerations and `securityOptions` (the
+  options that the catalog marks as secret or insecure), and the published CVE advisories that affect any component
+  of the route at the given Camel version. `advisoriesNote` says which version was checked.
 
 |===
 
@@ -1586,7 +1586,7 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
   return (50 by default) and `bodyMaxChars` the most characters of each body (32768 by default).
 |===
 
-[summary="Read-only JSON resources: exception catalog, migration guides, core transitive artifacts, BOM templates, security components and advisories, testing",summary-hash=50477225]
+[summary="Read-only JSON resources: exception catalog, migration guides, core transitive artifacts, BOM templates, security components and advisories, testing",summary-hash=32dba421]
 == Available Resources
 
 Besides the tools, the server has MCP resources: reference data that a client reads with `resources/read`, without
@@ -1639,8 +1639,8 @@ calling a tool. All of them are read-only and answer JSON. `resources/list` list
 
 2+h| Testing
 | `camel://testing/infra-services`
-| The Testcontainers-based services of camel-test-infra, with the component schemes they serve, their classes and
-  Maven artifact.
+| The services of camel-test-infra (most of them based on Testcontainers), with the component schemes they serve,
+  their service class, factory class if any, the expression that creates them and its imports, and the Maven artifact.
 | `camel://testing/infra-service/\{scheme}`
 | The test service for a component scheme, with a usage snippet and its imports; see <<_testing_resources>>.
 | `camel://testing/dst-worlds`

@@ -232,15 +232,7 @@ public class SecurityData {
             case "exec", "docker" -> "critical";
             case "http", "ftp", "ldap", "sql", "jdbc" -> "high";
             case "file", "ssh", "rest", "rest-api", "platform-http", "kafka", "mongodb", "spring-redis" -> "medium";
-            case "https", "netty-http", "vertx-http", "vertx-websocket", "servlet", "undertow", "jetty", "jms",
-                    "activemq", "amqp", "spring-rabbitmq", "pulsar", "aws2-sqs", "aws2-sns", "aws2-kinesis",
-                    "azure-servicebus", "azure-eventhubs", "google-pubsub", "sftp", "ftps", "aws2-s3",
-                    "azure-storage-blob", "azure-storage-queue", "azure-files", "google-storage", "minio",
-                    "couchdb", "cql", "elasticsearch", "opensearch", "smtp", "smtps", "imap", "imaps", "pop3",
-                    "pop3s", "hashicorp-vault", "aws-secrets-manager", "azure-key-vault", "google-secret-manager",
-                    "cyberark-vault" ->
-                "low";
-            default -> "unrated";
+            default -> isCurated(component) ? "low" : "unrated";
         };
     }
 }
