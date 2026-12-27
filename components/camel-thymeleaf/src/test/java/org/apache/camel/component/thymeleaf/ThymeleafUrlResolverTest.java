@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.thymeleaf;
 
+import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.builder.RouteBuilder;
@@ -35,11 +36,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@WireMockTest(httpPort = 9843)
+@WireMockTest
 public class ThymeleafUrlResolverTest extends ThymeleafAbstractBaseTest {
 
     @Test
-    public void testThymeleaf() throws Exception {
+    public void testThymeleaf(WireMockRuntimeInfo wmRuntimeInfo) throws Exception {
         stubFor(get("/dontcare.html").willReturn(ok(fragment())));
 
         MockEndpoint mock = getMockEndpoint(MOCK_RESULT);
@@ -48,7 +49,7 @@ public class ThymeleafUrlResolverTest extends ThymeleafAbstractBaseTest {
         mock.message(0).header(ThymeleafConstants.THYMELEAF_TEMPLATE).isNull();
         mock.message(0).header(FIRST_NAME).isEqualTo(JANE);
 
-        template.request(DIRECT_START, urlTemplateHeaderProcessor);
+        template.request(DIRECT_START, urlTemplateHeaderProcessor(wmRuntimeInfo.getHttpBaseUrl()));
 
         mock.assertIsSatisfied();
 
