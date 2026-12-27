@@ -42,6 +42,22 @@ public class MainDevProfileTracingStandbyTest {
     }
 
     @Test
+    public void testDevProfileTracingStandbyCanBeTurnedOff() {
+        Main main = new Main();
+        main.configure().withProfile("dev");
+        main.addInitialProperty("camel.main.tracingStandby", "false");
+
+        main.start();
+        try {
+            CamelContext context = main.getCamelContext();
+            assertFalse(context.isTracingStandby(),
+                    "camel.main.tracingStandby=false should win over the dev profile default");
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
     public void testDevProfileTracingCanBeEnabledAtRuntime() {
         Main main = new Main();
         main.configure().withProfile("dev");

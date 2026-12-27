@@ -653,6 +653,18 @@ of the previous one can now keep running, where it could stop before: for exampl
 message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a
 number of messages or after a time.
 
+=== camel-main - startupRecorder jfr fails the start without camel-jfr, and the dev profile honors tracingStandby=false
+
+[.upgrade-impact-breaking]#Breaking#
+
+`camel.main.startupRecorder=jfr` is now handled as its long form `java-flight-recorder` everywhere, also by runtimes
+that configure Camel without Camel Main (such as Spring Boot). Without `camel-jfr` on the classpath, `jfr` now fails the
+start with `Cannot find Camel Java Flight Recorder on classpath`, as `java-flight-recorder` already did; before, Camel
+started without a recording. Add `camel-jfr`, or remove the option. `off` is handled as `false` in the same way.
+
+With the `dev` profile, `camel.main.tracingStandby=false` now wins over the default of the profile, as the other dev
+profile defaults do. Before, the dev profile always turned tracing standby on.
+
 === camel-main - typeConverterStatisticsEnabled tells what the statistics really do
 
 [.upgrade-impact-behavior]#Behavior change#
