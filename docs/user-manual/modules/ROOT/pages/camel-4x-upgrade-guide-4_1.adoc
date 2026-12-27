@@ -15,7 +15,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === XML and YAML DSL
 
-==== Creating beans from script
+==== camel-xml-io-dsl, camel-yaml-dsl - script beans: scriptLanguage attribute, beanType removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -79,7 +79,7 @@ YAML::
 ----
 ====
 
-=== camel-api
+=== camel-api - new methods on Injector, RoutesLoader and StartupStep
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -91,26 +91,26 @@ and `org.apache.camel.main.RoutesCollector`.
 
 Added `getDuration` method to `org.apache.camel.StartupStep`.
 
-=== camel-core, rest
+=== camel-core - Rest DSL: new enableNoContentResponse option
 
 [.upgrade-impact-info]#Good to know#
 
 A new rest configuration option, `enableNoContentResponse`,
 allows HTTP 204 to be returned with an empty body if a Message contains an empty JSON object or empty XML root object when set to `true`.
 
-=== camel-management
+=== camel-management - dumped route XML no longer includes customId
 
 [.upgrade-impact-behavior]#Behavior change#
 
 Dumping routes to JMX no longer includes `customId="true"` in the XML nodes.
 
-=== YAML DSL
+=== camel-yaml-dsl - kebab-case schema file removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 The kebab-case style schema file,  `camel-yaml-dsl.json` has been removed from the distribution in favor of the camelCase style schema file, `camelYamlDsl.json`. While the Camel runtime stays supporting kebab-case style also for the moment, it is recommended to migrate to camelCase style. Any tooling should encourage users to use camelCase style.
 
-=== camel-aws2-sns
+=== camel-aws2-sns - queueUrl replaced by queueArn
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -130,7 +130,7 @@ from("direct:start")
   .to("aws2-sns://mytopic?subject=mySubject&autoCreateTopic=true&subscribeSNStoSQS=true&queueArn=arn:aws:sqs:xxxxx")
 ----
 
-=== camel-aws2-step-functions
+=== camel-aws2-step-functions - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -198,7 +198,7 @@ from("direct:listActivities")
     .to("aws2-step-functions://test?awsSfnClient=#awsSfnClient&operation=listActivities")
 ----
 
-=== camel-jetty / camel-servlet / camel-atmosphere-websocket / camel-http-common
+=== camel-jetty, camel-servlet, camel-atmosphere-websocket, camel-http-common - exceptions are muted by default
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -218,19 +218,19 @@ For example
 from("jetty:http://localhost:{{port}}/myapp/myservice?logException=true")
 ----
 
-=== camel-kafka
+=== camel-kafka - new defaults for sessionTimeoutMs and consumerRequestTimeoutMs
 
 [.upgrade-impact-behavior]#Behavior change#
 
 The default value for `sessionTimeoutMs` has been updated to  `45000` ms, while the default value for `consumerRequestTimeoutMs` has been updated to `30000`. More information in CAMEL-19921 issue.
 
-=== camel-pdf
+=== camel-pdf - Apache PDFBox 3.0.0, font is an enum
 
 [.upgrade-impact-breaking]#Breaking#
 
 The Camel-PDF component has been updated to Apache PDFBox 3.0.0, and the font parameter is now defined through the following enum values: COURIER,COURIER_BOLD,COURIER_OBLIQUE,COURIER_BOLD_OBLIQUE, HELVETICA,HELVETICA_BOLD,HELVETICA_OBLIQUE,HELVETICA_BOLD_OBLIQUE,TIMES_ROMAN,TIMES_BOLD,TIMES_ITALIC,TIMES_BOLD_ITALIC,SYMBOL and ZAPF_DINGBATS
 
-=== camel-scheduler
+=== camel-scheduler - metadata headers only with includeMetadata=true
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -240,7 +240,7 @@ This means the exchange by default has no headers, and `null` body.
 The option `includeMetadata` can be set to `true` on the endpoint or component level, to turn on
 these additional metadata headers again.
 
-=== camel-timer
+=== camel-timer - metadata only with includeMetadata=true, firedTime header renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -253,7 +253,7 @@ The option `includeMetadata` can be set to `true` on the endpoint or component l
 these additional metadata headers again. The exchange properties of the timer (such as `CamelTimerName` and
 `CamelTimerCounter`) are also only set with `includeMetadata=true`.
 
-=== camel-tracing
+=== camel-tracing - the Tag enum is deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -273,7 +273,7 @@ use
 span.setTag(TagConstants.URL_SCHEME, scheme);
 ----
 
-=== camel-jbang
+=== Camel CLI - pipe command renamed to script, export and init changes
 
 [.upgrade-impact-breaking]#Breaking#
 

@@ -55,7 +55,7 @@ https://docs.x.com/x-api/fundamentals/versioning[version 2]; since August 2023 m
 search, timeline and direct message endpoints are not expected to work for most users. To use the X API, call
 version 2 with the xref:components::http-component.adoc[HTTP] component and an OAuth 2.0 token.
 
-=== Modeline (//DEPS lines in route files) deprecated
+=== camel-dsl-modeline - Modeline (//DEPS lines in route files) deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -117,6 +117,17 @@ password, configure `KeyManagersParameters.keyPassword` explicitly. This
 includes entries protected with an empty password; set `keyPassword` to an
 empty string in that case. An explicitly configured `keyPassword` continues
 to take precedence.
+
+=== camel-api - the useHostIPAddress JMX option is deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
+
+The `useHostIPAddress` option of JMX has no effect: it chose the host name or IP address in the service url of the
+JMX connector that Camel no longer creates of its own. It is now deprecated in all the places where it can be set:
+`getUseHostIPAddress` and `setUseHostIPAddress` of `org.apache.camel.spi.ManagementAgent`, the
+`JmxSystemPropertyKeys.USE_HOST_IP_ADDRESS` constant (the `org.apache.camel.jmx.useHostIPAddress` JVM system property)
+and the `useHostIPAddress` attribute of `<jmxAgent>` in Spring XML. Setting it still works as before, and does nothing.
+Remove it from your configuration.
 
 === camel-console - fixes to the output of several dev consoles
 
@@ -260,6 +271,19 @@ As a result, reloading a file with a global route configuration now replaces the
 generated id, and still applied to routes with `+routeConfigurationId="*"+` or a pattern.
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
+
+=== camel-core - graceful shutdown lists the inflight exchanges when the timeout occurs, and counts each exchange once
+
+[.upgrade-impact-behavior]#Behavior change#
+
+While a graceful shutdown waits for the inflight exchanges, Camel logged the full list of the inflight exchanges at
+INFO level every second (with `shutdownLogInflightExchangesOnTimeout`, which is on by default). Now the list is logged
+at INFO level once, when the timeout occurs, as the option says, and at DEBUG level while Camel waits. The line that
+Camel logs every second while it waits now also says where the exchanges are (`Waiting at: ...`), when browsing of the
+inflight repository is enabled.
+
+The total in that line counted an exchange once for each of the routes it is in, such as an exchange of a route that
+calls another route with `direct`. Now it counts each exchange once; the count per route is unchanged.
 
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
@@ -435,7 +459,7 @@ it. Now:
 This replaces the saga part of the 4.24 change about the order of the steps of a `saga` and a `transacted`
 (CAMEL-17129), which still applies to `transacted`.
 
-=== camel-core - simple language: && binds tighter than ||, and parentheses group (Breaking change)
+=== camel-core - simple language: && binds tighter than ||, and parentheses group
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -463,7 +487,7 @@ simple("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'")
 simple("${(header.a == 'x' || header.b == 'x') && header.c == 'x' ? 'yes' : 'no'}")
 ----
 
-=== camel-core - simple language: =~ is a regular expression, as in Groovy and Perl (Breaking change)
+=== camel-core - simple language: =~ is a regular expression, as in Groovy and Perl
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -637,6 +661,17 @@ When these options are set, the encrypted values (`ENC(...)`) of the Camel optio
 `camel.main` or `camel.beans`) are decrypted too, as `earlyDecryptionEnabled` defaults to `true` (with Spring Boot it
 defaults to `false`). A properties parser that is set on the properties component in Java is kept, and the
 `camel.security.jasypt` options are not used then. See the xref:components:others:jasypt.adoc[Jasypt] documentation.
+
+=== camel-main - camel.opentelemetry2.encoding and camel.opentelemetry2.instrumentationName are deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
+
+The options `camel.opentelemetry2.encoding` and `camel.opentelemetry2.instrumentationName` are deprecated, and will be
+removed in a future release. They were never used: `camel-opentelemetry2` always encodes the dashes in the names of the
+trace context headers of JMS messages, always names the instrumentation scope `camel`, and has no such options. Setting
+one of them failed the start (unless `camel.main.autoConfigurationFailFast=false`), as Camel Main sets the
+`camel.opentelemetry2` options on the tracer. Now they are ignored, with a WARN. Remove them from
+`application.properties`.
 
 === camel-main - durationMaxIdleSeconds counts completion and failure events as activity, also without durationMaxMessages
 
@@ -918,7 +953,7 @@ The YAML DSL schema still does not allow `onException` as a step of a route: wri
 where it applies to all the routes of the file, or in a `routeConfiguration` that the route selects with
 `routeConfigurationId`.
 
-=== Rest DSL - binding mode auto answers in a format the service has
+=== camel-core - Rest DSL: binding mode auto answers in a format the service has
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -928,7 +963,7 @@ when `produces` named only the other one or, with `auto`, the service had no dat
 that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format
 that the route sets, and a body that is already text, bytes or a stream, are kept.
 
-=== Rest DSL - CORS credentials require a configured origin
+=== camel-core - Rest DSL: CORS credentials require a configured origin
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -938,7 +973,7 @@ and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the ro
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 This matches what `platform-http-vertx` and `camel-a2a` already do.
 
-=== Rest DSL - the binding does not parse form requests
+=== camel-core - Rest DSL: the binding does not parse form requests
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -950,7 +985,7 @@ An uploaded JSON or XML file with `camel-platform-http-vertx` now reaches the ro
 parsed object. JSON or XML that a client sends with the `Content-Type` `application/x-www-form-urlencoded`, as `curl -d`
 does by default, is no longer parsed either: send it with `application/json` or `application/xml`.
 
-=== Tokenizer EIP and camel-langchain4j-tokenizer - deprecated
+=== camel-core, camel-langchain4j-tokenizer - Tokenizer EIP is deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -1456,7 +1491,7 @@ signs each request with the region. Now a route that consumes without `region` d
 without it fails. A producer without it fails at its first exchange. Set `region` to the region of the bucket. An
 endpoint with a custom client, set or autowired, needs no region.
 
-=== camel-alibaba-oss and camel-alibaba-mns - a removed consumer route no longer closes the client of the producer
+=== camel-alibaba-oss, camel-alibaba-mns - a removed consumer route no longer closes the client of the producer
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1468,7 +1503,7 @@ has no client by then, the exception handler now gets an `IllegalStateException`
 timeout of the queue. An exception handler that tests for the `NullPointerException` must test for the
 `IllegalStateException` now.
 
-=== camel-alibaba-oss and camel-alibaba-sls - the producers read a number header only for its operation
+=== camel-alibaba-oss, camel-alibaba-sls - the producers read a number header only for its operation
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1524,7 +1559,7 @@ Setting `includeAmqpAnnotations=true` on such a component now fails with an `Ill
 configuration class, where before it was ignored without a trace. Use `new AMQPComponent(new AMQPConfiguration(cf))`
 instead.
 
-=== camel-as2 - client/send - httpConnectionPoolSize above 5 now opens more connections per route
+=== camel-as2 - client/send: httpConnectionPoolSize above 5 now opens more connections per route
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1533,7 +1568,7 @@ above 5 was accepted but only 5 connections per route were opened (the HttpClien
 both `maxTotal` and `defaultMaxPerRoute` on the pool manager, making pool sizes above 5 effective per route as
 documented.
 
-=== camel-as2 - client/send - httpSocketTimeout below 1 second now applies
+=== camel-as2 - client/send: httpSocketTimeout below 1 second now applies
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1544,7 +1579,7 @@ configured. Users who relied on the accidental no-timeout behaviour by setting a
 should either switch to a value of 1 second or more, or set it to `0` (no timeout). Note that removing the option
 restores the default of 5 seconds, not no timeout.
 
-=== camel-as2 - server/listen - MIC of a message signed, then compressed, then encrypted
+=== camel-as2 - server/listen: MIC of a message signed, then compressed, then encrypted
 
 [.upgrade-impact-info]#Good to know#
 
@@ -1650,7 +1685,7 @@ The `replicateSecretToRegions` operation now replicates the secret to every regi
 `CamelAwsSecretsManagerSecretReplicationRegions` header. Before, only the last region of a comma-separated list was
 sent to Secrets Manager.
 
-=== camel-aws-secrets-manager and camel-aws-parameter-store
+=== camel-aws-secrets-manager, camel-aws-parameter-store - the CAMEL_AWS_VAULT_* environment variable names are deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -2087,7 +2122,7 @@ provider it now gives the `ERROR` outcome. In `entitiesResource` it fails the st
 revision is kept. A whole-valued number such as `100` or `100.0` is still accepted, and a Cedar `Decimal`, whose
 digits are written as a string, is unaffected. Use a whole number or a Cedar `Decimal` for fractional values.
 
-=== camel-chunk and camel-mustache - the template header wins over the resource URI header
+=== camel-chunk, camel-mustache - the template header wins over the resource URI header
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2361,7 +2396,7 @@ snapshot, instead of a `Float` (FLOAT32). Set `realHandlingMode=float` to get a 
 
 See the https://debezium.io/releases/3.8/release-notes[Debezium 3.8 release notes] for the full list.
 
-=== camel-debezium-mysql, camel-debezium-sqlserver, camel-debezium-oracle and camel-debezium-db2 - the file schema history is the default
+=== camel-debezium-mysql, camel-debezium-sqlserver, camel-debezium-oracle, camel-debezium-db2 - the file schema history is the default
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2640,7 +2675,7 @@ a `PUT_IF_ABSENT` when the key already had a value, and a `REPLACE` without the 
 the key had no value. Before, the header was `true` in both cases. A `REMOVE` or `REPLACE` with the
 `CamelEhcacheOldValue` header already worked this way.
 
-=== camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
+=== camel-elasticsearch, camel-elasticsearch-rest-client, camel-opensearch - sniffed nodes get the scheme of the configured hosts
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2674,7 +2709,7 @@ An `exitValues` option that is not a comma-separated list of integers now fails 
 endpoint started and every message failed with a `NumberFormatException`. Spaces around the values are allowed now,
 for example `exitValues=0, 1`.
 
-=== camel-fastjson, camel-grok, camel-gson and camel-snakeyaml - unmarshal closes the InputStream converted from the body
+=== camel-fastjson, camel-grok, camel-gson, camel-snakeyaml - unmarshal closes the InputStream converted from the body
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2688,7 +2723,7 @@ Some bodies can hold the stream that the type converter returns, such as a `Stre
 later read of such a body can now fail, as the stream is closed. Before, it could return only what the data format had
 not read.
 
-=== camel-fhir
+=== camel-fhir - onInstance, ifVersionMatches and authentication changes
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2856,7 +2891,7 @@ file, so tools no longer mask their values.
 Commons Net only applies when the client works in server mode (`ftpClient.useClientMode=false`), where it required a
 certificate from the FTP server.
 
-=== camel-geocoder
+=== camel-geocoder - Nominatim region code and proxy options, path options renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -3887,6 +3922,17 @@ longer gets an empty list or `Unknown tool`. The reply to `initialize` now waits
 supervising route controller, it waits until the supervised routes are started. Routes with `autoStartup=false`,
 supervised routes started after an initial delay and supervised routes that start on a retry still register later,
 and the client is told with a `list_changed` notification.
+
+=== camel-mdc - a wildcard name in customExchangeHeaders and customExchangeProperties matches the whole name
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A name with the `+*+` wildcard in `camel.mdc.customExchangeHeaders` and `camel.mdc.customExchangeProperties` now
+matches the whole header or property name. Before, it matched every name that contained its parts in the same order,
+anywhere in the name. Now `+foo*+` matches the names that start with `foo` (no longer `xfoo`), `+*_ID+` the names that
+end with `_ID` (`MY_ID`, no longer `MY_ID_X`), and `+a*b+` the names that start with `a` and end with `b`. A name
+without a wildcard still matches only the header or property with that name, and `+*+` alone still adds all of them.
+To keep the old behavior, put a wildcard at both ends of the name: `+*foo*+` matches every name that contains `foo`.
 
 === camel-metrics - a counter header wins over both counter options
 
@@ -5330,7 +5376,7 @@ processes at most one message at a time, where it previously had no limit.
 When `concurrentConsumers` is not set at all and `virtualThreadPerTask=true`, the behaviour is
 unchanged: the default of 1 is still changed to 0 (no limit).
 
-=== camel-seda and camel-stub - browseLimit is deprecated
+=== camel-seda, camel-stub - browseLimit is deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -5810,7 +5856,7 @@ take their values, in order, from the `CamelSqlParameters` header.
 no longer has the named parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values in
 order, unless it also overrides `createPopulateIterator`.
 
-=== camel-sql and camel-sql-stored - usePlaceholder, maxRows, outputHeader and batch expressions
+=== camel-sql - sql and sql-stored: usePlaceholder, maxRows, outputHeader and batch expressions
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -5966,7 +6012,7 @@ A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the 
 `runLoggingLevel=OFF` now also turns off the "Timer task started" and "Timer task completed" lines, which were
 logged at TRACE before.
 
-=== camel-tooling-maven and camel-launcher - Maven and Maven Resolver upgrade
+=== camel-tooling-maven, camel-launcher - Maven and Maven Resolver upgrade
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -6320,6 +6366,22 @@ When the debugger is at a step that calls a Kamelet or a route template of the i
 `.kamelet.yaml` file of the project, `camel debug` now steps into it, instead of running it as one step. The Kamelets
 of the Kamelet catalog still run as one step. To debug as before, use `camel debug --templates=none`.
 
+=== Camel CLI - camel dependency update --scan-routes with only the pom.xml removes unused Camel dependencies
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel dependency update pom.xml --scan-routes`, with only the `pom.xml` given, now scans the source files of the Maven
+project (`src/main/java` and `src/main/resources`), and removes the Camel dependencies that no route uses. Before, it
+took the dependencies of the `pom.xml` as ones that the routes use, so it kept an unused one such as `camel-kafka`.
+With route files given with the `pom.xml`, only those are scanned, as before.
+
+`--scan-routes` no longer removes the core dependencies of the runtime (such as `camel-core`, `camel-main`,
+`camel-spring-boot-starter` or `camel-quarkus-core`) or the entries of `<dependencyManagement>`, which it removed
+before when no route named them. The dependencies of another scope than `compile`, such as `camel-test-junit6` in
+`test` scope, are kept as before. A dependency that `camel dependency update` adds, with or without `--scan-routes`,
+goes after the last Camel dependency of `compile` scope, not after a `test` scope one, and is not added when the
+`pom.xml` already has it in another scope.
+
 === Camel CLI - camel export options win over application.properties
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -6333,6 +6395,29 @@ with `camel.jbang.camel-version=4.10.0` in the file, `camel export --camel-versi
 takes its value from the file. A value of the user configuration (`camel config set`) is not given on the command line:
 the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the
 file.
+
+=== Camel CLI - camel kubernetes removes --connect, the trait options it never applied, and s2i
+
+[.upgrade-impact-breaking]#Breaking#
+
+The traits of `camel kubernetes run` and `camel kubernetes export` are the traits of the Kubernetes plugin. The options
+that came from the trait model of Camel K, and that the plugin never applied, are removed:
+
+* `--connect`, and the `service-binding` trait that it set: no trait bound the application to a service.
+* The `s2i` image builder: on OpenShift it was switched to `docker`, and on another cluster it did not build the image.
+  `--image-builder` takes `docker` or `jib`, and on OpenShift the image is always built with `docker`.
+* The trait options `camel.enabled`, `container.allow-privilege-escalation`, `container.auto`,
+  `container.capabilities-add`, `container.capabilities-drop`, `container.expose`, `container.run-as-non-root`,
+  `container.run-as-user`, `container.seccomp-profile-type`, `ingress.auto`, `knative.auto`, `knative.config`,
+  `knative-service.auto`, `mount.empty-dirs`, `mount.enabled`, `mount.hot-reload`,
+  `mount.scan-kamelets-implicit-label-secrets`, `openapi.enabled`, `route.tls-ca-certificate-secret`,
+  `route.tls-certificate-secret`, `route.tls-destination-ca-certificate-secret`, `route.tls-key-secret` and
+  `service.auto`, and the traits that the plugin does not have (the addons of Camel K).
+
+A removed option now fails the command (exit code 2) with an error that names it, before the project is exported,
+instead of being ignored. So does any trait or trait option that `camel kubernetes traits` does not list, in `--trait`,
+in a `trait.camel.apache.org/` annotation and in a `camel.jbang.trait.` property of `application.properties`. Remove
+the option: it had no effect.
 
 === Camel CLI - camel mcp runs the MCP server without JBang
 
@@ -6380,6 +6465,16 @@ component, such as `camel-openai` or `camel-langchain4j-chat`, was declared as a
 `camel.jbang.dependencies`). It is now also added when such a component is downloaded because a route uses it, so the
 model calls of these routes have spans and metrics, and `camel get genai` shows them.
 `camel.aiObservability.enabled=false` still turns GenAI observability off. `camel export` is unchanged.
+
+=== Camel CLI - camel run --profile=prod of an existing Maven project runs with the prod profile
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel run --profile=prod` of an existing Maven project (Camel Main, Spring Boot or Quarkus) now passes
+`-Dcamel.main.profile=prod`, as `camel run` of route files already did. Before, the profile was left out, and the project
+ran with no profile active: `application-prod.properties` was not loaded, and the security policy (`camel.security.policy`)
+stayed `warn`. Now the prod profile sets the policy to `fail`, so an insecure option in the configuration fails the
+start.
 
 === Camel CLI - camel update run updates to the version of the CLI by default
 
@@ -6590,6 +6685,18 @@ and `detectedDependencies`: get them from `camel_dependency_check`.
 `camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind `camel_runtime_route_analysis`,
 `camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and
 `detect_config_drift`.
+
+=== camel-maven-plugin - camel:run compiles the project, and the property of durationMaxMessages is camel.durationMaxMessages
+
+[.upgrade-impact-breaking]#Breaking#
+
+`camel:run`, `camel:dev` and `camel:debug` now run the build up to the `process-classes` phase first, as
+`spring-boot:run` does, so the project is compiled before it runs (the tests are not run). `mvn compile camel:run` still
+works, and `mvn camel:run` is enough now.
+
+The command line property of the `durationMaxMessages` option is renamed from `camel.duration.maxMessages` to
+`camel.durationMaxMessages`, like `camel.duration` and `camel.durationIdle`. `-Dcamel.duration.maxMessages` is no
+longer read: use `-Dcamel.durationMaxMessages`. The `<durationMaxMessages>` element in the `pom.xml` is unchanged.
 
 === camel-test-citrus - missing binary validation module now fails instead of silently falling back
 

@@ -159,9 +159,12 @@ public class DefaultManagementAgent extends ServiceSupport implements Management
             managementNamePattern = System.getProperty(JmxSystemPropertyKeys.MANAGEMENT_NAME_PATTERN);
             values.put(JmxSystemPropertyKeys.MANAGEMENT_NAME_PATTERN, managementNamePattern);
         }
-        if (System.getProperty(JmxSystemPropertyKeys.USE_HOST_IP_ADDRESS) != null) {
-            useHostIPAddress = Boolean.getBoolean(JmxSystemPropertyKeys.USE_HOST_IP_ADDRESS);
-            values.put(JmxSystemPropertyKeys.USE_HOST_IP_ADDRESS, useHostIPAddress);
+        // deprecated option that has no effect
+        @SuppressWarnings("deprecation")
+        String useHostIPAddressKey = JmxSystemPropertyKeys.USE_HOST_IP_ADDRESS;
+        if (System.getProperty(useHostIPAddressKey) != null) {
+            useHostIPAddress = Boolean.getBoolean(useHostIPAddressKey);
+            values.put(useHostIPAddressKey, useHostIPAddress);
         }
         if (System.getProperty(JmxSystemPropertyKeys.UPDATE_ROUTE_ENABLED) != null) {
             updateRouteEnabled = Boolean.getBoolean(JmxSystemPropertyKeys.UPDATE_ROUTE_ENABLED);
@@ -280,11 +283,13 @@ public class DefaultManagementAgent extends ServiceSupport implements Management
     }
 
     @Override
+    @Deprecated(since = "4.25")
     public Boolean getUseHostIPAddress() {
         return useHostIPAddress != null && useHostIPAddress;
     }
 
     @Override
+    @Deprecated(since = "4.25")
     public void setUseHostIPAddress(Boolean useHostIPAddress) {
         this.useHostIPAddress = useHostIPAddress;
     }

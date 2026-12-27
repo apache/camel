@@ -34,6 +34,7 @@ for this component:
 </dependency>
 ----
 
+[summary="azure-key-vault://vaultName with options; the tables of options and headers",summary-hash=2fd9da0d]
 == URI Format
 
 [source,text]
@@ -48,8 +49,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Connecting with credentials or a SecretClient, the azure: properties function, context reload on secret refresh, producer operations",summary-hash=e3b0c442]
 == Usage
 
+[summary="clientId, clientSecret, tenantId (CLIENT_SECRET), AZURE_IDENTITY credential chain or a SecretClient from the registry; component-level defaults",summary-hash=e02c6635]
 === Connecting to the vault
 
 The producer connects with the `clientId`, `clientSecret` and `tenantId` options (credential type `CLIENT_SECRET`, the
@@ -60,6 +63,7 @@ without the `secretClient` option, and no credentials are needed.
 These options can also be set on the component, for example `camel.component.azure-key-vault.client-id`, as the
 values that each endpoint starts from; an option set on the endpoint replaces the value of the component.
 
+[summary="azure:name placeholders with #field, :default and @version; camel.vault.azure tenantId, clientId, clientSecret, vaultName or azureIdentityEnabled",summary-hash=c05177ad]
 === Using Azure Key Vault Property Function
 
 To use this function, you'll need to provide credentials to Azure Key Vault Service as environment variables:
@@ -390,6 +394,7 @@ For the moment we are not considering the rotation function if any are applied, 
 
 The only requirement is adding the camel-azure-key-vault jar to your Camel application.
 
+[summary="camel.vault.azure.refreshEnabled, refreshPeriod, secrets regex, eventhubConnectionString and blob checkpoint store options; context-reload-enabled",summary-hash=6cc018a6]
 === Automatic Camel context reloading on Secret Refresh
 
 Being able to reload Camel context on a Secret Refresh could be done by specifying the usual credentials (the same used for Azure Key Vault Property Function).
@@ -452,6 +457,7 @@ Note that `camel.vault.azure.secrets` is not mandatory: if not specified the tas
 
 The only requirement is adding the camel-azure-key-vault jar to your Camel application.
 
+[summary="az CLI steps: app and credentials, key vault, service principal, role and policy, blob storage, Event Hub, Key Vault event subscription",summary-hash=644bc0de]
 === Automatic Camel context reloading on Secret Refresh - Required Infrastructure's creation
 
 First, we need to create an application
@@ -593,6 +599,7 @@ Leave everything as it is and press "Create".
 
 You now have all the required parameters to set up the vault.
 
+[summary="Producer operations createSecret, getSecret, deleteSecret and purgeDeletedSecret",summary-hash=5b705f97]
 === Azure Key Vault Producer operations
 
 Azure Key Vault component provides the following operation on the producer side:
@@ -602,8 +609,10 @@ Azure Key Vault component provides the following operation on the producer side:
 - deleteSecret
 - purgeDeletedSecret
 
+[summary="Producer examples for each operation and early resolving of properties in Spring Boot",summary-hash=e3b0c442]
 == Examples
 
+[summary="createSecret (text or JSON body), getSecret, deleteSecret (DeletedSecret body), purgeDeletedSecret with CamelAzureKeyVaultSecretName; Java, XML, YAML",summary-hash=bcb9286f]
 === Producer Examples
 
 - createSecret: this operation will create a secret in Azure Key Vault. The message body is the value of the secret:
@@ -804,6 +813,7 @@ YAML::
 ====
 
 
+[summary="camel.component.azure-key-vault.early-resolve-properties=true resolves azure: properties in application.properties before startup",summary-hash=8a4ff87e]
 === Using Azure Key Vault Property Function in Spring Boot for Early resolving properties
 
 Azure Key Vault Spring Boot component starter offers the ability to early resolve properties, so the end user could resolve properties directly in the application.properties before both Spring Boot runtime and Camel context will start.

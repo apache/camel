@@ -824,9 +824,11 @@ public abstract class AbstractCamelContextFactoryBean<T extends ModelCamelContex
             properties.put("includeHostName",
                     CamelContextHelper.parseBoolean(getContext(), camelJMXAgent.getIncludeHostName()));
         }
-        if (camelJMXAgent.getUseHostIPAddress() != null) {
-            properties.put("useHostIPAddress",
-                    CamelContextHelper.parseBoolean(getContext(), camelJMXAgent.getUseHostIPAddress()));
+        // deprecated option that has no effect
+        @SuppressWarnings("deprecation")
+        String useHostIPAddress = camelJMXAgent.getUseHostIPAddress();
+        if (useHostIPAddress != null) {
+            properties.put("useHostIPAddress", CamelContextHelper.parseBoolean(getContext(), useHostIPAddress));
         }
         if (camelJMXAgent.getMask() != null) {
             properties.put("mask", CamelContextHelper.parseBoolean(getContext(), camelJMXAgent.getMask()));

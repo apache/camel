@@ -33,6 +33,7 @@ for this component:
 </dependency>
 ----
 
+[summary="MLLP codec options startByte, endByte1/2, charset, produceString, convertLFtoCR, maxFrameLength; ProtocolDecoderException, TooLongFrameException",summary-hash=b70f6da1]
 == HL7 MLLP protocol
 
 HL7 is often used with the HL7 MLLP protocol, which is a text-based TCP
@@ -84,6 +85,7 @@ discarded too. The MINA consumer closes the connection, and a MINA producer fail
 handler before it closes the connection. The Netty decoder counts a first end byte that arrives without the second, so a
 message of exactly the limit can fail: set the limit with some margin over the largest message you expect.
 
+[summary="Spring XML mina:tcp endpoint with sync=true and codec=#hl7codec, HL7MLLPCodec bean with charset and maxFrameLength, POJO service route",summary-hash=cd811a7d]
 === Exposing an HL7 listener using Mina
 
 In the Spring XML file, we configure a mina endpoint to listen for HL7
@@ -163,6 +165,7 @@ public class PatientLookupService {
     }
 ----
 
+[summary="netty:tcp endpoint with encoders and decoders, HL7MLLPNettyEncoderFactory and HL7MLLPNettyDecoderFactory beans, maxFrameLength",summary-hash=22799e40]
 === Exposing an HL7 listener using Netty (available from Camel 2.15 onwards)
 
 In the Spring XML file, we configure a netty endpoint to listen for HL7
@@ -209,6 +212,7 @@ from("hl7NettyListener")
   .bean("patientLookupService");
 ----
 
+[summary="The codec produces String by default; produceString=false gives byte[]; the type converter turns both into HAPI model objects",summary-hash=a2bd70cf]
 == HL7 Model using java.lang.String or byte[]
 
 The HL7 MLLP codec uses plain String as its data format. Camel uses its
@@ -221,6 +225,7 @@ plain `byte[]` as its data format by setting the `produceString`
 property to false. The Type Converter is also capable of converting
 the `byte[]` to/from HAPI HL7 model objects.
 
+[summary="HAPI ca.uhn.hl7v2.model.Message from ER7 text: read the patient ID from the QRD segment, or type-safe with QRY_A19",summary-hash=0fe1286c]
 == HL7v2 Model using HAPI
 
 The HL7v2 model uses Java objects from the HAPI library. Using this
@@ -259,6 +264,7 @@ QRY_A19 msg = exchange.getIn().getBody(QRY_A19.class);
 String patientId = msg.getQRD().getWhoSubjectFilter(0).getIDNumber().getValue();
 ----
 
+[summary="The data format options table; marshal HAPI Message to bytes and unmarshal bytes to Message with new HL7DataFormat(); Java examples",summary-hash=009922b9]
 == HL7 DataFormat
 
 The `camel-hl7` JAR ships with a HL7 data format that can
@@ -304,6 +310,7 @@ a byte stream and put on a JMS queue. +
 Here we unmarshal the byte stream into a HAPI Message object that is
 passed to our patient lookup service.
 
+[summary="Unmarshal no longer converts LF to CR; use the HL7.convertLFToCR expression",summary-hash=e753ace5]
 === Segment separators
 
 Unmarshalling does not automatically fix segment
@@ -313,6 +320,7 @@ separators anymore by converting `\n` to `\r`. If you  +
 `Expression` for this purpose.
 
 
+[summary="targetFormat=XML: marshal to HL7 XML bytes, unmarshal to org.w3c.dom.Document; ER7 and XML input auto-detected",summary-hash=e6a6506a]
 === Target Format
 
 By default, the HL7 DataFormat works with HAPI `Message` objects and ER7 (pipe-delimited) encoding.
@@ -325,6 +333,7 @@ The input format is always auto-detected. Both ER7 and XML inputs are accepted b
 For marshal, the input body can be a HAPI `Message` or an XML `Document` — the registered
 TypeConverter handles `Document` to `Message` conversion automatically.
 
+[summary="Java example: unmarshal HL7 EDI input to an XML Document with setTargetFormat XML",summary-hash=85fc558f]
 ==== EDI to XML conversion
 
 ._Java-only: Java programmatic data format configuration_
@@ -340,6 +349,7 @@ TypeConverter handles `Document` to `Message` conversion automatically.
 
 In this example, the HL7 EDI input is unmarshalled directly to an XML `Document`.
 
+[summary="Java example: marshal a HAPI Message to HL7 XML bytes with setTargetFormat XML",summary-hash=e9c71f94]
 ==== XML to Message conversion
 
 ._Java-only: Java programmatic data format configuration_
@@ -355,6 +365,7 @@ In this example, the HL7 EDI input is unmarshalled directly to an XML `Document`
 
 Here, a HAPI `Message` is marshalled to HL7 XML bytes.
 
+[summary="Java example: unmarshal EDI to XML Document with one HL7DataFormat, marshal back to EDI with another",summary-hash=78cb2c19]
 ==== Round-trip EDI to XML to EDI
 
 ._Java-only: Java programmatic data format configuration_
@@ -372,6 +383,7 @@ Here, a HAPI `Message` is marshalled to HL7 XML bytes.
 
 The EDI input is converted to an XML Document, then back to EDI.
 
+[summary="Charset from MSH-18, else the Camel charset property or header; override guessCharsetName; marshal().hl7() shorthand in Java, XML, YAML",summary-hash=19e9aa4c]
 === Charset
 
 Both `marshal and unmarshal` evaluate the charset
@@ -445,6 +457,7 @@ YAML::
 ----
 ====
 
+[summary="Headers set by unmarshal from MSH fields: CamelHL7SendingApplication, CamelHL7MessageType, CamelHL7TriggerEvent, CamelHL7Context, CamelHL7Charset",summary-hash=dd14ec2a]
 == Message Headers
 
 The unmarshal operation adds these fields from the MSH segment as
@@ -486,6 +499,7 @@ that was used to parse the message`
 All headers except `CamelHL7Context` are `String` types. If a header
 value is missing, its value is `null`.
 
+[summary="camel-hl7 includes only hapi-base; add the hapi-structures library per HL7v2 version (v21 to v26) yourself, Maven example",summary-hash=e46de7b4]
 == Dependencies
 
 To use HL7 in your Camel routes, you'll need to add a dependency on

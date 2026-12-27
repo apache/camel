@@ -29,7 +29,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonClassDescription("Environment variables of the container (--env is the shortcut).")
-@JsonPropertyOrder({ "containerMeta", "enabled", "httpProxy", "vars" })
+@JsonPropertyOrder({ "enabled", "vars" })
 public class Environment {
     @JsonProperty("enabled")
     @JsonPropertyDescription("Can be used to enable or disable a trait.")

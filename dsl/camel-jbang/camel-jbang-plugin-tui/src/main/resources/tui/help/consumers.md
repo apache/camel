@@ -61,3 +61,4 @@ consumer automatically returns to normal frequency when data appears.
 - `Up/Down` — select consumer
 - `s` — cycle sort column
 - `S` — reverse sort order
+- `!` — open the Chaos screen with the known rules for the selected consumer (when chaos is on in the integration)

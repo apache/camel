@@ -39,6 +39,7 @@ import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.TraitHelper;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Container;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Prometheus;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Traits;
+import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.run.RunPipeline;
 import org.apache.camel.dsl.jbang.run.common.CatalogLoader;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
@@ -75,6 +76,9 @@ import org.apache.camel.util.FileUtil;
 public class KubernetesExporter {
 
     private static final String SRC_MAIN_RESOURCES = "/src/main/resources/";
+    private static final List<String> IMAGE_BUILDERS = List.of("docker", "jib");
+    private static final String ANNOTATION_TRAIT_PREFIX = "trait.camel.apache.org/";
+    private static final String PROPERTIES_TRAIT_PREFIX = "camel.jbang.trait.";
 
     private final ExportContext context;
 
@@ -131,6 +135,13 @@ public class KubernetesExporter {
         if (packagingError != null) {
             printer.printErr(packagingError);
             return new Prepared(1);
+        }
+
+        String usageError = Optional.ofNullable(imageBuilderError(request.imageBuilder))
+                .orElseGet(() -> traitsError(request.traits, request.annotations));
+        if (usageError != null) {
+            printer.printErr(usageError);
+            return new Prepared(CliExitCode.USAGE);
         }
 
         if (request.isWarPackaging() && !TomcatVersionHelper.supportsSpringBootVersion(request.springBootVersion)) {
@@ -255,6 +266,14 @@ public class KubernetesExporter {
         }
         String[] profileTraits = request.profile != null
                 ? extractPropertiesTraits(request.baseDir.resolve("application-" + request.profile + ".properties")) : null;
+        String propertiesTraitsError = TraitHelper.traitsError(PROPERTIES_TRAIT_PREFIX, profileTraits);
+        if (propertiesTraitsError == null) {
+            propertiesTraitsError = TraitHelper.traitsError(PROPERTIES_TRAIT_PREFIX, defaultTraits);
+        }
+        if (propertiesTraitsError != null) {
+            printer.printErr(propertiesTraitsError);
+            return new Prepared(CliExitCode.USAGE);
+        }
         var applicationProfileProperties = TraitHelper.mergeTraits(profileTraits, defaultTraits);
 
         Traits traitsSpec = traitsSpec(request, applicationProfileProperties);
@@ -274,7 +293,6 @@ public class KubernetesExporter {
         TraitHelper.configureContainerImage(traitsSpec, request.image,
                 resolvedImageRegistry, resolvedImageGroup, projectName, projectVersion(request), request.buildProperties);
         TraitHelper.configureEnvVars(traitsSpec, request.envVars);
-        TraitHelper.configureConnects(traitsSpec, request.connects);
 
         request.buildProperties.add("jkube.skip.push=%b".formatted(!request.imagePush));
 
@@ -292,13 +310,6 @@ public class KubernetesExporter {
             request.buildProperties.add("jkube.maven.plugin=%s".formatted("openshift-maven-plugin"));
         } else {
             request.buildProperties.add("jkube.maven.plugin=%s".formatted("kubernetes-maven-plugin"));
-        }
-
-        if (request.isWarPackaging() && !"docker".equals(request.imageBuilder) && !"jib".equals(request.imageBuilder)) {
-            printer.printErr(
-                    "Spring Boot WAR Kubernetes export supports the docker and jib image builders. "
-                             + "Use --image-builder=docker or --image-builder=jib.");
-            return new Prepared(1);
         }
 
         if (request.baseImage == null) {
@@ -526,6 +537,27 @@ public class KubernetesExporter {
     private Printer printer(KubernetesExportRequest request) {
         Printer printer = context.getPrinter();
         return request.quiet ? new Printer.QuietPrinter(printer) : printer;
+    }
+
+    /**
+     * The error of an image builder that is not supported, or null: the image is built with docker or jib (on OpenShift
+     * always with docker).
+     */
+    static String imageBuilderError(String imageBuilder) {
+        if (imageBuilder == null || IMAGE_BUILDERS.contains(imageBuilder)) {
+            return null;
+        }
+        return "Unsupported image builder: %s (supported: %s). On OpenShift the image is always built with docker."
+                .formatted(imageBuilder, String.join(", ", IMAGE_BUILDERS));
+    }
+
+    /**
+     * The error of a trait of --trait or of a trait annotation that is not an option of a trait, or null.
+     */
+    static String traitsError(String[] traits, String[] annotations) {
+        return Optional.ofNullable(TraitHelper.traitsError("--trait ", traits))
+                .orElseGet(() -> TraitHelper.traitsError("--annotation " + ANNOTATION_TRAIT_PREFIX,
+                        TraitHelper.extractTraitsFromAnnotations(annotations)));
     }
 
     private static Traits traitsSpec(KubernetesExportRequest request, String[] applicationProfileProperties) {

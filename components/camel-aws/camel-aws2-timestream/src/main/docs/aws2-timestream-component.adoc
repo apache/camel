@@ -37,6 +37,7 @@ signed up to use Amazon Timestream. More information is available at
 https://aws.amazon.com/timestream/[AWS Timestream].
 
 
+[summary="The aws2-timestream://clientType:label URI, clientType write or query; tables of options and headers; client or accessKey and secretKey required",summary-hash=f59c8491]
 == URI Format
 
 ----
@@ -64,8 +65,10 @@ You have to provide either the awsTimestreamWriteClient(for write operations) or
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/timestream/[AWS Timestream] service.
 
+[summary="Producer details: credentials providers, write and query operations and their client type, writing records",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -85,6 +88,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Write and query operations; CamelAwsTimestreamOperation header or operation option; wrong clientType gives IllegalArgumentException",summary-hash=8e25e7e2]
 === Timestream Producer operations
 
 Camel-AWS Timestream component provides the following operation on the producer side:
@@ -124,6 +128,7 @@ The operation is the `CamelAwsTimestreamOperation` header, or else the `operatio
 The write operations need `clientType` `write` and the query operations need `clientType` `query` (`describeEndpoints` is an operation of both):
 an operation of the other client type fails with an `IllegalArgumentException`, already when the producer starts if it is the `operation` option.
 
+[summary="writeRecords takes CamelAwsTimestreamRecordList, DatabaseName and TableName headers; CamelAwsTimestreamRecord holds only common attributes",summary-hash=f38821ec]
 === Writing records
 
 The `writeRecords` operation writes the records of the `CamelAwsTimestreamRecordList` header (a `List` of `Record`) into the table of the
@@ -131,8 +136,10 @@ The `writeRecords` operation writes the records of the `CamelAwsTimestreamRecord
 The `CamelAwsTimestreamRecord` header is the common attributes of the request: the dimensions, measure and time values that all the records share.
 It is not written as a record of its own, so a request with only this header writes no record.
 
+[summary="Examples: createDatabase and query, paging query and list results, AWS SDK requests as POJO body",summary-hash=e3b0c442]
 == Examples
 
+[summary="createDatabase with database name and KMS key headers, and a query with CamelAwsTimestreamQueryString; Java, XML and YAML",summary-hash=f389e0cf]
 === Producer Examples
 
 * Write Operation
@@ -234,6 +241,7 @@ YAML::
 ----
 ====
 
+[summary="query returns one QueryResponse page; CamelAwsTimestreamQueryNextToken, CamelAwsTimestreamQueryMaxRows; queryAllPages=true reads all pages",summary-hash=15cea0f3]
 === Paging the query results
 
 Timestream returns the result of a query in pages. The body of the `query` operation is one page (a `QueryResponse`),
@@ -253,6 +261,7 @@ from("direct:query")
     .log("${body.rows.size} rows");
 ----
 
+[summary="listBatchLoadTasks, listDatabases, listTables, listScheduledQueries pages with CamelAwsTimestreamMaxResults and CamelAwsTimestreamNextToken",summary-hash=f0e989d1]
 === Paging the list operations
 
 The operations `listBatchLoadTasks`, `listDatabases`, `listTables` and `listScheduledQueries` also return one page. The
@@ -260,6 +269,7 @@ The operations `listBatchLoadTasks`, `listDatabases`, `listTables` and `listSche
 `CamelAwsTimestreamNextToken` header holds the token of the next page. Send the same operation again with this header
 to read the next page; after the last page, the header is removed.
 
+[summary="pojoRequest=true with a CreateDatabaseRequest or QueryRequest built with the AWS SDK as the body; Java only",summary-hash=56300e69]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -290,6 +300,7 @@ from("direct:query")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="Maven dependency camel-aws2-timestream for pom.xml",summary-hash=d109b9f8]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

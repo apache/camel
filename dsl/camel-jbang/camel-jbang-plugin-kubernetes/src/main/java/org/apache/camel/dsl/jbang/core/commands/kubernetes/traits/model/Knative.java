@@ -30,14 +30,9 @@ import com.fasterxml.jackson.annotation.Nulls;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonClassDescription("The Camel Knative component and the Knative eventing resources (triggers, subscriptions, sink bindings).")
 @JsonPropertyOrder({
-        "auto", "channelSinks", "channelSources", "configuration", "enabled", "endpointSinks", "endpointSources",
-        "eventSinks", "eventSources", "filterEventType", "filters", "sinkBinding" })
+        "channelSinks", "channelSources", "enabled", "endpointSinks", "endpointSources", "eventSinks", "eventSources",
+        "filterEventType", "filters", "sinkBinding" })
 public class Knative {
-    @JsonProperty("auto")
-    @JsonPropertyDescription("Enable automatic discovery of all trait properties.")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private Boolean auto;
     @JsonProperty("channelSinks")
     @JsonPropertyDescription("List of channels used as destination of camel routes. Can contain simple channel names or full Camel URIs.")
     @JsonSetter(
@@ -48,11 +43,6 @@ public class Knative {
     @JsonSetter(
                 nulls = Nulls.SKIP)
     private List<String> channelSources;
-    @JsonProperty("config")
-    @JsonPropertyDescription("Can be used to inject a Knative complete configuration in JSON format.")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private String configuration;
     @JsonProperty("enabled")
     @JsonPropertyDescription("Can be used to enable or disable a trait. All traits share this common property.")
     @JsonSetter(
@@ -97,14 +87,6 @@ public class Knative {
     public Knative() {
     }
 
-    public Boolean getAuto() {
-        return this.auto;
-    }
-
-    public void setAuto(Boolean auto) {
-        this.auto = auto;
-    }
-
     public List<String> getChannelSinks() {
         return this.channelSinks;
     }
@@ -119,14 +101,6 @@ public class Knative {
 
     public void setChannelSources(List<String> channelSources) {
         this.channelSources = channelSources;
-    }
-
-    public String getConfiguration() {
-        return this.configuration;
-    }
-
-    public void setConfiguration(String configuration) {
-        this.configuration = configuration;
     }
 
     public Boolean getEnabled() {

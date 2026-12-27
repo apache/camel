@@ -4,6 +4,7 @@
 :shortname: spring
 :artifactid: camel-spring
 
+[summary="Index of the Spring components; how Camel works with Spring: camel-spring-boot, injection, camel-spring-xml, beans, transactions, testing",summary-hash=29e3d719]
 == {doctitle} components
 
 See the following for usage of each component:
@@ -30,6 +31,7 @@ xref:eips:enterprise-integration-patterns.adoc[Enterprise Integration
 Patterns] and Camel's powerful xref:mock-component.adoc[Mock] and
 xref:others:test-junit5.adoc[Test] endpoints
 
+[summary="CamelContextFactoryBean in spring.xml starts the CamelContext with its routes, components and endpoints; routes in Java or Spring XML",summary-hash=f03f6f51]
 == Using Spring to configure the CamelContext
 
 You can configure a CamelContext inside any spring.xml using the `CamelContextFactoryBean`.
@@ -41,6 +43,7 @@ any referenced Component and Endpoint instances.
 ** Using Java Code
 ** Using Spring XML
 
+[summary="Add the camel-spring.xsd of http://camel.apache.org/schema/spring to xsi:schemaLocation of the beans element; XML example",summary-hash=d8d0e1e9]
 == Adding Camel Schema
 
 You need to add Camel to the `schemaLocation` declaration
@@ -62,6 +65,7 @@ So the XML file looks like this:
           http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
 ----
 
+[summary="Declare xmlns:camel and use the camel: prefix, such as camel:camelContext with camel:package, without inline namespaces",summary-hash=147b8bb2]
 === Using camel: namespace
 
 Or you can refer to camel XSD in the XML declaration:
@@ -95,15 +99,18 @@ inline namespace declaration:
 </camel:camelContext>
 ----
 
+[summary="Ways to add routes to a Spring XML CamelContext, with a link to Camel Spring XML Auto Configuration",summary-hash=88b62d54]
 == Additional configuration of Spring XML
 
 See more details at xref:manual::advanced-configuration-of-camelcontext-using-spring.adoc[Camel Spring XML Auto Configuration].
 
+[summary="RouteBuilder implementations defined as Spring beans and referenced in the camel context",summary-hash=f1e467d8]
 === Using Java Code
 
 You can use Java Code to define your `RouteBuilder` implementations.
 These can be defined as beans in spring and then referenced in your camel context.
 
+[summary="The package element scans packages for RouteBuilder classes; avoid org.apache.camel; beans Spring created are skipped, use routeBuilder ref",summary-hash=df01a553]
 === Using <package>
 
 Camel also provides a powerful feature that allows for the automatic
@@ -139,6 +146,7 @@ bean tag, then that class will be skipped. You can include those beans
 using `<routeBuilder ref="theBeanId"/>` or the `<contextScan>` feature.
 ====
 
+[summary="packageScan with package, includes and excludes Ant-style patterns on class names; excludes first; ?, * and ** matching examples",summary-hash=beafddf9]
 === Using <packageScan>
 
 The component allows selective inclusion and
@@ -193,6 +201,7 @@ For example:
 `**.??cluded*` would match `org.simple.IncludedRoute`, `org.simple.Excluded`
 but not match `org.simple.PrecludedRoute`
 
+[summary="contextScan picks up RouteBuilder beans from the Spring ApplicationContext, such as @Component classes found by component-scan",summary-hash=32a8bda6]
 === Using contextScan
 
 You can allow Camel to scan the container context, e.g., the Spring
@@ -219,6 +228,7 @@ public class MyRoute extends SpringRouteBuilder {
 You can also use the ant style for inclusion and exclusion, as mentioned
 above in the `<packageScan>` documentation.
 
+[summary="routeContext in other XML files, imported and referenced with routeContextRef; isolated from onException; routeConfigurationContext; one camelContext",summary-hash=62bb3823]
 == How do I import routes from other XML files?
 
 When defining routes in Camel using Spring XML, you may want to define some routes in other XML files.
@@ -307,6 +317,7 @@ Each `<camelContext/>` element creates a separate CamelContext with its own rout
 xref:components:others:spring-main.adoc[Spring Main] refuses to start with more than one CamelContext,
 unless `allowMultipleCamelContexts` is enabled.
 
+[summary="SpringTestSupport excludeRoute and excludeRoutes to skip RouteBuilder classes in a test, with getRouteExcludingApplicationContext",summary-hash=f4e5fb16]
 === Test time exclusion.
 
 At test time, it is often desirable to be able to selectively exclude
@@ -363,6 +374,7 @@ protected Class<?>[] excludeRoutes() {
 }
 ----
 
+[summary="A route defined in a camelContext of a Spring XML file, with the same route in Java and YAML",summary-hash=022ae67d]
 == Using Spring XML
 
 You can use Spring XML configuration to specify your XML Configuration for
@@ -412,6 +424,7 @@ YAML::
 ----
 ====
 
+[summary="Define a component such as a JmsComponent as a Spring bean and use its id as the URI scheme; SpringCamelContext looks it up lazily",summary-hash=af1f9e87]
 == Configuring Components and Endpoints
 
 You can configure your Component or Endpoint instances in your Spring
@@ -439,6 +452,7 @@ the above example), then you can refer to the component using
 SpringCamelContext lazily fetching components from the spring context
 for the scheme name you use for Endpoint URIs.
 
+[summary="Implement CamelContextAware to have the CamelContext injected into a POJO that Spring creates; see Bean Integration",summary-hash=a2471d95]
 == CamelContextAware
 
 If you want the `CamelContext` to be injected
@@ -446,11 +460,13 @@ in your POJO just implement the `CamelContextAware` interface; then when Spring 
 injected into your POJO. Also see the xref:manual::bean-integration.adoc[Bean
 Integration] for further injections.
 
+[summary="Pointer to the Spring Integration Testing note under Transactional Client, to avoid a hung route with Spring Transactions",summary-hash=4ce5c290]
 == Integration Testing
 
 To avoid a hung route when testing using Spring Transactions, see the
 note about Spring Integration Testing under Transactional Client.
 
+[summary="camel-spring implements the Cron component: add camel-cron and use cron:tab?schedule= in routes; Java, XML and YAML",summary-hash=111b867b]
 == Cron Component Support
 
 The `camel-spring` module can be used as implementation of the Camel Cron component.

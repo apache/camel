@@ -39,6 +39,7 @@ following dependency to their `pom.xml`:
 </dependency>
 ----
 
+[summary="camunda://endpoint URI, the endpoint names the operation; tables of options and headers",summary-hash=36a794d0]
 == URI format
 
 ----
@@ -52,8 +53,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="How to connect to a Camunda SaaS cluster or to a self-managed Camunda 8 cluster",summary-hash=e3b0c442]
 == Connection Modes
 
+[summary="SaaS connection with clusterId, clientId, clientSecret and region on CamundaComponent; Java example",summary-hash=e04c295d]
 === Camunda SaaS (Cloud)
 
 Set the `clusterId`, `clientId`, `clientSecret`, and `region` component options.
@@ -68,6 +71,7 @@ camunda.setClientSecret("your-client-secret");
 camunda.setRegion("bru-2");
 ----
 
+[summary="Self-managed connection with grpcAddress and restAddress; clientId, clientSecret and oAuthAPI when authenticated",summary-hash=f2470b6d]
 === Self-Managed
 
 Set the `grpcAddress` and `restAddress` component options. For authenticated self-managed clusters,
@@ -81,8 +85,10 @@ camunda.setGrpcAddress("http://localhost:26500");
 camunda.setRestAddress("http://localhost:8080");
 ----
 
+[summary="Producer operations and the job worker consumer, with auto-complete and explicit job handling",summary-hash=e3b0c442]
 == Usage
 
+[summary="startProcess, cancelProcess, publishMessage, completeJob, failJob, updateJobRetries, throwError, deployResource; request objects or JSON; errors",summary-hash=3fae62ca]
 === Producer Endpoints
 
 [width="100%",cols="10%,90%",options="header",]
@@ -338,6 +344,7 @@ XML::
 ----
 ====
 
+[summary="worker endpoint per jobType; CamelCamundaJobKey header; formatJSON=true JobWorkerMessage JSON with variablesAsMap, reusable for completeJob",summary-hash=f70df002]
 === Consumer Endpoints
 
 [width="100%",cols="10%,90%",options="header",]
@@ -357,6 +364,7 @@ The JSON of a worker can be sent to the `completeJob`, `failJob`, `updateJobRetr
 they read the job key from its `key` property, as well as from `jobKey`. When the body has no job key, they use the
 `CamelCamundaJobKey` header.
 
+[summary="Job completed on success with a Map body as variables, failed on exception, skipped via CamundaJobHandled; Map output examples in Java, XML, YAML",summary-hash=8395c017]
 ==== Auto-Complete / Auto-Fail
 
 The worker consumer follows the standard job worker pattern:
@@ -464,6 +472,7 @@ format (`unmarshal().json()`). A `String` body is read as the JSON of a `JobRequ
 properties), so a JSON `String` of another shape gives no variables either.
 
 [[Worker_Flow_Examples]]
+[summary="Explicit completeJob, failJob or throwError; CamelCamundaErrorCode, ErrorMessage and Retries headers; retries 0 creates an incident",summary-hash=2ed8653f]
 ==== Advanced Worker Flow Examples
 
 For advanced scenarios, you can explicitly call `completeJob`, `failJob`, or `throwError` in the route.
@@ -526,6 +535,7 @@ XML::
 ----
 ====
 
+[summary="From zeebe: to camunda: scheme, grpcAddress and restAddress instead of gatewayHost, jobKey renamed jobType, model package moved",summary-hash=6f76c004]
 == Migrating from camel-zeebe
 
 The `camel-camunda` component is the successor of `camel-zeebe`. Key differences:

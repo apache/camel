@@ -21,6 +21,7 @@ but you can plug in any `KeyValueRepository` implementation. The same `KeyValueR
 can also be used as the backend for the Idempotent Consumer and Aggregator EIPs via the
 `KeyValueIdempotentRepository` and `KeyValueAggregationRepository` adapters.
 
+[summary="Dedicated Infinispan, Redis or Caffeine components for full features; State Store for a portable key-value API, MuleSoft Object Store migration",summary-hash=f41302e1]
 == When to use State Store vs individual components
 
 Camel also provides dedicated components for xref:infinispan-component.adoc[Infinispan],
@@ -36,6 +37,7 @@ Use State Store when:
 * Your use case is limited to *put, get, delete, contains, keys* operations.
 * You want a *single backend* to serve state store, idempotent consumer, and aggregation patterns.
 
+[summary="state-store:storeName URI; endpoints with the same storeName share a backend in a CamelContext; tables of options and headers",summary-hash=8210badb]
 == URI Format
 
 ----
@@ -57,6 +59,7 @@ include::partial$component-endpoint-headers.adoc[]
 // endpoint options: START
 // endpoint options: END
 
+[summary="put, putIfAbsent, get, delete, contains, keys, size, clear; CamelStateStoreOperation, CamelStateStoreKey; only String or byte[] bodies; charset",summary-hash=b974e0ae]
 == Operations
 
 The operation to perform is set via the URI option `operation` or the header `CamelStateStoreOperation`.
@@ -87,6 +90,7 @@ The charset of the stored bytes is not stored with them. A `convertBodyTo(String
 the charset of that exchange, UTF-8 by default, so use `convertBodyTo(String.class, "<charset>")` when the stored bytes
 are not UTF-8.
 
+[summary="Entry expiry in milliseconds with the ttl endpoint option or the CamelStateStoreTtl header; 0 means no expiry",summary-hash=7b4998df]
 == TTL (Time-to-Live)
 
 You can set a TTL (in milliseconds) for entries in two ways:
@@ -109,8 +113,10 @@ from("direct:store")
 
 A TTL of `0` (default) means no expiry.
 
+[summary="Java DSL and YAML DSL examples of put, get, putIfAbsent and a dynamic operation from a header",summary-hash=e3b0c442]
 == Examples
 
+[summary="Java examples: put and get with CamelStateStoreKey, operation from the CamelStateStoreOperation header, putIfAbsent",summary-hash=b6a532f0]
 === Java DSL
 
 [tabs]
@@ -148,6 +154,7 @@ from("direct:init")
 ----
 ====
 
+[summary="YAML route that sets CamelStateStoreKey and calls state-store:myStore?operation=put",summary-hash=1484cd61]
 === YAML DSL
 
 [source,yaml]
@@ -163,8 +170,10 @@ from("direct:init")
             uri: state-store:myStore?operation=put
 ----
 
+[summary="Choosing the KeyValueRepository: registry auto-discovery, a backend factory per store name, in-memory default and other backends",summary-hash=e3b0c442]
 == Backends
 
+[summary="Without the backend option, a single KeyValueRepository bean in the registry is used for all endpoints, else MemoryKeyValueRepository",summary-hash=2720c774]
 === Backend auto-discovery
 
 If no `backend` option is specified on the endpoint, the component automatically looks up a
@@ -174,6 +183,7 @@ endpoints. If none is found, the default in-memory backend (`MemoryKeyValueRepos
 This means you can configure a backend once (via Java or properties) and all `state-store`
 endpoints will use it without needing `backend=#beanName` on each endpoint URI.
 
+[summary="backendFactory component option with a StateStoreBackendFactory called once per store name; autowired only when one bean exists; backend wins",summary-hash=e37787e2]
 === Backend per store name
 
 To give each store name its own backend, set the `backendFactory` component option to a
@@ -193,6 +203,7 @@ NOTE: Autowiring only applies when the registry holds exactly one `StateStoreBac
 more, none is autowired: the component logs a WARN and falls back to the default resolution. Set
 `backendFactory` explicitly to choose one.
 
+[summary="MemoryKeyValueRepository on a ConcurrentHashMap with lazy TTL expiry on access; no extra dependency",summary-hash=105c8431]
 === In-Memory (default)
 
 The default backend (`MemoryKeyValueRepository`) stores entries in a `ConcurrentHashMap`. TTL
@@ -200,6 +211,7 @@ expiry is lazy -- entries are checked and removed on access rather than by a bac
 
 No additional dependency is needed beyond `camel-state-store`.
 
+[summary="KeyValueRepository implementations for JDBC, JPA, Cassandra, MongoDB, Kafka, Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan",summary-hash=20f2020e]
 === Other backends
 
 Camel provides `KeyValueRepository` implementations for JDBC, JPA, Cassandra, MongoDB, Kafka,
@@ -209,6 +221,7 @@ for the State Store component, the Idempotent Consumer, the Aggregator, and the 
 See the KeyValueRepository section in the User Manual for the full list of available
 backends, configuration examples, and instructions for writing a custom backend.
 
+[summary="Shared backends prefix keys with statestore: and the store name so clear, keys and size stay scoped; namespaced=false to opt out",summary-hash=44a891ad]
 == Namespace Isolation
 
 When using a shared `KeyValueRepository` (such as a single bean auto-discovered from the registry or referenced via `backend=#shared`), `state-store` automatically isolates entries per store name under the prefix `statestore:<storeName>:`.

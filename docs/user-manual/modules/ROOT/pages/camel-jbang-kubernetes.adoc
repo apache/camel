@@ -36,7 +36,7 @@ camel kubernetes delete --name=my-app -n staging --kube-config=$HOME/.kube/stagi
 TIP: Run `camel kubernetes --help` to see all subcommands, and see the
 xref:jbang-commands/camel-jbang-kubernetes.adoc[camel kubernetes] command reference.
 
-[summary="camel kubernetes run with --runtime (quarkus default, spring-boot, main); WAR for Tomcat; --cluster-type, --image-registry; --wait, --logs",summary-hash=19f7b23c]
+[summary="camel kubernetes run with --runtime (quarkus default, spring-boot, main); WAR for Tomcat; --cluster-type, --image-registry; --wait, --logs",summary-hash=d6a6f465]
 == Run on Kubernetes in one step
 
 Given the routes of your application in the current folder:
@@ -55,9 +55,8 @@ Spring Boot 4.x targets Tomcat 11. Spring Boot 3.x targets Tomcat 10.1 and
 requires the latest compatible Camel Spring Boot 4.18.x BOM, selected explicitly
 with `--camel-spring-boot-version`.
 
-The WAR is assembled as `ROOT.war` in the Tomcat image's `webapps` directory.
-The WAR-based image assembly supports the `jib` and `docker` image builders;
-S2I is not supported.
+The WAR is assembled as `ROOT.war` in the Tomcat image's `webapps` directory, with the `jib` or the `docker` image
+builder, as any other image.
 
 [source,bash]
 ----
@@ -363,7 +362,7 @@ Remove the application and all its resources:
 camel kubernetes delete --name=my-app
 ----
 
-[summary="--cluster-type=openshift: JKube OpenShift plugin, in-cluster docker build, internal registry; mvnw package oc:deploy; --image-group as project",summary-hash=99b706ad]
+[summary="--cluster-type=openshift: JKube OpenShift plugin, in-cluster docker build, internal registry; mvnw package oc:deploy; --image-group as project",summary-hash=65864488]
 == Deploy to OpenShift
 
 Use `--cluster-type=openshift` (detected automatically by `run`) to build and deploy with the JKube OpenShift plugin.
@@ -377,8 +376,8 @@ camel kubernetes export * --runtime=spring-boot --cluster-type=openshift
 
 Deploy the exported project with `./mvnw package oc:deploy`.
 
-NOTE: On OpenShift the plugin always uses the `docker` image builder: another `--image-builder`, such as `jib` or
-`s2i`, is replaced (the command prints `OpenShift forcing --image-builder=docker`).
+NOTE: On OpenShift the plugin always uses the `docker` image builder: `--image-builder=jib` is replaced (the command
+prints `OpenShift forcing --image-builder=docker`).
 
 TIP: Set `--image-group` to your OpenShift project (namespace), since it is part of the image coordinates:
 `image-registry.openshift-image-registry.svc:5000/<project>/<name>:<tag>`. `run` uses the current namespace when it
@@ -410,11 +409,11 @@ with `--cluster-type=minikube`, `run` prints a hint when it is not.
 * Building for several platforms (`--image-platform`) needs Docker set up for
   https://docs.docker.com/build/building/multi-platform/#build-multi-platform-images[multi-platform builds].
 
-[summary="camel kubernetes traits lists traits and their options; the advanced page covers Service, Ingress, Route, CronJob, Knative, Jolokia, Prometheus",summary-hash=b5aec067]
+[summary="camel kubernetes traits lists traits and their options; the advanced page covers Service, Ingress, Route, CronJob, Knative, Jolokia, Prometheus",summary-hash=accbbe0e]
 == Advanced options
 
 `camel kubernetes traits` lists the traits, and `camel kubernetes traits <trait>` the options of one trait.
 
-xref:camel-jbang-kubernetes-advanced.adoc[Kubernetes Plugin Advanced Options] covers the trait options inherited from Camel K:
+xref:camel-jbang-kubernetes-advanced.adoc[Kubernetes Plugin Advanced Options] covers the trait options:
 the full container, Service, Ingress and OpenShift Route settings, running as a CronJob, Knative serving and eventing,
 the Jolokia port, Prometheus metrics, mounts, and OpenAPI specs from ConfigMaps.

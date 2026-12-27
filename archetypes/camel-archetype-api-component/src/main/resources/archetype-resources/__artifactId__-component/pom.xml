@@ -50,15 +50,6 @@
       <version>${version}</version>
     </dependency>
 
-    <!-- Component API javadoc in provided scope to read API signatures -->
-    <dependency>
-      <groupId>${groupId}</groupId>
-      <artifactId>${artifactId}-api</artifactId>
-      <version>${version}</version>
-      <classifier>javadoc</classifier>
-      <scope>provided</scope>
-    </dependency>
-
     <!-- logging -->
     <dependency>
       <groupId>org.apache.logging.log4j</groupId>
@@ -86,14 +77,6 @@
 
     <plugins>
       
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <version>${maven-compiler-plugin-version}</version>
-        <configuration>
-          <release>21</release>
-        </configuration>
-      </plugin>
       
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -127,7 +110,6 @@
               <excludeConfigNames/>
               <excludeConfigTypes/>
               <extraOptions/>
-              <fromJavadoc/>
               <aliases/>
               <nullableOptions/>
               -->
@@ -159,6 +141,25 @@
           </execution>
         </executions>
       </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${maven-compiler-plugin-version}</version>
+        <configuration>
+          <release>21</release>
+        </configuration>
+        <executions>
+          <!-- compile the sources that camel-component-maven-plugin generates in process-classes,
+               this plugin must be declared after camel-component-maven-plugin to run after it -->
+          <execution>
+            <id>recompile</id>
+            <goals>
+              <goal>compile</goal>
+            </goals>
+            <phase>process-classes</phase>
+          </execution>
+        </executions>
+      </plugin>
 
       <!-- add generated source and test source to build -->
       <plugin>
@@ -174,6 +175,7 @@
             <configuration>
               <sources>
                 <source>${project.build.directory}/generated-sources/camel-component</source>
+                <source>src/generated/java</source>
               </sources>
             </configuration>
           </execution>

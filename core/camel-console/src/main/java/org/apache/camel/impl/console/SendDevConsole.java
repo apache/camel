@@ -17,10 +17,14 @@
 package org.apache.camel.impl.console;
 
 import java.io.File;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -28,6 +32,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import org.apache.camel.CamelExchangeException;
+import org.apache.camel.Consumer;
 import org.apache.camel.ConsumerTemplate;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
@@ -36,13 +41,21 @@ import org.apache.camel.NoSuchEndpointException;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.Route;
 import org.apache.camel.spi.Configurer;
+import org.apache.camel.spi.EmbeddedHttpService;
+import org.apache.camel.spi.EndpointServiceLocation;
 import org.apache.camel.spi.Metadata;
+import org.apache.camel.spi.RestConfiguration;
+import org.apache.camel.spi.RestRegistry;
 import org.apache.camel.spi.annotations.DevConsole;
+import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.EndpointHelper;
 import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.MessageHelper;
+import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.support.service.ServiceHelper;
+import org.apache.camel.util.FileUtil;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StopWatch;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.TimeUtils;
@@ -127,10 +140,10 @@ public class SendDevConsole extends AbstractDevConsole {
     /**
      * Where to send: an endpoint URI, or a pattern matched against the endpoints the routes consume from and then
      * against the route ids (a text without a colon matches as a prefix). The endpoint of the first route when not
-     * given
+     * given. A route of the Rest DSL is called with an HTTP request to the HTTP server of the integration
      */
     @Metadata(label = "query",
-              description = "Where to send: an endpoint URI, or a pattern matched against the endpoints the routes consume from and then against the route ids (a text without a colon matches as a prefix). The endpoint of the first route when not given",
+              description = "Where to send: an endpoint URI, or a pattern matched against the endpoints the routes consume from and then against the route ids (a text without a colon matches as a prefix). The endpoint of the first route when not given. A route of the Rest DSL is called with an HTTP request to the HTTP server of the integration",
               javaType = "java.lang.String")
     public static final String ENDPOINT = "endpoint";
 
@@ -187,12 +200,12 @@ public class SendDevConsole extends AbstractDevConsole {
         Exchange out = null;
         Exception cause = null;
         try {
-            target = findTarget(endpoint);
+            target = findTarget(endpoint, poll, options);
             out = findToTarget(target, poll, timeout, exchangePattern, body, options);
         } catch (Exception e) {
             cause = e;
         }
-        if (target == null) {
+        if (cause == null && target == null) {
             cause = noTarget(endpoint);
         }
         if (out != null && out.getException() != null) {
@@ -254,7 +267,7 @@ public class SendDevConsole extends AbstractDevConsole {
         Exchange out = null;
         Exception cause = null;
         try {
-            target = findTarget(endpoint);
+            target = findTarget(endpoint, poll, options);
             out = findToTarget(target, poll, timeout, exchangePattern, body, options);
         } catch (Exception e) {
             cause = e;
@@ -380,45 +393,232 @@ public class SendDevConsole extends AbstractDevConsole {
         return new IllegalArgumentException("No endpoint to send to: give the endpoint, as there are no routes");
     }
 
-    private Endpoint findTarget(String endpoint) {
-        Endpoint target = null;
+    private Endpoint findTarget(String endpoint, boolean poll, Map<String, Object> options) {
+        if (endpoint != null && endpoint.contains(":") && !endpoint.endsWith("*")) {
+            return getCamelContext().getEndpoint(endpoint);
+        }
+        Route route = findRoute(endpoint);
+        if (route == null) {
+            return null;
+        }
+        if (!poll && isRestRoute(route)) {
+            return restTarget(route, options);
+        }
+        return route.getEndpoint();
+    }
+
+    /**
+     * The route to send to: the first route when no endpoint is given, or else the first route whose endpoint, or else
+     * whose id, matches the pattern (a text without a colon matches as a prefix).
+     */
+    private Route findRoute(String endpoint) {
+        List<Route> routes = getCamelContext().getRoutes();
         if (endpoint == null) {
-            List<Route> routes = getCamelContext().getRoutes();
-            if (!routes.isEmpty()) {
-                // grab endpoint from 1st route
-                target = routes.get(0).getEndpoint();
-            }
-        } else {
-            // is the endpoint a pattern or route id
-            boolean scheme = endpoint.contains(":");
-            boolean pattern = endpoint.endsWith("*");
-            if (!scheme || pattern) {
-                if (!scheme) {
-                    endpoint = endpoint + "*";
-                }
-                for (Route route : getCamelContext().getRoutes()) {
-                    Endpoint e = route.getEndpoint();
-                    if (EndpointHelper.matchEndpoint(getCamelContext(), e.getEndpointUri(), endpoint)) {
-                        target = e;
-                        break;
-                    }
-                }
-                if (target == null) {
-                    // okay it may refer to a route id
-                    for (Route route : getCamelContext().getRoutes()) {
-                        String id = route.getRouteId();
-                        Endpoint e = route.getEndpoint();
-                        if (EndpointHelper.matchEndpoint(getCamelContext(), id, endpoint)) {
-                            target = e;
-                            break;
-                        }
-                    }
-                }
-            } else {
-                target = getCamelContext().getEndpoint(endpoint);
+            return routes.isEmpty() ? null : routes.get(0);
+        }
+        String pattern = endpoint.contains(":") ? endpoint : endpoint + "*";
+        for (Route route : routes) {
+            if (EndpointHelper.matchEndpoint(getCamelContext(), route.getEndpoint().getEndpointUri(), pattern)) {
+                return route;
             }
         }
-        return target;
+        // okay it may refer to a route id
+        for (Route route : routes) {
+            if (EndpointHelper.matchEndpoint(getCamelContext(), route.getRouteId(), pattern)) {
+                return route;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isRestRoute(Route route) {
+        String uri = route.getEndpoint().getEndpointUri();
+        return uri != null && "rest".equals(StringHelper.before(uri, ":"));
+    }
+
+    /**
+     * The endpoint to send to a Rest DSL route: the consumer endpoint of the route is rest:verb:path, and sending to it
+     * makes a rest producer, an HTTP client that has no host (CAMEL-28917). Instead, the message is sent as an HTTP
+     * request to the HTTP server of the integration that serves the route, so it goes through the REST layer (binding,
+     * client request validation, ...) as a request of an external client does. The rest producer does no binding of its
+     * own (the body is sent as it is), and the path parameters are filled from the headers.
+     */
+    private Endpoint restTarget(Route route, Map<String, Object> options) {
+        RestRegistry.RestService service = findRestService(route);
+        if (service == null) {
+            // not registered (such as a route that is not started): send as before
+            return route.getEndpoint();
+        }
+        String method = service.getMethod();
+        String basePath = service.getBasePath() != null ? service.getBasePath() : "";
+        String uriTemplate = service.getUriTemplate();
+        String path = joinPath(basePath, uriTemplate);
+        String verb = method != null ? method.toUpperCase(Locale.ENGLISH) : "";
+
+        String contextPath = contextPath();
+        String server = restServer(route);
+        if (server == null) {
+            throw new IllegalArgumentException(
+                    "Cannot send to the REST route " + route.getRouteId() + " (" + verb + " " + contextPath + path
+                                               + ") as the host and port of the HTTP server that serves it are not known."
+                                               + " Send to the HTTP URL of the service instead, such as --endpoint=http://host:port"
+                                               + contextPath + path);
+        }
+        String host = server + contextPath;
+
+        for (String name : pathParameters(path)) {
+            if (!options.containsKey(name) || !isCustomHeader(name)) {
+                throw new IllegalArgumentException(
+                        "The REST route " + route.getRouteId() + " (" + verb + " " + path + ") has the path parameter {"
+                                                   + name + "}: give its value as the header " + name + ", such as --header="
+                                                   + name + "=123");
+            }
+        }
+
+        StringBuilder uri = new StringBuilder("rest:").append(method).append(':').append(basePath);
+        if (uriTemplate != null) {
+            uri.append(':').append(uriTemplate);
+        }
+        uri.append("?host=").append(host);
+        // the server does the binding: the body is sent as it is
+        uri.append("&bindingMode=off");
+        // the producer sends produces as Content-Type and consumes as Accept, when the message does not have them
+        String consumes = service.getConsumes();
+        if (ObjectHelper.isNotEmpty(consumes)) {
+            uri.append("&produces=").append(StringHelper.before(consumes, ",", consumes).trim());
+        }
+        String produces = service.getProduces();
+        if (ObjectHelper.isNotEmpty(produces)) {
+            uri.append("&consumes=").append(produces);
+        }
+        return getCamelContext().getEndpoint(uri.toString());
+    }
+
+    private RestRegistry.RestService findRestService(Route route) {
+        RestRegistry registry = PluginHelper.getRestRegistry(getCamelContext());
+        if (registry == null) {
+            return null;
+        }
+        RestRegistry.RestService byId = null;
+        for (RestRegistry.RestService service : registry.listAllRestServices()) {
+            if (service.isSpecification()) {
+                continue;
+            }
+            if (route.getConsumer() != null && service.getConsumer() == route.getConsumer()) {
+                return service;
+            }
+            if (byId == null && route.getRouteId().equals(service.getRouteId())) {
+                byId = service;
+            }
+        }
+        return byId;
+    }
+
+    /**
+     * The scheme, host and port of the HTTP server that serves the route: the address of the endpoint of the HTTP
+     * consumer of the route (such as platform-http, jetty or undertow), or else of the embedded HTTP server (such as
+     * the one of Spring Boot or Quarkus), or else of the rest configuration. A server that listens on all interfaces is
+     * called on localhost.
+     *
+     * @return the server, such as http://localhost:8080, or null when its port is not known
+     */
+    private String restServer(Route route) {
+        String scheme = null;
+        String host = null;
+        int port = 0;
+
+        Consumer consumer = route.getConsumer();
+        if (consumer != null && consumer.getEndpoint() instanceof EndpointServiceLocation location) {
+            URI url = parseServerUrl(location.getServiceUrl());
+            if (url != null && url.getPort() > 0) {
+                scheme = url.getScheme();
+                host = url.getHost();
+                port = url.getPort();
+            }
+        }
+        if (port <= 0) {
+            EmbeddedHttpService server = CamelContextHelper.findSingleByType(getCamelContext(), EmbeddedHttpService.class);
+            if (server != null && server.getServerPort() > 0) {
+                scheme = server.getScheme();
+                port = server.getServerPort();
+            }
+        }
+        RestConfiguration config = getCamelContext().getRestConfiguration();
+        if (port <= 0 && config.getPort() > 0) {
+            scheme = config.getScheme();
+            host = config.getHost();
+            port = config.getPort();
+        }
+        if (port <= 0) {
+            return null;
+        }
+        if (ObjectHelper.isEmpty(scheme)) {
+            scheme = "http";
+        }
+        if (ObjectHelper.isEmpty(host) || "0.0.0.0".equals(host) || "::".equals(host) || "[::]".equals(host)) {
+            host = "localhost";
+        }
+        return scheme + "://" + host + ":" + port;
+    }
+
+    /**
+     * The scheme and authority of the address of an HTTP consumer, which can have a path (with {name} placeholders).
+     */
+    private static URI parseServerUrl(String url) {
+        if (url == null || !url.contains("://")) {
+            return null;
+        }
+        String scheme = StringHelper.before(url, "://");
+        String rest = StringHelper.after(url, "://");
+        int end = rest.length();
+        for (char c : new char[] { '/', '?', '#' }) {
+            int idx = rest.indexOf(c);
+            if (idx >= 0 && idx < end) {
+                end = idx;
+            }
+        }
+        try {
+            return new URI(scheme + "://" + rest.substring(0, end));
+        } catch (URISyntaxException e) {
+            return null;
+        }
+    }
+
+    /**
+     * The context path of the rest configuration (such as /api), which the HTTP server serves the REST services under.
+     */
+    private String contextPath() {
+        String contextPath = getCamelContext().getRestConfiguration().getContextPath();
+        if (ObjectHelper.isEmpty(contextPath)) {
+            return "";
+        }
+        contextPath = FileUtil.stripTrailingSeparator(FileUtil.stripLeadingSeparator(contextPath.trim()));
+        return contextPath.isEmpty() ? "" : "/" + contextPath;
+    }
+
+    private static String joinPath(String basePath, String uriTemplate) {
+        String path = basePath.startsWith("/") ? basePath : "/" + basePath;
+        if (ObjectHelper.isNotEmpty(uriTemplate)) {
+            path = FileUtil.stripTrailingSeparator(path) + (uriTemplate.startsWith("/") ? "" : "/") + uriTemplate;
+        }
+        return path;
+    }
+
+    /**
+     * The names of the {name} path parameters of the path.
+     */
+    private static List<String> pathParameters(String path) {
+        List<String> answer = new ArrayList<>();
+        int start = path.indexOf('{');
+        while (start >= 0) {
+            int end = path.indexOf('}', start);
+            if (end < 0) {
+                break;
+            }
+            answer.add(path.substring(start + 1, end));
+            start = path.indexOf('{', end);
+        }
+        return answer;
     }
 
     private Object prepareBody(String body, String bodyEncoding) throws Exception {

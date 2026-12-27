@@ -53,7 +53,7 @@ public interface ManagedBacklogDebuggerMBean {
     @ManagedOperation(description = "Add a conditional breakpoint at the given node id")
     void addConditionalBreakpoint(String nodeId, String language, String predicate);
 
-    @ManagedOperation(description = "Remote the breakpoint from the given node id (will resume suspend breakpoint first)")
+    @ManagedOperation(description = "Remove the breakpoint from the given node id (will resume suspend breakpoint first)")
     void removeBreakpoint(String nodeId);
 
     @ManagedOperation(description = "Remote all breakpoints (will resume all suspend breakpoints first and exists single step mode)")
@@ -116,10 +116,10 @@ public interface ManagedBacklogDebuggerMBean {
     @ManagedOperation(description = "Enables a breakpoint which has been disabled")
     void enableBreakpoint(String nodeId);
 
-    @ManagedAttribute(description = "Number of maximum chars in the message body in the trace message. Use zero or negative value to have unlimited size.")
+    @ManagedAttribute(description = "Number of maximum chars in the message body in the trace message. Use zero for unlimited size, and a negative value to leave the body out.")
     int getBodyMaxChars();
 
-    @ManagedAttribute(description = "Number of maximum chars in the message body in the trace message. Use zero or negative value to have unlimited size.")
+    @ManagedAttribute(description = "Number of maximum chars in the message body in the trace message. Use zero for unlimited size, and a negative value to leave the body out.")
     void setBodyMaxChars(int bodyMaxChars);
 
     @ManagedAttribute(description = "Fallback Timeout in seconds when block the message processing in Camel")

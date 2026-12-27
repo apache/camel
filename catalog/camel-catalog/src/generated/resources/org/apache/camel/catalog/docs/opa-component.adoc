@@ -32,6 +32,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 </dependency>
 ------------------------------------------------------------
 
+[summary="opa:policyPath names the Rego rule head relative to the data document (authz/orders/allow); the tables of options and headers",summary-hash=6b38d226]
 == URI Format
 
 ------------------------------------------------------------
@@ -48,11 +49,13 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Two ways to use it: the opa producer with a filter on the verdict, or OpaSecurityPolicy that stops the route on a deny",summary-hash=aa9c9835]
 == Usage
 
 The component is used in one of two ways, depending on whether a denied message should be filtered out or should
 stop the route.
 
+[summary="The producer sets CamelOpaDecisionAllow and leaves the body; filter on it, read CamelOpaDecision for obligations or deny reasons; Java, YAML",summary-hash=d6eb3151]
 === As a producer, deciding with a filter
 
 The producer evaluates the policy and records the verdict in the `CamelOpaDecisionAllow` header, leaving the
@@ -94,6 +97,7 @@ This is the right shape when a denied message is simply not routed further, or w
 the full decision document — a policy that returns obligations, row filters or deny reasons rather than a plain
 boolean puts them in the `CamelOpaDecision` header.
 
+[summary="OpaSecurityPolicy wraps a route part, throws CamelAuthorizationException on deny; rest with serverUrl or wasm with policyBundle; Java, YAML",summary-hash=2de6c178]
 === As a security policy, enforcing on a route segment
 
 `OpaSecurityPolicy` is an `AuthorizationPolicy`, so it can wrap part of a route. A deny throws a
@@ -184,6 +188,7 @@ The decision contract is identical to `rest` mode - the same `CamelOpaDecision` 
 `bearerToken` and the readiness check do not apply in `wasm` mode; the *Evaluation modes* section below covers
 building a bundle and what each mode gives up.
 
+[summary="Input of headers, properties, body, exchangeId, routeId; Authorization and Cookie withheld; includeHeaders, includeProperties, includeBody",summary-hash=6457021b]
 == The input document
 
 Camel sends OPA an `input` document shaped like this:
@@ -241,6 +246,7 @@ conversion applies at depth.
 The component's own `+CamelOpa*+` decision headers are never sent back to OPA, so a policy cannot be shown a
 verdict that an inbound message claimed for itself.
 
+[summary="inputExpression=#bean builds the whole policy input in REST and WASM modes; never take identity from the body; per-element in batch; Java, XML, YAML",summary-hash=17fcf24e]
 === Custom input expressions
 
 Set `+inputExpression=#domainInput+` to evaluate a configured Camel `Expression` bean that produces the complete
@@ -325,6 +331,7 @@ The expression must produce one JSON object per element; a mapping failure stops
 The component does not consume streams automatically. If an expression explicitly reads a stream, configure
 stream caching or handle its lifetime in the route.
 
+[summary="CamelOpaDecision holds the raw document, CamelOpaDecisionAllow the boolean; allowKey with dotted path; unreadable decisions deny with a WARN",summary-hash=271d05f4]
 == Reading the verdict
 
 `CamelOpaDecision` holds the decision document exactly as OPA returned it. `CamelOpaDecisionAllow` holds the
@@ -341,6 +348,7 @@ boolean verdict read out of it:
 Both headers are written on every evaluation, so a verdict set by an inbound message never survives into the
 route.
 
+[summary="batch=true with a List body: one OPA batch call, CamelOpaBatchDecision and CamelOpaBatchOutcomes per element, per-element fail-closed; rest only",summary-hash=9cde4a48]
 == Batch evaluation
 
 A route that splits a payload and authorizes each element pays one OPA round-trip per element. Set `batch=true` and
@@ -418,6 +426,7 @@ single-element evaluation.
 `wasm` evaluation, and the endpoint rejects the combination at startup.
 
 [#authorizing-an-identity]
+[summary="Pass a verified identity from exchange properties (CamelKeycloakTokenSubject) with includeProperties, not a header; setIncludeProperties; Java, YAML",summary-hash=1abdd30a]
 == Authorizing an identity
 
 The component decides; it does not authenticate. Establish who the caller is first, then let the policy authorize
@@ -489,6 +498,7 @@ undoes the check that produced it.
 
 `OpaSecurityPolicy` takes the same option through `setIncludeProperties`.
 
+[summary="evaluationMode=rest or wasm; policyBundle, entrypoint, opa build -t wasm, data.json in bundle.tar.gz; rest vs wasm table; poolSize and borrowTimeout",summary-hash=a78bf4e0]
 == Evaluation modes
 
 By default the component calls a running OPA server over its Data API (`evaluationMode=rest`). It can instead
@@ -588,6 +598,7 @@ exchanges evaluate at once, and `borrowTimeout` when a single evaluation is legi
 run long enough to matter is usually better served by `evaluationMode=rest`, where the decision point is a
 separate process that a timeout can abandon.
 
+[summary="connectionTimeout and requestTimeout in rest mode; TLS via sslContextParameters or useGlobalSslContextParameters; mTLS with SpiffeSSLContextParameters",summary-hash=9a552620]
 == Connecting to the server
 
 In `rest` mode the component talks to OPA over HTTP, and both waits are bounded:
@@ -674,6 +685,7 @@ xref:spiffe-component.adoc[SPIFFE] component page describes the rest of its opti
 
 None of this applies in `wasm` mode, where there is no server to reach.
 
+[summary="Each WASM pool instance loads its entrypoint and bundled data once; never shared concurrently; a failed instance is replaced",summary-hash=36623bc5]
 === Static data in pooled WASM instances
 
 Each WASM pool instance prepares its fixed entrypoint and bundled data once when created. New inputs reuse that
@@ -682,6 +694,7 @@ shared concurrently. An evaluation failure discards the instance, and its replac
 entrypoint and data before use. Large static data therefore adds initialization work per instance, rather than
 being parsed again for every exchange.
 
+[summary="policyReloadInterval polling; reloadPolicy() and getPolicyReloadStatus() SHA-256 revision; a failed reload keeps the last snapshot",summary-hash=945d4837]
 === Reloading a WASM policy
 
 A WASM endpoint or security policy keeps the policy module and its bundled data together as one immutable
@@ -716,6 +729,7 @@ retained policy can become stale. Reload and this option apply only to WASM eval
 deployment remains managed by the OPA server.
 
 [[failure-handling]]
+[summary="Fails closed with OpaPolicyEvaluationException or CamelAuthorizationException; failOpen only for unreachable servers, 502/503/504/429 or borrowTimeout",summary-hash=5fb7e631]
 == Failure handling
 
 The component fails closed. If the policy cannot be evaluated at all — the OPA server is unreachable, times out,
@@ -798,6 +812,7 @@ Note that OPA reports an *undefined* decision — no rule matched and the policy
 rather than as a deny, so it fails closed as well. Give every decision rule a default, as in the example above,
 so the policy always returns a verdict.
 
+[summary="Readiness check on /health via camel.health.producersEnabled; healthCheckBundles; OpaSecurityPolicy check on by default, healthCheckEnabled=false",summary-hash=86dd5f74]
 == Health check
 
 Each check owns its HTTP client and releases it when the check stops. The five-second
@@ -857,6 +872,7 @@ endpoint nor the policy has a way to ask it where, so probing the configured `se
 they may never talk to. The endpoint check is also skipped when no `serverUrl` was given, and in `wasm` mode,
 where the policy is evaluated in-process and there is no server to probe.
 
+[summary="Policy path is not overridable by header; authenticate to OPA with bearerToken off a trusted network; pass identity via includeProperties",summary-hash=d13e826b]
 == Security notes
 
 * The policy path comes from the endpoint only. It is deliberately not overridable by a message header, so an
@@ -867,6 +883,7 @@ where the policy is evaluated in-process and there is no server to probe.
   identity, a verified JWT, or the surrounding transport's authentication — and hand the policy that identity
   through `includeProperties` rather than through a header, as <<authorizing-an-identity>> explains.
 
+[summary="REST calls block: use the Threads EIP or virtual threads for async consumers; WASM is CPU work, borrowTimeout bounds only the wait",summary-hash=e7b75243]
 == Routing threads
 
 OPA REST calls block in the client. For routes from asynchronous consumers that need to keep their routing threads
@@ -876,6 +893,7 @@ threads as described in the xref:manual::threading-model.adoc[Threading Model]. 
 WASM evaluation is in-process CPU work; moving it to another thread does not make the evaluation faster.
 `borrowTimeout` bounds waiting for a free WASM instance, not the evaluation itself.
 
+[summary="Link to the Authorization observations manual page: decision events, low-cardinality metrics, verified-identity examples",summary-hash=9316e55d]
 == Authorization observations
 
 See xref:manual::authorization-observability.adoc[Authorization observations]

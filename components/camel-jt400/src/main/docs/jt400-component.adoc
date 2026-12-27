@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="jt400 URIs for .DTAQ data queues, .MSGQ message queues, .PGM programs and .SRVPGM service programs; userID, password=RAW(), user info; options",summary-hash=b71cd88a]
 == URI format
 
 To send or receive data from a data queue
@@ -77,6 +78,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Data queue and message queue consumers and producers: String or byte[] body, only new messages, informational messages only, no inquiry",summary-hash=83e2f384]
 == Usage
 
 When configured as a data queue consumer endpoint, the endpoint will poll a data
@@ -98,11 +100,13 @@ For a message queue provider endpoint, the _In_ message body contents are
 presumed to be text and sent to the queue as an informational message.
 Inquiry messages or messages requiring a message ID are not supported.
 
+[summary="A connection pool configured on the Jt400Component or as an endpoint option",summary-hash=3320eeaf]
 === Connection pool
 
 You can explicitly configure a connection pool on the Jt400Component, or as an uri option
 on the endpoint.
 
+[summary="Object[] input of int, long, CharSequence or byte[]; outputFieldsIdx, fieldsLength, format; SRVPGM parameters by value or by reference",summary-hash=a8bb6823]
 === Program call
 
 This endpoint expects the input to be an `Object[]` (a `List` is converted to an array), whose object types are
@@ -127,6 +131,7 @@ and by reference otherwise (such as a `long`, or a text or `byte[]` value longer
 When a service program call has more than 7 parameters, all of them are passed by reference, as JTOpen requires
 that for such a call; an input-only parameter of at most 4 bytes is then passed by reference too.
 
+[summary="Data queue example: a producer writes to PENNYLANE.DTAQ and another user consumes it to mock:ringo; Java, XML and YAML",summary-hash=3d8160c0]
 == Example
 
 In the snippet below, the data for an exchange sent to the
@@ -180,6 +185,7 @@ YAML::
 ----
 ====
 
+[summary="Call compute.PGM with fieldsLength and outputFieldsIdx in Java, XML and YAML; Java-only call of the QUSRTVUS API reading a user space",summary-hash=9e9ff411]
 === Program call examples
 
 In the snippet below, the data Exchange sent to the direct:work endpoint
@@ -248,6 +254,7 @@ from("timer://foo?period=60000")
     .to("direct:foo");
 ----
 
+[summary="Producer from a JMS queue to a data queue with keyed=true; Java, XML and YAML",summary-hash=ec8abe50]
 === Writing to keyed data queues
 
 [tabs]
@@ -285,6 +292,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer of a keyed data queue with keyed=true, searchKey and searchType=GE to a JMS queue; Java, XML and YAML",summary-hash=cb84af3d]
 === Reading from keyed data queues
 
 [tabs]
@@ -324,6 +332,7 @@ YAML::
 ----
 ====
 
+[summary="Producer from a JMS queue to a .MSGQ message queue; Java, XML and YAML",summary-hash=60487453]
 === Writing to message queues
 
 [tabs]
@@ -359,6 +368,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer of a .MSGQ message queue forwarding to a JMS queue; Java, XML and YAML",summary-hash=16a88f00]
 === Reading from a message queue
 
 [tabs]
@@ -394,6 +404,7 @@ YAML::
 ----
 ====
 
+[summary="sendingReply=true consumer, choice on CamelJt400MessageType equal to AS400Message.INQUIRY, reply sent back to the queue; Java only",summary-hash=91ffac7c]
 === Replying to an inquiry message on a message queue
 
 ._Java-only: uses Java constants, lambda expression, and choice with header() predicate_

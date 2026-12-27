@@ -63,7 +63,7 @@ public interface InflightRepository extends StaticService {
         /**
          * The id of the node from the route where the exchange currently is being processed
          * <p>
-         * Is <code>null</code> if message history is disabled.
+         * Is <code>null</code> before the exchange reaches the first node of the route.
          */
         @Nullable
         String getNodeId();
@@ -71,7 +71,7 @@ public interface InflightRepository extends StaticService {
         /**
          * Where the node is in the source, such as {@code orders.camel.yaml:18}
          * <p>
-         * Is <code>null</code> if message history or source location is disabled.
+         * Is <code>null</code> if source location is disabled.
          *
          * @since 4.23
          */
@@ -93,7 +93,7 @@ public interface InflightRepository extends StaticService {
         /**
          * The id of the route where the exchange currently is being processed
          * <p>
-         * Is <code>null</code> if message history is disabled.
+         * Is <code>null</code> before the exchange reaches the first node of the route.
          */
         @Nullable
         String getAtRouteId();

@@ -42,6 +42,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The dropbox://operation URI, where the operation is the action to run on a Dropbox remote folder",summary-hash=7e165576]
 == URI format
 
 ----
@@ -51,6 +52,7 @@ dropbox://[operation]?[options]
 Where *operation* is the specific action (typically is a CRUD action) to
 perform on Dropbox remote folder.
 
+[summary="Table of the operations del, get, move, put, search; then the tables of component and endpoint options and of message headers",summary-hash=37d15ecf]
 == Operations
 
 [width="100%",cols="40%,60%",options="header",]
@@ -78,8 +80,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Each operation with its options, examples and result body: del, get, move, put and search",summary-hash=e3b0c442]
 == Usage
 
+[summary="Delete a file or folder with remotePath; producer only; examples deleting a folder and a file in Java, XML and YAML",summary-hash=18b1d0bb]
 === Del operation
 
 Delete files on Dropbox.
@@ -189,6 +193,7 @@ YAML::
 ----
 ====
 
+[summary="del result body: a String with the name of the deleted path",summary-hash=b700e30a]
 ==== Result Message Body
 
 The following objects are set on message body result:
@@ -200,6 +205,7 @@ The following objects are set on message body result:
 |`String` |name of the path deleted on dropbox
 |===
 
+[summary="Download with remotePath and recursive for subfolders; producer or consumer; single file, folder and consumer examples in Java, XML, YAML",summary-hash=b331d9e6]
 === Get (download) operation
 
 Download files from Dropbox.
@@ -355,6 +361,7 @@ YAML::
 ----
 ====
 
+[summary="get result body: byte[] or CachedOutputStream for one file; a Map keyed by remote path for several files",summary-hash=d7dc7037]
 ==== Result Message Body
 
 The following objects are set on message body result:
@@ -370,6 +377,7 @@ remote file downloaded and as value the stream representing the file
 downloaded
 |===
 
+[summary="Move a file or folder from remotePath to newRemotePath; producer only; Java, XML and YAML examples",summary-hash=a7ba1e1a]
 === Move operation
 
 Move files on Dropbox between one folder to another.
@@ -435,6 +443,7 @@ YAML::
 ----
 ====
 
+[summary="move result body: a String with the name of the moved path",summary-hash=b4d3a512]
 ==== Result Message Body
 
 The following objects are set on message body result:
@@ -446,6 +455,7 @@ The following objects are set on message body result:
 |`String` |name of the path moved on dropbox
 |===
 
+[summary="Upload with uploadMode add or force, localPath, remotePath, allowLocalPathFromHeader; file name from CamelDropboxPutFileName or CamelFileName",summary-hash=ab7da902]
 === Put (upload) operation
 
 Upload files on Dropbox.
@@ -635,6 +645,7 @@ The name of the file can be provided in the header `CamelDropboxPutFileName`
 or `CamelFileName` in that order of precedence. If no header has been provided then the message id (uuid) is
 used as the file name.
 
+[summary="put result body: OK or KO String for one file; a Map of remote path to DropboxResultCode for several files",summary-hash=99569ee7]
 ==== Result Message Body
 
 The following objects are set on message body result:
@@ -650,6 +661,7 @@ remote file uploaded and as value the result of the upload operation, OK
 or KO
 |===
 
+[summary="Search a folder and its subfolders with query or the CamelDropboxQuery header and remotePath; producer or consumer; Java, XML, YAML",summary-hash=82ff4fdc]
 === Search operation
 
 Search inside a remote Dropbox folder including its subdirectories.
@@ -768,6 +780,7 @@ YAML::
 ----
 ====
 
+[summary="search result body: a List of SearchMatchV2 with the paths found",summary-hash=96a86b3d]
 ==== Result Message Body
 
 The following objects are set on message body result:

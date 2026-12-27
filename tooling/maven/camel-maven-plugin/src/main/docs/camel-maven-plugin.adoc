@@ -32,11 +32,12 @@ version as Camel:
 `camel:run` runs the Camel application from Maven, inside the Maven JVM, with the classpath of the project. You do not
 need to build a jar, or to write a launcher script.
 
-The goal does not compile the project: compile it in the same command, or run `mvn package` first:
+The goal first runs the build up to the `process-classes` phase, as `spring-boot:run` does, so the project is compiled
+(but its tests are not run):
 
 [source,bash]
 ----
-mvn compile camel:run
+mvn camel:run
 ----
 
 [source,text]
@@ -56,7 +57,7 @@ Stop it with Ctrl+C, or let it stop by itself after a time or a number of messag
 
 [source,bash]
 ----
-mvn compile camel:run -Dcamel.duration=60
+mvn camel:run -Dcamel.duration=60
 ----
 
 [summary="Main class order: mainClass option, KameletMain with camel-kamelet-main or a kamelets directory (useKamelet), else org.apache.camel.spring.Main",summary-hash=80ba30eb]
@@ -85,7 +86,7 @@ such as `-Dcamel.duration=60`.
 forever.
 |`durationIdle` |`camel.durationIdle` |`-1` |How long (seconds) the application can be idle before it stops. A value of
 0 or less runs forever.
-|`durationMaxMessages` |`camel.duration.maxMessages` |`-1` |The number of messages the application processes before it
+|`durationMaxMessages` |`camel.durationMaxMessages` |`-1` |The number of messages the application processes before it
 stops.
 |`profile` |`camel.profile` | |The Camel Main xref:profiles.adoc[profile] to run with: `dev`, `test` or `prod`.
 |`loggingLevel` |`camel.loggingLevel` |`OFF` |Turns on a built-in console logging (Log4j 2) at this level: `FATAL`,
@@ -110,9 +111,12 @@ has the main class: only it and its dependencies are added.
 application stops, and waits for them to end.
 |`daemonThreadJoinTimeout` |`camel.daemonThreadJoinTimeout` |`15000` |How long (milliseconds) to wait for each daemon
 thread to end. A value of 0 or less waits without a limit.
+|`stopUnresponsiveDaemonThreads` |`camel.stopUnresponsiveDaemonThreads` |`false` |Stops a daemon thread that did not
+end within `daemonThreadJoinTimeout`. Otherwise a WARN is logged and the thread lingers on.
+|`systemProperties` | | |JVM system properties to set before the application starts, as `<systemProperty>` elements
+with a `<key>` and a `<value>`. The application runs inside the Maven JVM: properties that the JVM reads at its start
+must go in `MAVEN_OPTS` instead.
 |===
-
-NOTE: The property of `durationMaxMessages` is `camel.duration.maxMessages`, unlike the other two.
 
 [summary="-Dcamel.loggingLevel=INFO turns on colored console logging; the plugin writes log4j2.properties to target/classes, replacing the project one",summary-hash=93a4dc5f]
 === Built-in logging
@@ -121,7 +125,7 @@ When you want to see the log on the console without setting up logging in the pr
 
 [source,bash]
 ----
-mvn compile camel:run -Dcamel.loggingLevel=INFO
+mvn camel:run -Dcamel.loggingLevel=INFO
 ----
 
 It logs to the console with colors, in a format like Spring Boot logging. The plugin writes a `log4j2.properties` file
@@ -138,7 +142,7 @@ routes when a route file changes: XML, YAML and Java DSL files (`*.xml`, `*.yaml
 
 [source,bash]
 ----
-mvn compile camel:dev
+mvn camel:dev
 ----
 
 [source,text]
@@ -176,7 +180,7 @@ attaches. See xref:debugger.adoc[Debugger].
 
 [source,bash]
 ----
-mvn compile camel:debug
+mvn camel:debug
 ----
 
 `camel:debug` has the options of `camel:dev`, and:

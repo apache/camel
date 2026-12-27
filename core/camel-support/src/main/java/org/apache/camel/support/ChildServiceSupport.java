@@ -114,7 +114,7 @@ public abstract class ChildServiceSupport extends ServiceSupport {
                 return;
             }
             stop();
-            status = SHUTDOWN;
+            status = SHUTTING_DOWN;
             LOG.trace("Shutting down service: {}", this);
             try {
                 doShutdown();

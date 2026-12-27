@@ -278,7 +278,7 @@ The camel.management supports 31 options, which are listed below.
 | `camel.management.authenticationPath` | The path that requires authentication when authenticationEnabled is set, relative to the context path (path), such as /api/*. A path ending with * also matches all the paths below it. When not set, /* is used, so every request requires authentication. |  | String
 | `camel.management.authenticationRealm` | The realm sent in the WWW-Authenticate header of an HTTP 401 response. The default is vertx-web for HTTP Basic authentication; with JWT authentication the header is only sent when a realm is set. |  | String
 | `camel.management.basicPropertiesFile` | Properties file with the users, passwords and roles for HTTP Basic authentication, in the format of the Vert.x PropertyFileAuthentication (user.name=password,role), as a file path or classpath resource. Setting it selects HTTP Basic authentication when authenticationEnabled is set. |  | String
-| `camel.management.devConsoleEnabled` | Whether to enable developer console (not intended for production use). Dev console must also be enabled on CamelContext. For example by setting camel.context.dev-console=true in application.properties, or via code camelContext.setDevConsole(true);. If enabled then you can access a basic developer console on context-path: /q/dev. | false | boolean
+| `camel.management.devConsoleEnabled` | Whether to enable developer console (not intended for production use). Dev console must also be enabled on CamelContext. For example by setting camel.main.devConsoleEnabled=true in application.properties, or via code camelContext.setDevConsole(true);. If enabled then you can access a basic developer console on context-path: /q/dev. | false | boolean
 | `camel.management.downloadEnabled` | Whether to enable file download via HTTP. This makes it possible to browse and download resource source files such as Camel XML or YAML routes. Only enable this for development, troubleshooting or special situations for management and monitoring. | false | boolean
 | `camel.management.enabled` | Whether the embedded HTTP management server is enabled. It serves the management endpoints, such as health checks and metrics, that the other camel.management options turn on. By default, the server is not enabled. | false | boolean
 | `camel.management.healthCheckEnabled` | Whether to enable health-check console. If enabled then you can access health-check status on context-path: /observe/health | false | boolean
@@ -698,30 +698,36 @@ The camel.opentelemetry supports 5 options, which are listed below.
 
 
 === Camel OpenTelemetry 2 configurations
-The camel.opentelemetry2 supports 6 options, which are listed below.
+The camel.opentelemetry2 supports 9 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
+| `camel.opentelemetry2.disableCoreProcessors` | Whether to leave the core processors of the routes (the EIPs such as log, bean or choice) out of tracing, so only the routes, the endpoints and, with traceProcessors, the custom processors get spans. | false | boolean
 | `camel.opentelemetry2.enabled` | Whether to enable tracing with OpenTelemetry, using camel-opentelemetry2. Setting any other camel.opentelemetry2 option also enables it, unless this option is false. Not used when camel.opentelemetry is enabled, as only one tracer is installed. | false | boolean
 | `camel.opentelemetry2.encoding` | Not used: camel-opentelemetry2 always encodes the dashes in the names of the trace context headers of JMS messages, and has no such option to set. | false | boolean
 | `camel.opentelemetry2.excludePatterns` | Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as direct:* or a regular expression. |  | String
 | `camel.opentelemetry2.includePatterns` | Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones are traced, and excludePatterns still applies. A processor is matched by its id and type, such as log1-log. All are traced when not set. |  | String
 | `camel.opentelemetry2.instrumentationName` | Not used: camel-opentelemetry2 always names the instrumentation scope camel, and has no such option to set. | camel | String
+| `camel.opentelemetry2.traceCustomIdOnly` | Whether to trace only the routes and processors that are given an id explicitly. A route without a custom route id gets no spans at all (no route, processor or endpoint spans). In a traced route, only the processors with a custom id get spans (the custom processors also need traceProcessors). | false | boolean
+| `camel.opentelemetry2.traceHeadersInclusion` | Whether to add the trace and span id of the current span to the message, as the headers CAMEL_TRACE_ID and CAMEL_SPAN_ID, when the span of a route or an endpoint begins. The ids are also kept on the exchange, so camel-mdc still has them when the message has lost the headers (log them with camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID). | false | boolean
 | `camel.opentelemetry2.traceProcessors` | Whether to also create spans for the custom processors (the process steps) of the routes. The other processors get spans unless disableCoreProcessors is true. | false | boolean
 |===
 
 
 === Camel Telemetry Dev configurations
-The camel.telemetryDev supports 5 options, which are listed below.
+The camel.telemetryDev supports 8 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
+| `camel.telemetryDev.disableCoreProcessors` | Whether to leave the core processors of the routes (the EIPs such as log, bean or choice) out of tracing, so only the routes, the endpoints and, with traceProcessors, the custom processors get spans. | false | boolean
 | `camel.telemetryDev.enabled` | Whether to enable the camel-telemetry-dev tracer, which logs each trace when it completes (with the logger LOG_TRACE); a tool for development. Setting any other camel.telemetryDev option also enables it, unless this option is false. Not used when camel.opentelemetry or camel.opentelemetry2 is enabled. | false | boolean
 | `camel.telemetryDev.excludePatterns` | Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as direct:* or a regular expression. |  | String
 | `camel.telemetryDev.includePatterns` | Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones are traced, and excludePatterns still applies. A processor is matched by its id and type, such as log1-log. All are traced when not set. |  | String
+| `camel.telemetryDev.traceCustomIdOnly` | Whether to trace only the routes and processors that are given an id explicitly. A route without a custom route id gets no spans at all (no route, processor or endpoint spans). In a traced route, only the processors with a custom id get spans (the custom processors also need traceProcessors). | false | boolean
 | `camel.telemetryDev.traceFormat` | How each completed trace is logged: default (the toString of the trace), tree (the spans as an indented tree) or json. |  | String
+| `camel.telemetryDev.traceHeadersInclusion` | Whether to add the trace and span id of the current span to the message, as the headers CAMEL_TRACE_ID and CAMEL_SPAN_ID, when the span of a route or an endpoint begins. The ids are also kept on the exchange, so camel-mdc still has them when the message has lost the headers (log them with camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID). | false | boolean
 | `camel.telemetryDev.traceProcessors` | Whether to also create spans for the custom processors (the process steps) of the routes. The other processors get spans unless disableCoreProcessors is true. | false | boolean
 |===
 
@@ -732,8 +738,8 @@ The camel.mdc supports 3 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.mdc.customExchangeHeaders` | The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain * as a wildcard, and * alone adds all headers. |  | String
-| `camel.mdc.customExchangeProperties` | The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may contain * as a wildcard, and * alone adds all properties. |  | String
+| `camel.mdc.customExchangeHeaders` | The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain * as a wildcard for any characters, and then matches the whole header name: foo* matches the names that start with foo, and *foo* the names that contain foo. * alone adds all headers. |  | String
+| `camel.mdc.customExchangeProperties` | The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may contain * as a wildcard for any characters, and then matches the whole property name: foo* matches the names that start with foo, and *foo* the names that contain foo. * alone adds all properties. |  | String
 | `camel.mdc.enabled` | Whether to enable the MDC service of camel-mdc, which puts the exchange id, message id, route id, CamelContext name, thread name, correlation id and breadcrumb id in the logging MDC (Mapped Diagnostic Context) while an exchange is routed. Setting any other camel.mdc option also enables it, unless this option is false. | false | boolean
 |===
 

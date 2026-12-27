@@ -27,6 +27,7 @@ for this component.
 </dependency>
 ----
 
+[summary="The knative:type/name URI with query options",summary-hash=0b8cc060]
 == URI format
 
 [source,text]
@@ -41,6 +42,7 @@ You can append query options to the URI in the following format:
 ?option=value&option=value&...
 ----
 
+[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
 == Options
 
 // component options: START
@@ -49,8 +51,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Knative resource types, the Knative Environment JSON that describes services, and custom KnativeTransport implementations",summary-hash=e3b0c442]
 == Usage
 
+[summary="The type path parameter: channel (Knative Channel), endpoint (Knative Service) and event (Knative Broker)",summary-hash=4ccbecf8]
 === Supported Knative resources
 
 The component support the following Knative resources you can target or exposes using the `type` path parameter:
@@ -59,6 +63,7 @@ The component support the following Knative resources you can target or exposes 
 - `endpoint`: allow exposing or targeting serverless workloads using https://knative.dev/docs/serving/spec/knative-api-specification-1.0/#service[**Knative Services**]
 - `event`: allow producing or consuming events to or from a https://knative.dev/docs/eventing/broker[**Knative Broker**]
 
+[summary="The Knative Environment JSON of services with type, name and metadata (service.url, filter., knative.reply, ce.override.); environmentPath",summary-hash=1f106ded]
 === Knative Environment
 
 As the Knative component hides the technical details of how to communicate with Knative services to the user (protocols, addresses, etc.), it needs some metadata that describes the Knative environment to set up the low-level transport details.
@@ -141,6 +146,7 @@ You can also use property based component configuration to set the `Knative Envi
 camel.component.knative.environmentPath=classpath:knative.json
 ----
 
+[summary="Only http is supported; the KnativeTransport SPI with createProducer and createConsumer for a pluggable transport",summary-hash=bf52931f]
 === Using custom Knative transports
 
 As today the Knative component only supports `http` as transport as this is the only supported protocol on Knative side.
@@ -176,10 +182,12 @@ public interface KnativeTransport extends Service {
 }
 ----
 
+[summary="Producing to and consuming from a Knative broker: events, SinkBinding, ProducerTemplate, triggers, bridging channels",summary-hash=9d1f8082]
 == Knative eventing
 
 With https://knative.dev/docs/eventing/[Knative eventing] you have the opportunity to produce/consume events on the Knative broker.
 
+[summary="Send to a broker with knative:event and an environment with the broker URL; transformDataType http:application-cloudevents; ceOverride",summary-hash=db5af225]
 === Producing events
 
 The Apache Camel route is able to produce events by sending requests to the Knative broker.
@@ -292,6 +300,7 @@ camel.component.knative.ceOverride[ce-source]=dev.knative.eventing.timer-source
 camel.component.knative.ceOverride[ce-subject]=timer
 ----
 
+[summary="Inject the broker URL as the K_SINK environment variable with a SinkBinding resource; startup condition to wait for K_SINK",summary-hash=7bf5fbd9]
 === SinkBinding
 
 As an alternative to specifying the Knative broker URL statically in the
@@ -351,6 +360,7 @@ The binding resource specifies the reference to the Knative broker and a subject
 TIP: It may take some time for the SinkBinding to inject the `K_SINK` environment variable into the Deployment resource.
 The Camel application may run into errors because of the missing variable when starting the Camel context. As a result you may want to wait for the environment variable to be present before starting the Camel context. You can do this with a Camel startup condition, for instance by setting `CAMEL_STARTUPCONDITION_ENVIRONMENT_VARIABLE_EXISTS=K_SINK`.
 
+[summary="A ProducerTemplate sending to knative:event must set the CamelCloudEventSource header",summary-hash=776b0598]
 === Using ProducerTemplate
 
 When using Knative producer with a ProducerTemplate, it is necessary to specify a value for the CloudEvent source, simply by setting a value for the header 'CamelCloudEventSource'.
@@ -362,6 +372,7 @@ When using Knative producer with a ProducerTemplate, it is necessary to specify 
 producerTemplate.sendBodyAndHeader("knative:event/broker-test", body, CloudEvent.CAMEL_CLOUD_EVENT_SOURCE, "my-source-name");
 ----
 
+[summary="Consume broker events through an HTTP service and a Trigger resource; CamelCloudEventType headers; source environment, in Java, XML, YAML",summary-hash=c5beeacb]
 === Consuming events
 
 The Knative event consumption is based on starting a Http service as part of the Camel application.
@@ -469,6 +480,7 @@ The according `Knative Environment` configuration that specifies the Http servic
 This will create a proper Http service with the right resource path routing so that all incoming event requests will be consumed by the Camel route.
 Once again the Knative broker will use CloudEvent data format by default, so you can access the CloudEvent attributes such as event type, id, source, subject in the Camel route.
 
+[summary="Consume from one Knative channel and produce to another, with source and sink channel resources, in Java, XML and YAML",summary-hash=3668fa60]
 === Bridging channels
 
 The `channel` resource type works the same way with https://knative.dev/docs/eventing/channels/[Knative channels]:

@@ -180,12 +180,13 @@ public class ValidateMojo extends AbstractMojo {
         }
     }
 
-    private int errorCounts(Map<File, List<Error>> reports) {
+    /**
+     * The number of errors in all the files (not the number of files with errors).
+     */
+    static int errorCounts(Map<File, List<Error>> reports) {
         int count = 0;
         for (List<Error> list : reports.values()) {
-            if (!list.isEmpty()) {
-                count++;
-            }
+            count += list.size();
         }
         return count;
     }

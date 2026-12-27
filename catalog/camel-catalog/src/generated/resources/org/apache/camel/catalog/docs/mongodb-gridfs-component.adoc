@@ -25,6 +25,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The mongodb-gridfs:connectionBean URI with database and bucket; tables of component and endpoint options and of message headers",summary-hash=a0046e7a]
 == URI format
 
 ----
@@ -38,14 +39,17 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer operations create, remove, findOne, listAll, count, and the consumer that polls the bucket for new files",summary-hash=e3b0c442]
 == Usage
 
+[summary="operation option or CamelGridFsOperation header: create (default), remove, findOne, listAll, count; others give IllegalArgumentException",summary-hash=f4fe51c2]
 === GridFS operations - producer endpoint
 
 The `operation` option, or the `CamelGridFsOperation` header when the option is not set, chooses the operation:
 `create` (the default), `remove`, `findOne`, `listAll` or `count`. Another operation fails the exchange with an
 `IllegalArgumentException` that lists the supported operations.
 
+[summary="count returns the number of files as a Long body, or of files matching the Exchange.FILE_NAME header; ProducerTemplate examples",summary-hash=1ea2920a]
 ==== count
 
 Returns the total number of files in the collection, returning a Long
@@ -69,6 +73,7 @@ headers.put(Exchange.FILE_NAME, "filename.txt");
 Long count = template.requestBodyAndHeaders("direct:count", "irrelevantBody", headers, Long.class);
 ----
 
+[summary="listAll returns a Reader of tab-separated file names and ObjectId hex ids",summary-hash=945a6f3b]
 ==== listAll
 
 Returns a Reader that lists all the filenames and their IDs in a tab
@@ -82,6 +87,7 @@ filename1.txt   665f1c2e8b3e4a5d6c7b8a90
 filename2.txt   665f1c2e8b3e4a5d6c7b8a91
 ----
 
+[summary="findOne finds the file named by Exchange.FILE_NAME; body is an InputStream of the content, metadata as headers",summary-hash=d61b265a]
 ==== findOne
 
 Finds a file in the GridFS system and sets the body to an InputStream of
@@ -97,6 +103,7 @@ headers.put(Exchange.FILE_NAME, "filename.txt");
 InputStream result = template.requestBodyAndHeaders("direct:findOne", "irrelevantBody", headers);
 ----
 
+[summary="create stores the body as an InputStream under the name in the Exchange.FILE_NAME header; ProducerTemplate example",summary-hash=032a4b41]
 ==== create
 
 Create a new file in the GridFs database. It uses the
@@ -113,6 +120,7 @@ InputStream stream = ... the data for the file ...
 template.requestBodyAndHeaders("direct:create", stream, headers);
 ----
 
+[summary="remove deletes the file named by the Exchange.FILE_NAME header; ProducerTemplate example",summary-hash=dbc81240]
 ==== remove
 
 Removes a file from the GridFS database.
@@ -126,6 +134,7 @@ headers.put(Exchange.FILE_NAME, "filename.txt");
 template.requestBodyAndHeaders("direct:remove", "", headers);
 ----
 
+[summary="Polls by queryStrategy; CamelFileName, CamelFileLength, CamelGridFsMetadata headers; failed files retried per strategy, TimeStamp stops at a failure",summary-hash=4431f568]
 === GridFS consumer
 
 The consumer polls the bucket for new files, as the `queryStrategy` option chooses, and routes one message per file.
@@ -150,8 +159,10 @@ offer it.
 A failure that the route handles, such as with a dead letter channel or `onException` with `handled(true)`, does not
 fail the exchange: the file is then done.
 
+[summary="Examples: a findOne route and a Spring XML bean for the MongoDB connection",summary-hash=e3b0c442]
 == Examples
 
+[summary="A route running findOne on a mongoBean connection with the database from a property placeholder; Java, XML and YAML",summary-hash=deb82579]
 === Example route
 
 The following route defined in Spring XML executes the operation
@@ -200,6 +211,7 @@ YAML::
 ----
 ====
 
+[summary="Spring XML bean mongoBean of class com.mongodb.Mongo with host and port constructor arguments",summary-hash=e0c47588]
 === Configuration of a database in Spring XML
 
 The following Spring XML creates a bean defining the connection to a

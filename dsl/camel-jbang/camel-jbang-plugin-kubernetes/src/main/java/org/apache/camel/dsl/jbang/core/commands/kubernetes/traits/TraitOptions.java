@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonClassDescription;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -36,9 +35,6 @@ import org.apache.camel.util.StringHelper;
  * kebab-case of the model properties, which {@link TraitHelper#parseTraits(String[])} reads back.
  */
 public final class TraitOptions {
-
-    // addons are not a trait, and no trait applies service-binding
-    private static final Set<String> NOT_LISTED = Set.of("addons", "service-binding");
 
     /**
      * A trait with its options.
@@ -64,7 +60,7 @@ public final class TraitOptions {
         List<TraitInfo> answer = new ArrayList<>();
         for (Field field : Traits.class.getDeclaredFields()) {
             JsonProperty property = field.getAnnotation(JsonProperty.class);
-            if (property == null || NOT_LISTED.contains(property.value())) {
+            if (property == null) {
                 continue;
             }
             Class<?> model = field.getType();

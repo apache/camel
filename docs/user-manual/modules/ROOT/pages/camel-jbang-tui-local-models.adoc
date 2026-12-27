@@ -157,7 +157,7 @@ measured prompt; the panel title shows the fill as `ctx 34%`.
 reliably, so pick one of the models measured on Camel tasks, listed in
 xref:camel-jbang-ai-providers.adoc#_model_requirements[Model requirements]. The mixture-of-experts model
 `qwen3.6:35b-a3b` prefills several times faster than a dense model of similar quality, which is what
-matters for a tool-heavy prompt. `F2` -> _Run Doctor_ shows
+matters for a tool-heavy prompt. `F2` -> __Run Doctor__ shows
 whether Ollama was found, which models are installed and whether they are large enough.
 
 *Where to look.* The <<_ollama_tab,Ollama tab>> is the instrument for all of the above: tokens per second live and

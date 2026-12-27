@@ -45,6 +45,7 @@ import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.BaseTrait;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
+import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.apache.camel.util.IOHelper;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 import org.apache.maven.model.Model;
@@ -293,6 +294,22 @@ class KubernetesExportTest extends KubernetesExportBaseTestSupport {
         Container container = getDeployment(RuntimeType.main).getSpec().getTemplate().getSpec().getContainers().get(0);
         Assertions.assertEquals("Always", container.getImagePullPolicy(), "the trait of application.properties");
         Assertions.assertEquals(9090, container.getPorts().get(0).getContainerPort(), "the profile overrides");
+    }
+
+    @Test
+    public void aRemovedTraitOptionInApplicationPropertiesIsAUsageError(@TempDir Path project) throws Exception {
+        // CAMEL-28923: a trait option of Camel K that no trait applied was ignored
+        Files.copy(Path.of("src/test/resources/myapp/route.yaml"), project.resolve("route.yaml"));
+        Files.writeString(project.resolve("application.properties"),
+                "camel.jbang.trait.container.port=8081\ncamel.jbang.trait.mount.hot-reload=true\n");
+        KubernetesExport command = createCommand(new String[] { project.toString() }, "--runtime=" + RuntimeType.main);
+        StringPrinter out = new StringPrinter();
+        command.getMain().withPrinter(out);
+
+        Assertions.assertEquals(CliExitCode.USAGE, command.doCall());
+        Assertions.assertTrue(out.getOutput().contains("Unknown option hot-reload of the mount trait in"
+                                                       + " camel.jbang.trait.mount.hot-reload=true"),
+                out.getOutput());
     }
 
     @ParameterizedTest

@@ -36,9 +36,10 @@ import java.util.concurrent.ExecutorService;
 @UriEndpoint(firstVersion = "${version}", scheme = "${scheme}", title = "${name}", syntax="${scheme}:name",
              category = {Category.DATABASE})
 public class ${name}Endpoint extends DefaultEndpoint {
-    @UriPath @Metadata(required = true)
+    @UriPath(description = "Name of the endpoint (TODO: describe what the name is used for)")
+    @Metadata(required = true)
     private String name;
-    @UriParam(defaultValue = "10")
+    @UriParam(defaultValue = "10", description = "Some option of the endpoint (TODO: describe what the option does)")
     private int option = 10;
 
     public ${name}Endpoint() {
@@ -59,7 +60,7 @@ public class ${name}Endpoint extends DefaultEndpoint {
     }
 
     /**
-     * Some description of this option, and what it does
+     * Name of the endpoint (TODO: describe what the name is used for)
      */
     public void setName(String name) {
         this.name = name;
@@ -70,7 +71,7 @@ public class ${name}Endpoint extends DefaultEndpoint {
     }
 
     /**
-     * Some description of this option, and what it does
+     * Some option of the endpoint (TODO: describe what the option does)
      */
     public void setOption(int option) {
         this.option = option;

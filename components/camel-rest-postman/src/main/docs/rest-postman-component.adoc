@@ -38,6 +38,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="rest-postman:[collectionSource#]requestId; classpath, file, http or cloud uid sources; request, folder or id selectors; option tables",summary-hash=c628432c]
 == URI format
 
 ----
@@ -70,8 +71,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer and consumer use: naming requests, invoking one request, running folders or collections, contract-first serving, variables",summary-hash=e3b0c442]
 == Usage
 
+[summary="Request names are slugified (Get Pet By Id to getPetById); folder-qualified ids like pets/get on clashes; item.id; renaming breaks routes",summary-hash=5612476a]
 === Identifying requests
 
 A Postman item has a human readable name rather than an operation id, so this component slugifies it:
@@ -86,6 +89,7 @@ the Postman cloud do.
 IMPORTANT: Because the common case is to address a request by its slugified name, renaming a request in the Postman
 UI changes its id and will break routes bound to it.
 
+[summary="Sends the exchange body and headers with the method and URL from the collection; path and query params from headers; queryParameterMode=literal",summary-hash=29736b52]
 === Invoking a single request
 
 [tabs]
@@ -120,6 +124,7 @@ same name, falling back to the value declared in `url.variable`. Query parameter
 same way and are dropped when unresolved. Set `queryParameterMode=literal` to send the values written in the
 collection instead.
 
+[summary="Runs each request with its collection body; List of PostmanRunResult; CamelRestPostmanRequestCount, FailedCount; runFailFast=false; Java, YAML",summary-hash=1d0a5e75]
 === Running a folder or a whole collection
 
 Naming a folder, or naming nothing at all, runs every request in turn, in the manner of Postman's collection runner:
@@ -206,6 +211,7 @@ YAML::
 ----
 ====
 
+[summary="Serves requests via direct:requestId routes; requestFilter, basePath, missingRequest fail/ignore/mock, mockIncludePattern, a custom processor strategy",summary-hash=eb482c60]
 === Contract-first consumer
 
 Pointing a route's `from` at a collection serves its requests over HTTP, dispatching each one to a route consuming
@@ -267,6 +273,7 @@ others. Each consumer sets the options of its own endpoint, such as `missingRequ
 shared strategy, so a custom strategy should not rely on them being per endpoint. Without a custom strategy, every
 endpoint uses its own default strategy.
 
+[summary="Placeholders from collection and folder variables, the variables option, Camel properties for local files; resolveVariablesFromProperties",summary-hash=7957b908]
 === Variables
 
 `+{{variable}}+` placeholders are resolved from the collection's own `variable` arrays, with folder scopes overriding
@@ -344,8 +351,10 @@ whatever the source. Supply such values through the `variables` option instead.
 
 NOTE: Pre-request and test scripts in the collection's `event` blocks are never parsed or executed.
 
+[summary="Credential handling: postmanApiKey vs the collection auth block, fetching from the Postman cloud, collectionAuth, redaction when serving",summary-hash=e3b0c442]
 == Security
 
+[summary="postmanApiKey authenticates to Postman, sent only to postmanApiUrl; the collection auth block for the API, governed by collectionAuth",summary-hash=dbac54a1]
 === Two different credentials
 
 There are two unrelated credentials in play, and the option names keep them apart:
@@ -356,6 +365,7 @@ is sent only to `postmanApiUrl`, and never to the API that the collection descri
 the collection's own `auth` block:: authenticates against *the API the collection describes*. It is governed by the
 `collectionAuth` option.
 
+[summary="Fetch by collection uid with postmanApiKey (prefer a vault or placeholder); redirects rejected; postmanApiUrl must be HTTPS except loopback",summary-hash=23805def]
 === Fetching a collection from the Postman cloud
 
 [tabs]
@@ -387,6 +397,7 @@ Prefer resolving the key from a vault or a property placeholder over writing it 
 `postmanApiUrl` are rejected rather than followed, because following one would send the key to the redirect target,
 and `postmanApiUrl` must use HTTPS unless it names a loopback host.
 
+[summary="collectionAuth=ignore (default), header for basic, bearer, apikey; awsv4, digest, oauth2 and others fail at startup; fail; not enforced on consumers",summary-hash=ce63da7c]
 === Applying the collection's auth block
 
 `collectionAuth` defaults to `ignore`: the block is not applied, and a warning names the type that was found. This is
@@ -401,6 +412,7 @@ those on the delegate HTTP component instead. `collectionAuth=fail` rejects any 
 On the consumer side the collection's auth block describes what a client must present, and is *not* enforced. Use
 `oauthProfile`, or the delegate consumer component's own authentication, for that.
 
+[summary="apiContextPath serves the collection with auth blocks removed and secret variables, credential headers, cookies and URL passwords masked",summary-hash=f18befab]
 === Serving the collection document
 
 When `apiContextPath` is set, the collection is served on that path with the credentials removed or masked with `+***+`.

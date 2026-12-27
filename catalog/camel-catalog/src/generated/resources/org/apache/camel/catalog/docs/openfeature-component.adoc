@@ -36,6 +36,7 @@ for this component:
 </dependency>
 ----
 
+[summary="openfeature:domain/evaluationType URI; the domain binds the provider, evaluation type boolean, variant or isEnabled; tables of options and headers",summary-hash=5a529f92]
 == URI format
 
 ----
@@ -55,6 +56,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Provider order: provider bean reference, a FeatureProvider bean named flags, then a flagd provider from flags, flagsResource or host",summary-hash=746e3d43]
 == Provider resolution
 
 The component resolves the feature flag provider in this order:
@@ -69,6 +71,7 @@ The component resolves the feature flag provider in this order:
    provider automatically. Use `flags` or `flagsResource` for local file-based
    evaluation, or `host` for a remote flagd gRPC service.
 
+[summary="Camel shuts down only the flagd provider it creates; your provider bean is not shut down; provider bean events not forwarded to the OpenFeature API",summary-hash=5089317a]
 === Provider lifecycle
 
 Camel shuts down only the providers that it creates itself: the flagd provider
@@ -81,6 +84,7 @@ NOTE: Because of a limitation of the OpenFeature SDK, the events of a provider
 bean (such as configuration changed or stale) are not forwarded to the
 OpenFeature API.
 
+[summary="Endpoints of a domain share provider options (host, port, tls, deadline, flags); conflicting values fail; route reload, No provider found for domain",summary-hash=5a3bd6db]
 === One provider per domain
 
 OpenFeature binds one provider to a domain, so the endpoints with the same
@@ -133,6 +137,7 @@ reload these routes, set `host` and `deadline` on both endpoints, or in the
 component configuration (`camel.component.openfeature.host` and
 `camel.component.openfeature.deadline`).
 
+[summary="evaluationType boolean, isEnabled or variant as path or query parameter, path wins; inferred from defaultValue, boolean by default",summary-hash=6a7c76ac]
 == Evaluation type
 
 The evaluation type (boolean or string) can be set as a path parameter in
@@ -163,6 +168,7 @@ When `evaluationType` is not set at all, the type is inferred from `defaultValue
 The default is `"false"` with no `evaluationType`, so boolean evaluation is
 the default.
 
+[summary="CamelOpenFeatureEvaluationContext Map header or property, contextFromBody=true (off by default), CamelOpenFeatureTargetingKey override",summary-hash=c6714f22]
 == Evaluation context and targeting key
 
 The OpenFeature evaluation context carries metadata about the current
@@ -187,6 +193,7 @@ The evaluation context is built from these sources:
 3. *`CamelOpenFeatureTargetingKey` header or exchange property*: when set,
    overrides the targeting key from any of the above sources.
 
+[summary="Result headers CamelOpenFeatureVariant, CamelOpenFeatureReason, CamelOpenFeatureErrorCode; a warning is logged on evaluation errors",summary-hash=4b433a86]
 == Evaluation result details
 
 The producer exposes evaluation details as message headers after each
@@ -201,6 +208,7 @@ evaluation:
 When an evaluation error occurs, a warning is logged with the flag key,
 error code, and error message.
 
+[summary="Loading flagd JSON flag definitions with flags-resource; deadline as init wait for file-based providers, raise it on loaded CI machines",summary-hash=3604c23f]
 == Usage
 
 The examples below use flagd flag definitions in
@@ -218,6 +226,7 @@ the initialization wait timeout (internally `deadline * 2` ms). The default of `
 usually sufficient, but on heavily loaded machines or CI agents you may want to raise it
 (e.g. `deadline=5000`).
 
+[summary="flagd on/off boolean flag, resultProperty keeps the body, choice on the result; Java and YAML",summary-hash=7cd149db]
 === Boolean flag (toggle / detour pattern)
 
 A boolean flag enables or disables a feature. The flag definition declares
@@ -286,6 +295,7 @@ YAML::
 Boolean evaluation is the default (`evaluationType` is unset and
 `defaultValue` defaults to `"false"`).
 
+[summary="openfeature:flags/variant string flag with resultProperty, in Java and YAML",summary-hash=fa6f6d7a]
 === Variant flag (string evaluation)
 
 A variant flag returns a string value rather than a boolean. Set
@@ -340,6 +350,7 @@ YAML::
 The `resultProperty` option stores the result in an exchange property
 instead of replacing the message body.
 
+[summary="flagd fractional targeting split by percentage; CamelOpenFeatureTargetingKey for consistent assignment, toD on the variant; Java and YAML",summary-hash=8d07958b]
 === Fractional variant (A/B testing)
 
 A fractional targeting rule splits traffic across variants by percentage.
@@ -409,6 +420,7 @@ YAML::
 Without a targeting key, fractional evaluation may fall back to a random
 assignment or the default variant, depending on the provider.
 
+[summary="flagd if/in rule on customer_tier; context from the CamelOpenFeatureEvaluationContext header or contextFromBody=true; Java and YAML",summary-hash=e8177ecc]
 === Targeted variant (context-based rollout)
 
 A targeted rule uses evaluation context attributes to decide which variant
@@ -547,6 +559,7 @@ YAML::
 ----
 ====
 
+[summary="Remote flagd with camel.component.openfeature host, port, tls, cert-path and deadline properties",summary-hash=32e8d158]
 === Remote flagd service
 
 For a remote flagd service, configure `host` (and optionally `port`,
@@ -561,6 +574,7 @@ camel.component.openfeature.cert-path = /etc/tls/ca.crt
 camel.component.openfeature.deadline = 1000
 ----
 
+[summary="Other OpenFeature providers such as env-var EnvVarProvider registered as a bean named flags, or referenced with provider=#bean; Java and YAML",summary-hash=d277bd16]
 === Custom provider
 
 OpenFeature is a vendor-neutral specification. Beyond the built-in flagd
@@ -663,6 +677,7 @@ YAML::
 ----
 ====
 
+[summary="SDK InMemoryProvider with Flag.builder variants, bound as the flags bean for tests; Java and YAML routes",summary-hash=4bdfb4f7]
 === InMemoryProvider (testing and simple use cases)
 
 The OpenFeature SDK ships with an `InMemoryProvider` that requires no
@@ -712,6 +727,7 @@ YAML::
 ----
 ====
 
+[summary="Using the openfeature language as a filter predicate with a flag key, in Java and YAML",summary-hash=36b624e6]
 === Boolean predicate in filter (language)
 
 For boolean predicates in EIP constructs, use the

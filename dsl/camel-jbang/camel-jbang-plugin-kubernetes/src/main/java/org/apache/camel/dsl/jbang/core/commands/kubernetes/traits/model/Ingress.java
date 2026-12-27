@@ -31,8 +31,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonClassDescription("An Ingress that exposes the Service of the application outside the cluster (not on OpenShift).")
-@JsonPropertyOrder({
-        "ingressClass", "annotations", "auto", "enabled", "host", "path", "pathType", "tlsHosts", "tlsSecretName" })
+@JsonPropertyOrder({ "ingressClass", "annotations", "enabled", "host", "path", "pathType", "tlsHosts", "tlsSecretName" })
 public class Ingress {
     @JsonProperty("ingressClass")
     @JsonPropertyDescription("To configure the ingress class (default to `nginx`).")
@@ -42,10 +41,6 @@ public class Ingress {
     @JsonPropertyDescription("The annotations added to the ingress. This can be used to set controller specific annotations, e.g., when using the NGINX Ingress controller: See https://github.com/kubernetes/ingress-nginx/blob/main/docs/user-guide/nginx-configuration/annotations.md")
     @JsonSetter(nulls = Nulls.SKIP)
     private Map<String, String> annotations;
-    @JsonProperty("auto")
-    @JsonPropertyDescription("To automatically add an ingress whenever the camel route uses an HTTP endpoint consumer.")
-    @JsonSetter(nulls = Nulls.SKIP)
-    private Boolean auto;
     @JsonProperty("enabled")
     @JsonPropertyDescription("Can be used to enable or disable a trait.")
     @JsonSetter(nulls = Nulls.SKIP)
@@ -88,14 +83,6 @@ public class Ingress {
 
     public void setAnnotations(Map<String, String> annotations) {
         this.annotations = annotations;
-    }
-
-    public Boolean getAuto() {
-        return this.auto;
-    }
-
-    public void setAuto(Boolean auto) {
-        this.auto = auto;
     }
 
     public Boolean getEnabled() {

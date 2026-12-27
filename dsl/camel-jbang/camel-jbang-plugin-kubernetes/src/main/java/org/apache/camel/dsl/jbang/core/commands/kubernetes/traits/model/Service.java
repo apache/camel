@@ -28,13 +28,8 @@ import com.fasterxml.jackson.annotation.Nulls;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonClassDescription("The Service of the application, generated when the routes expose HTTP.")
-@JsonPropertyOrder({ "auto", "enabled", "nodePort", "type" })
+@JsonPropertyOrder({ "enabled", "type" })
 public class Service {
-    @JsonProperty("auto")
-    @JsonPropertyDescription("To automatically detect from the code if a Service needs to be created.")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private Boolean auto;
     @JsonProperty("enabled")
     @JsonPropertyDescription("Can be used to enable or disable a trait.")
     @JsonSetter(
@@ -47,14 +42,6 @@ public class Service {
     private Type type;
 
     public Service() {
-    }
-
-    public Boolean getAuto() {
-        return this.auto;
-    }
-
-    public void setAuto(Boolean auto) {
-        this.auto = auto;
     }
 
     public Boolean getEnabled() {
