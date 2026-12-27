@@ -121,7 +121,7 @@ You can use Java Code to define your xref:route-builder.adoc[RouteBuilder] imple
 
 === Using package scanning
 
-Camel also provides a powerful feature that allows for the automatic discovery and initialization of routes in given packages. This is configured by adding tags to the camel context in your spring context definition, specifying the packages to be recursively searched for RouteBuilder implementations. To use this feature in 1.X, requires a <package></package> tag specifying a comma separated list of packages that should be searched e.g.
+Camel also provides a powerful feature that allows for the automatic discovery and initialization of routes in given packages. This is configured by adding tags to the camel context in your spring context definition, specifying the packages to be recursively searched for RouteBuilder implementations. The `<packageScan>` element has a `<package>` element per package to scan, for example:
 
 [source,xml]
 ----
@@ -184,6 +184,303 @@ public class MyRoute extends RouteBuilder {
 ----
 
 You can also use the ANT style for inclusion and exclusion, as mentioned above in the package scan section.
+
+== Configuring Camel in Spring XML
+
+The other pages of this manual configure Camel with Java, the `camel.main.*` options in `application.properties`, and
+the XML and YAML DSL. In a Spring XML file, the `<camelContext>` element has its own attributes and child elements
+for the same configuration. This section shows them.
+
+=== CamelContext attributes
+
+[source,xml]
+----
+<camelContext id="myCamel" trace="true" streamCache="true" xmlns="http://camel.apache.org/schema/spring">
+  ...
+</camelContext>
+----
+
+[width="100%",cols="30%,70%",options="header"]
+|===
+|Attribute |Description
+|`id` |The name of the CamelContext. It is also used in the xref:jmx.adoc[JMX] names.
+|`autoStartup` |Set to `false` to not start the routes when Camel starts.
+See xref:configuring-route-startup-ordering-and-autostartup.adoc[Route Startup Ordering and Autostartup].
+|`trace` |Set to `true` to enable the xref:tracer.adoc[Tracer], or `standby` to make it available to turn on later.
+|`traceLoggingFormat` |The format of the lines that the xref:tracer.adoc[Tracer] logs.
+|`backlogTrace` |Set to `true` to enable the xref:backlog-tracer.adoc[Backlog Tracer].
+|`streamCache` |Set to `false` to turn off xref:stream-caching.adoc[Stream Caching].
+|`delayer` |The delay in milliseconds of the xref:delay-interceptor.adoc[Delayer].
+|`typeConverterStatisticsEnabled` |Set to `true` to collect the statistics of the xref:type-converter.adoc[Type Converter].
+|`useMDCLogging` |Set to `true` to use the xref:mdc.adoc[MDC] logging.
+|`loadHealthChecks` |Set to `true` to load the custom xref:health-check.adoc[Health Checks] from the classpath.
+|`threadNamePattern` |The pattern of the thread names. See xref:threading-model.adoc[Threading Model].
+|`managementNamePattern` |The pattern of the name in the xref:jmx.adoc[JMX] names, for example `#name#`.
+|`errorHandlerRef` |The error handler that all routes use. See <<_error_handler>>.
+|===
+
+=== JMX
+
+The `<jmxAgent>` element configures xref:jmx.adoc[JMX]. For example, to turn off JMX:
+
+[source,xml]
+----
+<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
+  <jmxAgent id="agent" disabled="true"/>
+  ...
+</camelContext>
+----
+
+Or to only collect the statistics of the routes:
+
+[source,xml]
+----
+<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
+  <jmxAgent id="agent" statisticsLevel="RoutesOnly"/>
+  ...
+</camelContext>
+----
+
+=== Stream caching
+
+The `<streamCaching>` element configures xref:stream-caching.adoc[Stream Caching]. It has the same options as the
+`camel.main.streamCaching*` options:
+
+[source,xml]
+----
+<camelContext streamCache="true" xmlns="http://camel.apache.org/schema/spring">
+
+  <streamCaching id="myCacheConfig" bufferSize="16384" spoolEnabled="true" spoolDirectory="/tmp/cachedir"
+                 spoolThreshold="65536" spoolUsedHeapMemoryThreshold="70" anySpoolRules="true"/>
+
+  <route>
+    <from uri="direct:c"/>
+    <to uri="mock:c"/>
+  </route>
+
+</camelContext>
+----
+
+A custom `SpoolRule` is a `<bean>`, which `spoolRules` refers to. Separate more rules with commas:
+
+[source,xml]
+----
+<bean id="mySpoolRule" class="com.foo.MySpoolRule"/>
+
+<camelContext xmlns="http://camel.apache.org/schema/spring">
+  <streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolRules="mySpoolRule"/>
+  ...
+</camelContext>
+----
+
+=== Thread pools
+
+The `<threadPoolProfile>` element defines a thread pool profile, and `<threadPool>` a thread pool, as described in
+xref:threading-model.adoc[Threading Model]. An EIP refers to them with `executorService`:
+
+[source,xml]
+----
+<camelContext xmlns="http://camel.apache.org/schema/spring">
+
+    <!-- change the default profile -->
+    <threadPoolProfile id="defaultThreadPoolProfile" defaultProfile="true" poolSize="5" maxPoolSize="10"/>
+
+    <!-- a profile that EIPs can use -->
+    <threadPoolProfile id="fooProfile" poolSize="20" maxPoolSize="50" maxQueueSize="-1"/>
+
+    <!-- a thread pool that EIPs can share -->
+    <threadPool id="myPool" threadName="myPool" poolSize="20" maxPoolSize="50"/>
+
+    <route>
+       <from uri="direct:start"/>
+       <multicast aggregationStrategy="myStrategy" executorService="fooProfile">
+          ...
+       </multicast>
+    </route>
+</camelContext>
+----
+
+=== Route controller
+
+The `<routeController>` element configures the xref:route-controller.adoc[Route Controller], such as the supervising
+route controller:
+
+[source,xml]
+----
+<camelContext xmlns="http://camel.apache.org/schema/spring">
+    <routeController id="myController"
+                     supervising="true" initialDelay="1000" threadPoolSize="2"
+                     backOffDelay="5000" backOffMaxAttempts="3"/>
+    <route>
+      <from uri="file:foo/cake"/>
+      <to uri="log:cake"/>
+    </route>
+</camelContext>
+----
+
+=== Error handler
+
+The `<errorHandler>` element of a route or a route configuration, as shown in xref:error-handler.adoc[Error Handler],
+works in Spring XML too.
+
+Spring XML can also define an error handler outside the routes with the `<errorHandler>` element of the
+`http://camel.apache.org/schema/spring` namespace. Its `type` is `DefaultErrorHandler`, `DeadLetterChannel`,
+`NoErrorHandler` or `TransactionErrorHandler`. The `errorHandlerRef` attribute refers to it by its id, and sets the
+error handler:
+
+* for all routes, on the `<camelContext>` tag
+* for one route, on the `<route>` tag
+* for a part of a route, on the `<policy>` or `<transacted>` tag
+
+[source,xml]
+----
+<camel:errorHandler id="deadLetterErrorHandler" type="DeadLetterChannel" deadLetterUri="mock:dead">
+  <camel:redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="250"/>
+</camel:errorHandler>
+
+<camel:camelContext errorHandlerRef="deadLetterErrorHandler">
+  <camel:route>
+    <camel:from uri="direct:in"/>
+    <camel:to uri="mock:result"/>
+  </camel:route>
+</camel:camelContext>
+----
+
+The error handler can also be a `<bean>` of an error handler builder, such as
+`org.apache.camel.builder.DeadLetterChannelBuilder`:
+
+[source,xml]
+----
+<bean id="myDeadLetterErrorHandler" class="org.apache.camel.builder.DeadLetterChannelBuilder">
+    <property name="deadLetterUri" value="mock:dead"/>
+</bean>
+
+<camelContext xmlns="http://camel.apache.org/schema/spring">
+    <route errorHandlerRef="myDeadLetterErrorHandler">
+        <from uri="direct:in"/>
+        <to uri="mock:result"/>
+    </route>
+</camelContext>
+----
+
+=== Route configurations
+
+xref:route-configuration.adoc[Route configurations] can be in `<routeConfigurationContext>` snippets in separate
+XML files:
+
+[source,xml]
+----
+<routeConfigurationContext id="myConf" xmlns="http://camel.apache.org/schema/spring">
+    <routeConfiguration id="xmlError">
+        <onException>
+            <exception>java.lang.Exception</exception>
+            <handled><constant>true</constant></handled>
+            <log message="XML WARN: ${exception.message}"/>
+        </onException>
+    </routeConfiguration>
+</routeConfigurationContext>
+----
+
+The `<camelContext>` refers to these snippets by their ids, and a route assigns which configuration to use:
+
+[source,xml]
+----
+<camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring">
+
+    <!-- refer to the ID on the context that has the route configurations (see above) -->
+    <routeConfigurationContextRef ref="myConf"/>
+
+    <!-- routes can then assign which configuration to use -->
+    <route routeConfigurationId="xmlError">
+        <from uri="timer:xml?period=5s"/>
+        <log message="I am XML"/>
+        <throwException exceptionType="java.lang.Exception" message="Some kind of XML error"/>
+    </route>
+</camelContext>
+----
+
+=== Services as beans
+
+Camel uses a `<bean>` of a Camel service type, such as a `ShutdownStrategy`, `UuidGenerator` or
+`CamelClusterService`, instead of its own. The list of these types is in
+xref:advanced-configuration-of-camelcontext-using-spring.adoc[Camel Spring XML Auto Configuration].
+
+For example, to set the timeout of the xref:graceful-shutdown.adoc[graceful shutdown] to 30 seconds, and to use the
+`SimpleUuidGenerator` as xref:uuidgenerator.adoc[UuidGenerator]:
+
+[source,xml]
+----
+<bean id="shutdownStrategy" class="org.apache.camel.impl.engine.DefaultShutdownStrategy">
+  <property name="timeout" value="30"/>
+</bean>
+
+<bean id="simpleUuid" class="org.apache.camel.support.SimpleUuidGenerator"/>
+
+<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
+  ...
+</camelContext>
+----
+
+The same goes for a xref:clustering.adoc[cluster service]:
+
+[source,xml]
+----
+<bean id="zx" class="org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService">
+  <property name="id" value="node-1"/>
+  <property name="basePath" value="/camel/cluster"/>
+  <property name="nodes" value="localhost:2181"/>
+</bean>
+----
+
+=== Bridging Spring and Camel property placeholders
+
+NOTE: If you are using Spring Boot then this does not apply.
+
+The Spring Framework does not allow third-party frameworks such as Apache Camel to hook into the Spring property
+placeholder mechanism. However, you can bridge Spring and Camel by declaring a Spring bean with the type
+`org.apache.camel.spring.spi.BridgePropertyPlaceholderConfigurer`, which is a Spring
+`org.springframework.beans.factory.config.PropertyPlaceholderConfigurer` type.
+
+To bridge Spring and Camel you must define a single bean as shown below:
+
+[source,xml]
+----
+<!-- bridge spring property placeholder with Camel -->
+<!-- you must NOT use the <context:property-placeholder at the same time, only this bridge bean -->
+<bean id="bridgePropertyPlaceholder" class="org.apache.camel.spring.spi.BridgePropertyPlaceholderConfigurer">
+  <property name="location" value="classpath:org/apache/camel/component/properties/cheese.properties"/>
+</bean>
+----
+
+You *must not* use the spring `<context:property-placeholder>` namespace at the same time; this is not possible.
+
+After declaring this bean, you can define property placeholders using both the Spring style, and the Camel style
+within the `<camelContext>` tag as shown below:
+
+[source,xml]
+----
+<!-- a bean that uses Spring property placeholder -->
+<!-- the ${hi} is a spring property placeholder -->
+<bean id="hello" class="org.apache.camel.component.properties.HelloBean">
+  <property name="greeting" value="${hi}"/>
+</bean>
+
+<camelContext xmlns="http://camel.apache.org/schema/spring">
+  <!-- in this route we use Camels property placeholder {{ }} style -->
+  <route>
+    <from uri="direct:{{cool.bar}}"/>
+    <bean ref="hello"/>
+    <to uri="{{cool.end}}"/>
+  </route>
+</camelContext>
+----
+
+The hello bean uses Spring property placeholders with the `${}` notation, and the Camel routes use the Camel
+placeholder notation with `{\{key}}`.
+
+Spring resolves `$\{key}` placeholders only in the Spring beans. Camel reads the routes of `<camelContext>`, so a
+`$\{key}` in a route, such as in the `uri` of `<from>`, is not resolved: it stays as it is, and the endpoint gets the
+text `$\{key}`. Use `{\{key}}` in the routes. With the bridge bean, Camel resolves it from the Spring properties.
 
 == Additional configuration of Spring XML
 

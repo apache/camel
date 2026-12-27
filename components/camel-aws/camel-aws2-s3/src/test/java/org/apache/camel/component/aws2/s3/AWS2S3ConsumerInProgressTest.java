@@ -55,10 +55,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The consumer keeps the objects whose exchanges are being processed in its in-progress repository: with fileName, an
- * object still in flight is not consumed again by the next poll, a failed get does not leave the object in progress,
- * and the objects of a batch that a stopping consumer does not process are consumed when the route is started again,
- * and their object streams are closed and their exchanges released. With ignoreBody=true the object stream is closed
- * when the exchange is created, and with fileName it is closed when the exchange cannot be created.
+ * object still in flight is not consumed again by the next poll, a get of a missing object does not leave it in
+ * progress, and the objects of a batch that a stopping consumer does not process are consumed when the route is started
+ * again, and their object streams are closed and their exchanges released. With ignoreBody=true the object stream is
+ * closed when the exchange is created, and with fileName it is closed when the exchange cannot be created.
  */
 class AWS2S3ConsumerInProgressTest extends CamelTestSupport {
 
@@ -154,8 +154,10 @@ class AWS2S3ConsumerInProgressTest extends CamelTestSupport {
             }
         });
 
-        // the get fails (NoSuchKey) while the object does not exist, which must not leave it in progress
-        assertTrue(failedPoll.await(20, TimeUnit.SECONDS), "the get of the missing object did not fail");
+        // the get answers NoSuchKey while the object does not exist: the polls consume nothing, and must not leave
+        // the object in progress
+        assertTrue(twoPolls.await(20, TimeUnit.SECONDS), "the consumer did not poll the missing object");
+        assertEquals(1, failedPoll.getCount(), "a poll of the missing object failed");
         s3.put("a.txt", "hello");
 
         mock.assertIsSatisfied();

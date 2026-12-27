@@ -1,0 +1,11 @@
+- route:
+    id: heartbeat
+    from:
+      uri: timer:heartbeat
+      parameters:
+        period: 1000
+        includeMetadata: true
+      steps:
+        - setBody:
+            simple: "Heartbeat ${exchangeProperty.CamelTimerCounter}"
+        - log: "${body}"

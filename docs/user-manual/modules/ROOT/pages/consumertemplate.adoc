@@ -13,7 +13,7 @@ easily as shown:
 
 [source,java]
 ----
-ConsumerTemplate template = exchange.getContext().createConsumerTemplate();
+ConsumerTemplate template = context.createConsumerTemplate();
 
 // receive from default endpoint
 Object body = template.receiveBody();
@@ -37,8 +37,6 @@ Often you dont want to wait _forever_ so its often a good idea to use a timeout 
 
 [source,java]
 ----
-ConsumerTemplate template = exchange.getContext().createConsumerTemplate();
-
 // receive from a specific queue
 body = template.receiveBody("activemq:MyQueue", 5000);
 ----

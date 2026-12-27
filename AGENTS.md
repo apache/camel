@@ -110,6 +110,11 @@ These rules apply to ALL AI agents working on this codebase.
   removed or renamed options, changed header names or values, API/SPI signature changes, removed or deprecated
   components, migrated libraries, renamed documentation pages. It is for migration only, not new features. For
   backported changes, add the entry on `main`.
+- Put a new upgrade guide entry (`===`) in its sorted place in the section, not at the end: first overviews and entries
+  about no single module (libraries, Kamelets) or about a whole module that is deprecated or removed, then the core
+  modules (`camel-api`, `camel-core`, `camel-main`, `camel-support`, ...), then the other modules A-Z by the module that
+  starts the title (`camel-kafka - ...`), then the Camel CLI and tooling (`camel-jbang`, `camel-jbang-mcp`, Maven
+  plugins, `camel-test-infra`). Refer to another entry by its title, never with "above" or "below".
 - All code must pass formatting checks (`mvn formatter:format impsort:sort`) before pushing.
 - All generated files must be regenerated and committed (CI checks for uncommitted changes).
 - Avoid introducing static analysis issues (code smells, maintainability regressions, CWE/OWASP weaknesses) and the
@@ -255,7 +260,7 @@ mvn clean install -Dquickly          # fast build, no tests
 mvn clean install -pl components/camel-kafka -am  # single module
 mvn formatter:format && mvn impsort:sort          # format code
 mvn clean install -Psourcecheck      # verify style
-mvn verify -Pit                      # integration tests
+mvn verify                           # unit tests and integration tests (*IT, run by Failsafe)
 ```
 
 Tests needing external services use the Testcontainers-based services in `test-infra/`:
@@ -292,7 +297,8 @@ Annotations:
   edit that Javadoc by hand: change the annotation and build again. The reason of a deprecation goes in
   `@Metadata(deprecationNote = "...")`. `-Dcamel.option.docs.report=true` lists the options whose Javadoc and
   annotation differ.
-- Mark sensitive parameters with `secret = true` on `@UriParam` or `@Metadata` (passwords, tokens, API keys).
+- Mark sensitive parameters with `security = "secret"` on `@UriParam` or `@Metadata` (passwords, tokens, API keys).
+  The old `secret = true` attribute is deprecated since 4.19.
 - Mark insecure configuration flags (e.g., `trustAllCertificates`, `allowJavaSerializedObject`) with
   `security = "insecure:ssl"` / `"insecure:serialization"` / `"insecure:dev"` on `@UriParam`.
   See [`design/security.adoc`](design/security.adoc).

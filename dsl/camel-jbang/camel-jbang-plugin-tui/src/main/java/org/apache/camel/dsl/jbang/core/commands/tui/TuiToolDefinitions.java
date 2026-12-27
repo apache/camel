@@ -644,7 +644,7 @@ final class TuiToolDefinitions {
                                      + "requiresDocker, infraServices). Use name with tui_run_example.",
                 Map.of("filter", propDef("string", "Substring filter on name, title, description or tags"),
                         "level", propDef("string", "One group, e.g. quick-start, run, ai"),
-                        "limit", propDef("integer", "Max examples (default 50)"))),
+                        "limit", propDef("integer", "Max examples (default all)"))),
                 r::callListExamples, READ_ONLY));
         tools.add(tool(toolDef(
                 "tui_run_example",

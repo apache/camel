@@ -110,6 +110,14 @@ final class ChaosModel {
                     jo.put("pattern", true);
                     jo.put("pick", "steps");
                 }
+                case SERVICE -> {
+                    jo.put("description", "A service that camel infra runs in a container on this machine, by its"
+                                          + " name (service=kafka), for stall (docker pause) and lifecycle"
+                                          + " action=stop (docker stop): the routes that use the service lose it"
+                                          + " for real, and it comes back after the duration");
+                    jo.put("pattern", false);
+                    jo.put("pick", "services");
+                }
                 default -> throw new IllegalStateException("Unknown target " + target);
             }
             answer.add(jo);
@@ -157,10 +165,12 @@ final class ChaosModel {
         for (Fault fault : Fault.values()) {
             if (fault == Fault.LIFECYCLE) {
                 answer.add(fault("lifecycle", fault, false,
-                        "Suspends, stops or removes the route of a route=<id> target, and brings it back after the"
-                                                            + " duration; repeat= takes it down more than once"));
+                        "Suspends, stops or removes the route of a route=<id> target, or pauses or stops the"
+                                                            + " container of a service=<name> target, and brings it"
+                                                            + " back after the duration; repeat= takes it down more"
+                                                            + " than once"));
                 answer.add(fault("stall", fault, true, "Short for lifecycle action=suspend: the route stalls for the"
-                                                       + " duration"));
+                                                       + " duration, or the container of the service is paused"));
             } else {
                 answer.add(fault(fault.key, fault, false, switch (fault) {
                     case ERROR -> "Fails the send, the poll or the step with an exception (a ChaosException without"
@@ -194,6 +204,7 @@ final class ChaosModel {
         }
         if (fault == Fault.LIFECYCLE) {
             targets.add(Target.ROUTE.key);
+            targets.add(Target.SERVICE.key);
         }
         jo.put("targets", new JsonArray(List.copyOf(targets)));
         jo.put("hooks", keys(hooks));
@@ -260,7 +271,9 @@ final class ChaosModel {
                                                                       + " every header that is not Camel*)",
                     "X-Trace-*");
             case "lifecycle action" -> {
-                JsonObject p = param("action", "enum", true, "What to do to the route", Action.STOP.key);
+                JsonObject p = param("action", "enum", true,
+                        "What to do to the route; a service is paused (suspend) or stopped (stop), not removed",
+                        Action.STOP.key);
                 JsonArray actions = new JsonArray();
                 for (Action action : Action.values()) {
                     actions.add(action.key);
@@ -269,16 +282,18 @@ final class ChaosModel {
                 yield p;
             }
             case "lifecycle duration" -> param("duration", "duration", true,
-                    "How long the route stays down (at most camel.chaos.maxDuration)", "20s");
+                    "How long the route or the service stays down (at most camel.chaos.maxDuration)", "20s");
             case "lifecycle repeat" -> {
                 JsonObject p = param("repeat", "integer", false,
-                        "How many times to take the route down (needs every= when more than 1)", "3");
+                        "How many times to take the route or the service down (needs every= when more than 1)", "3");
                 p.put("min", 1);
                 p.put("max", ChaosRuleParser.MAX_REPEAT);
                 yield p;
             }
             case "lifecycle every" -> param("every", "duration", false,
-                    "The time from one time the route goes down to the next, longer than duration=", "1m");
+                    "The time from one time the route or the service goes down to the next, longer than"
+                                                                        + " duration=",
+                    "1m");
             default -> throw new IllegalStateException("The chaos model has no description of the parameter " + scope);
         };
     }
@@ -529,6 +544,21 @@ final class ChaosModel {
                                                                            + "one route is reloaded or redeployed",
                 "route=${route} lifecycle action=remove duration=${duration}",
                 List.of(route(), new Placeholder("duration", "duration", "How long it is gone", "30s", "30s", null))));
+        answer.add(new Recipe(
+                "service-down", "Consumers and routes", "A camel infra service goes down",
+                "The container of a service that camel infra runs (a broker, a database) is stopped and "
+                                                                                           + "started again after the time, with its data: the "
+                                                                                           + "connections are refused, and the routes that use it "
+                                                                                           + "must reconnect (CAMEL-26806)",
+                "service=${service} lifecycle action=stop duration=${duration}",
+                List.of(service(), new Placeholder("duration", "duration", "How long it is down", "20s", "20s", null))));
+        answer.add(new Recipe(
+                "service-hang", "Consumers and routes", "A camel infra service hangs",
+                "The container of a service that camel infra runs is paused for the time: it is still "
+                                                                                       + "there but does not answer, so the routes that use it "
+                                                                                       + "wait until their timeouts (CAMEL-26806)",
+                "service=${service} stall duration=${duration}",
+                List.of(service(), new Placeholder("duration", "duration", "How long it hangs", "10s", "10s", null))));
         answer.add(new Recipe(
                 "route-error", "Consumers and routes", "The route fails",
                 "An exchange fails at the first step of the route, and the error handling of the "
@@ -789,6 +819,28 @@ final class ChaosModel {
                 List.of(
                         "The state and the uptime of the route",
                         "The effect: completed against failed or lost messages")));
+        answer.put("service-down", new Guide(
+                List.of(
+                        "Consumers that do not reconnect, or reconnect but stop taking messages",
+                        "Sends that fail while the service is down and are not retried, so the messages are lost",
+                        "Messages taken twice when the consumer resumes from its last committed offset"),
+                List.of(
+                        "On a service that camel infra does not run on this machine: it has no container to stop",
+                        "With a duration longer than the routes can wait: they fail by design then"),
+                List.of(
+                        "The failed and redelivered exchanges of the routes that send to it",
+                        "How long the consumers take to get messages again once it is back")));
+        answer.put("service-hang", new Guide(
+                List.of(
+                        "Calls without a timeout, which wait as long as the service hangs",
+                        "Threads that pile up while the service does not answer",
+                        "Consumers that do not notice a broker that hangs, unlike one that is gone"),
+                List.of(
+                        "On a service that camel infra does not run on this machine: it has no container to pause",
+                        "With a duration shorter than the timeouts of the routes: nothing times out then"),
+                List.of(
+                        "The time of the exchanges (maxTime) and the exchanges in flight",
+                        "Whether the routes recover once the service answers again")));
         answer.put("removed", new Guide(
                 List.of(
                         "Routes that call it and fail while it is gone",
@@ -889,6 +941,12 @@ final class ChaosModel {
 
     private static Placeholder route() {
         return new Placeholder("route", "route", "The route", "orders", null, pick("routes", null, null));
+    }
+
+    private static Placeholder service() {
+        return new Placeholder(
+                "service", "service", "The service, as camel infra runs it", "kafka", null,
+                pick("services", null, null));
     }
 
     private static Placeholder step() {

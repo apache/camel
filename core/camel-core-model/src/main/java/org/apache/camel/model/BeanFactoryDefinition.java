@@ -407,31 +407,29 @@ public class BeanFactoryDefinition<P> implements ResourceAware {
     }
 
     /**
-     * Calls joor script (Java source that is runtime compiled to Java bytecode) for creating the local bean
+     * Calls java script (Java source that is runtime compiled to Java bytecode) for creating the local bean
      *
-     * If the script uses the prefix <code>resource:</code> such as
-     * <code>resource:classpath:com/foo/myscript.groovy</code>, <code>resource:file:/var/myscript.groovy</code>, then
-     * it's loaded from the external resource.
-     *
-     * @param script the script
+     * @param      script the script
+     * @deprecated        the jOOR language was renamed to java, use {@link #java(String)}
      */
+    @Deprecated(since = "4.25")
     public P joor(String script) {
-        setScriptLanguage("joor");
-        setScript(script);
-        return parent;
+        return java(script);
     }
 
     /**
      * Calls java (Java source that is runtime compiled to Java bytecode) for creating the local bean
      *
      * If the script uses the prefix <code>resource:</code> such as
-     * <code>resource:classpath:com/foo/myscript.groovy</code>, <code>resource:file:/var/myscript.groovy</code>, then
-     * it's loaded from the external resource.
+     * <code>resource:classpath:com/foo/MyScript.java</code>, <code>resource:file:/var/MyScript.java</code>, then it's
+     * loaded from the external resource.
      *
      * @param script the script
      */
     public P java(String script) {
-        return joor(script);
+        setScriptLanguage("java");
+        setScript(script);
+        return parent;
     }
 
     /**

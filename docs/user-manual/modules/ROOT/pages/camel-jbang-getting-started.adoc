@@ -1,6 +1,15 @@
 = Camel CLI - Getting Started
 
-Three commands. That is all it takes to go from zero to a running integration.
+Three commands take you from nothing to a running integration: install the Camel CLI, create a route, run it.
+This page shows them, and then the first things to try: dev mode, the built-in examples, the catalog and the
+documentation in the terminal.
+
+[source,bash]
+----
+curl -fsSL https://camel.apache.org/install.sh | sh
+camel init hello.yaml
+camel run hello.yaml
+----
 
 == Install
 
@@ -27,15 +36,11 @@ To install the newest LTS release, or an exact version such as `4.22.2`, pass `-
 curl -fsSL https://camel.apache.org/install.sh | sh -s -- --version LTS
 ----
 
+The `camel` command is installed in `~/.local/bin`. When that folder is not on your `PATH` yet, the installer says so:
+add it, and open a new terminal. On Windows, the installer adds its folder to your user `PATH`.
+
 See xref:camel-jbang-launcher-install.adoc[Installing the Camel CLI Launcher] for release line
 selectors, pinning, upgrading with `camel self-update` and switching versions.
-
-If you use https://www.jbang.dev/[JBang], you can install the Camel CLI with it instead:
-
-[source,bash]
-----
-jbang app install camel@apache/camel
-----
 
 Verify that it works:
 
@@ -44,18 +49,18 @@ Verify that it works:
 camel version
 ----
 
-That is it. No Maven project, no POM file, no IDE required.
+No Maven project, no POM file and no IDE are needed.
 
 NOTE: The CLI requires internet access to download dependencies on first use.
 Configure a proxy and mirrors in your Maven `settings.xml`, see
 xref:camel-jbang-running.adoc#_maven_configuration[Maven configuration].
 
-TIP: For version-pinned installs, offline-safe setups, or container images,
+TIP: For version-pinned installs, the Camel Wrapper, container images, or other ways to install,
 see xref:camel-jbang-installation.adoc[Installation Options].
 
 == Create your first route
 
-Use `camel init` to scaffold a new route. The file extension determines the DSL.
+`camel init` creates a new route file. The file extension selects the DSL: `.yaml`, `.java` or `.xml`.
 
 === YAML
 
@@ -65,16 +70,40 @@ camel init hello.yaml
 camel run hello.yaml
 ----
 
-You should see Camel start up and begin logging:
+`hello.yaml` is a timer that logs a message every second:
 
-[source]
+[source,yaml]
 ----
-... Started hello (timer://yaml)
-... Hello Camel from route1
-... Hello Camel from route1
+- route:
+    from:
+      uri: timer:yaml
+      parameters:
+        period: "1000"
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Hello Camel from ${routeId}"
+        - log:
+            message: "${body}"
+----
+
+Camel starts and logs the message (shortened):
+
+[source,text]
+----
+INFO ... Apache Camel 4.25.0 (hello) is starting
+INFO ... Routes startup (total:1)
+INFO ...     Started route1 (timer://yaml)
+INFO ... Apache Camel 4.25.0 (hello) started in 70ms (build:0ms init:0ms start:70ms boot:519ms)
+INFO ... hello.yaml:11 : Hello Camel from route1
+INFO ... hello.yaml:11 : Hello Camel from route1
 ----
 
 Press `Ctrl+C` to stop.
+
+`camel init --list` lists the templates `camel init` has: the routes of each DSL, Kamelets (source, sink and
+action), and a REST DSL file.
 
 === Java
 
@@ -84,10 +113,10 @@ camel init Hello.java
 camel run Hello.java
 ----
 
-Same workflow, same result — just a different DSL.
+Same workflow, same result, in another DSL.
 XML works the same way (`camel init hello.xml`).
 
-== Dev mode — edit and reload instantly
+== Dev mode: edit and reload instantly
 
 Run any route in dev mode to get live reload:
 
@@ -97,30 +126,47 @@ camel run hello.yaml --dev
 ----
 
 Now edit the file in your editor and save.
-Camel detects the change and reloads the route automatically — no restart needed.
-This works for all DSLs (YAML, Java, XML).
+Camel detects the change and reloads the route, without a restart.
+This works for all DSLs (YAML, Java, XML). `camel dev` is a shortcut for `camel run --dev`.
 
-TIP: Dev mode is the fastest way to prototype integrations.
-Keep it running while you iterate on your routes.
+TIP: Keep dev mode running while you work on your routes: it is the fastest way to prototype.
+For the options of dev mode, see xref:camel-jbang-running.adoc#_dev_mode_with_live_reload[Running Camel].
 
-TIP: Want a visual overview of your running routes, message flow, and health status — right in the terminal?
-Just type `camel tui` — the plugin auto-installs on first use, no setup needed.
-See xref:camel-jbang-tui.adoc[Camel TUI] for details.
+TIP: For a view of your running routes, the messages and the health in the terminal, type `camel tui`. The TUI comes
+with the Camel CLI. See xref:camel-jbang-tui.adoc[Camel TUI].
 
 == Try a built-in example
 
-Don't have a route yet? The CLI ships with a catalog of ready-to-run examples:
+No route yet? The Camel CLI comes with ready-to-run examples:
 
 [source,bash]
 ----
 camel run --example
 ----
 
-This lists the groups of the ladder with what each is about and the names of its examples: quick start first,
-then run, transform and map, route, fail well, connect without a service, connect to one service, contracts and
-security, AI and cloud, with showcase last. Name a group to see its examples in full, what you will see when each
-runs, what it needs and what it teaches, with icons for bundled (works offline), Docker, Citrus tests and a local
-model:
+This lists the groups of examples, a ladder to read in order or jump into, with what each group is about and the
+names of its examples (shortened):
+
+[source,text]
+----
+Examples: 46 in 11 groups, a ladder to read in order or jump into
+
+ 1  Quick start (4)                 camel run --example=quick-start
+    The first ten minutes: generic examples with no story and no service, each running in seconds.
+    timer-log, routes, splitter, rest-api
+
+ 2  Run (3)                         camel run --example=run
+    Running Camel: timers and cron schedules, a bean in a route, properties and profiles.
+    order-generator, nightly-report, properties-and-profiles
+...
+11  Showcase (3)                    camel run --example=showcase
+    Tooling demos outside the ladder: the TUI, a memory leak, message sizes, log analysis.
+    tui-hello-world, memory-leak, message-size
+----
+
+The groups go from quick start, run, transform and map, route, fail well, and connecting to services, to contracts
+and security, AI and cloud. Name a group to see its examples in full: what you will see when each runs, what it needs
+and what it teaches, with icons for bundled (works offline), Docker, Citrus tests and a local model:
 
 [source,bash]
 ----
@@ -146,7 +192,7 @@ An example with a Citrus test has it in that folder too, as `test/<name>.citrus.
 `camel test run test/<name>.citrus.it.yaml` (see xref:camel-jbang-test.adoc[Testing]). The test starts the example
 itself, so stop the example first.
 
-=== Running multiple files
+== Running multiple files
 
 You can run several files together, even mixing DSLs:
 
@@ -163,23 +209,61 @@ camel run *.yaml
 camel run *
 ----
 
-TIP: The CLI automatically picks up `application.properties` files in the same directory.
+TIP: The CLI picks up the `application.properties` file of the current directory by itself.
 
-== Browse the component catalog
+== Browse the catalog
 
-Discover what Camel offers — components, data formats, languages, and Kamelets:
+`camel catalog` lists what Camel offers. Each kind has a command of its own:
 
-[source,bash]
+[cols="1,2",options="header"]
+|===
+| Command | Lists
+
+| `camel catalog component`
+| Components, the connectors to other systems (Kafka, HTTP, files, databases, and many more).
+
+| `camel catalog dataformat`
+| Data formats, to marshal and unmarshal messages (JSON, CSV, Avro, ...).
+
+| `camel catalog language`
+| Expression languages, such as Simple, JsonPath, XPath and Groovy.
+
+| `camel catalog kamelet`
+| Kamelets, ready-made sources, sinks and actions.
+
+| `camel catalog transformer`
+| Data type transformers, which convert a message from one data type to another.
+
+| `camel catalog other`
+| Other modules that are not components, such as `cli-connector` or `chaos`.
+
+| `camel catalog dev-console`
+| Developer consoles, which show the state of a running integration.
+
+| `camel catalog recipe`
+| Curated integration-pattern recipes, with recommended options, pitfalls and a YAML example.
+|===
+
+Filter by name or description with `--filter`, and get JSON with `--json`:
+
+[source,text]
 ----
-camel catalog component
-camel catalog kamelet
+$ camel catalog component --filter=kafka
+ NAME         LEVEL    SINCE  DESCRIPTION
+ aws2-msk     Stable     3.1  Create, describe, delete and list clusters in Amazon Managed Streaming for Apache Kafka (MSK).
+ hwcloud-dms  Stable    3.12  Create, update, query, list and delete Kafka and RabbitMQ instances of Huawei Cloud Distr…
+ kafka        Stable    2.13  Send and receive messages to/from an Apache Kafka broker.
+ kafka-share  Preview   4.23  Consume messages from Apache Kafka topics as a queue, using a share group.
 ----
 
-TIP: Run `camel catalog --help` to see all sub-commands.
+Other useful options are `--sort` (`name`, `support-level` or `description`), `--display-gav` for the Maven
+coordinates, and `--since-after`/`--since-before` to find what came with a Camel version, such as
+`camel catalog component --since-after=4.24`.
 
-=== Component documentation
+=== Documentation in the terminal
 
-Show quick reference documentation (description + all configuration options):
+`camel doc` shows the reference documentation of a component, data format, language, EIP or Kamelet: its
+description and all its options:
 
 [source,bash]
 ----
@@ -201,7 +285,7 @@ Open the online documentation in a browser with `--open-url`, or get just the UR
 camel doc kafka --open-url
 ----
 
-Filter options by name, description, or group (producer, security, advanced, etc.):
+Filter the options by name, description, or group (producer, security, advanced, and so on):
 
 [source,bash]
 ----
@@ -225,28 +309,42 @@ For a component whose documentation has no YAML example, `--example` prints a sm
 endpoint syntax. When there is no sample, for example for a Kamelet, the command says so and exits with a non-zero
 exit code.
 
-=== Open API
+== Contract-first REST with OpenAPI
 
-Camel CLI supports contract-first REST development — each OpenAPI operation is bridged to
-a Camel route via `direct:<operationId>`.
-
-See the https://github.com/apache/camel-kamelets-examples/tree/main/jbang/open-api[open-api example] for details.
-
-== Enable shell completion
-
-Tab completion makes discovering commands much easier:
+The Camel CLI supports contract-first REST: each operation of an OpenAPI specification calls the Camel route
+`direct:<operationId>`. Try the built-in examples, one serving an OpenAPI contract and one calling it:
 
 [source,bash]
 ----
-source <(camel completion)
+camel run --example=openapi-server
+camel run --example=openapi-client
 ----
 
-To make it permanent:
+To serve your own specification, see
+xref:camel-jbang-running.adoc#_contract_first_rest_from_an_openapi_specification[Contract-first REST].
+
+== Enable shell completion
+
+Tab completion of the commands and options makes the CLI easier to discover. `camel completion` prints a
+completion script for bash, which zsh can load as well.
+
+For bash, add it to `~/.bashrc`:
 
 [source,bash]
 ----
 echo 'source <(camel completion)' >> ~/.bashrc
 ----
+
+For zsh (the default shell on macOS), turn on the bash completion of zsh first, in `~/.zshrc`:
+
+[source,bash]
+----
+autoload -U +X compinit && compinit
+autoload -U +X bashcompinit && bashcompinit
+source <(camel completion)
+----
+
+Open a new terminal to use it.
 
 == Interactive shell
 
@@ -269,18 +367,35 @@ Run the doctor to verify that your environment is set up correctly:
 camel doctor
 ----
 
-This checks Camel and Java versions, JBang availability, Maven repository connectivity,
-container runtime (Docker/Podman), and disk space.
+[source,text]
+----
+Camel CLI Doctor
+==================
+
+  Camel:       4.25.0
+  Java:        25.0.5.1 (Azul Systems, Inc.) (OK)
+  Maven:       Artifact resolution (OK)
+  Container:   Docker running (OK, optional)
+  Ollama:      Running at localhost:11434 — models: granite4:3b, llama3.2:latest
+  Ports:       8080, 8443, 9090 free (OK)
+  Disk Space:  121 GB free in temp dir (OK)
+...
+----
+
+It checks the Camel and Java versions, the connection to the Maven repositories, a container runtime (Docker or
+Podman), a local model server (Ollama), the common ports 8080, 8443 and 9090, and the disk space. It also lists the
+Camel CLI installations it finds, so an older install (for example with SDKMAN or JBang) that is still on your `PATH`
+shows up.
 
 The Maven check resolves `camel-api` for the bundled Camel version using the default Maven settings and repositories.
-It also honours the `camel.jbang.repos`, `camel.jbang.maven-settings`, `camel.jbang.maven-settings-security`,
+It also honors the `camel.jbang.repos`, `camel.jbang.maven-settings`, `camel.jbang.maven-settings-security`,
 `camel.jbang.maven-central-enabled`, `camel.jbang.maven-apache-snapshot-enabled`, `camel.jbang.download`, and
 `camel.jbang.fresh` JVM system properties. Additional repositories configured through `camel.extra.repos`
 are also used.
 
-The command returns a non-zero exit code when a required check fails, including Maven artifact resolution.
-Missing optional tools, occupied ports, and low temporary disk space do not fail the command.
-
+The command returns a non-zero exit code when a required check fails, including Maven artifact resolution, and when
+more than one Camel CLI installation is found. Missing optional tools, occupied ports, and low temporary disk space do
+not fail the command.
 
 == Explore commands
 
@@ -311,6 +426,9 @@ For the full list of commands, see the xref:jbang-commands/camel-jbang-commands.
 |===
 | Next step | When to use it
 
+| xref:camel-jbang-tui.adoc[Camel TUI]
+| Watch, run and edit your integrations in the terminal, with the route diagram, message history and an AI panel.
+
 | xref:camel-jbang-running.adoc[Running Camel]
 | Dev mode options, profiles, properties, GitHub-hosted routes, Spring Boot and Quarkus runtimes.
 
@@ -322,6 +440,9 @@ For the full list of commands, see the xref:jbang-commands/camel-jbang-commands.
 
 | xref:camel-jbang-debugging.adoc[Debugging]
 | Step through routes with the built-in debugger or connect your IDE.
+
+| xref:camel-jbang-test.adoc[Camel Testing Plugin]
+| Write and run Citrus tests for your integrations.
 
 | xref:camel-jbang-projects.adoc[Export to Maven]
 | Export to Spring Boot, Quarkus, or Camel Main for production. Manage dependencies and versions.

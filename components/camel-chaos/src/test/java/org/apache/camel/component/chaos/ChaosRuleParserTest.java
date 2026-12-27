@@ -214,6 +214,44 @@ class ChaosRuleParserTest {
     }
 
     @Test
+    void aServiceOfCamelInfra() {
+        // CAMEL-26806: stall pauses the container of the service, lifecycle action=stop stops it
+        ChaosRule.Builder stall = parse("service=kafka stall duration=10s");
+        assertThat(stall.target).isEqualTo(Target.SERVICE);
+        assertThat(stall.pattern).isEqualTo("kafka");
+        assertThat(stall.fault).isEqualTo(Fault.LIFECYCLE);
+        assertThat(stall.action).isEqualTo(ChaosRule.Action.SUSPEND);
+        assertThat(stall.hooks).isEmpty();
+        ChaosRule.Builder stop = parse(
+                "service=kafka lifecycle action=stop duration=30s repeat=2 every=1m expect=orders:failed<=0 within=3m");
+        assertThat(stop.action).isEqualTo(ChaosRule.Action.STOP);
+        assertThat(stop.repeat).isEqualTo(2);
+        assertThat(stop.expectRoute).isEqualTo("orders");
+
+        assertThatThrownBy(() -> parse("service=kafka error"))
+                .hasMessageEndingWith("service=kafka takes the fault stall or lifecycle, which pause or stop its"
+                                      + " container and bring it back after the duration; the fault error acts on"
+                                      + " messages, so put it on the endpoints that use the service, such as"
+                                      + " component=kafka error");
+        assertThatThrownBy(() -> parse("service=kaf* stall duration=1s"))
+                .hasMessageEndingWith("the fault stall acts on one service, so service= needs its name, as camel infra"
+                                      + " runs it (such as service=kafka), not a pattern");
+        assertThatThrownBy(() -> parse("service=kafka lifecycle action=remove duration=1s"))
+                .hasMessageEndingWith("action=remove does not apply to service=kafka: removing its container would lose"
+                                      + " its data; use action=stop (stopped and started again, with its data) or stall"
+                                      + " (paused)");
+        assertThatThrownBy(() -> parse("service=kafka stall duration=1s in=orders"))
+                .hasMessageEndingWith("in= narrows the sends and steps of a rule to a route, but the fault stall acts on"
+                                      + " the service of its service=<name>");
+        assertThatThrownBy(() -> parse("service=kafka stall"))
+                .hasMessageEndingWith("the fault stall needs duration=<time>, how long the service stays paused, such as"
+                                      + " duration=20s");
+        assertThatThrownBy(() -> parse("endpoint=kafka:orders stall duration=1s"))
+                .hasMessageEndingWith("the fault stall acts on a route or a camel infra service, so it takes a"
+                                      + " route=<id> or a service=<name> target, not endpoint=");
+    }
+
+    @Test
     void theRouteOfALifecycleRuleIsChecked() {
         ChaosRuleParser.checkRoute("route=a stall duration=1s", true, ChaosRule.Action.SUSPEND, "a", "a"::equals,
                 id -> "never asked for suspend");
@@ -345,14 +383,14 @@ class ChaosRuleParserTest {
     @CsvSource(delimiter = '|', value = {
             "''|is empty",
             "error|needs a target",
-            "rout=orders error|a rule needs a target: route=<id>, endpoint=<uri>, component=<name> or step=<id>"
-                                    + " (rout= is not a target)",
+            "rout=orders error|a rule needs a target: route=<id>, endpoint=<uri>, component=<name>, step=<id> or"
+                                    + " service=<name> (rout= is not a target)",
             "endpoint=x error at=poll when=\"${header.a} == 1\"|when= is a condition on the message, but a poll (at=poll) has"
-                                                                  + " no message",
+                                                                                 + " no message",
             "route=orders stall duration=1m when=x|when= is a condition on the message, but the fault stall acts on the"
-                                                                                   + " route, with no message",
+                                                                                                  + " route, with no message",
             "endpoint=x error when=\"groovy:headers.a == 1\"|when= takes a condition in the simple language, without a"
-                                                                                                                + " language in front (groovy: is not supported)",
+                                                                                                                               + " language in front (groovy: is not supported)",
             "endpoint=x error action=stop|action= is a parameter of the fault lifecycle (route=<id> lifecycle action=",
             "component=kafka error status=503|(http, https, netty-http, undertow, vertx-http), not for kafka",
             "route=orders drop|drop is a fault of the sends and polls: target the sends of the route with endpoint=*"
@@ -396,12 +434,12 @@ class ChaosRuleParserTest {
             "route=orders lifecycle action=stop duration=1m mode=x|unknown parameter mode for the fault lifecycle (its"
                                                                                                                                                        + " parameters are action, duration, every, repeat, expect, from, key, within)",
             "route=orders stall lifecycle duration=1m|a rule has one fault, found stall and lifecycle",
-            "endpoint=kafka:x stall duration=1m|the fault stall acts on a route, so it takes only a route=<id> target, not"
-                                                                                                        + " endpoint=",
-            "component=kafka lifecycle action=stop duration=1m|takes only a route=<id> target, not component=",
-            "step=s1 stall duration=1m|takes only a route=<id> target, not step=",
+            "endpoint=kafka:x stall duration=1m|the fault stall acts on a route or a camel infra service, so it takes a"
+                                                                                                        + " route=<id> or a service=<name> target, not endpoint=",
+            "component=kafka lifecycle action=stop duration=1m|takes a route=<id> or a service=<name> target, not component=",
+            "step=s1 stall duration=1m|takes a route=<id> or a service=<name> target, not step=",
             "route=order* stall duration=1m|the fault stall acts on one route, so route= needs the id of the route, not a"
-                                                                                   + " pattern",
+                                                                                                  + " pattern",
             "route=orders stall error duration=1m|has one fault",
             "rate=1 duration=1m stall|needs a target",
             "route=orders duplicate|the hooks of route= are: at=entry offers error, delay, corrupt",

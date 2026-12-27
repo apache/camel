@@ -73,6 +73,24 @@ class CitrusTestDocsTest {
         assertThat(strings(http, "actions")).contains("sendRequest", "receiveResponse");
     }
 
+    /** The action catalog of Citrus, read into the Citrus catalog model, adds the module of an action. */
+    @Test
+    void theCitrusCatalogModel() throws Exception {
+        assertThat(CitrusTestChecks.catalog().getVersion()).isEqualTo(CitrusTestChecks.version());
+        assertThat(CitrusTestDocs.actionCatalog()).contains("http:sendRequest", "camel:cli:verify",
+                "testcontainers:start:kafka");
+        assertThat(CitrusTestChecks.catalog().getContainers()).containsKey("sequential");
+        assertThat(CitrusTestDocs.containerVariables("kafka")).contains("CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS");
+
+        JsonObject detail = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "http:sendRequest"));
+        assertThat(detail.getString("module")).isEqualTo("citrus-http");
+        assertThat(detail.getString("description")).isNotBlank();
+
+        // the spelling of the Citrus catalog finds the matchers too
+        JsonObject matchers = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "validationMatchers"));
+        assertThat(matchers.getString("page")).isEqualTo("matchers");
+    }
+
     @Test
     void anActionAsYaml() throws Exception {
         JsonObject send = call("camel_catalog_doc", Map.of("name", "citrus-test", "docPage", "http:sendRequest"));

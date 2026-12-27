@@ -1,7 +1,7 @@
 = CronScheduledRoutePolicy
 
 `CronScheduledRoutePolicy` is a
-xref:scheduledroutepolicy.adoc[ScheduledRoutePolicy] that facilitates
+xref:route-policy.adoc#_scheduledroutepolicy[ScheduledRoutePolicy] that facilitates
 route activation, deactivation, suspension and resumption of routes
 based on a xref:components::quartz-component.adoc[Quartz] cron trigger.
 
@@ -65,6 +65,13 @@ Cron Expression for route suspension
 Cron Expression for route resumption
 |===
 
+[width="100%",cols="25%,25%,25%,25%",options="header",]
+|===
+|Parameter Name |Type |Default Value |Description
+|timeZone |String |  |the time zone of the cron expressions, such as `Europe/Copenhagen` (the default time zone of
+the JVM when not set)
+|===
+
 === Cron expression format
 
 The cron expressions use the Quartz format, which starts with seconds:
@@ -96,21 +103,21 @@ from("jms:queue:orders")
     .to("log:orders");
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<bean id="policy" class="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
-    <property name="routeStartTime" value="0 0 8 * * ?"/>
-    <property name="routeStopTime" value="0 0 18 * * ?"/>
+<bean name="policy" type="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
+    <properties>
+        <property key="routeStartTime" value="0 0 8 * * ?"/>
+        <property key="routeStopTime" value="0 0 18 * * ?"/>
+    </properties>
 </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route id="orders" routePolicyRef="policy" autoStartup="false">
-        <from uri="jms:queue:orders"/>
-        <to uri="log:orders"/>
-    </route>
-</camelContext>
+<route id="orders" routePolicyRef="policy" autoStartup="false">
+    <from uri="jms:queue:orders"/>
+    <to uri="log:orders"/>
+</route>
 ----
 
 YAML::

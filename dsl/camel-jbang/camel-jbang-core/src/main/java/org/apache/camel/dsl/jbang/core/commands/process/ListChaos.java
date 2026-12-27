@@ -334,9 +334,10 @@ public class ListChaos extends ProcessWatchCommand {
                                   ? "none yet" : rules.stream().map(String::valueOf).collect(Collectors.joining(", "))));
         if (!exploration.containsKey("baselineAt")) {
             printer().println("    baseline: taken when the first rule is added");
-            return;
+        } else {
+            printer().println(
+                    "    baseline (before the first rule): " + routeCounts(exploration.getCollection("baseline")));
         }
-        printer().println("    baseline (before the first rule): " + routeCounts(exploration.getCollection("baseline")));
         List<Object> experiments = exploration.getCollection("experiments");
         if (experiments != null && !experiments.isEmpty()) {
             printer().println("    experiments:");
@@ -344,6 +345,87 @@ public class ListChaos extends ProcessWatchCommand {
                 printExperiment((JsonObject) o);
             }
         }
+        summaryLines(exploration, "    ").forEach(printer()::println);
+    }
+
+    /**
+     * The summary of an exploration (CAMEL-26807), as camel get chaos --report and camel cmd chaos-explore print it:
+     * the experiments by verdict, the inconclusive ones by why and the loose passes, the distinct gaps, the experiments
+     * that were refused, and the time; nothing before the first experiment, or from a camel-chaos without it.
+     *
+     * @param indent the indent of the lines
+     */
+    public static List<String> summaryLines(JsonObject exploration, String indent) {
+        List<String> lines = new ArrayList<>();
+        JsonObject summary = exploration.getMap("summary");
+        if (summary == null
+                || summary.getIntegerOrDefault("experiments", 0) == 0 && summary.getIntegerOrDefault("refused", 0) == 0) {
+            return lines;
+        }
+        List<Object> refused = exploration.getCollection("refused");
+        if (refused != null) {
+            for (Object o : refused) {
+                JsonObject r = (JsonObject) o;
+                lines.add(indent + "refused at +" + TimeUtils.printDuration(r.getLongOrDefault("at", 0)) + ": "
+                          + r.getString("reason"));
+            }
+        }
+        int n = summary.getIntegerOrDefault("experiments", 0);
+        StringBuilder sb = new StringBuilder(indent).append("summary: ").append(n)
+                .append(n == 1 ? " experiment: " : " experiments: ").append(summary.getIntegerOrDefault("pass", 0))
+                .append(" PASS");
+        int loose = summary.getIntegerOrDefault("loosePass", 0);
+        if (loose > 0) {
+            sb.append(" (").append(loose).append(" loose)");
+        }
+        sb.append(", ").append(summary.getIntegerOrDefault("fail", 0)).append(" FAIL, ")
+                .append(summary.getIntegerOrDefault("inconclusive", 0)).append(" INCONCLUSIVE");
+        JsonObject why = summary.getMap("inconclusiveBy");
+        if (why != null && !why.isEmpty()) {
+            StringJoiner sj = new StringJoiner(", ", " (", ")");
+            why.forEach((kind, count) -> sj.add(count + " " + reasonWords(kind)));
+            sb.append(sj);
+        }
+        int open = summary.getIntegerOrDefault("open", 0);
+        if (open > 0) {
+            sb.append(", ").append(open).append(" open");
+        }
+        List<Object> gaps = summary.getCollection("gaps");
+        int gapCount = gaps != null ? gaps.size() : 0;
+        sb.append("; ").append(gapCount).append(gapCount == 1 ? " gap" : " gaps");
+        int refusedCount = summary.getIntegerOrDefault("refused", 0);
+        if (refusedCount > 0) {
+            sb.append(", ").append(refusedCount).append(" refused");
+        }
+        if (summary.get("telling") instanceof Number telling) {
+            sb.append("; telling ").append(Math.round(telling.doubleValue() * 100)).append('%');
+        }
+        sb.append("; ").append(TimeUtils.printDuration(summary.getLongOrDefault("budgetUsed", 0))).append(" used");
+        if (summary.get("inExperimentsShare") instanceof Number share) {
+            sb.append(", ").append(Math.round(share.doubleValue() * 100)).append("% of it in experiments");
+        }
+        lines.add(sb.toString());
+        if (gapCount > 0) {
+            StringJoiner sj = new StringJoiner(", ");
+            for (Object o : gaps) {
+                JsonObject g = (JsonObject) o;
+                List<Object> numbers = g.getCollection("experiments");
+                sj.add(g.getString("gap") + " (" + (numbers.size() == 1 ? "experiment " : "experiments ")
+                       + numbers.stream().map(String::valueOf).collect(Collectors.joining(", ")) + ")");
+            }
+            lines.add(indent + "gaps: " + sj);
+        }
+        return lines;
+    }
+
+    private static String reasonWords(String kind) {
+        return switch (String.valueOf(kind)) {
+            case "neverFired" -> "never fired";
+            case "noMessages" -> "no messages";
+            case "uncountedFailures" -> "failures not counted";
+            case "notDecided" -> "not decided";
+            default -> kind;
+        };
     }
 
     /** An experiment: its verdict and hypothesis, its rules, its expectations, and what the routes did meanwhile. */
@@ -384,12 +466,17 @@ public class ListChaos extends ProcessWatchCommand {
             for (Object o : expectations) {
                 JsonObject x = (JsonObject) o;
                 lines.add(more + "expect " + x.getString("expect") + ": " + x.getString("state") + ", "
-                          + x.getString("value"));
+                          + x.getString("value")
+                          + (x.getBooleanOrDefault("loose", false)
+                                  ? " (loose: the counts start with the experiment, so 0 is the bound)" : ""));
             }
         }
         String reason = experiment.getString("reason");
         if (reason != null) {
             lines.add(more + "inconclusive: " + reason);
+        }
+        if (experiment.getBooleanOrDefault("loosePass", false)) {
+            lines.add(more + "loose pass: it held only by loose expectations");
         }
         long lost = experiment.getLongOrDefault("lostAtDeadLetterChannel", 0);
         if (lost > 0) {
@@ -516,7 +603,10 @@ public class ListChaos extends ProcessWatchCommand {
         }
         if (rule.get("lifecycle") instanceof JsonObject l) {
             String state = l.getString("state");
-            StringBuilder sb = new StringBuilder("route ").append(l.getString("route")).append(' ').append(state);
+            // a route, or a service of camel infra (CAMEL-26806)
+            String target = l.getString("service") != null
+                    ? "service " + l.getString("service") : "route " + l.getString("route");
+            StringBuilder sb = new StringBuilder(target).append(' ').append(state);
             if (l.get("repeat") instanceof Number repeat && l.get("round") instanceof Number round
                     && round.intValue() > 0) {
                 sb.append(" (round ").append(round).append(" of ").append(repeat).append(')');

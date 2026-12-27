@@ -1,0 +1,1 @@
+{"eventId": "EVT-1", "type": "payment.succeeded", "orderId": "ORD-1001", "amount": "49.40", "currency": "EUR"}

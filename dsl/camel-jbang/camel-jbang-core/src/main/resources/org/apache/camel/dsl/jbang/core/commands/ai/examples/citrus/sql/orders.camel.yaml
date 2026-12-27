@@ -1,0 +1,31 @@
+# creates the table with an order when it starts (a database of its own would have it already)
+- route:
+    id: create-orders
+    from:
+      uri: timer
+      parameters:
+        timerName: setup
+        repeatCount: 1
+        delay: 0
+      steps:
+        - to:
+            uri: sql
+            parameters:
+              query: "CREATE TABLE IF NOT EXISTS orders (id SERIAL PRIMARY KEY, item VARCHAR(100), processed BOOLEAN DEFAULT false)"
+        - to:
+            uri: sql
+            parameters:
+              query: "INSERT INTO orders (item) VALUES ('camel mug')"
+        - log: "Table orders is ready"
+# reads the new orders, and marks each one processed
+- route:
+    id: orders
+    from:
+      uri: sql
+      parameters:
+        query: "SELECT id, item FROM orders WHERE processed = false"
+        onConsume: "UPDATE orders SET processed = true WHERE id = :#id"
+        initialDelay: 2000
+        delay: 1000
+      steps:
+        - log: "Order ${body[id]}: ${body[item]}"

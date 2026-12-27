@@ -303,9 +303,9 @@ public interface ControlBusEndpointBuilderFactory {
          * replaces the message body. The language must be listed in the
          * allowedLanguages option, otherwise the endpoint fails when it is
          * created.
-         * There are 21 enums and the value can be one of: bean, constant,
+         * There are 20 enums and the value can be one of: bean, constant,
          * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
-         * joor, jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,
+         * jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,
          * xquery, xtokenize
          * 
          * @param path command:language
@@ -338,9 +338,9 @@ public interface ControlBusEndpointBuilderFactory {
          * replaces the message body. The language must be listed in the
          * allowedLanguages option, otherwise the endpoint fails when it is
          * created.
-         * There are 21 enums and the value can be one of: bean, constant,
+         * There are 20 enums and the value can be one of: bean, constant,
          * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
-         * joor, jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,
+         * jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,
          * xquery, xtokenize
          * 
          * @param componentName to use a custom component name for the endpoint

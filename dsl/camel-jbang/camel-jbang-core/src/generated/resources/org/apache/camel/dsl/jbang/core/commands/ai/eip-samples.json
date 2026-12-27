@@ -390,7 +390,7 @@
     },
     {
       "source": "try-catch-finally.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - doTry:\n            steps:\n              - process:\n                  ref: processorFail\n              - to:\n                  uri: mock:result\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                    - java.lang.IllegalStateException\n                  onWhen:\n                    simple: \"${exception.message} contains 'Damn'\"\n                  steps:\n                    - to:\n                        uri: mock:catch\n              - doCatch:\n                  exception:\n                    - org.apache.camel.CamelExchangeException\n                  steps:\n                    - to:\n                        uri: mock:catchCamel\n              - doFinally:\n                  steps:\n                    - to:\n                        uri: mock:finally\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - doTry:\n            steps:\n              - process:\n                  ref: processorFail\n              - to:\n                  uri: mock:result\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                    - java.lang.IllegalStateException\n                  onWhen:\n                    expression:\n                      simple:\n                        expression: \"${exception.message} contains 'Damn'\"\n                  steps:\n                    - to:\n                        uri: mock:catch\n              - doCatch:\n                  exception:\n                    - org.apache.camel.CamelExchangeException\n                  steps:\n                    - to:\n                        uri: mock:catchCamel\n              - doFinally:\n                  steps:\n                    - to:\n                        uri: mock:finally\n"
     },
     {
       "source": "try-catch-finally.adoc",
@@ -434,15 +434,19 @@
   "errorHandler": [
     {
       "source": "error-handler.adoc",
+      "yaml": "- route:\n    errorHandler:\n      noErrorHandler: {}\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:result\n"
+    },
+    {
+      "source": "error-handler.adoc",
       "yaml": "- onException:\n    exception:\n      - java.lang.Exception\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - log:\n          message: \"Cannot read the inbox: ${exception.message}\"\n- route:\n    from:\n      uri: file:inbox\n      parameters:\n        directoryMustExist: true\n        autoCreate: false\n        bridgeErrorHandler: true\n      steps:\n        - to:\n            uri: direct:orders\n"
     },
     {
       "source": "error-handler.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - doTry:\n            steps:\n              - to:\n                  uri: direct:inventory\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                  steps:\n                    - setBody:\n                        constant: Inventory not available\n- route:\n    errorHandler:\n      defaultErrorHandler:\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"1000\"\n    from:\n      uri: direct:inventory\n      steps:\n        - bean:\n            ref: inventory\n            method: reserve\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - doTry:\n            steps:\n              - to:\n                  uri: direct:inventory\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                  steps:\n                    - setBody:\n                        expression:\n                          constant:\n                            expression: Inventory not available\n- route:\n    errorHandler:\n      defaultErrorHandler:\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"1000\"\n    from:\n      uri: direct:inventory\n      steps:\n        - bean:\n            ref: inventory\n            method: reserve\n"
     },
     {
       "source": "error-handler.adoc",
-      "yaml": "- route:\n    errorHandler:\n      deadLetterChannel:\n        deadLetterUri: mock:dead\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"250\"\n    from:\n      uri: direct:in\n      steps:\n        - filter:\n            simple: \"${header.status} != 'reserved'\"\n            steps:\n              - throwException:\n                  exceptionType: java.lang.IllegalStateException\n                  message: \"Order ${header.orderId} is not reserved\"\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    errorHandler:\n      deadLetterChannel:\n        deadLetterUri: mock:dead\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"250\"\n    from:\n      uri: direct:in\n      steps:\n        - filter:\n            expression:\n              simple:\n                expression: \"${header.status} != 'reserved'\"\n            steps:\n              - throwException:\n                  exceptionType: java.lang.IllegalStateException\n                  message: \"Order ${header.orderId} is not reserved\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "error-handler.adoc",
@@ -856,7 +860,7 @@
     },
     {
       "source": "oncompletion.adoc",
-      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onFailureOnly: true\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:sync\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:result\n"
+      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onFailureOnly: true\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:syncFail\n      - onCompletion:\n          onCompleteOnly: true\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:syncOK\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "oncompletion.adoc",
@@ -864,7 +868,7 @@
     },
     {
       "source": "oncompletion.adoc",
-      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onWhen:\n            simple: \"${body} contains 'Hello'\"\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:sync\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:original\n        - to:\n            uri: mock:result\n"
+      "yaml": "- routeConfiguration:\n    id: myConfig\n    onCompletion:\n      - onCompletion:\n          onWhen:\n            expression:\n              simple:\n                expression: \"${body} contains 'Hello'\"\n          steps:\n            - to:\n                uri: log:sync\n            - to:\n                uri: mock:sync\n- route:\n    routeConfigurationId: myConfig\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:original\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "oncompletion.adoc",
@@ -882,11 +886,11 @@
   "onException": [
     {
       "source": "exception-clause.adoc",
-      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- route:\n    from:\n      uri: seda:inputA\n      steps:\n        - to:\n            uri: validation:foo\/bar.xsd\n        - to:\n            uri: activemq:someQueue\n- route:\n    from:\n      uri: seda:inputB\n      steps:\n        - to:\n            uri: direct:foo\n        - to:\n            uri: rnc:mySchema.rnc\n        - to:\n            uri: activemq:anotherQueue\n"
+      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- route:\n    from:\n      uri: seda:inputA\n      steps:\n        - to:\n            uri: validation:foo\/bar.xsd\n        - to:\n            uri: activemq:someQueue\n- route:\n    from:\n      uri: seda:inputB\n      steps:\n        - to:\n            uri: direct:foo\n        - to:\n            uri: validator:mySchema.xsd\n        - to:\n            uri: activemq:anotherQueue\n"
     },
     {
       "source": "exception-clause.adoc",
-      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- onException:\n    exception:\n      - com.foo.ShipOrderException\n    handled:\n      constant: \"true\"\n    steps:\n      - to:\n          uri: activemq:shipFailed\n- route:\n    from:\n      uri: seda:order\n      steps:\n        - to:\n            uri: bean:processOrder\n"
+      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- onException:\n    exception:\n      - com.foo.ShipOrderException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:shipFailed\n- route:\n    from:\n      uri: seda:order\n      steps:\n        - to:\n            uri: bean:processOrder\n"
     }
   ],
   "pausable": [
@@ -1154,7 +1158,7 @@
   "rest": [
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"\/say\"\n    get:\n      - path: \"\/hello\"\n        to:\n          uri: \"direct:hello\"\n      - path: \"\/bye\"\n        consumes: \"application\/json\"\n        to:\n          uri: \"direct:bye\"\n    post:\n      - path: \"\/bye\"\n        to:\n          uri: \"direct:update\"\n- route:\n    from:\n      uri: direct:hello\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Hello World\n- route:\n    from:\n      uri: direct:bye\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n"
+      "yaml": "- rest:\n    path: \"\/say\"\n    get:\n      - path: \"\/hello\"\n        to:\n          uri: \"direct:hello\"\n      - path: \"\/bye\"\n        consumes: \"application\/json\"\n        to:\n          uri: \"direct:bye\"\n    post:\n      - path: \"\/bye\"\n        to:\n          uri: \"mock:update\"\n- route:\n    from:\n      uri: direct:hello\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Hello World\n- route:\n    from:\n      uri: direct:bye\n      steps:\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1178,7 +1182,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetail\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1186,7 +1190,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetail\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1198,11 +1202,15 @@
     },
     {
       "source": "rest-dsl-openapi.adoc",
-      "yaml": "- rest:\n    openApi:\n      specification: petstore-v3.json\n      externalReferences: none\n"
+      "yaml": "- rest:\n    openApi:\n      missingOperation: mock\n      specification: petstore-v3.json\n"
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetail\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+    },
+    {
+      "source": "rest-dsl-openapi.adoc",
+      "yaml": "- rest:\n    openApi:\n      specification: petstore-v3.json\n      externalReferences: none\n"
     },
     {
       "source": "rest-dsl.adoc",
@@ -1210,21 +1218,21 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetail\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n        disabled: \"{{ordersEnabled}}\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n        disabled: true\n"
+      "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetail\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n        disabled: \"{{ordersDisabled}}\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n        disabled: true\n"
     }
   ],
   "restConfiguration": [
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetail\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetails\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
+      "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    path: \"\/customers\/\"\n    get:\n      - path: \"\/{id}\"\n        to:\n          uri: \"direct:customerDetail\"\n      - path: \"\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n- route:\n    from:\n      uri: direct:customerNewOrder\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n- route:\n    from:\n      uri: direct:commonCustomerNewOrder\n      steps:\n        - log:\n            message: Created new order\n- route:\n    from:\n      uri: kafka:new-order\n      steps:\n        - to:\n            uri: direct:commonCustomerNewOrder\n"
     }
   ],
   "resumable": [
@@ -1304,11 +1312,11 @@
     },
     {
       "source": "routes.adoc",
-      "yaml": "- route:\n    description: \"Routes files from the FTP server to internal messaging system\"\n    from:\n      uri: ftp:myserver\/folder\n      steps:\n        - to:\n            uri: activemq:cheese\n"
+      "yaml": "- route:\n    description: \"Routes files from the FTP server to internal messaging system\"\n    from:\n      uri: ftp:myserver\/folder\n      steps:\n        - to:\n            uri: activemq:queue:cheese\n"
     },
     {
       "source": "routes.adoc",
-      "yaml": "- route:\n    description: \"Routes files from the FTP server to internal messaging system\"\n    note: \"The FTP server can be offline from time to time, and if so then just restart Camel\"\n    from:\n      uri: ftp:myserver\/folder\n      steps:\n        - to:\n            uri: activemq:cheese\n"
+      "yaml": "- route:\n    description: \"Routes files from the FTP server to internal messaging system\"\n    note: \"The FTP server can be offline from time to time, and if so then just restart Camel\"\n    from:\n      uri: ftp:myserver\/folder\n      steps:\n        - to:\n            uri: activemq:queue:cheese\n"
     },
     {
       "source": "routes.adoc",
@@ -1330,7 +1338,7 @@
     },
     {
       "source": "route-configuration.adoc",
-      "yaml": "- routeConfiguration:\n    id: \"yamlError\"\n    onException:\n    - onException:\n        handled:\n          constant: \"true\"\n        exception:\n          - \"java.lang.Exception\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
+      "yaml": "- routeConfiguration:\n    id: \"yamlError\"\n    onException:\n    - onException:\n        handled:\n          constant:\n            expression: \"true\"\n        exception:\n          - \"java.lang.Exception\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
     },
     {
       "source": "route-configuration.adoc",
@@ -1338,7 +1346,7 @@
     },
     {
       "source": "route-configuration.adoc",
-      "yaml": "- routeConfiguration:\n    precondition: \"{{activate}}\"\n    onException:\n    - onException:\n        exception:\n          - \"java.lang.IllegalArgumentException\"\n        handled:\n          constant: \"true\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
+      "yaml": "- routeConfiguration:\n    precondition: \"{{activate}}\"\n    onException:\n    - onException:\n        exception:\n          - \"java.lang.IllegalArgumentException\"\n        handled:\n          constant:\n            expression: \"true\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
     }
   ],
   "routeTemplate": [
@@ -1368,11 +1376,11 @@
     },
     {
       "source": "route-template.adoc",
-      "yaml": "- routeTemplate:\n    id: \"myTemplate\"\n    parameters:\n      - name: \"queue\"\n    from:\n      uri: \"jms:{{queue}}\"\n      steps:\n        - to:\n            id: new-order\n            uri: http:orderserver.acme.com\/neworder\n        - log:\n            message: Processing order\n"
+      "yaml": "- routeTemplate:\n    id: \"orderTemplate\"\n    parameters:\n      - name: \"queue\"\n    from:\n      uri: \"jms:{{queue}}\"\n      steps:\n        - to:\n            id: new-order\n            uri: http:orderserver.acme.com\/neworder\n        - log:\n            message: Processing order\n"
     },
     {
       "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"orderTemplate\"\n    routeId: \"webOrder\"\n    prefixId: \"web\"\n    parameters:\n      - name: \"queue\"\n        value: \"web\"\n"
+      "yaml": "- templatedRoute:\n    routeTemplateRef: \"orderTemplate\"\n    routeId: \"webOrder\"\n    prefixId: \"web\"\n    parameters:\n      - name: \"queue\"\n        value: \"order.web\"\n"
     },
     {
       "source": "route-template.adoc",
@@ -1730,7 +1738,7 @@
     },
     {
       "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"orderTemplate\"\n    routeId: \"webOrder\"\n    prefixId: \"web\"\n    parameters:\n      - name: \"queue\"\n        value: \"web\"\n"
+      "yaml": "- templatedRoute:\n    routeTemplateRef: \"orderTemplate\"\n    routeId: \"webOrder\"\n    prefixId: \"web\"\n    parameters:\n      - name: \"queue\"\n        value: \"order.web\"\n"
     },
     {
       "source": "route-template.adoc",
@@ -1904,7 +1912,7 @@
     },
     {
       "source": "transformer.adoc",
-      "yaml": "- transformers:\n    loadTransformer:\n      packageScan: \"org.apache.camel.transformer.standard\"\n"
+      "yaml": "- transformers:\n    loadTransformer:\n      packageScan: \"com.example.transformers\"\n"
     },
     {
       "source": "transformer.adoc",

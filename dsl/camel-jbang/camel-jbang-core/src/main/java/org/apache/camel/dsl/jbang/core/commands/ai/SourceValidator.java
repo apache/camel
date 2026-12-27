@@ -37,6 +37,7 @@ import java.util.regex.Pattern;
 import com.networknt.schema.Error;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.CitrusYamlContext;
 import org.apache.camel.dsl.jbang.assist.Diagnostic;
 import org.apache.camel.dsl.jbang.assist.EndpointChecks;
 import org.apache.camel.dsl.jbang.assist.HeaderPropertyMixups;
@@ -87,16 +88,13 @@ public final class SourceValidator {
                 || name.endsWith(".java") || name.endsWith(".xsl") || name.endsWith(".xslt") || name.endsWith(".xml");
     }
 
-    /** The names Citrus runs as a YAML test: name.citrus.yaml, name.citrus.it.yaml, name.citrus-test.yaml... */
-    private static final Pattern CITRUS_TEST = Pattern.compile(".+\\.citrus(?:[.-][^/\\\\]+)?\\.ya?ml");
-
     /**
      * Whether the file is a Citrus test, such as test/orders.citrus.it.yaml: camel test run runs it, and no integration
      * loads it. It is YAML of its own, not a Camel route, so it is checked against the test schema of Citrus
      * ({@link CitrusTestChecks}).
      */
     public static boolean isCitrusTest(String fileName) {
-        return fileName != null && CITRUS_TEST.matcher(fileName.toLowerCase(Locale.ROOT)).matches();
+        return CitrusYamlContext.isCitrusTest(fileName);
     }
 
     /**

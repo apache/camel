@@ -143,20 +143,23 @@ through. Any ACP agent can still be tried through `acp:custom`.
 
 == Connecting an AI Agent
 
-To connect Claude Code to the TUI, add the MCP server to your project configuration
-(`.mcp.json` in your project root):
+To connect Claude Code to the TUI, add the MCP server with `claude mcp add --transport http camel-tui
+http://localhost:8123/mcp`, or add it to your project configuration (`.mcp.json` in your project root):
 
 [source,json]
 ----
 {
   "mcpServers": {
     "camel-tui": {
-      "type": "url",
+      "type": "http",
       "url": "http://localhost:8123/mcp"
     }
   }
 }
 ----
+
+While `camel tui --mcp` runs, the TUI writes this `.mcp.json` in the folder it was started in, unless the folder has
+one already, and removes it when it exits. An agent started in the same folder finds the server without any setup.
 
 == What AI Agents Can Do
 
@@ -234,7 +237,7 @@ Simple expressions get two more helpers, because they are what a small model get
 together with the catalog's functions and operators (their count and names by group, or with `optionsFilter`
 the matching ones with parameters and examples), and `docPage` serves the operators, functions, OGNL and
 advanced documentation pages. `camel_eval_expression` evaluates an expression inside the running integration,
-like `camel cmd eval`, or locally when no integration is selected, and returns the value with its Java class (and
+like `camel eval expression`, or locally when no integration is selected, and returns the value with its Java class (and
 the shape of a Map or List, which is shown as JSON) or the parser error,
 so the agent can try an expression before it answers or writes it; it takes the headers, variables, `resultType`,
 predicate mode and language `options` (such as the `namespace` of an xpath) the expression has in the route. A path that finds nothing in a JSON body (`jsonpath`, `jq`, or a simple or
@@ -296,4 +299,6 @@ told what became of the edit with your next question.
   slowest routes on the diagram, draws red boxes around them, and adds labels with the
   processing times.
 
-See xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] for more about MCP and AI integration with Camel.
+See xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] for the MCP server of the Camel CLI, and
+xref:exposing-routes-to-ai-agents.adoc[Exposing Routes to AI Agents] for serving the routes of an integration to AI
+agents.

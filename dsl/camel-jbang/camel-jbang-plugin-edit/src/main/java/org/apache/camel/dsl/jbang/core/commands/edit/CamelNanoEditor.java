@@ -30,6 +30,7 @@ import org.apache.camel.dsl.jbang.assist.CompletionItem;
 import org.apache.camel.dsl.jbang.assist.DeprecationChecks;
 import org.apache.camel.dsl.jbang.assist.SourceAssist;
 import org.apache.camel.dsl.jbang.assist.SourceCompletions;
+import org.apache.camel.dsl.jbang.core.commands.ai.CitrusTestAssist;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteAssist;
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator;
 import org.jline.builtins.ConfigurationPath;
@@ -45,7 +46,8 @@ import org.slf4j.LoggerFactory;
  * The editor of camel edit: the nano of jline, with the completions and checks of camel-jbang-code-assist
  * ({@link SourceAssist}, {@link SourceCompletions}) and camel-jbang core, in the process. It completes what the Source
  * tab of the Camel TUI completes: the YAML DSL, the Java DSL route chain, the XML DSL, simple expressions, endpoint
- * uris, and the keys and values of application.properties; and shows the problems of the file and its deprecated parts.
+ * uris, and the keys and values of application.properties, and a Citrus test with the test schema and catalog of Citrus
+ * (CAMEL-28887); and shows the problems of the file and its deprecated parts.
  */
 public class CamelNanoEditor extends Nano {
 
@@ -63,6 +65,7 @@ public class CamelNanoEditor extends Nano {
         this.root = root;
         mouseSupport = true;
         assist.setRootDir(root);
+        assist.setCitrusAssist(CitrusTestAssist.get());
     }
 
     @Override

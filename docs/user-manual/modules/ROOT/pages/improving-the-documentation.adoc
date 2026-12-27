@@ -1,222 +1,301 @@
 = Improving the documentation
 
-The Apache Camel project loves your help with improving the documentation, whether its
-a tiny typo fix, or adding more details to an existing component, etc.
+The Apache Camel project loves your help with the documentation: a typo fix, a better example, more details on a
+component, or a new page. This page tells you where the documentation lives, the conventions it follows, and how to
+check your change before you open a pull request.
 
-NOTE: This page only describes working with the 'documentation' portion of the website.
-Other portions are written in Markdown and built using Hugo.
+NOTE: This page covers the documentation part of the website, which is written in https://asciidoc.org/[AsciiDoc]
+and built with the https://antora.org[Antora] static site generator. The other pages of the website (blog, news,
+download, community) are written in Markdown and built with Hugo in the
+https://github.com/apache/camel-website[camel-website] repository.
 
 == Simple changes
 
-If there's an `edit this page` button at the top right of the page, and you wish to propose a simple change such as fixing a typo or rewording something, use this xref:faq:how-do-i-edit-the-website.adoc[very simple process].
-For more complicated changes, including changing xrefs, adding, removing or renaming pages, and significant organizational changes, please use the process described on this page.
+To fix a typo or reword a sentence, use the *Edit this page* button at the top of the page, as described in
+xref:faq:how-do-i-edit-the-website.adoc[How do I edit the website].
+This does not work for a page that is copied or generated: such a page starts with a comment that says so.
 
-== Where to find the documentation
+For anything bigger, such as changing xrefs, adding, removing or renaming pages, or reorganizing content, follow the
+rest of this page.
 
-All the documentation accessible in the left-hand navigation panel in the documentation portion of the website is managed in the link:https://asciidoc.org/[AsciiDoc format] and built with the https://antora.org[Antora] static site generator.
-As of November 2021, by far the most capable AsciiDoc editor is the Intellij AsciiDoc plugin, which works with  all Intellij editor products including the free IDEA Community Edition.
-The plugin preview is more capable than viewing a local AsciiDoc file with a browser plugin as it has some understanding of Antora structure.
-Note that the only reliable way to preview your changes is with a full build of the Antora portion of the website.
+== Where the documentation lives
 
-The files have the extension `.adoc` and are managed in the Camel repositories. General documentation is usually directly editable.
-Component specific documentation is partially or entirely generated from other metadata sources which are in turn generated from the code, often from javadoc.
-Altering generated documentation requires finding the original source, which varies by project.
-Editable pages are found in several different places in the repositories:
+The pages are `.adoc` files in the Camel repositories. Most pages you edit directly. The documentation of components is
+partly generated from the code: the tables of options and headers come from the annotations of the component, so to
+change them you change the code.
 
-Main camel repository::
-Camel components::: In the `src/main/docs` folder for the component or camel module.
-These are symlinked to under `docs/components`.
-EIPs::: In the `core/camel-core-engine/src/main/docs` folder.
-Core languages::: In the `core/camel-core-languages/src/main/docs` folder.
-Note that many languages are under `components`.
-User manual and FAQS::: In the `/docs/user-manual` folder.
-Camel Karaf:: In the `docs` folder.
-Camel Spring Boot:: Most documentation is generated and appended to the component documentation it applies to.
-Editable pages are under `docs/spring-boot` and `core/camel-spring-boot/src/main/docs` and `core/camel-spring-boot-xml/src/main/docs`.
+[cols="1,2",options="header"]
+|===
+| Content | Where to edit it
 
-Other subprojects::
-camel-k::: Under `docs`.
-There is no generated `camel-k` documentation.
-camel-kafka-connector::: Editable pages are under `docs`.
-Most documentation is generated directly from the generated json files for each connector under `connectors/<connector-name>/src/generated/resources`.
-camel-kamelets::: Only `docs/modules/ROOT/pages/index.adoc` is editable.
-All other documentation is generated from the kamelet yaml descriptors.
-camel-quarkus::: Editable pages are under `docs`.
-Pages under `docs/modules/ROOT/pages/reference/components` and `docs/modules/ROOT/pages/reference/extensions` are generated, including optional snippets from e.g. `extensions/activemq/src/main/doc`.
-camel-quarkus-examples::: Editable pages are under `docs`.
+| Camel components, data formats, languages
+| The `src/main/docs` folder of the module. They are symlinked under `docs/components`.
+
+| EIPs
+| `core/camel-core-engine/src/main/docs`
+
+| Core languages
+| `core/camel-core-languages/src/main/docs` (many other languages are under `components`)
+
+| User manual and FAQ
+| `docs/user-manual`
+
+| Camel Spring Boot
+| Most of it is generated and appended to the component page it applies to. Editable pages are under `docs/spring-boot`,
+`core/camel-spring-boot/src/main/docs` and `core/camel-spring-boot-xml/src/main/docs` of `camel-spring-boot`.
+
+| Camel Karaf, Camel K, Camel Quarkus, Camel Quarkus examples
+| The `docs` folder of the repository. In `camel-quarkus`, the pages under
+`docs/modules/ROOT/pages/reference/components` and `docs/modules/ROOT/pages/reference/extensions` are generated,
+including optional snippets from, for example, `extensions/activemq/src/main/doc`.
+
+| Camel Kafka Connector
+| Editable pages are under `docs`. Most pages are generated from the JSON files of each connector under
+`connectors/<connector-name>/src/generated/resources`.
+
+| Camel Kamelets
+| Only `docs/modules/ROOT/pages/index.adoc` is editable. All other pages are generated from the Kamelet YAML files.
+|===
+
+TIP: The IntelliJ AsciiDoc plugin (it also works in the free IntelliJ IDEA Community Edition) has a preview that
+understands some of the Antora structure. The only reliable preview, though, is a build of the website.
+
+== Documentation conventions
+
+Follow these rules so that the links work on the website and the build stays green:
+
+[cols="1,3",options="header"]
+|===
+| Topic | Rule
+
+| Links
+| Use `xref{blank}:` for every link to another documentation page, never a `https://camel.apache.org/...` URL. Links to the
+non-documentation pages of the website, such as `+link:/community/mailing-list/[mailing list]+`, may stay as `link:`.
+
+| Links to component pages
+| An xref with the `components::` component name resolves to the *latest released* version on the website. The website
+publishes the component documentation of `main` and of the LTS branches only, so latest is the newest LTS release.
+For a page that exists only on `main`, such as a new component, add the version: `\xref{blank}:next@components::foo-component.adoc[]`.
+Only link to a section anchor that exists in the version you link to.
+
+| Anchors
+| Do not add an explicit `[[anchor]]` before a heading. It replaces the generated id (such as `_my_heading`) that
+other xrefs expect, and breaks the link checker of the website. Only add one when an id must survive a heading rename.
+
+| Renamed pages
+| Add `:page-aliases: old-name.adoc` to the header of the renamed page. Antora then writes a redirect from the old URL,
+and xrefs to the old name keep working.
+
+| Component pages
+| After editing a `src/main/docs/*.adoc` of a component, build `catalog/camel-catalog` and commit the copy of the page
+under `catalog/camel-catalog/src/generated/resources/org/apache/camel/catalog/docs/`, even for a small edit.
+
+| Examples in several DSLs
+a| Use tabs, one tab per DSL:
+
+[source,text]
+----
+[tabs]
+====
+Java::
++
+[source,java]
+-----
+from("timer:tick").to("log:tick");
+-----
+
+YAML::
++
+[source,yaml]
+-----
+- from:
+    uri: timer:tick
+    steps:
+      - to: log:tick
+-----
+====
+----
+
+| Diagrams
+| The website does not render Mermaid or other diagram languages. Draw a diagram as an SVG file and put it in the
+`images` folder of the module, for example `docs/user-manual/modules/ROOT/images/`, then use `+image::my-diagram.svg[...]+`
+with a text that describes it. An image of a component page goes in `src/main/docs` of the component; the build links
+it into `docs/components/modules/ROOT/images`.
+|===
+
+== Checking your change
+
+[cols="1,2",options="header"]
+|===
+| Check | What it does
+
+| `mvn generate-resources` in the `docs` folder
+| Regenerates the symlinks and the navigation of the component pages, and checks the xrefs and navs against your local
+checkout. It does not know the released versions, so it does not catch an xref to a page that exists only on `main`.
+
+| `./local-build.sh quick` in the `docs` folder
+| Builds the documentation of your checkout into the website. This is what the *PR doc validation* workflow runs on
+each pull request. See <<_local_build_instructions,below>>.
+|===
+
+WARNING: The website build fails on any Antora warning, such as an unresolved xref or a missing image.
 
 [#_local_build_instructions]
-== How to build the website locally, with your changes
+== Building the website locally
 
-First, make sure you have yarn, version >= 3.1.0, installed globally.
+You need https://nodejs.org/[Node.js] and https://yarnpkg.com/[yarn], in the versions that the
+https://github.com/apache/camel-website#readme[camel-website README] asks for.
 
-All three builds rely on a 'site-manifest' that lists the contents of the site with enough detail so that Antora knows about all the pages.
-
-NOTE: The following procedure is not available in all subprojects yet.
-If there is no `docs/local-build.sh` in the one you are working on, please ping djencks on zulip and I'll try to get it in soon.
+NOTE: Not all Camel subprojects have a `docs/local-build.sh` yet. If yours has none, ask on the
+https://camel.zulipchat.com[Zulip chat].
 
 === Directory layout and initial setup
 
-You need a single directory, such as `camel`, that contains all the camel subprojects you are working with, and the `camel-website` project.
+Check out `camel-website` next to the Camel repositories you work on, in the same parent folder:
 
 [source,console]
 ----
-cd camel
+cd ~/work           # the folder that holds your camel checkout
 git clone https://github.com/apache/camel-website.git
+cd camel-website && yarn install
 ----
 
 === Quick partial build
 
-In your project, run
+In the `docs` folder of your project, run:
 
 [source,bash]
 ----
 ./local-build.sh quick
 ----
 
-This will build your local subproject substituted into the main Camel website build.
-It will check syntax in your local subproject, and xrefs within it and from it to the rest of the site.
-It will not check xrefs into your subproject.
+This builds your local project into the main Camel website build. It checks the syntax of your pages, and the xrefs
+within your project and from it to the rest of the site. It does not check xrefs into your project.
 
-Under `camel-website/documentation` you will find only the pages for your subproject.
-Looking at this in a browser, links within the subproject will stay in the local pages, and links to the rest of the site will go to the main camel site.
-There is no obvious way to get back to your local pages.
+Under `camel-website/documentation` you find only the pages of your project.
+In a browser, the links within your project stay in the local pages, and the links to the rest of the site go to the
+published website. There is no easy way to get back to your local pages.
 
 === Full local Antora build
 
-You only have to do this once, and again whenever there are significant changes to the website.
-
-In your project, run
+You only need to do this once, and again when the website changes a lot.
+In the `docs` folder of your project, run:
 
 [source,bash]
 ----
 ./local-build.sh full
 ----
-This will build the entire site, including your changes in your branch, and generate a 'site-manifest' listing all the contents of the website, that can be used to build only small parts of the site.
-This full build will also check that all xrefs into your subproject branch are valid.
 
-=== Subsequent partial continuous builds
+This builds the entire site, with the changes of your branch, and writes a site manifest that lists all the contents
+of the website, so that later builds can build only a part of the site.
+The full build also checks that all xrefs into your project are valid.
 
-After this full build completes, you can work on documentation with live updates in your browser by running
+=== Partial continuous builds
+
+After a full build, you can work on the documentation with live updates in your browser:
 
 [source,bash]
 ----
 ./local-build.sh
 ----
 
-This will do an initial build of just the current branch in the current subproject, incorporating it into the full site built in the full build, start a web server to serve the site, set up browser-sync on pages you are looking at in your browser, and rebuild the (partial) site as it detects changes.
-Depending on the amount of content generation Antora is doing, this may take up to a minute or so.
+This builds the current branch of your project into the full site, starts a web server, and rebuilds the pages
+when you change them, with browser-sync on the pages you look at.
+Depending on how much content Antora generates, a rebuild may take a minute or so.
 
-This partial build will detect broken xrefs within your branch and from your branch to the main site, but will not (yet) detect broken xrefs from the rest of the site into your branch.
-If you rename or remove a page please do a full build or check the PR build carefully for broken xrefs.
+The partial build detects broken xrefs within your branch and from your branch to the rest of the site, but not
+broken xrefs from the rest of the site into your branch.
+If you rename or remove a page, do a full build or check the PR build carefully.
 
 === Viewing a full build in httpd
 
-If you do a full build (`yarn build-all` or `yarn build` rather than `yarn build:antora` or use of the `local-build.sh` script in a subproject) and have Docker available locally you can view your build served with httpd by running `local-httpd-in-docker.sh`.
-This is especially valuable to check redirects set up with `page-aliases`.
+After a full build (`yarn build-all` or `yarn build` in `camel-website`, not `yarn build:antora` or `local-build.sh`),
+and with Docker available, run `local-httpd-in-docker.sh` in `camel-website` to serve the site with httpd.
+This is the way to check the redirects of `page-aliases`.
 
 [#_creating_a_documentation_pull_request]
-== Creating a documentation pull request.
+== Creating a documentation pull request
 
-NOTE: Simple changes such as typo fixes or rewording can usually be done directly at GitHub after pressing the `edit this page` button at the top left of each page.
-Note that if the page source starts with a comment that the page is copied or generated this will not work!
-Please do not use this method if you are changing any xrefs or making significant changes to format; instead follow the procedure below.
+. Fork and clone the repository, and switch to the branch you work on, usually `main`.
+. Create a branch for your work, for example `git switch -c main-doc-fix`.
+. Edit the `.adoc` files.
+. Check your change with a xref:#_local_build_instructions[local website build].
+. Commit, push, and open a pull request in the repository. The *PR doc validation* workflow builds the documentation
+of your pull request.
 
-. Fork/clone the appropriate repository from GitHub and switch to the branch you are working with.
-. Create a branch for your work with a name starting with the original branch name, e.g. `git switch -c main-doc-fix`
-. Edit the `.adoc` sources as needed.
-Preview your work in the Intellij Asciidoc plugin preview or in a browser with an Asciidoctor extension installed.
-. Do a xref:#_local_build_instructions[local website build with your changes].
-//=== The following workflow may be usable after https://gitlab.com/antora/antora/-/issues/831 is implemented, perhaps with the aid of an Antora extension.
-//. Commit and push your work and create a PR in the (sub)project repository.
-//Note the PR number, e.g. #456
-//. Fork/clone the camel-website repository, and create an appropriate branch, e.g. `git switch -c camel-quarkus-main-456`.
-//. Locate the project you are working with in the `antora-playbook.yml` under `sources`, and locate the branch you have altered under the appropriate `-url`.
-//Leaving the original branch as a comment, alter the branch to e.g. `- pull/456` using the PR number you noted earlier.
-//. Commit the change to the playbook, push it to your `camel-website` fork, and open a PR against `camel-website`.
-//CI will build your change and, if successful, will deploy a preview on Netlify.
-//There will be an email with the preview URL.
-//. Check for build problems and examine the preview.
-//. Upon approval, your content PR will be merged.
-//Unless you have made a considerably more extensive change than described above, the `camel-website` PR will not need to be merged and may be closed.
-//
-//=== Currently usable workflow
-. Commit and push your work and create a PR in the (sub)project repository.
-. Fork/clone the camel-website repository, and create an appropriate branch, e.g. `git switch -c camel-quarkus-main-456`.
-The following process will work for any number of doc PRs against any number of source repositories: usually you will have one subproject repo and one branch.
-. Locate the `- url` of the project(s) you are working with in the `antora-playbook.yml` under `sources`, and locate the branch(es) you have altered under that `- url`.
-. Add something like this to the end of the  `antora-playbook.yml`:
+For a change that affects other parts of the site, you can also get a preview of the whole website on Netlify:
+
+. Fork and clone the `camel-website` repository, and create a branch, for example `git switch -c camel-main-456`.
+This works for any number of documentation pull requests against any number of repositories.
+. Find the `url` of each repository you changed under `content.sources` in
+`antora-playbook-snippets/antora-playbook.yml`, and the branches you changed under that `url`.
+. Add something like this to the end of `antora-playbook-snippets/antora-playbook.yml`:
 +
 [source,yaml]
 ----
     - require: '@djencks/antora-source-map'
 #      log_level: trace #<1>
-      source-map: <2>
+      source_map: <2>
         - url: 'https://github.com/apache/camel-kamelets.git' # <3>
-          mapped-url: 'https://github.com/djencks/camel-kamelets.git' # <4>
+          mapped_url: 'https://github.com/myname/camel-kamelets.git' # <4>
           branches: # <5>
             - branch: main # <6>
-              mapped-branch: main-collect # <7>
-            - branch: 0.6.x
-              mapped-branch: 0.6.x-collect
-            - branch: 0.5.x
-              mapped-branch: 0.5.x-collect
+              mapped_branch: main-doc-fix # <7>
 ----
-<1> Turning on trace logging will show you in great detail what's changed from the regular playbook, which can be useful if the build is not doing what you expect.
-<2> List of source urls to substitute, probably only one.
-<3> The GitHub URL of the subproject you are working on.
-<4> The GitHub URL of your fork of the subproject.
-<5> List of modified branches: probably only one.
-<6> Name of the branch your PR will merge into.
-<7> Name of your PR branch.
+<1> Trace logging shows in detail what changed from the regular playbook. This helps when the build does not do what
+you expect.
+<2> The list of source URLs to substitute, usually only one.
+<3> The GitHub URL of the repository you work on.
+<4> The GitHub URL of your fork.
+<5> The list of changed branches, usually only one.
+<6> The branch your pull request merges into.
+<7> The branch of your pull request.
 +
-. At this point you can test your playbook changes locally by running `yarn build:antora` or `yarn build`.
-. Commit the playbook changes, push to your fork of the `camel-website` repository, and open a PR.
-. If all goes well you will get an email telling you where the Netlify preview is; this is also shown on the PR page.
-. Check for build problems and examine the preview.
-. Upon approval, your content PR will be merged.
-A `camel-website` PR constructed as described here will not need to be merged and may be closed.
+. Test the playbook locally with `yarn build:antora` or `yarn build`.
+. Commit the playbook change, push it to your fork of `camel-website`, and open a pull request.
+. The pull request page shows the link to the Netlify preview. Check the build for problems and look at the preview.
+. When your content pull request is approved and merged, close the `camel-website` pull request: it is not merged.
 
 == New, renamed, or removed pages
 
-* Add, rename, or remove the xref for your page in the appropriate nav.adoc file.
-* Build the entire website and check for broken xrefs: these will appear as errors in the Antora log output.
+* Add, rename or remove the xref of the page in the `nav.adoc` of the module.
+* For a renamed page, add `:page-aliases:` with the old name (see <<_documentation_conventions,Documentation conventions>>).
+* Build the entire website and check the Antora log for broken xrefs.
 
-== Changed xrefs
-
-First, read xref:#_a_guide_to_xrefs[]
-
-* Build the entire website and check for broken xrefs.
+When you change xrefs, read <<_a_guide_to_xrefs,A guide to xrefs>> first, and build the entire website.
 
 == Adding a new component version
 
-See xref:release-guide-website.adoc[].
+See xref:release-guide-website.adoc[Updating the website after a release].
 
 == A guide to xrefs
 
-For a general explanation of Antora xref syntax see https://docs.antora.org/antora/3.0/page/xref/[the Antora documentation].
-Due to the logical structure of the Camel documentation, xrefs will have a very limited choice of structure.
+For the general xref syntax, see https://docs.antora.org/antora/latest/page/xref/[the Antora documentation].
+The structure of the Camel documentation allows only a few forms of xrefs.
 
-IMPORTANT: A bit of confusion is possible here between Antora components and Camel components.
-Generally an Antora component corresponds more or less to a Camel subproject, and never to a camel component.
-All the camel components are documented in an Antora component named `components`.
-In this section the word `component` means an Antora component.
+IMPORTANT: Do not confuse Antora components with Camel components.
+An Antora component corresponds more or less to a Camel subproject, never to a Camel component.
+All the Camel components are documented in one Antora component named `components`.
+In this section, "component" means an Antora component.
 
-IMPORTANT: Antora components may be `distributed` which means that the content comes from more than one place, possibly from different repositories.
-For instance, the `components` component has content from the main camel repository under the start_paths `docs/components` and `core/camel-core-engine/src/main/docs` and from the `camel-spring-boot` repository under `components-starter` and `docs/components`.
-Furthermore, the content may not appear in the normal Antora structure but may be collected from a more maven-project-friendly arrangement with an Antora extension.
+An Antora component can be *distributed*: its content comes from more than one place, possibly from several
+repositories. For instance, the `components` component has content from the main Camel repository, under the start
+paths `docs/components` and `core/camel-core-engine/src/main/docs`, and from the `camel-spring-boot` repository, under
+`components-starter` and `docs/components`. The content may also be collected from a Maven-friendly layout by an Antora
+extension, instead of the normal Antora structure.
 
-=== xrefs within an (Antora) component
+=== Xrefs within an Antora component
 
-Generally there will never be a reason to refer from one version of a component to another version.
-To assure this happens without maintenance issues, leave out the version and component segments from the xref, e.g. in the `components` component
+There is never a reason to link from one version of a component to another version.
+Leave out the version and the component segments of the xref, so the link stays in the current version. For example,
+in the `components` component:
 
 [source,text]
 ----
 xref{blank}:eips:enterprise-integration-patterns.adoc[]
 ----
 
-*NOT*
+and *not*:
 
 [source,text]
 ----
@@ -224,28 +303,40 @@ xref{blank}:next@components:eips:enterprise-integration-patterns.adoc[]
 ----
 
 Do this no matter how many locations the component is distributed over.
+An xref within the same module can leave out the module segment, although it does no harm.
 
-A xref within the same module can leave out the module segment, although it does no harm.
-
-Do not specify the component name: if you do, the link will be to the `latest` (non-prerelease, i.e., non-`next`) version, not the current version.
+Do not add the component name either: the link then goes to the `latest` version (the newest version that is not a
+prerelease, so not `next`), not to the current version.
 
 === Links to the user manual
 
-The user-manual component is https://docs.antora.org/antora/3.0/component-with-no-version/[unversioned].
-Leave out the version segment.
-For example, this will link to this page from anywhere in the documentation:
+The user manual (`manual`) is
+https://docs.antora.org/antora/latest/component-with-no-version/[unversioned]: leave out the version segment.
+For example, this links to this page from anywhere in the documentation:
 
 [source,text]
 ----
 xref:manual::improving-the-documentation.adoc[]
 ----
 
+=== Links from the user manual to component pages
+
+The user manual is built from `main`, but `xref{blank}:components::...` links to the latest released version of the
+component pages. A page that is new on `main` is not there yet, so link to it with `next@`:
+
+[source,text]
+----
+xref{blank}:next@components:others:test-dst.adoc[]
+----
+
+Change such links to the plain form once the page is in a released version that the website publishes.
+
 === Links between subprojects
 
-Each camel subproject relates to other subprojects, and each version of a subproject relates to specific versions of these other subprojects.
-These subproject versions are specified in the `antora.yml` component descriptor for the documentation component for that subproject.
-Note that for distributed components each start path has a component descriptor but only one has the additional `asciidoc/attributes` key.
-For example,
+Each version of a Camel subproject goes with specific versions of the other subprojects.
+These versions are set in the `antora.yml` component descriptor of the documentation of the subproject.
+For a distributed component, each start path has a component descriptor, but only one has the additional
+`asciidoc/attributes` key. For example:
 
 [source,yaml]
 ----
@@ -265,13 +356,11 @@ asciidoc:
     camel-kamelets-version: 0.3.0
 ----
 
-NOTE: Setting these up is WIP
-
-Use these attributes to refer to documentation for the related subproject, e.g.
+Use these attributes to link to the documentation of the related subproject, for example:
 
 [source,text]
 ----
 xref{blank}:{camel-version}@components:eips:enterprise-integration-patterns.adoc[]
 ----
 
-If there's a missing attribute, please raise an issue rather than using a concrete version.
+If an attribute is missing, raise an issue rather than using a concrete version.

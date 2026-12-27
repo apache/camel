@@ -1,6 +1,8 @@
 = Camel CLI - Development Tools
 
-The Camel CLI includes a suite of development tools for sending and receiving messages, managing dependencies, scripting, and configuring data sources.
+The Camel CLI has tools for the daily work on an integration: send messages to its routes and receive the messages it
+sends, keep the dependencies of a project in step with its routes, run routes as terminal scripts, and set up JDBC
+data sources.
 For Java beans and dependency injection, see xref:camel-jbang-beans.adoc[Java Beans].
 
 For debugging, see xref:camel-jbang-debugging.adoc[Debugging]. For data transformation, see xref:camel-jbang-transforming.adoc[Data Transformation].
@@ -55,11 +57,34 @@ By component:
 $ camel cmd send mqtt --body=file:payload.json --endpoint=mqtt
 ----
 
-TIP: Run `camel cmd send --help` for all options. Full example on https://github.com/apache/camel-jbang-examples/tree/main/mqtt[GitHub].
+TIP: Run `camel cmd send --help` for all options. For a complete MQTT example, run the built-in example
+`camel run --example=mqtt`, which starts a Mosquitto broker with Docker.
+
+=== Waiting for a reply
+
+By default `camel cmd send` sends the message and does not wait for an answer (InOnly). With `--reply` it sends it as
+a request (InOut), waits for the reply, up to `--timeout` (20 seconds by default), and shows it:
+
+[source,bash]
+----
+$ camel cmd send md-shop --endpoint=direct:price --body=Mug --reply
+2026-12-26 18:15:48.212  92468 ---                           direct://price : Reply received (success) (11ms)
+ Endpoint  direct://price
+ Exchange  (DefaultExchange)       InOut        8D297A82552E2CF-0000000000000001
+ Message   (DefaultMessage)
+ Header    (String)                                currency  EUR
+ Body      (String) (size: 12 bytes)
+ Mug costs 42
+----
+
+`--reply-file=reply.json` waits for the reply too, and saves it to the file as JSON (the exchange, with the headers and
+the body of the reply message, pretty printed with `--pretty`) instead of showing it. The file is overwritten if it
+exists. It saves one reply, so it cannot be used with `--repeat`. The options that
+choose what is shown of the reply, such as `--show-headers=false` or `--pretty`, are listed in
+xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]. With `--json` the command
+prints the outcome as JSON: the status, the exchange id and, with `--reply`, the reply message.
 
 === Sending many messages
-
-*Available since Camel 4.24*
 
 `--repeat` sends the message that many times, with `--interval` between two (in millis, or a duration such as
 `200ms`), and prints a summary instead of each reply. It exits with `1` when a message failed. A range such as
@@ -95,8 +120,6 @@ rules can be tried on it (see xref:next@components:others:chaos.adoc[camel-chaos
 
 === Sending without a running integration
 
-*Available since Camel 4.12*
-
 To send to a system outside the integrations, such as a broker, omit the integration name: the CLI starts a
 temporary Camel instance and sends directly. All configuration must be provided on the command line:
 
@@ -117,8 +140,6 @@ route), or an endpoint that only an integration has (`direct:`, `seda:`, `stub:`
 after `camel run --stub=jms`. When several integrations run, give the name or pid of the one to send to.
 
 === Sending to infrastructure services
-
-*Available since Camel 4.18*
 
 Use `--infra` to send to a service started with `camel infra run`.
 Connection details are read automatically from the service's JSON file in `~/.camel/`:
@@ -218,7 +239,13 @@ Dump received messages (streams continuously — press Ctrl+C to stop):
 $ camel cmd receive --action=dump
 ----
 
-Use `--follow=false` to dump once without tailing. Stop receiving with `--action=stop`.
+Use `--follow=false` to dump once without tailing, `--tail=5` for the last 5 messages, `--since=10m` for the messages
+of the last 10 minutes, and `--grep` for the messages with a text. Stop receiving with `--action=stop`, and discard the
+received messages with `--action=clear`.
+
+The options that choose what is shown of each message, such as `--show-headers=false`, `--only-body` or `--pretty`,
+are listed in xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]. Use
+`--output=json` to dump the messages as JSON.
 
 TIP: Run `camel cmd receive --help` for all options.
 
@@ -229,11 +256,12 @@ Camel route files can run as terminal scripts with pipes and filters.
 NOTE: Each execution starts a JVM, so this is best suited for tasks that benefit
 from Camel's connectors — sending or receiving data from external systems.
 
-Add the following shebang line at the top of the file:
+Add the following line at the top of the file. The shell runs it with the `camel` command of the Camel CLI on your
+`PATH`, while Java sees a comment:
 
 [source,text]
 ----
-///usr/bin/env jbang --quiet camel@apache/camel script "$0" "$@" ; exit $?
+///usr/bin/env camel script "$0" "$@" ; exit $?
 
 import org.apache.camel.builder.RouteBuilder;
 
@@ -279,8 +307,19 @@ Use `stream:in?readLine=false` for raw mode.
 
 == Editing code in an IDE
 
-Use `jbang edit` to set up a project with resolved dependencies for IDEA, VSCode, or Eclipse.
-Declare dependencies with https://www.jbang.dev/documentation/jbang/latest/dependencies.html[JBang `//DEPS` comments] in Java source files:
+To work on an integration in IDEA, VS Code or Eclipse, with code completion of the Camel classes, export it to a Maven
+project and open the project in your IDE (see xref:camel-jbang-projects.adoc[Export to Maven]):
+
+[source,bash]
+----
+$ camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --directory=../myproject
+----
+
+=== Using JBang
+
+If you use https://www.jbang.dev/[JBang], `jbang edit` sets up a project with the dependencies of a Java source file
+for your IDE. Declare the dependencies with
+https://www.jbang.dev/documentation/jbang/latest/dependencies.html[JBang `//DEPS` comments] in the Java source file:
 
 TIP: In YAML DSL, use `\#//DEPS` (YAML comment prefix).
 
@@ -292,7 +331,7 @@ Example `foo.java`:
 
 [source,java]
 ----
-//DEPS org.apache.camel:camel-bom:4.3.0@pom
+//DEPS org.apache.camel:camel-bom:4.24.0@pom
 //DEPS org.apache.camel:camel-endpointdsl
 //DEPS org.apache.camel:camel-http
 //DEPS org.apache.camel:camel-stream
@@ -334,11 +373,46 @@ Open in your IDE:
 $ jbang edit -b foo.java
 ----
 
-TIP: Use `camel dependency update foo.java` to keep `//DEPS` in sync with the components you actually use.
+=== Editing in the terminal
+
+To edit a Camel file in the terminal, with suggestions and diagnostics, use `camel edit` (provided by the `edit` plugin).
+For a quick change without suggestions, `camel nano` opens a file in a small editor like GNU nano, which the Camel CLI
+has built in (press Ctrl+X to exit). It needs an interactive terminal:
+
+[source,bash]
+----
+$ camel nano application.properties
+----
 
 == Updating dependencies
 
-Automatically insert or update JBang `//DEPS` lines in a Java source file:
+In a Maven project, `camel dependency update` scans the routes for new Camel components and adds the corresponding
+dependencies to `pom.xml`:
+
+[source,bash]
+----
+$ camel dependency update pom.xml
+----
+
+By default the command only adds dependencies: one that the routes no longer need stays in `pom.xml`. Only production
+code in `src/main` is scanned.
+
+=== Keeping the dependencies in step with the routes
+
+With `--scan-routes` the command syncs the Camel dependencies with the routes: it adds the missing ones and removes the
+Camel dependencies (`org.apache.camel`) that no route uses. Other dependencies are left as they are:
+
+[source,bash]
+----
+$ camel dependency update pom.xml --scan-routes
+----
+
+This works for the `//DEPS` lines of a Java source file too. `--scan-routes` and `--clean` cannot be used together.
+
+=== JBang //DEPS lines
+
+The same command inserts or updates the JBang `//DEPS` lines of a Java source file, so they match the components you
+use:
 
 [source,bash]
 ----
@@ -347,25 +421,12 @@ $ camel dependency update foo.java
 
 TIP: Use `--clean` to regenerate the dependency list from scratch.
 
-=== Maven projects
-
-The same command works on Maven projects — it scans routes for new Camel components
-and adds the corresponding dependencies to `pom.xml`:
-
-[source,bash]
-----
-$ camel dependency update pom.xml
-----
-
-NOTE: Only adding dependencies is supported (removal is manual).
-Only production code in `src/main` is scanned.
-
 == Configuring JDBC DataSources
 
 Two approaches for JDBC connection pools:
 
 - *YAML/XML/Java DSL bean* — add the driver JAR and declare the data source as a bean
-- *Spring Boot style* (Camel 4.6+) — configure via `spring.datasource.*` in `application.properties` (uses Hikari)
+- *Spring Boot style* — configure via `spring.datasource.*` in `application.properties` (uses Hikari)
 
 === YAML DSL bean
 

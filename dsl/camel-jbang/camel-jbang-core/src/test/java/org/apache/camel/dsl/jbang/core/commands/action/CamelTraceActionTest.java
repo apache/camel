@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CliException;
@@ -33,6 +34,7 @@ import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -254,6 +256,55 @@ class CamelTraceActionTest extends ActionCommandTestSupport {
         trace.put("threadName", "Camel (orders) thread #1 - timer://tick");
         trace.put("message", message);
         return trace;
+    }
+
+    @Test
+    void saveTheInputMessagesOfARoute(@TempDir Path dir) throws Exception {
+        // CAMEL-26805
+        writeStatusFile(TEST_PID, status(true, false));
+        Path traceFile = CommandLineHelper.getCamelDir().resolve(TEST_PID + "-trace.json");
+        Files.writeString(traceFile, String.join(System.lineSeparator(),
+                TraceRecorderTest.line(
+                        TraceRecorderTest.trace(true, "orders", "E1", "{\"id\": 1}", Map.of("country", "DK")),
+                        TraceRecorderTest.trace(true, "orders", "E2", "big... [Body clipped after 3 chars, total length is 9]",
+                                Map.of())),
+                TraceRecorderTest.line(TraceRecorderTest.trace(true, "orders", "E3", "{\"id\": 3}", Map.of()),
+                        TraceRecorderTest.trace(true, "orders", "E4", "{\"id\": 4}", Map.of())))
+                                     + System.lineSeparator());
+        Path folder = dir.resolve("orders");
+
+        assertThat(callWithSingleProcess(
+                command("--save=" + folder, "--route=orders", "--count=2", "--follow=false"))).isZero();
+
+        assertThat(folder.resolve("001.json")).hasContent("{\"id\": 1}");
+        assertThat(folder.resolve("001.properties")).hasContent("country=DK");
+        assertThat(folder.resolve("002.json")).hasContent("{\"id\": 3}");
+        assertThat(folder.resolve("003.json")).doesNotExist();
+        assertThat(printer.getStdout()).contains(
+                "Saved 2 messages of route orders in " + folder
+                                                 + " (1 not saved: the tracer cut its body (raise camel.trace.bodyMaxChars))",
+                "Send them again: camel cmd send orders --endpoint=orders --body=file:" + folder);
+        assertThat(printer.getStderr()).contains("do not commit " + folder);
+
+        // a folder with messages already is refused, so recordings do not mix
+        CamelTraceAction again = command("--save=" + folder, "--route=orders", "--follow=false");
+        assertThatThrownBy(() -> callWithSingleProcess(again)).isInstanceOf(CliException.class)
+                .hasMessageContaining("has messages already");
+    }
+
+    @Test
+    void saveWithoutTracesSaysToStartTracing(@TempDir Path dir) throws Exception {
+        writeStatusFile(TEST_PID, status(false, true));
+
+        CamelTraceAction command = command("--save=" + dir.resolve("orders"), "--route=orders", "--follow=false");
+
+        assertThatThrownBy(() -> callWithSingleProcess(command)).isInstanceOf(CliException.class)
+                .hasMessage("No messages of route orders in the traces of orders: tracing is off, start it with camel trace"
+                            + " orders --action=start, then send messages to the route");
+        assertThat(dir.resolve("orders")).doesNotExist();
+        CamelTraceAction noRoute = command("--save=" + dir.resolve("orders"));
+        assertThatThrownBy(() -> callWithSingleProcess(noRoute)).isInstanceOf(CliException.class)
+                .hasMessageContaining("--route=<id>");
     }
 
     private CamelTraceAction command(String... args) {

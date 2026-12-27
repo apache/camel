@@ -1451,7 +1451,13 @@ final class AboutView {
                 totalHandled += r.failuresHandled;
             }
         }
-        if (total > done) {
+        // only once it has run longer than the last minutes: before that they are the same exchanges, and comparing
+        // the two (they come from the timeline and the route counters, read at different moments) made it blink;
+        // uptime is the time it started, and without it the counters are compared
+        boolean ranLonger = info.uptime > 0
+                ? end * 1000 - info.uptime > HAPPENED_SECONDS * 1000L
+                : total > done;
+        if (ranLonger && total > 0) {
             String since = "  ·  since it started: " + total + (total == 1 ? " exchange" : " exchanges")
                            + (totalHandled > 0 ? ", " + totalHandled + " handled" : "")
                            + (totalFailed > 0 ? ", " + totalFailed + " failed" : "");

@@ -2,13 +2,13 @@
 
 Batch Consumer is basically a xref:components:eips:polling-consumer.adoc[Polling
 Consumer] that is capable of polling multiple
-Exchanges in a single pool.
+Exchanges in a single poll.
 
 To support batching the consumer must implement the `org.apache.camel.BatchConsumer` interface.
 
 A range of Camel components support batching such as:
 
-* xref:components::aws2-ddb-component.adoc[AWS2 DDB]
+* xref:components::aws2-ddbstream-component.adoc[AWS2 DDB Stream]
 * xref:components::aws2-kinesis-component.adoc[AWS2 Kinesis]
 * xref:components::aws2-s3-component.adoc[AWS2 S3]
 * xref:components::aws2-sqs-component.adoc[AWS2 SQS]

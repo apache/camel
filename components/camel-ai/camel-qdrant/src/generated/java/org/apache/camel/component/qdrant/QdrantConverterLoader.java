@@ -40,9 +40,17 @@ public final class QdrantConverterLoader implements TypeConverterLoader, CamelCo
     }
 
     private void registerConverters(TypeConverterRegistry registry) {
+        addTypeConverter(registry, io.qdrant.client.grpc.Common.PointId.class, java.lang.Integer.class, false,
+            (type, exchange, value) -> {
+                return org.apache.camel.component.qdrant.QdrantConverter.toPointId((java.lang.Integer) value);
+            });
         addTypeConverter(registry, io.qdrant.client.grpc.Common.PointId.class, java.lang.Long.class, false,
             (type, exchange, value) -> {
                 return org.apache.camel.component.qdrant.QdrantConverter.toPointId((java.lang.Long) value);
+            });
+        addTypeConverter(registry, io.qdrant.client.grpc.Common.PointId.class, java.lang.String.class, false,
+            (type, exchange, value) -> {
+                return org.apache.camel.component.qdrant.QdrantConverter.toPointId((java.lang.String) value);
             });
         addTypeConverter(registry, io.qdrant.client.grpc.Common.PointId.class, java.util.UUID.class, false,
             (type, exchange, value) -> {

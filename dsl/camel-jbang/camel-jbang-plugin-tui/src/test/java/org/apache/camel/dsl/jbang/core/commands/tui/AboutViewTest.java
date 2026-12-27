@@ -327,6 +327,35 @@ class AboutViewTest {
     }
 
     @Test
+    void sinceItStartedOnlyOnceItRanLongerThanTheLastMinutes() {
+        IntegrationInfo info = new IntegrationInfo();
+        info.pid = "1234";
+        RouteInfo r = new RouteInfo();
+        r.routeId = "orders";
+        info.routes.add(r);
+        MonitorContext ctx = new MonitorContext(new AtomicReference<>(List.of(info)), new AtomicReference<>(List.of()));
+        long end = T0 / 1000 + 299;
+        TimelineJson t = new TimelineJson(end, 300);
+        for (int i = 0; i < 300; i++) {
+            t.route("orders", "completed", i, 1);
+        }
+        ctx.timeline.merge("1234", t.json(), true);
+        AboutView about = new AboutView(ctx);
+
+        // up 4 minutes (uptime is the time it started): the counters are a little ahead of the timeline, and the line does not show them
+        info.uptime = (end - TimeUnit.MINUTES.toSeconds(4)) * 1000;
+        r.total = 301;
+        assertThat(render(about, info)).contains("300 exchanges").doesNotContain("since it started");
+
+        // up 10 minutes: shown, also when the counters are behind the timeline for a moment
+        info.uptime = (end - TimeUnit.MINUTES.toSeconds(10)) * 1000;
+        r.total = 300;
+        assertThat(render(about, info)).contains("since it started: 300 exchanges");
+        r.total = 299;
+        assertThat(render(about, info)).contains("since it started: 299 exchanges");
+    }
+
+    @Test
     void theSendsOfARouteToAnEndpoint() {
         IntegrationInfo info = new IntegrationInfo();
         info.endpoints.add(endpoint("http://localhost:8765/ship?bridgeEndpoint=true", "out", "orders", 7));

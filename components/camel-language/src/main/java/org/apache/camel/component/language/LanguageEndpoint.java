@@ -70,7 +70,7 @@ public class LanguageEndpoint extends ResourceEndpoint {
     private Expression expression;
     private boolean contentResolvedFromResource;
 
-    @UriPath(enums = "bean,constant,datasonnet,exchangeProperty,file,groovy,header,hl7terser,java,joor,jq,js,jsonpath"
+    @UriPath(enums = "bean,constant,datasonnet,exchangeProperty,file,groovy,header,hl7terser,java,jq,js,jsonpath"
                      + ",mvel,python,python3,quickjs,ref,simple,spel,tokenize,variable,xpath,xquery,xtokenize",
              description = "The name of the language that evaluates the script, such as simple, groovy, jsonpath or xpath."
                            + " The language is resolved by this name when the endpoint is created, so the JAR of the"

@@ -57,6 +57,7 @@ import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Request;
 import software.amazon.awssdk.services.s3.model.ListObjectsV2Response;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.model.S3Object;
 import software.amazon.awssdk.utils.IoUtils;
 
@@ -70,6 +71,7 @@ public class AWS2S3Consumer extends ScheduledBatchPollingConsumer {
 
     private String marker;
     private boolean markerIsContinuationToken = true;
+    private boolean bucketChecked;
     private transient String s3ConsumerToString;
 
     public AWS2S3Consumer(AWS2S3Endpoint endpoint, Processor processor) {
@@ -78,6 +80,7 @@ public class AWS2S3Consumer extends ScheduledBatchPollingConsumer {
 
     @Override
     protected void doStart() throws Exception {
+        bucketChecked = false;
         super.doStart();
 
         if (getConfiguration().isMoveAfterRead()) {
@@ -142,9 +145,21 @@ public class AWS2S3Consumer extends ScheduledBatchPollingConsumer {
                 } catch (Exception e) {
                     // close the stream to release the underlying HTTP connection
                     IOHelper.close(s3Object);
-                    // remove in progress as we failed
+                    // remove in progress as the object was not consumed
                     getEndpoint().getInProgressRepository().remove(fileName);
-                    throw e;
+                    if (!(e instanceof S3Exception s3e && isNoSuchKey(s3e))) {
+                        throw e;
+                    }
+                    if (getConfiguration().isIgnoreBody() && !bucketChecked) {
+                        // A HEAD response has no body, so the SDK translates every 404 (including a missing bucket)
+                        // into NoSuchKeyException. Check the bucket once since the endpoint skips it with fileName.
+                        checkBucketExists(bucketName);
+                        bucketChecked = true;
+                    }
+                    // the object does not exist (yet, or any more as it was deleted or moved after it was read)
+                    LOG.trace("Object {} does not exist in bucket [{}], so there is nothing to consume", fileName,
+                            bucketName);
+                    batch = new LinkedList<>();
                 }
             }
         } else {
@@ -257,6 +272,28 @@ public class AWS2S3Consumer extends ScheduledBatchPollingConsumer {
         } catch (NoSuchKeyException e) {
             return false;
         }
+    }
+
+    private void checkBucketExists(String bucketName) {
+        try {
+            getAmazonS3Client().headBucket(HeadBucketRequest.builder().bucket(bucketName).build());
+        } catch (AwsServiceException ase) {
+            if (ase.statusCode() == 403) {
+                // user may only have permissions on the object, so keep the empty poll
+                LOG.trace("Access denied checking bucket [{}] (403); assuming it exists", bucketName);
+                return;
+            }
+            throw ase;
+        }
+    }
+
+    private static boolean isNoSuchKey(S3Exception e) {
+        if (e instanceof NoSuchKeyException) {
+            return true;
+        }
+        return e.statusCode() == 404
+                && e.awsErrorDetails() != null
+                && "NoSuchKey".equals(e.awsErrorDetails().errorCode());
     }
 
     protected Queue<Exchange> createExchanges(ResponseInputStream<GetObjectResponse> s3Object, String key) {

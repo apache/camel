@@ -4729,10 +4729,10 @@ public class StaticEndpointBuilders {
      * language on a copy of the exchange, and a result that is not null
      * replaces the message body. The language must be listed in the
      * allowedLanguages option, otherwise the endpoint fails when it is created.
-     * There are 21 enums and the value can be one of: bean, constant,
-     * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
-     * joor, jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,
-     * xquery, xtokenize
+     * There are 20 enums and the value can be one of: bean, constant,
+     * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java, jq,
+     * jsonpath, mvel, python, ref, simple, spel, tokenize, xpath, xquery,
+     * xtokenize
      * 
      * @param path command:language
      * @return the dsl builder
@@ -4763,10 +4763,10 @@ public class StaticEndpointBuilders {
      * language on a copy of the exchange, and a result that is not null
      * replaces the message body. The language must be listed in the
      * allowedLanguages option, otherwise the endpoint fails when it is created.
-     * There are 21 enums and the value can be one of: bean, constant,
-     * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
-     * joor, jq, jsonpath, mvel, python, ref, simple, spel, tokenize, xpath,
-     * xquery, xtokenize
+     * There are 20 enums and the value can be one of: bean, constant,
+     * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java, jq,
+     * jsonpath, mvel, python, ref, simple, spel, tokenize, xpath, xquery,
+     * xtokenize
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -13056,10 +13056,10 @@ public class StaticEndpointBuilders {
      * groovy, jsonpath or xpath. The language is resolved by this name when the
      * endpoint is created, so the JAR of the language (for example
      * camel-groovy) must be on the classpath.
-     * There are 25 enums and the value can be one of: bean, constant,
-     * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
-     * joor, jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple,
-     * spel, tokenize, variable, xpath, xquery, xtokenize
+     * There are 24 enums and the value can be one of: bean, constant,
+     * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java, jq,
+     * js, jsonpath, mvel, python, python3, quickjs, ref, simple, spel,
+     * tokenize, variable, xpath, xquery, xtokenize
      * 
      * Path parameter: resourceUri
      * The script, given in the URI after the language name, which is URL
@@ -13096,10 +13096,10 @@ public class StaticEndpointBuilders {
      * groovy, jsonpath or xpath. The language is resolved by this name when the
      * endpoint is created, so the JAR of the language (for example
      * camel-groovy) must be on the classpath.
-     * There are 25 enums and the value can be one of: bean, constant,
-     * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java,
-     * joor, jq, js, jsonpath, mvel, python, python3, quickjs, ref, simple,
-     * spel, tokenize, variable, xpath, xquery, xtokenize
+     * There are 24 enums and the value can be one of: bean, constant,
+     * datasonnet, exchangeProperty, file, groovy, header, hl7terser, java, jq,
+     * js, jsonpath, mvel, python, python3, quickjs, ref, simple, spel,
+     * tokenize, variable, xpath, xquery, xtokenize
      * 
      * Path parameter: resourceUri
      * The script, given in the URI after the language name, which is URL

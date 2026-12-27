@@ -1,14 +1,12 @@
 = Variables
 
-*Available from Camel 4.4*
-
-In Camel 4.4, we have introduced the concept of _variables_.
+Camel has the concept of _variables_.
 
 A variable is a key/value that can hold a value that can either be private per `Exchange`,
 or shared per route, per named group, or per `CamelContext`.
 
 IMPORTANT: You can also use _exchange properties_ as variables, but the exchange properties are also used internally by Camel,
-and some EIPs and components. With the newly introduced _variables_ then these are exclusively for end users.
+and some EIPs and components. The _variables_ are exclusively for end users.
 
 == Variable Repository
 
@@ -168,15 +166,18 @@ YAML::
       steps:
         - setVariable:
             name: customerId
-            jq:
-              expression: .customer.custId
+            expression:
+              jq:
+                expression: .customer.custId
         - setVariable:
             name: country
-            jq:
-              expression: .customer.address.co
+            expression:
+              jq:
+                expression: .customer.address.co
         - transform:
-            simple:
-              expression: "Order received from customer ${variable.customerId} in ${variable.country}"
+            expression:
+              simple:
+                expression: "Order received from customer ${variable.customerId} in ${variable.country}"
         - to:
             uri: kafka:order.event
 ----
@@ -347,7 +348,7 @@ as shown below:
 camel.variable.user-template = resource:file:/etc/user.json
 ----
 
-Camel (*Camel 4.8*) will automatically convert the value to appropriate type:
+Camel converts the value to the appropriate type:
 
 - all digits are converted to an int or long
 - true/false are converted to a boolean

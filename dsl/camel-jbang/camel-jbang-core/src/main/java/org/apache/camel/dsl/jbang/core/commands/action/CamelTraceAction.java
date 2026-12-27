@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -69,7 +70,8 @@ import org.jline.jansi.Ansi;
                    footer = {
                            "Examples:",
                            "  camel trace hello",
-                           "  camel trace *" })
+                           "  camel trace *",
+                           "  camel trace hello --save=feeds/orders --route=orders --count=20 --mask" })
 public class CamelTraceAction extends ActionBaseCommand {
 
     private static final int NAME_MAX_WIDTH = 25;
@@ -199,11 +201,25 @@ public class CamelTraceAction extends ActionBaseCommand {
     boolean latest;
 
     @Option(name = "mask", hasValue = false,
-            description = "Whether to mask endpoint URIs to avoid printing sensitive information such as password or access keys")
+            description = "Whether to mask endpoint URIs to avoid printing sensitive information such as password or access keys,"
+                          + " and with --save the values of sensitive headers")
     boolean mask;
 
     @Option(name = "pretty", hasValue = false, description = "Pretty print message body when using JSon or XML format")
     boolean pretty;
+
+    @Option(name = "save",
+            description = "Save the messages that entered the route of --route, as the tracer traced them, as a folder that"
+                          + " camel cmd send --body=file:<folder> sends again: 001.json (or .xml, .txt) with the body and"
+                          + " 001.properties with the headers. The messages may hold personal data and secrets: use --mask,"
+                          + " and do not commit the folder")
+    String save;
+
+    @Option(name = "route", description = "The id of the route whose input messages --save saves")
+    String route;
+
+    @Option(name = "count", description = "The most messages --save saves", defaultValue = "20")
+    int count = 20;
 
     String findAnsi;
     Pattern[] grepPatterns;
@@ -223,6 +239,9 @@ public class CamelTraceAction extends ActionBaseCommand {
     public Integer doCall() throws Exception {
         // no ANSI codes of colors in a file or a pipe, unless --logging-color is given
         loggingColor = colorOutput(loggingColor);
+        if (save != null) {
+            return doSaveCall();
+        }
         if ("dump".equals(action)) {
             return doDumpCall();
         } else if ("status".equals(action)) {
@@ -242,6 +261,103 @@ public class CamelTraceAction extends ActionBaseCommand {
             return sendAction(findProcesses(name), "trace", root -> root.put("enabled", Boolean.toString(enabled)));
         }
         throw CliException.usage("Unknown action: " + action + " (use dump, start, stop, status or clear)");
+    }
+
+    /**
+     * Saves the input messages of a route from the traces of one integration (CAMEL-26805): those traced already, and
+     * with --follow those to come, until --count messages or the --duration.
+     */
+    protected Integer doSaveCall() throws Exception {
+        if (route == null || route.isBlank()) {
+            throw CliException.usage("--save needs the id of the route whose input messages to save: --route=<id>");
+        }
+        if (count < 1 || count > 999) {
+            throw CliException.usage("--count must be from 1 to 999");
+        }
+        Path folder = Path.of(save);
+        if (TraceRecorder.hasMessages(folder)) {
+            throw CliException.usage("The folder " + folder + " has messages already: give an empty folder, so the"
+                                     + " recording does not mix with older messages");
+        }
+        CamelProcess process = findOne(name);
+        Path traceFile = getTraceFile(Long.toString(process.pid()));
+        follow = isFollowing(follow, durationOption.getDuration());
+
+        Set<String> seen = new HashSet<>();
+        List<String> refused = new ArrayList<>();
+        int saved = 0;
+        int linesRead = 0;
+        CommandHelper.RunUntil running = follow ? CommandHelper.RunUntil.start(durationOption.getDuration()) : null;
+        boolean waiting = false;
+        while (true) {
+            List<String> lines = Files.exists(traceFile) ? Files.readAllLines(traceFile) : List.of();
+            if (lines.size() < linesRead) {
+                // the trace file was cleared meanwhile
+                linesRead = 0;
+            }
+            List<String> fresh = lines.subList(linesRead, lines.size());
+            linesRead = lines.size();
+            for (TraceRecorder.Message m : TraceRecorder.messages(fresh, route, mask, seen)) {
+                if (saved >= count) {
+                    break;
+                }
+                if (m.refused() != null) {
+                    refused.add(m.refused());
+                } else {
+                    saved++;
+                    TraceRecorder.write(folder, saved, m);
+                }
+            }
+            if (saved >= count || running == null || !running.isRunning()) {
+                break;
+            }
+            if (!waiting) {
+                printer().println("Waiting for messages of route " + route + " (" + saved + " of " + count
+                                  + ", press enter to stop) ...");
+                waiting = true;
+            }
+            Thread.sleep(250);
+        }
+
+        if (saved == 0) {
+            JsonObject trace = process.status() != null ? process.status().getMap("trace") : null;
+            boolean enabled = trace != null && trace.getBooleanOrDefault("enabled", false);
+            throw CliException.failure("No messages of route " + route + " in the traces of " + process.name()
+                                       + (enabled
+                                               ? "" : ": tracing is off, start it with camel trace " + process.name()
+                                                      + " --action=start")
+                                       + (refused.isEmpty() ? ", then send messages to the route" : "")
+                                       + refusedText(refused));
+        }
+        printer().println("Saved " + saved + (saved == 1 ? " message" : " messages") + " of route " + route + " in "
+                          + folder + refusedText(refused));
+        printer().println("Send them again: camel cmd send " + integrationName(process) + " --endpoint=" + route
+                          + " --body=file:" + folder);
+        printer().printWarn("The messages may hold personal data and secrets: do not commit " + folder
+                            + (mask
+                                    ? " (--mask hid the values of sensitive headers, not the data in a body)"
+                                    : " (--mask hides the values of sensitive headers)"));
+        return 0;
+    }
+
+    /** The name of the integration as camel get names it: its CamelContext, else the name of the process. */
+    private static String integrationName(CamelProcess process) {
+        JsonObject status = process.status();
+        if (status != null && status.get("context") instanceof JsonObject context) {
+            String n = context.getString("name");
+            if (n != null && !n.isBlank() && !"CamelJBang".equals(n)) {
+                return n;
+            }
+        }
+        return process.name();
+    }
+
+    private static String refusedText(List<String> refused) {
+        if (refused.isEmpty()) {
+            return "";
+        }
+        // each reason once
+        return " (" + refused.size() + " not saved: " + String.join("; ", new LinkedHashSet<>(refused)) + ")";
     }
 
     protected Integer doStatusCall() {

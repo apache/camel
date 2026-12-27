@@ -120,9 +120,7 @@ Java::
 +
 [source,java]
 ----
-BindyDataFormat bindy = new BindyDataFormat();
-bindy.setType(BindyType.Csv);
-bindy.setClassType(com.example.Order.class);
+BindyDataFormat bindy = new BindyDataFormat().type(BindyType.Csv).classType(com.example.Order.class);
 
 transformer()
     .fromType(com.example.Order.class)
@@ -253,8 +251,8 @@ Users are able to preload known default transformers. Also users may load transf
 [width="100%",cols="25%,75%",options="header",]
 |===
 | Name | Description
-| defaults | Loads known default transformer implementations (e.g. plain-text, application-octet-stream)
-| location | Classpath location to scan for transformer implementations. Transformer implementations must use the `org.apache.camel.spi.DataTypeTransformer` annotation to get recognized by the scanner.
+| defaults | Loads the default transformer implementations (`text-plain`, `application-octet-stream`, `application-x-unchanged`)
+| packageScan | Classpath location to scan for transformer implementations (`.scan(...)` in Java). Transformer implementations must use the `org.apache.camel.spi.DataTypeTransformer` annotation to get recognized by the scanner.
 |===
 
 Here is an example to load default `Transformer` classes:
@@ -297,7 +295,7 @@ Java::
 [source,java]
 ----
 transformer()
-    .scan("org.apache.camel.transformer.standard");
+    .scan("com.example.transformers");
 ----
 
 XML::
@@ -305,7 +303,7 @@ XML::
 [source,xml]
 ----
 <transformers>
-    <loadTransformer packageScan="org.apache.camel.transformer.standard"/>
+    <loadTransformer packageScan="com.example.transformers"/>
 </transformers>
 ----
 
@@ -315,7 +313,7 @@ YAML::
 ----
 - transformers:
     loadTransformer:
-      packageScan: "org.apache.camel.transformer.standard"
+      packageScan: "com.example.transformers"
 ----
 ====
 

@@ -39,6 +39,8 @@ import org.apache.camel.dsl.jbang.assist.YamlContext.YamlUriContext;
  * under its parameters: and their values</li>
  * <li>the Java DSL route chain after a dot, and the elements, attributes and values of the XML DSL</li>
  * <li>the keys and values of application.properties</li>
+ * <li>a Citrus test: its keys and values, the functions (citrus:) and validation matchers (@) of a value
+ * (CAMEL-28887)</li>
  * </ul>
  * It reads the text around the cursor only, so it works while the file does not parse. The names come from
  * {@link Providers}, which {@link Providers#of} makes from a {@link SourceAssist}.
@@ -50,7 +52,9 @@ public final class SourceCompletions {
         YAML,
         JAVA,
         XML,
-        PROPERTIES;
+        PROPERTIES,
+        /** A Citrus test, such as test/orders.citrus.it.yaml: YAML, but not a route. */
+        CITRUS;
 
         /** The language of a file by its name; null for a file of none of them. */
         public static Language of(String fileName) {
@@ -58,7 +62,9 @@ public final class SourceCompletions {
                 return null;
             }
             String name = fileName.toLowerCase(Locale.ROOT);
-            if (name.endsWith(".yaml") || name.endsWith(".yml")) {
+            if (CitrusYamlContext.isCitrusTest(name)) {
+                return CITRUS;
+            } else if (name.endsWith(".yaml") || name.endsWith(".yml")) {
                 return YAML;
             } else if (name.endsWith(".java")) {
                 return JAVA;
@@ -94,7 +100,11 @@ public final class SourceCompletions {
         /** A key of the YAML DSL: of the tree, or an option of an endpoint under its parameters:. */
         YAML_KEY,
         /** A value of the YAML DSL: of the tree, of an endpoint option, or the component of a uri. */
-        YAML_VALUE
+        YAML_VALUE,
+        /** A function of a Citrus test, after citrus:. */
+        CITRUS_FUNCTION,
+        /** A validation matcher of a Citrus test, after @. */
+        CITRUS_MATCHER
     }
 
     /**
@@ -132,6 +142,10 @@ public final class SourceCompletions {
                         assist::providePropertyCompletions, assist::providePropertyValueCompletions,
                         null, null, null, null);
             }
+            if (language == Language.CITRUS) {
+                // never the YAML DSL of Camel: nothing when the Citrus assist is not there
+                return citrus(assist.getCitrusAssist());
+            }
             return new Providers(
                     context -> assist.provideYamlKeyCompletions(context, directory),
                     assist::provideYamlValueCompletions,
@@ -140,7 +154,64 @@ public final class SourceCompletions {
                     language == Language.JAVA ? assist::provideJavaCompletions : null,
                     language == Language.YAML ? assist::isListChildrenNode : null);
         }
+
+        /**
+         * The providers of a Citrus test, by the contexts {@link SourceCompletions} asks with: the keys of a node
+         * (citrus-keys:path|existing,keys), the functions (citrus-functions:) and the matchers (citrus-matchers:); the
+         * values of a key (citrus-value:path|key); whether a node is a list of maps (its path).
+         *
+         * @param citrus what the test is completed with; null for no completion
+         */
+        public static Providers citrus(CitrusAssist citrus) {
+            if (citrus == null) {
+                return new Providers(null, null, null, null, null, null);
+            }
+            return new Providers(
+                    context -> citrusKeys(citrus, context), context -> citrusValues(citrus, context),
+                    null, null, null, citrus::isList);
+        }
+
+        private static List<CompletionItem> citrusKeys(CitrusAssist citrus, String context) {
+            if (context == null) {
+                return List.of();
+            } else if (context.equals(CITRUS_FUNCTIONS)) {
+                return citrus.functions();
+            } else if (context.equals(CITRUS_MATCHERS)) {
+                return citrus.matchers();
+            } else if (!context.startsWith(CITRUS_KEYS)) {
+                return List.of();
+            }
+            String body = context.substring(CITRUS_KEYS.length());
+            int bar = body.indexOf('|');
+            Set<String> existing = new LinkedHashSet<>();
+            if (bar >= 0) {
+                for (String key : body.substring(bar + 1).split(",")) {
+                    if (!key.isEmpty()) {
+                        existing.add(key);
+                    }
+                }
+            }
+            return citrus.keys(bar >= 0 ? body.substring(0, bar) : body, existing);
+        }
+
+        private static List<CompletionItem> citrusValues(CitrusAssist citrus, String context) {
+            if (context == null || !context.startsWith(CITRUS_VALUE)) {
+                return List.of();
+            }
+            String body = context.substring(CITRUS_VALUE.length());
+            int bar = body.indexOf('|');
+            return bar >= 0 ? citrus.values(body.substring(0, bar), body.substring(bar + 1)) : List.of();
+        }
     }
+
+    /** The context of the keys of a node of a Citrus test: citrus-keys:path|existing,keys. */
+    public static final String CITRUS_KEYS = "citrus-keys:";
+    /** The context of the value of a key of a Citrus test: citrus-value:path|key. */
+    public static final String CITRUS_VALUE = "citrus-value:";
+    /** The context of the functions of a Citrus test. */
+    public static final String CITRUS_FUNCTIONS = "citrus-functions:";
+    /** The context of the validation matchers of a Citrus test. */
+    public static final String CITRUS_MATCHERS = "citrus-matchers:";
 
     /**
      * The edit that puts a chosen item in: the text that replaces a range of the line of the cursor.
@@ -281,6 +352,7 @@ public final class SourceCompletions {
                 case SIMPLE -> simpleEdit(item);
                 case XML -> xmlEdit(item);
                 case JAVA -> javaEdit(item);
+                case CITRUS_FUNCTION, CITRUS_MATCHER -> citrusEdit(item);
                 case YAML_KEY, YAML_VALUE -> yamlEdit(item, valueMode, listItem, line, col, yamlIndent, nextLine);
                 default -> rangeEdit(item);
             };
@@ -371,6 +443,24 @@ public final class SourceCompletions {
             }
             return new Edit(col - prefix.length(), to, text, caret >= 0 ? caret : text.length(), false);
         }
+
+        /**
+         * The function or matcher replaces its name typed after citrus: or @, with its parentheses (the cursor inside
+         * them when it takes arguments) and the closing @ of a matcher; only the name changes when the parentheses, or
+         * the @ of @ignore@, follow already.
+         */
+        private Edit citrusEdit(CompletionItem item) {
+            String text = item.insertText();
+            int caret = text.indexOf(XmlCompletions.CARET);
+            if (caret >= 0) {
+                text = text.substring(0, caret) + text.substring(caret + 1);
+            }
+            if (end < line.length() && (line.charAt(end) == '(' || line.charAt(end) == '@')) {
+                text = item.key();
+                caret = -1;
+            }
+            return new Edit(start, end, text, caret >= 0 ? caret : text.length(), false);
+        }
     }
 
     private static final class Builder {
@@ -448,6 +538,9 @@ public final class SourceCompletions {
         }
         if (language == Language.YAML) {
             return yaml(lines, row, at, providers);
+        }
+        if (language == Language.CITRUS) {
+            return citrus(lines, row, at, providers);
         }
         EndpointUriContext uri = language == Language.XML
                 ? EndpointUriContext.inXml(line, at) : EndpointUriContext.inJava(line, at);
@@ -608,6 +701,60 @@ public final class SourceCompletions {
         b.prefix = trimmed;
         b.title = parentKey;
         b.listItem = providers.listItemNode() != null && providers.listItemNode().test(parentKey);
+        return b.build();
+    }
+
+    /**
+     * The completions of a Citrus test: the function or validation matcher typed in a value, else the keys of the node
+     * the cursor is in and the values of a key, by the paths of {@link CitrusYamlContext}.
+     */
+    private static Completions citrus(List<String> lines, int row, int col, Providers providers) {
+        Function<String, List<CompletionItem>> keys = providers.keys();
+        if (keys == null) {
+            return null;
+        }
+        String line = lines.get(row);
+        CitrusYamlContext.Token token = CitrusYamlContext.typing(line, col);
+        if (token != null) {
+            boolean function = token.kind() == CitrusYamlContext.TokenKind.FUNCTION;
+            Builder b = new Builder(
+                    function ? Kind.CITRUS_FUNCTION : Kind.CITRUS_MATCHER,
+                    keys.apply(function ? CITRUS_FUNCTIONS : CITRUS_MATCHERS), line, col);
+            b.prefix = token.name();
+            b.valueMode = true;
+            b.start = token.start();
+            b.end = token.end();
+            b.title = function ? "Citrus functions" : "Citrus validation matchers";
+            return b.build();
+        }
+        CitrusYamlContext.Position p = CitrusYamlContext.at(lines, row, col);
+        if (p == null) {
+            return null;
+        }
+        YamlContext yaml = YamlContext.of(lines, row, col);
+        if (p.key() != null) {
+            Function<String, List<CompletionItem>> values = providers.values();
+            Builder b = yamlBuilder(Kind.YAML_VALUE,
+                    values != null ? values.apply(CITRUS_VALUE + p.pathText() + "|" + p.key()) : List.of(),
+                    lines, row, col, yaml);
+            b.prefix = "";
+            String trimmed = line.trim();
+            if (trimmed.startsWith("- ")) {
+                trimmed = trimmed.substring(2).trim();
+            }
+            b.current = valueText(trimmed, CitrusYamlContext.keySeparator(trimmed));
+            b.valueMode = true;
+            b.title = p.key();
+            return b.build();
+        }
+        String context = CITRUS_KEYS + p.pathText();
+        if (!p.existing().isEmpty()) {
+            context += "|" + String.join(",", p.existing());
+        }
+        Builder b = yamlBuilder(Kind.YAML_KEY, keys.apply(context), lines, row, col, yaml);
+        b.prefix = p.typed();
+        b.title = p.path().isEmpty() ? "Citrus test" : p.path().get(p.path().size() - 1);
+        b.listItem = p.startsItem(providers.listItemNode() != null && providers.listItemNode().test(p.pathText()));
         return b.build();
     }
 

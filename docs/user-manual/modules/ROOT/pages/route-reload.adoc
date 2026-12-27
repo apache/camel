@@ -14,7 +14,7 @@ can also reload Java source code changes and much more.
 You cannot watch for file changes in the Java classpath. It is only possible to watch
 for file changes in the file system (i.e., using `file` and not `classpath`).
 
-The route reloading can be configured in Java or with Spring Boot, Quarkus in the following way:
+The route reloading can be configured in Java or in `application.properties`:
 
 [tabs]
 ====
@@ -34,7 +34,7 @@ context.addService(reload);
 
 Application Properties::
 +
-And with Spring Boot, Quarkus, Standalone you can configure this in `application.properties:`
+And with Camel Main or Spring Boot you can configure this in `application.properties`:
 +
 [source,properties]
 ----
@@ -59,6 +59,7 @@ You can configure the `RouteWatcherReloadStrategy` using the following options:
 | `routesReloadEnabled` | Used for enabling automatic routes reloading. If enabled, then Camel will watch for file changes in the given reload directory, and trigger reloading routes if files are changed. | `false` | boolean
 | `routesReloadInterval` | How often to scan the reload directory for changed files, in millis. A change is reloaded at the next scan, so a shorter interval reloads it sooner. A longer interval groups more of one save together: two files saved a second apart are one change at 2000 and two at 1000. | `2000` | long
 | `routesReloadPattern` | Used for inclusive filtering of routes from directories. Typical used for specifying to accept routes in XML or YAML files. The default pattern is \*.yaml,*.xml Multiple patterns can be specified separated by comma. | `\*.yaml,*.xml`  | String
+| `routesReloadRestartDuration` | Whether to restart max duration when routes are reloaded. For example if max duration is 60 seconds, and a route is reloaded after 25 seconds, then this will restart the count and wait 60 seconds again. | `false` | boolean
 | `routesReloadRemoveAllRoutes` | When reloading routes should all existing routes be stopped and removed. By default, Camel will stop and remove all existing routes before reloading routes. This ensures that only the reloaded routes will be active. If disabled, then only routes with the same route id are updated, and any existing routes are continued to run. | `true` | boolean
 |=======================================================================
 

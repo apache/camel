@@ -570,6 +570,9 @@ message is sent to the intended destination.
 The interceptor can also be configured to not send to the destination (`skip`)
 which means the message is detoured instead.
 
+Unlike `intercept`, the `interceptSendToEndpoint` also intercepts the sends from the steps of
+xref:manual::exception-clause.adoc[onException], such as an `onException` that sends to a dead letter queue.
+
 A xref:manual::predicate.adoc[Predicate] can also be used
 to control when to intercept, which has been previously covered.
 

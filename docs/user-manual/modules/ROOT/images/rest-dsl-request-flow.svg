@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="400" viewBox="0 0 880 400" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A REST request goes from the HTTP server component to the Rest binding, which sets default query values, validates the request and binds a JSON or XML body to a Java type, then to the route; the answer goes back through the Rest binding, which sets the CORS headers, binds the body to JSON or XML and validates the response, and the HTTP server writes the response</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="400" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">A request to a Rest DSL service</text>
+
+  <!-- client -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="60" width="104" height="316" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="40" y="84" font-size="13" font-weight="600" fill="#151515">HTTP client</text>
+  <text x="40" y="128" font-size="11" fill="#6a6e73">sends the</text>
+  <text x="40" y="142" font-size="11" fill="#6a6e73">request</text>
+  <text x="40" y="298" font-size="11" fill="#6a6e73">gets the</text>
+  <text x="40" y="312" font-size="11" fill="#6a6e73">response</text>
+
+  <line x1="128" y1="134" x2="158" y2="134" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="160" y1="304" x2="130" y2="304" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- HTTP server -->
+  <g filter="url(#shadow)">
+    <rect x="160" y="60" width="168" height="316" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="176" y="84" font-size="13" font-weight="600" fill="#151515">HTTP server</text>
+  <text x="176" y="102" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">platform-http</text>
+  <text x="176" y="116" font-size="11" fill="#6a6e73">servlet, jetty, ...</text>
+  <text x="176" y="142" font-size="11" fill="#6a6e73">matches the verb and</text>
+  <text x="176" y="156" font-size="11" fill="#6a6e73">the path of the request</text>
+  <text x="176" y="298" font-size="11" fill="#6a6e73">writes the response, with</text>
+  <text x="176" y="312" font-size="11" fill="#6a6e73">the status code of the</text>
+  <text x="176" y="326" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">CamelHttpResponseCode</text>
+  <text x="176" y="340" font-size="11" fill="#6a6e73">header; else 200, 204 when</text>
+  <text x="176" y="354" font-size="11" fill="#6a6e73">no body, 500 when failed</text>
+
+  <line x1="328" y1="134" x2="358" y2="134" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="360" y1="304" x2="330" y2="304" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- rest binding: request -->
+  <g filter="url(#shadow)">
+    <rect x="360" y="60" width="268" height="140" rx="8" fill="#ffffff" stroke="#5e40be" stroke-width="1.5"/>
+  </g>
+  <text x="376" y="84" font-size="13" font-weight="600" fill="#151515">Rest binding: request</text>
+  <text x="376" y="106" font-size="11" fill="#6a6e73">1. default values of query parameters</text>
+  <text x="376" y="126" font-size="11" fill="#6a6e73">2. validation: 415, 406 or 400</text>
+  <text x="390" y="140" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">clientRequestValidation=true</text>
+  <text x="376" y="160" font-size="11" fill="#6a6e73">3. a JSON or XML body to the Java type</text>
+  <text x="390" y="174" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">bindingMode, type</text>
+
+  <!-- invalid request short cut -->
+  <line x1="494" y1="200" x2="494" y2="234" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="502" y="216" font-size="10" fill="#6a6e73">invalid request:</text>
+  <text x="502" y="228" font-size="10" fill="#6a6e73">the route does not run</text>
+
+  <line x1="628" y1="134" x2="658" y2="134" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="660" y1="304" x2="630" y2="304" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- rest binding: response -->
+  <g filter="url(#shadow)">
+    <rect x="360" y="236" width="268" height="140" rx="8" fill="#ffffff" stroke="#5e40be" stroke-width="1.5"/>
+  </g>
+  <text x="376" y="260" font-size="13" font-weight="600" fill="#151515">Rest binding: response</text>
+  <text x="376" y="282" font-size="11" fill="#6a6e73">1. CORS headers</text>
+  <text x="390" y="296" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">enableCORS=true</text>
+  <text x="376" y="316" font-size="11" fill="#6a6e73">2. the Java object to JSON or XML</text>
+  <text x="390" y="330" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">bindingMode, outType</text>
+  <text x="376" y="350" font-size="11" fill="#6a6e73">3. validation: 500 when invalid</text>
+  <text x="390" y="364" font-size="10" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">clientResponseValidation=true</text>
+
+  <!-- route -->
+  <g filter="url(#shadow)">
+    <rect x="660" y="60" width="196" height="316" rx="8" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  </g>
+  <text x="676" y="84" font-size="13" font-weight="600" fill="#151515">Your route</text>
+  <text x="676" y="106" font-size="11" fill="#6a6e73">the</text>
+  <text x="697" y="106" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">to</text>
+  <text x="714" y="106" font-size="11" fill="#6a6e73">of the verb, such</text>
+  <text x="676" y="120" font-size="11" fill="#6a6e73">as</text>
+  <text x="692" y="120" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">direct:getOrder</text>
+  <text x="676" y="134" font-size="11" fill="#6a6e73">or the steps of an inline route</text>
+  <text x="676" y="160" font-size="11" fill="#6a6e73">the path and query parameters</text>
+  <text x="676" y="174" font-size="11" fill="#6a6e73">are message headers</text>
+  <text x="676" y="298" font-size="11" fill="#6a6e73">the answer is the message</text>
+  <text x="676" y="312" font-size="11" fill="#6a6e73">body and headers when the</text>
+  <text x="676" y="326" font-size="11" fill="#6a6e73">route completes</text>
+</svg>

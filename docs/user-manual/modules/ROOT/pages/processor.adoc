@@ -33,13 +33,12 @@ Then you can easily call this processor from Camel routes:
 
 Java::
 +
-Notice that the processor is referred to by the class type `MyProcessor.class` in the route.
-Camel will during startup automatic create one new instance of the processor using xref:injector.adoc[Injector]
-to be used during routing messages.
+The route creates the processor with `new`. The XML and YAML routes refer to a bean named `myProcessor` in the
+xref:registry.adoc[Registry].
 +
 [source,java]
 ----
-from("activemq:myQueue").process(MyProcessor.class);
+from("activemq:myQueue").process(new MyProcessor());
 ----
 
 XML::
@@ -138,6 +137,27 @@ From reusability perspective, it is not recommended to use this approach with an
 == Processor or bean?
 
 Both a processor and a xref:components:eips:bean-eip.adoc[bean] run your own Java code in a route.
+
+[cols="1,2,2",options="header"]
+|===
+| | Processor | Bean
+
+| Your class
+| Implements the Camel `Processor` interface
+| A plain Java class that does not need to know Camel
+
+| What your code gets
+| The whole `Exchange`
+| Method parameters that Camel binds from the message (xref:bean-binding.adoc[Bean Binding])
+
+| The result
+| Your code sets it on the exchange
+| The return value becomes the new message body; a `void` method leaves the body as it is
+
+| Testing
+| Needs an `Exchange`
+| Plain Java code, without Camel
+|===
 
 A processor implements the Camel `Processor` API. It gets the whole `Exchange`: the message body and headers, the
 exchange properties, the variables, and any exception. Use a processor when the code works with the exchange itself.

@@ -69,13 +69,8 @@ from("jms:cheese").bean("foo");
 
 ==== Binding in Spring XML
 
-If you use the Spring XML file, then any `<bean>` is automatic handled by Spring itself, and
+If you use a xref:spring-xml-extensions.adoc[Spring XML] file, then any `<bean>` is handled by Spring itself, and
 registered into Spring bean container; which means there is no need to bind the bean from Camel also.
-
-[source,xml]
-----
-<bean id="foo" class="com.foo.MyFoo"/>
-----
 
 ==== Binding in Spring Boot
 

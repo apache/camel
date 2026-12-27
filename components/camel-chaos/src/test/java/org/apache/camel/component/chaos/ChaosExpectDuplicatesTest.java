@@ -18,11 +18,15 @@ package org.apache.camel.component.chaos;
 
 import java.util.Map;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
+import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
 import org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository;
 import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,9 +41,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ChaosExpectDuplicatesTest extends ChaosTestSupport {
 
     // the HTTP server of the integration, which a call of the shop reaches over HTTP
-    private static final int PORT = AvailablePortFinder.getNextAvailable();
+    @RegisterExtension
+    AvailablePortFinder.Port port = AvailablePortFinder.find();
 
     private FakeClock clock;
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        VertxPlatformHttpServerConfiguration conf = new VertxPlatformHttpServerConfiguration();
+        conf.setBindPort(port.getPort());
+        context.addService(new VertxPlatformHttpServer(conf));
+        return context;
+    }
 
     @Override
     protected void setupResources() throws Exception {
@@ -68,8 +82,8 @@ class ChaosExpectDuplicatesTest extends ChaosTestSupport {
                         .to("mock:paidBack");
                 // a call over HTTP to a route of the same integration: each call is an exchange of its own there, with
                 // the body as a stream
-                from("direct:checkout").routeId("checkout").to("netty-http:http://localhost:" + PORT + "/charge");
-                from("netty-http:http://0.0.0.0:" + PORT + "/charge").routeId("charge")
+                from("direct:checkout").routeId("checkout").to("vertx-http:http://localhost:" + port.getPort() + "/charge");
+                from("platform-http:/charge?useStreaming=true").routeId("charge")
                         // read after the key was: an empty body would mean the key consumed it
                         .convertBodyTo(String.class)
                         .to("mock:charge")
@@ -107,7 +121,7 @@ class ChaosExpectDuplicatesTest extends ChaosTestSupport {
 
     @Test
     void theDuplicatesOfAnHttpCallToARouteOfTheIntegration() {
-        String id = chaos().addRule("endpoint=netty-http:http://localhost:" + PORT
+        String id = chaos().addRule("endpoint=vertx-http:http://localhost:" + port.getPort()
                                     + "/charge duplicate rate=every:2 expect=charge:duplicates<=0 within=1m");
         for (int i = 0; i < 4; i++) {
             template.sendBody("direct:checkout", "{\"order\": " + i + "}");

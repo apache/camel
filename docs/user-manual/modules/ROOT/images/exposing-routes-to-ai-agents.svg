@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="340" viewBox="0 0 880 340" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>An AI agent, as an MCP client, calls the MCP server of a Camel integration over HTTP or stdio; the server serves the tagged ai-tool, ai-resource and ai-prompt routes as tools, resources and prompts, and the routes reach the backend systems</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="340" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Routes as MCP tools, resources and prompts</text>
+
+  <!-- AI agent -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="126" width="160" height="108" rx="8" fill="#ffffff" stroke="#5e40be" stroke-width="1.5"/>
+  </g>
+  <text x="40" y="150" font-size="14" font-weight="600" fill="#151515">AI agent</text>
+  <text x="40" y="170" font-size="11" fill="#6a6e73">an MCP client: an IDE,</text>
+  <text x="40" y="186" font-size="11" fill="#6a6e73">a coding agent, an AI</text>
+  <text x="40" y="202" font-size="11" fill="#6a6e73">app or another Camel</text>
+  <text x="40" y="218" font-size="11" fill="#6a6e73">integration</text>
+
+  <line x1="184" y1="180" x2="254" y2="180" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="212" y="172" font-size="10" fill="#6a6e73" text-anchor="middle">MCP</text>
+
+  <!-- the integration -->
+  <rect x="240" y="52" width="426" height="272" rx="8" fill="#e7f1fa" stroke="#0066cc" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="256" y="72" font-size="12" font-weight="600" fill="#0066cc">Your Camel integration</text>
+
+  <!-- MCP server -->
+  <g filter="url(#shadow)">
+    <rect x="256" y="124" width="152" height="112" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="272" y="148" font-size="13" font-weight="600" fill="#151515">MCP server</text>
+  <text x="272" y="168" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">/mcp or stdio</text>
+  <text x="272" y="188" font-size="11" fill="#6a6e73">tags pick the routes</text>
+  <text x="272" y="204" font-size="11" fill="#6a6e73">OAuth, origin check</text>
+  <text x="272" y="220" font-size="11" fill="#6a6e73">timeouts</text>
+
+  <!-- fan out -->
+  <path d="M 408 180 L 424 180 L 424 116 L 442 116" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="408" y1="192" x2="442" y2="192" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 408 204 L 424 204 L 424 268 L 442 268" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- route cards -->
+  <g filter="url(#shadow)">
+    <rect x="444" y="88" width="208" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="460" y="111" font-size="13" font-weight="600" fill="#004080" font-family="'Red Hat Mono', Menlo, monospace">ai-tool: route</text>
+  <text x="460" y="130" font-size="11" fill="#6a6e73">tools/call · allowedRoles</text>
+
+  <g filter="url(#shadow)">
+    <rect x="444" y="164" width="208" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="460" y="187" font-size="13" font-weight="600" fill="#004080" font-family="'Red Hat Mono', Menlo, monospace">ai-resource: route</text>
+  <text x="460" y="206" font-size="11" fill="#6a6e73">resources/read</text>
+
+  <g filter="url(#shadow)">
+    <rect x="444" y="240" width="208" height="56" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="460" y="263" font-size="13" font-weight="600" fill="#004080" font-family="'Red Hat Mono', Menlo, monospace">ai-prompt: route</text>
+  <text x="460" y="282" font-size="11" fill="#6a6e73">prompts/get</text>
+
+  <!-- to the systems -->
+  <path d="M 652 116 L 684 116 L 684 150 L 702 150" fill="none" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="652" y1="192" x2="702" y2="192" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- systems -->
+  <g filter="url(#shadow)">
+    <rect x="704" y="118" width="152" height="124" rx="8" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  </g>
+  <text x="720" y="142" font-size="14" font-weight="600" fill="#151515">Your systems</text>
+  <text x="720" y="164" font-size="11" fill="#6a6e73">databases</text>
+  <text x="720" y="180" font-size="11" fill="#6a6e73">Kafka, JMS</text>
+  <text x="720" y="196" font-size="11" fill="#6a6e73">REST and SOAP APIs</text>
+  <text x="720" y="212" font-size="11" fill="#6a6e73">files, S3</text>
+  <text x="720" y="228" font-size="11" fill="#6a6e73">any Camel component</text>
+</svg>

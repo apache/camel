@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="470" viewBox="0 0 880 470" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>How the Camel CLI fits together: you create and run integrations with the camel command, the CLI, the Camel TUI and the MCP server manage the running integration through its CLI connector, and camel export turns the prototype into a Maven project for production</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="470" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">How the Camel CLI fits together</text>
+
+  <!-- development band label -->
+  <text x="24" y="62" font-size="11" font-weight="600" fill="#6a6e73" letter-spacing="0.5">DEVELOPMENT, ON YOUR MACHINE</text>
+
+  <!-- files -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="76" width="150" height="112" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="40" y="100" font-size="14" font-weight="600" fill="#151515">Your files</text>
+  <text x="40" y="122" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">orders.camel.yaml</text>
+  <text x="40" y="140" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">MyBean.java</text>
+  <text x="40" y="158" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">application.properties</text>
+  <text x="40" y="176" font-size="11" fill="#6a6e73">no project, no pom.xml</text>
+
+  <line x1="174" y1="132" x2="226" y2="132" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- the camel command -->
+  <g filter="url(#shadow)">
+    <rect x="228" y="76" width="200" height="112" rx="8" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  </g>
+  <text x="244" y="100" font-size="14" font-weight="600" fill="#151515">camel run --dev</text>
+  <text x="244" y="122" font-size="12" fill="#151515">downloads the components</text>
+  <text x="244" y="140" font-size="12" fill="#151515">the routes need, runs them,</text>
+  <text x="244" y="158" font-size="12" fill="#151515">reloads on save</text>
+  <text x="244" y="176" font-size="11" fill="#6a6e73">camel infra run: Kafka, DBs, ...</text>
+
+  <line x1="428" y1="132" x2="480" y2="132" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- running integration -->
+  <g filter="url(#shadow)">
+    <rect x="482" y="76" width="374" height="112" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="498" y="100" font-size="14" font-weight="600" fill="#151515">Running integration</text>
+  <text x="498" y="118" font-size="12" fill="#6a6e73">a Camel Main JVM</text>
+  <rect x="498" y="132" width="150" height="40" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <text x="573" y="157" font-size="12" font-weight="600" fill="#004080" text-anchor="middle">routes</text>
+  <rect x="662" y="132" width="178" height="40" rx="8" fill="#f2f0fc" stroke="#b2a3e6"/>
+  <text x="751" y="150" font-size="12" font-weight="600" fill="#3c2a7a" text-anchor="middle">CLI connector</text>
+  <text x="751" y="164" font-size="10" fill="#3c2a7a" text-anchor="middle">status, actions in ~/.camel</text>
+
+  <!-- tools that manage -->
+  <line x1="751" y1="188" x2="751" y2="226" stroke="#5e40be" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="482" y="228" width="118" height="86" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="498" y="252" font-size="13" font-weight="600" fill="#151515">Camel CLI</text>
+  <text x="498" y="270" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel get</text>
+  <text x="498" y="286" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel cmd</text>
+  <text x="498" y="302" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">trace, debug</text>
+
+  <g filter="url(#shadow)">
+    <rect x="610" y="228" width="118" height="86" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="626" y="252" font-size="13" font-weight="600" fill="#151515">Camel TUI</text>
+  <text x="626" y="270" font-size="11" fill="#6a6e73">dashboard, editor,</text>
+  <text x="626" y="286" font-size="11" fill="#6a6e73">diagram, AI panel</text>
+  <text x="626" y="302" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel tui</text>
+
+  <g filter="url(#shadow)">
+    <rect x="738" y="228" width="118" height="86" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="754" y="252" font-size="13" font-weight="600" fill="#151515">MCP server</text>
+  <text x="754" y="270" font-size="11" fill="#6a6e73">tools for your</text>
+  <text x="754" y="286" font-size="11" fill="#6a6e73">AI assistant</text>
+  <text x="754" y="302" font-size="11" font-family="'Red Hat Mono', Menlo, monospace" fill="#004080">camel mcp</text>
+  <line x1="541" y1="228" x2="541" y2="216" stroke="#5e40be" stroke-width="1.5"/>
+  <line x1="669" y1="228" x2="669" y2="216" stroke="#5e40be" stroke-width="1.5"/>
+  <line x1="797" y1="228" x2="797" y2="216" stroke="#5e40be" stroke-width="1.5"/>
+  <line x1="541" y1="216" x2="797" y2="216" stroke="#5e40be" stroke-width="1.5"/>
+  <text x="741" y="208" font-size="11" fill="#3c2a7a" text-anchor="end">manage it through the connector</text>
+
+  <!-- install -->
+  <g filter="url(#shadow)">
+    <rect x="160" y="228" width="268" height="86" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <text x="176" y="252" font-size="13" font-weight="600" fill="#151515">Install once</text>
+  <text x="176" y="272" font-size="12" fill="#151515">the installer script gives you the</text>
+  <text x="176" y="290" font-size="12" fill="#151515"><tspan font-family="'Red Hat Mono', Menlo, monospace" font-size="11" fill="#004080">camel</tspan> command; JBang works too</text>
+  <text x="176" y="306" font-size="11" fill="#6a6e73">camel self-update keeps it up to date</text>
+
+  <!-- production band -->
+  <line x1="24" y1="338" x2="856" y2="338" stroke="#d2d2d2" stroke-dasharray="4 4"/>
+  <text x="24" y="360" font-size="11" font-weight="600" fill="#6a6e73" letter-spacing="0.5">PRODUCTION</text>
+
+  <g filter="url(#shadow)">
+    <rect x="228" y="372" width="200" height="74" rx="8" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  </g>
+  <text x="244" y="396" font-size="14" font-weight="600" fill="#151515">camel export</text>
+  <text x="244" y="416" font-size="12" fill="#151515">a Maven project from the</text>
+  <text x="244" y="434" font-size="12" fill="#151515">same files</text>
+  <path d="M 150 188 L 150 409 L 226 409" fill="none" stroke="#3e8635" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow-green)"/>
+  <text x="142" y="400" font-size="11" fill="#1e4f18" text-anchor="end">when it works</text>
+
+  <line x1="428" y1="409" x2="480" y2="409" stroke="#3e8635" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <g filter="url(#shadow)">
+    <rect x="482" y="372" width="374" height="74" rx="8" fill="#ffffff" stroke="#c7c7c7"/>
+  </g>
+  <rect x="498" y="390" width="104" height="36" rx="18" fill="#f3faf2" stroke="#7cc674"/>
+  <text x="550" y="413" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">Camel Main</text>
+  <rect x="614" y="390" width="104" height="36" rx="18" fill="#f3faf2" stroke="#7cc674"/>
+  <text x="666" y="413" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">Spring Boot</text>
+  <rect x="730" y="390" width="110" height="36" rx="18" fill="#f3faf2" stroke="#7cc674"/>
+  <text x="785" y="413" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">Quarkus</text>
+</svg>

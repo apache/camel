@@ -1,45 +1,66 @@
 = Camel CLI - Container Image
 
 The Camel CLI is available as a container image on https://hub.docker.com/r/apache/camel-jbang/[Docker Hub],
-with `camel` as its entrypoint. Use it to run Camel integrations without installing Java, Maven or the Camel CLI
-on your machine, for example in CI.
+`apache/camel-jbang`, with `camel` as its entrypoint. Use it to run Camel integrations without installing Java or
+the Camel CLI on your machine, for example in CI.
 
-NOTE: All examples use `docker`. Replace it with `podman` if you prefer -- the commands are identical.
-The examples use the 4.22.0 release; use the tag of the release you want.
+The image runs the Camel CLI with JBang, as the user `ubuntu`.
+
+NOTE: All examples use `docker`. Replace it with `podman` if you prefer: the commands are the same.
+The examples use the 4.24.0 release; use the tag of the release you want.
 
 == Verify the version
 
 [source,bash]
 ----
-$ docker run apache/camel-jbang:4.22.0 version
-Camel CLI version: 4.22.0
+$ docker run --rm apache/camel-jbang:4.24.0 version
+JBang version: 0.141.0
+Camel CLI version: 4.24.0
 ----
 
 == Running a route
 
-Mount your route files into the container and run them. For example, given a route in `test.yaml`
-(created with `camel init test.yaml`):
+Mount the folder with your route files into the container and run them. For example, given a route in `test.yaml`
+(created with `camel init test.yaml`) in the current folder:
 
 [source,bash]
 ----
-docker run -v .:/integrations apache/camel-jbang:4.22.0 run /integrations/test.yaml
+docker run --rm -w /home/ubuntu -v .:/integrations apache/camel-jbang:4.24.0 run /integrations/test.yaml
 ----
 
-All the options of `camel run` work the same way, for example a different runtime:
+`-w /home/ubuntu` starts the CLI in a folder that the user `ubuntu` can write, where it keeps its work files.
+Without it, the CLI starts in `/` and warns that it cannot create its working directory.
+
+All the options of `camel run` work the same way. A route that serves HTTP needs its port published, such as
+port 8080 of `platform-http`:
 
 [source,bash]
 ----
-docker run -w /home/ubuntu -v $PWD/test.yaml:/tmp/test.yaml apache/camel-jbang:4.22.0 run /tmp/test.yaml --runtime quarkus
+docker run --rm -w /home/ubuntu -p 8080:8080 -v .:/integrations apache/camel-jbang:4.24.0 run /integrations/server.yaml
 ----
 
 == Any other `camel` command
 
 Any other command of the Camel CLI runs the same way: put it after the image name, such as
-`docker run apache/camel-jbang:4.22.0 catalog component`.
+`docker run --rm apache/camel-jbang:4.24.0 catalog component`.
 
 == Image tags
 
-The image is published with tags for different Camel versions, Java versions and platform architectures.
-Docker pulls the variant for your platform when a multi-architecture image is available.
+The image is published for each Camel release, with tags for the Java version and the platform architecture:
+
+[cols="2,3",options="header"]
+|===
+| Tag | Image
+
+| `4.24.0`
+| The default image of the release, on Java 21, for amd64 and arm64.
+
+| `4.24.0-21-jdk`
+| The release on a given Java version.
+
+| `4.24.0-amd64`, `4.24.0-21-jdk-arm64`
+| The release for one platform architecture.
+|===
+
 The available variants change over time; check the https://hub.docker.com/r/apache/camel-jbang/tags[tags on Docker Hub]
 before choosing one.

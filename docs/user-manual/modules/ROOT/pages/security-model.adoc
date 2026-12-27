@@ -4,19 +4,22 @@ This page documents Apache Camel's security model: who is trusted, where the
 trust boundaries sit, what counts as a framework vulnerability, and what is
 expected of operators and route authors. It is the reference used by the Camel
 PMC when triaging security reports and by the project when deciding whether a
-behaviour should be hardened in the framework or addressed by the deployment.
+behavior should be hardened in the framework or addressed by the deployment.
 
-It complements two existing documents:
+It complements these documents:
 
 * xref:security.adoc[Security] - the user-facing catalog of security features
   (route, payload, endpoint and configuration security, vaults, JSSE).
-* The `design/security.adoc` design document in the repository - the
-  annotation-driven security policy enforcement framework that detects insecure
-  configuration at startup time.
+* xref:security-policy.adoc[Security Policy Enforcement] - how to configure the
+  check of insecure configuration at startup.
+* The https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`]
+  design document in the source repository - the design of that
+  annotation-driven security policy enforcement framework.
 
-For instructions on how to report a vulnerability, see
-link:/security/[Apache Camel Security] and the repository
-`SECURITY.md` file.
+NOTE: To report a vulnerability, see _Reporting a vulnerability_ below,
+link:/security/[Apache Camel Security] and the
+https://github.com/apache/camel/blob/main/SECURITY.md[`SECURITY.md`] file of
+the repository. Never report a vulnerability in public.
 
 == Audience
 
@@ -94,9 +97,11 @@ the operator configured) and *the data flowing through the route*. Anything a
 route author wrote is trusted code; anything that arrives in an `Exchange`
 body, header or attachment from a Camel consumer is untrusted data.
 
+image::security-trust-boundaries.svg["The trust boundary of a Camel application: route authors and deployment operators are fully trusted; messages from external senders cross the trust boundary into the consumer as untrusted data; the services a route calls are trusted to hold data, but what they return is untrusted. Unless the route author asked for it, data in a message must not become code, redirect the route, be deserialized into arbitrary types, or resolve remote resources"]
+
 The framework's job is to keep that boundary intact: untrusted data must not
 become code, must not redirect the route to a different endpoint, must not be
-deserialised into arbitrary types, and must not be parsed in ways that resolve
+deserialized into arbitrary types, and must not be parsed in ways that resolve
 remote resources, unless the route author explicitly asked for it.
 
 === Reading route sources without running them
@@ -252,7 +257,7 @@ wire:
 _Security properties and violation severity_ or _Core router-engine
 invariants_ below - turn untrusted input into code execution, an arbitrary
 file read or write, a request forgery, an unintended endpoint or bean
-dispatch, a deserialisation gadget, an authentication or authorization
+dispatch, a deserialization gadget, an authentication or authorization
 bypass, a signature or integrity check that passes without having verified
 the data, one exchange's data, keys or authority reaching another, or a
 disclosure of secrets or `Exchange` state.
@@ -287,7 +292,7 @@ adversary-not-in-scope` (see _Triage dispositions_).
   only when *it* passes untrusted input to an evaluator without the route
   author asking for it (see the route-author entry in _Out of scope_).
 * *Deployment operators.* An operator who disables TLS verification,
-  enables Java serialisation, picks a relaxed profile, or exposes a
+  enables Java serialization, picks a relaxed profile, or exposes a
   management surface to the public network has signed up for the
   consequences. Misconfiguration is operator territory unless the
   framework's default exposed it.
@@ -321,7 +326,7 @@ released from the `apache/camel` repository - `camel-core`, the components,
 the DSLs and the Camel CLI. The sibling subprojects ship on their own release
 trains and are triaged against their own scope: Camel K, Camel Quarkus, Camel
 Spring Boot, Camel Kafka Connector and Camel Karaf. They inherit this trust
-model for the core routing behaviour they embed, but each adds a deployment
+model for the core routing behavior they embed, but each adds a deployment
 surface with its own roles and adversaries that this page does not describe -
 CVE-2026-45760, a cross-namespace build "deputy" attack in Camel K, is an
 example of a finding whose entire mechanism (Kubernetes namespaces, operator
@@ -346,14 +351,14 @@ which protective property it breaks.
 | Indicative severity
 
 | Untrusted data is never turned into executed code or OS commands
-| A crafted message, header or attachment causes a deserialisation gadget chain, a bean / method / command dispatch, an expression/template evaluation the route author never requested, or is spliced into the argument vector of an external process the component launches
+| A crafted message, header or attachment causes a deserialization gadget chain, a bean / method / command dispatch, an expression/template evaluation the route author never requested, or is spliced into the argument vector of an external process the component launches
 | Medium to High
 
 | Untrusted data cannot redirect the route to a different endpoint, bean, method or command
 | A control header injected from the wire changes where the exchange is dispatched, which operation runs, which saga it joins, or which transport and credentials are used - whether it is spelled inside the internal namespace (`CamelBeanMethodName`, `CamelExecCommandExecutable`, `CamelHttpUri`, `CamelJmsDestinationName`, ...) or outside it (`websocket.connectionKey`, `+gridfs.*+`, `irc.sendTo`, `operationName`, `+mail.smtp.*+`, `Long-Running-Action`, ...)
 | Medium to High
 
-| Untrusted data is never deserialised into arbitrary Java types
+| Untrusted data is never deserialized into arbitrary Java types
 | A consumer, type converter or persisted-state repository instantiates attacker-chosen classes through `ObjectInputStream` / XStream / Hessian / polymorphic Jackson without an effective filter
 | Medium to High
 
@@ -440,8 +445,8 @@ against core code, and the triager needs the core-side statement to judge it.
 | A value the engine itself promoted from a body or attachment into a dispatch header (`CamelBeanMethodName`, `CamelHttpUri`, `CamelJmsDestinationName`, ...) or into a dynamic-target expression input; or an engine processor that takes such a decision from a header outside the namespace on every exchange (historic instance: CVE-2026-85312, the saga processor reading the saga to join from a `Long-Running-Action` header)
 | Medium to High
 
-| The core type-converter registry does not instantiate or deserialise attacker-chosen Java types when a route merely declares a target type (`convertBodyTo`, a typed body, expression coercion); a converter that reads external entities or runs an `ObjectInputStream` is the converting component's responsibility, not an automatic core behaviour
-| A registered core converter instantiating or deserialising arbitrary types from an untrusted body during automatic conversion (historic instance: CVE-2015-0263, the `camel-core` XML converter)
+| The core type-converter registry does not instantiate or deserialize attacker-chosen Java types when a route merely declares a target type (`convertBodyTo`, a typed body, expression coercion); a converter that reads external entities or runs an `ObjectInputStream` is the converting component's responsibility, not an automatic core behavior
+| A registered core converter instantiating or deserializing arbitrary types from an untrusted body during automatic conversion (historic instance: CVE-2015-0263, the `camel-core` XML converter)
 | Medium to High
 
 | Property-placeholder and bean-reference resolution (`{{...}}`, `#bean:`, `#class:`, `#type:`, `#property:`) operates on route and configuration text supplied by the route author or operator, never on `Exchange` content
@@ -496,16 +501,16 @@ routed to "X was not built to do Y" rather than re-argued case by case.
   bypasses the library's own limits. See the denial-of-service entry in
   _Out of scope_ and the unbounded-resource row in _Core router-engine
   invariants_.
-* *No automatic sanitisation of application-level semantic headers.* The
+* *No automatic sanitization of application-level semantic headers.* The
   framework's automatic header filtering is scoped to the internal
   `Camel*` namespace only (matched case-insensitively, so `Camel`, `CAMEL`
   and `caMEL` are all covered). Application-level
   headers that components consume as part of their documented header
   contract - `To`, `Cc`, `Bcc`, `Subject`, `From` in `camel-mail`;
   arbitrary HTTP header names; JMS properties; AMQP, MQTT, CoAP and Kafka
-  headers - are passed through intentionally. Sanitising them against an
+  headers - are passed through intentionally. Sanitizing them against an
   untrusted upstream is the route author's responsibility at the trust
-  boundary (`removeHeaders`, normalisation, allow-listing). This disclaimer
+  boundary (`removeHeaders`, normalization, allow-listing). This disclaimer
   covers headers a component reads as *payload data*; it does not cover a
   component's own *control* headers - those that select a target, an
   operation, the context the exchange joins, or the transport and its
@@ -527,7 +532,7 @@ routed to "X was not built to do Y" rather than re-argued case by case.
   `prod` deployment. The framework applies no profile by default (security
   policy `warn`); `prod` must be selected explicitly to escalate the policy
   to `fail`. See the profile entry in _Out of scope_, _Configuration
-  variants that change the model_ and `design/security.adoc`.
+  variants that change the model_ and https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`].
 * *No production-grade information-hiding guarantees under non-default
   diagnostic log levels.* DEBUG and TRACE log levels are diagnostic, not
   production, configurations; they are expected to log internal
@@ -538,13 +543,13 @@ routed to "X was not built to do Y" rather than re-argued case by case.
   levels are what the framework commits to keeping clean of sensitive
   data; see the *Information disclosure of secrets or sensitive
   Exchange state* class under _In-scope vulnerability classes_.
-* *No defence against the operator misconfiguring the deployment outside
+* *No defense against the operator misconfiguring the deployment outside
   the framework's defaults.* `trustAllCertificates=true`,
   `hostnameVerificationEnabled=false`, `allowJavaSerializedObject=true`,
   `transferException=true`, exposing the management surface on a public
   network, placing the aggregation-repository store on a writeable share -
   all are operator decisions. The framework is in scope only when the
-  *default* shipped the risky behaviour. See the explicit-opt-in entry
+  *default* shipped the risky behavior. See the explicit-opt-in entry
   in _Out of scope_.
 * *No constant-time, side-channel-resistant comparison or cryptographic
   primitives.* Equality of headers, tokens and identifiers uses
@@ -562,17 +567,17 @@ for one. Each is documented here so that a report whose claim rests on
 the misunderstanding can be closed against the correct contract.
 
 * *`DefaultHeaderFilterStrategy` is an internal-namespace filter, not an
-  application-header sanitiser.* It filters the `Camel*` namespace
+  application-header sanitizer.* It filters the `Camel*` namespace
   case-insensitively (`Camel`, `CAMEL` and `caMEL` alike), which is what
   contains the internal-dispatch family (the CVE-2025-27636 class). It
   does not, and cannot, strip the application-level headers a component
   reads as semantic input. Route authors who need application-header
-  sanitisation must do it explicitly at the trust boundary.
+  sanitization must do it explicitly at the trust boundary.
 * *`+removeHeaders("Camel*")+` strips the internal-dispatch headers, not
   every untrusted-origin header.* It is the recommended trust-boundary
   hygiene against the internal-header dispatch class (see _Deployment
   hardening_), and it is necessary; it is not, on its own, sufficient
-  to sanitise the application headers a downstream component will trust.
+  to sanitize the application headers a downstream component will trust.
   It also does not match a control header spelled outside the namespace -
   `websocket.connectionKey`, `+gridfs.*+`, `irc.sendTo`, `operationName`,
   `+mail.smtp.*+`, `Long-Running-Action`. Those are the framework's
@@ -593,7 +598,7 @@ the misunderstanding can be closed against the correct contract.
   `insecure:serialization`, `insecure:dev`) detect insecure configuration
   at bootstrap time and emit a warning or fail startup under the `prod`
   profile. They do not intercept runtime data or enforce a policy on a
-  per-`Exchange` basis. See `design/security.adoc`.
+  per-`Exchange` basis. See https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`].
 * *Component deprecation is not a security boundary.* A `(deprecated)`
   component still ships in a supported release and remains in limited
   scope (see _Deprecated and removed components_). Deprecation marks a
@@ -625,18 +630,18 @@ Historical examples:
 
 * CVE-2015-5344 (`camel-xstream`), CVE-2017-3159 (`camel-snakeyaml`),
   CVE-2017-12633 (`camel-hessian`), CVE-2017-12634 (`camel-castor`) -
-  data-format components performing untrusted-type deserialisation.
+  data-format components performing untrusted-type deserialization.
 * CVE-2016-8749 (`camel-jackson`) - attacker-controlled
-  `CamelJacksonUnmarshalType` header selecting the deserialised type.
+  `CamelJacksonUnmarshalType` header selecting the deserialized type.
 * CVE-2015-5348 (`camel-jetty`, `camel-servlet`) - HTTP consumer auto-detecting
-  `application/x-java-serialized-object` and deserialising the body.
+  `application/x-java-serialized-object` and deserializing the body.
 * CVE-2020-11972 (`camel-rabbitmq`), CVE-2020-11973 (`camel-netty`) - Java
-  deserialisation enabled in the default consumer configuration.
+  deserialization enabled in the default consumer configuration.
 * CVE-2024-22369 (`camel-sql`), CVE-2024-23114 (`camel-cassandraql`),
   CVE-2026-25747 (`camel-leveldb`), CVE-2026-27172 (`camel-consul`),
   CVE-2026-40858 (`camel-infinispan`) - aggregation repositories doing raw
   `ObjectInputStream.readObject()` on persisted state.
-* CVE-2026-40048 (`camel-pqc`) - file-backed key store deserialising `.key`
+* CVE-2026-40048 (`camel-pqc`) - file-backed key store deserializing `.key`
   files.
 * CVE-2026-40473 (`camel-mina`) - TCP/UDP type converter wrapping incoming
   bytes in `ObjectInputStream`.
@@ -647,12 +652,12 @@ Historical examples:
   `DefaultExchangeHolder` carried in a JMS `ObjectMessage` bypassing the
   `ObjectInputFilter` added for CVE-2026-40860 (a filter-bypass follow-on).
 * CVE-2026-40859 (`camel-vertx-http`, `camel-netty-http`) - raw
-  `ObjectInputStream` deserialisation of HTTP response bodies.
-* CVE-2026-43865 (`camel-hazelcast`) - unsafe Java deserialisation in
+  `ObjectInputStream` deserialization of HTTP response bodies.
+* CVE-2026-43865 (`camel-hazelcast`) - unsafe Java deserialization in
   default-configured managed Hazelcast instances (also an insecure-default
   case).
 * CVE-2026-46590, CVE-2026-43867 (`camel-pqc`) - HashiCorp Vault and AWS
-  Secrets Manager key-lifecycle managers deserialising persisted key metadata
+  Secrets Manager key-lifecycle managers deserializing persisted key metadata
   with `ObjectInputStream` (a follow-on to CVE-2026-40048).
 * CVE-2026-42527 - the *filter itself* being too permissive: the default
   `ObjectInputFilter` pattern admitted `java.net.**` and so allowed
@@ -663,18 +668,18 @@ Historical examples:
   Spring's `JdkSerializationRedisSerializer`, read every message published to a
   subscribed channel with no `ObjectInputFilter`, before any route logic ran.
   The component never constructed an `ObjectInputStream` itself, so earlier
-  sweeps for unfiltered Java deserialisation did not reach it.
+  sweeps for unfiltered Java deserialization did not reach it.
 * CVE-2026-78162 (`camel-hazelcast`) - the filter added for CVE-2026-43865
   was missing from two of the Hazelcast configurations Camel builds itself
   (an incomplete-fix follow-on).
 
 Since 4.22 (CAMEL-24296) `CamelObjectInputStream` installs a JEP-290
-`ObjectInputFilter` by default - honouring a JVM-wide `jdk.serialFilter` when
+`ObjectInputFilter` by default - honoring a JVM-wide `jdk.serialFilter` when
 the operator has set one, and otherwise applying Camel's own allow-list. This
-is defence in depth beneath the per-component rules above, not a replacement
+is defense in depth beneath the per-component rules above, not a replacement
 for them: it constrains the streams that pass through that class, and a
 component that constructs a raw `ObjectInputStream`, or that reaches JDK
-serialisation indirectly through a third-party serializer API, is still
+serialization indirectly through a third-party serializer API, is still
 responsible for its own filter.
 
 ==== XML external entity (XXE) and remote DTD/stylesheet resolution
@@ -692,7 +697,7 @@ engine built its own parser with JDK defaults), CVE-2026-88901
 (`camel-smooks`, which parsed the body with the reader Smooks selects by
 default) and CVE-2026-91858 (`camel-fop`).
 
-CVE-2026-91858 shows why `FEATURE_SECURE_PROCESSING` is not an XXE defence on
+CVE-2026-91858 shows why `FEATURE_SECURE_PROCESSING` is not an XXE defense on
 its own. `FopProducer` enabled only that feature, on a factory obtained from
 `TransformerFactory.newInstance()`. On the JDK's built-in transformer the
 feature also refuses external DTDs. When Saxon-HE is on the class path, which
@@ -785,7 +790,7 @@ Any code path where untrusted input decides which host Camel connects to or
 which resource it fetches or reads, beyond what the route configured.
 
 The original shape is a parser that resolves a URL or DTD reference from
-untrusted input as part of its default parsing behaviour - historical example:
+untrusted input as part of its default parsing behavior - historical example:
 CVE-2017-5643 (Validation component fetching remote DTDs). Three more shapes
 have since been accepted:
 
@@ -798,7 +803,7 @@ have since been accepted:
   location readings opt-in (`allowUrlSource`, `allowFilePathSource`) and adds
   `inputBaseDirectory`, unset by default, to confine local paths. CVE-2015-5348,
   where an HTTP
-  consumer chose Java deserialisation because of the request's content type,
+  consumer chose Java deserialization because of the request's content type,
   is the same mistake in another class.
 * *An address the peer supplies in the protocol.* CVE-2026-80344
   (`camel-as2`): the address an AS2 sender gave for an asynchronous MDN was
@@ -822,7 +827,7 @@ supplied by the peer selected it.
 Camel uses headers - `CamelBeanMethodName`, `CamelFileName`,
 `CamelExecCommandExecutable`, `CamelJmsDestinationName`,
 `CamelHttpUri`, `CamelJacksonUnmarshalType` and others - to drive component
-behaviour. Any code that maps untrusted input into the `Exchange` header map
+behavior. Any code that maps untrusted input into the `Exchange` header map
 without a strict, case-insensitive `HeaderFilterStrategy` becomes an injection
 vector for these headers.
 
@@ -838,7 +843,7 @@ non-`Camel`-prefixed header constants bypass the HTTP header filter
 (CVE-2026-46585 `camel-lucene`, CVE-2026-48203 `camel-solr`, CVE-2026-48205
 `camel-dns`, CVE-2026-48206 `camel-jira`, CVE-2026-49098 `camel-kafka`,
 CVE-2026-49099 `camel-salesforce`, among others). This recurrence is what
-motivated centralising the default `Camel*` filter in
+motivated centralizing the default `Camel*` filter in
 `DefaultHeaderFilterStrategy` (CAMEL-23543, Camel 4.21) so consumers and
 producers block the internal namespace without per-component boilerplate.
 
@@ -878,7 +883,7 @@ it is called, when it selects any of:
 
 By contrast a *semantic* header is one the component reads as payload data -
 `To`, `Cc`, `Subject`, an HTTP `X-` header, a JMS property. Those are
-pass-through by contract and sanitising them is route-author work (see
+pass-through by contract and sanitizing them is route-author work (see
 _Known limitations_). The two categories are not distinguished by spelling,
 so "the header has no `Camel` prefix" does not by itself discharge a report;
 the triager has to ask what the header does. A consumer that copies untrusted
@@ -931,7 +936,7 @@ the earlier hardening it carried (CAMEL-23588) had been inert since it
 shipped. The same shape appears outside header filtering: in CVE-2026-80343
 a case-insensitive comparison guarding a `camel-netty-http` security constraint
 sat behind a case-sensitive `startsWith`, so it could never change the
-outcome. Presence of a defence in the source is not evidence that it executes;
+outcome. Presence of a defense in the source is not evidence that it executes;
 both the reporter and the triager have to establish that the guard is on the
 live path.
 
@@ -945,7 +950,7 @@ is at the inbound consumer, not at the API producer*; it is not "always out of
 scope". A consumer that admits a `+Camel<Api>.*+` header from an untrusted source
 without an effective case-insensitive `+Camel*+` `HeaderFilterStrategy` is in
 scope regardless of which producer ultimately consumes the header - this is the
-same class as the CVE-2025-27636 family. The API producer honouring a
+same class as the CVE-2025-27636 family. The API producer honoring a
 `+Camel<Api>.*+` header that reached it only because a route author wired an
 untrusted source straight to the producer without `+removeHeaders("Camel*")+`,
 while the inbound filter was in place and effective, is the documented
@@ -1014,7 +1019,7 @@ bypassable there but unconditionally absent (CVE-2026-85254,
 `camel-platform-http`, where the guard that keeps a request header from being
 echoed into the response never matched on an HTTP/2 connection). Test the same
 guard under every protocol version the component accepts. The prefix variant is
-the same error in another shape: selecting a behaviour by testing whether a
+the same error in another shape: selecting a behavior by testing whether a
 configured value *starts with* a token means every value sharing that prefix
 selects it too (CVE-2026-85316, `camel-platform-http`, where every endpoint
 path beginning with `proxy` became a proxy endpoint). Match the exact value
@@ -1096,7 +1101,7 @@ stack trace to the caller.
 That shape is not specific to HTTP. Any consumer with a reply path can hand the
 route's failure back to whoever sent the message - as a response body
 (CVE-2026-84180, `camel-knative`), over a socket (CVE-2026-85246, `camel-mina`,
-which with the object codec sent the serialised exception, cause chain
+which with the object codec sent the serialized exception, cause chain
 included), inside a protocol fault (CVE-2026-85257, `camel-cxf`), or in a
 status field that is transmitted to the caller even when the underlying cause
 stays on the server (CVE-2026-85315, `camel-grpc`, the status description).
@@ -1161,7 +1166,7 @@ Two questions decide it:
   otherwise. "It is single-threaded in practice" is a property of one
   deployment, not of the code.
 * *Does the cache key contain everything that changes the value?* Where the
-  shared object is a cache of something an endpoint is authorised to use, a key
+  shared object is a cache of something an endpoint is authorized to use, a key
   that omits a field which alters what the cached value permits is the same
   defect as having no key at all. The OAuth2 token cache in CVE-2026-85317 was
   keyed without the requested scope, the resource indicator and the token
@@ -1175,7 +1180,7 @@ when the shared state carries authority, identity, or another party's data.
 ==== Insecure defaults
 
 A component shipping with a security-relevant option enabled by default - Java
-deserialisation, TLS validation disabled, an admin endpoint listening on
+deserialization, TLS validation disabled, an admin endpoint listening on
 `0.0.0.0`, a permissive `HeaderFilterStrategy`, an unfiltered
 `ObjectInputStream` - is in scope independently of the underlying class. The
 question is what an attacker can do against a component the operator simply
@@ -1183,7 +1188,7 @@ added to a route without further configuration.
 
 Historical examples: CVE-2020-11972, CVE-2020-11973, CVE-2026-40860 and
 CVE-2026-43865 are insecure-default cases that also fall into the
-deserialisation class; CVE-2026-49365 and CVE-2026-56139 (`muteException`
+deserialization class; CVE-2026-49365 and CVE-2026-56139 (`muteException`
 defaulting to `false`) and CVE-2026-85260 (`logPhi` defaulting to `true`) are
 insecure-default cases in the information-disclosure class.
 
@@ -1213,7 +1218,7 @@ them from the documented opt-ins that are out of scope:
   installed Jetty's `CrossOriginFilter` with its stock defaults.
 * *A library object that Camel builds to do Camel's own work carries Camel's
   defaults.* When Camel constructs or selects a third-party object to implement
-  part of a Camel feature - deserialising a payload, parsing the input,
+  part of a Camel feature - deserializing a payload, parsing the input,
   enforcing an option Camel offers - and leaves the library's stock settings in
   place, those settings ship as Camel's default, and the defect is Camel's if
   they break a property this page claims: a deserializer with no filter
@@ -1272,17 +1277,17 @@ be closed as `not a vulnerability`.
   is in scope only when *it* passes untrusted input to an evaluator without the
   route author asking for it.
 * *A route author building a SQL, Cypher, LDAP, XPath or HTTP URI string from
-  untrusted input without parameterisation.* The components offer safe APIs
+  untrusted input without parameterization.* The components offer safe APIs
   (parameter binding, prepared statements, URI builders); using them is the
   route author's responsibility.
 * *An option whose risk is documented and which must be set explicitly to
-  enable the risky behaviour.* `allowJavaSerializedObject=true`,
+  enable the risky behavior.* `allowJavaSerializedObject=true`,
   `transferException=true`, `trustAllCertificates=true`,
   `hostnameVerificationEnabled=false`, explicit selection of an
   `ObjectInputStream`-using data format - these are documented opt-ins and the
   operator has signed up for the consequences. _Per-option opt-ins_ lists them,
   including the opt-ins introduced by the 2026 fixes.
-* *Behaviour that is only present under the `dev` or `test` profile.* The
+* *Behavior that is only present under the `dev` or `test` profile.* The
   framework applies *no* profile by default; `dev`, `test` and `prod` are all
   opt-in, set explicitly via `camel.main.profile` (or selected for you by
   tooling such as Camel CLI, which uses `dev` for local development). The
@@ -1296,7 +1301,7 @@ be closed as `not a vulnerability`.
   expected to run `camel.main.profile = prod`, under which the security policy
   escalates from its `warn` default to `fail`; that production posture is the
   reference against which findings are judged (see _Configuration variants
-  that change the model_, _Deployment hardening_ and the `design/security.adoc`
+  that change the model_, _Deployment hardening_ and the https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`]
   design document for the profile-aware policy defaults).
 * *Denial of service via resource exhaustion.* Unthrottled routes, unbounded
   aggregators, an HTTP consumer with no rate limit, a JMS consumer that
@@ -1306,7 +1311,7 @@ be closed as `not a vulnerability`.
   libraries are reported to the upstream project unless Camel exposes the
   parser in a way that bypasses the library's own limits. A resource limit
   that Camel itself offers, such as `maxDecompressedSize` on the Zip File and
-  Tar File data formats, is defence in depth for a property the framework
+  Tar File data formats, is defense in depth for a property the framework
   does not claim: a defect that stops it enforcing its documented value is a
   bug, fixed as `VALID-HARDENING` rather than published as a CVE.
 * *A deployer placing `camel-management`, the developer console,
@@ -1385,7 +1390,7 @@ and an upgrade-guide entry pointing at the replacement or migration.
   the deprecated component. Depending on the severity and on how widely the
   component is still used, the PMC may fix in place, publish an advisory whose
   remediation is "migrate to the supported replacement", or accelerate removal.
-  Hardening and defence-in-depth work goes to the supported replacement, not
+  Hardening and defense-in-depth work goes to the supported replacement, not
   the deprecated component.
 * *Removed components are out of scope.* A component that no longer ships in any
   supported release cannot receive a fix. A finding must be demonstrated
@@ -1414,7 +1419,7 @@ they are, the change is announced through the normal upgrade-guide channel.
 * *Bean-based dispatch via internal headers is intentional.* Headers like
   `CamelBeanMethodName`, `CamelFileName`, `CamelExecCommandExecutable` and
   `CamelJmsDestinationName` are the public contract for letting a route control
-  component behaviour. Route authors must filter Camel-internal headers from
+  component behavior. Route authors must filter Camel-internal headers from
   untrusted producers (see _Deployment hardening_ below); on the component
   side the inbound `Camel*` `HeaderFilterStrategy` is applied by default since
   4.21 (CAMEL-23543), and component authors must not opt out of it.
@@ -1429,14 +1434,14 @@ they are, the change is announced through the normal upgrade-guide channel.
   documented header contract and are intentionally passed through. There is one
   uniform rule rather than a per-component policy: protecting a producer's
   semantic headers from an untrusted upstream is route-author responsibility -
-  strip or normalise them at the trust boundary, exactly as for a query string
+  strip or normalize them at the trust boundary, exactly as for a query string
   built from untrusted input - while the *specific* set of semantic headers a
-  component honours is necessarily component-by-component and is documented on
+  component honors is necessarily component-by-component and is documented on
   each component page. The framework itself is in scope whenever an *inbound
   mapping site* - a consumer, a data format, a structured content mode, a
   producer that parses a document or a transport binding - maps untrusted
   input into those headers as part of its
-  own default behaviour without an effective inbound `HeaderFilterStrategy`
+  own default behavior without an effective inbound `HeaderFilterStrategy`
   (the same inbound-filter class as the Camel-header item under _In-scope
   vulnerability classes_, e.g. CVE-2026-33454 in `camel-mail`); the
   path-traversal class applies independently where such a header navigates
@@ -1462,12 +1467,12 @@ definition under the Camel-header class in _In-scope vulnerability classes_.
   CVE-2026-66907 and, on the remote side of a transfer, CVE-2026-79983 to
   CVE-2026-79986).
 * *Many components inherit the security posture of their underlying client.*
-  `camel-jms` inherits JMS-broker client behaviour; `camel-kafka` inherits
-  Kafka-client behaviour; cloud SDK components inherit the SDK's TLS and auth
+  `camel-jms` inherits JMS-broker client behavior; `camel-kafka` inherits
+  Kafka-client behavior; cloud SDK components inherit the SDK's TLS and auth
   defaults. A report against Camel must show the Camel framework, not the underlying
-  client, is the cause. This covers the client's own behaviour toward its
+  client, is the cause. This covers the client's own behavior toward its
   service. It does not cover an object Camel builds with a library's stock
-  settings to do part of Camel's own work, such as deserialising or parsing
+  settings to do part of Camel's own work, such as deserializing or parsing
   the message; see the library-object shape under _Insecure defaults_.
 
 === Known non-findings
@@ -1500,7 +1505,7 @@ Disposition is `KNOWN-NON-FINDING` (see _Triage dispositions_).
   scope_ and the route-author row in _Roles_.
 * *"A `+Camel*+` header controls dispatch, therefore
   the consumer is vulnerable."* Bean-based dispatch via internal headers
-  is the public contract for letting a route control component behaviour;
+  is the public contract for letting a route control component behavior;
   see the second bullet under _Known limitations_. A finding is in scope
   only when an *inbound mapping site* - a consumer, a data format, a
   structured content mode, a producer that parses a document or a transport
@@ -1515,7 +1520,7 @@ Disposition is `KNOWN-NON-FINDING` (see _Triage dispositions_).
   passed through; the framework filters only the internal `Camel*`
   namespace. See the third bullet under _Known limitations_ and the
   application-headers point under _Security properties not provided_.
-  The route author sanitises at the trust boundary.
+  The route author sanitizes at the trust boundary.
 +
 *This entry applies only to headers the component reads as payload
   data.* Before using it, check what header X actually does: if it
@@ -1594,7 +1599,7 @@ Disposition is `KNOWN-NON-FINDING` (see _Triage dispositions_).
 * *"An option `allowJavaSerializedObject=true`,
   `transferException=true`, `mapJmsMessage=true`,
   `trustAllCertificates=true` or `hostnameVerificationEnabled=false`
-  enables an unsafe behaviour."* Documented opt-ins; the operator has
+  enables an unsafe behavior."* Documented opt-ins; the operator has
   explicitly accepted the consequence. See the explicit-opt-in entry in
   _Out of scope_.
 * *"A finding lands in a `+core/camel-*+` module."* Routed first against
@@ -1641,7 +1646,7 @@ not provided_), not to close the report ad hoc.
 
 | `VALID-HARDENING`
 | No claimed property is violated, but the framework elects to harden the
-  default or add a defence-in-depth check at maintainer discretion - either
+  default or add a defense-in-depth check at maintainer discretion - either
   because a recurring misuse or scanner pattern warrants it, or because a
   resource limit Camel itself offers for a property it does not claim (such
   as `maxDecompressedSize` on the Zip File and Tar File data formats) fails
@@ -1679,12 +1684,12 @@ not provided_), not to close the report ad hoc.
   `trustAllCertificates=true`, `hostnameVerificationEnabled=false`,
   `mapJmsMessage=true`) or another documented opt-in.
 | _Out of scope_ (profile and explicit-opt-in entries),
-  `design/security.adoc`
+  https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`]
 
 | `BY-DESIGN: property-disclaimed`
 | Concerns a property the framework explicitly does not provide -
   DoS / resource bounds, JVM sandboxing, application-level header
-  sanitisation, transitive-dependency CVEs, constant-time comparison,
+  sanitization, transitive-dependency CVEs, constant-time comparison,
   protection from operator misconfiguration outside framework defaults.
 | _Security properties not provided_, _Out of scope_
 
@@ -1705,7 +1710,7 @@ advisory's remediation turns out to leave a reachable path, the residue is
 triaged from scratch against this model and, if it lands on `VALID`, gets its
 own advisory rather than an amendment to the original. This has happened often
 enough to be a standing rule rather than a case-by-case call, and it takes
-three recognisable shapes:
+three recognizable shapes:
 
 * *The fix was applied to some call sites but not all* - CVE-2026-78162,
   where the `camel-hazelcast` deserialization filter added for CVE-2026-43865
@@ -1786,7 +1791,7 @@ Independently of the profile, each of the four categories (`secret`,
 false-friend note under _Security properties not provided_); it does not
 intercept runtime data. Lowering a category to `allow`, or exempting a property
 via `camel.security.allowedProperties`, is an operator decision and does not by
-itself create a framework vulnerability. See `design/security.adoc` for the
+itself create a framework vulnerability. See https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`] for the
 enforcement design.
 
 === Per-option opt-ins
@@ -1803,18 +1808,18 @@ explicit-opt-in entry under _Out of scope_.
 
 | `allowJavaSerializedObject=true`
 | `false`
-| An HTTP (or similar) consumer accepts and deserialises
+| An HTTP (or similar) consumer accepts and deserializes
   `application/x-java-serialized-object` request bodies.
 
 | `transferException=true`
 | `false`
-| Serialised exception objects are transferred over the wire, adding a
-  deserialisation surface on the receiving side.
+| Serialized exception objects are transferred over the wire, adding a
+  deserialization surface on the receiving side.
 
 | `mapJmsMessage=true`
 | `true` (heritage)
-| A JMS `ObjectMessage` body is materialised via `getObject()`; on an untrusted
-  broker this is a deserialisation surface. This heritage default is guarded by
+| A JMS `ObjectMessage` body is materialized via `getObject()`; on an untrusted
+  broker this is a deserialization surface. This heritage default is guarded by
   an `ObjectInputFilter` (CVE-2026-40860) and a holder-forgery check
   (CVE-2026-43866).
 
@@ -1867,7 +1872,7 @@ explicit-opt-in entry under _Out of scope_.
 | Chaos is switched on, and its rules fail, delay, drop, duplicate and corrupt messages on purpose. The rules come
   only from the developer: `camel.chaos.rules` and the scenario file of `camel.chaos.scenario` (both marked
   `insecure:dev`), Java, and the CLI connector, which the
-  `camel cmd chaos-*` commands and the chaos tools of `camel ask` and of the camel-jbang MCP server use. They are
+  `camel cmd chaos-*` commands and the chaos tools of `camel ask` and of the Camel CLI MCP Server (`camel mcp`) use. They are
   never added over the HTTP server of the application: the `chaos` developer console and the development MCP tools of
   `camel run --mcp` only list and report. The `exception=` of a rule names any public `Throwable` class on the
   classpath, whose constructor runs when the fault fires. With profile `prod` chaos stays off, whatever
@@ -1892,15 +1897,19 @@ vulnerabilities if skipped; all of them reduce the attack surface materially.
   but does not stop startup. Set `camel.main.profile = prod` so the policy
   escalates to `fail` and insecure configuration prevents startup. Setting
   `camel.main.profile = dev` or `test` is an explicit opt-in to
-  development-only behaviour (extra services, dev console, debug endpoints)
+  development-only behavior (extra services, dev console, debug endpoints)
   and should not be used in production. Override individual categories
   explicitly when a deployment genuinely needs a relaxed policy. See
-  _Configuration variants that change the model_ and the `design/security.adoc`
+  _Configuration variants that change the model_ and the https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`]
   design document for details.
-* *Resolve secrets through a vault.* Use one of the supported backends
-  (xref:security.adoc[AWS Secrets Manager, Azure Key Vault, Google Secret
-  Manager, HashiCorp Vault, IBM Secrets Manager, CyberArk Conjur]) rather than
-  plain-text values in property files.
+* *Resolve secrets through a vault.* Use one of the
+  xref:security.adoc#_configuration_security_using_vaults[supported backends]
+  (AWS Secrets Manager, AWS Systems Manager Parameter Store, Azure Key Vault,
+  CyberArk Conjur, Google Secret Manager, HashiCorp Vault, IBM Secrets
+  Manager, Kubernetes Secrets and ConfigMaps, Spring Cloud Config, or a SQL
+  database table) rather than plain-text values in property files. A SQL
+  table is not a hardened vault: give the database user of Camel only
+  `SELECT` on it, and restrict who else can read it.
 * *Configure TLS through the JSSE Utility.* Use
   xref:camel-configuration-utilities.adoc[`SSLContextParameters`] to set the
   trust store, key store, ciphers and protocols explicitly. Do not use
@@ -1958,7 +1967,7 @@ YAML::
   link:/security/[]. Where a deployment cannot yet move to a release that
   carries them, add the relevant names and prefixes to the `removeHeaders`
   pattern at the trust boundary alongside `+Camel*+`.
-* *Do not enable Java serialisation on consumers exposed to untrusted
+* *Do not enable Java serialization on consumers exposed to untrusted
   networks.* In particular, do not set `allowJavaSerializedObject=true`,
   `transferException=true`, or `mapJmsMessage=true` on a JMS consumer when the
   upstream broker is not inside the trust boundary. If the option is
@@ -1968,6 +1977,15 @@ YAML::
   should listen on a loopback interface, a sidecar, or a separate network
   only. The TUI servers already default to `127.0.0.1`; do not front them
   with a reverse proxy that makes them reachable from a public network.
+  The embedded HTTP management server of Camel Main
+  (`camel.management.enabled=true`) binds to `0.0.0.0` by default: set
+  `camel.management.host` to restrict it, and turn on
+  `camel.management.authenticationEnabled=true` with HTTP Basic
+  (`camel.management.basicPropertiesFile`) or JWT
+  (`camel.management.jwtKeystoreType` and the related options)
+  authentication. When authentication is enabled but neither mechanism is
+  configured, the server logs a warning and starts without authentication,
+  except under the `prod` profile, where it refuses to start.
 * *Restrict outbound network access.* Let the Camel process reach the hosts
   its routes need and nothing else. An egress allow-list contains the
   request-forgery family whatever triggers it - a parser resolving a remote
@@ -2028,11 +2046,11 @@ front of you:
   change (CVE-2026-59230 and CVE-2026-85314, CVE-2026-63621,
   CVE-2026-85249).
 --
-* *Does the component deserialise into a Java object?* If it uses
+* *Does the component deserialize into a Java object?* If it uses
   `ObjectInputStream.readObject()`, an XStream-style unmarshaller or a
   polymorphic Jackson reader on input the operator did not explicitly control,
   the default must be safe: either an `ObjectInputFilter` is installed, the
-  feature is opt-in only, or the component refuses to deserialise unknown
+  feature is opt-in only, or the component refuses to deserialize unknown
   types. Look for the indirect route as well as the direct one: a third-party
   API that advertises "JDK serialization" reaches
   `ObjectInputStream.readObject()` on your behalf, and grepping only for
@@ -2052,10 +2070,10 @@ front of you:
   to an external binary, put them in the argument vector as data and validate
   any caller-supplied extra arguments against a known-safe set.
 * *Does the component decide what a value means by looking at it?* Whether a
-  `String` is content, a path or a URL; whether a body is serialised Java;
+  `String` is content, a path or a URL; whether a body is serialized Java;
   whether a configured path selects a special mode. Fix the meaning through the
   endpoint configuration or the Java type of the body, and make any reading
-  that fetches, opens or deserialises something an explicit opt-in
+  that fetches, opens or deserializes something an explicit opt-in
   (CVE-2026-78163, CVE-2015-5348; for a configured value, CVE-2026-85316).
 * *Does the component accept an expression, a language name, a script or a
   class name from a message?* Refuse it unless an endpoint option that no
@@ -2075,7 +2093,7 @@ front of you:
   appropriate `security = "insecure:*"` attribute so the policy enforcement
   framework can warn or fail on it. The four categories are `secret`,
   `insecure:ssl`, `insecure:serialization`, `insecure:dev`. See
-  `design/security.adoc`.
+  https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`].
 * *Does the component persist state?* Aggregation repositories, idempotent
   repositories and similar must not call `ObjectInputStream.readObject()`
   without an `ObjectInputFilter`; the project has accepted five sequential
@@ -2127,13 +2145,13 @@ front of you:
   declared-fault exception.
 * *Does the component log payloads or write secrets to disk?* Keep sensitive
   payload content out of the default log levels unless the operator opts in,
-  and honour that option on every code path (CVE-2026-85260). Create files that
+  and honor that option on every code path (CVE-2026-85260). Create files that
   hold keys or other secrets owner-only, whatever the process umask
   (CVE-2026-85300).
 * *Does the component build a third-party object to do its own work - a
   serializer, a filter, a parser factory - with the library's defaults?* Those
   defaults ship as Camel's, so check them against this model:
-  a serializer's deserialisation filter (CVE-2026-78165), a CORS filter's
+  a serializer's deserialization filter (CVE-2026-78165), a CORS filter's
   origin policy (CVE-2026-85313), a JAXP factory configured only through
   `FEATURE_SECURE_PROCESSING`, whose effect depends on the implementation the
   class path supplies (CVE-2026-91858).
@@ -2147,14 +2165,15 @@ The Apache Camel project uses the standard ASF vulnerability reporting
 process:
 
 * Read link:/security/[Apache Camel Security].
-* Email private-security@camel.apache.org with a description, affected
-  versions, and a proof of concept that demonstrates the trust-boundary breach.
-* Do not file a public Jira ticket, open a public pull request, post on a
-  mailing list, social media, or any other public channel for an unpublished
-  vulnerability - avoid disclosing anything about the potential issue until a
-  coordinated fix is released. Only contact the
-  https://apache.org/security/[Apache Software Foundation Security team] to
-  report the issue and follow their instructions.
+* Email the https://apache.org/security/[Apache Software Foundation Security
+  team] at security@apache.org with a description, the affected versions, and
+  a proof of concept that demonstrates the trust-boundary breach, and follow
+  their instructions. The Camel project has no security mailing list of its
+  own.
+* Do not file a public Jira ticket, open a public pull request, or post on a
+  mailing list, social media or any other public channel about an unpublished
+  vulnerability. Do not disclose anything about the potential issue until a
+  coordinated fix is released.
 
 Reports that match the in-scope classes above will be triaged on the private
 security list, fixed in a coordinated release, and published as a CVE
@@ -2165,13 +2184,17 @@ reference to this document.
 
 * xref:security.adoc[Security] - the user-facing security catalog (route,
   payload, endpoint, configuration security, vaults).
-* xref:camel-configuration-utilities.adoc[Camel Configuration Utilities] -
-  JSSE Utility for SSL/TLS configuration.
-* `design/security.adoc` (in the source tree) - design document for the
-  security policy enforcement framework.
+* xref:security-policy.adoc[Security Policy Enforcement] - the check of
+  insecure configuration at startup, and its profile defaults.
+* xref:camel-configuration-utilities.adoc[JSSE Utility] - SSL/TLS
+  configuration with `SSLContextParameters`.
+* https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`]
+  (in the source repository) - design document for the security policy
+  enforcement framework.
 * link:/security/[Apache Camel Security] - the public
   advisory index and reporting process.
-* `SECURITY.md` (in the source tree) - the GitHub-rendered security pointer.
+* https://github.com/apache/camel/blob/main/SECURITY.md[`SECURITY.md`] (in the
+  source repository) - the GitHub-rendered security pointer.
 * `security-model.yaml` (attachment to this page) - a machine-readable index of
   this model (entry-point trust, in/out-of-scope families, config variants,
   claimed and disclaimed properties, known non-findings, triage dispositions)

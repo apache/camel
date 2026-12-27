@@ -1,7 +1,7 @@
 = Camel TUI Source Editor
 
-The Source tab (*2*) of the xref:camel-jbang-tui.adoc[Camel TUI] is where you read and write your routes. It knows
-Camel: it checks your routes as you type, completes endpoint options from the Camel catalog, explains the line the
+The Source tab (*2*) of the xref:camel-jbang-tui.adoc[Camel TUI] is where you read and write your routes. It uses
+the Camel catalog: it checks your routes as you type, completes endpoint options from the Camel catalog, explains the line the
 cursor is on, and shows what each line of a running integration is doing. It works the same for YAML, Java and XML
 routes.
 
@@ -25,6 +25,8 @@ routes.
 * <<_yaml_java_and_xml,*YAML, Java and XML*>> -- *Space* shows a route in any of the three DSLs.
 * <<_kamelets,*Kamelets*>> -- write your own Kamelets with the same checks, and *Tab* completes the properties of a
   Kamelet where a route uses it.
+* <<_citrus_tests,*Citrus tests*>> -- *Tab* completes the actions and keys of a Citrus test, its functions and
+  validation matchers, with their documentation.
 
 == Browsing and Editing
 
@@ -76,7 +78,7 @@ JSON, which is why a SQL sink takes JSON. Before a message has reached the step,
 `⚠ ArrayList → text (text-plain does not take it)`. The Kamelets are looked up in the project and in the Kamelet
 catalog the integration runs (`camel run --kamelets-version`). The quick documentation of the line says what the Kamelet takes, and why.
 
-image::jbang/camel-tui-source-body-types.png[The orders route in the source view: the steps after the choice are reached with a map and a stream, as only one branch marshals, so they have a warning in the gutter, and the quick documentation of the selected line says why]
+image::jbang/camel-tui-source-body-types.png["The orders route in the source view: the steps after the choice are reached with a map and a stream, as only one branch marshals, so they have a warning in the gutter, and the quick documentation of the selected line says why"]
 
 The same body types are in the Routes and Diagram tabs (see
 xref:camel-jbang-tui-diagram.adoc#_body_types[Body Types]).
@@ -97,7 +99,7 @@ The bottom border of the source says whether the integration runs the routes of 
 * `○ the routes of this file are stopped` -- stopped (or suspended) by hand. The live run data and the body types still
   show when the integration loaded the file as saved, which is not known for a route stopped after a reload.
 
-image::jbang/camel-tui-source-running-as-saved.png[The bottom border of an edited route file: the integration runs without --dev, so the saved file is not running yet]
+image::jbang/camel-tui-source-running-as-saved.png["The bottom border of an edited route file: the integration runs without --dev, so the saved file is not running yet"]
 
 The Source tab compares when the file was saved with when the integration loaded the routes it has from the file, and
 shows nothing for a file it has no route from. It does not load the file itself, as loading a route file runs parts of
@@ -116,7 +118,7 @@ passes the YAML DSL schema: a `to: file` after `unmarshal: json` cannot write th
 `marshal: json` before it (see xref:camel-jbang-validation.adoc[Validation]). The schema itself is checked when you
 save, as a file being typed is often not valid YAML yet.
 
-image::jbang/camel-tui-source-body-problem-on-open.png[A route that writes the parsed JSON to a file, marked as soon as the file opens: the file producer needs text, bytes, a stream or a file, and the Error panel says to add marshal json before it]
+image::jbang/camel-tui-source-body-problem-on-open.png["A route that writes the parsed JSON to a file, marked as soon as the file opens: the file producer needs text, bytes, a stream or a file, and the Error panel says to add marshal json before it"]
 
 The problems are marked as soon as a file opens, before you change anything: a red `✗` on the line, and the count in
 the title. The panel at the bottom says the problem of the selected line, and *F9* goes to the next one.
@@ -143,8 +145,8 @@ image::jbang/camel-tui-source-problems.png[A misspelled seda option marked while
 
 === Saving
 
-When you save, the file is checked first. A YAML or XML file with problems is not saved, and the problems are shown in
-a popup:
+When you save, the file is checked first. A YAML, XML or `.properties` file with problems is not saved, and the
+problems are shown in a popup (a Citrus test is saved with its problems, see <<_citrus_tests,Citrus Tests>>):
 
 image::jbang/camel-tui-source-save-blocked.png[A YAML file with a problem is not saved]
 
@@ -191,7 +193,7 @@ The whole loop with a local model, from orders that fail at runtime to the fix: 
 question with the source around the line, the change and its diff, and dev mode reloading the route (the time the
 model thinks is sped up):
 
-image::jbang/camel-tui-fix-with-ai.gif[Shift+F8 on a failing route: a local model finds the mismatched endpoint, the change is confirmed with its diff, and dev mode reloads the route]
+image::jbang/camel-tui-fix-with-ai.gif["Shift+F8 on a failing route: a local model finds the mismatched endpoint, the change is confirmed with its diff, and dev mode reloads the route"]
 
 A file the AI writes is checked like one you save, and a write that brings new problems is refused, so the AI gets the
 problems back and can try again. The view shows the file as the AI wrote it as soon as you apply the change. With `/write live` in the AI panel, you can also watch the AI type its change in the
@@ -247,15 +249,15 @@ What can be completed:
   (`+server.*+`, `+spring.*+`, ...), with their values and `+{{placeholder}}+` suggestions. This works even when the
   project is not running.
 
-image::jbang/camel-tui-source-xml-completion.png[In the start tag of log, Tab lists its attributes with their documentation]
+image::jbang/camel-tui-source-xml-completion.png["In the start tag of log, Tab lists its attributes with their documentation"]
 
-image::jbang/camel-tui-source-simple-completion.png[After ${header. Tab lists the headers the route sets, then the ones of the Kafka component]
+image::jbang/camel-tui-source-simple-completion.png["After ${header. Tab lists the headers the route sets, then the ones of the Kafka component"]
 
 image::jbang/camel-tui-source-simple-bean-completion.png[After ${bean: Tab lists the beans the project declares]
 
-image::jbang/camel-tui-source-java-completion.png[After a split in a Java route, Tab lists the options of the split first, then the EIPs]
+image::jbang/camel-tui-source-java-completion.png["After a split in a Java route, Tab lists the options of the split first, then the EIPs"]
 
-image::jbang/camel-tui-source-java-argument-completion.png[In the argument of a filter, Tab lists the methods of the header builder]
+image::jbang/camel-tui-source-java-argument-completion.png["In the argument of a filter, Tab lists the methods of the header builder"]
 
 === Semantic evaluation operations
 
@@ -291,8 +293,8 @@ project:
 * Nothing is completed from your own Java classes and beans, and there are no imports or refactorings beyond the
   *Ctrl+R* menu (no rename, and no extract to file in Java, whose steps are no block with clear edges).
 
-For more than that, an AI coding agent is the more powerful companion: working together with you in the TUI, it knows
-Camel, reads and writes the whole project, runs the routes and checks them, and explains what it does as it goes. See
+For more than that, use an AI coding agent: working together with you in the TUI, it reads and writes the whole
+project, runs the routes and checks them, and explains what it does as it goes. See
 xref:camel-jbang-tui-ai.adoc[the AI panel] to ask about and change your routes from the TUI, and
 xref:camel-jbang-tui-ai-agents.adoc#_using_a_coding_agent_acp[using a coding agent] to work in the TUI with any coding
 agent that speaks the Agent Client Protocol (ACP); Claude Code, Codex and opencode are some known to work.
@@ -304,7 +306,7 @@ and the options of an endpoint, the EIP of a step, or the language of an express
 
 image::jbang/camel-tui-source-quick-doc.png[The documentation of the timer component and its period option]
 
-This makes an unfamiliar route easy to read without leaving the terminal.
+This helps to read an unfamiliar route without leaving the terminal.
 
 What the project knows about the line comes first. A property placeholder shows its value, from the `.properties` files
 of the project, or the default that is used when it is not set:
@@ -315,7 +317,7 @@ A line that refers to a bean (`bean:name`, `.bean(MyBean.class)`, `ref: name`, `
 project declares it (`@BindToRegistry`, `@Named`, `@Component`, `@Bean`, or the beans of a YAML or XML file), and shows a
 `↵ name` jump link: *Enter* goes to the declaration.
 
-image::jbang/camel-tui-source-bean-jump.png[Where the bean of a line is declared, with a jump link to it]
+image::jbang/camel-tui-source-bean-jump.png["Where the bean of a line is declared, with a jump link to it"]
 
 In a xref:components:languages:simple-language.adoc[Simple] expression, the panel follows the cursor within the line: on
 a function it shows what the function is, an example and its parameters; on `+${header.priority}+` the header too (set
@@ -358,7 +360,7 @@ image::jbang/camel-tui-source-go-to-node.png[Ctrl+G filters the route tree]
 
 In a YAML route, the title shows where the cursor is in the route, such as `route > from > choice > when > setHeader`:
 
-image::jbang/camel-tui-source-change-markers.png[The path of the cursor in the route, and the changed lines]
+image::jbang/camel-tui-source-change-markers.png["The path of the cursor in the route, and the changed lines"]
 
 == Changes and Diff
 
@@ -386,7 +388,7 @@ file opens; the original stays as it is, and an existing file is not overwritten
 the top of the new file, such as the comments or a part the other DSL's writer leaves out, and a file that would lose
 something it cannot say (a lambda processor, a predicate built in Java code) is not converted, with the reason why.
 
-image::jbang/camel-tui-source-convert.png[An XML route converted to YAML, with the note of what did not carry over]
+image::jbang/camel-tui-source-convert.png["An XML route converted to YAML, with the note of what did not carry over"]
 
 == Kamelets
 
@@ -412,6 +414,28 @@ image::jbang/camel-tui-source-kamelet-completion.png[Tab under the parameters of
 The template of a Kamelet is a route of the project: *g* lists it under the name of the Kamelet, a route's
 `to: kamelet:name` has a jump link to it, and the `from` of the template links back to the routes that use it.
 
+== Citrus Tests
+
+A xref:camel-jbang-test.adoc[Citrus test] (`test/name.citrus.it.yaml`) is YAML, but not a route: it opens with the test
+schema of Citrus instead of the Camel YAML DSL, and has completion and documentation of its own:
+
+* *Tab* lists the keys of the test: the top keys (`name`, `variables`, `actions`...), the actions under `actions:`
+  (inserted as a new item, `- http:`), the keys of an action or an endpoint, and the values of a key (`status` lists
+  `DRAFT`, `READY_FOR_REVIEW`...). The required keys come first, the advanced ones after a divider.
+* *Tab* after `citrus:` in a value lists the functions with their call, the arguments in the order the function takes
+  them (`citrus:changeDate(value, offset, dateFormat)`). After `@` it lists the validation matchers
+  (`@greaterThan()@`, `@ignore@`). The cursor goes inside the parentheses.
+* The quick documentation shows the action or key of the line, with the Citrus module of an action
+  (`http:sendRequest`, module `citrus-http`), and the function or matcher at the cursor with each of its arguments.
+* The checks of `camel validate` mark the problems of the test as you type, and *Shift+F8* asks the AI to fix one.
+  A problem does not keep the test from being saved, and the route refactorings of *Ctrl+R* are not offered.
+
+image::jbang/camel-tui-source-citrus-completion.png[Tab in an http action of a Citrus test lists its keys with their documentation]
+
+image::jbang/camel-tui-source-citrus-function-completion.png[Tab after citrus: lists the functions of Citrus with their arguments]
+
+The same completion works in `camel edit` on a Citrus test.
+
 == Keyboard Shortcuts
 
 === Viewing
@@ -424,8 +448,10 @@ The template of a Kamelet is a route of the project: *g* lists it under the name
 | *Enter* | Open file or directory; on a jump link, go to the linked route or bean
 | *Backspace* | Go to parent directory
 | *Tab* | Toggle focus between file list and source viewer
-| *F12* | File actions (new file, new folder, rename, duplicate, delete, copy path)
-| *Space* | Cycle format (YAML/Java/XML), when the source of a route is shown
+| *F12* | File actions (new file, new folder, rename, duplicate, delete, copy path, and for a route file convert to YAML,
+XML or Java)
+| *Space* | Cycle format (YAML/Java/XML), when the source of a route is shown; for a Markdown file, the rendered view or
+the text
 | */* | Search in source
 | *h* | Highlight text
 | *n* / *N* | Next / previous search match
@@ -436,8 +462,9 @@ The template of a Kamelet is a route of the project: *g* lists it under the name
 | *Ctrl+T* | Show or hide the route tree
 | *u* | Usages of the endpoint of the line
 | *F9* | Next problem
+| *Shift+F8* | Ask the AI to fix the problem on the line, or what fails on it at runtime
 | *Esc* / *c* | Close source viewer
-| *F4* | Enter edit mode
+| *F4* | Enter edit mode (in the file list: open the file in edit mode)
 |===
 
 === Editing
@@ -448,7 +475,7 @@ The template of a Kamelet is a route of the project: *g* lists it under the name
 
 | *Tab* | Completion
 | *Ctrl+Z* | Undo
-| *Ctrl+Y* | Redo
+| *Ctrl+Y* / *Ctrl+Shift+Z* | Redo
 | *Alt+Up/Down* | Move YAML block up/down
 | *Ctrl+D* | Duplicate block
 | *Ctrl+K* | Delete current line

@@ -24,6 +24,12 @@ import java.io.Serializable;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
+import javax.xml.stream.XMLEventReader;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
+import javax.xml.stream.util.EventReaderDelegate;
+import javax.xml.stream.util.StreamReaderDelegate;
+
 import org.apache.camel.Converter;
 import org.apache.camel.Exchange;
 import org.apache.camel.TypeConverter;
@@ -95,13 +101,14 @@ public final class GenericFileConverter {
                 // which mean we have to use the Reader first, and then convert
                 // from there
                 if (body instanceof File && file.getCharset() != null) {
-                    Reader reader = genericFileToReader(file, exchange);
                     // we dont want a reader back, so use the type converter
                     // registry to find a suitable converter
                     TypeConverter readerTc = registry.lookup(type, Reader.class);
                     if (readerTc != null) {
+                        // open the reader only when a type converter can convert from it
+                        Reader reader = genericFileToReader(file, exchange);
                         // use the reader based type converter
-                        return readerTc.convertTo(type, exchange, reader);
+                        return convertFromReader(readerTc, type, exchange, reader);
                     }
                 }
                 // fallback and use the type suitable type converter
@@ -235,6 +242,83 @@ public final class GenericFileConverter {
             return reader;
         }
         return null;
+    }
+
+    /**
+     * Converts from the reader that {@link #genericFileToReader(GenericFile, Exchange)} gave for the file. This
+     * converter closes the reader when the conversion fails or gives no result. For the type {@link XMLStreamReader} or
+     * {@link XMLEventReader}, a delegate wraps the StAX reader, and its close closes the reader too. Another result,
+     * such as a {@code StreamSource}, can read from the reader later, so this converter does not close the reader.
+     */
+    private static Object convertFromReader(TypeConverter readerTc, Class<?> type, Exchange exchange, Reader reader) {
+        Object answer = null;
+        try {
+            answer = readerTc.convertTo(type, exchange, reader);
+        } finally {
+            if (isNoResult(answer)) {
+                // there is no result that can close the reader
+                IOHelper.close(reader);
+            }
+        }
+        if (type == XMLStreamReader.class && answer instanceof XMLStreamReader xmlReader) {
+            return new FileStreamReader(xmlReader, reader);
+        }
+        if (type == XMLEventReader.class && answer instanceof XMLEventReader xmlReader) {
+            return new FileEventReader(xmlReader, reader);
+        }
+        return answer;
+    }
+
+    /**
+     * Whether a type converter gave no result. That is null, {@code Void.class} for the null of a type converter that
+     * allows null, or {@link TypeConverter#MISS_VALUE}.
+     */
+    private static boolean isNoResult(Object answer) {
+        return answer == null || answer == Void.class || answer == TypeConverter.MISS_VALUE;
+    }
+
+    /**
+     * The StAX reader of a file that this converter has opened a {@link Reader} for. By its contract,
+     * {@link XMLStreamReader#close()} does not close the input. This reader closes the {@link Reader} too.
+     */
+    private static final class FileStreamReader extends StreamReaderDelegate {
+        private final Reader in;
+
+        private FileStreamReader(XMLStreamReader reader, Reader in) {
+            super(reader);
+            this.in = in;
+        }
+
+        @Override
+        public void close() throws XMLStreamException {
+            try {
+                super.close();
+            } finally {
+                IOHelper.close(in);
+            }
+        }
+    }
+
+    /**
+     * The StAX reader of a file that this converter has opened a {@link Reader} for. By its contract,
+     * {@link XMLEventReader#close()} does not close the input. This reader closes the {@link Reader} too.
+     */
+    private static final class FileEventReader extends EventReaderDelegate {
+        private final Reader in;
+
+        private FileEventReader(XMLEventReader reader, Reader in) {
+            super(reader);
+            this.in = in;
+        }
+
+        @Override
+        public void close() throws XMLStreamException {
+            try {
+                super.close();
+            } finally {
+                IOHelper.close(in);
+            }
+        }
     }
 
 }

@@ -32,7 +32,8 @@ repeated. The stock levels are in `stock.json`.
 ## How it works
 
 - The client splits each order into lines, as `order-lines` does, and calls `toD` with
-  `http://localhost:8080/stock/${variable.sku}`: `toD` because the URI is built per message.
+  `http://localhost:{{camel.server.port}}/stock/${variable.sku}`: `toD` because the URI is built per message, and
+  the port is the one the stock API of the same app runs on.
 - The SKU, the quantity and the order id are kept in variables, not headers: headers travel on the
   HTTP request, and a header named `sku` would collide with the `{sku}` path parameter on the server side.
   Variables stay in the route.
@@ -53,7 +54,7 @@ repeated. The stock levels are in `stock.json`.
 - Remove `throwExceptionOnFailure=false` and add a SKU that does not exist to an order: the 404 becomes an
   `HttpOperationFailedException` handled by the error handler.
 - Call a public API instead, `https://api.github.com/repos/apache/camel` for example, and log `${body[stargazers_count]}`.
-- Set `camel.server.port` to another port and update the URI to match.
+- Set `camel.server.port` to another port: the URI follows it.
 
 ## Integration testing
 

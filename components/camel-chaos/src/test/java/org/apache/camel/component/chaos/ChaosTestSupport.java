@@ -16,12 +16,14 @@
  */
 package org.apache.camel.component.chaos;
 
+import java.nio.file.Path;
 import java.util.Properties;
 
 import org.apache.camel.test.junit6.CamelContextConfiguration;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
+import org.junit.jupiter.api.BeforeEach;
 
 /**
  * Routes with chaos switched on ({@code camel.chaos.enabled=true}) and a fixed seed.
@@ -39,6 +41,18 @@ abstract class ChaosTestSupport extends CamelTestSupport {
 
     ChaosManager chaos() {
         return ChaosManager.get(context);
+    }
+
+    /**
+     * The tests see no service of camel infra, whatever runs on the machine (CAMEL-26806): a test of the service faults
+     * gives its own.
+     */
+    @BeforeEach
+    void noCamelInfra() {
+        ChaosManager chaos = context != null ? chaos() : null;
+        if (chaos != null) {
+            chaos.lifecycle().services(new ChaosServices(Path.of("target", "no-camel-infra"), pid -> false));
+        }
     }
 
     /** The report entry of a rule, as JSON. */

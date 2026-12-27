@@ -1,5 +1,9 @@
 name: openapi-server-test
 description: The stock API answers by contract
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use (CAMEL-28442)
+  - name: "port"
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
 actions:
   - camel:
       cli:
@@ -9,6 +13,9 @@ actions:
             file: "../openapi-server.camel.yaml"
             systemProperties:
               file: "../application.properties"
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
           resources:
             - "stock-api.json"
             - "stock.json"
@@ -18,12 +25,12 @@ actions:
           integration: "openapi-server"
           logMessage: "(openapi-server) started"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         GET:
           path: "/api/stock/CAMEL-MUG"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"
@@ -32,7 +39,7 @@ actions:
               - expression: "$.qty"
                 value: "42"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         POST:
           path: "/api/stock/CAMEL-MUG/reserve"
@@ -40,7 +47,7 @@ actions:
           body:
             data: '{"orderId": "ORD-1001", "qty": 2}'
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "200"
@@ -49,7 +56,7 @@ actions:
               - expression: "$.reserved"
                 value: "2"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         POST:
           path: "/api/stock/CAMEL-CAP/reserve"
@@ -57,12 +64,12 @@ actions:
           body:
             data: '{"orderId": "ORD-1003", "qty": 1}'
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "409"
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       sendRequest:
         POST:
           path: "/api/stock/CAMEL-MUG/reserve"
@@ -70,7 +77,7 @@ actions:
           body:
             data: '{"orderId": "ORD-1001"}'
   - http:
-      client: "http://localhost:8080"
+      client: "http://localhost:${port}"
       receiveResponse:
         response:
           status: "400"

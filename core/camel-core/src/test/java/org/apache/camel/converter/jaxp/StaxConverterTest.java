@@ -34,11 +34,15 @@ import javax.xml.stream.XMLEventWriter;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamReader;
 import javax.xml.stream.XMLStreamWriter;
+import javax.xml.stream.util.EventReaderDelegate;
+import javax.xml.stream.util.StreamReaderDelegate;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
 import org.apache.camel.TypeConversionException;
 import org.apache.camel.TypeConverter;
+import org.apache.camel.component.file.FileConsumer;
+import org.apache.camel.component.file.GenericFile;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -62,6 +66,8 @@ public class StaxConverterTest extends ContextTestSupport {
                                                                                                       // and
                                                                                                       // ISO-8859-1
                                                                                                       // (Latin1)
+
+    private static final String TEST_TEXT = "Test Message with umlaut \u00E4\u00F6\u00FC";
 
     private static final String TEST_XML_WITH_XML_HEADER_ISO_8859_1
             = "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>" + TEST_XML;
@@ -306,8 +312,47 @@ public class StaxConverterTest extends ContextTestSupport {
         assertFileIsClosed(file);
     }
 
+    @Test
+    @EnabledOnOs({ OS.LINUX, OS.WINDOWS })
+    public void testClosingTheXmlStreamReaderOfAFileWithACharsetClosesTheFile() throws Exception {
+        GenericFile<File> file = createFileWithCharset("stream-charset.xml");
+
+        XMLStreamReader reader = context.getTypeConverter().mandatoryConvertTo(XMLStreamReader.class, file);
+        // the delegate that closes the reader of the file
+        assertInstanceOf(StreamReaderDelegate.class, reader);
+        reader.nextTag();
+        assertEquals(TEST_TEXT, reader.getElementText());
+        reader.close();
+
+        assertFileIsClosed(file.getFile());
+    }
+
+    @Test
+    @EnabledOnOs({ OS.LINUX, OS.WINDOWS })
+    public void testClosingTheXmlEventReaderOfAFileWithACharsetClosesTheFile() throws Exception {
+        GenericFile<File> file = createFileWithCharset("event-charset.xml");
+
+        XMLEventReader reader = context.getTypeConverter().mandatoryConvertTo(XMLEventReader.class, file);
+        // the delegate that closes the reader of the file
+        assertInstanceOf(EventReaderDelegate.class, reader);
+        reader.nextTag();
+        assertEquals(TEST_TEXT, reader.getElementText());
+        reader.close();
+
+        assertFileIsClosed(file.getFile());
+    }
+
     private File createFile(String name, String xml) throws IOException {
         return Files.writeString(testFile(name), xml).toFile();
+    }
+
+    /**
+     * A file in ISO-8859-1 without an XML declaration, as a file endpoint with this charset gives it. So only the
+     * charset tells how to read its umlauts.
+     */
+    private GenericFile<File> createFileWithCharset(String name) throws IOException {
+        File file = Files.writeString(testFile(name), TEST_XML, ISO_8859_1).toFile();
+        return FileConsumer.asGenericFile(file.getParent(), file, ISO_8859_1.name(), false);
     }
 
     private File createFileWithUnknownEncoding(String name) throws IOException {
@@ -317,7 +362,10 @@ public class StaxConverterTest extends ContextTestSupport {
     /**
      * Fails on Linux and on Windows if a FileInputStream of this JVM still has the file open. Linux lists the open
      * files of this process in /proc/self/fd. The helper then deletes the file, which Windows refuses while a
-     * FileInputStream has it open. It has no check for other systems, so its tests run on Linux and on Windows only.
+     * FileInputStream has it open. Windows can delete a file while a reader of {@link Files} has it open. The type
+     * converter opens a file with a charset through {@link Files}. So for a file with a charset, only Linux shows a
+     * file that is still open. The helper has no check for other systems, so its tests run on Linux and on Windows
+     * only.
      */
     private static void assertFileIsClosed(File file) throws IOException {
         Path path = file.toPath().toRealPath();

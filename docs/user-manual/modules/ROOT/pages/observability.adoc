@@ -1,0 +1,277 @@
+= Observability and Management
+
+Observability is what you can learn about a running Camel integration from the outside: where a message went and
+how long each step took (traces), how many messages were processed and failed (metrics), what happened while a
+message was processed (logs), and whether the integration can take traffic (health checks).
+
+Camel does not send this data to a backend itself. It instruments the routes, and standard libraries
+(OpenTelemetry, Micrometer, SLF4J) or a scraper (Prometheus, Kubernetes) take the data to the backend of your choice.
+This page gives an overview of the Camel modules for each of them, and helps you choose.
+
+image::observability-overview.svg["A Camel integration sends traces with camel-opentelemetry2 to an OTLP collector, writes log lines with trace and span ids in the MDC with camel-mdc for log aggregation, and serves Micrometer metrics for Prometheus and health checks for Kubernetes probes on the management HTTP server; camel-observability-services turns on health, metrics and tracing with one dependency"]
+
+[cols="1,2,2",options="header"]
+|===
+| What | Camel module | Where the data goes
+
+| Traces
+| xref:components:others:opentelemetry2.adoc[camel-opentelemetry2] or
+  xref:components:others:micrometer-observability.adoc[camel-micrometer-observability]
+| An OTLP collector (Jaeger, Grafana Tempo, ...), through the OpenTelemetry Java agent or SDK
+
+| Metrics
+| xref:components::micrometer-component.adoc[camel-micrometer] with
+  xref:components:others:micrometer-prometheus.adoc[camel-micrometer-prometheus], or
+  xref:components::opentelemetry-metrics-component.adoc[camel-opentelemetry-metrics]
+| Prometheus scrapes `/observe/metrics`, or the OpenTelemetry Java agent pushes the meters
+
+| Logs
+| xref:components:others:mdc.adoc[camel-mdc]
+| Your logging framework, which writes the route id, exchange id and trace id of each line
+
+| Health
+| `camel-health` (see xref:health-check.adoc[Health Checks])
+| Kubernetes probes, load balancers and monitoring call `/observe/health`
+|===
+
+== The quick way: camel-observability-services
+
+The xref:components:others:observability-services.adoc[camel-observability-services] module turns on health checks,
+Prometheus metrics and OpenTelemetry tracing with one dependency and no configuration:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-observability-services</artifactId>
+    <version>x.x.x</version>
+</dependency>
+----
+
+It brings in `camel-health`, `camel-management`, `camel-micrometer-prometheus` and `camel-opentelemetry2`, and sets
+these defaults (which your own `application.properties` overrides):
+
+[source,properties]
+----
+camel.management.enabled=true
+camel.management.port=9876
+camel.management.metricsEnabled=true
+camel.management.healthCheckEnabled=true
+camel.management.healthPath=/observe/health
+camel.health.exposure-level=full
+camel.metrics.enabled=true
+camel.metrics.path=/observe/metrics
+camel.metrics.binders=uptime,processor,jvm-info,jvm-memory,jvm-thread,jvm-gc,file-descriptor
+camel.metrics.logMetricsOnShutdown=true
+camel.opentelemetry2.enabled=true
+----
+
+The endpoints are served by the xref:management-http-server.adoc[management HTTP server] on port `9876`, apart from
+the business traffic of the routes:
+
+[cols="1,2",options="header"]
+|===
+| Endpoint | Use it for
+| `/observe/health` | The overall health of the integration
+| `/observe/health/live` | The liveness probe of Kubernetes
+| `/observe/health/ready` | The readiness probe of Kubernetes
+| `/observe/metrics` | Prometheus scraping
+|===
+
+When the application shuts down, it also logs a few metrics (exchanges, CPU and memory, with
+`camel.metrics.logMetricsOnShutdown`), so a short-lived job leaves its numbers in the log for your log aggregator.
+
+For Spring Boot use `camel-observability-services-starter` instead: the same features, with the metrics and health
+endpoints of Spring Boot Actuator mapped to the same `/observe/` paths.
+
+WARNING: The traces still need an exporter. `camel-opentelemetry2` uses the OpenTelemetry of the JVM, which is a
+no-op unless the OpenTelemetry Java agent (or the OpenTelemetry support of Spring Boot or Quarkus) is installed. Start
+the application with `-javaagent:opentelemetry-javaagent.jar`; the agent sends to an OTLP collector at
+`http://localhost:4318` by default.
+
+With the Camel CLI, `camel run --observe` turns on the same health, metrics and tracing, and keeps the spans in memory
+so you can see them in the Camel TUI with no collector. See xref:jbang-commands/camel-jbang-run.adoc[camel run].
+
+== Tracing
+
+A trace follows one message through the routes: one span for the route, one for each call to an endpoint, and
+(optionally) one for each step. With the trace context passed along in the headers of HTTP calls and messages, a trace
+continues through other services that use OpenTelemetry.
+
+All the tracing modules build on the common xref:components:others:telemetry.adoc[camel-telemetry] module, which you
+do not use directly:
+
+[cols="1,3",options="header"]
+|===
+| Module | Use it when
+
+| xref:components:others:opentelemetry2.adoc[camel-opentelemetry2]
+| You want OpenTelemetry tracing. This is the usual choice: turn it on with `camel.opentelemetry2.enabled=true`.
+
+| xref:components:others:micrometer-observability.adoc[camel-micrometer-observability]
+| Your application already uses the Micrometer Observation API (as Spring Boot does), with an OpenTelemetry or
+  Brave/Zipkin bridge. On Camel Main you set up the tracer, registry and propagator in Java.
+
+| xref:components:others:telemetry-dev.adoc[camel-telemetry-dev]
+| Deprecated since 4.25. It logs the traces; use `camel-opentelemetry2` with `camel run --observe` instead.
+|===
+
+These older modules are deprecated since Camel 4.19, and each has a replacement:
+
+[cols="1,1",options="header"]
+|===
+| Deprecated module | Replaced by
+| xref:components:others:tracing.adoc[camel-tracing] | xref:components:others:telemetry.adoc[camel-telemetry]
+| xref:components:others:opentelemetry.adoc[camel-opentelemetry] | xref:components:others:opentelemetry2.adoc[camel-opentelemetry2]
+| xref:components:others:observation.adoc[camel-observation] | xref:components:others:micrometer-observability.adoc[camel-micrometer-observability]
+|===
+
+Only one tracer is installed: when both `camel.opentelemetry.enabled` and `camel.opentelemetry2.enabled` are set,
+Camel Main uses the deprecated `camel-opentelemetry`.
+
+To keep the traces small, choose what gets a span with `camel.opentelemetry2.traceProcessors` (spans for the `process`
+steps too), `camel.opentelemetry2.excludePatterns` and `camel.opentelemetry2.includePatterns`. The options are listed
+in xref:components:others:main.adoc[Camel Main].
+
+TIP: Distributed tracing is for production. To see the messages pass through the routes while you develop, the
+xref:tracer.adoc[Tracer] and the xref:backlog-tracer.adoc[Backlog Tracer] log or keep each message at each step, with
+its body and headers, and `camel trace` of the Camel CLI shows them.
+
+== Metrics
+
+Metrics count and time what the routes do, so you can draw dashboards and raise alerts.
+
+* xref:components::micrometer-component.adoc[camel-micrometer] records the metrics of the routes and exchanges with
+  Micrometer: `camel.exchanges.total`, `camel.exchanges.failed`, `camel.exchanges.inflight`, `camel.routes.running`,
+  the processing time of each route (`camel.route.policy`), and more. Its `micrometer:` endpoint lets a route record
+  metrics of its own, such as a counter of orders.
+* xref:components:others:micrometer-prometheus.adoc[camel-micrometer-prometheus] serves these metrics, with JVM
+  metrics, in Prometheus format at `/observe/metrics` on Camel Main. On Spring Boot use Spring Boot Actuator with the
+  Micrometer Prometheus registry instead, and on Quarkus the Micrometer support of Camel Quarkus.
+* xref:components::opentelemetry-metrics-component.adoc[camel-opentelemetry-metrics] records similar metrics with the
+  OpenTelemetry metrics API, for when the OpenTelemetry Java agent exports your metrics.
+
+On Camel Main, turn on Prometheus metrics in `application.properties`:
+
+[source,properties]
+----
+camel.management.enabled=true
+camel.management.metricsEnabled=true
+camel.metrics.enabled=true
+# also time each step of the routes (many metrics with many routes)
+camel.metrics.enableMessageHistory=true
+camel.metrics.binders=processor,jvm-info,jvm-memory,file-descriptor
+----
+
+All the `camel.metrics.*` options are listed in xref:components:others:main.adoc[Camel Main].
+
+NOTE: The same statistics (exchanges, failures, processing times of each route and step) are also available in
+xref:jmx.adoc[JMX] when `camel-management` is on the classpath, and the Camel CLI shows them with `camel get` and
+`camel top`, with no metrics library.
+
+== Logs
+
+The logs tell what happened to one message. To find all the lines of one message, or of one trace, put its ids in the
+Mapped Diagnostic Context (MDC) of the logging framework with xref:components:others:mdc.adoc[camel-mdc]:
+
+[source,properties]
+----
+camel.mdc.enabled=true
+# with tracing: also the trace and span id of each line
+camel.opentelemetry2.traceHeadersInclusion=true
+camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID
+----
+
+Then add the keys to the log pattern, for example `%X{camel.routeId} %X{camel.exchangeId} %X\{CAMEL_TRACE_ID}` with
+Log4j 2 or Logback. With the trace id in each line, a log aggregator such as Grafana Loki can link the lines to the
+trace. See xref:mdc.adoc[MDC Logging] for the keys and how to add your own values.
+
+== Health checks
+
+A health check tells whether Camel and its routes are up, so Kubernetes can restart a broken pod (liveness) or stop
+sending traffic to a pod that is not ready (readiness). With `camel-health` on the classpath, Camel checks the
+CamelContext, the routes, the consumers and the beans of type `HealthCheck` in the registry. The
+xref:management-http-server.adoc[management HTTP server] serves them at `/observe/health`, `/observe/health/live` and
+`/observe/health/ready` with `camel.management.healthCheckEnabled=true`.
+
+See xref:health-check.adoc[Health Checks] for the checks, their options and how to write your own.
+
+== Management and troubleshooting
+
+Beside the data for a backend, Camel has tools to look inside one integration and to change it while it runs:
+
+[cols="1,3",options="header"]
+|===
+| Tool | What it gives you
+
+| xref:jmx.adoc[JMX]
+| Every route, endpoint, processor and service as an MBean (with `camel-management`): statistics, and operations such
+  as stopping a route.
+
+| xref:management-http-server.adoc[Management HTTP server]
+| One HTTP port for health, metrics, Jolokia, the developer console and the info endpoint, apart from the business
+  ports.
+
+| xref:camel-console.adoc[Developer console]
+| Text and JSON views of routes, inflight exchanges, health, threads and more, over HTTP or in the Camel CLI.
+
+| xref:event-notifier.adoc[Event Notifier]
+| A callback for every event: exchange created, sent, completed or failed, route started, and so on.
+
+| xref:inflight-exchanges.adoc[Inflight exchanges]
+| Which messages are in the routes right now, where, and for how long; how to find a stuck message.
+
+| xref:startup-diagnostics.adoc[Startup diagnostics]
+| What Camel did while it started, and how long each step took.
+
+| xref:camel-jbang-managing.adoc[Camel CLI]
+| `camel get`, `camel top`, `camel trace` and `camel cmd` for the integrations that run on your machine.
+|===
+
+== GenAI observability
+
+The AI components (LangChain4j, OpenAI, Spring AI) can record a span and metrics for each call to a model, with the
+model name and the token usage, following the OpenTelemetry semantic conventions for GenAI. Add
+xref:next@components:others:ai-observability.adoc[camel-ai-observability] with a tracing or metrics module such as
+`camel-opentelemetry2` or `camel-micrometer`; it is not part of `camel-observability-services`. The
+`camel.aiObservability.*` options in xref:components:others:main.adoc[Camel Main] choose how much is recorded.
+
+== Which module to choose
+
+[cols="2,3",options="header"]
+|===
+| You want | Use
+
+| Health, metrics and tracing with little setup, on Camel Main or Spring Boot
+| `camel-observability-services` (or its Spring Boot starter)
+
+| OpenTelemetry traces
+| `camel-opentelemetry2`, with the OpenTelemetry Java agent or SDK as the exporter
+
+| Traces through the Micrometer Observation API (Spring Boot with Micrometer Tracing)
+| `camel-micrometer-observability`
+
+| Prometheus metrics on Camel Main
+| `camel-micrometer-prometheus` (it includes `camel-micrometer`)
+
+| Metrics in a Spring Boot or Quarkus application
+| `camel-micrometer` (Spring Boot starter or Quarkus extension), with the registry of the runtime
+
+| Metrics exported by the OpenTelemetry Java agent
+| `camel-opentelemetry-metrics`
+
+| Custom business metrics from a route (counters, timers)
+| The `micrometer:` or `opentelemetry-metrics:` endpoint
+
+| Trace and route ids in each log line
+| `camel-mdc`
+
+| Kubernetes liveness and readiness probes
+| `camel-health` with the management HTTP server
+
+| Spans and metrics of calls to AI models
+| `camel-ai-observability`, with one of the above
+
+| Look at the messages while you develop
+| `camel run --observe` of the Camel CLI, the Camel TUI, the xref:tracer.adoc[Tracer]
+|===

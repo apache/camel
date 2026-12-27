@@ -1,0 +1,114 @@
+name: webhook-receiver-test
+description: The webhook checks signatures, answers at once and records each payment once, as its README shows
+variables:
+  # a port of its own, so the test does not fail when 8080 is in use (CAMEL-28442)
+  - name: "port"
+    value: "citrus:randomNumberGenerator(0, 20000, 40000)"
+actions:
+  - camel:
+      cli:
+        run:
+          integration:
+            name: "webhook-receiver"
+            file: "../webhook-receiver.camel.yaml"
+            systemProperties:
+              file: "../application.properties"
+              properties:
+                - name: "camel.server.port"
+                  value: "${port}"
+  - camel:
+      cli:
+        verify:
+          integration: "webhook-receiver"
+          logMessage: "(webhook-receiver) started"
+  # a payment event signed with the shared secret (the hex HMAC-SHA256 of the body)
+  - http:
+      client: "http://localhost:${port}"
+      sendRequest:
+        POST:
+          path: "/webhooks/payments"
+          contentType: "application/json"
+          headers:
+            - name: "X-Signature"
+              value: "0c6f39a1f201956247b1456447c474a6af24b7b126a9d96fc854446aa8d31515"
+          body:
+            data: '{"eventId": "EVT-1", "type": "payment.succeeded", "orderId": "ORD-1001", "amount": "49.40", "currency": "EUR"}'
+  - http:
+      client: "http://localhost:${port}"
+      receiveResponse:
+        response:
+          status: "202"
+  - http:
+      client: "http://localhost:${port}"
+      sendRequest:
+        POST:
+          path: "/webhooks/payments"
+          contentType: "application/json"
+          headers:
+            - name: "X-Signature"
+              value: "9d8903b2ef8e2c0447ce804697666ed4594e12535109a06d4f077aaa459b0340"
+          body:
+            data: '{"eventId": "EVT-2", "type": "payment.succeeded", "orderId": "ORD-1002", "amount": "28.50", "currency": "EUR"}'
+  - http:
+      client: "http://localhost:${port}"
+      receiveResponse:
+        response:
+          status: "202"
+  # the first event again: accepted, but recorded only once
+  - http:
+      client: "http://localhost:${port}"
+      sendRequest:
+        POST:
+          path: "/webhooks/payments"
+          contentType: "application/json"
+          headers:
+            - name: "X-Signature"
+              value: "0c6f39a1f201956247b1456447c474a6af24b7b126a9d96fc854446aa8d31515"
+          body:
+            data: '{"eventId": "EVT-1", "type": "payment.succeeded", "orderId": "ORD-1001", "amount": "49.40", "currency": "EUR"}'
+  - http:
+      client: "http://localhost:${port}"
+      receiveResponse:
+        response:
+          status: "202"
+  # a forged event: the signature is not made with the shared secret
+  - http:
+      client: "http://localhost:${port}"
+      sendRequest:
+        POST:
+          path: "/webhooks/payments"
+          contentType: "application/json"
+          headers:
+            - name: "X-Signature"
+              value: "0c6f39a1f201956247b1456447c474a6af24b7b126a9d96fc854446aa8d31515"
+          body:
+            data: '{"eventId": "EVT-4", "type": "payment.succeeded", "orderId": "ORD-1003", "amount": "52.95", "currency": "EUR"}'
+  - http:
+      client: "http://localhost:${port}"
+      receiveResponse:
+        response:
+          status: "401"
+        validate:
+          - jsonPath:
+              - expression: "$.error"
+                value: "invalid signature"
+  - camel:
+      cli:
+        verify:
+          integration: "webhook-receiver"
+          logMessage: "Payment of 49.40 EUR for ORD-1001 recorded (event EVT-1)"
+  - camel:
+      cli:
+        verify:
+          integration: "webhook-receiver"
+          logMessage: "Payment of 28.50 EUR for ORD-1002 recorded (event EVT-2)"
+  - camel:
+      cli:
+        verify:
+          integration: "webhook-receiver"
+          logMessage: "Event EVT-1 is a duplicate, skipped"
+  - camel:
+      cli:
+        verify:
+          integration: "webhook-receiver"
+          logMessage: "Rejected a webhook with a wrong signature"

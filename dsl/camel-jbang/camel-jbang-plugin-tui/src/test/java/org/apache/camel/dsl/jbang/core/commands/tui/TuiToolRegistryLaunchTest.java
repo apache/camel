@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -99,6 +100,8 @@ class TuiToolRegistryLaunchTest {
                 "quick-start comes before run");
         assertTrue(all.contains("timer-log"));
         assertTrue(all.contains("\"teaches\":{\"components\":[\"timer\",\"log\"]"), "teaches from the metadata");
+        JsonObject allJson = (JsonObject) Jsoner.deserialize(all);
+        assertEquals(allJson.getInteger("total"), allJson.getInteger("count"), "no cap by default: the whole ladder");
 
         String run = registry.execute("tui_list_examples", Map.of("level", "run"));
         assertTrue(run.contains("\"level\":\"run\""));

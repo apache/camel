@@ -165,6 +165,9 @@ class TimelineTest {
         assertThat(Timeline.ruleLabel("r1", "endpoint=http://localhost:8765/stock* error status=503 rate=1"))
                 .isEqualTo("r1 error (stock)");
         assertThat(Timeline.ruleLabel("r2", "route=shipping stall duration=15s")).isEqualTo("r2 stall (shipping)");
+        // a service of camel infra (CAMEL-26806)
+        assertThat(Timeline.ruleLabel("r3", "service=kafka lifecycle action=stop duration=20s"))
+                .isEqualTo("r3 lifecycle (kafka)");
     }
 
     @Test

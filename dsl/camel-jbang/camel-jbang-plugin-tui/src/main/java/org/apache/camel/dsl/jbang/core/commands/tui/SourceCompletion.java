@@ -49,6 +49,9 @@ class SourceCompletion {
         /** Whether the file is a YAML route file, completed by its structure. */
         boolean isCamelYamlFile();
 
+        /** Whether the file is a Citrus test: YAML, but no route (CAMEL-28887). */
+        boolean isCitrusTest();
+
         /** Before an edit: the undo history and the modified flag. */
         void recordEditChange();
 
@@ -264,7 +267,7 @@ class SourceCompletion {
     void openAutocomplete() {
         pending = null;
         int row = editState.cursorRow();
-        if (editor.isCamelYamlFile()) {
+        if (editor.isCamelYamlFile() && !editor.isCitrusTest()) {
             if (openSemanticAutocomplete(row)) {
                 return;
             }
@@ -277,7 +280,9 @@ class SourceCompletion {
 
     /** The language of the file, which says what is completed in it. */
     private SourceCompletions.Language language() {
-        if (editor.isCamelYamlFile()) {
+        if (editor.isCitrusTest()) {
+            return SourceCompletions.Language.CITRUS;
+        } else if (editor.isCamelYamlFile()) {
             return SourceCompletions.Language.YAML;
         } else if ("java".equals(uriCompletion)) {
             return SourceCompletions.Language.JAVA;

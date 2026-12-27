@@ -13,43 +13,42 @@ project, and build and run that as any other application.
 ====
 
 The Camel CLI is the command-line interface for Apache Camel.
-It gives you a complete, terminal-native development environment for building integrations
--- from a first prototype to a production-ready project -- without requiring an IDE, a Maven project,
-or boilerplate code.
+It gives you a complete development environment in the terminal, from a first prototype to a project ready for
+production, without an IDE, a Maven project or boilerplate code.
 
-Write a route in YAML, Java, or XML. Run it. Debug it. Trace messages flowing through it.
-Spin up the infrastructure it needs. Export it to Spring Boot or Quarkus when you are ready.
+Write a route in YAML, Java, or XML. Run it. Debug it. Trace the messages that flow through it.
+Start the infrastructure it needs. Export it to Spring Boot or Quarkus when you are ready.
 All from the terminal.
 
 == Why Camel CLI
 
-*Zero-to-running in seconds.*
-Create and run an integration in three commands -- no project skeleton, no POM file, no IDE.
-The CLI auto-detects the Camel components your route needs and downloads them on the fly.
+*From nothing to running in seconds.*
+Create and run an integration with two commands: no project skeleton, no POM file, no IDE.
+The CLI detects the Camel components your route needs and downloads them on the fly.
 
-*Full development lifecycle.*
+*The full development lifecycle.*
 The CLI is not just a runner.
-It includes a built-in route debugger, a message tracer, health checks, metrics,
-a data-transformation prototyper, and an export command that produces a production-ready
-Spring Boot or Quarkus project from your prototype files.
+It includes a route debugger, a message tracer, health checks, metrics,
+a data transformation prototyper, and an export command that turns your prototype files into a
+Spring Boot, Quarkus or Camel Main project.
 
-*Terminal-native and AI-ready.*
-Every capability is a structured CLI command -- designed for both human operators and
-AI coding assistants that work through terminal prompts.
-The xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] exposes the full Camel catalog to AI tools
-(Claude Code, GitHub Copilot, JetBrains AI, and others),
-and the xref:camel-jbang-tui.adoc[Camel TUI] provides a visual dashboard in the terminal
--- useful over SSH, in containers, in CI, or in any environment where a browser is not available.
+*Made for the terminal, and for AI agents.*
+Every capability is a CLI command with structured output, for developers and for AI coding assistants
+that work in a terminal.
+The xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] gives AI tools (Claude Code, GitHub Copilot, JetBrains AI,
+and others) the Camel catalog and the running integrations,
+and the xref:camel-jbang-tui.adoc[Camel TUI] is a visual dashboard in the terminal,
+which works over SSH, in containers, and wherever there is no browser.
 
-*350+ connectors, one CLI.*
-The entire Apache Camel ecosystem -- Kafka, AWS, databases, REST, messaging, files,
-and hundreds more -- is available through a single `camel run` command.
-No dependency management required.
+*400+ components, one CLI.*
+The whole Apache Camel ecosystem (Kafka, AWS, databases, REST, messaging, files,
+and hundreds more) is available through a single `camel run` command,
+without managing dependencies.
 
-*Graduated path to production.*
-Start with flat files for fast prototyping.
-When the integration is ready, use `camel export` to generate a full Maven project
-targeting Spring Boot, Quarkus, or standalone Camel Main.
+*A path to production.*
+Start with plain files for fast prototyping.
+When the integration is ready, `camel export` generates a Maven project
+for Spring Boot, Quarkus, or Camel Main.
 Your prototype code becomes your production code.
 
 == Quick Start
@@ -70,12 +69,8 @@ To install the newest LTS release instead (`camel self-update` then keeps it on 
 curl -fsSL https://camel.apache.org/install.sh | sh -s -- --version LTS
 ----
 
-Or, if you use https://www.jbang.dev/download/[JBang]:
-
-[source,bash]
-----
-jbang app install camel@apache/camel
-----
+If you use https://www.jbang.dev/download/[JBang], you can install it with JBang instead, see
+xref:camel-jbang-installation.adoc#_installing_with_jbang[Installing with JBang].
 
 Create a route and run it:
 
@@ -91,6 +86,55 @@ Run in dev mode with live reload:
 ----
 camel run hello.yaml --dev
 ----
+
+The xref:camel-jbang-getting-started.adoc[Getting Started] page takes it from there.
+
+== Cheat sheet
+
+The commands you use most:
+
+[cols="2,3",options="header"]
+|===
+| Command | What it does
+
+| `camel init hello.yaml`
+| Creates a route file (`.yaml`, `.java` or `.xml`).
+
+| `camel run hello.yaml --dev`
+| Runs the route, and reloads it when you save the file.
+
+| `camel run --example`
+| Lists the built-in examples; `camel run --example=timer-log` runs one.
+
+| `camel ps`
+| Lists the running integrations.
+
+| `camel log hello`
+| Shows the log of an integration.
+
+| `camel get route`
+| Shows the routes of the running integrations, with their status and statistics.
+
+| `camel cmd send hello --body=Hi`
+| Sends a message to an integration.
+
+| `camel trace hello`
+| Shows the messages as they go through the routes.
+
+| `camel stop hello`
+| Stops an integration.
+
+| `camel tui`
+| Opens the Camel TUI, to watch, run and edit integrations.
+
+| `camel doc kafka`
+| Shows the documentation of a component, EIP, language or data format.
+
+| `camel export --runtime=spring-boot hello.yaml`
+| Exports the integration to a Maven project.
+|===
+
+Every command has `--help`, and the xref:jbang-commands/camel-jbang-commands.adoc[Command Reference] lists them all.
 
 === Curated pattern recipes
 
@@ -108,75 +152,83 @@ camel catalog recipe --id=idempotent-consumer --json
 The default output is Markdown. Use `--json` for structured recipe data. In the Camel TUI, open the F2 Actions
 menu and choose *Browse Recipes...* to filter the same catalog and preview a complete recipe.
 
-== What Can You Do
+== What can I do with the CLI
 
-[cols="1,3",options="header"]
+[cols="3,3,2",options="header"]
 |===
-| Area | What it covers
+| Task | Command | Page
 
-| xref:camel-jbang-getting-started.adoc[Getting Started]
-| Installation, shell completion, creating and running your first route, built-in examples.
-
+| Install, update and pin the CLI
+| `install.sh`, `camel self-update`, `camel wrapper`
 | xref:camel-jbang-installation.adoc[Installation Options]
-| Version-pinned installs, offline-safe setups, container images, the Camel CLI Launcher.
 
+| Create and run a first route, browse the catalog
+| `camel init`, `camel run`, `camel catalog`, `camel doc`
+| xref:camel-jbang-getting-started.adoc[Getting Started]
+
+| Run with live reload, properties, profiles, dependencies and runtimes
+| `camel run`, `camel dev`
 | xref:camel-jbang-running.adoc[Running Camel]
-| Dev mode with hot reload, profiles, properties, dependency management, Maven repositories and settings,
-  Kamelets, platform-http, Spring Boot and Quarkus runtimes, running a Maven project.
 
+| Start a database, broker or other service for development
+| `camel infra run`
 | xref:camel-jbang-dev-services.adoc[Dev Services]
-| Start and manage local infrastructure services (databases, message brokers, etc.)
-  for development and testing, powered by Camel test-infra and containers.
 
-| xref:camel-jbang-transforming.adoc[Data Transformation]
-| Transforming messages with live reload, using expression languages, components,
-  data formats, and converting between route DSL formats.
-
-| xref:camel-jbang-devtools.adoc[Development Tools]
-| Sending and receiving messages, JDBC configuration,
-  terminal scripting, IDE editing, updating dependencies.
-
-| xref:camel-jbang-validation.adoc[Validation]
-| Checking routes, properties and other source files before running them, and normalizing YAML routes.
-
-| xref:camel-jbang-ai.adoc[AI Tools]
-| Ask questions about running integrations, explain routes, a project overview, and security hardening suggestions.
-
-| xref:camel-jbang-ai-providers.adoc[AI Providers and Local Models]
-| How the LLM provider is chosen, and running a model locally with Ollama or an OpenAI-compatible server.
-
-| xref:camel-jbang-debugging.adoc[Debugging]
-| Camel route debugging from the CLI, IDE integration (VSCode, IDEA), Java-level debugging.
-
-| xref:camel-jbang-managing.adoc[Managing Integrations]
-| Listing and stopping processes, route and group control, developer console, message history,
-  log tailing, message tracing, health checks, metrics, circuit breaker status, Jolokia and Hawtio.
-
-| xref:camel-jbang-diagnostics.adoc[Diagnostics]
-| Errors and inflight messages, memory leaks, heap and thread dumps, startup, SQL and Kafka, vault secrets.
-
-| xref:camel-jbang-projects.adoc[Export to Maven]
-| Exporting to Spring Boot / Quarkus / Camel Main,
-  SBOM generation, plugin management, version management, automated upgrades.
-
-| xref:camel-jbang-java-api.adoc[Java API for Export and Run]
-| Exporting and running integrations from Java, for tools such as IDEs, visual designers and AI agents.
-
-| xref:camel-jbang-tips.adoc[Tips and Recipes]
-| Run from GitHub or clipboard, stub components, inline code, interactive prompts,
-  upload via HTTP.
-
+| Write and wire Java beans
+| `camel run *.java`
 | xref:camel-jbang-beans.adoc[Java Beans]
-| Writing and wiring Java beans into routes using Camel, Spring Boot, or Quarkus annotations.
 
+| Prototype a data transformation, convert routes between DSLs
+| `camel transform`
+| xref:camel-jbang-transforming.adoc[Data Transformation]
+
+| Check routes and properties before running them
+| `camel validate`
+| xref:camel-jbang-validation.adoc[Validation]
+
+| Send and receive messages, script, edit, update dependencies
+| `camel cmd send`, `camel cmd receive`, `camel script`
+| xref:camel-jbang-devtools.adoc[Development Tools]
+
+| Debug routes, step through breakpoints, attach an IDE
+| `camel debug`, `camel run --jvm-debug`
+| xref:camel-jbang-debugging.adoc[Debugging]
+
+| List, stop and control integrations; logs, traces, health and metrics
+| `camel ps`, `camel get`, `camel log`, `camel trace`, `camel stop`
+| xref:camel-jbang-managing.adoc[Managing Integrations]
+
+| Find errors, memory leaks, blocked threads, slow startups
+| `camel get error`, `camel cmd thread-dump`, `camel cmd heap-dump`
+| xref:camel-jbang-diagnostics.adoc[Diagnostics]
+
+| Ask about running integrations, explain routes, harden security
+| `camel ask`, `camel explain`, `camel harden`
+| xref:camel-jbang-ai.adoc[AI Tools], xref:camel-jbang-ai-providers.adoc[AI Providers]
+
+| Export to Spring Boot, Quarkus or Camel Main; SBOM, plugins, versions, upgrades
+| `camel export`, `camel sbom`, `camel plugin`, `camel update`
+| xref:camel-jbang-projects.adoc[Export to Maven]
+
+| Export and run from Java, for IDEs and other tools
+| Java API
+| xref:camel-jbang-java-api.adoc[Java API for Export and Run]
+
+| Run from GitHub or the clipboard, stub components, inline code
+| `camel run github:...`, `camel run --stub`
+| xref:camel-jbang-tips.adoc[Tips and Recipes]
+
+| Set defaults for the options, troubleshoot
+| `camel config`, `camel dirty`
 | xref:camel-jbang-configuration.adoc[Configuration]
-| CLI configuration options, config commands, configuration precedence, troubleshooting.
 
+| Use the CLI from scripts, CI and AI agents
+| exit codes, `--json`
 | xref:camel-jbang-exit-codes.adoc[Exit Codes and Output]
-| The exit codes of the commands, stdout and stderr, and stack traces, for scripts, CI and AI agents.
 
+| Look up every command and option
+| `camel <command> --help`
 | xref:jbang-commands/camel-jbang-commands.adoc[Command Reference]
-| Complete reference for all CLI commands and their options.
 |===
 
 === Plugins and Extensions
@@ -186,13 +238,16 @@ menu and choose *Browse Recipes...* to filter the same catalog and preview a com
 | Extension | Description
 
 | xref:camel-jbang-launcher.adoc[Camel CLI Launcher]
-| Self-contained executable JAR -- run the CLI without JBang.
+| The distribution of the Camel CLI that the installer script installs: runs the CLI without JBang.
 
 | xref:camel-jbang-kubernetes.adoc[Kubernetes Plugin]
 | Build and deploy Camel integrations to Kubernetes and OpenShift.
 
 | xref:camel-jbang-test.adoc[Testing Plugin]
 | Automated testing with the Citrus test framework.
+
+| xref:camel-jbang-verify.adoc[Verify (Preview)]
+| A model check of the routes for message loss and duplicates.
 
 | xref:camel-jbang-tui.adoc[Camel TUI]
 | Terminal dashboard for developing, monitoring, and debugging Camel integrations with a source editor, route topology, message tracing, and AI integration.
@@ -207,9 +262,14 @@ The Camel CLI is a Java application. It is installed either as the self-containe
 xref:camel-jbang-launcher.adoc[Camel CLI Launcher] or through https://www.jbang.dev/[JBang].
 When you run `camel run`, the CLI resolves and caches the Camel JARs your routes need from Maven,
 and runs the routes in a JVM.
-The CLI communicates with running integrations through a local connector, enabling management
-commands (`camel ps`, `camel get`, `camel log`, `camel trace`) to inspect and control them
-from a separate terminal.
+
+Each running integration has the CLI connector, which lets the other commands find and control it from another
+terminal: `camel ps`, `camel get`, `camel log`, `camel trace`, `camel cmd` and `camel stop`. The Camel TUI and the
+Camel CLI MCP Server reach the integrations the same way.
+
+image::camel-cli-overview.svg["How the Camel CLI fits together: your route files run with camel run --dev, which downloads the components the routes need and reloads on save; the Camel CLI (camel get, camel cmd), the Camel TUI and the MCP server manage the running integration through its CLI connector; when it works, camel export turns the same files into a Maven project for Camel Main, Spring Boot or Quarkus"]
 
 For Spring Boot and Quarkus applications, adding the `camel-cli-connector` dependency lets the
-CLI manage those applications the same way.
+CLI manage those applications the same way (see
+xref:camel-jbang-managing.adoc#_controlling_spring_boot_and_quarkus_integrations[Controlling Spring Boot and Quarkus
+integrations]).

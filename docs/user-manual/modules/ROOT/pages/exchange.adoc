@@ -7,7 +7,59 @@ The presence of a reply message is optional and depends on the xref:exchange-pat
 Thanks to this, Apache Camel can support different integration patterns such as:
 
 * xref:components:eips:event-message.adoc[Event Messages]: messages that have only an inbound message
-* xref:components:eips:requestReply-eip.adoc[Request and Reply]: messages that have an inbound and an outbound message.
+* xref:components:eips:requestReply-eip.adoc[Request and Reply]: the caller waits for a reply message.
+
+== What an exchange holds
+
+A consumer creates an exchange for each message it receives, and the exchange flows through the route.
+
+image::exchange-anatomy.svg["An exchange holds an id, the exchange pattern, when and from which route it was created, the current message with its headers and body, the exchange properties, the variables, and the exception when a step failed."]
+
+An exchange has one current message, `exchange.getMessage()`. Each step reads it and puts its result in it, and the
+next step gets that message. For request-reply, the message at the end of the route is the reply.
+`getOut()`, `setOut()` and `hasOut()` are deprecated: use `getMessage()` and `setMessage()` instead.
+
+=== Headers, exchange properties or variables
+
+All three hold named values next to the body. Choose by where the value must go:
+
+[cols="1,2,2,2",options="header"]
+|===
+| | Headers | Exchange properties | Variables
+
+| Belong to
+| The message
+| The exchange
+| The exchange, or a route, a named group or the whole `CamelContext`
+
+| Sent to other systems
+| Yes: components map headers to and from the system, such as HTTP headers or JMS properties
+| No
+| No
+
+| Set by Camel
+| Yes, with the `Camel` prefix, such as `CamelFileName`
+| Yes, EIPs keep their state here, such as `CamelSplitIndex`
+| Only the ones you name, such as with `variableReceive`
+
+| After a producer replaces the message
+| Can be removed or replaced by the headers of the reply
+| Kept
+| Kept
+
+| In the xref:components:languages:simple-language.adoc[Simple] language
+| `+${header.name}+`
+| `+${exchangeProperty.name}+`
+| `+${variable.name}+`
+
+| Use for
+| Values that the other system sends or must receive
+| Values that Camel reads, such as `CamelCharsetName`, the charset for converting the body
+| Your own data during routing
+|===
+
+TIP: Keep your own data in xref:variables.adoc[variables]. Camel does not keep its own state in them, so they cannot
+collide with the exchange properties that Camel uses, and they are not sent to other systems as headers are.
 
 == Tracking a message across routes (breadcrumb)
 
@@ -32,6 +84,5 @@ With xref:mdc.adoc[MDC logging], the breadcrumb is in the MDC as `camel.breadcru
 
 == Learn More About Exchanges
 
-* xref:manual::exchange-pooling.adoc[Exchange Pooling]
 * xref:manual::exchange-pattern.adoc[Message Exchange Pattern]
 * xref:manual::using-exchange-pattern-annotations.adoc[Using Message Exchange Pattern Annotations]

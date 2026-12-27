@@ -92,7 +92,19 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <!-- the exception of camel-netty-http, for the error fault with status= -->
+            <!-- an HTTP server route of the integration, and the HTTP call to it (camel-vertx-http, as camel-http would
+                 configure the fake http and https components of the tests as its own) -->
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-platform-http-vertx</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-vertx-http</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <!-- the exception of camel-netty-http, for the error fault with status= (ChaosNettyHttpFaultTest only) -->
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-netty-http</artifactId>
             <scope>test</scope>

@@ -1,6 +1,6 @@
 = Predicates
 
-Expressions and xref:predicate.adoc[Predicates] can then be used to
+xref:expression.adoc[Expressions] and Predicates are used to
 create the various xref:components:eips:enterprise-integration-patterns.adoc[Enterprise
 Integration Patterns] in the xref:dsl.adoc[DSL] like with the
 xref:components:eips:choice-eip.adoc[Content Based Router] EIP, or
@@ -10,7 +10,7 @@ To support dynamic rules Camel supports pluggable
 https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Predicate.html[Predicate]
 strategies using a variety of different xref:components:languages:index.adoc[Languages].
 
-NOTE: The xref:components:languages:simple-language.adoc[Simple] is often used as predicates and expressions
+NOTE: The xref:components:languages:simple-language.adoc[Simple] language is often used as predicates and expressions
 with the Camel EIPs.
 
 == Predicate API
@@ -89,11 +89,15 @@ YAML::
       steps:
         - choice:
             when:
-              - simple: "${header.type} == 'widget'"
+              - expression:
+                  simple:
+                    expression: "${header.type} == 'widget'"
                 steps:
                   - to:
                       uri: bean:widgetOrder
-              - simple: "${header.type} == 'wombat'"
+              - expression:
+                  simple:
+                    expression: "${header.type} == 'wombat'"
                 steps:
                   - to:
                       uri: bean:wombatOrder
@@ -119,6 +123,7 @@ refer to the predicate in the route:
 [source,java]
 ----
 Predicate isWidget = header("type").isEqualTo("widget");
+Predicate isWombat = header("type").isEqualTo("wombat");
 ----
 
 And then you can refer to it in the route as:
@@ -212,7 +217,7 @@ XML::
     <from uri="direct:start"/>
     <choice>
         <when>
-            <simple>${header.username} not regex 'goofy|pluto'</simple>
+            <simple>${header.username} !regex 'goofy|pluto'</simple>
             <to uri="mock:people"/>
         </when>
         <otherwise>
@@ -232,7 +237,9 @@ YAML::
       steps:
         - choice:
             when:
-              - simple: "${header.username} not regex 'goofy|pluto'"
+              - expression:
+                  simple:
+                    expression: "${header.username} !regex 'goofy|pluto'"
                 steps:
                   - to:
                       uri: mock:people
@@ -312,7 +319,7 @@ expression, e.g.
 
 [source,java]
 ----
-PredicateBuilder.regex(header("foo"), "\d\{4}");
+PredicateBuilder.regex(header("foo"), "\\d{4}");
 ----
 applies the regular expression to the foo header.
 
@@ -320,7 +327,7 @@ Combining different Expression Languages is also possible, e.g.:
 
 [source,java]
 ----
-PredicateBuilder.and(XPathBuilder.xpath("/bookings/flights"), simple("${exchangeProperty.country = 'Spain'}"))
+PredicateBuilder.and(XPathBuilder.xpath("/bookings/flights"), simple("${exchangeProperty.country} == 'Spain'"))
 ----
 
 The sample below demonstrates further use cases:

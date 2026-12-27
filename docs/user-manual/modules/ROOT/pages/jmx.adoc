@@ -46,19 +46,6 @@ property as follows:
 -Dorg.apache.camel.jmx.disabled=true
 ----
 
-Spring XML::
-+
-Alternatively, add a `jmxAgent` element inside the `camelContext` element in
-Spring XML configuration:
-+
-[source,xml]
-----
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-  <jmxAgent id="agent" disabled="true"/>
-    ...
-</camelContext>
-----
-
 Java::
 +
 In Java, you can disable JMX directly on the `CamelContext` as follows:
@@ -81,27 +68,32 @@ camel.main.jmxEnabled = false
 
 == Camel JMX configuration options
 
-Camel JMX can be configured with the following options.
+Camel JMX can be configured with the following options. Some of them are also options of
+xref:components:others:main.adoc[Camel Main] (in `application.properties`); the others are set in Java on the
+`ManagementAgent` (`context.getManagementStrategy().getManagementAgent()`), as attributes of `<jmxAgent>` in
+xref:spring-xml-extensions.adoc[Spring XML], or as JVM system properties.
 
-[width="100%",cols="1,1,2",options="header",]
+[width="100%",cols="2,2,1,4",options="header",]
 |===
-|Option |Default Value |Description
-|id |   |*required* The JMX agent name
-|usePlatformMBeanServer |true |Whether to use the MBeanServer from JVM.
-|mbeanServerDefaultDomain|org.apache.camel |The default JMX domain of the MBeanServer
-|mbeanObjectDomainName |org.apache.camel |The JMX domain that all object names will use
-|mbeansLevel |Default |Configure the level for which MBeans are registered. See section _Registering MBeans for specific resources only_ for more details.
-|onlyRegisterProcessorWithCustomId |false |If this option is enabled, then only processors with a custom id set will be registered. This allows you to filer out unwanted processors in the JMX console.
-|statisticsLevel |Default |Configure the level for whether performance statistics is enabled for the MBean. See section _Configuring level of granularity for performance statistics_ for more details.
-|includeHostName | false |Whether to include the hostname in the MBean naming.
-|useHostIPAddress |false |Whether to use hostname or IP Address in the service url when creating the remote connector. By default, the hostname will be used.
-|loadStatisticsEnabled | false |Whether load statistics is enabled (gather load statistics using a background thread per CamelContext).
-|endpointRuntimeStatisticsEnabled |true |Whether endpoint runtime statistics is enabled (gather runtime usage of each incoming and outgoing endpoint).
-|mask |true |A flag that indicates whether to remove detected sensitive information (such as passwords)from MBean names and attributes.
-|updateRouteEnabled |false |Whether to allow updating routes at runtime via JMX using the ManagedRouteMBean. This is disabled by default, but can be enabled for development and troubleshooting purposes, such as updating routes in an existing running Camel via JMX and other tools.
+|Option |Camel Main option |Default |Description
+|`usePlatformMBeanServer` | |`true` |Whether to use the MBeanServer of the JVM.
+|`mbeanServerDefaultDomain` | |`org.apache.camel` |The default JMX domain of the MBeanServer.
+|`mbeanObjectDomainName` | |`org.apache.camel` |The JMX domain that all object names use.
+|`mbeansLevel` |`camel.main.jmxManagementMBeansLevel` |`Default` |Which objects are registered as MBeans. See <<_registering_mbeans_for_specific_resources_only,Registering MBeans for specific resources only>>.
+|`onlyRegisterProcessorWithCustomId` | |`false` |Whether only processors with a custom id are registered. This filters out unwanted processors in the JMX console.
+|`statisticsLevel` |`camel.main.jmxManagementStatisticsLevel` |`Default` |The level of the performance statistics. See <<_configuring_performance_statistics,Configuring performance statistics>>.
+|`managementNamePattern` |`camel.main.jmxManagementNamePattern` |`+#name#+` |The pattern of the name of the CamelContext in the object names. See <<_management_naming_pattern,Management naming pattern>>.
+|`includeHostName` | |`false` |Whether to include the hostname in the MBean names.
+|`loadStatisticsEnabled` |`camel.main.loadStatisticsEnabled` |`false` |Whether load and throughput statistics are gathered, using a background thread per CamelContext. See <<_performance_load_statistics,Performance load statistics>>.
+|`endpointRuntimeStatisticsEnabled` |`camel.main.endpointRuntimeStatisticsEnabled` |`false` |Whether endpoint runtime statistics are gathered (the usage of each incoming and outgoing endpoint). Always on with the `Extended` statistics level.
+|`mask` | |`true` |Whether to remove detected sensitive information (such as passwords) from MBean names and attributes.
+|`updateRouteEnabled` |`camel.main.jmxUpdateRouteEnabled` |`false` |Whether to allow updating routes at runtime via JMX using the `ManagedRouteMBean`. This is for development and troubleshooting, such as updating the routes of a running Camel from tooling.
+|`useHostIPAddress` | |`false` |Not used: Camel does not create a JMX connector of its own.
 |===
 
-TIP: Every option can also be specified as a JVM system property, such as `-Dorg.apache.camel.jmx.useHostIPAddress=true`.
+JMX as a whole is turned on and off with `camel.main.jmxEnabled` (default `true`), see above.
+
+TIP: Most options can also be specified as a JVM system property (`-Dorg.apache.camel.jmx.<option>`), such as `-Dorg.apache.camel.jmx.statisticsLevel=Extended`.
 
 
 === Registering MBeans for specific resources only
@@ -133,11 +125,10 @@ registered for new routes added later on. This feature can be disabled, for
 example, if you are adding and removing temporary routes that do not require
 management.
 
-In *Camel 4.5* onwards, there are additional options to configure whether routes created from route templates or Kamelets
-should be registered as MBeans or not. By default, Kamelets are now disabled with the intention to regard a Kamelet
-as a component, instead of a set of additional routes and processors MBeans that is essentially unnecessary for management
-and monitoring. The option `registerRoutesCreateByKamelet` can be set to `true` to enable MBeans, which is how Camel 4.4 or
-older behaves. On the other hand, routes created from route templates (not Kamelets) are default enabled.
+Routes created from Kamelets are not registered as MBeans by default, since a Kamelet is regarded as a component (a
+black box), and the MBeans of its routes and processors are unnecessary for management and monitoring. Set the option
+`registerRoutesCreateByKamelet` to `true` to register them. Routes created from route templates (not Kamelets) are
+registered by default.
 
 CAUTION: However, be cautious when using the `registerAlways` option in
 conjunction with dynamic EIP patterns, such as the xref:components:eips:recipientList-eip.adoc[Recipient List],
@@ -156,7 +147,7 @@ A `Processor` must implement the `org.apache.camel.Service` to be managed.
 All EIP that are implemented in `Processor` are a `Service`.
 
 Your custom `Processor` can implement `Service` or extend `ServiceSupport`,
-and information that should be exposed in JMX can be marked up with the following annotations from `camel-management` JAR:
+and information that should be exposed in JMX can be marked up with the following annotations from the `camel-management-api` JAR (package `org.apache.camel.api.management`):
 
 - `@ManagedResource` - on class level for general information
 - `@ManagedAttribute` - for JMX attributes
@@ -176,15 +167,7 @@ org.apache.camel:context=camel-1,type=context,name=camel-1
 ----
 
 If you configure a name on the `CamelContext` then that name is part of
-the `ObjectName` as well. For example, if we have:
-
-.Spring XML
-[source,xml]
-----
-<camelContext id="myCamel" ...>
-----
-
-Or in `application.properties`
+the `ObjectName` as well. For example, if we have in `application.properties`:
 
 [source,properties]
 ----
@@ -222,54 +205,51 @@ If there is a naming clash in the `JMXMBeanServer` then Camel
 will automatically fall back and use the `\#counter#` in the pattern to remedy
 this. Thus, the following patterns will then be used: `\#name#-\#counter#`
 
-If you set an explicit naming pattern, then that pattern is always used,
-and the default patterns above are *not* used.
+If you set an explicit naming pattern on the `ManagementNameStrategy`, then that pattern is always used,
+and the default patterns above are *not* used. A pattern without `\#counter#` is a fixed name: Camel does not fall
+back to a counter on a naming clash.
 
 This allows us to have full control, very easily, of the naming for both
 the `CamelContext` id in the Registry and the JMX MBeans in the `JMXMBeanRegistry`.
 
 So if we want to explicitly name both the `CamelContext` and to use fixed
-MBean names that do not change (i.e., without counters), then we can use
-the `managementNamePattern` attribute:
-
-[source,xml]
-----
-<camelContext id="myCamel" managementNamePattern="#name#">
-----
-
-This can also be configured in `application.properties`:
-
-[source,properties]
-----
-camel.main.jmxManagementNamePattern = #name#
-----
-
-Then the MBean names will always be as follows:
-
-[source,text]
-----
-org.apache.camel:context=myCamel,type=context,name=myCamel
-----
-
-In Java, you can configure the `managementNamePattern` as follows:
+MBean names that do not change (i.e., without counters), then we set the pattern in Java:
 
 [source,java]
 ----
 context.getManagementNameStrategy().setNamePattern("#name#");
 ----
 
+Or with the `managementNamePattern` attribute in xref:spring-xml-extensions.adoc[Spring XML]. Then the MBean names will always be as follows:
+
+[source,text]
+----
+org.apache.camel:context=myCamel,type=context,name=myCamel
+----
+
+In `application.properties`, `camel.main.jmxManagementNamePattern` changes the default pattern instead (`\#name#` by
+default), such as:
+
+[source,properties]
+----
+camel.main.jmxManagementNamePattern = #name#-app
+----
+
+As a default pattern, it still falls back to `\#name#-\#counter#` on a naming clash.
+
 == Configuring performance statistics
 
-You can set a level for whether performance statistics are
-enabled or not when Camel starts up. The levels are:
+You can set a level for whether performance statistics are enabled or not when Camel starts up. The levels are:
 
-* `Default` - Camel will enable statistics for both routes and
-processors (fine-grained).
-* `Extended` - As default but with additional statistics gathered during
-runtime such as fine-grained level of usage of endpoints and more.
-* `RoutesOnly` - Camel will only enable statistics for routes (coarse
-grained)
-* `Off` - Camel will not use any statistics.
+[width="100%",cols="1,4",options="header",]
+|===
+|Level |Statistics
+|`Default` |Statistics for the CamelContext, the routes and the processors.
+|`Extended` |As `Default`, and also the processing time percentiles, the endpoint runtime statistics, the usage of the
+endpoints by the producers and consumers, and the exceptions caught by `doCatch`.
+|`RoutesOnly` |Statistics for the CamelContext and the routes only (coarse-grained).
+|`Off` |No statistics.
+|===
 
 [NOTE]
 ====
@@ -289,17 +269,7 @@ Java::
 [source,java]
 ----
 // only enable routes when Camel starts
-context.getManagementStrategy().setStatisticsLevel(ManagementStatisticsLevel.RoutesOnly);
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <jmxAgent id="agent" statisticsLevel="RoutesOnly"/>
- ...
-</camelContext>
+context.getManagementStrategy().getManagementAgent().setStatisticsLevel(ManagementStatisticsLevel.RoutesOnly);
 ----
 
 Application Properties::
@@ -310,14 +280,48 @@ camel.main.jmxManagementStatisticsLevel = RoutesOnly
 ----
 ====
 
+=== Processing time percentiles
+
+With the `Extended` statistics level, the CamelContext, route and processor MBeans also have the percentiles of the
+processing time. They are computed from the processing times of the last 1024 exchanges, in milliseconds:
+
+[width="100%",cols="1,3",options="header",]
+|===
+|Attribute |Description
+|`ProcessingTimeP50` |The 50th percentile (median) of the recent processing times.
+|`ProcessingTimeP95` |The 95th percentile of the recent processing times.
+|`ProcessingTimeP99` |The 99th percentile of the recent processing times.
+|===
+
+At any other statistics level, these attributes are `-1`. The `dumpStatsAsXml` and `dumpStatsAsJSon` operations
+include them as `p50ProcessingTime`, `p95ProcessingTime` and `p99ProcessingTime`, and the route, processor and
+context developer consoles show them too.
+
+[source,properties]
+----
+camel.main.jmxManagementStatisticsLevel = Extended
+----
+
+TIP: The mean processing time hides slow outliers. Watch `ProcessingTimeP95` or `ProcessingTimeP99` to see how slow
+the slowest exchanges are.
+
 === Performance load statistics
 
-It is possible to include load statistics for CamelContext and Route MBeans.
-These statistics are for average load based on the number of in-flight
-exchanges, measured over periods of 1, 5, and 15 minutes. This is similar to
-load statistics on Unix systems.
+When load statistics are enabled, Camel samples the statistics every second in a background thread, and computes:
 
-You can enable load statistics such as from `application.properties`:
+[width="100%",cols="1,1,3",options="header",]
+|===
+|Attribute |MBeans |Description
+|`Load01`, `Load05`, `Load15` |CamelContext, route |The average load, based on the number of inflight exchanges,
+over the last 1, 5 and 15 minutes. This is similar to the load average on Unix systems.
+|`Throughput` |CamelContext, route, processor |The number of exchanges per second. The value is an exponentially
+weighted moving average (EWMA) with a decay of one minute, so it follows the real rate without jumping between zero
+and spikes.
+|===
+
+Load statistics are off by default. Without them, the load attributes are empty and `Throughput` stays at `0.00`.
+They are not gathered when the statistics level is `Off`. You can enable load statistics such as from
+`application.properties`:
 
 [source,properties]
 ----

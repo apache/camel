@@ -19,6 +19,14 @@ xref:components::seda-component.adoc[SEDA], the xref:components:eips:threads-eip
 `parallelProcessing` hand the message to other threads. A caller that waits for the message to complete, such as a
 Split without `parallelProcessing`, still waits when the route hands off the message: see the Threads EIP for details.
 
+The diagram follows one exchange of a route that uses a parallel Split, a xref:components:eips:wireTap-eip.adoc[Wire
+Tap] and the Threads EIP:
+
+image::threading-model-thread-hand-off.svg["The consumer thread runs the route until a parallel split hands the items to the pool of the split; the route goes on in a thread of that pool; the wire tap runs its copy in its own pool; and the threads EIP hands the rest of the route to its pool"]
+
+NOTE: After a Split or a Multicast with `parallelProcessing`, the route goes on in a thread of its pool, not in the
+thread that called it. The reactive executor that runs the steps of a route has no threads of its own.
+
 == Thread pool profiles
 
 By default, when a thread pool is to be created by Camel, then the pool configuration
@@ -58,7 +66,7 @@ profile.
 
 === Configuring default thread pool profile
 
-In Spring XML you can configure thread pool profile with `threadPoolProfile` as shown:
+You can configure the default thread pool profile as shown:
 
 [tabs]
 ====
@@ -70,16 +78,6 @@ Java::
 ThreadPoolProfile profile = camelContext.getExecutorServiceManager().getDefaultThreadPoolProfile();
 profile.setPoolSize(5);
 profile.setMaxPoolSize(10);
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<threadPoolProfile id="defaultThreadPoolProfile"
-    defaultProfile="true"
-    poolSize="5"
-    maxPoolSize="10"/>
 ----
 
 Application Properties::
@@ -98,7 +96,7 @@ camel.threadpool.max-pool-size = 5
 
 Suppose you want to use a custom thread pool profile for a Multicast EIP
 pattern in a Camel route you can do it using the `executorService`
-attribute as shown in Spring XML:
+option as shown:
 
 [tabs]
 ====
@@ -121,26 +119,9 @@ from("direct:start")
   .multicast().aggregationStrategy("myStrategy").executorService("fooProfile").to("xxx");
 ----
 
-Spring XML::
-+
-[source,xml]
-----
-<camelContext>
-
-    <threadPoolProfile id="fooProfile"
-                       poolSize="20" maxPoolSize="50" maxQueueSize="-1"/>
-
-    <route>
-       <multicast aggregationStrategy="myStrategy" executorService="fooProfile">
-          ...
-       </multicast>
-    </route>
-</camelContext>
-----
-
 YAML::
 +
-To create a new profile, then use `camel.threadpool.config[profileId]` syntax as shown below:
+To create a new profile, use the `camel.threadpool.config[profileId]` syntax in `application.properties`:
 +
 [source,properties]
 ----
@@ -177,28 +158,21 @@ Camel route.
 
 == Creating custom thread pools
 
-You can also use the `<threadPool>` tag in Spring XML to create a
-Java thread pool (`ExecutorService`). Notice that any options you
+You can also create a Java thread pool (`ExecutorService`), with the `ThreadPoolBuilder` in Java or the
+`<threadPool>` tag in Spring XML. Notice that any options you
 do not explicit define, will have Camel to use the default thread pool
 profile as fallback. For example if you omit setting the `maxQueueSize`
 then Camel will fallback and use the value from the default thread pool
 profiles, which by default is `1000`.
 
-Spring XML::
-+
-[source,xml]
+[source,java]
 ----
-<camelContext>
+ExecutorService myPool = new ThreadPoolBuilder(context).poolSize(20).maxPoolSize(50).build("myPool");
 
-    <threadPool id="myPool" threadName="myPool" poolSize="20" maxPoolSize="50"/>
-
-    <route>
-       <from uri="direct:start"/>
-       <multicast aggregationStrategy="myStrategy" executorService="myPool">
-          ...
-       </multicast>
-    </route>
-</camelContext>
+from("direct:start")
+    .multicast(myStrategy).executorService(myPool)
+        ...
+    .end();
 ----
 
 == What is the difference between thread-pool and thread-pool-profile?
@@ -234,27 +208,12 @@ In the pattern you can use the following placeholders
 
 Java::
 +
-In Javayou set the pattern on the `ExecutorServiceMananger` as shown:
+In Java you set the pattern on the `ExecutorServiceManager` as shown:
 +
 [source,java]
 ----
 CamelContext camel = ...
 camel.getExecutorServiceManager().setThreadNamePattern("Riding the thread #counter#")
-----
-
-Spring XML::
-+
-In Spring XML the pattern can be set with `threadNamePattern` attribute as shown:
-+
-[source,xml]
-----
-<camelContext threadNamePattern="Riding the thread #counter#">
-  <route>
-    <from uri="seda:start"/>
-    <to uri="log:result"/>
-    <to uri="mock:result"/>
-  </route>
-</camelContext>
 ----
 
 Application Properties::
@@ -352,11 +311,11 @@ the same policies apply when the concurrency semaphore has no available permits 
 [[virtual-threads]]
 == Virtual Threads
 
-Starting from Java 21, the default `ThreadPoolFactory` can build `ExecutorService` and `ScheduledExecutorService` that
+The default `ThreadPoolFactory` can build `ExecutorService` and `ScheduledExecutorService` that
 use https://openjdk.org/jeps/444[virtual threads] instead of platform threads.
 
-To enable virtual threads, set the System property `camel.threads.virtual.enabled` to `true` and run Camel using
-Java 21 or above.
+To enable virtual threads, set `camel.main.virtualThreadsEnabled = true` in `application.properties`, or the JVM
+system property `-Dcamel.threads.virtual.enabled=true`.
 
 Be aware that even if it is enabled, there are some use cases where platform threads are still used, for example, if the
 thread factory is configured to create non-daemon threads since virtual threads can only be daemons, or when the
