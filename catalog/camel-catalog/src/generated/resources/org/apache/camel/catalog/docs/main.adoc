@@ -738,8 +738,8 @@ The camel.mdc supports 3 options, which are listed below.
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
 | Name | Description | Default | Type
-| `camel.mdc.customExchangeHeaders` | The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain * as a wildcard, and * alone adds all headers. |  | String
-| `camel.mdc.customExchangeProperties` | The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may contain * as a wildcard, and * alone adds all properties. |  | String
+| `camel.mdc.customExchangeHeaders` | The message headers to also put in the MDC, with the header name as key, separated by commas. A name may contain * as a wildcard for any characters, and then matches the whole header name: foo* matches the names that start with foo, and *foo* the names that contain foo. * alone adds all headers. |  | String
+| `camel.mdc.customExchangeProperties` | The exchange properties to also put in the MDC, with the property name as key, separated by commas. A name may contain * as a wildcard for any characters, and then matches the whole property name: foo* matches the names that start with foo, and *foo* the names that contain foo. * alone adds all properties. |  | String
 | `camel.mdc.enabled` | Whether to enable the MDC service of camel-mdc, which puts the exchange id, message id, route id, CamelContext name, thread name, correlation id and breadcrumb id in the logging MDC (Mapped Diagnostic Context) while an exchange is routed. Setting any other camel.mdc option also enables it, unless this option is false. | false | boolean
 |===
 

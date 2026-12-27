@@ -3923,6 +3923,17 @@ supervising route controller, it waits until the supervised routes are started. 
 supervised routes started after an initial delay and supervised routes that start on a retry still register later,
 and the client is told with a `list_changed` notification.
 
+=== camel-mdc - a wildcard name in customExchangeHeaders and customExchangeProperties matches the whole name
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A name with the `+*+` wildcard in `camel.mdc.customExchangeHeaders` and `camel.mdc.customExchangeProperties` now
+matches the whole header or property name. Before, it matched every name that contained its parts in the same order,
+anywhere in the name. Now `+foo*+` matches the names that start with `foo` (no longer `xfoo`), `+*_ID+` the names that
+end with `_ID` (`MY_ID`, no longer `MY_ID_X`), and `+a*b+` the names that start with `a` and end with `b`. A name
+without a wildcard still matches only the header or property with that name, and `+*+` alone still adds all of them.
+To keep the old behavior, put a wildcard at both ends of the name: `+*foo*+` matches every name that contains `foo`.
+
 === camel-metrics - a counter header wins over both counter options
 
 [.upgrade-impact-behavior]#Behavior change#
