@@ -27,6 +27,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The vertx-http:hostname[:port][/resourceUri] URI; the tables of component and endpoint options and headers",summary-hash=837b92a8]
 == URI format
 
 ----
@@ -40,6 +41,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Send a request to vertx-http:https://camel.apache.org; override the URI with Exchange.HTTP_URI and Exchange.HTTP_PATH; Java, XML, YAML",summary-hash=f5a27aa7]
 == Usage
 
 The following example shows how to send a request to an HTTP endpoint.
@@ -79,12 +81,14 @@ YAML::
 ----
 ====
 
+[summary="Query parameters set on the endpoint URI or in the Exchange.HTTP_QUERY header",summary-hash=1ef7b24a]
 === URI Parameters
 
 The `vertx-http` producer supports URI parameters to be sent to the HTTP
 server. The URI parameters can either be set directly on the endpoint
 URI, or as a header with the key `Exchange.HTTP_QUERY` on the message.
 
+[summary="okStatusCodeRange (200-299) is success; 3xx and 4xx/5xx throw HttpOperationFailedException; Web Client follows redirects by default",summary-hash=cd524a2e]
 === Response code
 
 Camel will handle, according to the HTTP response code:
@@ -98,6 +102,7 @@ response of the redirect target. See _Redirects_ below.
 * Response code is 400+, Camel regards it as an external server failure
 and will throw a `HttpOperationFailedException` with the information.
 
+[summary="basicAuthUsername, basicAuthPassword, bearerToken sent preemptively, only to the scheme, host and port of the endpoint; CamelHttpUri, toD",summary-hash=39dd30c4]
 === Authentication
 
 The `basicAuthUsername` and `basicAuthPassword` options send an HTTP Basic `Authorization` header, and the
@@ -114,6 +119,7 @@ To call another host with a login, put its URL in the endpoint URI, for example 
 credentials on that endpoint. Credentials set on the vertx-http component apply to every vertx-http endpoint,
 including the endpoints that `toD` creates, so set them on the endpoint when only some hosts should get them.
 
+[summary="Redirects followed with message headers, Authorization and Cookie dropped cross-origin; followRedirects=false in WebClientOptions to handle them",summary-hash=f23d9d71]
 === Redirects
 
 The Vert.x Web Client follows redirects by default. The request is re-sent to the redirect target with the headers of
@@ -121,12 +127,14 @@ the message; Vert.x removes the `Authorization`, `Proxy-Authorization` and `Cook
 different origin. To handle redirects yourself, set `followRedirects` to `false` on the `WebClientOptions` given with
 the `webClientOptions` option: a redirection response then throws a `HttpOperationFailedException`, as described above.
 
+[summary="throwExceptionOnFailure=false stops HttpOperationFailedException for failed codes, to get any response from the server",summary-hash=06d3ea73]
 === throwExceptionOnFailure
 
 The option, `throwExceptionOnFailure`, can be set to `false` to prevent
 the `HttpOperationFailedException` from being thrown for failed response
 codes. This allows you to get any response from the remote server.
 
+[summary="HttpOperationFailedException holds the status code, status line, redirect location and response body as String",summary-hash=a3ee90f4]
 === Exceptions
 
 `HttpOperationFailedException` exception contains the following information:
@@ -137,6 +145,7 @@ codes. This allows you to get any response from the remote server.
 * Response body as a `java.lang.String`, if server provided a body as
 response
 
+[summary="Method choice order: httpMethod option, Exchange.HTTP_METHOD header, GET with a query string, POST with a body, else GET",summary-hash=021c1cce]
 === HTTP method
 
 The following algorithm determines the HTTP method to be used: +
@@ -147,6 +156,7 @@ The following algorithm determines the HTTP method to be used: +
 5. `POST` if there is data to send (body is not `null`). +
 6. `GET` otherwise.
 
+[summary="Body types sent: File, Path or file component files (multipartUpload), String, Reader, Vert.x Buffer, MultiMap, MultipartForm, ReadStream, byte[]",summary-hash=27c31bd4]
 === Request body
 
 The producer sends the message body as the request body:
@@ -157,6 +167,7 @@ as the content of the file (or as a multipart upload with the `multipartUpload` 
 * a Vert.x `Buffer`, `MultiMap` (a form), `MultipartForm` or `ReadStream` is sent as is;
 * another body must convert to a Vert.x `Buffer`, such as a `byte[]` or an `InputStream`.
 
+[summary="Form parameters as an application/x-www-form-urlencoded String body (URL decoded and re-encoded, repeated names), or a Vert.x MultiMap body",summary-hash=afb424d4]
 === HTTP form parameters
 
 You can send HTTP form parameters in one of two ways.
@@ -168,10 +179,12 @@ URL decoded (such as `a%26b` for `a&b`) and encoded again when sent, and a repea
 2. Set the message body as a https://vertx.io/docs/apidocs/io/vertx/core/MultiMap.html[MultiMap] which allows you to
 configure form parameter names and values.
 
+[summary="Upload text or binary files with a Vert.x MultipartForm as the message body",summary-hash=677b4bfd]
 === Multipart form data
 
 You can upload text or binary files by setting the message body as a https://vertx.io/docs/apidocs/io/vertx/ext/web/multipart/MultipartForm.html[MultipartForm].
 
+[summary="maxPoolSize (5 per host by default), maxWaitQueueSize, maxPoolLifetime endpoint options, applied also with webClientOptions",summary-hash=6c923be1]
 === Connection pool
 
 Vert.x 5 uses a default maximum of 5 HTTP/1.x connections per host. The `vertx-http` producer provides endpoint
@@ -189,6 +202,7 @@ from("direct:start")
     .to("vertx-http:http://localhost:8080?maxPoolSize=100");
 ----
 
+[summary="Bind a WebClientOptions (setMaxRedirects, setIdleTimeout, setConnectTimeout) in the registry and use webClientOptions=#clientOptions; Java, XML, YAML",summary-hash=a7430855]
 === Customizing Vert.x Web Client options
 
 When finer control of the Vert.x Web Client configuration is required, you can bind a custom https://vertx.io/docs/apidocs/io/vertx/ext/web/client/WebClientOptions.html[WebClientOptions]
@@ -241,6 +255,7 @@ YAML::
 ----
 ====
 
+[summary="sslContextParameters or WebClientOptions; https always TLS, JVM trust store by default, http never (WARN); ciphers, protocols, named groups",summary-hash=dcb5a922]
 === SSL
 
 The Vert.x HTTP component supports SSL/TLS configuration through the xref:manual::camel-configuration-utilities.adoc[Camel JSSE Configuration Utility].
@@ -257,6 +272,7 @@ Vert.x creates its own TLS engine from the `sslContextParameters`: the key and t
 protocols and the named groups (including the post-quantum preference of `SSLContextParameters`) are applied. Vert.x has
 no setting for the signature schemes, which are not applied, and a `WARN` is logged when they are configured.
 
+[summary="sessionManagement enables an in-memory cookie store; cookieStore option for a custom CookieStore",summary-hash=ab3ccb22]
 === Session Management
 
 Session management can be enabled via the `sessionManagement` URI option. When enabled, an in-memory cookie store is used to track cookies.
