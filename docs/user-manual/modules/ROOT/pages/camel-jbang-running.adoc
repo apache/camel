@@ -347,7 +347,7 @@ HTTP Management endpoints summary
 See xref:camel-jbang-managing.adoc#_health_checks[Health checks] and
 xref:camel-jbang-managing.adoc#_developer_console[Developer Console] for what these endpoints show.
 
-[summary="--open-api serves an OpenAPI spec, each operation calls direct with its operationId, request validation, path parameters as headers, --openapi-ui",summary-hash=c85e77b3]
+[summary="--open-api serves an OpenAPI spec, each operation calls direct with its operationId, request validation, path parameters as headers, --openapi-ui",summary-hash=6031d3b8]
 == Contract-first REST from an OpenAPI specification
 
 With `--open-api`, `camel run` serves the REST API of an OpenAPI specification (JSON or YAML) without any REST DSL
@@ -426,9 +426,11 @@ change that, and for the other options. Add `--openapi-ui` for the Swagger UI at
 
 `camel export --open-api=greetings-api.yaml` does the same in the exported project: it adds the Rest DSL as the
 route file `camel/generated-openapi.yaml`, and copies the specification to the resources of the project, where the
-Rest DSL loads it from. `camel run` supports `--open-api` with the default in-process runtime only. To run with
-`--runtime`, put the specification in a route file instead, as the built-in example `openapi-server` does
-(`camel run --example=openapi-server`), or as `camel init my-api.rest-dsl.yaml` writes it:
+Rest DSL loads it from. A run with `--runtime=main`, `spring-boot` or `quarkus` exports the project the same way, so
+`--open-api` works with every runtime.
+
+Instead of `--open-api`, the specification can also be in a route file, as the built-in example `openapi-server` has
+it (`camel run --example=openapi-server`), or as `camel init my-api.rest-dsl.yaml` writes it:
 
 [source,yaml]
 ----
@@ -801,7 +803,7 @@ mapping, with an optional Maven Central search for the rest.
 A library that is missing from the mapping can be added in `known-third-party-libraries.properties` of
 `camel-kamelet-main` in the Camel source; the file explains the format.
 
-[summary="In-process jbang runtime vs --runtime=main, spring-boot or quarkus in a separate JVM via export and Maven; passed options, log files and limitations",summary-hash=72ee468c]
+[summary="In-process jbang runtime vs --runtime=main, spring-boot or quarkus in a separate JVM via export and Maven; passed options, log files and limitations",summary-hash=16b3a493]
 == Runtimes
 
 By default `camel run` runs the integration in-process, inside the JVM of the Camel CLI itself.
@@ -842,9 +844,7 @@ Limitations compared to the `jbang` runtime:
   the Maven wrapper and plugins).
 - New components cannot be auto-detected while running (stop and run again to update dependencies).
 - The deprecated `--health` and `--metrics` options are not supported in a separate JVM; use `--observe` instead.
-- Options that only work in-process are not supported: `--background`, `--code`, `--open-api`,
-  `--empty` and `--mcp-stdio`. For contract-first REST, see
-  <<_contract_first_rest_from_an_openapi_specification,Contract-first REST>>.
+- Options that only work in-process are not supported: `--background`, `--code`, `--empty` and `--mcp-stdio`.
 - `--chaos` (and `--chaos=<scenario file>`, `--chaos-report`) adds `camel-chaos`; with Spring Boot and Quarkus it is
   switched on with `-Dcamel.chaos.enabled=true` unless the profile is `prod`. With Quarkus it needs a Camel Quarkus
   release on Camel 4.24 or newer.

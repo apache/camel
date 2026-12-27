@@ -71,10 +71,9 @@ final class CamelMainRunner {
             return startExistingProject();
         }
 
+        // --open-api works as with export: the export puts the Rest DSL and the specification in the project (CAMEL-28920)
         String unsupported = null;
-        if (request.openapi != null) {
-            unsupported = "--open-api";
-        } else if (request.mcpStdio) {
+        if (request.mcpStdio) {
             unsupported = "--mcp-stdio";
         } else if (request.empty) {
             unsupported = "--empty";

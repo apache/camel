@@ -37,6 +37,7 @@ import org.apache.camel.dsl.jbang.run.common.ChildProcess;
 import org.apache.camel.dsl.jbang.run.common.LogFileReader;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;
 import org.apache.camel.dsl.jbang.run.common.Printer;
+import org.apache.camel.dsl.jbang.run.common.QuarkusPlatform;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.export.ExportRequest;
 import org.apache.camel.util.StringHelper;
@@ -416,6 +417,11 @@ final class MavenRunSupport {
                 eq.name = "jbang-run-dummy";
             }
             eq.gav = "org.example.project:" + eq.name + ":1.0-SNAPSHOT";
+        }
+        if (eq.quarkusPlatform == null) {
+            // a run that is not given one has none (it comes from the application properties), and the silent run of
+            // the export falls back on the one of the export
+            eq.quarkusPlatform = new QuarkusPlatform();
         }
         eq.dependencies = new ArrayList<>(request.dependencies);
         eq.dependencies.add("camel:cli-connector");
