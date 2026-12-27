@@ -93,6 +93,18 @@ public class MllpSocketBufferWriteTest extends SocketBufferTestSupport {
      *
      */
     @Test
+    public void testWriteBytesWithOffset() {
+        byte[] sourceBytes = new byte[] { 'X', 'X', MllpProtocolConstants.START_OF_BLOCK, 'A', 'B', 'C',
+                MllpProtocolConstants.END_OF_BLOCK, MllpProtocolConstants.END_OF_DATA, 'Y', 'Y' };
+
+        instance.write(sourceBytes, 2, 6);
+
+        assertEquals(6, instance.size());
+        assertEquals(0, instance.startOfBlockIndex);
+        assertEquals(4, instance.endOfBlockIndex);
+    }
+
+    @Test
     public void testWriteBytesWithEmptyArray() {
         instance.write(new byte[0]);
 
