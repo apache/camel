@@ -115,8 +115,8 @@ public interface SpringAiImageEndpointBuilderFactory {
         }
         /**
          * The name of the model of the provider that generates the images, such
-         * as dall-e-3. When not set, the model of the default options of the
-         * ImageModel is used.
+         * as gpt-image-2.6-flare for OpenAI. When not set, the model of the
+         * default options of the ImageModel is used.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -181,9 +181,9 @@ public interface SpringAiImageEndpointBuilderFactory {
             return this;
         }
         /**
-         * The style of the generated image, such as vivid or natural for the
-         * OpenAI dall-e-3 model. The accepted values depend on the provider and
-         * the model.
+         * The style of the generated image, such as vivid or natural. The
+         * accepted values depend on the provider and the model. The OpenAI GPT
+         * image models do not support it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

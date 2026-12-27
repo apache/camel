@@ -795,7 +795,7 @@ Java::
 ----
 from("direct:product-image")
     .setBody(simple("Studio photo of ${header.productName} on a white background"))
-    .to("openai:image-generation?imageModel=gpt-image-1&imageSize=1024x1024")
+    .to("openai:image-generation?imageModel=gpt-image-2.6-flare&imageSize=1024x1024")
     .to("file:target/images?fileName=${header.productName}.png");
 ----
 
@@ -805,7 +805,7 @@ XML::
 ----
 <route>
   <from uri="direct:product-image"/>
-  <to uri="openai:image-generation?imageModel=gpt-image-1&amp;imageSize=1024x1024"/>
+  <to uri="openai:image-generation?imageModel=gpt-image-2.6-flare&amp;imageSize=1024x1024"/>
   <to uri="file:target/images?fileName=${header.productName}.png"/>
 </route>
 ----
@@ -821,7 +821,7 @@ YAML::
         - to:
             uri: openai:image-generation
             parameters:
-              imageModel: gpt-image-1
+              imageModel: gpt-image-2.6-flare
               imageSize: 1024x1024
         - to:
             uri: file:target/images?fileName=${header.productName}.png
@@ -836,7 +836,7 @@ The prompt can also come from the `imagePrompt` endpoint option or the `CamelOpe
 |===
 | Parameter | Type | Description
 
-| `imageModel` | String | The model to use (e.g., `gpt-image-1`, `gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-2`). Required. The DALL-E models are no longer offered by OpenAI, but remain valid values for compatible providers.
+| `imageModel` | String | The model to use (e.g., `gpt-image-2.6-flare` for quick iterations, `gpt-image-2.6-sunburst` for fine detail). Required. The DALL-E models and the earlier GPT image models are shut down or deprecated by OpenAI, but remain valid values for compatible providers.
 | `imagePrompt` | String | The prompt, when it does not come from the message body.
 | `imageSize` | String | Image size such as `1024x1024`, `1536x1024`, `1024x1536` or `auto`. The accepted values depend on the model.
 | `imageQuality` | String | `auto`, `high`, `medium`, `low` for the GPT image models; `hd` and `standard` are DALL-E values kept for compatible providers.
@@ -862,7 +862,7 @@ The `image-edit` operation edits an existing image using OpenAI's `POST /v1/imag
 ----
 from("aws2-s3:marketing-assets")
     .setHeader(OpenAIConstants.IMAGE_PROMPT, constant("Add a red SALE banner in the top-right corner"))
-    .to("openai:image-edit?imageModel=gpt-image-1")
+    .to("openai:image-edit?imageModel=gpt-image-2.6-sunburst")
     .to("aws2-s3:marketing-assets-processed");
 ----
 
@@ -875,7 +875,7 @@ An optional mask can be supplied through the `CamelOpenAIImageMask` header, usin
 from("direct:edit")
     .setHeader(OpenAIConstants.IMAGE_MASK, constant(maskBytes))
     .setHeader(OpenAIConstants.IMAGE_PROMPT, constant("Replace the masked area with a blue sky"))
-    .to("openai:image-edit?imageModel=gpt-image-1&imageInputFidelity=high");
+    .to("openai:image-edit?imageModel=gpt-image-2.6-sunburst");
 ----
 
 The image-edit operation accepts the same parameters as image-generation, except for `imageStyle` and `imageModeration`, and adds one of its own:
@@ -884,7 +884,7 @@ The image-edit operation accepts the same parameters as image-generation, except
 |===
 | Parameter | Type | Description
 
-| `imageInputFidelity` | String | `high` or `low`, controlling how closely the edit preserves the style and features of the input image. Supported by `gpt-image-1` and `gpt-image-1.5`.
+| `imageInputFidelity` | String | `high` or `low`, controlling how closely the edit preserves the style and features of the input image. A legacy option that OpenAI says to omit for `gpt-image-2` and later models, so only useful with compatible providers.
 |===
 
 === Image Input Handling

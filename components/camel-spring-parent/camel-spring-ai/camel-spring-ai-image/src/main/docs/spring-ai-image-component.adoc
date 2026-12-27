@@ -15,7 +15,7 @@
 *{component-header}*
 
 The Spring AI Image component generates images from text prompts using any image model
-supported by https://docs.spring.io/spring-ai/reference/[Spring AI], including OpenAI DALL-E,
+supported by https://docs.spring.io/spring-ai/reference/[Spring AI], including the OpenAI GPT image models,
 Stability AI, and local models via Ollama.
 
 Maven users will need to add the following dependency to their `pom.xml`:
@@ -89,10 +89,8 @@ Headers override endpoint configuration at runtime.
 ----
 from("direct:generate")
     .to("spring-ai-image:gen?imageModel=#imageModel"
-        + "&model=dall-e-3"
-        + "&width=512&height=512"
-        + "&responseFormat=b64_json"
-        + "&style=vivid");
+        + "&model=gpt-image-2.6-flare"
+        + "&width=1024&height=1024");
 ----
 
 ==== Via Headers
@@ -102,10 +100,9 @@ from("direct:generate")
 ----
 Exchange exchange = template.request("direct:generate", e -> {
     e.getIn().setBody("A red apple on a white table");
-    e.getIn().setHeader(SpringAiImageHeaders.WIDTH, 256);
-    e.getIn().setHeader(SpringAiImageHeaders.HEIGHT, 256);
-    e.getIn().setHeader(SpringAiImageHeaders.MODEL, "dall-e-3");
-    e.getIn().setHeader(SpringAiImageHeaders.RESPONSE_FORMAT, "b64_json");
+    e.getIn().setHeader(SpringAiImageHeaders.WIDTH, 1536);
+    e.getIn().setHeader(SpringAiImageHeaders.HEIGHT, 1024);
+    e.getIn().setHeader(SpringAiImageHeaders.MODEL, "gpt-image-2.6-sunburst");
 });
 ----
 

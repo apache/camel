@@ -927,8 +927,9 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * How closely the edit must match the style and features of the input
-         * image. Only supported by the image-edit operation on gpt-image-1 and
-         * gpt-image-1.5.
+         * image. Only used by the image-edit operation. A legacy option that
+         * OpenAI says to omit for gpt-image-2 and later models, so only useful
+         * with OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -942,12 +943,13 @@ public interface OpenAIEndpointBuilderFactory {
             return this;
         }
         /**
-         * The model to use for image generation or editing (e.g., gpt-image-1,
-         * gpt-image-1-mini, gpt-image-1.5, gpt-image-2). Required for the
-         * image-generation and image-edit operations, because the model
-         * determines which of the other image options are accepted. The DALL-E
-         * models are no longer offered by OpenAI, but remain valid values for
-         * OpenAI-compatible providers.
+         * The model to use for image generation or editing (e.g.,
+         * gpt-image-2.6-flare for quick iterations, gpt-image-2.6-sunburst for
+         * fine detail). Required for the image-generation and image-edit
+         * operations, because the model determines which of the other image
+         * options are accepted. The DALL-E models and the earlier GPT image
+         * models are shut down or deprecated by OpenAI, but remain valid
+         * values for OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3749,8 +3751,9 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * How closely the edit must match the style and features of the input
-         * image. Only supported by the image-edit operation on gpt-image-1 and
-         * gpt-image-1.5.
+         * image. Only used by the image-edit operation. A legacy option that
+         * OpenAI says to omit for gpt-image-2 and later models, so only useful
+         * with OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3764,12 +3767,13 @@ public interface OpenAIEndpointBuilderFactory {
             return this;
         }
         /**
-         * The model to use for image generation or editing (e.g., gpt-image-1,
-         * gpt-image-1-mini, gpt-image-1.5, gpt-image-2). Required for the
-         * image-generation and image-edit operations, because the model
-         * determines which of the other image options are accepted. The DALL-E
-         * models are no longer offered by OpenAI, but remain valid values for
-         * OpenAI-compatible providers.
+         * The model to use for image generation or editing (e.g.,
+         * gpt-image-2.6-flare for quick iterations, gpt-image-2.6-sunburst for
+         * fine detail). Required for the image-generation and image-edit
+         * operations, because the model determines which of the other image
+         * options are accepted. The DALL-E models and the earlier GPT image
+         * models are shut down or deprecated by OpenAI, but remain valid
+         * values for OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6420,8 +6424,9 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * How closely the edit must match the style and features of the input
-         * image. Only supported by the image-edit operation on gpt-image-1 and
-         * gpt-image-1.5.
+         * image. Only used by the image-edit operation. A legacy option that
+         * OpenAI says to omit for gpt-image-2 and later models, so only useful
+         * with OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6435,12 +6440,13 @@ public interface OpenAIEndpointBuilderFactory {
             return this;
         }
         /**
-         * The model to use for image generation or editing (e.g., gpt-image-1,
-         * gpt-image-1-mini, gpt-image-1.5, gpt-image-2). Required for the
-         * image-generation and image-edit operations, because the model
-         * determines which of the other image options are accepted. The DALL-E
-         * models are no longer offered by OpenAI, but remain valid values for
-         * OpenAI-compatible providers.
+         * The model to use for image generation or editing (e.g.,
+         * gpt-image-2.6-flare for quick iterations, gpt-image-2.6-sunburst for
+         * fine detail). Required for the image-generation and image-edit
+         * operations, because the model determines which of the other image
+         * options are accepted. The DALL-E models and the earlier GPT image
+         * models are shut down or deprecated by OpenAI, but remain valid
+         * values for OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -9568,8 +9574,8 @@ public interface OpenAIEndpointBuilderFactory {
             return "CamelOpenAISpeechInstructions";
         }
         /**
-         * The model of image-generation and image-edit, such as gpt-image-1, in
-         * place of the imageModel option.
+         * The model of image-generation and image-edit, such as
+         * gpt-image-2.6-flare, in place of the imageModel option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -9718,8 +9724,9 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * How closely the edit must match the style and features of the input
-         * image (high or low), in place of the imageInputFidelity option. Only
-         * supported by image-edit on gpt-image-1 and gpt-image-1.5.
+         * image (high or low), in place of the imageInputFidelity option. A
+         * legacy option that OpenAI says to omit for gpt-image-2 and later
+         * models.
          * 
          * The option is a: {@code String} type.
          * 
