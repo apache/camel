@@ -272,6 +272,19 @@ generated id, and still applied to routes with `+routeConfigurationId="*"+` or a
 `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)`
 returns the first global route configuration.
 
+=== camel-core - graceful shutdown lists the inflight exchanges when the timeout occurs, and counts each exchange once
+
+[.upgrade-impact-behavior]#Behavior change#
+
+While a graceful shutdown waits for the inflight exchanges, Camel logged the full list of the inflight exchanges at
+INFO level every second (with `shutdownLogInflightExchangesOnTimeout`, which is on by default). Now the list is logged
+at INFO level once, when the timeout occurs, as the option says, and at DEBUG level while Camel waits. The line that
+Camel logs every second while it waits now also says where the exchanges are (`Waiting at: ...`), when browsing of the
+inflight repository is enabled.
+
+The total in that line counted an exchange once for each of the routes it is in, such as an exchange of a route that
+calls another route with `direct`. Now it counts each exchange once; the count per route is unchanged.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 [.upgrade-impact-behavior]#Behavior change#

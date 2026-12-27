@@ -231,7 +231,7 @@ public class DefaultShutdownStrategy extends ServiceSupport implements ShutdownS
         try {
             task = new ShutdownTask(
                     context, routesOrdered, timeout, timeUnit, suspendOnly,
-                    abortAfterTimeout, shutdownTimeoutOccurred, isLogInflightExchangesOnTimeout());
+                    abortAfterTimeout, shutdownTimeoutOccurred);
             future = getExecutorService().submit(task);
             currentShutdownTaskFuture.set(future);
             future.get(timeout, timeUnit);
@@ -640,14 +640,12 @@ public class DefaultShutdownStrategy extends ServiceSupport implements ShutdownS
         private final long timeout;
         private final TimeUnit timeUnit;
         private final AtomicBoolean timeoutOccurred;
-        private final boolean logInflightExchangesOnTimeout;
         // the suspend or stop of a consumer that this task runs, so the thread that waits for this task can name the
         // consumer when the timeout elapses
         private volatile ConsumerInProgress consumerInProgress;
 
         ShutdownTask(CamelContext context, List<RouteStartupOrder> routes, long timeout, TimeUnit timeUnit,
-                     boolean suspendOnly, boolean abortAfterTimeout, AtomicBoolean timeoutOccurred,
-                     boolean logInflightExchangesOnTimeout) {
+                     boolean suspendOnly, boolean abortAfterTimeout, AtomicBoolean timeoutOccurred) {
             this.context = context;
             this.routes = routes;
             this.suspendOnly = suspendOnly;
@@ -655,7 +653,6 @@ public class DefaultShutdownStrategy extends ServiceSupport implements ShutdownS
             this.timeout = timeout;
             this.timeUnit = timeUnit;
             this.timeoutOccurred = timeoutOccurred;
-            this.logInflightExchangesOnTimeout = logInflightExchangesOnTimeout;
         }
 
         private void suspendConsumer(String routeId, Consumer consumer) {
@@ -770,21 +767,26 @@ public class DefaultShutdownStrategy extends ServiceSupport implements ShutdownS
             long loopDelaySeconds = 1;
             long loopCount = 0;
             while (!done && !timeoutOccurred.get()) {
-                long size = 0;
+                long inflightSum = 0;
+                long pendingSum = 0;
                 // number of inflights per route
                 final Map<String, Integer> routeInflight = new LinkedHashMap<>();
 
                 for (RouteStartupOrder order : routes) {
-                    long sum = (long) context.getInflightRepository().size(order.getRoute().getId())
-                               + getPendingInflightExchanges(order, suspendOnly);
-                    int inflight = (int) Math.min(Integer.MAX_VALUE, sum);
+                    int routeInflights = context.getInflightRepository().size(order.getRoute().getId());
+                    int routePending = getPendingInflightExchanges(order, suspendOnly);
+                    int inflight = (int) Math.min(Integer.MAX_VALUE, (long) routeInflights + routePending);
                     if (inflight > 0) {
                         String routeId = order.getRoute().getId();
                         routeInflight.put(routeId, inflight);
-                        size += inflight;
+                        inflightSum += routeInflights;
+                        pendingSum += routePending;
                         LOG.trace("{} inflight and pending exchanges for route: {}", inflight, routeId);
                     }
                 }
+                // an exchange that is in several routes (one route calls another) is counted in each of them, so
+                // the total of the inflight exchanges is at most the number of exchanges inflight in Camel
+                long size = Math.min(inflightSum, context.getInflightRepository().size()) + pendingSum;
                 if (size > 0) {
                     try {
                         // build a message with inflight per route
@@ -799,15 +801,14 @@ public class DefaultShutdownStrategy extends ServiceSupport implements ShutdownS
                                      + (TimeUnit.SECONDS.convert(timeout, timeUnit) - (loopCount++ * loopDelaySeconds))
                                      + " seconds.";
                         msg += inflightsBuilder.toString();
-                        if (!logInflightExchangesOnTimeout) {
-                            // the verbose listing is off (as in the dev profile), so say in this line where they wait
-                            msg += waitingAt(context, routes);
-                        }
+                        // the verbose listing is logged at INFO only when the timeout occurs, so say in this line
+                        // where they wait
+                        msg += waitingAt(context, routes);
 
                         LOG.info(msg);
 
-                        // log verbose if DEBUG logging is enabled
-                        logInflightExchanges(context, routes, logInflightExchangesOnTimeout);
+                        // the verbose listing while waiting is at DEBUG level (at INFO when the timeout occurs)
+                        logInflightExchanges(context, routes, false);
 
                         TimeSource.sleep(loopDelaySeconds * 1000);
                     } catch (InterruptedException e) {

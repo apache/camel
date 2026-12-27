@@ -42,7 +42,7 @@ which means all its internal state, cache, etc is cleared; and the
 routes is being stopped in a graceful manner to ensure messages are given
 time to complete.
 
-Shutdown is the last phase when Camel is shutting down. After shutdown then Camel cannot be started again.
+Shutdown is the last phase when Camel is shutting down. Starting Camel again after shutdown is not supported.
 The shutdown happens automatic when a JVM is terminating, such as Spring Boot applications that has been signalled to terminate.
 
 IMPORTANT: If you start a `CamelContext` after a stop, then its
