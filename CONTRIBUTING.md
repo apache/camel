@@ -1,3 +1,3 @@
 ## Contributing to Apache Camel
 
-Please look at the [contributing guide](./docs/main/modules/contributing/pages/index.adoc).
+Please look at the [contributing guide](./docs/user-manual/modules/ROOT/pages/contributing.adoc).

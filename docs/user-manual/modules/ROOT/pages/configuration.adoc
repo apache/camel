@@ -1,0 +1,78 @@
+= Configuration
+:description: How to configure a Camel application: application.properties, component options, property placeholders, profiles, secrets and beans.
+
+Keep what differs between environments, such as host names, credentials and sizes, out of the routes. Camel reads it
+from the configuration of the application, in the same way on Camel Main, Spring Boot and Quarkus.
+
+[summary="Table: camel.main, camel.component, camel.dataformat, camel.language and camel.beans options, endpoint URIs, placeholders; an example",summary-hash=dbc29cfb]
+== What you can configure
+
+[cols="2,3,3",options="header"]
+|===
+| What | How | See
+
+| Camel itself
+| `+camel.main.*+` options
+| xref:components:others:main.adoc[Camel Main] for the options, and
+xref:camelcontext-autoconfigure.adoc[CamelContext Auto Configuration] for how they are applied
+
+| All endpoints of a component
+| `+camel.component.<name>.*+` options
+| The _Component Options_ of each xref:components::index.adoc[component]
+
+| A data format or a language
+| `+camel.dataformat.<name>.*+` and `+camel.language.<name>.*+` options
+| xref:components:dataformats:index.adoc[Data Formats] and xref:components:languages:index.adoc[Languages]
+
+| One endpoint
+| The options in its URI, or the parameters in YAML
+| xref:uris.adoc[URIs]
+
+| A value used in the routes
+| A placeholder, such as `+{{orderTopic}}+`
+| xref:using-propertyplaceholder.adoc[Property placeholders]
+
+| Beans that components need, such as a `DataSource`
+| `+camel.beans.*+` options, or the beans of the runtime
+| xref:property-binding.adoc[Property Binding] and xref:camel-jbang-beans.adoc[Java Beans]
+|===
+
+For example, in `application.properties`:
+
+[source,properties]
+----
+camel.main.name = orders
+camel.component.kafka.brokers = {{env:KAFKA_BROKERS:localhost:9092}}
+orderTopic = orders-in
+----
+
+A route then uses the topic without knowing its name:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka
+      parameters:
+        topic: "{{orderTopic}}"
+      steps:
+        - log:
+            message: "${body}"
+----
+
+[summary="Profiles with application-<profile>.properties, environment variables and system properties, placeholder functions",summary-hash=a3b5eecf]
+== Settings per environment
+
+* A xref:profiles.adoc[profile] (`dev`, `test` or `prod`) gives defaults that suit the environment, and its own
+`application-<profile>.properties` file.
+* Environment variables and JVM system properties override the options of the file, for example
+`CAMEL_COMPONENT_KAFKA_BROKERS`.
+* xref:property-placeholder-functions.adoc[Property placeholder functions] read a value from an environment variable, a
+service or a file.
+
+[summary="Read passwords and tokens from a vault, not from application.properties",summary-hash=5d2fa634]
+== Secrets
+
+Do not keep passwords and tokens in `application.properties`. Read them from a vault, such as HashiCorp Vault, a cloud
+secrets manager or Kubernetes Secrets, see xref:security.adoc#_configuration_security_using_vaults[Configuration
+security using vaults].

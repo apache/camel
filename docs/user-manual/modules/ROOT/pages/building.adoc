@@ -1,5 +1,5 @@
 = Building Camel from Source
-:page-aliases: manual::building.adoc
+:page-aliases: camel-core:contributing:building.adoc
 
 This page tells you what you need to build Camel from its source code, and the Maven commands for the common cases:
 a fast build, a build with tests, formatting and checking the code.
@@ -95,7 +95,7 @@ NOTE: The `fastinstall` profile of older Camel versions no longer gives a fast b
 archetypes. Use `-Dquickly`.
 
 To run the tests on virtual threads, add `-Dcamel.threads.virtual.enabled=true` to the command. See
-xref:manual::virtual-threads.adoc[Virtual Threads].
+xref:virtual-threads.adoc[Virtual Threads].
 
 == Formatting and checking the code
 
@@ -151,4 +151,4 @@ runs when started by hand.
 == Next steps
 
 * xref:testing-camel.adoc[Testing Camel]: run and write tests.
-* xref:index.adoc[Contributing]: how to submit your change.
+* xref:contributing.adoc[Contributing]: how to submit your change.

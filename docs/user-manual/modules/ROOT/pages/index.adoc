@@ -1,82 +1,79 @@
 = Apache Camel user manual
-:description: The user manual of Apache Camel, the open source integration framework: getting started, tools, AI, routes and DSLs, architecture, testing, security, and upgrading.
+:page-aliases: camel-core:advanced-camel-core-guides:index.adoc
+:description: The user manual of Apache Camel, the open source integration framework: learn the concepts, build routes, run them in production, and use the tools.
 
 Apache Camel™ is an open source integration framework based on the known
 xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration Patterns].
 You write routes in Java, YAML or XML, and connect them to other systems with the
 xref:components::index.adoc[components] of Camel.
 
-New to Camel? Read xref:faq:what-is-camel.adoc[What is Camel?], then follow xref:getting-started.adoc[Getting started].
+[cols="1,2",options="header"]
+|===
+| You want to | Start with
 
-[summary="Links to Getting started (install the Camel CLI, first route, AI assistant), the longer Getting Started guide, Examples and dependencies",summary-hash=1e98754e]
-== Getting started
+| Try Camel in a few minutes
+| xref:getting-started.adoc[Getting Started]
 
-* xref:getting-started.adoc[Getting started]: install the Camel CLI and run your first route, on your own or with an AI coding assistant.
-* xref:camel-core:getting-started:index.adoc[Getting Started with Apache Camel]: a longer guide that explains the concepts step by step.
+| Know if Camel fits your project
+| xref:faq:what-is-camel.adoc[What is Camel?]
+
+| Connect to a system, such as Kafka or a database
+| xref:components::index.adoc[Components]
+
+| Build integrations with an AI assistant, or let AI agents use your routes
+| xref:ai.adoc[AI]
+
+| Take an application to production
+| xref:runtimes-and-deployment.adoc[Runtimes and Deployment]
+
+| Upgrade to a newer Camel version
+| xref:migration-and-upgrade.adoc[Upgrading]
+|===
+
+The manual has the same parts as the menu on the left:
+
+[summary="Links to Getting Started, Your First Maven Project, Core Concepts (CamelContext, Component, Endpoint, Exchange, Processor) and Examples",summary-hash=2b130bf8]
+== Learn
+
+* xref:getting-started.adoc[Getting Started]: install the Camel CLI and run your first route, on your own or with an AI coding assistant.
+* xref:first-maven-project.adoc[Your First Maven Project]: a longer guide, which explains the concepts step by step.
+* xref:architecture.adoc[Core Concepts]: xref:camelcontext.adoc[CamelContext], xref:component.adoc[Component], xref:endpoint.adoc[Endpoint], xref:exchange.adoc[Exchange] and xref:processor.adoc[Processor].
 * xref:examples.adoc[Examples] and xref:what-are-the-dependencies.adoc[What are the dependencies?]
 
-[summary="Links to the Camel CLI, the Camel TUI, the Camel Maven Plugin, the Camel Developer Console and the Camel Catalog",summary-hash=f46be500]
+[summary="Links to DSLs, REST APIs, EIPs, data transformation, beans, error handling, configuration, AI and testing",summary-hash=37b3433e]
+== Build
+
+* xref:dsl.adoc[Routes and DSLs]: write routes in the xref:java-dsl.adoc[Java], xref:components:others:yaml-dsl.adoc[YAML] or xref:components:others:java-xml-io-dsl.adoc[XML] DSL, with xref:expression.adoc[expressions] and xref:route-template.adoc[route templates].
+* xref:rest-dsl.adoc[REST APIs]: define REST services, also from an xref:rest-dsl-openapi.adoc[OpenAPI] contract.
+* xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration Patterns]: the steps of a route, such as xref:components:eips:choice-eip.adoc[Choice], xref:components:eips:split-eip.adoc[Split] and xref:components:eips:aggregate-eip.adoc[Aggregate].
+* xref:message-transformation.adoc[Messages and Data Transformation]: convert and transform what is in a message.
+* xref:bean-integration.adoc[Beans and Java]: call your own Java code, and use Camel from it with a xref:producertemplate.adoc[ProducerTemplate].
+* xref:error-handler.adoc[Error Handling]: retry, redirect or handle messages that fail, with the xref:exception-clause.adoc[Exception Clause].
+* xref:configuration.adoc[Configuration]: xref:using-propertyplaceholder.adoc[property placeholders], xref:profiles.adoc[profiles] and options.
+* xref:ai.adoc[AI]: call LLMs from routes, and offer routes to AI agents.
+* xref:testing.adoc[Testing]: test routes, with xref:test-infra.adoc[Test Infra] for external services.
+
+[summary="Links to runtimes (Camel Main, Spring Boot, Quarkus, Kubernetes), route lifecycle, observability, performance, clustering and security",summary-hash=536aec8a]
+== Run
+
+* xref:runtimes-and-deployment.adoc[Runtimes and Deployment]: Camel Main, Spring Boot, Quarkus and xref:camel-jbang-kubernetes.adoc[Kubernetes].
+* xref:lifecycle.adoc[Route Lifecycle]: start, stop and reload routes, with xref:graceful-shutdown.adoc[Graceful Shutdown].
+* xref:observability.adoc[Observability]: xref:health-check.adoc[health checks], metrics, traces, logs and xref:jmx.adoc[JMX].
+* xref:performance-and-clustering.adoc[Performance and Clustering]: threads, xref:virtual-threads.adoc[virtual threads] and more than one instance.
+* xref:security.adoc[Security]: the security features of Camel, and the xref:security-model.adoc[Security Model] for what Camel trusts.
+
+[summary="Links to the Camel CLI, Camel TUI, Camel Maven Plugin, Developer Console and Camel Catalog",summary-hash=f46be500]
 == Tools
 
 * xref:camel-jbang.adoc[Camel CLI]: create, run, test, debug and export integrations from the command line.
 * xref:camel-jbang-tui.adoc[Camel TUI]: edit, run and observe integrations in the terminal.
 * xref:camel-maven-plugin.adoc[Camel Maven Plugin], xref:camel-console.adoc[Camel Developer Console] and xref:camel-catalog.adoc[Camel Catalog].
 
-[summary="Links to AI components and AI patterns, Governed AI Agents, the Camel CLI MCP Server, AI tools of the CLI and ways to use AI in the TUI",summary-hash=efd67a71]
-== AI
+[summary="Links to upgrade guides and recipes, extending Camel, contributing, reference and FAQ",summary-hash=3150c9b7]
+== More
 
-* xref:components::ai-summary.adoc[AI components] and xref:next@components:eips:ai-patterns.adoc[AI patterns] to use large language models in your routes.
-* xref:governed-ai-agents.adoc[Governed AI Agents]: control which tools an AI agent may call.
-* xref:camel-jbang-mcp.adoc[Camel CLI MCP Server]: give an AI coding assistant knowledge of Camel.
-* xref:camel-jbang-ai.adoc[AI tools of the Camel CLI] and xref:camel-jbang-tui-ai-ways.adoc[ways to use AI in the Camel TUI].
-
-[summary="Links to the DSL and Routes pages, Java, YAML and XML DSLs, Rest DSL, route templates, route configuration, expressions, predicates, languages",summary-hash=5577706e]
-== Routes and DSLs
-
-* xref:dsl.adoc[Camel Domain Specific Language] and xref:routes.adoc[Routes]
-* xref:java-dsl.adoc[Java DSL], xref:components:others:yaml-dsl.adoc[YAML DSL] and xref:components:others:java-xml-io-dsl.adoc[XML DSL]
-* xref:rest-dsl.adoc[Rest DSL], xref:route-template.adoc[Route templates] and xref:route-configuration.adoc[Route configuration]
-* xref:expression.adoc[Expressions], xref:predicate.adoc[Predicates] and xref:languages.adoc[Languages]
-
-[summary="Links to core concepts (CamelContext, Endpoint, Exchange), error handling, beans, route control, configuration, observability, threading",summary-hash=c858a120]
-== Architecture
-
-xref:architecture.adoc[Architecture] explains the main concepts of Camel and how they fit together:
-
-* Core concepts: xref:camelcontext.adoc[CamelContext], xref:endpoint.adoc[Endpoints], xref:component.adoc[Components], xref:processor.adoc[Processors], xref:exchange.adoc[Exchange] and xref:type-converter.adoc[Type Converter].
-* Routing and error handling: xref:error-handler.adoc[Error Handler], xref:exception-clause.adoc[Exception Clause] and xref:stream-caching.adoc[Stream caching].
-* Beans and Java: xref:bean-integration.adoc[Bean Integration] and xref:producertemplate.adoc[ProducerTemplate].
-* Route lifecycle and control: xref:route-controller.adoc[RouteController], xref:route-policy.adoc[RoutePolicy] and xref:graceful-shutdown.adoc[Graceful Shutdown].
-* Configuration: xref:using-propertyplaceholder.adoc[Property placeholders] and xref:variables.adoc[Variables].
-* Observability and management: xref:jmx.adoc[JMX], xref:health-check.adoc[Health Checks] and xref:tracer.adoc[Tracer].
-* Performance and threading: xref:threading-model.adoc[Threading Model] and xref:virtual-threads.adoc[Virtual Threads].
-
-[summary="Links to Testing routes, Test Infra for external services, and AdviceWith to change routes in a test",summary-hash=ceb938ed]
-== Testing
-
-* xref:testing.adoc[Testing] your routes, with xref:test-infra.adoc[Test Infra] for external services and xref:advice-with.adoc[AdviceWith] to change routes in a test.
-
-[summary="Links to the Security features page and the Security Model of what Camel trusts",summary-hash=106ab782]
-== Security
-
-* xref:security.adoc[Security] features of Camel, and the xref:security-model.adoc[Security Model] for what Camel trusts.
-
-[summary="Links to the Camel 4.x Upgrade Guide per release, other migration guides, and Camel Upgrade Recipes to update a project automatically",summary-hash=2daa3eca]
-== Migration and upgrade
-
-* xref:camel-4x-upgrade-guide.adoc[Camel 4.x Upgrade Guide] with the notes for each release, and the xref:migration-and-upgrade.adoc[other migration and upgrade guides].
-* xref:camel-upgrade-recipes-tool.adoc[Camel Upgrade Recipes] to update a project automatically.
-
-[summary="Links to the reference of Components, Data Formats, Languages, EIP Patterns and the FAQ",summary-hash=a01cbc36]
-== Reference
-
-* xref:components::index.adoc[Components], xref:components:dataformats:index.adoc[Data Formats],
-xref:components:languages:index.adoc[Languages] and xref:components:eips:enterprise-integration-patterns.adoc[EIP Patterns]
-* xref:faq:index.adoc[FAQ]
-
-[summary="Links to Building Camel from source, Writing Components, Improving the Documentation and the Legal Notice",summary-hash=e0e90930]
-== Contributing
-
-* xref:camel-core:contributing:building.adoc[Building Camel from source], xref:writing-components.adoc[Writing Components]
-and xref:improving-the-documentation.adoc[Improving the Documentation]
-* https://github.com/apache/camel/blob/main/NOTICE.txt[Legal Notice]
+* xref:migration-and-upgrade.adoc[Upgrading]: the xref:camel-4x-upgrade-guide.adoc[Camel 4.x Upgrade Guide] with the notes for each release, and xref:camel-upgrade-recipes-tool.adoc[Camel Upgrade Recipes] to update a project automatically.
+* xref:extending-camel.adoc[Extending Camel]: extension points, and xref:writing-components.adoc[Writing Components].
+* xref:contributing.adoc[Contributing]: report a bug, xref:building.adoc[build Camel from source], or xref:improving-the-documentation.adoc[improve the documentation].
+* xref:reference.adoc[Reference]: components, data formats, languages, EIPs, commands and API documentation.
+* xref:faq:index.adoc[FAQ] and https://github.com/apache/camel/blob/main/NOTICE.txt[Legal Notice]
