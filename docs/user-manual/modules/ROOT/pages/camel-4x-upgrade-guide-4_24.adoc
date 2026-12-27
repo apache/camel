@@ -14064,11 +14064,11 @@ line.
 `camel cmd browse --endpoint` with an endpoint that the integration cannot browse, or that it does not have, exits with
 `3` (it printed an empty table and exited with `0`).
 
-=== camel-jbang - camel cmd eval with quotes and slashes
+=== camel-jbang - camel eval expression with quotes and slashes
 
 [.upgrade-impact-behavior]#Behavior change#
 
-`camel cmd eval`, and the tools that evaluate an expression in a running integration (`camel ask`, and
+`camel eval expression`, and the tools that evaluate an expression in a running integration (`camel ask`, and
 `camel_eval_expression` of `camel mcp` and `camel tui --mcp` with an integration selected), send the expression and the
 body as they are. They escaped them, which the integration does not undo: an expression with a double quote failed,
 such as `+${body} == "hello"+`, and a slash (as in every XPath) or a quote in the body became part of the text.
