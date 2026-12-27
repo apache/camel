@@ -6264,6 +6264,16 @@ already did not offer them. Other tools that `camel run --mcp` no longer offers 
   without `kind`, the component is answered. The options leave out the advanced ones by default; `includeOptions=all`
   lists them.
 
+=== Camel CLI - camel run --profile=prod of an existing Maven project runs with the prod profile
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel run --profile=prod` of an existing Maven project (Camel Main, Spring Boot or Quarkus) now passes
+`-Dcamel.main.profile=prod`, as `camel run` of route files already did. Before, the profile was left out, and the project
+ran with no profile active: `application-prod.properties` was not loaded, and the security policy (`camel.security.policy`)
+stayed `warn`. Now the prod profile sets the policy to `fail`, so an insecure option in the configuration fails the
+start.
+
 === Camel CLI - camel update run updates to the version of the CLI by default
 
 [.upgrade-impact-behavior]#Behavior change#
