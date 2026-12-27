@@ -116,6 +116,23 @@ YAML::
 ====
 ----
 
+| Section summaries
+a| A section of a doc page can have a one-line summary of what it holds, on the line above its heading, with the hash
+of the text it was written for:
+
+[source,text]
+----
+[summary="TLS for smtps, pop3s and imaps: JavaMail properties, or sslContextParameters",summary-hash=170a29e6]
+=== SSL support
+----
+
+The website renders nothing for it, and the generated id of the section stays the same. The `camel_catalog_doc`
+tool of the Camel CLI and its MCP server gives the summaries to an AI agent next to the section titles, so it can
+tell which section to read: a title such as _Usage_ or _Examples_ says little. When you change the text of a section
+that has a summary, update the summary if it no longer fits; the hash then marks it as stale for the report
+`mvn camel-package:doc-summary-report -N` (in `components`), which counts the sections with no summary or a stale
+one and writes them to a file with `-Dcamel.docSummary.output=sections.json`. The report never fails the build.
+
 | Diagrams
 | The website does not render Mermaid or other diagram languages. Draw a diagram as an SVG file and put it in the
 `images` folder of the module, for example `docs/user-manual/modules/ROOT/images/`, then use `+image::my-diagram.svg[...]+`
