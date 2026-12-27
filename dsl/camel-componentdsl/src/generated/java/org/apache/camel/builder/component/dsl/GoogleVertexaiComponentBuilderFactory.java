@@ -309,7 +309,6 @@ public interface GoogleVertexaiComponentBuilderFactory {
             return this;
         }
     
-        
         /**
          * The top-P value of nucleus sampling: tokens are selected from the
          * most to the least probable until the sum of their probabilities
