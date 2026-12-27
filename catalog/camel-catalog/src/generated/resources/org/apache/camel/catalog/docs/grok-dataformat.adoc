@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="unmarshal().grok with the IP pattern to extract IP addresses, and COMBINEDAPACHELOG with split and filter for 4xx responses; Java, XML, YAML",summary-hash=d5bbc352]
 == Usage
 
 .Extract all IP addresses from input
@@ -122,11 +123,13 @@ YAML::
 ----
 ====
 
+[summary="All Java Grok default patterns, based on Logstash patterns, are preregistered and usable without registration",summary-hash=1e7391cb]
 === Preregistered patterns
 
 This component comes with preregistered patterns, which are based on Logstash patterns.
 All https://github.com/thekrakken/java-grok/tree/master/src/main/resources/patterns/patterns[Java Grok Default Patterns] are preregistered and as such could be used without manual registration.
 
+[summary="GrokPattern beans in the registry are auto loaded as custom patterns; bindToRegistry in Java or a Spring XML bean",summary-hash=d5051ce7]
 === Custom patterns
 
 Camel Grok DataFormat supports pluggable patterns, which are auto loaded from Camel Registry.
@@ -155,6 +158,7 @@ In Spring XML, you register the custom pattern as a bean:
 </beans>
 ----
 
+[summary="The table of options of the Grok data format",summary-hash=6a8a9705]
 == Grok Data format Options
 
 // dataformat options: START

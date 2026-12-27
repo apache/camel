@@ -23,6 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon MQ. More information is available at
 https://aws.amazon.com/amazon-mq/[Amazon MQ].
 
+[summary="The aws2-mq://label URI and query options; tables of options and headers; amazonMqClient in the registry, or accessKey and secretKey",summary-hash=f57d0064]
 == URI Format
 
 ----
@@ -46,8 +47,10 @@ You have to provide the amazonMqClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/amazon-mq/[Amazon MQ] service.
 
+[summary="Credentials (static, default provider, profile) and the producer operations listBrokers, createBroker, deleteBroker and others",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, STS, ECS, EC2), useProfileCredentialsProvider, profileCredentialsName",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -67,6 +70,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="The producer operations: listBrokers, createBroker, deleteBroker, rebootBroker, updateBroker and describeBroker",summary-hash=feb250ed]
 === MQ Producer operations
 
 Camel-AWS MQ component provides the following operation on the producer side:
@@ -78,8 +82,10 @@ Camel-AWS MQ component provides the following operation on the producer side:
 - updateBroker
 - describeBroker
 
+[summary="Producer examples per operation, and an AWS SDK request POJO as the body with pojoRequest",summary-hash=e3b0c442]
 == Examples
 
+[summary="listBrokers, deleteBroker, rebootBroker in Java, XML, YAML with CamelAwsMQBrokerID; createBroker in Java with CamelAwsMQBroker* headers",summary-hash=595c6bb6]
 === Producer Examples
 
 - listBrokers: this operation will list the available MQ Brokers in AWS
@@ -233,6 +239,7 @@ YAML::
 ----
 ====
 
+[summary="pojoRequest=true with an AWS SDK ListBrokersRequest as the body instead of headers and options (Java)",summary-hash=f50c17dc]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -248,6 +255,7 @@ from("direct:aws2-mq")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="The camel-aws2-mq Maven dependency for pom.xml",summary-hash=219eeb3a]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="The hwcloud-imagerecognition:operation URI; tables of options and headers; RAW() for a base64 imageContent value",summary-hash=d235583a]
 == URI format
 
 [source,text]
@@ -47,8 +48,10 @@ include::partial$component-endpoint-headers.adoc[]
 When using imageContent option, we suggest you use RAW(image_base64_value) to avoid encoding issue.
 ====
 
+[summary="Exchange properties read by the producer, the two operations and route examples for each",summary-hash=e3b0c442]
 == Usage
 
+[summary="CamelHwCloudImageContent, CamelHwCloudImageUrl, CamelHwCloudImageTagLimit, CamelHwCloudImageTagLanguage, CamelHwCloudImageThreshold",summary-hash=3e7e8b90]
 === Message properties evaluated by the Image Recognition producer
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -67,13 +70,16 @@ When using imageContent option, we suggest you use RAW(image_base64_value) to av
 
 |=======================================================================
 
+[summary="celebrityRecognition for people and face coordinates; tagRecognition for scenes, objects and their properties",summary-hash=2c29c892]
 === List of Supported Image Recognition Operations
 
 - celebrityRecognition - to analyze and identify the political figures, stars and online celebrities contained in the picture, and return the person information and face coordinates
 - tagRecognition - to recognize hundreds of scenes and thousands of objects and their properties in natural images
 
+[summary="Route examples for celebrityRecognition and tagRecognition with properties, accessKey, secretKey, projectId and region",summary-hash=e3b0c442]
 === Inline Configuration of route
 
+[summary="celebrityRecognition with CamelHwCloudImageUrl and CamelHwCloudImageThreshold properties in Java, XML and YAML",summary-hash=6a2d047e]
 ==== celebrityRecognition
 
 [tabs]
@@ -132,6 +138,7 @@ YAML::
 ----
 ====
 
+[summary="tagRecognition with image content, threshold, tag language and tag limit properties in Java, XML and YAML",summary-hash=6b2ee9f5]
 ==== tagRecognition
 
 [tabs]

@@ -66,6 +66,7 @@ of the Google API are never set on the request from options or headers: the clie
 with the credential of the endpoint.
 ====
 
+[summary="Endpoint is API name and method (events/quickAdd); parameters as options or CamelGoogleCalendar. headers, inBody; YAML quickAdd route",summary-hash=9fba096d]
 == Usage
 
 The endpoint is the API name and the method name, such as `events/quickAdd`.

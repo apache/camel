@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="freemarker:templateName as a classpath path or a URL such as file://folder/myfile.ftl; tables of options and headers",summary-hash=08c173ef]
 == URI format
 
 ----
@@ -46,6 +47,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Headers set in the template come back on the message, e.g. request.setHeader, which needs allowContextMapAll=true",summary-hash=8f17321a]
 == Headers
 
 Headers set during the FreeMarker evaluation are returned to the message
@@ -61,8 +63,10 @@ ${request.setHeader('fruit', 'Apple')}
 
 The header, `fruit`, is now accessible from the `message.out.headers`.
 
+[summary="The template data model, hot reloading, rendering large output and templates from headers",summary-hash=e3b0c442]
 == Usage
 
+[summary="Data model keys body, header(s), variable(s), exception; in, out, exchange, camelContext only with allowContextMapAll; CamelFreemarkerDataModel header",summary-hash=2840a57f]
 === FreeMarker Context
 
 Camel will provide exchange information in the FreeMarker context (just
@@ -106,6 +110,7 @@ variableMap.put("exchange", exchange);
 exchange.getIn().setHeader("CamelFreemarkerDataModel", variableMap);
 ----
 
+[summary="contentCache=false to reload a resourceUri with a scheme; templateUpdateDelay check for a resourceUri without a scheme",summary-hash=868e4666]
 === Hot reloading
 
 A `resourceUri` with a scheme, such as `file:` or `classpath:`, is by default *not* hot reloadable: Camel
@@ -115,12 +120,14 @@ reloading is thus enabled. This scenario can be used in development.
 A `resourceUri` without a scheme is loaded by FreeMarker itself, which checks whether the template has changed
 at most every `templateUpdateDelay` seconds (5 by default, 0 checks on every use), also with `contentCache=true`.
 
+[summary="Output is rendered to an in-memory String; split the data and append parts with file fileExist=Append",summary-hash=c53c1931]
 === Large output
 
 The template is rendered into a `String`, which becomes the message body, so the whole output is held in memory.
 For a very large output, such as a report over many records, render it in parts: split the data, render each part
 with the template, and append each result to the file with `file:...?fileExist=Append`.
 
+[summary="CamelFreemarkerTemplate and CamelFreemarkerResourceUri with allowTemplateFromHeader=true; SAFER_RESOLVER for the new built-in; route-set only",summary-hash=2e7d3824]
 === Dynamic templates
 
 Camel provides two headers by which you can define a different resource
@@ -143,6 +150,7 @@ Such a template can still do all else that FreeMarker allows, such as calling th
 data model and including other templates. Enable `allowTemplateFromHeader` only when the route sets these headers,
 not a message sender.
 
+[summary="Templated replies from a JMS queue, forwarding to another queue, contentCache=false, file resource, CamelFreemarkerResourceUri header; Java, XML, YAML",summary-hash=52ed7aad]
 == Examples
 
 For example, you could use something like:
@@ -353,6 +361,7 @@ YAML::
 ----
 ====
 
+[summary="An order confirmation email template using headers lastName, firstName, item and the body",summary-hash=357f31b3]
 === The Email Example
 
 In this sample, we want to use FreeMarker templating for an order

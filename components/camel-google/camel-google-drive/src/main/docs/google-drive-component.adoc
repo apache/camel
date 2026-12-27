@@ -47,6 +47,7 @@ for this component:
 </dependency>
 ----
 
+[summary="google-drive:apiName/methodName URI; tables of options and headers; strip Camel headers from untrusted senders; credentials never taken from headers",summary-hash=77795447]
 == URI Format
 
 The GoogleDrive Component uses the following URI format:
@@ -75,6 +76,7 @@ with the credential of the endpoint.
 ====
 
 
+[summary="Endpoint is API and method such as drive-files/list; parameters as options or CamelGoogleDrive. headers; YAML route listing files",summary-hash=b1c9fafc]
 == Usage
 
 The endpoint is the API name and the method name, such as `drive-files/list`.
@@ -100,6 +102,7 @@ The following route lists the files that the credentials give access to:
             message: "Found ${body.files.size()} files"
 ----
 
+[summary="drive-files/export with mimeType, drive-files/get and drive-revisions/get with CamelGoogleDrive.alt=media; InputStream body to read or close; YAML",summary-hash=d479266a]
 === Downloading the content of a file
 
 The methods return a model object, such as the `File` of `drive-files/get`, which holds the metadata of a file and not
@@ -169,6 +172,7 @@ And the following downloads a file that is stored in Drive:
               fileName: report.pdf
 ----
 
+[summary="drive-files/create: convert the body to the Drive File model, CamelGoogleDrive.mediaContent, inBody; parents for a folder; YAML and Java",summary-hash=f0aeecb8]
 === Uploading a file
 
 `drive-files/create` uploads a file. Convert the body of a file consumer to the Drive model class
@@ -205,6 +209,7 @@ exchange.getMessage().getBody(com.google.api.services.drive.model.File.class).se
 The folder must exist. A folder is a file with the MIME type `application/vnd.google-apps.folder`, which you can
 create with `drive-files/create` as well.
 
+[summary="Link to the Google Drive API v3 reference for endpoints and options",summary-hash=d22b80e8]
 == More Information
 
 For more information on the endpoints and options see API documentation

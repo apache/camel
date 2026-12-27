@@ -20,6 +20,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The jOOQ query types: org.jooq.Query to execute and org.jooq.ResultQuery that returns results (Java)",summary-hash=52fc676d]
 == Usage
 
 JOOQ provides DSL to create queries.
@@ -42,6 +43,7 @@ ResultQuery<Record> resultQuery = create.resultQuery("SELECT * FROM BOOK");
 Result<Record> result = resultQuery.fetch();
 ----
 
+[summary="SQL in the query option with operation=fetch on a jOOQ record endpoint, in Java, XML and YAML",summary-hash=b84bc486]
 === Plain SQL
 SQL could be executed using JOOQ's objects "Query" or "ResultQuery".
 Also, the SQL query could be specified inside URI:
@@ -88,6 +90,7 @@ YAML::
 
 See the examples below.
 
+[summary="Consumer deletes or updates entities after success, a table as a queue; consumeDelete=false; failed entities come again at the next poll",summary-hash=a0763761]
 === Consuming from endpoint
 
 Consuming messages from a JOOQ consumer endpoint removes (or updates) entity beans in the database.
@@ -97,6 +100,7 @@ An entity bean is only deleted when its exchange completed successfully: if the 
 the table and is consumed again by the next poll. An entity that always fails is consumed again at every poll; handle the
 failure in the route (for example with `onException(...).handled(true)`) to delete the entity regardless of the outcome.
 
+[summary="JooqOperation none (store the record), execute (a Query) and fetch (a ResultQuery to a Result); InvalidPayloadException without a body",summary-hash=76e87c87]
 === Operations
 
 When using jooq as a producer you can use any of the following `JooqOperation` operations:
@@ -112,6 +116,7 @@ When using jooq as a producer you can use any of the following `JooqOperation` o
 A message with no body (and no `query` option for `execute` and `fetch`) fails with an `InvalidPayloadException`.
 The `none` operation does not store an empty record.
 
+[summary="Spring XML: jOOQ DataSource and DefaultConfiguration, JooqComponent databaseConfiguration, routes to insert, fetch, execute, consume, run SQL; a bean",summary-hash=b4aaab21]
 ==  Example
 
 .JOOQ configuration:

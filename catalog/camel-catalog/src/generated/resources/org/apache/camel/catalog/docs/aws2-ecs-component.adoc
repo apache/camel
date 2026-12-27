@@ -23,6 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon ECS. More information is available at
 https://aws.amazon.com/ecs/[Amazon ECS].
 
+[summary="The aws2-ecs://label form; the tables of options and headers; an amazonECSClient in the registry, or accessKey and secretKey, is required",summary-hash=4523de94]
 == URI Format
 
 ----
@@ -46,8 +47,10 @@ You have to provide the amazonECSClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/ecs/[Amazon ECS] service.
 
+[summary="Credentials (static, default provider, profile) and the list of ECS producer operations",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, STS, ECS, EC2); useProfileCredentialsProvider, profileCredentialsName",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -67,6 +70,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="The producer operations: listClusters, createCluster, describeCluster and deleteCluster",summary-hash=793c1e84]
 === ECS Producer operations
 
 Camel-AWS ECS component provides the following operation on the producer side:
@@ -76,6 +80,7 @@ Camel-AWS ECS component provides the following operation on the producer side:
 - describeCluster
 - deleteCluster
 
+[summary="listClusters with an ecsClient from the registry, in Java, XML and YAML",summary-hash=f8fb433b]
 == Producer Examples
 
 - listClusters: this operation will list the available clusters in ECS
@@ -116,6 +121,7 @@ YAML::
 ----
 ====
 
+[summary="pojoRequest=true with an AWS SDK ListClustersRequest as the body instead of headers and options; Java only",summary-hash=3b788e71]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body.
@@ -131,6 +137,7 @@ from("direct:start")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="The camel-aws2-ecs Maven dependency for pom.xml",summary-hash=54855366]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

@@ -25,6 +25,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The six producer operations: put, get, delete, clear, containsKey, containsValue",summary-hash=87a1f050]
 == replicatedmap cache producer
 
 The replicatedmap producer provides 6 operations:
@@ -36,6 +37,7 @@ The replicatedmap producer provides 6 operations:
 * containsKey
 * containsValue
 
+[summary="A put route that sets CamelHazelcastOperationType to put, in Java, XML and YAML",summary-hash=d80fa254]
 === Example for *put*:
 
 [tabs]
@@ -81,6 +83,7 @@ YAML::
 ----
 ====
 
+[summary="A get route that sets CamelHazelcastOperationType to get and sends the result to seda:out, in Java, XML and YAML",summary-hash=506cd71e]
 === Example for *get*:
 
 [tabs]
@@ -130,6 +133,7 @@ YAML::
 ----
 ====
 
+[summary="A delete route in Java, XML and YAML; calling the routes with ProducerTemplate and the CamelHazelcastObjectId header",summary-hash=15c4a261]
 === Example for *delete*:
 
 [tabs]
@@ -183,6 +187,7 @@ You can call them in your test class with:
 template.sendBodyAndHeader("direct:[put|get|delete|clear]", "my-foo", "CamelHazelcastObjectId", "4711");
 ----
 
+[summary="Map consumer listeners without update and eviction: added and removed in CamelHazelcastListenerAction; listener headers; a Java choice sample",summary-hash=d15ece6d]
 == replicatedmap cache consumer
 
 For the multimap cache, this component provides the same listeners /

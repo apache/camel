@@ -13,12 +13,14 @@ The FHIR-XML Data Format leverages
 https://github.com/jamesagnew/hapi-fhir/blob/master/hapi-fhir-base/src/main/java/ca/uhn/fhir/parser/XmlParser.java[HAPI-FHIR's]
 XML parser to parse to/from XML format to/from a HAPI-FHIR's `IBaseResource`.
 
+[summary="The table of options of the FHIR XML data format",summary-hash=6a8a9705]
 == FHIR XML Format Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="YAML route that unmarshals FHIR XML and marshals to fhirJson with prettyPrint; fhirVersion must match the resources, R4 default",summary-hash=0600a986]
 == Usage
 
 The following route parses a FHIR resource from XML and writes it as JSON.

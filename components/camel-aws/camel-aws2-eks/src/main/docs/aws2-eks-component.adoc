@@ -24,6 +24,7 @@ signed up to use Amazon EKS. More information is available at
 https://aws.amazon.com/eks/[Amazon EKS].
 
 
+[summary="The aws2-eks://label URI with query options; tables of options and headers; eksClient in the registry or accessKey and secretKey required",summary-hash=49dfcaea]
 == URI Format
 
 ----
@@ -48,8 +49,10 @@ You have to provide the eksClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/eks/[Amazon EKS] service.
 
+[summary="Credentials (static, default provider, profile) and the EKS producer operations",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -69,6 +72,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="The producer operations: listClusters, createCluster, describeCluster, deleteCluster",summary-hash=b0f9b4da]
 === EKS Producer operations
 
 Camel-AWS EKS component provides the following operation on the producer side:
@@ -78,8 +82,10 @@ Camel-AWS EKS component provides the following operation on the producer side:
 - describeCluster
 - deleteCluster
 
+[summary="Producer examples and a POJO request body example",summary-hash=e3b0c442]
 == Examples
 
+[summary="listClusters with eksClient=#amazonEksClient, in Java, XML and YAML",summary-hash=3753dcda]
 === Producer Examples
 
 - listClusters: this operation will list the available clusters in EKS
@@ -120,6 +126,7 @@ YAML::
 ----
 ====
 
+[summary="pojoRequest=true with a ListClustersRequest built by the AWS SDK builder as the body, instead of headers; Java only",summary-hash=722824fb]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body.
@@ -135,6 +142,7 @@ from("direct:start")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="The camel-aws2-eks Maven dependency for pom.xml",summary-hash=b0a07630]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

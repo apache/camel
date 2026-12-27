@@ -32,6 +32,7 @@ for this component:
 
 [[GoogleTextToSpeech-AuthenticationConfiguration]]
 
+[summary="GCP service account key via the serviceAccountKey endpoint option or the GOOGLE_APPLICATION_CREDENTIALS environment variable",summary-hash=44ef9baa]
 == Authentication Configuration
 
 Google Cloud Text-to-Speech component authentication is targeted for use with the GCP Service Accounts.
@@ -54,6 +55,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
+[summary="The google-text-to-speech://operation URI; synthesize route in Java, XML and YAML; the tables of options and headers",summary-hash=48ff8180]
 == URI Format
 
 ----
@@ -108,8 +110,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Message body per operation, the synthesize and listVoices operations, a custom TextToSpeechClient, and operation examples",summary-hash=e3b0c442]
 == Usage
 
+[summary="Text String for synthesize, ignored for listVoices; pojoRequest=true takes SynthesizeSpeechRequest or ListVoicesRequest, else InvalidPayloadException",summary-hash=a5c21bb3]
 === Message body
 
 For the `synthesize` operation, the message body should contain the text to synthesize as a `String`.
@@ -120,6 +124,7 @@ When `pojoRequest=true`, the body should be the request of the Google Cloud SDK 
 `com.google.cloud.texttospeech.v1.SynthesizeSpeechRequest` for `synthesize`, and a
 `com.google.cloud.texttospeech.v1.ListVoicesRequest` for `listVoices`. Another body fails with an `InvalidPayloadException`.
 
+[summary="Operations synthesize and listVoices set in the URI, overridable by the CamelGoogleCloudTextToSpeechOperation header",summary-hash=753a6847]
 === Google Cloud Text-to-Speech Producer operations
 
 Google Cloud Text-to-Speech component provides the following operations on the producer side:
@@ -131,6 +136,7 @@ The operation is specified as part of the endpoint URI (e.g., `google-text-to-sp
 You can override the operation at runtime by setting the `CamelGoogleCloudTextToSpeechOperation` message header,
 also when `pojoRequest=true`.
 
+[summary="Your own TextToSpeechClient instance referenced with client=#myTextToSpeechClient, in Java, XML and YAML",summary-hash=71d00d9a]
 === Advanced component configuration
 
 If you need to have more control over the `TextToSpeechClient` instance configuration, you can create your own instance and refer to it in your Camel google-text-to-speech component configuration:
@@ -170,6 +176,7 @@ YAML::
 ----
 ====
 
+[summary="synthesize to byte[] with languageCode, voiceName, audioEncoding, speakingRate, pitch; listVoices; pojoRequest; operation header override",summary-hash=a4cf9cdc]
 === Google Cloud Text-to-Speech Producer Operation examples
 
 - `synthesize`: this operation converts text to speech audio. The message body should contain the text to synthesize as a `String`.

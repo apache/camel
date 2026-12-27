@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The alibaba-sms:operation URI; the tables of component options, endpoint options and headers",summary-hash=0c4f42f6]
 == URI format
 
 [source]
@@ -42,20 +43,24 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The sendSms operation, how its result is checked (Code OK or a TeaException), and a producer example",summary-hash=e3b0c442]
 == Usage
 
+[summary="The only operation is sendSms, a producer that sends an SMS message",summary-hash=70f73c42]
 === Operations
 
 The component supports the following operations:
 
 * `sendSms` - send an SMS message (producer)
 
+[summary="Only Code OK is success, else the exchange fails with a TeaException; getCode() and getData() with BizId and RequestId",summary-hash=2e7717ca]
 === Result of sendSms
 
 Only the `Code` `OK` means success, so the producer fails the exchange for any other `Code`, or none. It throws a
 `com.aliyun.tea.TeaException` in the form that the SDK throws for an HTTP status from 400 to 599. `getCode()` of the
 exception gives the `Code`, and `getData()` holds the fields of the response, such as `BizId` and `RequestId`.
 
+[summary="sendSms in Java and YAML with phoneNumbers, signName, templateCode, a JSON templateParam, region, accessKey and secretKey",summary-hash=c752d392]
 === Producer example
 
 [tabs]
@@ -89,6 +94,7 @@ YAML::
 ----
 ====
 
+[summary="Points to the unit tests of the camel-alibaba-sms module for more examples",summary-hash=64f1b7da]
 == Examples
 
 For more examples, see the unit tests in the `camel-alibaba-sms` module.

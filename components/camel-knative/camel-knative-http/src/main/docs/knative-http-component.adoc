@@ -28,6 +28,7 @@ for this component.
 </dependency>
 ----
 
+[summary="Producer factory looks up Vertx, VertxOptions and WebClientOptions in the registry; producerFactory.clientOptions=#bean property",summary-hash=a9020818]
 == Knative Http producer factory
 
 The Knative Http producer factory creates the producer instances that connect to the Knative broker via Http transport.
@@ -73,6 +74,7 @@ camel.component.knative.producerFactory.clientOptions=#bean:myClientOptions
 This is a good option when you have multiple options instances available in the Camel context.
 Read more about property binding configuration in the chapter xref:manual::property-binding.adoc[Property Binding].
 
+[summary="KnativeSslClientOptions with sslEnabled, keyPath, keyCertPath, trustCertPath set on KnativeHttpProducerFactory; TrustAllOptions for tests",summary-hash=9bd976d7]
 === Knative client SSL support
 
 The Knative broker may use secure connections using TLS authentication with CA certificates.
@@ -117,6 +119,7 @@ TIP: When there is no proper trust certificate available (e.g. on test environme
 sslClientOptions.setTrustOptions(TrustAllOptions.INSTANCE);
 ----
 
+[summary="camel.knative.client.ssl. properties or CAMEL_KNATIVE_CLIENT_SSL_ env vars with clientOptions=#class; verify.hostname=false; Kubernetes Deployment env",summary-hash=6f1db63d]
 ==== Autoconfigure SSL options via environment variables
 
 The Knative client options are able to perform autoconfiguration based on resolving properties from system property or environment variable settings.
@@ -172,6 +175,7 @@ spec:
             value: /knative-certs/knative-eventing-bundle.pem
 ----
 
+[summary="OIDC token mounted by a SinkBinding; KnativeOidcClientOptions with oidcEnabled and oidcTokenPath adds an Authorization header to each request",summary-hash=b0554930]
 === OpenID Connect support
 
 OpenID Connect (OIDC) is an identity authentication protocol that works with OAuth 2.0 to standardize the process for authenticating and authorizing users.
@@ -202,6 +206,7 @@ if (component.getProducerFactory() instanceof KnativeHttpProducerFactory httpPro
 
 As a result each request of the Knative client will have an `Authorization` Http header with the access token.
 
+[summary="camel.knative.client.oidc. properties or CAMEL_KNATIVE_CLIENT_OIDC_ env vars, enabled and token.path, clientOptions=#class:KnativeOidcClientOptions",summary-hash=0f6b6535]
 ==== Autoconfigure OIDC options via environment variables
 
 The Knative client options are able to perform autoconfiguration based on resolving properties from system property or environment variable settings.
@@ -225,6 +230,7 @@ camel.component.knative.producerFactory.clientOptions=#class:org.apache.camel.co
 
 This will instantiate a new instance of `org.apache.camel.component.knative.http.KnativeOidcClientOptions` and perform the autoconfiguration via system property and environment variable settings on that instance.
 
+[summary="Token reloaded from the volume mount on a 401 response (renew.tokens.on.forbidden), or read per request with cache.tokens=false",summary-hash=8dcdf963]
 === OIDC token renewal
 
 The OIDC tokens may expire and get renewed by Knative eventing. The renewal means that the volume mount is updated with the new token automatically.
@@ -246,8 +252,10 @@ camel.knative.client.oidc.renew.tokens.on.forbidden=false
 camel.knative.client.oidc.cache.tokens=false
 ----
 
+[summary="Consumer side OIDC: verifying the bearer token of each request against the mounted token, and token renewal",summary-hash=e3b0c442]
 == Knative Http consumer factory
 
+[summary="Only Authorization Bearer with the mounted token passes, else 401; no OIDC validation; camel.knative.service.oidc. enabled, token.path, cache.tokens",summary-hash=968d319f]
 === OIDC request verification
 
 With OIDC enabled on the service side, the Knative Http consumer accepts a request only when its `Authorization` header is `Bearer <token>` (`Bearer`, a space, and the token), where `<token>` is the token mounted at the token path. Any other request, also one without the header, gets a `401` response and does not reach the route.
@@ -275,6 +283,7 @@ camel.component.knative.consumerFactory.serviceOptions=#class:org.apache.camel.c
 
 This instantiates `org.apache.camel.component.knative.http.KnativeOidcServiceOptions` and configures it from the properties and environment variables above.
 
+[summary="On a token mismatch the consumer rereads the mounted token before refusing, so a renewed token is accepted and the old one refused",summary-hash=4b65d1aa]
 ==== Token renewal
 
 When Knative eventing renews the token, the volume mount is updated with the new token. When the token of a request does not match the cached token, the consumer reads the token from the token path again before it refuses the request. So a request with the renewed token is accepted, and from then on the token it replaces is refused.

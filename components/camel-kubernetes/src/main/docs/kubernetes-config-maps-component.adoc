@@ -24,8 +24,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The ConfigMap operations supported by the producer",summary-hash=e3b0c442]
 == Usage
 
+[summary="listConfigMaps, listConfigMapsByLabels, getConfigMap, createConfigMap, updateConfigMap, deleteConfigMap",summary-hash=c1776dfd]
 === Supported producer operation
 
 - `listConfigMaps`
@@ -35,8 +37,10 @@ include::partial$component-endpoint-headers.adoc[]
 - `updateConfigMap`
 - `deleteConfigMap`
 
+[summary="Producer examples listing ConfigMaps, and a consumer watching ConfigMap events",summary-hash=e3b0c442]
 == Examples
 
+[summary="listConfigMaps and listConfigMapsByLabels with the CamelKubernetesConfigMapsLabels header and kubernetesClient, in Java, XML and YAML",summary-hash=e328e5f6]
 === Kubernetes ConfigMaps Producer Examples
 
 - `listConfigMaps`: this operation lists the configmaps
@@ -136,6 +140,7 @@ YAML::
 
 This operation returns a List of ConfigMaps from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
 
+[summary="Consumer of ConfigMap events with oauthToken in Java, XML, YAML; narrowing by labelKey and labelValue, namespace, resourceName",summary-hash=bca50ff2]
 === Kubernetes ConfigMaps Consumer Example
 
 [tabs]
@@ -182,6 +187,7 @@ You can narrow the scope of the consumer using the following query parameter com
 - `namespace` + `resourceName` - Watch the ConfigMap with the specified name in the given namespace.
 - `namespace` + `labelKey` + `labelValue` - Watch ConfigMaps with the specified label in the given namespace.
 
+[summary="configmap and configmap-binary placeholder functions; RBAC for the ServiceAccount; mount path first, then the autowired KubernetesClient",summary-hash=1cd13897]
 == Using configmap properties function with Kubernetes
 
 The `camel-kubernetes` component include the following configmap related functions:
@@ -199,6 +205,7 @@ Before the Kubernetes property placeholder functions can be used they need to be
 
 Camel will first use _mount paths_ (if configured) to lookup, and then fallback to use the `KubernetesClient`.
 
+[summary="configmap:myconfig/drink style placeholders in log messages in Java, XML and YAML; a default value after a colon",summary-hash=f3265bbe]
 === Using configmap with Kubernetes
 
 Given a configmap named `myconfig` in Kubernetes that has two entries:
@@ -257,6 +264,7 @@ You can also provide a default value in case a key does not exist:
     <log message="I want {{configmap:myconfig/second:Heineken}}"/>
 ----
 
+[summary="camel.vault.kubernetescm.refreshEnabled, configmaps regex or list, context-reload-enabled; placeholder configmaps tracked; list and watch RBAC",summary-hash=5e9160bd]
 == Automatic Camel context reloading on Configmaps Refresh
 
 Being able to reload Camel context on a Configmap Refresh could be done by specifying the following properties: 

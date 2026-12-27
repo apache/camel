@@ -5,6 +5,7 @@
 The Camel Components for https://azure.microsoft.com/[Microsoft Azure Services]
 provide connectivity to Azure services from Camel.
 
+[summary="A generated list of all the Camel components for Microsoft Azure services, with the description of each",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:

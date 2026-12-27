@@ -33,6 +33,7 @@ for this component:
 
 [[GoogleFunctions-AuthenticationConfiguration]]
 
+[summary="Service account key with the serviceAccountKey endpoint option, or the GOOGLE_APPLICATION_CREDENTIALS environment variable",summary-hash=63f92b7a]
 == Authentication Configuration
 
 Google Functions component authentication is targeted for use with the GCP Service Accounts.
@@ -55,6 +56,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
+[summary="Without serviceAccountKey, ADC is used; on GKE, Workload Identity via the metadata server, no key file; external WIF and impersonation not exposed",summary-hash=cf911a5b]
 === Application Default Credentials and GKE
 
 When `serviceAccountKey` is not configured, the component uses Google's
@@ -123,6 +125,7 @@ Actions), or service account impersonation, is not exposed as an endpoint option
 components.
 
 
+[summary="The google-functions://functionName form with project, location, operation, serviceAccountKey; Java, XML, YAML; the options and headers tables",summary-hash=2e63357c]
 == URI Format
 
 ----
@@ -180,8 +183,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The producer operations, a custom client instance, and examples of every operation",summary-hash=e3b0c442]
 == Usage
 
+[summary="listFunctions, getFunction, callFunction (the default), generateDownloadUrl, generateUploadUrl, createFunction, updateFunction, deleteFunction",summary-hash=469217d4]
 === Google Functions Producer operations
 
 Google Functions component provides the following operation on the producer side:
@@ -197,6 +202,7 @@ Google Functions component provides the following operation on the producer side
 
 If you don't specify an operation by default, the producer will use the `callFunction` operation.
 
+[summary="Your own client instance referenced with client=#myClient; Java, XML and YAML",summary-hash=80b8f7eb]
 === Advanced component configuration
 
 If you need to have more control over the `client` instance configuration, you can create your own instance and refer to it in your Camel google-functions component configuration:
@@ -236,6 +242,7 @@ YAML::
 ----
 ====
 
+[summary="Each operation in Java, XML, YAML; callFunction body to JSON, InvalidPayloadException, CamelGoogleCloudFunctionsResponseObject; createFunction headers",summary-hash=9bca5756]
 === Google Functions Producer Operation examples
 
 - `ListFunctions`: This operation invokes the Google Functions client and gets the list of cloud Functions

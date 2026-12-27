@@ -24,6 +24,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Consumer fires when a cache instance joins or leaves the cluster; choice on CamelHazelcastListenerAction added or removed in Java, XML, YAML",summary-hash=08660298]
 == instance consumer - from("hazelcast-instance:foo")
 
 The instance consumer fires if a new cache instance joins or leaves the cluster.
