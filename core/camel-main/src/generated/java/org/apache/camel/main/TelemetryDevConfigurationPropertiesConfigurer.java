@@ -20,11 +20,13 @@ public class TelemetryDevConfigurationPropertiesConfigurer extends org.apache.ca
     private static final Map<String, Object> ALL_OPTIONS;
     static {
         Map<String, Object> map = new CaseInsensitiveMap();
-        map.put("DisableCoreProcessors", java.lang.Boolean.class);
+        map.put("DisableCoreProcessors", boolean.class);
         map.put("Enabled", boolean.class);
         map.put("ExcludePatterns", java.lang.String.class);
         map.put("IncludePatterns", java.lang.String.class);
+        map.put("TraceCustomIdOnly", boolean.class);
         map.put("TraceFormat", java.lang.String.class);
+        map.put("TraceHeadersInclusion", boolean.class);
         map.put("TraceProcessors", boolean.class);
         ALL_OPTIONS = map;
     }
@@ -34,14 +36,18 @@ public class TelemetryDevConfigurationPropertiesConfigurer extends org.apache.ca
         org.apache.camel.main.TelemetryDevConfigurationProperties target = (org.apache.camel.main.TelemetryDevConfigurationProperties) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "disablecoreprocessors":
-        case "disableCoreProcessors": target.setDisableCoreProcessors(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "disableCoreProcessors": target.setDisableCoreProcessors(property(camelContext, boolean.class, value)); return true;
         case "enabled": target.setEnabled(property(camelContext, boolean.class, value)); return true;
         case "excludepatterns":
         case "excludePatterns": target.setExcludePatterns(property(camelContext, java.lang.String.class, value)); return true;
         case "includepatterns":
         case "includePatterns": target.setIncludePatterns(property(camelContext, java.lang.String.class, value)); return true;
+        case "tracecustomidonly":
+        case "traceCustomIdOnly": target.setTraceCustomIdOnly(property(camelContext, boolean.class, value)); return true;
         case "traceformat":
         case "traceFormat": target.setTraceFormat(property(camelContext, java.lang.String.class, value)); return true;
+        case "traceheadersinclusion":
+        case "traceHeadersInclusion": target.setTraceHeadersInclusion(property(camelContext, boolean.class, value)); return true;
         case "traceprocessors":
         case "traceProcessors": target.setTraceProcessors(property(camelContext, boolean.class, value)); return true;
         default: return false;
@@ -57,14 +63,18 @@ public class TelemetryDevConfigurationPropertiesConfigurer extends org.apache.ca
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "disablecoreprocessors":
-        case "disableCoreProcessors": return java.lang.Boolean.class;
+        case "disableCoreProcessors": return boolean.class;
         case "enabled": return boolean.class;
         case "excludepatterns":
         case "excludePatterns": return java.lang.String.class;
         case "includepatterns":
         case "includePatterns": return java.lang.String.class;
+        case "tracecustomidonly":
+        case "traceCustomIdOnly": return boolean.class;
         case "traceformat":
         case "traceFormat": return java.lang.String.class;
+        case "traceheadersinclusion":
+        case "traceHeadersInclusion": return boolean.class;
         case "traceprocessors":
         case "traceProcessors": return boolean.class;
         default: return null;
@@ -82,8 +92,12 @@ public class TelemetryDevConfigurationPropertiesConfigurer extends org.apache.ca
         case "excludePatterns": return target.getExcludePatterns();
         case "includepatterns":
         case "includePatterns": return target.getIncludePatterns();
+        case "tracecustomidonly":
+        case "traceCustomIdOnly": return target.isTraceCustomIdOnly();
         case "traceformat":
         case "traceFormat": return target.getTraceFormat();
+        case "traceheadersinclusion":
+        case "traceHeadersInclusion": return target.isTraceHeadersInclusion();
         case "traceprocessors":
         case "traceProcessors": return target.isTraceProcessors();
         default: return null;
