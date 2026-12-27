@@ -81,6 +81,29 @@ public final class ExportHelper {
         return path;
     }
 
+    /**
+     * Where a file that camel export copies to the resources of the project (src/main/resources) is on the classpath of
+     * the exported project: at the root, by its name, or, for a file in a resource directory (--resource-dir), with its
+     * path from the name of that directory on, as the export keeps the structure of the directory
+     * (../shared/schemas/api.yaml is schemas/api.yaml).
+     *
+     * @param  file         the file as given to the export
+     * @param  resourceDirs the resource directories of the export, or null
+     * @return              the location of the file on the classpath of the exported project
+     */
+    public static String exportedClasspathLocation(String file, List<String> resourceDirs) {
+        Path filePath = Paths.get(file).normalize();
+        if (resourceDirs != null) {
+            for (String dir : resourceDirs) {
+                Path dirPath = Paths.get(dir).normalize();
+                if (dirPath.getFileName() != null && filePath.startsWith(dirPath) && !filePath.equals(dirPath)) {
+                    return dirPath.getFileName().resolve(dirPath.relativize(filePath)).toString().replace('\\', '/');
+                }
+            }
+        }
+        return filePath.getFileName().toString();
+    }
+
     public static List<Path> walkResourceDir(Path dirPath) throws IOException {
         try (Stream<Path> walk = Files.walk(dirPath)) {
             List<Path> files = walk.filter(Files::isRegularFile).toList();

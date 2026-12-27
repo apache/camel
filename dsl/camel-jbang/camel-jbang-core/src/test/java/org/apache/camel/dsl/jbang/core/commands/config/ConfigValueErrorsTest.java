@@ -66,6 +66,18 @@ class ConfigValueErrorsTest extends BaseConfigTestSupport {
     }
 
     @Test
+    void configSetTakesAValueThatOneOfTheOptionsOfTheKeyTakes() throws Exception {
+        // repos is the URL of a repository for many commands, and a flag of camel plugin get: the URL was refused, as
+        // the flag does not take it (CAMEL-28915)
+        UserConfigHelper.createUserConfig("");
+
+        assertThat(run("config", "set", "repos=https://repo.example.com/maven2")).isEqualTo(CliExitCode.OK);
+        assertThat(out.getStderr()).doesNotContain("Invalid value");
+        CommandLineHelper.loadProperties(
+                properties -> assertThat(properties).containsEntry("repos", "https://repo.example.com/maven2"));
+    }
+
+    @Test
     void configSetWarnsOfAKeyNoCommandHas() throws Exception {
         UserConfigHelper.createUserConfig("");
 

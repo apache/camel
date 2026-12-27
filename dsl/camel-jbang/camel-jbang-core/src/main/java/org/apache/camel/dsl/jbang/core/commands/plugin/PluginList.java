@@ -45,21 +45,21 @@ public class PluginList extends PluginGet {
 
         JsonObject plugins = loadConfig().getMap("plugins");
 
-        List<Row> bundled = new ArrayList<>();
+        List<Row> available = new ArrayList<>();
         for (PluginType camelPlugin : PluginType.values()) {
             if (plugins.get(camelPlugin.getName()) == null) {
                 String dependency = "org.apache.camel:camel-jbang-plugin-%s".formatted(camelPlugin.getCommand());
-                bundled.add(new Row(
+                available.add(new Row(
                         camelPlugin.getName(), camelPlugin.getCommand(), dependency,
                         camelPlugin.getDescription(), camelPlugin.getRepos(), camelPlugin.getVendor()));
             }
         }
 
-        if (!jsonOutput && !bundled.isEmpty()) {
+        if (!jsonOutput && !available.isEmpty()) {
             printer().println();
-            printer().println("Bundled plugins:");
+            printer().println("Available plugins:");
             printer().println();
-            printRows(bundled);
+            printRows(available);
         }
 
         List<Row> known = new ArrayList<>();
@@ -81,7 +81,7 @@ public class PluginList extends PluginGet {
             // one document: the installed plugins, then the ones that can be installed
             List<JsonObject> rows = new ArrayList<>();
             installed.forEach(r -> rows.add(toJson(r, "installed")));
-            bundled.forEach(r -> rows.add(toJson(r, "available")));
+            available.forEach(r -> rows.add(toJson(r, "available")));
             known.forEach(r -> rows.add(toJson(r, "available")));
             JsonOutput.printList(printer(), rows);
         } else if (!known.isEmpty()) {

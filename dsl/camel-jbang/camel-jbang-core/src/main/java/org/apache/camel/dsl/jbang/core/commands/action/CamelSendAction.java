@@ -104,7 +104,7 @@ public class CamelSendAction extends ActionBaseCommand {
     boolean poll;
 
     @Option(name = "reply", hasValue = false,
-            description = "Whether to expect a reply message (InOut vs InOut messaging style)")
+            description = "Whether to expect a reply message (InOut vs InOnly messaging style)")
     boolean reply;
 
     @Option(name = "reply-file", description = "Saves reply message to the file with the given name (override if exists)")

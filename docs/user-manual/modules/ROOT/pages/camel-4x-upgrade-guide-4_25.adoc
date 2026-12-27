@@ -6308,6 +6308,17 @@ When the debugger is at a step that calls a Kamelet or a route template of the i
 `.kamelet.yaml` file of the project, `camel debug` now steps into it, instead of running it as one step. The Kamelets
 of the Kamelet catalog still run as one step. To debug as before, use `camel debug --templates=none`.
 
+=== Camel CLI - camel export --open-api serves the API in the exported project
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The Rest DSL that `camel export --open-api` (or `camel.jbang.openApi` in `application.properties`) adds to the exported
+project, `src/main/resources/camel/generated-openapi.yaml`, now loads the OpenAPI specification from the classpath of
+the project, where the export copies it (`src/main/resources/api.yaml` for `--open-api=specs/api.yaml`), as `camel run`
+does. Before, it had the path of the specification as given to the export, which is not on the classpath of the
+exported project, so the application could not load the specification. A Quarkus project now also gets the `camel-quarkus-platform-http` extension to
+serve the API on, as Camel Main and Spring Boot projects already got their HTTP server.
+
 === Camel CLI - camel export options win over application.properties
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -6321,6 +6332,13 @@ with `camel.jbang.camel-version=4.10.0` in the file, `camel export --camel-versi
 takes its value from the file. A value of the user configuration (`camel config set`) is not given on the command line:
 the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the
 file.
+
+=== Camel CLI - camel generate rest --openapi-version is deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
+
+The `--openapi-version` option of `camel generate rest` is deprecated. It never had an effect: the OpenAPI version (3.0
+or 3.1) is read from the specification. The option is still accepted, and will be removed in a future release.
 
 === Camel CLI - camel mcp runs the MCP server without JBang
 

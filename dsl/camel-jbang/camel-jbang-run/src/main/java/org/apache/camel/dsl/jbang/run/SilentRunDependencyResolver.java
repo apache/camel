@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
+import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.MavenResolver;
 import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.dsl.jbang.run.common.QuarkusPlatform;
@@ -69,7 +70,12 @@ public class SilentRunDependencyResolver implements DependencyResolver {
         writeLoggingSettings(export.logging, logging, profileProperties, new RunSettings(request.workDir));
 
         if (request.openapi != null) {
-            RunPipeline.generateOpenApi(request.openapi, request.workDir, request.files);
+            // the Rest DSL is copied into the exported project with the spec, so it loads the spec from where the export
+            // puts it on the classpath, and not by the path of the spec here, which the exported project does not have
+            // (CAMEL-28915)
+            RunPipeline.generateOpenApi(request.openapi,
+                    ExportHelper.exportedClasspathLocation(request.openapi, request.resourceDirs),
+                    request.workDir, request.files);
         }
         if (request.files.isEmpty()) {
             RunPipeline.detectFiles(request.files, request.sourceDir, profileProperties, true);

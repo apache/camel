@@ -619,7 +619,7 @@ project and the known community plugins:
 ----
 $ camel plugin list
 
-Bundled plugins:
+Available plugins:
 
  NAME        COMMAND     VENDOR  DEPENDENCY                                      DESCRIPTION
  kubernetes  kubernetes  ASF     org.apache.camel:camel-jbang-plugin-kubernetes  Run Camel applications on Kubernetes

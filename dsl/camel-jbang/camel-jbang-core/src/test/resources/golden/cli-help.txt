@@ -1700,7 +1700,7 @@ Options:
       --poll                Poll instead of sending a message. This can be used
                             to receive latest message from a Kafka topic or JMS
                             queue.
-      --reply               Whether to expect a reply message (InOut vs InOut
+      --reply               Whether to expect a reply message (InOut vs InOnly
                             messaging style)
       --reply-file=<reply-file>
                             Saves reply message to the file with the given name

@@ -20,16 +20,26 @@ package org.apache.camel.dsl.jbang.core.commands.test;
 import java.util.List;
 
 import org.aesh.command.Command;
+import org.aesh.command.CommandDefinition;
 import org.aesh.command.invocation.CommandInvocation;
 import org.citrusframework.jbang.cli.CitrusJBangMain;
 import org.citrusframework.jbang.cli.commands.Agent;
 
 /**
- * Overrides the Citrus {@link Agent} group command so that the {@code start} subcommand dispatches to
- * {@link TestAgentStart} instead of the plain Citrus {@code AgentStart}. The Citrus {@code Agent} implements
- * {@code GroupCommand} and its {@code getCommands()} returns plain Citrus command instances, which aesh uses for
- * dispatch — bypassing subcommands registered via the Camel {@code CommandTree}.
+ * The Citrus {@link Agent} group command, whose sub-commands are those that {@link TestPlugin} adds to its command tree
+ * ({@link TestAgentStart}, {@link TestAgentRun} and {@link TestAgentStop}), which run the plain Citrus commands with
+ * the class loader of the plugin. The sub-commands extend those of Citrus, which need an {@link Agent} as their parent
+ * command.
+ * <p>
+ * aesh adds the sub-commands of a group command from three places: the {@code groupCommands} of its definition (the
+ * plain Citrus commands, in the generated metadata of {@link Agent}), its {@link #getCommands()}, and the command tree.
+ * The help listed start, run and stop three times, and a plain Citrus command could be the one that ran (CAMEL-28915).
+ * So this command has a definition of its own, without {@code groupCommands} ({@link TestPlugin} has aesh read it
+ * instead of the metadata of {@link Agent}), and no commands of its own: only those of the command tree, which also
+ * list them in the documentation of the commands.
  */
+@CommandDefinition(name = "agent", description = "Manage Citrus agents (use agent --help to see sub commands)",
+                   generateHelp = true)
 public class TestAgent extends Agent {
 
     public TestAgent(CitrusJBangMain main) {
@@ -38,9 +48,7 @@ public class TestAgent extends Agent {
 
     @Override
     public List<Command<CommandInvocation>> getCommands() {
-        return List.of(
-                new TestAgentStart(getMain()),
-                new TestAgentRun(getMain()),
-                new TestAgentStop(getMain()));
+        // the sub-commands are those of the command tree (see TestPlugin)
+        return List.of();
     }
 }

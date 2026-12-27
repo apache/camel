@@ -49,6 +49,22 @@ public class ExportHelperTest {
     }
 
     @Test
+    public void exportedClasspathLocationIsTheNameAtTheRoot() {
+        assertThat(ExportHelper.exportedClasspathLocation("api.yaml", null)).isEqualTo("api.yaml");
+        assertThat(ExportHelper.exportedClasspathLocation("specs/v1/api.yaml", List.of("other"))).isEqualTo("api.yaml");
+        assertThat(ExportHelper.exportedClasspathLocation("/abs/path/api.json", List.of())).isEqualTo("api.json");
+    }
+
+    @Test
+    public void exportedClasspathLocationKeepsThePathInAResourceDir() {
+        // the export copies a resource dir by its name, with the structure below it
+        assertThat(ExportHelper.exportedClasspathLocation("../shared/schemas/v1/api.yaml", List.of("../shared/schemas")))
+                .isEqualTo("schemas/v1/api.yaml");
+        assertThat(ExportHelper.exportedClasspathLocation("./schemas/api.yaml", List.of("schemas")))
+                .isEqualTo("schemas/api.yaml");
+    }
+
+    @Test
     public void testSafeCopyFileToNewTarget(@TempDir Path tempDir) throws Exception {
         // Create source file
         Path source = tempDir.resolve("source.txt");

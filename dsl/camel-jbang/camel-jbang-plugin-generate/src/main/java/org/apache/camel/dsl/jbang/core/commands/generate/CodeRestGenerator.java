@@ -94,8 +94,11 @@ public class CodeRestGenerator extends CamelCommand {
     RuntimeType runtime = RuntimeType.quarkus;
     @Option(name = "package", description = "Package for generated Java models", defaultValue = "model")
     private String packageName;
-    @Option(name = "openapi-version", description = "Openapi specification 3.0 or 3.1", defaultValue = "3.0",
-            completer = OpenApiVersionCompletionCandidates.class)
+    // never used: the version is read from the specification (CAMEL-28915)
+    @Deprecated
+    @Option(name = "openapi-version",
+            description = "Deprecated: not used, as the OpenAPI version (3.0 or 3.1) is read from the specification",
+            defaultValue = "3.0", completer = OpenApiVersionCompletionCandidates.class)
     private String openApiVersion = "3.0";
 
     @Override

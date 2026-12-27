@@ -44,7 +44,7 @@ class PluginListTest extends CamelCommandBaseTestSupport {
 
         List<String> output = printer.getLines();
         Assertions.assertTrue(output.size() > 2);
-        Assertions.assertEquals("Bundled plugins:", output.get(0));
+        Assertions.assertEquals("Available plugins:", output.get(0));
     }
 
     @Test
@@ -58,8 +58,8 @@ class PluginListTest extends CamelCommandBaseTestSupport {
         Assertions.assertTrue(output.size() > 2);
         Assertions.assertEquals("Installed plugins:", output.get(0));
 
-        boolean hasBundled = output.stream().anyMatch(l -> l.equals("Bundled plugins:"));
-        Assertions.assertTrue(hasBundled);
+        boolean hasAvailable = output.stream().anyMatch(l -> l.equals("Available plugins:"));
+        Assertions.assertTrue(hasAvailable);
     }
 
 }

@@ -93,6 +93,9 @@ public class Init extends CamelCommand {
             description = "Additional maven repositories (Use commas to separate multiple repositories)")
     protected String repositories;
 
+    // the OpenAPI spec of the Rest DSL of the rest-dsl.yaml template
+    static final String OPENAPI_SPEC_FILE = "openapi.yaml";
+
     // when the template is picked in the terminal, where to ask whether to overwrite a file that exists already
     private Scanner overwritePrompt;
 
@@ -228,10 +231,19 @@ public class Init extends CamelCommand {
         if (parentPath != null) {
             Files.createDirectories(parentPath);
         }
+        if ("rest-dsl.yaml".equals(ext)) {
+            // the OpenAPI spec that the Rest DSL serves, in a file next to the route (the template is also used by
+            // camel run --open-api, which fills in the spec that is given)
+            content = content.replace("[=Spec]", OPENAPI_SPEC_FILE);
+        }
         if (existsAlready(targetPath)) {
             return CliExitCode.FAILURE;
         }
         Files.writeString(targetPath, content);
+        if ("rest-dsl.yaml".equals(ext)) {
+            printer().printTip("Put the OpenAPI specification of the API in " + OPENAPI_SPEC_FILE + ", next to "
+                               + FileUtil.stripPath(file));
+        }
         return 0;
     }
 

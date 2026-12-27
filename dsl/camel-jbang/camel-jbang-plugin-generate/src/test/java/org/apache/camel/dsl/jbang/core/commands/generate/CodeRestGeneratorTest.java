@@ -132,6 +132,17 @@ class CodeRestGeneratorTest {
         assertThat(Files.readString(rest)).contains("- route:", "steps:", "log: \"Not implemented yet: direct:");
     }
 
+    @Test
+    void theDeprecatedOpenApiVersionIsStillAccepted() throws Exception {
+        // --openapi-version was never used: the version is read from the specification (CAMEL-28915)
+        Path rest = dir.resolve("rest.yaml");
+        CodeRestGenerator command = new CamelJBangMain().withPrinter(printer).command(new CodeRestGenerator());
+        CommandLineTestHelper.parse(command, "--input=" + SPEC, "--openapi-version=3.1", "--output=" + rest);
+
+        assertThat(command.doCall()).as(printer.getOutput()).isZero();
+        assertThat(Files.readString(rest)).contains("rest:");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "quarkus", "main", "spring-boot" })
     void theDtosUseJakartaAndNoLibraryTheProjectDoesNotHave(String runtime) throws Exception {

@@ -191,13 +191,27 @@ public class RunPipeline {
      * be on the classpath.
      */
     public static void generateOpenApi(String openapi, Path workDir, List<String> files) throws Exception {
+        generateOpenApi(openapi, Paths.get(openapi).toString(), workDir, files);
+    }
+
+    /**
+     * Generates the Rest DSL file of the OpenAPI spec in the work directory, and adds the spec to the files, as it must
+     * be on the classpath.
+     *
+     * @param openapi       the file of the OpenAPI spec
+     * @param specification where the Rest DSL loads the spec from: the file as given for camel run, which adds the file
+     *                      to its classpath, or where the spec is on the classpath of the exported project for camel
+     *                      export
+     */
+    public static void generateOpenApi(String openapi, String specification, Path workDir, List<String> files)
+            throws Exception {
         Path filePath = Paths.get(openapi);
         if (!Files.exists(filePath) || !Files.isRegularFile(filePath)) {
             throw new FileNotFoundException("Cannot find file: " + filePath);
         }
 
         Map<String, Object> model = new HashMap<>();
-        model.put("Spec", filePath.toString());
+        model.put("Spec", specification);
         String content = TemplateHelper.processTemplate("rest-dsl.yaml.ftl", model);
         Files.writeString(Paths.get(openApiGeneratedFile(workDir)), content);
 
