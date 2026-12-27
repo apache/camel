@@ -32,12 +32,14 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -66,7 +68,8 @@ import tools.jackson.databind.json.JsonMapper;
  * {@code core/camel-core-engine/src/main/docs/modules/eips/...}.</li>
  * <li>For each grouping, generate a sorted {@code nav.adoc} from the matched files using their {@code :doctitle:} (or
  * {@code = Title}) and optional {@code :group:} attributes, injected into a per-grouping template under
- * {@code docs/*-nav.adoc.template}.</li>
+ * {@code docs/*-nav.adoc.template}. A page about one part of a component or language is put below it, see
+ * {@link #findOwner(Path)}.</li>
  * <li>For each linked {@code .adoc}, parse {@code include::&#123;examplesdir&#125;/...} references and create matching
  * symlinks under {@code components/modules/ROOT/examples/...}.</li>
  * </ol>
@@ -120,6 +123,12 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
 
     private static final ObjectMapper JSON = JsonMapper.builderWithJackson2Defaults().build();
 
+    /** The kinds of pages that can have pages below them in the nav. */
+    private static final List<String> OWNER_SUFFIXES = List.of("-component.adoc", "-dataformat.adoc", "-language.adoc");
+
+    /** The pages to put below another page in the nav, by the file name of that other page. */
+    private Map<String, List<SubPage>> subPages = Map.of();
+
     /** Whether we already logged the Windows symlink-fallback warning. */
     private boolean copyFallbackWarned;
 
@@ -134,7 +143,9 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
         Path root = rootDir.toPath().toAbsolutePath().normalize();
 
         try {
-            for (DocGroup group : sources()) {
+            List<DocGroup> groups = sources();
+            subPages = findSubPages(root, groups);
+            for (DocGroup group : groups) {
                 getLog().info("prepare-doc-symlinks: " + group.type);
                 runGroup(base, root, group);
             }
@@ -387,6 +398,84 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
 
     // ----- nav generation -------------------------------------------------------------------------------------------
 
+    /**
+     * Find the pages that belong to another page, such as {@code kafka-security.adoc} to {@code kafka-component.adoc}.
+     * They keep their Antora module, and so their URL, and only their place in the nav is different.
+     */
+    private Map<String, List<SubPage>> findSubPages(Path root, List<DocGroup> groups) throws IOException {
+        Map<String, List<SubPage>> answer = new LinkedHashMap<>();
+        for (DocGroup group : groups) {
+            if (group.asciidoc == null) {
+                continue;
+            }
+            // docs/components/modules/<module>/pages
+            String module = Path.of(group.asciidoc.destination()).getParent().getFileName().toString();
+            for (Path page : walk(root, group.asciidoc.includes(), group.asciidoc.excludes())) {
+                Path owner = findOwner(page);
+                if (owner != null) {
+                    answer.computeIfAbsent(owner.getFileName().toString(), k -> new ArrayList<>())
+                            .add(new SubPage(module, page.getFileName().toString(), page));
+                }
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * The page of the component, data format or language that the given page is a part of, or {@code null} if it is a
+     * page of its own. That is the page in the same folder whose name (without the {@code -component} and so on) the
+     * page starts with: {@code kafka-security.adoc} is a part of {@code kafka-component.adoc}. When there are several,
+     * the longest name wins.
+     */
+    static Path findOwner(Path page) throws IOException {
+        String name = page.getFileName().toString();
+        if (ownerName(name) != null || name.endsWith("-summary.adoc")) {
+            return null;
+        }
+        Path answer = null;
+        int longest = 0;
+        try (Stream<Path> siblings = Files.list(page.getParent())) {
+            for (Path sibling : siblings.sorted().toList()) {
+                String owner = ownerName(sibling.getFileName().toString());
+                if (owner != null && owner.length() > longest && name.startsWith(owner + "-")) {
+                    answer = sibling;
+                    longest = owner.length();
+                }
+            }
+        }
+        return answer;
+    }
+
+    private static String ownerName(String fileName) {
+        for (String suffix : OWNER_SUFFIXES) {
+            if (fileName.endsWith(suffix)) {
+                return fileName.substring(0, fileName.length() - suffix.length());
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The nav entries of the pages below the page with the given title, sorted by title. The title of a page such as
+     * {@code Kafka - Security} is shortened to {@code Security}, as the nav has it below Kafka.
+     */
+    static List<String> subPageLines(String module, String ownerTitle, String ownerPrefix, List<SubPage> pages)
+            throws IOException {
+        Map<String, String> lines = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (SubPage page : pages) {
+            String title = extractTitle(page.source(), Files.readString(page.source(), StandardCharsets.UTF_8));
+            // the page may use a shorter name of the owner: AWS S3 of AWS S3 Storage Service
+            int dash = title.indexOf(" - ");
+            if (dash > 0 && (ownerTitle + " ").startsWith(title.substring(0, dash) + " ")) {
+                title = title.substring(dash + 3);
+            }
+            String link = page.module().equals(module) ? page.fileName() : page.module() + ":" + page.fileName();
+            // the link makes the key unique
+            lines.put(title + " " + link, "*" + ownerPrefix + "xref:" + link + "[" + title + "]");
+        }
+        return List.copyOf(lines.values());
+    }
+
     private void createNav(Path base, String type, Path destination, Predicate<String> pathFilter) throws IOException {
         Path template = base.resolve(type + "-nav.adoc.template");
         if (!Files.isRegularFile(template)) {
@@ -395,6 +484,10 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
         // Flat scan is intentional: every entry in `destination` is a symlink produced by createSymlinks
         // which flattens to `<destination>/<basename>`. gulpfile.js used a recursive `**/*.adoc` glob, but
         // there are no subdirectories at this layer, so a flat Files.list() is equivalent.
+        String module = destination.getParent().getFileName().toString();
+        Set<String> below = new HashSet<>();
+        subPages.values().forEach(pages -> pages.stream().filter(p -> p.module().equals(module))
+                .forEach(p -> below.add(p.fileName())));
         List<Path> entries = new ArrayList<>();
         if (Files.isDirectory(destination)) {
             try (Stream<Path> s = Files.list(destination)) {
@@ -407,6 +500,9 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
                         continue;
                     }
                     if (pathFilter != null && !pathFilter.test(p.toString())) {
+                        continue;
+                    }
+                    if (below.contains(name)) {
                         continue;
                     }
                     entries.add(p);
@@ -451,11 +547,27 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
         String generated = Files.readString(base.resolve("generated.txt"), StandardCharsets.UTF_8);
         String tpl = Files.readString(template, StandardCharsets.UTF_8);
 
-        StringBuilder navLines = new StringBuilder();
+        // The pages that a group can be below: without one in this nav, a page of the group is on the first level
+        Set<String> heads = new HashSet<>();
         for (Path p : entries) {
-            String prefix = groups.containsKey(p) ? "*** " : "** ";
+            if (!groups.containsKey(p)) {
+                heads.add(titles.get(p).toUpperCase(Locale.ROOT));
+            }
+        }
+
+        StringBuilder navLines = new StringBuilder();
+        int count = entries.size();
+        for (Path p : entries) {
+            String group = groups.get(p);
+            String prefix = group != null && heads.contains(group.toUpperCase(Locale.ROOT)) ? "*** " : "** ";
             navLines.append(prefix).append("xref:").append(p.getFileName()).append('[').append(titles.get(p))
                     .append(']').append('\n');
+            List<String> lines = subPageLines(module, titles.get(p), prefix,
+                    subPages.getOrDefault(p.getFileName().toString(), List.of()));
+            for (String line : lines) {
+                navLines.append(line).append('\n');
+            }
+            count += lines.size();
         }
 
         // generated.txt already ends with '\n'; gulp-inject leaves an additional blank line between the inserted
@@ -466,7 +578,7 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
 
         Path navOut = destination.getParent().resolve("nav.adoc");
         Files.writeString(navOut, rendered, StandardCharsets.UTF_8);
-        getLog().info("  → generated " + relativize(navOut) + " with " + entries.size() + " entries");
+        getLog().info("  → generated " + relativize(navOut) + " with " + count + " entries");
     }
 
     /**
@@ -737,6 +849,10 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
     }
 
     // ----- value objects --------------------------------------------------------------------------------------------
+
+    /** A page that the nav has below another page: its Antora module, its file name there, and its source file. */
+    record SubPage(String module, String fileName, Path source) {
+    }
 
     private static final class DocGroup {
         final String type;
