@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.netty.http;
 
+import java.util.Map;
+
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.junit.jupiter.api.Test;
@@ -23,8 +25,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The optimised toD of this test keeps a percent-encoded character of its path, such as %2F, in the request. The server
- * route of this test answers with the uri of the request line.
+ * Each optimised toD of this test keeps a percent-encoded character of its path, such as %2F, in the request. The
+ * server route of this test answers with the uri of the request line.
  */
 public class NettyHttpSendDynamicAwareEncodedPathTest extends BaseNettyTestSupport {
 
@@ -48,6 +50,13 @@ public class NettyHttpSendDynamicAwareEncodedPathTest extends BaseNettyTestSuppo
         assertEquals("/repos/camel%20core/files", requestUri("camel core"));
     }
 
+    @Test
+    public void testAnEncodedQuestionMarkStaysEncodedWithAQuery() {
+        Map<String, Object> headers = Map.of("project", "a%3Fb", "ref", "main");
+        assertEquals("/repos/a%3Fb/files?ref=main",
+                template.requestBodyAndHeaders("direct:ref", null, headers, String.class));
+    }
+
     private String requestUri(String project) {
         return template.requestBodyAndHeader("direct:files", null, "project", project, String.class);
     }
@@ -59,6 +68,9 @@ public class NettyHttpSendDynamicAwareEncodedPathTest extends BaseNettyTestSuppo
             public void configure() {
                 from("direct:files")
                         .toD("netty-http:http://localhost:{{port}}/repos/${header.project}/files");
+
+                from("direct:ref")
+                        .toD("netty-http:http://localhost:{{port}}/repos/${header.project}/files?ref=${header.ref}");
 
                 from("netty-http:http://localhost:{{port}}/?matchOnUriPrefix=true")
                         .process(e -> e.getMessage()

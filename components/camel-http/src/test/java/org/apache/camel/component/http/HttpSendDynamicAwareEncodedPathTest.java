@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.http;
 
+import java.util.Map;
+
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.hc.core5.http.impl.bootstrap.HttpServer;
@@ -26,8 +28,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The optimised toD of this test keeps a percent-encoded character of its path, such as %2F, in the request. The server
- * of this test answers with the request target, as it got it.
+ * Each optimised toD of this test keeps a percent-encoded character of its path, such as %2F, in the request. The
+ * server of this test answers with the request target, as it got it.
  */
 public class HttpSendDynamicAwareEncodedPathTest extends BaseHttpTest {
 
@@ -39,7 +41,7 @@ public class HttpSendDynamicAwareEncodedPathTest extends BaseHttpTest {
                 .setCanonicalHostName("localhost").setHttpProcessor(getBasicHttpProcessor())
                 .setConnectionReuseStrategy(getConnectionReuseStrategy()).setResponseFactory(getHttpResponseFactory())
                 .setSslContext(getSSLContext())
-                .register("/*", (request, response, context) -> response.setEntity(new StringEntity(request.getPath())))
+                .register("/*", (request, response, context) -> response.setEntity(new StringEntity(request.getRequestUri())))
                 .create();
         localServer.start();
     }
@@ -58,6 +60,10 @@ public class HttpSendDynamicAwareEncodedPathTest extends BaseHttpTest {
             public void configure() {
                 from("direct:files")
                         .toD("http:localhost:" + localServer.getLocalPort() + "/repos/${header.project}/files");
+
+                from("direct:ref")
+                        .toD("http:localhost:" + localServer.getLocalPort()
+                             + "/repos/${header.project}/files?ref=${header.ref}");
             }
         };
     }
@@ -80,6 +86,13 @@ public class HttpSendDynamicAwareEncodedPathTest extends BaseHttpTest {
     @Test
     public void testASpaceIsEncoded() {
         assertEquals("/repos/camel%20core/files", requestPath("camel core"));
+    }
+
+    @Test
+    public void testAnEncodedQuestionMarkStaysEncodedWithAQuery() {
+        Map<String, Object> headers = Map.of("project", "a%3Fb", "ref", "main");
+        assertEquals("/repos/a%3Fb/files?ref=main",
+                template.requestBodyAndHeaders("direct:ref", null, headers, String.class));
     }
 
     private String requestPath(String project) {

@@ -3161,18 +3161,21 @@ its own store as before.
 
 [.upgrade-impact-behavior]#Behavior change#
 
-A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes the path of its uri. For
-example, it keeps `/a%2Fb`, which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can
+A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes
+the path of its uri for the `CamelHttpPath` header. So it can send `/a%2Fb` as it is,
+which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can
 change in the same way. The optimization is enabled by default: see the section "Using optimized components with toD" of
 the xref:components:eips:toD-eip.adoc[toD EIP].
 
-Before, such a `toD` decoded `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the server gets
-`%2F`, encode it once now. Such a `toD` no longer decodes the path of its uri for the `CamelHttpPath` header. So a space
+Before, such a `toD` could decode `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the
+server gets `%2F`, the server can now get `%252F`. In that case, encode the value once. When such a `toD` sets
+the `CamelHttpPath` header from its uri, it now keeps the percent-encoded characters of the path. So a space
 of that path is `%20` in the header. With camel-netty-http, the path in the `CamelHttpUrl` header can change in the same
 way. With camel-vertx-http, the HTTP method can change too, for example from GET to POST for `%3F` in the path.
 
-A plain `to`, and a `toD` without the optimization, do not change. Camel can still decode the path when it normalizes
-the uri of their endpoint. A `toD` that camel-undertow optimizes does not change either. A class of your own that
+A plain `to`, and a `toD` without the optimization, can still send `/a%2Fb` as `/a/b`. Camel
+can still decode the path when it normalizes the uri of an endpoint. A `toD` that camel-undertow
+optimizes still decodes the path that it takes from its uri. A class of your own that
 extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can override `parsePath` to keep the
 decoded path.
 
