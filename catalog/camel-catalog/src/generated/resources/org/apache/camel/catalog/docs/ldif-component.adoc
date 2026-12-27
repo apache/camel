@@ -37,6 +37,7 @@ for this component:
 </dependency>
 ----
 
+[summary="ldif:ldapConnectionName names an LdapConnection bean in the registry; producer only; SSL via camel-ldap SocketFactory; tables of options and headers",summary-hash=cc78d9fb]
 == URI format
 
 ----
@@ -60,8 +61,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer details: inline LDIF or URL body, the List of per-entry status results, and the LdapConnection bean setup",summary-hash=e3b0c442]
 == Usage
 
+[summary="Inline LDIF must start with version: 1; otherwise the body is a URL, only with allowUrlBody enabled; invalid URL gives InvalidPayloadException",summary-hash=46f820e3]
 === Body types:
 
 The body can be a URL to an LDIF file or an inline LDIF file. To signify the difference
@@ -75,6 +78,7 @@ If not, the component reads the body as a URL, but only when the `allowUrlBody` 
 By default, such a body is rejected. With `allowUrlBody` enabled, a body that is not a valid absolute URL
 fails with an `InvalidPayloadException`.
 
+[summary="The body becomes a List<String> with success or the LDAP result code, DN and server message per entry; empty or null body is not sent",summary-hash=3304fa7c]
 === Result
 
 The producer sets the result as the message body, a `List<String>`.
@@ -90,6 +94,7 @@ The message is left out when the server sends none (OpenLDAP sends none for an e
 
 An empty or null body is not sent to the server, and the result is an empty String.
 
+[summary="LdapConnection from LdapConnectionConfig and DefaultLdapConnectionFactory, prototype scope, in Spring XML; a Groovy bean in YAML; rebind per message",summary-hash=b35378fb]
 === LdapConnection
 
 The URI, `ldif:ldapConnectionName`, references a bean with the ID,
@@ -143,6 +148,7 @@ A YAML bean is created once, and the component closes the connection after each 
 and binds it again for the next message.
 As the connection is shared, this works when the route processes one message at a time.
 
+[summary="Java ProducerTemplate sending LDIF and checking each entry status; a YAML route applying LDIF files from a folder and logging the result",summary-hash=82456110]
 == Examples
 
 Following on from the Spring configuration above, the code sample below

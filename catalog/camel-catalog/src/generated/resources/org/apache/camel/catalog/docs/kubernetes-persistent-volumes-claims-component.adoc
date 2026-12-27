@@ -25,8 +25,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The supported producer operations on Persistent Volume Claims, list to delete",summary-hash=e3b0c442]
 == Usage
 
+[summary="Operations: listPersistentVolumesClaims, listPersistentVolumesClaimsByLabels, get, create, update and deletePersistentVolumeClaim",summary-hash=83bdbf29]
 === Supported producer operation
 
 - `listPersistentVolumesClaims`
@@ -36,8 +38,10 @@ include::partial$component-endpoint-headers.adoc[]
 - `updatePersistentVolumeClaim`
 - `deletePersistentVolumeClaim`
 
+[summary="Producer examples listing PVCs, all of them or by labels",summary-hash=e3b0c442]
 == Example
 
+[summary="listPersistentVolumesClaims in Java, XML and YAML; ByLabels in Java with the CamelKubernetesPersistentVolumesClaimsLabels Map header",summary-hash=c1ed0bd3]
 === Kubernetes Persistent Volume Claims Producer Examples
 
 - `listPersistentVolumesClaims`: this operation lists the PVCs on a kubernetes cluster

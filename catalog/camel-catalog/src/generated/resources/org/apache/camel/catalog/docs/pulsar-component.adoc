@@ -25,6 +25,7 @@ their `pom.xml` for this component.
 </dependency>
 ------------------------------------------------------------
 
+[summary="The pulsar:persistent or non-persistent://tenant/namespace/topic URI; the tables of options and headers",summary-hash=7f0bdec6]
 == URI format
 
 ----------------------
@@ -37,6 +38,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="camel.component.pulsar.service-url; YAML routes that send to a topic every five seconds and consume it with subscriptionName",summary-hash=44730104]
 == Usage
 
 Set the service URL of the Pulsar cluster on the component, for example in `application.properties`:
@@ -73,6 +75,7 @@ The following routes send a message to the `orders` topic every five seconds, an
             message: "Received ${body}"
 ----
 
+[summary="Producer sends a byte array, marshal a Map or POJO first; consumer gives bytes; deprecated allowJavaSerializedObject before 4.24",summary-hash=d9cc2245]
 === Message body
 
 The producer sends the body as a byte array: text, bytes, a stream or a file are sent as their content. A body that
@@ -83,6 +86,7 @@ unmarshal it in the route.
 Before Camel 4.24 such a body was sent with Java serialization, which only a Java client that deserializes it can
 read. The deprecated `allowJavaSerializedObject` option turns this back on for compatibility, and will be removed.
 
+[summary="Ack on completion, negative ack on failure; negativeAckRedeliveryDelayMicros, ackTimeoutMillis, RedeliveryBackoff, maxRedeliverCount, deadLetterTopic",summary-hash=a23a14c0]
 === Acknowledgement and redelivery
 
 The consumer acknowledges a message when the route completes.
@@ -116,6 +120,7 @@ redelivering it again. The `deadLetterTopic` option names that topic. If it is n
             uri: bean:orderService
 ----
 
+[summary="allowManualAcknowledgement=true: PulsarMessageReceipt in the message_receipt header, acknowledge, acknowledgeCumulative, negativeAcknowledge",summary-hash=7cbab973]
 ==== Manual acknowledgement
 
 With `allowManualAcknowledgement=true`, the consumer neither acknowledges nor negatively acknowledges the message
@@ -134,6 +139,7 @@ from("pulsar:persistent://public/default/orders?subscriptionName=order-processor
     });
 ----
 
+[summary="With producerName and broker deduplication, sequence ids continue after restart; initialSequenceId restarts from a value, leave unset",summary-hash=42868102]
 === Producer sequence ids and deduplication
 
 With a `producerName` and deduplication enabled on the broker, the producer continues the sequence ids after the

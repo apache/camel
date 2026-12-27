@@ -58,8 +58,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Consumer and producer behaviour: HL7 acknowledgements, exchange properties, character set, an example, TLS",summary-hash=e3b0c442]
 == Usage
 
+[summary="Receives MLLP-framed messages, auto-generates HL7 acks AA, AE, AR or uses CamelMllpAcknowledgement; InOnly without ack",summary-hash=10b4da28]
 === MLLP Consumer
 
 The MLLP Consumer supports receiving MLLP-framed messages and sending
@@ -72,6 +74,7 @@ the `CamelMllpAcknowledgementType` exchange property. The MLLP Consumer
 can read messages without sending any HL7 Acknowledgement if the
 automatic acknowledgement is disabled and the exchange pattern is `InOnly`.
 
+[summary="Consumer properties CamelMllpAcknowledgement, AcknowledgementString, MsaText, AcknowledgementType, AutoAcknowledge; close or reset socket",summary-hash=4f99c8a5]
 ==== Exchange Properties
 
 The type of acknowledgment the MLLP Consumer generates, and the state of the TCP Socket can be controlled
@@ -92,6 +95,7 @@ by these properties on the Camel exchange:
 |`CamelMllpResetConnectionAfterSend` | `Boolean` | If true, the Socket will be reset immediately after sending any data
 |====================================
 
+[summary="Sends MLLP-framed messages and raises an exception on a negative HL7 acknowledgement; InOnly ignores acknowledgements",summary-hash=ced6d913]
 === MLLP Producer
 
 The MLLP Producer supports sending MLLP-framed messages and receiving
@@ -101,6 +105,7 @@ received.  The received acknowledgement is interrogated and an exception
 is raised in the event of a negative acknowledgement. The MLLP Producer
 can ignore acknowledgements when configured with InOnly exchange pattern.
 
+[summary="Producer socket control: CamelMllpCloseConnectionBeforeSend, ResetConnectionBeforeSend, CloseConnectionAfterSend, ResetConnectionAfterSend",summary-hash=04275cbc]
 ==== Exchange Properties
 
 The state of the TCP Socket can be controlled by these properties on the Camel exchange:
@@ -114,6 +119,7 @@ The state of the TCP Socket can be controlled by these properties on the Camel e
 |`CamelMllpResetConnectionAfterSend` | `Boolean` | If true, the Socket will be reset immediately after sending any data
 |====================================
 
+[summary="MSH-18 charset, else charsetName (ISO-8859-1 from defaultCharset); CamelMllpCharset header; CamelCharsetName not used by the producer",summary-hash=a595e658]
 === Character set
 
 The character set of an HL7 message is named in MSH-18 (for example `UNICODE UTF-8` or `8859/1`), and the
@@ -130,6 +136,7 @@ The `CamelCharsetName` header and exchange property do not choose the character 
 come from another endpoint of the route. The MLLP consumer sets the `CamelCharsetName` exchange property only with
 `stringPayload=false`, to the character set of the `byte[]` body, for converting it to text later in the route.
 
+[summary="YAML example: an MLLP server with automatic acks, and a timer route sending an ADT message, logging CamelMllpAcknowledgementString",summary-hash=78bc34e8]
 === Example
 
 The first route is an MLLP server that acknowledges each HL7 message automatically. The second route sends it an
@@ -160,6 +167,7 @@ The segments of an HL7 message are separated by a carriage return (`\r`):
             message: "Acknowledgement: ${header.CamelMllpAcknowledgementString}"
 ----
 
+[summary="sslContextParameters or useGlobalSslContextParameters; producer checks the hostname against the certificate, hostnameVerification=false",summary-hash=247586d5]
 === Using TLS
 
 Set `sslContextParameters` on the endpoint, or `useGlobalSslContextParameters` on the component, to secure the

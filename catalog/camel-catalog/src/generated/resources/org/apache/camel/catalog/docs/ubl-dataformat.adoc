@@ -22,12 +22,14 @@ as the underlying JAXB binding layer. It supports all 65 UBL 2.1 document types 
 auto-detects the document type from the Java class name (when marshalling) or from the
 XML root element (when unmarshalling).
 
+[summary="The table of options of the UBL data format",summary-hash=6a8a9705]
 == UBL Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="All 65 UBL 2.1 document types: Invoice, CreditNote, Order, DespatchAdvice, Quotation, Catalogue, ApplicationResponse, Waybill and more",summary-hash=2b72c67d]
 == Supported Document Types
 
 The data format supports all 65 UBL 2.1 document types, including:
@@ -42,8 +44,10 @@ The data format supports all 65 UBL 2.1 document types, including:
 * Statement, RemittanceAdvice, Reminder
 * and many more
 
+[summary="Marshalling, unmarshalling and pretty printing UBL documents with ubl() in Java, XML and YAML",summary-hash=e3b0c442]
 == Usage
 
+[summary="marshal().ubl() of a UBL Java object to XML in Java, XML and YAML",summary-hash=38c8b2fb]
 === Marshalling (Java object to XML)
 
 [tabs]
@@ -85,6 +89,7 @@ YAML::
 ----
 ====
 
+[summary="unmarshal().ubl() of XML files to Java, e.g. InvoiceType with getIDValue(), in Java, XML and YAML",summary-hash=78aeff73]
 === Unmarshalling (XML to Java object)
 
 [tabs]
@@ -129,6 +134,7 @@ YAML::
 ----
 ====
 
+[summary="UblDataFormat with setPrettyPrint(true), or prettyPrint=true in XML and YAML, for indented XML output",summary-hash=6f2b1b2a]
 === With pretty printing
 
 [tabs]
@@ -174,6 +180,7 @@ YAML::
 ----
 ====
 
+[summary="The camel-ubl Maven dependency for the data format",summary-hash=822f3d18]
 == Dependencies
 
 To use UBL in your Camel routes, you need to add the dependency on *camel-ubl*

@@ -30,6 +30,7 @@ out duplicate messages.
 To use this component, you must have a Redis server running.
 ====
 
+[summary="spring-redis://host:port with options; the Redis server must be running; tables of options and headers",summary-hash=56c4d618]
 == URI Format
 
 ----------------------------------
@@ -44,11 +45,13 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer and consumer examples with serializer pitfalls, and the tables of commands with their CamelRedis header parameters",summary-hash=5c659320]
 == Usage
 
 See also the unit tests available
 at https://github.com/apache/camel/tree/main/components/camel-spring-redis/src/test/java/org/apache/camel/component/redis[https://github.com/apache/camel/tree/main/components/camel-spring-redis/src/test/java/org/apache/camel/component/redis].
 
+[summary="YAML for SET, GET with CamelRedis.Key, SUBSCRIBE and PUBLISH; StringRedisSerializer vs default Java serialization; KEYS patterns; raw byte[] messages",summary-hash=b3173df6]
 === Examples
 
 The producer runs the command of the `command` option, or of the `CamelRedis.Command` header.
@@ -176,6 +179,7 @@ to the route as its raw bytes (`byte[]`). To receive such messages as text, set
 fails to process a message, the exchange is handed to the exception handler of the consumer (see the
 `exceptionHandler` and `bridgeErrorHandler` options).
 
+[summary="Tables of hash, list, set, sorted set, string, key, geo and transaction commands with CamelRedis headers and results; null on miss; unsupported ones",summary-hash=40d9e741]
 === Message headers evaluated by the Redis producer
 
 The producer issues commands to the server, and each command has
@@ -466,6 +470,7 @@ milliseconds |`RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TI
 |`PUBLISH` |Post a message to a channel |`RedisConstants.CHANNEL`/"CamelRedis.Channel" (String), `RedisConstants.MESSAGE`/"CamelRedis.Message" (Object) |void
 |=======================================================================
 
+[summary="The Maven dependency camel-spring-redis to add to pom.xml",summary-hash=548841a3]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

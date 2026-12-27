@@ -17,12 +17,14 @@ For example, you could use XQuery to create a
 predicate in a xref:eips:filter-eip.adoc[Message Filter]
 or as an expression for a xref:eips:recipientList-eip.adoc[Recipient List].
 
+[summary="The table of options of the XQuery language",summary-hash=2817f056]
 == XQuery Language options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Body as contextItem; variables exchange, in.body, in.headers.foo, deprecated out.body and out.headers; exchange properties and parameters by key name",summary-hash=87cc06df]
 == Variables
 
 The message body will be set as the `contextItem`.
@@ -44,6 +46,7 @@ with their own key name, for instance, if there is an exchange property with the
 key name *foo* then it is added as *foo*. Headers are only available as `in.headers.*`.
 |=======================================================================
 
+[summary="filter with xquery in Java, XML and YAML; functions such as concat need a resultType (String) or fail with DOMException HIERARCHY_REQUEST_ERR",summary-hash=3bae4c32]
 == Example
 
 [tabs]
@@ -131,6 +134,7 @@ YAML::
 ----
 ====
 
+[summary="Namespaces builder in Java, xmlns prefix on routes or the Spring beans root tag in XML, namespace list in YAML; namespaceMappings in one string",summary-hash=693f1fa7]
 === Using namespaces
 
 An XQuery expression that uses a namespace prefix needs the namespace declared. In Java DSL use
@@ -238,6 +242,7 @@ Several namespaces can also be given inline in one string, with the `namespaceMa
 `namespaceMappings: "c=http://acme.com/cheese,w=http://acme.com/wine"`. See the
 xref:xpath-language.adoc#_several_namespaces_in_one_string[XPath] language for the syntax.
 
+[summary="Register a Namespaces bean with namespaces[prefix] properties and refer to it with namespacesRef in Java, XML and YAML; inline namespaces win",summary-hash=8b2f0ec9]
 === Sharing namespaces via a registry bean
 
 Declaring the prefixes on the XML root tag only works when the route itself is written in XML.
@@ -315,6 +320,7 @@ to the expression directly, as shown above.
 If an expression declares namespaces inline as well, then the inline namespaces win and
 `namespacesRef` is ignored.
 
+[summary="transform with xquery in Java, XML and YAML; DOMResult by default, resultType String for text(); declare variable for in.headers.foo external",summary-hash=71fa85f8]
 == Using XQuery as transformation
 
 We can do a message translation using transform or setBody in the route,
@@ -448,6 +454,7 @@ YAML::
 ----
 ====
 
+[summary="Load the query with resource:classpath:, resource:file: or resource:http:, e.g. resource:classpath:myxquery.txt",summary-hash=8db08532]
 == Loading script from external resource
 
 You can externalize the script and have Apache Camel load it from a resource
@@ -461,6 +468,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").xquery("resource:classpath:myxquery.txt", String.class)
 ----
 
+[summary="Links to tutorials: Mike Kay's XQuery Primer and the W3Schools XQuery Tutorial",summary-hash=4efafa8d]
 == Learning XQuery
 
 XQuery is a very powerful language for querying, searching, sorting and
@@ -469,6 +477,7 @@ returning XML. For help learning XQuery, try these tutorials
 * Mike Kay's http://www.stylusstudio.com/xquery_primer.html[XQuery Primer]
 * The W3Schools http://www.w3schools.com/xml/xquery_intro.asp[XQuery Tutorial]
 
+[summary="Maven dependency on camel-saxon, which implements the XQuery language",summary-hash=f2befd89]
 == Dependencies
 
 To use XQuery in your Camel routes, you need to add the dependency on

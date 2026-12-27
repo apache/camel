@@ -32,6 +32,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The vertx URI names the event bus address; the tables of options and headers",summary-hash=f59901ff]
 == URI format
 
 ----
@@ -45,6 +46,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Send, publish with pubSub (InOnly only) and InOut request-reply on the event bus; no type conversion, streams as Buffer, codecs, null body; YAML",summary-hash=1e71ba09]
 == Usage
 
 The producer sends the message body to the event bus address, and a consumer of that address receives it.
@@ -113,6 +115,7 @@ replies with a `Buffer` again. Any other body needs a codec too: when the reply 
 that is not `Serializable`, the consumer logs the error and the sender gets a failure reply (a `ReplyException` with
 failure code 500) instead of waiting until its reply timeout.
 
+[summary="Java-only: set an existing Vertx instance on VertxComponent with setVertx and add the component to the CamelContext",summary-hash=02cca848]
 == Connecting to the existing Vert.x instance
 
 If you would like to connect to the Vert.x instance already existing in

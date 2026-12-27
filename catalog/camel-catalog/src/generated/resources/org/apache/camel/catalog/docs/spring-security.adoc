@@ -22,6 +22,7 @@ authorization system, please review the current reference documentation
 on the SpringSource website linked above.
 
 [[SpringSecurity-Creatingauthorizationpolicies]]
+[summary="SpringSecurityAuthorizationPolicy; authorizationPolicy attributes authenticationManager, authorizationManager, useThreadSecurityContext and more",summary-hash=c113a24c]
 == Creating authorization policies
 
 Access to a route is controlled by an instance of a
@@ -63,6 +64,7 @@ header under `Exchange.AUTHENTICATION`, check the Spring Security
 |=======================================================================
 
 [[SpringSecurity-ControllingaccesstoCamelroutes]]
+[summary="Spring XML setup of AuthenticationManager, AuthorityAuthorizationManager with ROLE_ADMIN and user-service; a policy ref=admin around mock:end",summary-hash=768fcd6b]
 == Controlling access to Camel routes
 
 A Spring Security `AuthenticationManager` and `AuthorizationManager`
@@ -136,6 +138,7 @@ Spring Security `Authentication` object that has been or can be
 authenticated and contains the `ROLE_ADMIN` authority can be located by
 the _admin_ `SpringSecurityAuthorizationPolicy`.
 
+[summary="SpringSecurityAuthorizationPolicy as a Spring bean with setId and AuthorityAuthorizationManager.hasRole; policy(admin) in Java, XML and YAML",summary-hash=6f286006]
 === Configuring the policy in Java
 
 With Spring Boot, or another Java configuration, create the `SpringSecurityAuthorizationPolicy` as a bean.
@@ -209,6 +212,7 @@ YAML::
 ====
 
 [[SpringSecurity-Authentication]]
+[summary="A Subject in the Exchange.AUTHENTICATION header or SecurityContextHolder; Basic auth processor example; AuthenticationAdapter; thread-local limits",summary-hash=e8dbdcee]
 == Authentication
 
 This component does not specify the process of obtaining security credentials that are used for
@@ -282,6 +286,7 @@ with components that do not use Spring Security but do provide a
 the `Exchange.AUTHENTICATION` header.
 
 [[SpringSecurity-Handlingauthenticationandauthorizationerrors]]
+[summary="Failures throw CamelAuthorizationException with the policyId; onException with a choice on exception.policyId in Java, XML and YAML",summary-hash=2668aa15]
 == Handling authentication and authorization errors
 
 If authentication or authorization fails in the

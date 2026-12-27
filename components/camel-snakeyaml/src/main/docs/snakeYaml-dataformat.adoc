@@ -21,6 +21,7 @@ Every library requires adding the special camel component (see
 "Dependency..." paragraphs further down). By default Camel uses the
 SnakeYAML library.
 
+[summary="The table of options; only standard Java types load by default, add custom POJOs to the type filter or set allowAnyType=true if trusted",summary-hash=15b4b0cc]
 == YAML Options
 
 // dataformat options: START
@@ -29,6 +30,7 @@ include::partial$dataformat-options.adoc[]
 
 WARNING: SnakeYAML can load any class from YAML definition which may lead to security breach so by default, SnakeYAML DataForma restrict the object it can load to standard Java objects like List or Long. If you want to load custom POJOs you need to add theirs type to SnakeYAML DataFormat type filter list. If your source is trusted, you can set the property allowAnyType to true so SnakeYAML DataForma won't perform any filter on the types.
 
+[summary="marshal().yaml() in Java, XML and YAML DSL; YAMLLibrary.SnakeYAML; restrict unmarshal classes with addTypeFilters and TypeFilters.types",summary-hash=418976b6]
 == Using YAML data format with the SnakeYAML library
 
 - Turn Object messages into yaml then send to MQSeries
@@ -94,6 +96,7 @@ from("activemq:My.Queue")
   .to("mqseries:Another.Queue");
 ----
 
+[summary="Declare yaml data formats in dataFormats with library, unmarshalType and typeFilter, then use them by id in Java, XML and YAML DSL routes",summary-hash=0f1c61f2]
 == Using YAML in Spring DSL
 
 When using Data Format in Spring DSL, you need to
@@ -186,6 +189,7 @@ YAML DSL::
 ====
 
 
+[summary="Add the camel-snakeyaml Maven dependency, which implements this data format",summary-hash=2f8d0810]
 == Dependencies for SnakeYAML
 
 To use YAML in your camel routes, you need to add a dependency

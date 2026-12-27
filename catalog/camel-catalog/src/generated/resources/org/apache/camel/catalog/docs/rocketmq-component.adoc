@@ -34,6 +34,7 @@ Since RocketMQ 5.x API is compatible with 4.x, this component works with both Ro
 Users could change RocketMQ dependencies on their own.
 ====
 
+[summary="rocketmq:topicName names the topic to send to or subscribe to; push consumer by default; the tables of options and headers",summary-hash=fed458ff]
 == URI format
 
 ----
@@ -51,8 +52,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Request-reply over a reply topic, and how the consumer acknowledges or redelivers failed messages",summary-hash=e3b0c442]
 == Usage
 
+[summary="Request-reply by message key: replyToTopic, replyToConsumerGroup, requestTimeoutMillis; Java route with ExchangePattern.InOut",summary-hash=93074bf0]
 === InOut Pattern
 
 InOut Pattern based on Message Key.
@@ -79,6 +82,7 @@ from("rocketmq:START_TOPIC?consumerGroup=c1")
 .to("log:InOutRoute?showAll=true")
 ----
 
+[summary="CONSUME_SUCCESS on completion, RECONSUME_LATER on failure or rollback, max reconsume times (16), dead letter queue; onException handled(true)",summary-hash=8a459921]
 === Error handling
 
 The consumer acknowledges a message to RocketMQ (`CONSUME_SUCCESS`) when the exchange completes. When the exchange
@@ -87,6 +91,7 @@ an increasing delay, up to the maximum reconsume times of the consumer group (16
 goes to the dead letter queue of the consumer group. To acknowledge a message whose processing failed, handle the
 exception in the route, for example with `onException(...).handled(true)`.
 
+[summary="Topic to topic routes with namesrvAddr and groups; CamelRocketMQOverrideTopicName, OverrideTag, OverrideMessageKey headers; Java, XML, YAML",summary-hash=0a9269ef]
 == Examples
 
 Receive messages from a topic named `from_topic`, route to `to_topic`.

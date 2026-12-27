@@ -26,6 +26,7 @@ https://github.com/google/protobuf[Protobuf Implementation] +
 
 https://developers.google.com/protocol-buffers/docs/javatutorial[Protobuf Java Tutorial]
 
+[summary="The table of options of the Protobuf data format",summary-hash=6a8a9705]
 == Protobuf Options
 
 // dataformat options: START
@@ -33,6 +34,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
+[summary="contentTypeFormat=json parses JSON to protobuf and back; unmarshal needs instanceClass or schema; Java protobuf(className, json) example",summary-hash=5a0bb022]
 == Content type format
 
 It's possible to parse JSON message to convert it to the protobuf format and unparse it back using native util converter.
@@ -49,12 +51,14 @@ from("direct:marshal")
     .to("mock:reverse");
 ----
 
+[summary="Marshal input as a protobuf Message or a Map; a Map is tried with type converters first, falling back to Message",summary-hash=e27452bc]
 == Input data type
 
 This dataformat supports marshaling input data either as protobuf `Message` type or `Map` data type.
 In case of input data as `Map` type, first it will try to retrieve the data as `Map` using built-in type converters, if it fails to
 do so, it will fall back to retrieve it as proto `Message`.
 
+[summary="getBody(Map.class) converts a proto Message to a Map in either contentTypeFormat; bytes fields as byte[] or ByteString",summary-hash=c08f0c37]
 == Output data type
 
 As mentioned above, you can define the content type format to choose from JSON or native to serialize/deserialize data from/to.
@@ -65,6 +69,7 @@ For instance: `exchange.getMessage().getBody(Map.class)`.
 In the `Map`, the value of a `bytes` field is a `byte[]`; when a `Map` is converted to a message, a `bytes` field takes a
 `byte[]` (or a `ByteString`).
 
+[summary="schema with .proto text or a classpath:, file: or http: resource, messageName, DynamicMessage; YAML example; needs camel-protobuf-schema",summary-hash=9502b46b]
 == Without generated classes: the schema option
 
 Instead of `instanceClass`, the `schema` option takes the text of a `.proto` file, and `messageName` the message type to
@@ -101,11 +106,13 @@ The `.proto` parser is not part of `camel-protobuf`: add
 xref:others:protobuf-schema.adoc[camel-protobuf-schema] to the classpath (`camel:protobuf-schema` as a Kamelet
 dependency). Without it, the data format fails at startup.
 
+[summary="Quick overview of using Protobuf, with a link to the complete Google Java tutorial",summary-hash=44ba2618]
 == Protobuf overview
 
 This quick overview of how to use Protobuf. For more detail, see the
 https://developers.google.com/protocol-buffers/docs/javatutorial[complete tutorial]
 
+[summary="Sample addressbook.proto (proto2) with Person, PhoneNumber, PhoneType enum and AddressBook messages, java_outer_classname",summary-hash=ba8f475f]
 == Defining the proto format
 
 The first step is to define the format for the body of your exchange.
@@ -146,6 +153,7 @@ message AddressBook {
 }
 ----
 
+[summary="os-maven-plugin and protobuf-maven-plugin pom setup, or protoc --java_out; classes must implement com.google.protobuf.Message",summary-hash=8bb6acc4]
 == Generating Java classes
 
 The Protobuf SDK provides a compiler which will generate the Java
@@ -201,6 +209,7 @@ to use a class that does not implement com.google.protobuf.Message. Use
 the generated builders to translate the data from any of your existing
 domain classes.
 
+[summary="ProtobufDataFormat with Person.getDefaultInstance(); DSL protobuf() with a class name or default instance (needed for Map input); Java, XML, YAML",summary-hash=aa0d18e1]
 == Examples
 
 You can use create the ProtobufDataFormat instance and pass it to Camel
@@ -272,6 +281,7 @@ YAML::
 ----
 ====
 
+[summary="The camel-protobuf Maven dependency for the data format",summary-hash=7fbb46e8]
 == Dependencies
 
 To use Protobuf in your Camel routes, you need to add the dependency on

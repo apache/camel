@@ -18,12 +18,14 @@ This language is distinct from xref:python-language.adoc[Python], which uses Jyt
 For example, you can use Python 3 in a xref:manual::predicate.adoc[Predicate]
 with the xref:eips:choice-eip.adoc[Content-Based Router] EIP.
 
+[summary="The table of options of the Python 3 language",summary-hash=2817f056]
 == Python 3 Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Bound variables body, headers, exchangeProperties, variables, exchangeId; map indexing only; exchange and camelContext raise NameError in default mode",summary-hash=9f29ff6a]
 == Variables
 
 The following variables are bound by default:
@@ -62,6 +64,7 @@ bound in default mode. Scripts that refer to them raise a Python `NameError`. Th
 variables are available only when you opt in to trusted host access, as described in
 <<_trusted_host_access>>.
 
+[summary="No HostAccess.ALL by default; SandboxPolicy.CONSTRAINED not used; python.PosixModuleBackend=java, allowIO false; host access is the security boundary",summary-hash=1a4f9ade]
 == Security
 
 The default GraalPy context does **not** use `HostAccess.ALL` or `allowAllAccess(true)`.
@@ -76,6 +79,7 @@ backed by Java file and system APIs. File I/O, process creation, and socket oper
 remain restricted because IO is not enabled (`allowIO` is false). That setting is **not**
 a hard security sandbox. HostAccess restrictions are the security boundary.
 
+[summary="Python3Language.createWithHostAccess in the registry: HostAccess.ALL, binds exchange, camelContext, message, request, exception; trusted scripts only",summary-hash=61127fe4]
 === Trusted host access
 
 To allow Python to call public methods on host objects, and to expose Camel host
@@ -115,6 +119,7 @@ Python3Language python3 = Python3Language.createWithHostAccess();
 camelContext.getRegistry().bind("python3", python3);
 ----
 
+[summary="python3 predicate in a choice in Java, XML and YAML; f-strings; scripts loaded with resource:classpath: or resource:file:, never from untrusted input",summary-hash=32932c14]
 == Usage
 
 [tabs]
@@ -195,6 +200,7 @@ input such as message headers or query parameters. A path taken from untrusted
 data can cause Camel to load and evaluate an unexpected Python script.
 ====
 
+[summary="The camel-python3 Maven dependency; GraalPy is 100+ MB, embeds CPython 3.12; JDK 17 interpreter-only, --enable-native-access on JDK 24+; licenses",summary-hash=2c60dd40]
 == Dependencies
 
 To use Python 3 in your Camel routes, you need to add the dependency on

@@ -30,6 +30,7 @@ for this component:
 </dependency>
 ----
 
+[summary="string-template:templateName, a classpath resource or the URL of a remote template; the tables of options and headers",summary-hash=fb5bc6f6]
 == URI format
 
 ----
@@ -47,13 +48,16 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Headers, attributes from the exchange, hot reloading, dynamic templates and a custom attribute map",summary-hash=e3b0c442]
 == Usage
 
+[summary="Camel sets the URI of the template resource in the CamelStringTemplateResourceUri header",summary-hash=a5da498f]
 === Headers
 
 Camel sets the uri of the template resource in the message header
 `CamelStringTemplateResourceUri`.
 
+[summary="body, header(s), variable(s), exception always; exchange, exchangeProperties, in, out, camelContext only with allowContextMapAll=true",summary-hash=48fb5d02]
 === Attributes from the exchange
 
 Camel adds data of the exchange to the template as StringTemplate attributes.
@@ -83,12 +87,14 @@ there; the others only when the endpoint has `allowContextMapAll=true`.
 |`camelContext` |The Camel Context.
 |=======================================================================
 
+[summary="contentCache=true reads the template once; contentCache=false rereads it per exchange so file and classpath templates hot-reload",summary-hash=a4d5eb4b]
 === Hot reloading
 
 The template resource is by default read only once, as `contentCache` is `true` by default,
 so changes to the resource are not picked up. If you set `contentCache=false`,
 Camel reads the resource on each exchange, which makes file and classpath resources (expanded jar) hot-reloadable.
 
+[summary="Two headers set the template location or content at runtime when the endpoint has allowTemplateFromHeader=true",summary-hash=5946b0c5]
 === Dynamic templates
 
 Camel provides two headers by which you can define a different resource
@@ -96,6 +102,7 @@ location for a template or the template content itself. If any of these
 headers is set, and the endpoint has `allowTemplateFromHeader=true`, then Camel uses this
 over the endpoint configured resource. This allows you to provide a dynamic template at runtime.
 
+[summary="A custom attribute map in the CamelStringTemplateVariableMap header replaces the exchange attributes; needs allowTemplateFromHeader=true",summary-hash=df9fef34]
 === StringTemplate Attributes
 
 You can define the custom context map by setting the
@@ -115,6 +122,7 @@ variableMap.put("exchange", exchange);
 exchange.getIn().setHeader("CamelStringTemplateVariableMap", variableMap);
 ----
 
+[summary="Formulate a response to a JMS message with a string template, in Java, XML and YAML",summary-hash=b531767b]
 == Examples
 
 For example, you could use a string template as follows in order to
@@ -153,6 +161,7 @@ YAML::
 ----
 ====
 
+[summary="A StringTemplate order confirmation email using headers.lastName, headers.firstName, headers.item and body in angle brackets",summary-hash=abe2066b]
 === The Email Example
 
 In this sample, we want to use a string template to send an order

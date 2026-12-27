@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="oaipmh:baseUrl endpoint URI; the tables of options and headers",summary-hash=5319670b]
 == URI format
 
 ----------------------------------------------------
@@ -42,11 +43,13 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Both consumer and producer endpoints are supported; examples of each",summary-hash=3c774632]
 == Usage
 
 The OAI-PMH component supports both consumer and producer endpoints.
 
 
+[summary="Sending a request to oaipmh:baseUrl in Java, XML and YAML; the result is a set of XML pages with all the records",summary-hash=8f118350]
 === Producer Example
 
 The following is a basic example of how to send a request to an OAI-PMH Server.
@@ -85,6 +88,7 @@ YAML::
 
 The result is a set of pages in XML format with all the records of the consulted repository.
 
+[summary="ScheduledPollConsumer: one page per poll via resumption tokens, re-harvests from the from date each pass; raise delay or use Idempotent Consumer",summary-hash=6f75577a]
 === Consumer Example
 
 The following is a basic example of how to receive all messages from an OAI-PMH Server.
@@ -129,6 +133,7 @@ YAML::
 ----
 ====
 
+[summary="Link to the OAI-PMH protocol documentation at openarchives.org",summary-hash=fbb62869]
 == More Information
 
 For more details see the http://www.openarchives.org/pmh/[OAI-PMH documentation].

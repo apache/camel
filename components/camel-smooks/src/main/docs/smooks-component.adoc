@@ -38,6 +38,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 </dependency>
 ----
 
+[summary="smooks://smooks-config-path naming the Smooks configuration; the tables of options and headers",summary-hash=9549f680]
 == URI Format
 
 ....
@@ -50,6 +51,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Reference a Smooks config from a route in Java or YAML; the output is a stream unless core:exports sets a sink like StringSink; several give a List",summary-hash=9317e0e1]
 == Usage
 
 Using the Smooks component lets you leverage all the features of Smooks, such as transformation and fragment-driven routing, from within Camel. You can take an existing Smooks configuration and reference it from your Camel routes as shown below:
@@ -105,6 +107,7 @@ The `{https://www.smooks.org/xsd/smooks/smooks-core-1.6.xsd}exports` element in 
 
 When several results are exported, the message body is a `List` of the results, ordered by the class name of their sink type (for example, the result of a `org.smooks.io.sink.JavaSink` comes before the result of a `org.smooks.io.sink.StringSink`).
 
+[summary="camel:route in the Smooks config routes a bean such as orderItem to endpoints by if conditions or routeOnElement; or a pipeline with templates",summary-hash=e4e42000]
 === Bean routing
 
 Smooks is capable of routing fragments to Camel endpoints using the `{https://www.smooks.org/xsd/smooks/camel-1.5.xsd}route` element from the Smooks configuration. As an example, you can route to an endpoint by declaring the following in your Smooks configuration:

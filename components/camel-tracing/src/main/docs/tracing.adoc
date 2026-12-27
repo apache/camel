@@ -21,6 +21,7 @@ Tracing an application in a distributed deployment is an important feature suppo
 
 Using any of the concrete implementations above will instrument your Camel application with the tooling required to generate and expose traces to be collected from an external system (typically a trace collector via an agent to be run when executing the application). However, this is hidden to the abstract implementation and must be delegated to the concrete implementation instead.
 
+[summary="Trace and Span concepts: a Trace per route execution, a Span per endpoint event; example tree of timer, direct and http spans",summary-hash=5601941f]
 == Tracing structure
 
 There are two important concept we are using in the abstraction. **Trace** and **Span**. A Trace is the resource we use to track the execution of a Route. It starts when the Route is fired and is closed when the Route execution ends. A Span is the unit of execution of any event fired by the Route execution. A Trace typically contains one or more Span, depending on the complexity ot the Route.
@@ -46,6 +47,7 @@ timer
 
 The above model is likely to be mapped one to one to the same related standard model (which is, Traces and Spans) in any of the concrete technology adopted. If the technology has a different or richer mapping, then, it will be the implementation that has to take care to do the mapping accordingly.
 
+[summary="Captured events: RoutePolicySupport onExchangeBegin and onExchangeDone, ExchangeSendingEvent, ExchangeSentEvent, async events, LogListener.onLog",summary-hash=5f52c50a]
 == Tracing lifecycle
 
 The `camel-tracing` component takes care to hook into the Camel application lifecycle and capture those meaningful events we want to turn into traces. The component capture the following events:
@@ -70,14 +72,17 @@ The `LogListener.onLog()` is a special case which we use in order to capture any
 
 Each concrete implementation is actually taking care of managing the consistency of the event execution, in order to make sure that an event started in a thread is correctly closed even if the closure event is executed by another thread. This is subject to change in future version of the project.
 
+[summary="Features of the abstraction: component exclusions, span decorators, distributed tracing and processor tracing",summary-hash=b617cc77]
 == Main features
 
 The abstract component provides some important features. Here the most important ones.
 
+[summary="The excludePatterns parameter excludes components from tracing, for every implementation",summary-hash=8b5b4fe0]
 === Component exclusions
 
 The component provide the possibility to exclude the trace of any component when using the `excludePatterns` parameter. This feature is not implementation specific.
 
+[summary="Span decorators add component details to spans, such as partition and offset for camel-kafka; not implementation specific",summary-hash=cb6ee8b4]
 === Component Span decoration
 
 The component automatically includes certain useful parameter out of the box for the different components you may use within Camel. As an example, if you're using the Kafka component (`camel-kafka`), then, it will include in the Kafka endpoint span a few useful information such as *partition* or *offset* which you will be able to verify later in the trace collector.
@@ -86,6 +91,7 @@ NOTE: more information about each decorator in the https://github.com/apache/cam
 
 This feature is not implementation specific.
 
+[summary="Context propagation between applications: inject and extract the traceparent header so traces share the same Trace ID",summary-hash=74e69c9f]
 === Distributed Tracing
 
 Distributed tracing are required to be correlated between each other. This is quite important above all when you're running a microservice oriented architecture. When a Camel application calls another Camel applications, then, there must be in place a mechanism to correlate traces. This is done via *context propagation*.
@@ -96,22 +102,26 @@ The result will be a unique **distributed tracing** with the same Trace ID.
 
 This feature is implementation specific, the abstraction just provide the interface that must be implemented concretely in each of the implementation.
 
+[summary="Finer grained spans for each processor, only in some implementations such as camel-opentelemetry",summary-hash=37f68eb0]
 === Processor tracing
 
 This feature is available in certain implementation only (ie, `camel-opentelemetry`). When this is enabled, you will be able to collect a finer grain number of Spans into a Trace. Each of the different endpoint processors will be collected.
 
 NOTE: this feature is planned to be generic in future Camel releases.
 
+[summary="The span hierarchy of a trace is serialized into an Exchange header; implementations may store it their own way",summary-hash=0fcc0a34]
 == Tracing storage
 
 The abstract component is storing the hierarchy of Span of a Trace serializing into an Exchange header. However, each implementation can provide its own specific way of storing this hierarchy. The implementation must make sure to maintain a synchronization between the two.
 
 NOTE: this part is subject to changes to future Camel releases.
 
+[summary="trace_id and span_id in MDC with camel.main.use-mdc-logging=true, a deprecated feature; use the SDK of the tracing framework instead",summary-hash=71710201]
 == MDC logging
 
 Mapped Diagnostic Context logging *trace_id* and *span_id* are included when you're setting the MDC configuration `camel.main.use-mdc-logging = true`. However this is a **deprecated** feature that may disappear in future version of the project. The feature can be enabled using the specific tracing/telemetry framework SDK. See more detail on the tracing component documentation page you're using.
 
+[summary="Abstract methods to implement: initTracer, startSendingEventSpan, initContextPropagators, startExchangeBeginSpan, finishSpan, inject",summary-hash=3568ec24]
 == Implementation specific abstraction
 
 In order to simplify the implementation of any tracing technology the abstraction provides the following methods to implement:

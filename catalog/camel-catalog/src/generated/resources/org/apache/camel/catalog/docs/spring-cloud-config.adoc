@@ -14,6 +14,7 @@ allowing applications to retrieve configuration properties from a centralized Sp
 This component includes a Properties Function implementation that allows Apache Camel to resolve property placeholders
 directly from Spring Cloud Config.
 
+[summary="Features: placeholders resolved from Spring Cloud Config, periodic monitoring for changes, automatic context reload",summary-hash=bb2e23db]
 == Components
 
 This component provides the following features:
@@ -22,6 +23,7 @@ This component provides the following features:
 - Periodic monitoring for property changes
 - Automatic context reloading when configuration changes are detected
 
+[summary="Maven dependency camel-spring-cloud-config for pom.xml",summary-hash=d18f32bd]
 == Maven Dependency
 To use the Spring Cloud Config component in your project, add the following Maven dependency:
 
@@ -34,10 +36,12 @@ To use the Spring Cloud Config component in your project, add the following Mave
 </dependency>
 ----
 
+[summary="A PropertiesFunction that resolves placeholders with the spring-config: prefix from a Spring Cloud Config Server",summary-hash=101e3834]
 == Property Function
 
 This component provides a PropertiesFunction implementation that resolves property placeholders with the prefix spring-config: using values from a Spring Cloud Config Server.
 
+[summary="Vault configuration properties username, password, token, uris, label and profile, set with SpringCloudConfigConfiguration",summary-hash=a54f2146]
 === Configuration
 
 The integration with Spring Cloud Config is configured through the Camel context's vault configuration. The following properties can be set:
@@ -55,6 +59,7 @@ The integration with Spring Cloud Config is configured through the Camel context
 
 These properties should be configured using the SpringCloudConfigConfiguration on the Camel context.
 
+[summary="Placeholder syntax with the spring-config: prefix and a property name, resolved from the Config Server",summary-hash=75f23c73]
 === Usage
 
 To use the Spring Cloud Config property function in your Camel routes or configuration, use the following syntax:
@@ -66,6 +71,7 @@ To use the Spring Cloud Config property function in your Camel routes or configu
 
 The property function will resolve `myProperty` from the Spring Cloud Config Server.
 
+[summary="camel.vault.spring-config uris, refresh-enabled, username, password, label properties; setHeader from a spring-config placeholder in Java, XML, YAML",summary-hash=23b44a6e]
 === Example
 
 A simple example of using the Spring Cloud Config property function in a Camel route,
@@ -120,10 +126,12 @@ YAML::
 ----
 ====
 
+[summary="A periodic task watches the Spring Cloud Config properties and reloads the CamelContext when values change",summary-hash=f37f15a4]
 == Automatic Configuration Reload
 
 The component includes a periodic task that monitors Spring Cloud Config properties for changes and triggers a Camel context reload when property values have changed.
 
+[summary="Links to the Properties component, the Spring Cloud Config project and Using Property Placeholders",summary-hash=cab08222]
 == See Also
 
 xref:components::properties-component.adoc[Camel Properties Component]

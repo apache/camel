@@ -25,8 +25,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer usage: the list of supported operations on Kubernetes services",summary-hash=e3b0c442]
 == Usage
 
+[summary="Operations: listServices, listServicesByLabels, getService, createService, updateService, deleteService",summary-hash=e3bf8df0]
 === Supported producer operation
 
 - `listServices`
@@ -36,8 +38,10 @@ include::partial$component-endpoint-headers.adoc[]
 - `updateService`
 - `deleteService`
 
+[summary="Producer examples (list services, by labels) and a consumer example that watches Service events",summary-hash=e3b0c442]
 == Examples
 
+[summary="listServices route in Java, XML and YAML; listServicesByLabels in Java with the CamelKubernetesServiceLabels Map header",summary-hash=79e90806]
 === Kubernetes Services Producer Examples
 
 - `listServices`: this operation lists the services on a kubernetes cluster
@@ -100,6 +104,7 @@ from("direct:listByLabels")
 
 This operation returns a list of services from your cluster using a label selector (with key1 and key2, with value value1 and value2)
 
+[summary="Consumer with oauthToken in Java, XML and YAML, one message per Service event; narrow with namespace, resourceName, labelKey and labelValue",summary-hash=6a4b8a0f]
 === Kubernetes Services Consumer Example
 
 [tabs]

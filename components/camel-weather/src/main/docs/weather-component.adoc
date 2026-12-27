@@ -34,6 +34,7 @@ for this component:
 </dependency>
 ----
 
+[summary="weather URI with an unused name; the tables of options and headers",summary-hash=449d4518]
 == URI format
 
 ----
@@ -47,13 +48,16 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The format of the weather data in the message body",summary-hash=e3b0c442]
 == Usage
 
+[summary="The body is a JSON formatted String, depending on the mode option",summary-hash=40c0ca18]
 === Exchange data format
 
 Camel will deliver the body as a json formatted `java.lang.String` (see
 the `mode` option above).
 
+[summary="Poll a 7-day forecast or current weather with location, period, appid, geolocation options; producer; CamelWeatherLocation header",summary-hash=3e401413]
 == Examples
 
 In this sample we find the 7-day weather forecast for Madrid, Spain:

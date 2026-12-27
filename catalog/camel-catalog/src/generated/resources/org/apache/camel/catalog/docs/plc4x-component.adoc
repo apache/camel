@@ -14,6 +14,7 @@
 
 The Camel Component for PLC4X allows you to create routes using the PLC4X API to read from a Programmable Logic Controllers (PLC) device or write to it.
 
+[summary="The plc4x URI takes the driver and query options; the tables of options and headers",summary-hash=2635d5d6]
 == URI Format
 
 ------------------------------
@@ -30,6 +31,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Maven dependency camel-plc4x for the pom.xml",summary-hash=39af1baf]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.
@@ -47,6 +49,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
 
+[summary="Protocols supported through PLC4X driver dependencies: Allen Bradley ETH, ADS, CANopen, EtherNet/IP, KNXnet/IP, Modbus, OPC UA, S7",summary-hash=0d37d333]
 == Usage
 
 The Camel PLC4X component supports various protocols by adding the driver dependencies:
@@ -65,6 +68,7 @@ The list of supported protocols is growing in https://plc4x.apache.org[PLC4X].
 There are good chances that they will work out of the box just by adding the driver dependency.
 You can check https://plc4x.apache.org/users/protocols/index.html[here].
 
+[summary="tag.key URI options, Map body; one-time read, trigger with period on a rising edge, TRIGGER_VAR, autoReconnect, failed reads; YAML",summary-hash=d29276c7]
 === Consumer
 
 The consumer supports one-time reading or Triggered Reading. To read from
@@ -134,12 +138,14 @@ coil every 100 milliseconds:
             message: "Counter read on trigger: ${body}"
 ----
 
+[summary="Consecutive reading with the same input and output as the consumer; failed reads fail the exchange; autoReconnect at start",summary-hash=43829656]
 === Polling Consumer
 
 The polling consumer supports consecutive reading. The input and output are the same as for the regular consumer.
 A read that fails, for example because the PLC does not have one of the tags, fails the exchange that it returns.
 Without `autoReconnect=true`, a connection that cannot be set up when the polling consumer starts fails its start.
 
+[summary="Write with a Map of tag name to a one-entry Map of address and value; PlcInvalidTagException; autoReconnect; YAML S7 example",summary-hash=624ef04c]
 === Producer
 
 To write data to the PLC, the body of the message must be a `Map<String,Map<String,Object>>`. Its keys are the names of

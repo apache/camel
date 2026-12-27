@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="spring-batch:jobName URI; job from jobRegistry or a Job bean; jobFromHeader=true uses CamelSpringBatchJobName; producer only; options tables",summary-hash=9fd1b446]
 == URI format
 
 ----
@@ -56,6 +57,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="How the JobLauncher or jobOperator is chosen and its order; incrementer caveat of JobOperator.start; headers as job parameters; jobFromHeader",summary-hash=36afcc06]
 == Usage
 
 When the Spring Batch component receives the message, it triggers the job
@@ -100,6 +102,7 @@ job per message, set `jobFromHeader=true` on the endpoint and put the job name i
 the `CamelSpringBatchJobName` header. The exchange then fails when that header is
 missing. Without `jobFromHeader=true` that header is ignored when choosing the job.
 
+[summary="Launch a job in Java, XML and YAML, with jobOperator=#myJobOperator; the JobExecution becomes the body, read its BatchStatus from a mock",summary-hash=241cb23a]
 == Examples
 
 Triggering the Spring Batch job execution:
@@ -189,11 +192,13 @@ JobExecution jobExecution = mockEndpoint.getExchanges().get(0).getIn().getBody(J
 BatchStatus currentJobStatus = jobExecution.getStatus();
 ----
 
+[summary="Classes to hook Camel into Spring Batch: CamelItemReader, CamelItemWriter, CamelItemProcessor and CamelJobExecutionListener",summary-hash=7c365cc8]
 === Support classes
 
 Apart from the Component, Camel Spring Batch provides also support
 classes, which can be used to hook into Spring Batch infrastructure.
 
+[summary="CamelItemReader reads batch data from a Camel endpoint through a consumerTemplate, e.g. jms:dataQueue, in a Spring XML batch job",summary-hash=bad4933a]
 ==== CamelItemReader
 
 `CamelItemReader` can be used to read batch data directly from the Camel
@@ -219,6 +224,7 @@ JMS queue.
 </batch:job>
 ----
 
+[summary="CamelItemWriter writes chunks of processed data to a Camel endpoint through a producerTemplate, e.g. jms:dataQueue, in Spring XML",summary-hash=5545871c]
 ==== CamelItemWriter
 
 `CamelItemWriter` has similar purpose as `CamelItemReader`, but it is
@@ -244,6 +250,7 @@ JMS queue.
 </batch:job>
 ----
 
+[summary="CamelItemProcessor implements ItemProcessor with request-reply: the item is the body sent to an endpoint such as direct:processor; Spring XML example",summary-hash=863ba83b]
 ==== CamelItemProcessor
 
 `CamelItemProcessor` is the implementation of Spring Batch
@@ -285,6 +292,7 @@ the xref:languages:simple-language.adoc[Simple expression language].
 </batch:job>
 ----
 
+[summary="CamelJobExecutionListener sends the JobExecution to an endpoint, with SPRING_BATCH_JOB_EVENT_TYPE header BEFORE or AFTER; Spring XML example",summary-hash=c4d76a8f]
 ==== CamelJobExecutionListener
 
 `CamelJobExecutionListener` is the implementation of the

@@ -43,8 +43,10 @@ producers, strip these internal headers at the trust boundary -- for example wit
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
 ====
 
+[summary="Producer endpoint names and the CamelTwilio header options, and an example phone call route",summary-hash=e3b0c442]
 == Usage
 
+[summary="Prefix plus endpoint creator, deleter, fetcher, reader, updater or aliases create, delete, fetch, read, update; CamelTwilio.option headers; inBody",summary-hash=4778831c]
 === Producer Endpoints:
 
 Producer endpoints can use endpoint prefixes followed by endpoint names
@@ -74,6 +76,7 @@ Available endpoints differ depending on the endpoint prefixes.
 For more information on the endpoints and options,
 see https://www.twilio.com/docs/libraries/reference/twilio-java/index.html[Twilio API documentation].
 
+[summary="username, password and account-sid component options; YAML route making a call with twilio:call/create, RAW phone numbers and a TwiML url",summary-hash=e8995f09]
 === Example
 
 The account and its auth token are component options, for example in `application.properties`:

@@ -15,6 +15,7 @@ The `camel-openapi-validator` uses the third party https://bitbucket.org/atlassi
 library instead for client request/response validator. This library is a more extensive validator than
 the default validator from `camel-core`.
 
+[summary="Adding the camel-openapi-validator dependency replaces the default camel-core validator automatically, no configuration",summary-hash=900e467a]
 == Auto-detection from classpath
 
 To use this implementation all you need to do is to add the `camel-openapi-validator` dependency to the classpath:
@@ -30,6 +31,7 @@ To use this implementation all you need to do is to add the `camel-openapi-valid
 When this dependency is present, the OpenAPI validator is automatically discovered and used instead of the default validator.
 No additional configuration is required.
 
+[summary="clientRequestValidation(true) with openApi().specification; 400 Bad Request on failure; checks body schema, query params, headers, content types",summary-hash=0788ad24]
 == Usage with REST DSL
 
 To enable request validation on incoming HTTP requests, use `clientRequestValidation(true)` in the REST DSL
@@ -56,6 +58,7 @@ If validation fails, a `400 Bad Request` response is returned automatically with
 The validator checks request body schema (required fields, types, formats), required query parameters,
 required headers, and content types — all based on what is defined in the OpenAPI specification.
 
+[summary="Atlassian validation levels INFO, WARN, IGNORE per error key with camel.rest.validation-levels properties or validationLevelProperty in Java",summary-hash=ee9836b4]
 === Configuring levels of errors
 
 The Atlassian Swagger Request Validator supports configuring https://bitbucket.org/atlassian/swagger-request-validator/src/c6200d0d849ae69be679f7fe01042cd9e84637c4/swagger-request-validator-core/README.md[fine-grained levels]

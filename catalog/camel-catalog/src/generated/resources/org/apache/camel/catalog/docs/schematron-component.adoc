@@ -27,6 +27,7 @@ written in a way that Schematron rules are loaded at the start of the
 endpoint (only once) this is to minimize the overhead of instantiating a
 Java Templates object representing the rules.
 
+[summary="schematron://path with options; the tables of options and headers",summary-hash=4f07ee12]
 == URI format
 
 ---------------------------
@@ -40,6 +41,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The XML document to validate: String, Source, byte[], InputStream or file; XML declaration encoding or CamelCharsetName; InvalidPayloadException",summary-hash=3b059468]
 == Message body
 
 The message body is the XML document to validate. A message without a body fails with an `InvalidPayloadException`.
@@ -49,8 +51,10 @@ The parser reads bytes using the encoding of the XML declaration (or UTF-8 when 
 unless the exchange has a charset set (the `CamelCharsetName` exchange property), in which case
 the body is decoded with that charset. A `String` is already decoded, so the encoding in its XML declaration is ignored.
 
+[summary="Rules from the classpath or file system, rules that use sch:include, and sample rules with a report",summary-hash=e3b0c442]
 == Examples
 
+[summary="Rules from classpath or file system; choice on CamelSchematronValidationStatus, CamelSchematronValidationReport; rules compiled once at start",summary-hash=37b87dbe]
 === URI and path syntax
 
 The following example shows how to invoke the schematron processor.
@@ -187,6 +191,7 @@ No harm in storing these rules in the class path though, but you will have
 to build and deploy the component to pick up the changes.
 ====
 
+[summary="sch:include fails by default (ACCESS_EXTERNAL_STYLESHEET empty); set uriResolver to a custom URIResolver bean, classpath example",summary-hash=dee3a924]
 === Rules that include other rules
 
 The component does not load the files that the rules include with `sch:include` by itself.
@@ -239,6 +244,7 @@ from("direct:start")
 When the rules are on the file system, you can instead resolve the `href` against the `base` URI,
 for example with `URI.create(base).resolve(href)`, and return a `StreamSource` for the result.
 
+[summary="A sample Schematron rules file and an SVRL report with failed-assert entries; links to Schematron resources",summary-hash=fec61361]
 === Schematron rules and report examples
 
 Here is an example of schematron rules

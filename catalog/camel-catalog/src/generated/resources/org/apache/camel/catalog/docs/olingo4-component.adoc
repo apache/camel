@@ -48,6 +48,7 @@ for this component:
 </dependency>
 ----
 
+[summary="olingo4 URI with method name and resource path; the tables of options and headers; strip Camel-prefixed headers from untrusted senders",summary-hash=f74a69e5]
 == URI format
 
 ----
@@ -70,8 +71,10 @@ override the API call. See xref:manual::security-model.adoc[the Camel security m
 ====
 
 
+[summary="Dynamic HTTP headers for the endpoint, and the body types of each OData resource type",summary-hash=e3b0c442]
 == Usage
 
+[summary="Static httpHeaders, and dynamic endpointHttpHeaders and responseHttpHeaders as Map properties, for example security tokens",summary-hash=321e4a93]
 === Endpoint HTTP Headers
 
 The component level configuration property **httpHeaders** supplies static HTTP header information.
@@ -82,6 +85,7 @@ be passed to the endpoint in the *`CamelOlingo4.endpointHttpHeaders`* property a
 response headers will be returned in a *`CamelOlingo4.responseHttpHeaders`* property.  
 Both properties are of the type *`java.util.Map<String, String>`*.
 
+[summary="Body types per resource: Edm for metadata, ClientServiceDocument, ClientEntitySet, ClientEntity, ClientPrimitiveValue, ClientComplexValue, Long count",summary-hash=4027cea0]
 === OData Resource Type Mapping
 
 The result of *read* endpoint and data type of *data* option depends on
@@ -109,6 +113,7 @@ the OData resource being queried, created or modified.
 |Count |<resource-uri>/$count |`java.lang.Long`
 |=======================================================================
 
+[summary="read with CamelOlingo4.$top and $orderby, read by CamelOlingo4.keyPredicate, create a People entity, call an action; Java, XML, YAML",summary-hash=e3a935bf]
 == Examples
 
 The following route reads top 5 entries from the People entity

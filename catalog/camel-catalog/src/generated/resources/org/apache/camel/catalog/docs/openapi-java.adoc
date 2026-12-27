@@ -31,6 +31,7 @@ their `pom.xml` for this component:
 The camel-openapi-java module can be used from
 the REST components (without the need for servlet)
 
+[summary="apiContextPath and apiProperty in restConfiguration; request schema from type, response from outType, array classes, arrayType, @Schema annotations",summary-hash=c9c5ceef]
 == Using OpenApi in rest-dsl
 
 You can enable the OpenApi api from the rest-dsl by configuring the
@@ -72,6 +73,7 @@ required field with `@Schema(requiredMode = Schema.RequiredMode.REQUIRED)` or `@
 The Swagger 2 annotations `@ApiModel` and `@ApiModelProperty` (of `io.swagger.annotations`) are not read.
  
 
+[summary="Table of cors, openapi.version, host, schemes, base.path, api.path and the api.* properties (title, version, contact, license, default.consumes)",summary-hash=20fb9c4e]
 == Options
 
 The OpenApi module can be configured using the following options. To
@@ -133,6 +135,7 @@ without providing any `.produces()` configuration. The default value is `applica
 to the generated OpenAPI document and not to the actual REST services
 |===
 
+[summary="securityDefinitions with oauth2 and apiKey, referenced with security() on operations; only documented, Camel does not check them",summary-hash=6416790c]
 == Adding Security Definitions in API doc
 
 The Rest DSL now supports declaring OpenApi `securityDefinitions` in the generated API document.
@@ -177,6 +180,7 @@ NOTE: The security definitions only describe the security in the API document. C
 requests. To validate a Bearer token on each request, see
 xref:manual::rest-dsl-configuration.adoc#_oauth_bearer_token_validation[OAuth Bearer token validation].
 
+[summary="apiDocs=false on a rest or a single operation leaves it out of the document but still served; Java, XML and YAML examples; no tag filter",summary-hash=dfed23e6]
 == Excluding operations from the API documentation
 
 The `apiDocs` option leaves operations out of the API document, while they still serve requests.
@@ -248,6 +252,7 @@ YAML::
 
 There is no option to filter the operations by tag.
 
+[summary="Select JSON or YAML with a .json or .yaml suffix or the HTTP Accept header; JSON is the default",summary-hash=71edf366]
 == JSon or Yaml
 
 The camel-openapi-java module supports both JSon and Yaml out of the
@@ -256,6 +261,7 @@ If none is specified, then the HTTP Accept header is used to detect if json or y
 accepted. If either both are accepted or none was set as accepted, then
 json is returned as the default format.
 
+[summary="No Swagger UI served: camel run --openapi-ui, camel.management.openapiUiEnabled with swagger-ui on Camel Main, camel-springdoc-starter on Spring Boot",summary-hash=e0ad615f]
 == Swagger UI
 
 This component generates the OpenAPI document, and does not serve a Swagger UI. To browse the document in Swagger UI:
@@ -271,6 +277,7 @@ share one server. This is a development option too.
 * On Camel Spring Boot, add `camel-springdoc-starter`. It hands the OpenAPI document of the Rest DSL services to
 Springdoc, which serves the Swagger UI.
 
+[summary="How the servers URL comes from schemes, host, base.path or contextPath; useXForwardHeaders=true uses X-Forwarded-Host, -Proto and -Prefix per request",summary-hash=9bd224d8]
 == useXForwardHeaders and API URL resolution
 
 The OpenAPI document lists the URL of the API in its `servers` field.
@@ -309,6 +316,7 @@ restConfiguration().component("netty-http")
 For example, with `contextPath` set to `/myapi`, a request with the headers `X-Forwarded-Host: example.com`,
 `X-Forwarded-Proto: https` and `X-Forwarded-Prefix: /proxy` gives the server URL `https://example.com/proxy/myapi`.
 
+[summary="A RestModelConverters bean in the registry, else DefaultRestModelConverters; addConverter, addPackageToSkip, addClassToSkip for Swagger converters",summary-hash=9246c1cf]
 == Custom model converters
 
 When Camel generates an OpenAPI document from REST DSL model classes, it looks in the Camel Registry for a bean

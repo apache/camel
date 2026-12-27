@@ -14,8 +14,10 @@ This allows using configuration management from Eclipse MicroProfile with Camel.
 
 To enable this, add this component to the classpath and Camel should auto-detect this when starting up.
 
+[summary="Registering the MicroProfile Config bridge manually with the Properties Component, when not auto-detected",summary-hash=e3b0c442]
 == Usage
 
+[summary="pc.addPropertiesSource(new CamelMicroProfilePropertiesSource()) on the PropertiesComponent; Java example",summary-hash=caa4db1c]
 === Register manually
 
 You can also register the microprofile-config component manually with the Apache Camel Properties Component as shown below:

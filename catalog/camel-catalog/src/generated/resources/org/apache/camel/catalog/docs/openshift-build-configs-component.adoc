@@ -25,8 +25,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer operations and how they pick the namespace and label selector headers",summary-hash=e3b0c442]
 == Usage
 
+[summary="listBuildConfigs, listBuildConfigsByLabels, getBuildConfig; CamelKubernetesNamespaceName or namespace option; CamelKubernetesBuildConfigsLabels",summary-hash=323130bc]
 === Supported producer operation
 
 - `listBuildConfigs`
@@ -37,8 +39,10 @@ The operations use the namespace of the `CamelKubernetesNamespaceName` header, o
 Without a namespace, `listBuildConfigs` and `listBuildConfigsByLabels` list the build configs of all namespaces;
 `getBuildConfig` requires one. `listBuildConfigsByLabels` requires the `CamelKubernetesBuildConfigsLabels` header.
 
+[summary="Producer examples listing build configs, all or by labels",summary-hash=e3b0c442]
 == Examples
 
+[summary="listBuildConfigs route in Java, XML and YAML; listBuildConfigsByLabels in Java with a Map in CamelKubernetesBuildConfigsLabels",summary-hash=0e2832af]
 === Openshift Build Configs Producer Examples
 
 - `listBuilds`: this operation lists the build configs on an Openshift cluster

@@ -12,8 +12,10 @@
 The camel-micrometer-prometheus is used for running Camel standalone (Camel Main),
 and to integrate with the Micrometer Prometheus Registry.
 
+[summary="Enabling Prometheus metrics in Camel Main from the classpath, and the Micrometer binders for camel.metrics.binders",summary-hash=e3b0c442]
 == Usage
 
+[summary="Add the dependency and set camel.management.metricsEnabled, camel.metrics.enabled, enableMessageHistory and binders in application.properties",summary-hash=b8772259]
 === Auto-detection from classpath
 
 To use this implementation all you need to do is to add the `camel-micrometer-prometheus` dependency to the classpath,
@@ -33,6 +35,7 @@ camel.metrics.enableMessageHistory=true
 camel.metrics.binders=processor,jvm-info,file-descriptor
 ----
 
+[summary="Binder names for camel.metrics.binders: class-loader, jvm-gc, jvm-memory, jvm-thread, jvm-info, file-descriptor, processor, logback, uptime",summary-hash=e4bef2a0]
 === List of known binders from Micrometer
 
 The following binders can be configured with `camel.metrics.binders` that comes out of the box from Micrometer:

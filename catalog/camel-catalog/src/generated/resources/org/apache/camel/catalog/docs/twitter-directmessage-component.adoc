@@ -32,6 +32,7 @@ When using the Direct Message consumer, it will consider only the last 30-day di
 ====
 
 
+[summary="Credentials as component options; YAML polling consumer with delay; producer to the URI user, CamelTwitterUser header, InvalidPayloadException",summary-hash=235e3ace]
 == Usage
 
 The credentials of the Twitter application are component options, for example in `application.properties`:
