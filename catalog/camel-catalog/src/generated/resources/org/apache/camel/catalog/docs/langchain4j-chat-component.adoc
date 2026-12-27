@@ -384,7 +384,7 @@ from("direct:person")
 
 The `responseFormat` endpoint option accepts a LangChain4j `ResponseFormat` object, not raw JSON text. It is applied to each request and does not mutate the shared `ChatModel`; model-level default request parameters are preserved. Use a provider/model that supports the requested format.
 
-[summary="CHAT_SINGLE_MESSAGE_WITH_PROMPT: template in the CamelLangChain4jChatPromptTemplate header, Map body of variables; {{name}} clash in YAML and XML",summary-hash=249dc0c6]
+[summary="CHAT_SINGLE_MESSAGE_WITH_PROMPT: template in the CamelLangChain4jChatPromptTemplate header, Map body of variables; placeholder clash in YAML and XML",summary-hash=249dc0c6]
 === Send a prompt with variables
 
 To send a prompt with variables, use the Operation type `LangChain4jChatOperations.CHAT_SINGLE_MESSAGE_WITH_PROMPT`.

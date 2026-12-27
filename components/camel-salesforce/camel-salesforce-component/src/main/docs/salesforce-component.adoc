@@ -258,7 +258,7 @@ Camel supports the following Salesforce APIs:
 * xref:others:salesforce-reports.adoc[Reports API]
 
 [[ApexRESTAPI]]
-[summary="apexCall operation: apexUrl with {headerName} placeholders, apexMethod, rawPayload, apexQueryParam headers, sObjectName, sObjectClass",summary-hash=cfa96553]
+[summary="apexCall operation: apexUrl with placeholders from headers, apexMethod, rawPayload, apexQueryParam headers, sObjectName, sObjectClass",summary-hash=cfa96553]
 ==== Apex REST API
 
 [[apexCall]]
