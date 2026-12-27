@@ -23,6 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon MSK. More information is available at
 https://aws.amazon.com/msk/[Amazon MSK].
 
+[summary="aws2-msk://label with query options; options and headers tables; mskClient in the registry or accessKey and secretKey required",summary-hash=286cb849]
 == URI Format
 
 ----
@@ -46,8 +47,10 @@ You have to provide the mskClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/msk/[Amazon MSK] service.
 
+[summary="Credentials with useDefaultCredentialsProvider, and the producer operations listClusters, createCluster, deleteCluster, describeCluster",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider=true instead of static keys: system properties, env variables, web identity, profile files, ECS, EC2",summary-hash=1f108da3]
 === Static credentials vs Default Credential Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -61,6 +64,7 @@ You have the possibility of avoiding the usage of explicit static credentials by
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="The producer operations: listClusters, createCluster, deleteCluster and describeCluster",summary-hash=d75b179e]
 === MSK Producer operations
 
 Camel-AWS MSK component provides the following operation on the producer side:
@@ -70,8 +74,10 @@ Camel-AWS MSK component provides the following operation on the producer side:
 - deleteCluster
 - describeCluster
 
+[summary="Producer examples for the cluster operations, and sending an AWS SDK request POJO as the body with pojoRequest",summary-hash=e3b0c442]
 == Examples
 
+[summary="listClusters and deleteCluster with CamelAwsMSKClusterArn in Java, XML, YAML; createCluster with cluster headers in Java only",summary-hash=bb24f5b2]
 === Producer Examples
 
 - listClusters: this operation will list the MSK Clusters in AWS
@@ -173,6 +179,7 @@ YAML::
 ----
 ====
 
+[summary="pojoRequest=true with a ListClustersRequest built with the AWS SDK as the body instead of headers; Java example",summary-hash=1dc6c287]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -188,6 +195,7 @@ from("direct:aws2-msk")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="Maven dependency camel-aws2-msk",summary-hash=e768d31d]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

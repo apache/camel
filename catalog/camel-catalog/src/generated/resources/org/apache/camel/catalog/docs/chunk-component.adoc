@@ -18,6 +18,7 @@ This can be ideal when using Templating to
 generate responses for requests.
 
 
+[summary="chunk:templateName; .chtml files in the themes folder (working dir, then classpath) or classpath:, file:, http: resources; themeFolder, extension",summary-hash=106c5bbd]
 == URI format
 
 ----------------------------
@@ -44,8 +45,10 @@ with the extension _.chtml_. If you need to specify a different
 folder or extension, you will need to use the `themeFolder`, `themeSubfolder` and `extension`
 options listed above.
 
+[summary="The entries of the Chunk context (body, headers, variables, exchange) and dynamic templates from headers with allowTemplateFromHeader",summary-hash=e3b0c442]
 == Usage
 
+[summary="Context keys body, header, headers, variable, variables, exception always; exchange, camelContext, request, response with allowContextMapAll=true",summary-hash=40efc021]
 === Chunk Context
 
 Camel will provide exchange information in the Chunk context (just
@@ -75,6 +78,7 @@ there; the others only when the endpoint has `allowContextMapAll=true`.
 |`response` |The Out message (only for InOut message exchange pattern).
 |=======================================================================
 
+[summary="Two headers give a different template location or the template content, used only with allowTemplateFromHeader=true",summary-hash=5946b0c5]
 === Dynamic templates
 
 Camel provides two headers by which you can define a different resource
@@ -82,6 +86,7 @@ location for a template or the template content itself. If any of these
 headers is set, and the endpoint has `allowTemplateFromHeader=true`, then Camel uses this
 over the endpoint configured resource. This allows you to provide a dynamic template at runtime.
 
+[summary="chunk: for InOut replies and InOnly forwarding, CamelChunkResourceUri with allowTemplateFromHeader, themeFolder, themeSubfolder, extension",summary-hash=8ee84b64]
 == Examples
 
 For example, you could use something like:
@@ -251,6 +256,7 @@ YAML::
 In this example, the Chunk component will look for the file
 `file_example.chunk` in the folder `template/subfolder`.
 
+[summary="An order confirmation email template that prints the lastName, firstName and item headers and the body",summary-hash=98040c33]
 === The Email Example
 
 In this sample, we want to use Chunk templating for an order confirmation email.
@@ -266,6 +272,7 @@ Regards Camel Riders Bookstore
 {$body}
 ----------------------------------------------
 
+[summary="Direct tags render data literally, but filter output, bean string properties and loop items are re-parsed; strip brace characters from untrusted data",summary-hash=50eaf694]
 == Security
 
 The Chunk engine renders the template provided by the route author. Message data (the body, headers and

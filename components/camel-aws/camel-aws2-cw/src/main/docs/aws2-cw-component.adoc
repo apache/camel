@@ -25,6 +25,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon CloudWatch. More information is available at
 https://aws.amazon.com/cloudwatch/[Amazon CloudWatch].
 
+[summary="aws2-cw://namespace URI, metrics created if missing; options and headers tables; needs amazonCwClient, accessKey/secretKey or a credentials provider",summary-hash=a91cdc97]
 == URI Format
 
 ----
@@ -49,8 +50,10 @@ Registry, your accessKey and secretKey, or set useDefaultCredentialsProvider, us
 useSessionCredentials to true, to access
 the https://aws.amazon.com/cloudwatch/[Amazon's CloudWatch].
 
+[summary="Credentials (static, default, profile providers) and a custom CloudWatchClient set with amazonCwClient",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, web identity, ECS, EC2); useProfileCredentialsProvider",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -70,6 +73,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Your own CloudWatchClient bean referenced with amazonCwClient=#client, in Java, XML and YAML",summary-hash=99b5eb6d]
 === Advanced CloudWatchClient configuration
 
 If you need more control over the `CloudWatchClient` instance
@@ -114,6 +118,7 @@ YAML::
 The `#client` refers to a `CloudWatchClient` in the
 Registry.
 
+[summary="The camel-aws2-cw Maven dependency for pom.xml",summary-hash=71ee8ca7]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -131,8 +136,10 @@ Maven users will need to add the following dependency to their pom.xml.
 
 where `${camel-version`} must be replaced by the actual version of Camel.
 
+[summary="A producer route with metric headers, how putMetricData builds metric data, and the table of operations",summary-hash=e3b0c442]
 == Examples
 
+[summary="Producer route in Java, XML and YAML; Cw2Constants METRIC_NAME, METRIC_VALUE and METRIC_UNIT headers set in Java",summary-hash=9900d5b5]
 === Producer Example
 
 [tabs]
@@ -178,6 +185,7 @@ exchange.getIn().setHeader(Cw2Constants.METRIC_VALUE, "2.0");
 exchange.getIn().setHeader(Cw2Constants.METRIC_UNIT, "Count");
 ----
 
+[summary="Body as MetricDatum or a collection, else CamelAwsCwMetricName, Value, Unit, Timestamp headers or options; StandardUnit names; 1000 datum limit",summary-hash=ffb1846d]
 === The metric data of putMetricData
 
 The `putMetricData` operation sends the body when it is a `MetricDatum`, or a collection or an array of `MetricDatum`
@@ -194,6 +202,7 @@ Amazon CloudWatch accepts at most 1000 `MetricDatum` in one `PutMetricData` call
 locally, with a message that gives the size, instead of being rejected by the service after a full round trip; split
 the body first, for example with the split EIP.
 
+[summary="putMetricData, listMetrics with CamelAwsCwNextToken paging, describeAlarms, describeAlarmsForMetric; CamelAwsCwMetricDimensions header as a Map",summary-hash=541d0c7c]
 === Operations
 
 [cols="1,3"]

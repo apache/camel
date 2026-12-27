@@ -31,8 +31,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="Unmarshal fixed format to XML and marshal XML to fixed format with a DFDL schema",summary-hash=e3b0c442]
 == Usage
 
+[summary="unmarshal().dfdl with an X12 837P EDI schema into an XML DOM Document; schemaUri in Java and YAML",summary-hash=ad43def2]
 === Unmarshal (Fixed format to XML)
 Below is an example of using the DFDL Data Format to unmarshal an EDI message into an XML DOM Document:
 
@@ -63,6 +65,7 @@ YAML::
 ----
 ====
 
+[summary="marshal().dfdl of a DOM Document or XML text into an X12 837P EDI message; schemaUri in Java and YAML",summary-hash=039a8efe]
 === Marshal (XML to fixed format)
 Below is an example of using the DFDL Data Format to marshal XML (a DOM Document, or XML text) into an EDI message:
 
@@ -93,6 +96,7 @@ YAML::
 ----
 ====
 
+[summary="The table of options of the DFDL data format",summary-hash=6a8a9705]
 == DFDL Data Format Options
 
 // dataformat options: START

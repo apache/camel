@@ -27,18 +27,22 @@ for this component.
 </dependency>
 ----
 
+[summary="The clickup URI names the ClickUp workspace ID",summary-hash=0c25da1e]
 == URI format
 
 ----
 clickup:workspaceId[?options]
 ----
 
+[summary="The ClickUp component supports only webhook mode",summary-hash=dfe71a4e]
 == Usage
 
 The ClickUp component supports only webhook mode.
 
+[summary="Receiving ClickUp events in webhook mode through camel-webhook",summary-hash=e3b0c442]
 == Examples
 
+[summary="webhook:clickup with authorizationToken and events=taskTimeTrackedUpdated; camel-netty-http; TaskTimeTrackedUpdatedEvent, GenericEvent; Java and YAML",summary-hash=70bea123]
 === Webhook Mode
 
 The ClickUp component supports usage in the *webhook mode* using the *camel-webhook* component.

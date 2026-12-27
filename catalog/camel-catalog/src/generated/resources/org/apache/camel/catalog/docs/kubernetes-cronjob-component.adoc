@@ -24,6 +24,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="listCronJob, listCronJobByLabels, getCronJob, createCronJob, updateCronJob and deleteCronJob",summary-hash=6f21384f]
 == Supported producer operation
 
 - `listCronJob`
@@ -33,6 +34,7 @@ include::partial$component-endpoint-headers.adoc[]
 - `updateCronJob`
 - `deleteCronJob`
 
+[summary="YAML timer route running listCronJob every minute with a kubernetesClient bean, logging the number of cron jobs",summary-hash=b4ed9f9e]
 == Example
 
 The following route lists the cron jobs of the cluster every minute.

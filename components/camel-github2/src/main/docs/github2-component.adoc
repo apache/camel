@@ -44,6 +44,7 @@ for this component:
 </dependency>
 ----
 
+[summary="github2://endpoint URI with query options; tables of options and headers",summary-hash=5a2da365]
 == URI format
 
 ----
@@ -57,8 +58,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component-configure options: END
 
+[summary="Authentication token, GitHub Enterprise apiUrl, the consumer and producer endpoints, and examples for commits and issues",summary-hash=e3b0c442]
 == Usage
 
+[summary="oauthToken required on the component or endpoint; Java example with GitHub2Component.setOauthToken",summary-hash=f912761d]
 === Configuring authentication
 
 The GitHub2 component requires to be configured with an authentication token on either the component or endpoint level.
@@ -72,6 +75,7 @@ GitHub2Component ghc = context.getComponent("github2", GitHub2Component.class);
 ghc.setOauthToken("mytoken");
 ----
 
+[summary="apiUrl set to the GitHub Enterprise API endpoint, with a commit consumer in Java, XML and YAML",summary-hash=48c23ab2]
 === GitHub Enterprise
 
 To use with GitHub Enterprise, set the `apiUrl` parameter to your GitHub Enterprise API endpoint:
@@ -113,6 +117,7 @@ YAML::
 ----
 ====
 
+[summary="pullRequest, pullRequestComment, tag, commit (commitMessageAsBody), event (CamelGitHubEventPayload) and body types; startFromBeginning, startingSha",summary-hash=bc833a30]
 === Consumer Endpoints
 
 [width="100%",cols="20%,20%,60%",options="header",]
@@ -137,6 +142,7 @@ started: the open pull requests, their comments, the tags and the events that ex
 routed. Set `startFromBeginning=true` to route them on the first poll. This applies again each time the consumer
 starts. The commit consumer uses the `startingSha` option instead.
 
+[summary="pullRequestComment (CamelGitHubInResponseTo), closePullRequest, createIssue, pullRequestState with state, pullRequestFiles, getCommitFile",summary-hash=e0ac1472]
 === Producer Endpoints
 
 [width="100%",cols="20%,20%,60%",options="header",]
@@ -166,6 +172,7 @@ Returns the list of files changed in a pull request.
 Returns the content of the file in the tree of that commit, as a `String` (decoded with the `encoding` option, or the default charset of the JVM).
 |=======================================================================
 
+[summary="commit/main consumer with repoOwner, repoName, oauthToken logging CamelGitHubCommitSha and CamelGitHubCommitAuthor, in Java, XML, YAML",summary-hash=e04e1daa]
 === Example: Consuming commits
 
 [tabs]
@@ -209,6 +216,7 @@ YAML::
 ----
 ====
 
+[summary="createIssue producer with the CamelGitHubIssueTitle header and the issue text as body, in Java, XML and YAML",summary-hash=ebbe82cb]
 === Example: Creating an issue
 
 [tabs]

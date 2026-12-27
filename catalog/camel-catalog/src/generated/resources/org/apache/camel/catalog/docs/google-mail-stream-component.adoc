@@ -48,6 +48,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The google-mail-stream://index URI; the tables of component options, endpoint options and headers",summary-hash=b42bdff5]
 == URI Format
 
 The GoogleMail Component uses the following URI format:
@@ -63,6 +64,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Polls the messages that match query (default is:unread) and marks them read (markAsRead); YAML with clientId, refreshToken, CamelGoogleMailStreamFrom",summary-hash=b407ef1b]
 == Usage
 
 The consumer polls the mailbox for the messages that match `query`, and marks them as read.

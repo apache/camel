@@ -23,8 +23,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The producer operations the HPA component supports",summary-hash=e3b0c442]
 == Usage
 
+[summary="listHPA, listHPAByLabels, getHPA, createHPA, updateHPA and deleteHPA",summary-hash=79157568]
 === Supported producer operation
 
 - `listHPA`
@@ -34,8 +36,10 @@ include::partial$component-endpoint-headers.adoc[]
 - `updateHPA`
 - `deleteHPA`
 
+[summary="Producer examples listing HPAs, and a consumer of HPA events",summary-hash=e3b0c442]
 == Examples
 
+[summary="listHPA with kubernetesClient in Java, XML and YAML; listHPAByLabels with a Map in the CamelKubernetesHPALabels header (Java)",summary-hash=a338111a]
 === Kubernetes HPA Producer Examples
 
 - `listHPA`: this operation lists the HPAs on a kubernetes cluster
@@ -98,6 +102,7 @@ from("direct:listByLabels")
 
 This operation returns a List of HPAs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
 
+[summary="Consumer of HPA events with oauthToken in Java, XML, YAML; narrow it with labelKey and labelValue, namespace, resourceName",summary-hash=69183b20]
 === Kubernetes HPA Consumer Example
 
 [tabs]

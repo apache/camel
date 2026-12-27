@@ -13,12 +13,14 @@ The FHIR-JSON Data Format leverages
 https://github.com/jamesagnew/hapi-fhir/blob/master/hapi-fhir-base/src/main/java/ca/uhn/fhir/parser/JsonParser.java[HAPI-FHIR's]
 JSON parser to parse to/from JSON format to/from a HAPI-FHIR's `IBaseResource`.
 
+[summary="The table of options of the FHIR JSON data format",summary-hash=6a8a9705]
 == FHIR JSON Format Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="YAML route that unmarshals a FHIR resource with fhirJson and marshals it with fhirXml; fhirVersion must match the resources, R4 by default",summary-hash=f5af37df]
 == Usage
 
 The following route parses a FHIR resource from JSON and writes it as XML.

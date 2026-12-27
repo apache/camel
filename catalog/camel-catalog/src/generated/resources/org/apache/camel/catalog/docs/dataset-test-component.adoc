@@ -36,6 +36,7 @@ This will then set up a properly configured xref:mock-component.adoc[Mock]
 endpoint, which is only valid if the received messages match the number
 of expected messages and their message payloads are equal.
 
+[summary="dataset-test URI takes another endpoint URI that the expected message bodies are pulled from before the test; options and headers tables",summary-hash=7f6458d0]
 == URI format
 
 ----
@@ -54,6 +55,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Route to dataset-test:file://data/expectedOutput?noop=true in Java, XML and YAML; MockEndpoint.assertIsSatisfied does the assertions",summary-hash=de08a4c1]
 == Example
 
 For example, you could write a test case as follows:

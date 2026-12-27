@@ -3,6 +3,7 @@
 
 The Camel components for https://www.huaweicloud.com/intl/en-us/[Huawei Cloud Services] which provides connectivity to Huawei Cloud services from Camel.
 
+[summary="Generated list of the Huawei Cloud components with the description of each",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:

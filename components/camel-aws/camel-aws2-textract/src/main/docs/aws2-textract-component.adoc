@@ -23,6 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Textract. More information is available at
 https://aws.amazon.com/textract/[Amazon Textract].
 
+[summary="The aws2-textract://label URI and query options; tables of options and headers; textractClient in the registry, or accessKey and secretKey",summary-hash=9e093e94]
 == URI Format
 
 -------------------------
@@ -47,8 +48,10 @@ You have to provide the textractClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/textract/[Amazon Textract] service.
 
+[summary="Credentials, where the document comes from (S3 or the body), feature types, the asynchronous start and get operations, an example",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, STS, ECS, EC2), useProfileCredentialsProvider, profileCredentialsName",summary-hash=867bfcc5]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -68,6 +71,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Sync operations read S3 or the body, async start ones S3 only; s3Bucket, s3Object, s3ObjectVersion options before CamelAwsTextractS3* headers",summary-hash=89f3eb41]
 === The document
 
 The synchronous operations (`detectDocumentText`, `analyzeDocument` and `analyzeExpense`) read the document from S3 or from the message body;
@@ -81,6 +85,7 @@ The options are used first: a header is read only when its option is not set.
 When both the bucket and the object are known, the document is that S3 object.
 Otherwise a synchronous operation uses the message body (as bytes) as the document, and an asynchronous operation fails.
 
+[summary="CamelAwsTextractFeatureTypes header for analyzeDocument and startDocumentAnalysis, a list or comma separated String; default TABLES and FORMS",summary-hash=f162bbb1]
 === Feature types
 
 The `analyzeDocument` and `startDocumentAnalysis` operations analyze the feature types of the `CamelAwsTextractFeatureTypes` header,
@@ -88,6 +93,7 @@ or else `TABLES` and `FORMS`.
 The header can be a list (or array) of `FeatureType` or `String` values, or one `String` with comma separated values, such as `TABLES,SIGNATURES`.
 The `String` values are case-insensitive, and an unknown value fails with an `IllegalArgumentException`.
 
+[summary="start operations set CamelAwsTextractJobId, get operations read it from that header or the body; YAML startDocumentAnalysis then get",summary-hash=d13ae0ec]
 === Asynchronous operations
 
 The `startDocumentTextDetection`, `startDocumentAnalysis` and `startExpenseAnalysis` operations return the start response as the body,
@@ -122,6 +128,7 @@ or else from the message body, so a `get` step can follow a `start` step (the jo
             message: "${body.jobStatus}"
 ----
 
+[summary="YAML route running detectDocumentText on an image in S3 with s3Bucket, s3Object, region, accessKey and secretKey",summary-hash=f25f0691]
 === Example
 
 The following route detects the text of an image in S3. Without `s3Bucket` and `s3Object`, the document is the message body:
@@ -145,6 +152,7 @@ The following route detects the text of an image in S3. Without `s3Bucket` and `
             message: "${body}"
 ----
 
+[summary="The camel-aws2-textract Maven dependency for pom.xml",summary-hash=66027128]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

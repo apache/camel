@@ -37,6 +37,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="URI schemes coap, coaps (DTLS), coap+tcp and coaps+tcp (TLS); sslContextParameters, advancedPskStore for PSK, privateKey and publicKey",summary-hash=aa54faba]
 == Usage
 
 Camel supports the DTLS, TCP and TLS protocols via the following URI schemes:
@@ -57,6 +58,7 @@ the DTLS protocol supports two alternative configuration mechanisms. To use a pr
 advancedPskStore, and to work with raw public keys, configure privateKey + publicKey objects.
 
 
+[summary="Request method from CamelCoapMethod, GET with a client query, POST with a body; byte[] payload, InvalidPayloadException",summary-hash=277ffbb3]
 === Configuring the CoAP producer request method
 
 The following rules determine which request method the CoAP producer will use to invoke the target URI:
@@ -73,6 +75,7 @@ empty payload. A body that cannot be converted, such as a `Map`, a POJO or a num
 The query of the endpoint URI holds the options of the endpoint, such as `lazyStartProducer=true`: it is not sent to
 the server, and it does not change the request method.
 
+[summary="Failed exchange answers 5.00 Internal Server Error, empty reply 2.05 Content; muteException=false sends the exception message",summary-hash=4310c5b7]
 === Error responses from the CoAP consumer
 
 When the exchange fails, the CoAP consumer answers the request with `5.00 Internal Server Error`. The same applies
@@ -83,6 +86,7 @@ empty payload.
 By default the error response has no payload, so the exception's message is not sent to the client. Set
 `muteException=false` on the endpoint to send the exception's message as the payload instead.
 
+[summary="YAML CoAP server route for /temperature with coapMethodRestrict=GET, and a timer route that polls it with a GET",summary-hash=106dc4f7]
 === Example
 
 The first route is a CoAP server that answers the GET requests for `/temperature`.
@@ -113,6 +117,7 @@ The second route asks it every ten seconds: without a body and without a query, 
 ----
 
 
+[summary="configurationFile with a Californium3.properties file, on CoAPComponent or camel.component.coap.configuration-file; sample COAP, DTLS, TCP keys",summary-hash=3280f6ab]
 == Configuring COAP Server
 
 The COAP server has many configuration options, and this can be configured from a properties file such as `Californium3.properties`.

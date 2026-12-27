@@ -32,6 +32,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The bean-validator:label URI and query options; the tables of component options, endpoint options and headers",summary-hash=2132b351]
 == URI format
 
 ----
@@ -48,6 +49,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="validationProviderResolver option referring to a HibernateValidationProviderResolver bean, in Java and XML",summary-hash=3f9aa2ee]
 === Using HibernateValidationProviderResolver
 
 [tabs]
@@ -68,6 +70,7 @@ XML::
 ----
 ====
 
+[summary="Validation groups with the group option, @GroupSequence, messageInterpolator, traversableResolver, META-INF/validation.xml; Java, XML, YAML",summary-hash=922ea5f9]
 == Example
 
 Assumed we have a java bean with the following annotations

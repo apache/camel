@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ----
 
+[summary="as2://apiName/methodName with client/send, server/listen and receipt/receive; options and headers tables; strip Camel* headers",summary-hash=cdf079cc]
 == URI format
 
 ----
@@ -57,6 +58,7 @@ producers, strip these internal headers at the trust boundary -- for example wit
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
 ====
 
+[summary="server/listen with serverPortNumber and requestUriPattern, muteException; client/send to targetHostname; plain EDIFACT YAML example",summary-hash=1a3f1303]
 == Usage
 
 An `as2://server/listen` consumer receives AS2 messages on `serverPortNumber`, for the request URIs that match
@@ -103,6 +105,7 @@ processed; set `muteException=false` to send the message of the exception too. A
 A `SIGNED`, `ENCRYPTED` or `SIGNED_ENCRYPTED` message structure also needs keys and certificates, see the next
 section.
 
+[summary="keyStore, signingKeyAlias, decryptingKeyAlias, trustStore, encryptingCertificateResource; signed encrypted MDN example; sslContextParameters",summary-hash=7d88c3a5]
 === Keys and certificates
 
 An AS2 party signs with its own private key, and the partner decrypts with its own private key. Each party also needs
@@ -195,6 +198,7 @@ For TLS, set `sslContextParameters` on the endpoint, or on the component (`camel
 or use the global SSL configuration with `useGlobalSslContextParameters`. The `sslContextParameters` of the endpoint
 take precedence over those of the component, and an `sslContext` set on the endpoint takes precedence over both.
 
+[summary="Body types, ediMessageCharset, ediMessageContentType, transfer encoding; non-2xx failures, CamelAs2.interchange; shared server ports",summary-hash=66a38b83]
 === Sending with client/send
 
 The EDI message (`inBody: ediMessage`) can be text, a stream, a `byte[]` or a file, such as the `java.io.File` or the
@@ -222,6 +226,7 @@ The settings of the shared server connection still come from the first endpoint 
 `sslContextParameters` and `sslContext` (used for the TLS listener and for the https delivery of asynchronous MDNs),
 `mdnMessageTemplate`, `server`, `serverFqdn` and `as2Version`. They are per port, not per consumer.
 
+[summary="proxyHost, proxyPort, CONNECT tunnel with sslContext, proxyAuthUsername and proxyAuthPassword as preemptive Basic; YAML example",summary-hash=1f8e643c]
 === Sending through an HTTP proxy
 
 When outbound traffic must go through an HTTP forward proxy, set `proxyHost` and `proxyPort` on the
@@ -258,6 +263,7 @@ delivered directly.
               # ... the AS2 message options
 ----
 
+[summary="MDN to the Receipt-Delivery-Option address; asyncMdnAllowedHosts host and port matching, IPv6 brackets; mdnUserName credentials",summary-hash=2746a081]
 === Delivering asynchronous MDNs
 
 When a received message asks for an asynchronous MDN, the `as2://server/listen` consumer delivers the MDN to the

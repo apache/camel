@@ -32,6 +32,7 @@ for this component:
 </dependency>
 ----
 
+[summary="jte:templateName URI, a classpath template or a remote URL such as file:; the tables of options and headers",summary-hash=21aa3524]
 == URI format
 
 ----
@@ -49,8 +50,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The JTE Model context, templates from headers, and reloading or precompiling templates",summary-hash=e3b0c442]
 == Usage
 
+[summary="Model keys exchange, headers, body, strBody(), header(key), exchangeProperty(key); allowContextMapAll; own model in the CamelJteDataModel header",summary-hash=43465970]
 === JTE Context
 
 Camel will provide exchange information in the JTE context, as a `org.apache.camel.component.jte.Model` class
@@ -78,6 +81,7 @@ With `allowTemplateFromHeader=true`, you can set up your custom JTE data model i
 message header with the key "*CamelJteDataModel*". The template then takes this object
 as its parameter instead of the `Model`.
 
+[summary="With allowTemplateFromHeader=true, headers override the template resource or content; each CamelJteTemplate text is compiled once and kept",summary-hash=665fbefa]
 === Dynamic templates
 
 Camel provides two headers by which you can define a different resource
@@ -88,6 +92,7 @@ over the endpoint configured resource. This allows you to provide a dynamic temp
 Each distinct template text from the `CamelJteTemplate` header is compiled once, and the compiled template is kept
 until the component stops. So the templates in this header should come from a small, known set.
 
+[summary="Compiled templates are kept; contentCache=false reloads changed templates, not included ones; preCompile=true needs a precompiled resourceUri",summary-hash=9f806461]
 === Reloading templates
 
 The component compiles a template the first time an endpoint renders it, and keeps the compiled template. With
@@ -98,6 +103,7 @@ loaded again.
 With `preCompile=true`, the templates are precompiled, so `contentCache` has no effect, and the `resourceUri` must be
 the name of a precompiled template, without a scheme such as `classpath:` or `ref:`.
 
+[summary="A REST get route rendering jte:com/acme/response.jte in Java, XML and YAML, and the template reading model.header for the id",summary-hash=3ea61779]
 == Examples
 
 For example, you could use something like:

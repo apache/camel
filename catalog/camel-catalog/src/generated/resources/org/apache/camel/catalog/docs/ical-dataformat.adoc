@@ -34,12 +34,14 @@ END:VEVENT
 END:VCALENDAR
 ----
 
+[summary="The table of options of the iCal data format",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Route that unmarshals and marshals an iCalendar message with the ical data format (Java, XML, YAML); the camel-ical Maven dependency",summary-hash=e6ae5980]
 == Basic Usage
 
 To unmarshal and marshal the message shown above, your route will look

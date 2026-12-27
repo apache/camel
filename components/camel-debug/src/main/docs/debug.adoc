@@ -17,6 +17,7 @@ This makes it easier to perform debugging in IDEs such as IDEA, Eclipse, VSCode
 The camel-debug is only for development purposes, it should **not** be used for production.
 ====
 
+[summary="Adding the camel-debug JAR to the classpath enables the Camel debugger at startup; the log line it prints",summary-hash=c221fe4d]
 == Auto-detection from classpath
 
 To use this implementation all you need to do is to add the `camel-debug` dependency to the classpath,
@@ -27,6 +28,7 @@ and Camel should auto-detect this on startup and log as follows:
 Detected: camel-debug JAR (Enabling Camel Debugging)
 ----
 
+[summary="Camel exposes a JMX RMI connector for IDE tooling; service URL service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi/camel",summary-hash=169a2dab]
 == JMX remote connection
 
 Camel will expose a JMX RMI connector port that the tools can use to connect via that allows JMX remote management.

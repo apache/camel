@@ -28,6 +28,7 @@ for this component.
 </dependency>
 ----
 
+[summary="The jgroups-raft:clusterName URI, where clusterName is the JGroups-raft cluster to connect to",summary-hash=c350e421]
 == URI format
 
 ----
@@ -37,6 +38,7 @@ jgroups-raft:clusterName[?options]
 Where *clusterName* represents the name of the JGroups-raft cluster, the
 component should connect to.
 
+[summary="The tables of component and endpoint options and headers",summary-hash=2bbd05c3]
 == Options
 
 // component options: START
@@ -45,6 +47,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="channelProperties and the default raft.xml sample (UDP multicast, no AUTH, member A); production: AUTH, SYM_ENCRYPT, members, raft_id",summary-hash=99fe79db]
 == Channel configuration
 
 The `channelProperties` option (of the endpoint or the component) sets the JGroups XML configuration of the channel,
@@ -75,6 +78,7 @@ from("direct:start").to("jgroups-raft:clusterName?raftId=node1&channelProperties
 See the http://belaban.github.io/jgroups-raft/[JGroups-raft] and http://www.jgroups.org/[JGroups] documentation for
 the protocols.
 
+[summary="Consumer with enableRoleChangeEvents=true; producer calls setX on the raftHandle with the body as byte[], InvalidPayloadException; Java, XML, YAML",summary-hash=8921b150]
 == Usage
 
 Using `jgroups-raft` component with `enableRoleChangeEvents=true` on the consumer side of the route will capture
@@ -153,8 +157,10 @@ YAML::
 ----
 ====
 
+[summary="Examples of role change events and a singleton master route kept in the cluster",summary-hash=e3b0c442]
 == Examples
 
+[summary="Consumer with enableRoleChangeEvents=true, in Java, XML and YAML; LEADER and FOLLOWER events, a Learner reported as FOLLOWER",summary-hash=2424be66]
 === Receive cluster view change notifications
 
 The snippet below demonstrates how to create the consumer endpoint
@@ -200,6 +206,7 @@ The role change is forwarded as a `LEADER` or `FOLLOWER` event. A `Learner` (a n
 log but cannot vote or become leader) is reported as a `FOLLOWER` event, so a route may receive consecutive `FOLLOWER`
 events, for example when a node steps down from leader to learner and again when it becomes a voting follower.
 
+[summary="JGroupsRaftClusterService with master: route for a singleton jetty consumer; one RaftHandle and leader for all namespaces; Java only",summary-hash=da117351]
 === Keeping singleton route within the cluster
 
 The snippet below demonstrates how to keep the singleton consumer route

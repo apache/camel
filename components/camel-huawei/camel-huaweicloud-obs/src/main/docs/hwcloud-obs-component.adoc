@@ -28,6 +28,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="The hwcloud-obs:operation form; the tables of component options, endpoint options and headers",summary-hash=906946c3]
 == URI Format
 
 ----
@@ -42,8 +43,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Exchange properties read and set, the OBS operations, request objects or JSON in the body, and ServiceKeys for credentials",summary-hash=e3b0c442]
 == Usage
 
+[summary="CamelHwCloudObsOperation, BucketName, BucketLocation and ObjectName properties override the matching query parameters",summary-hash=a71c9226]
 === Message properties evaluated by the OBS producer
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -62,6 +65,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 If any of the above properties are set, they will override their corresponding query parameter.
 
+[summary="CamelHwCloudObsBucketExists, the boolean result of the checkBucketExists operation",summary-hash=a6a75b95]
 === Message properties set by the OBS producer
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -72,6 +76,7 @@ If any of the above properties are set, they will override their corresponding q
 
 |=======================================================================
 
+[summary="listBuckets, createBucket, deleteBucket, checkBucketExists, getBucketMetadata, listObjects, getObject, putObject; required bucketName and objectName",summary-hash=cac6a468]
 === List of Supported OBS Operations
 
 - listBuckets
@@ -83,6 +88,7 @@ If any of the above properties are set, they will override their corresponding q
 - getObject - `bucketName` and `objectName` parameters are *required*
 - putObject - `bucketName` parameter is *required*. If exchange body contains File, then file name is used as default object name unless over-ridden via exchange property CamelHwCloudObsObjectName
 
+[summary="createBucket takes a CreateBucketRequest or JSON body, listObjects a ListObjectsRequest or JSON (maxKeys); empty body uses the URI; Java, XML, YAML",summary-hash=2053bad8]
 === Passing Options Through Exchange Body
 There are many options that can be submitted to the `createBucket` and `listObjects` operations, so they can be passed through the exchange body.
 
@@ -195,6 +201,7 @@ YAML::
 ====
 
 
+[summary="A ServiceKeys bean with accessKey and secretKey in the registry, referenced with serviceKeys=#myServiceKeyConfig; Java, XML and YAML",summary-hash=a5310bae]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against the OBS cloud. You can avoid having them being exposed

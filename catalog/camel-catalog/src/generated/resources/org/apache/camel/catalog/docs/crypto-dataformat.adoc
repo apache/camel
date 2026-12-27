@@ -17,6 +17,7 @@ encryption to ciphertext and unmarshalling to mean decryption back to
 the original plaintext. This data format implements only symmetric
 (shared-key) encryption and decryption.
 
+[summary="The table of options of the Crypto data format",summary-hash=6a8a9705]
 == CryptoDataFormat Options
 
 // dataformat options: START
@@ -24,6 +25,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
+[summary="Symmetric encrypt with marshal, decrypt with unmarshal using a shared DES key; Java KeyGenerator, Spring XML crypto, YAML Groovy key bean",summary-hash=99c39486]
 == Basic Usage
 
 At its most basic, all that is required to encrypt/decrypt an exchange is a shared secret key.
@@ -95,6 +97,7 @@ Here the bean is a new DES key, made by a Groovy script when the application sta
 ----
 
 
+[summary="Set the JCE algorithm name with a compatible key; Java example; link to the Java 21 standard algorithm names",summary-hash=d7960a29]
 == Specifying the Encryption Algorithm
 
 Changing the algorithm is a matter of supplying the JCE algorithm name. If you change the algorithm, you will need to use a compatible key.
@@ -118,6 +121,7 @@ from("direct:hmac-algorithm")
 A list of the available algorithms in Java 21 is available via the https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html[Java Security Standard Algorithm Names] documentation.
 
 
+[summary="initVector byte array for DES/CBC/PKCS5Padding; inline=true writes the IV into the ciphertext; Java, Spring XML, YAML",summary-hash=3f4ef238]
 == Specifying an Initialization Vector
 
 Some crypto algorithms, particularly block algorithms, require configuration with an initial block of data known as an Initialization Vector.
@@ -227,6 +231,7 @@ For more information about the use of Initialization Vectors, consult
 * http://en.wikipedia.org/wiki/Block_cipher_mode_of_operation
 
 
+[summary="shouldAppendHMAC appends a MAC verified on decrypt; HmacSHA1 default, macAlgorithm=HmacMD5; Java, Spring XML, YAML",summary-hash=c96f621b]
 == Hashed Message Authentication Codes (HMAC)
 To avoid attacks against the encrypted data while it is in transit, the CryptoDataFormat can also calculate a Message Authentication Code for the encrypted exchange contents based on a configurable MAC algorithm. The calculated HMAC is appended to the stream after encryption. It is separated from the stream in the decryption phase. The MAC is recalculated and verified against the transmitted version to ensure nothing was tampered with in transit. For more information on Message Authentication Codes see http://en.wikipedia.org/wiki/HMAC
 
@@ -340,6 +345,7 @@ YAML::
 
 ====
 
+[summary="Per-exchange key in the CamelCryptoKey header (CryptoDataFormat.KEY), removed after use so it does not leak; Java, XML, YAML",summary-hash=428a3c73]
 == Supplying Keys Dynamically
 
 When using a Recipient list or similar EIP, the recipient of an exchange can vary dynamically.
@@ -413,6 +419,7 @@ YAML::
 
 ====
 
+[summary="Maven dependency camel-crypto",summary-hash=63cb4d7c]
 == Dependencies
 
 To use the xref:ROOT:crypto-component.adoc[Crypto] dataformat in your camel routes, you

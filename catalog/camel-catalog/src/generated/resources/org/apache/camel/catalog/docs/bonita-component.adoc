@@ -14,6 +14,7 @@
 
 Used for communicating with a remote Bonita BPM process engine.
 
+[summary="The bonita://operation URI, where operation is the action on Bonita; tables of options and headers",summary-hash=3f35268f]
 == URI format
 
 ------------------------------
@@ -28,8 +29,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The body of startCase and calling the Bonita REST API over HTTPS",summary-hash=e3b0c442]
 == Usage
 
+[summary="startCase inputs from a Map of Serializable or JSON object text; InvalidPayloadException otherwise; case id in CamelBonitaCaseId",summary-hash=e1a75a53]
 === Body content
 
 For the startCase operation, the input variables are retrieved from the body message.
@@ -40,6 +43,7 @@ Any other body, also JSON text that is not an object (such as a JSON array), fai
 After the operation, the body is still the `Map` of the inputs, or the JSON text that was sent.
 The id of the started case is set in the `CamelBonitaCaseId` header.
 
+[summary="protocol=https and port; sslContextParameters or useGlobalSslContextParameters for the trust store; credentials and API token in clear over http",summary-hash=a439b72f]
 === Using HTTPS
 
 By default, the producer calls the REST API of Bonita over plain HTTP. The username and password of the login, the
@@ -59,6 +63,7 @@ from("direct:start")
 ----
 
 
+[summary="startCase with hostname, port, processName, username and password in Java, XML and YAML",summary-hash=c677ffe3]
 == Examples
 
 The following example starts a new case in Bonita:
@@ -101,6 +106,7 @@ YAML::
 ----
 ====
 
+[summary="The camel-bonita Maven dependency for pom.xml",summary-hash=63d1234c]
 == Dependencies
 
 To use Bonita in your Camel routes, you need to add a dependency on

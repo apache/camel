@@ -60,14 +60,17 @@ YAML::
 ----
 ====
 
+[summary="The table of options of the Avro Jackson 3 data format",summary-hash=6a8a9705]
 == Avro Jackson Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Providing the SchemaResolver for Avro schemas, and plugging in a custom AvroMapper",summary-hash=e3b0c442]
 == Usage
 
+[summary="A SchemaResolver is required to look up the schema per exchange: a single one in the registry is found automatically, or reference it explicitly",summary-hash=656893fb]
 === Configuring the `SchemaResolver`
 
 Since Avro serialization is schema-based, this data format requires that you provide a SchemaResolver object
@@ -76,6 +79,7 @@ that is able to look up the schema for each exchange that is going to be marshal
 You can add a single SchemaResolver to the registry, and it will be looked up automatically.
 Or you can explicitly specify the reference to a custom SchemaResolver.
 
+[summary="objectMapper=#myMapper, or autoDiscoverObjectMapper=true for one AvroMapper in the registry; include, enableFeatures, timezone not applied to it",summary-hash=96007514]
 === Using custom AvroMapper
 
 You can configure `JacksonAvroDataFormat` to use a custom `AvroMapper` in case you need more control of the mapping configuration.
@@ -87,6 +91,7 @@ By default, Camel does not look up an `AvroMapper` in the registry. To look one 
 one in the registry, and otherwise creates its own. The options of the data format that configure the mapper, such as
 `include`, `enableFeatures`, `disableFeatures` and `timezone`, are not applied to an `AvroMapper` from the registry.
 
+[summary="The camel-jackson3-avro Maven dependency for pom.xml",summary-hash=bd0b9ebb]
 == Dependencies
 
 To use Avro Jackson in your Camel routes, you need to add the dependency

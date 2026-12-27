@@ -27,6 +27,7 @@ If you use Maven, you must add the following dependency to your `pom.xml`:
 </dependency>
 ----
 
+[summary="infinispan://cacheName URI; producer and consumer use the HotRod protocol on a remote cache; the tables of options and headers",summary-hash=1d497028]
 == URI format
 
 ----
@@ -42,8 +43,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer details: the cache operations with their required and optional headers, and the key and cache name headers",summary-hash=e3b0c442]
 == Usage
 
+[summary="PUT, PUTALL, GET, CONTAINSKEY, REMOVE, REPLACE, CLEAR, SIZE, STATS, QUERY, async variants; CamelInfinispanKey, Value, Lifespan headers; resultHeader",summary-hash=0d3f7226]
 === Camel Operations
 
 This section lists all available operations, along with their header information.
@@ -200,6 +203,7 @@ The resulting value is returned in the exchange *body*.
 Write methods like put(key, value) and remove(key) do not return the previous value by default.
 ====
 
+[summary="key option beats CamelInfinispanKey; CamelInfinispanCacheName beats the endpoint cache; consumer sets both, removeHeaders before a producer",summary-hash=21ad91c6]
 === Key and cache name headers
 
 The `key` option of the endpoint takes precedence over the `CamelInfinispanKey` header. When the endpoint does not set
@@ -219,6 +223,7 @@ from("infinispan:source")
     .to("infinispan:target?operation=PUT&key=myKey&value=myValue");
 ----
 
+[summary="PUT with key and value headers and cacheContainer, lifespan headers (Java, XML, YAML); QUERY with InfinispanQueryBuilder; customListener consumer",summary-hash=9cc52315]
 == Examples
 
 * Put a key/value into a named cache:
@@ -409,6 +414,7 @@ The instance of `myCustomListener` must exist and Camel should be able to look i
 Users are encouraged to extend the `org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener` class and annotate the resulting class with `@ClientListener` which can be found in the package `org.infinispan.client.hotrod.annotation`.
 
 
+[summary="InfinispanRemoteIdempotentRepository with configuration.hosts, secure, username, password, client_intelligence BASIC; cache must exist",summary-hash=51cde371]
 === Using the Infinispan based idempotent repository
 
 In this section, we will use the Infinispan based idempotent repository.
@@ -525,6 +531,7 @@ the server, or let the client create it when it first uses it, with the Hot Rod 
 `cache.<name>.configuration`. A property name that contains dots goes in brackets, so that Camel does not read it as
 nested properties: `"configuration.configurationProperties[cache.idempotent.configuration]": "<distributed-cache/>"`.
 
+[summary="InfinispanRemoteAggregationRepository with a cache name and InfinispanRemoteConfiguration hosts in an aggregate route; Java, XML and YAML",summary-hash=736c7089]
 === Using the Infinispan based aggregation repository
 
 In this section, we will use the Infinispan based aggregation repository.
@@ -624,6 +631,7 @@ YAML::
 <3> Set the repository to the route
 ====
 
+[summary="camel-langchain4j-embeddings, infinispan:embeddings data type, embeddingStoreDimension, embeddingStoreDistance (kNN k); List of Object[] result",summary-hash=f0d34528]
 === Embedding store support with camel-langchain4j-embeddings
 
 This component provides the capability to store and query vector embeddings.

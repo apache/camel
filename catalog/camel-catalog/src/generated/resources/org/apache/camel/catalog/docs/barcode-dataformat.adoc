@@ -15,6 +15,7 @@ component is to create a barcode image from a String (marshal) and a
 String from a barcode image (unmarshal). You're free to use all features
 that zxing offers.
 
+[summary="The camel-barcode Maven dependency for pom.xml",summary-hash=52497ed2]
 == Dependencies
 
 To use the barcode data format in your camel routes, you need to add
@@ -33,12 +34,14 @@ the download page for the latest versions).
 </dependency>
 ----
 
+[summary="The table of options of the barcode data format",summary-hash=6a8a9705]
 == Barcode Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="BarcodeDataFormat defaults: PNG, 100x100 px, ISO-8859-1 or UTF-8 encoding, QR-Code; ZXing hints with addToHintMap and removeFromHintMap",summary-hash=97ab438a]
 == Usage
 
 In Java, you first create an instance of the barcode data format class.
@@ -80,6 +83,7 @@ To remove a hint, such as a default one, use the 'removeFromHintMap' method.
 The maps returned by 'getWriterHintMap' and 'getReaderHintMap' are read-only.
 For possible hints, please consult the ZXing documentation.
 
+[summary="Marshal a String to a QR-Code PNG in Java and YAML (barcodeFormat, imageType, width, height), written to a file endpoint",summary-hash=6ed6ae83]
 === Marshalling
 
 [tabs]
@@ -124,6 +128,7 @@ You should find inside the 'barcode_out' folder this image:
 
 image::ROOT:qr-code.png[image]
 
+[summary="Any BarcodeDataFormat instance decodes any barcode, in Java and YAML; the BarcodeFormat and ORIENTATION headers of the result",summary-hash=18ede8ef]
 === Unmarshalling
 
 The unmarshaller is generic.

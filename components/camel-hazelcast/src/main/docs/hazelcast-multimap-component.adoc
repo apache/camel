@@ -17,6 +17,7 @@
 The http://www.hazelcast.com/[Hazelcast] Multimap component is one of Camel Hazelcast Components which allows you to access Hazelcast distributed multimap.
 
 
+[summary="The tables of component options, endpoint options and message headers",summary-hash=2bbd05c3]
 == Options
 
 // component options: START
@@ -26,6 +27,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Multimap stores many values per key; producer operations put, get, removevalue, delete, containsKey, containsValue, clear, valueCount",summary-hash=97d3ba6c]
 == multimap cache producer - to("hazelcast-multimap:foo")
 
 A multimap is a cache where you can store n values to one key.
@@ -41,6 +43,7 @@ The  multimap producer provides eight operations:
 * clear
 * valueCount
 
+[summary="put with the CamelHazelcastOperationType header set to put, in Java, XML and YAML",summary-hash=2679fa0b]
 === Example for *put*:
 
 [tabs]
@@ -86,6 +89,7 @@ YAML::
 ----
 ====
 
+[summary="removevalue operation in Java, XML and YAML; the value to remove from the key goes in the message body",summary-hash=b3443ea1]
 === Example for *removevalue*:
 
 [tabs]
@@ -136,6 +140,7 @@ inside the message body. If you have a multimap object
 `\{`key: "4711" values: { "my-foo", "my-bar"`}}` you have to put `my-foo`
 inside the message body to remove the `my-foo` value.
 
+[summary="get operation sending the values of a key on to seda:out, in Java, XML and YAML",summary-hash=86be3a6f]
 === Example for *get*:
 
 [tabs]
@@ -185,6 +190,7 @@ YAML::
 ----
 ====
 
+[summary="delete operation in Java, XML and YAML; calling the routes from a test with CamelHazelcastObjectId as the key",summary-hash=93571ad6]
 === Example for *delete*:
 
 [tabs]
@@ -238,6 +244,7 @@ You can call them in your test class with:
 template.sendBodyAndHeader("direct:[put|get|removevalue|delete]", "my-foo", "CamelHazelcastObjectId", "4711");
 ----
 
+[summary="Same listeners as the map consumer without update and eviction; choice on CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=baf2348a]
 == multimap cache consumer - from("hazelcast-multimap:foo")
 
 For the multimap cache this component provides the same listeners /

@@ -38,6 +38,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="The influxdb://beanName URI, a connection bean in the registry used with the native Java driver; tables of options and headers",summary-hash=befe6a11]
 == URI format
 
 -------------------------------
@@ -52,6 +53,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="operation insert (default), query with camelInfluxDB.query header or query option, ping; query errors fail with CamelInfluxDbException",summary-hash=2110e90a]
 == Operations
 
 The `operation` option selects what the producer does with each message: `insert` (the default) writes the body,
@@ -63,6 +65,7 @@ InfluxDB answers a query it cannot run, such as a query on a database that does 
 result instead of an error status, so the client returns that result. An error in the result of the query, or of one
 of its statements, fails the exchange with a `CamelInfluxDbException` whose message holds the error of the server.
 
+[summary="Storing a point with influxdb://connectionBean and databaseName, in Java, XML and YAML",summary-hash=d4b2537c]
 == Example
 
 Below is an example route that stores a point into the db (taking the db name from the URI)

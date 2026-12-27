@@ -23,6 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Translate. More information is available at
 https://aws.amazon.com/translate/[Amazon Translate].
 
+[summary="The aws2-translate://label URI with query options; tables of options and headers; translateClient or accessKey and secretKey required",summary-hash=32fce914]
 == URI Format
 
 ----
@@ -47,8 +48,10 @@ You have to provide the translateClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/translate/[Amazon Translate] service.
 
+[summary="Credentials, the translateText operation, and how the source and target languages are chosen",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one kind at a time",summary-hash=867bfcc5]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -68,12 +71,14 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="The only producer operation is translateText",summary-hash=8f6518fb]
 === Translate Producer operations
 
 Camel-AWS Translate component provides the following operation on the producer side:
 
 - translateText
 
+[summary="sourceLanguage and targetLanguage options, else CamelAwsTranslateSourceLanguage and TargetLanguage headers; autodetectSourceLanguage=true",summary-hash=4e37c858]
 === Source and target language
 
 Each language is taken from its option, or else from its header:
@@ -87,8 +92,10 @@ With `autodetectSourceLanguage=true`, the source language is `auto`, and Amazon 
 When the target language is missing, or the source language is missing and `autodetectSourceLanguage` is not enabled,
 the producer fails with an `IllegalArgumentException` that names the option and the header to set.
 
+[summary="translateText example and a POJO request body example",summary-hash=e3b0c442]
 == Examples
 
+[summary="translateText Italian to German with Translate2Constants headers and Translate2LanguageEnum in Java; language codes it and de in YAML",summary-hash=4d3d9ae8]
 === Translate Text example
 
 [tabs]
@@ -138,6 +145,7 @@ In YAML, the headers are the language codes, `it` and `de`:
 
 As a result, you'll get an exchange containing the translated text.
 
+[summary="pojoRequest=true with a TranslateTextRequest built by the AWS SDK builder as the body, instead of headers; Java only",summary-hash=698f58b3]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -154,6 +162,7 @@ from("direct:start")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="The camel-aws2-translate Maven dependency for pom.xml",summary-hash=a4f79465]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
