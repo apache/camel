@@ -174,8 +174,9 @@ Besides the properties of <<_named_profiles_multiple_identity_providers>>, the p
 |`camel.oauth.<profile>.allow-insecure-http` |No |Set to `true` to allow a plain HTTP token endpoint for local development. Default: `false`.
 |===
 
-The access token is cached until it expires, less the margin, and is then requested again. Profiles with different
-refresh tokens never share an access token.
+The access token is cached until it expires, less the margin, and is then requested again. When the response has no
+`expires_in`, the expiry is `cached-tokens-default-expiry-seconds`. Profiles with different refresh tokens never share
+an access token.
 
 When the response has a new refresh token (rotation), Camel uses it for the next request instead of the configured one.
 The new refresh token is kept in memory only: after a restart, Camel starts again with the configured one, and other

@@ -112,7 +112,12 @@ class OAuthRefreshTokenTest {
         DefaultOAuthClientAuthenticationFactory factory = new DefaultOAuthClientAuthenticationFactory();
 
         assertThrows(IllegalArgumentException.class, () -> factory.resolveToken(config));
-        assertEquals("access-1", factory.resolveToken(config.setRefreshToken(ISSUED_TOKEN)));
+        config.setRefreshToken(ISSUED_TOKEN);
+        // the token endpoint of the test is plain HTTP
+        Exception e = assertThrows(IllegalArgumentException.class, () -> factory.resolveToken(config));
+        assertTrue(e.getMessage().contains("OAuth tokenEndpoint must use HTTPS"), e.getMessage());
+        assertTrue(requests.isEmpty());
+        assertEquals("access-1", factory.resolveToken(config.setAllowInsecureHttp(true)));
 
         assertNull(requests.get(0).get("scope"));
     }
@@ -217,7 +222,7 @@ class OAuthRefreshTokenTest {
 
         assertRefused("blank", "refreshToken is required");
         assertRefused("missing", "camel.oauth.missing.refresh-token");
-        assertRefused("plain-http", "camel.oauth.plain-http.token-endpoint must use HTTPS");
+        assertRefused("plain-http", "OAuth tokenEndpoint must use HTTPS");
         assertTrue(requests.isEmpty());
     }
 

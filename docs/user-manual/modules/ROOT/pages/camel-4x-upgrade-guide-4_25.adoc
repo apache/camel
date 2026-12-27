@@ -1981,8 +1981,8 @@ options apply to every message.
 === camel-oauth - client profiles read grant-type and refuse a property that cannot be resolved
 
 A client profile (`camel.oauth.<profile>.*`) now reads `grant-type`, which was ignored before. The values are
-`client-credentials` (the default) and `token-exchange`; the RFC names `client_credentials` and
-`urn:ietf:params:oauth:grant-type:token-exchange` are accepted too. Any other value, an empty one included, fails
+`client-credentials` (the default), `refresh-token` and `token-exchange`; the RFC names `client_credentials`,
+`refresh_token` and `urn:ietf:params:oauth:grant-type:token-exchange` are accepted too. Any other value, an empty one included, fails
 when the token is resolved: remove the property or use one of these values.
 
 A property of a client profile whose placeholder cannot be resolved, such as `scope={{my.scope}}` without

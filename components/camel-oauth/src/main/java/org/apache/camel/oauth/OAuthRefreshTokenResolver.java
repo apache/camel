@@ -46,6 +46,8 @@ final class OAuthRefreshTokenResolver {
     private static final Logger LOG = LoggerFactory.getLogger(OAuthRefreshTokenResolver.class);
     // a new factory is created for each resolution, so the state is shared
     private static final IssuedTokenCache<TokenCacheKey> CACHE = new IssuedTokenCache<>(1000);
+    // not bounded, unlike the cache: a dropped grant would lose its rotated refresh token, and the configured one may no
+    // longer be valid. It has one entry for each refresh token that was configured.
     private static final ConcurrentMap<GrantKey, Grant> GRANTS = new ConcurrentHashMap<>();
 
     String resolveToken(OAuthClientConfig config) {

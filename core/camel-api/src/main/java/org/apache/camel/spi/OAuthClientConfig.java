@@ -45,6 +45,7 @@ public class OAuthClientConfig {
     private @Nullable String clientId;
     private @Nullable String clientSecret;
     private @Nullable String tokenEndpoint;
+    private boolean allowInsecureHttp;
     private @Nullable String scope;
     private boolean cacheTokens = true;
     private long cachedTokensDefaultExpirySeconds = 3600;
@@ -108,6 +109,24 @@ public class OAuthClientConfig {
 
     public OAuthClientConfig setTokenEndpoint(String tokenEndpoint) {
         this.tokenEndpoint = Objects.requireNonNull(tokenEndpoint, "tokenEndpoint");
+        return this;
+    }
+
+    /**
+     * Whether {@link GrantType#REFRESH_TOKEN} accepts a plain HTTP token endpoint, for local development only. Default
+     * is false. The client credentials grant does not check this.
+     *
+     * @since 4.25
+     */
+    public boolean isAllowInsecureHttp() {
+        return allowInsecureHttp;
+    }
+
+    /**
+     * @since 4.25
+     */
+    public OAuthClientConfig setAllowInsecureHttp(boolean allowInsecureHttp) {
+        this.allowInsecureHttp = allowInsecureHttp;
         return this;
     }
 

@@ -176,11 +176,9 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
         if (REFRESH_TOKEN.equals(resolveGrantType(context, prefix))) {
             config.setGrantType(OAuthClientConfig.GrantType.REFRESH_TOKEN);
             config.setRefreshToken(resolveRequiredProperty(context, prefix + "refresh-token"));
-            // the request carries a long-lived token, so a plain HTTP token endpoint needs the same opt-in as a token
-            // exchange
-            DefaultOAuthTokenValidationFactory.validateHttps(config.getTokenEndpoint(),
-                    "OAuth property " + prefix + "token-endpoint",
-                    resolveOptionalProperty(context, prefix + "allow-insecure-http").map(Boolean::parseBoolean).orElse(false));
+            resolveOptionalProperty(context, prefix + "allow-insecure-http")
+                    .map(Boolean::parseBoolean)
+                    .ifPresent(config::setAllowInsecureHttp);
         }
 
         // Optional
@@ -236,9 +234,14 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
         if (config.getTokenEndpoint() == null || config.getTokenEndpoint().isBlank()) {
             throw new IllegalArgumentException("OAuth tokenEndpoint is required");
         }
-        if (config.getGrantType() == OAuthClientConfig.GrantType.REFRESH_TOKEN
-                && (config.getRefreshToken() == null || config.getRefreshToken().isBlank())) {
-            throw new IllegalArgumentException("OAuth refreshToken is required by the refresh token grant");
+        if (config.getGrantType() == OAuthClientConfig.GrantType.REFRESH_TOKEN) {
+            if (config.getRefreshToken() == null || config.getRefreshToken().isBlank()) {
+                throw new IllegalArgumentException("OAuth refreshToken is required by the refresh token grant");
+            }
+            // the request carries a long-lived token, so a plain HTTP token endpoint needs the same opt-in as a token
+            // exchange
+            DefaultOAuthTokenValidationFactory.validateHttps(
+                    config.getTokenEndpoint(), "OAuth tokenEndpoint", config.isAllowInsecureHttp());
         }
     }
 }
