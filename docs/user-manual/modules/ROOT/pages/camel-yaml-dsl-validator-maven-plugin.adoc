@@ -12,7 +12,6 @@ structure fails in the build instead of at startup.
 examples of the documentation.
 |===
 
-[summary="Validates YAML routes against the YAML DSL JSON schema like camel validate yaml; failOnError; .yaml only, onlyCamelYamlExt, skips application.yaml",summary-hash=175e5566]
 == camel-yaml-dsl-validator:validate
 
 The goal validates every YAML file in the resource directories of the project against the JSON schema of the YAML
@@ -48,7 +47,6 @@ By default the goal only logs the errors, as warnings. Set `failOnError` to fail
   loading them in a test as well.
 ====
 
-[summary="Bind validate to process-classes with failOnError, includeTest with process-test-classes; full plugin name without it in pom.xml",summary-hash=e921fda2]
 === In the build
 
 To catch the errors in every build, bind the goal to a phase, such as `process-classes`:
@@ -95,7 +93,6 @@ Without the plugin in the `pom.xml`, run it with its full name:
 mvn org.apache.camel:camel-yaml-dsl-validator-maven-plugin:4.25.0:validate
 ----
 
-[summary="directories configuration adds route directories such as src/main/routes; relative paths resolve against the project base directory",summary-hash=aa319df0]
 === Route files in other directories
 
 When the YAML route files are not in a resource directory of the project, add their directories:
@@ -112,7 +109,6 @@ When the YAML route files are not in a resource directory of the project, add th
 
 A relative path is resolved against the base directory of the project.
 
-[summary="Table of options and properties: skip, failOnError, includeTest, includes, excludes, onlyCamelYamlExt, directories; e.g. -Dcamel.excludes",summary-hash=b0d0a118]
 === Options
 
 Set the options in the `<configuration>` of the plugin, or on the command line with the property, such as
@@ -135,7 +131,6 @@ expression), separated by commas.
 project.
 |===
 
-[summary="Camel build only: validates YAML examples of EIP docs and user manual into eip-samples.json for camel_catalog_sample; pages, entryPages, excludes",summary-hash=b83d81b7]
 == camel-yaml-dsl-validator:generate-doc-samples
 
 This goal is used by the Camel build itself, in `camel-jbang-core`, and is not intended for end users.
