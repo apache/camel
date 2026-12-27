@@ -226,8 +226,18 @@ public class SoapDataFormat extends JaxbDataFormat {
     @Override
     protected JAXBContext createContext() throws JAXBException {
         if (getContextPath() != null) {
-            return JAXBContext.newInstance(adapter.getSoapPackageName() + ":" + getContextPath());
+            try {
+                return JAXBContext.newInstance(adapter.getSoapPackageName() + ":" + getContextPath());
+            } catch (JAXBException e) {
+                throw new JAXBException(
+                        "Cannot create the SOAP JAXBContext for contextPath: " + getContextPath()
+                                        + ". Reason: " + e
+                                        + ". Check that each package has an ObjectFactory class or a jaxb.index file.",
+                        e);
+            }
         } else {
+            LOG.warn("The SOAP data format has no contextPath and no JAXBContext, so it does not know the SOAP envelope"
+                     + " classes. Set contextPath to a package with an ObjectFactory or a jaxb.index file, or configure a JAXBContext.");
             return JAXBContext.newInstance();
         }
     }
