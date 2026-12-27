@@ -4025,6 +4025,13 @@ of the object right after it read the content into the body, and `maxConnections
 (configure the connection pool of the `OkHttpClient` of the `customHttpClient` option instead). Remove them from your
 endpoints.
 
+=== camel-mllp - component lenientBind, buffer sizes and charsetName now reach the endpoints
+
+The `lenientBind`, `minBufferSize` and `maxBufferSize` options set on the `mllp` component (or its configuration) were
+lost when an endpoint was created, and a `charsetName` set on the component was replaced by the component
+`defaultCharset`. They are now copied to the endpoint, so a component-level `lenientBind=true` takes effect and
+messages are decoded and encoded with the component `charsetName`. Options set on the endpoint URI still win.
+
 === camel-mock - expectedBodyReceived() fails when a predicate is added to it
 
 [.upgrade-impact-breaking]#Breaking#

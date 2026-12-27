@@ -239,6 +239,9 @@ public class MllpConfiguration implements Cloneable {
             target.stringPayload = source.stringPayload;
             target.validatePayload = source.validatePayload;
             target.charsetName = source.charsetName;
+            target.lenientBind = source.lenientBind;
+            target.minBufferSize = source.minBufferSize;
+            target.maxBufferSize = source.maxBufferSize;
             target.maxConcurrentConsumers = source.maxConcurrentConsumers;
             target.sslContextParameters = source.sslContextParameters;
             target.hostnameVerification = source.hostnameVerification;
