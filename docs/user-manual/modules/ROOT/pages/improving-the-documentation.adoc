@@ -69,7 +69,7 @@ Follow these rules so that the links work on the website and the build stays gre
 | Topic | Rule
 
 | Links
-| Use `xref{blank}:` for every link to another documentation page, never a `https://camel.apache.org/...` URL. Links to the
+| Use `xref{blank}:` for every link to another documentation page, never a `\https://camel.apache.org/...` URL. Links to the
 non-documentation pages of the website, such as `+link:/community/mailing-list/[mailing list]+`, may stay as `link:`.
 
 | Links to component pages

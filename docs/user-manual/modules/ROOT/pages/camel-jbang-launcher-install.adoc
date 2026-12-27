@@ -12,10 +12,10 @@ NOTE: The installer scripts and `camel self-update` are available from Camel CLI
 | Task | Command
 
 | Install the latest release
-| `curl -fsSL https://camel.apache.org/install.sh \| sh`
+| `+curl -fsSL https://camel.apache.org/install.sh \| sh+`
 
 | Install the newest LTS release, and stay on LTS releases
-| `curl -fsSL https://camel.apache.org/install.sh \| sh -s -- --version LTS`
+| `+curl -fsSL https://camel.apache.org/install.sh \| sh -s -- --version LTS+`
 
 | Upgrade
 | `camel self-update`
