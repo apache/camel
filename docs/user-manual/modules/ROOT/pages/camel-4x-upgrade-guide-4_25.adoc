@@ -638,6 +638,17 @@ When these options are set, the encrypted values (`ENC(...)`) of the Camel optio
 defaults to `false`). A properties parser that is set on the properties component in Java is kept, and the
 `camel.security.jasypt` options are not used then. See the xref:components:others:jasypt.adoc[Jasypt] documentation.
 
+=== camel-main - camel.opentelemetry2.encoding and camel.opentelemetry2.instrumentationName are deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
+
+The options `camel.opentelemetry2.encoding` and `camel.opentelemetry2.instrumentationName` are deprecated, and will be
+removed in a future release. They were never used: `camel-opentelemetry2` always encodes the dashes in the names of the
+trace context headers of JMS messages, always names the instrumentation scope `camel`, and has no such options. Setting
+one of them failed the start (unless `camel.main.autoConfigurationFailFast=false`), as Camel Main sets the
+`camel.opentelemetry2` options on the tracer. Now they are ignored, with a WARN. Remove them from
+`application.properties`.
+
 === camel-main - durationMaxIdleSeconds counts completion and failure events as activity, also without durationMaxMessages
 
 [.upgrade-impact-behavior]#Behavior change#
