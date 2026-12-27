@@ -44,7 +44,8 @@ import ${package}.internal.${name}PropertiesHelper;
              category = {Category.API})
 public class ${name}Endpoint extends AbstractApiEndpoint<${name}ApiName, ${name}Configuration> {
 
-    @UriPath @Metadata(required = true)
+    @UriPath(description = "Name of the endpoint (TODO: describe what the name is used for)")
+    @Metadata(required = true)
     private String name;
 
     // TODO create and manage API proxy
@@ -97,7 +98,7 @@ public class ${name}Endpoint extends AbstractApiEndpoint<${name}ApiName, ${name}
     }
 
     /**
-     * Some description of this option, and what it does
+     * Name of the endpoint (TODO: describe what the name is used for)
      */
     public void setName(String name) {
         this.name = name;
