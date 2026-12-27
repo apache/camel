@@ -21,12 +21,14 @@ are permitted, to provide fine-grained control over what the scripts are allowed
 If no security is required, users can open it up so that Jactl scripts have access to all
 classes.
 
+[summary="The table of Jactl language options",summary-hash=2817f056]
 == Jactl Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="The camel-jactl Maven dependency for pom.xml",summary-hash=48554d39]
 == Dependency
 
 To enable the use of Jactl scripts in your Camel routes you will need to add a dependency
@@ -42,6 +44,7 @@ For example with Maven, in the `dependencies` section of your `pom.xml`:
 </dependency>
 ----
 
+[summary="A jactl filter predicate on body fields in Java, XML and YAML; createPredicate and createExpression via resolveLanguage",summary-hash=d1829471]
 == Usage
 
 [tabs]
@@ -102,6 +105,7 @@ Predicate p    = jactl.createPredicate("body.age > 20");
 Expression e   = jactl.createExpression("'Hello ' + body.name");
 ----
 
+[summary="A multi-line script returns the value of return, or else of its last expression",summary-hash=364265bf]
 === Results
 
 To return a result from a multi-line script, you can use `return` or, if there is no `return` statement,
@@ -113,6 +117,7 @@ def cost = body.item.count * body.item.cost
 cost > 10000   // return true if high cost
 ----
 
+[summary="Script variables body, headers, variables; with withAllowContextMapAll(true) also request, exception, exchange, exchangeProperties, camelContext",summary-hash=ada72a82]
 === Standard Variables
 
 Scripts see these variables:
@@ -142,6 +147,7 @@ NOTE: The types of the `request`, `response`, `exception`, `exchange`, and
 `camelContext` variables are not standard supported types in Jactl so if you need to invoke
 methods on these objects you should configure this using `createWithHostAccess()` or `createWithHostAccess(predicate)`.
 
+[summary="The Jactl sandbox blocks classes outside Jactl types by default; createWithHostAccess opens method calls on other types",summary-hash=05c58e12]
 == Security
 
 The sandbox security model of Jactl, by default, prevents access to any class outside the Jactl provided
@@ -149,12 +155,14 @@ types.
 If you want to allow Jactl scripts to invoke methods on objects of other types you need to use
 `createWithHostAccess()` or `createWithHostAccess(predicate)`.
 
+[summary="The parameterless createWithHostAccess() fully opens the sandbox; only for completely trusted scripts",summary-hash=ee430c8d]
 === `createWithHostAccess()`
 
 If the parameterless `createWithHostAccess()` is used, it completely opens up the sandbox and any method on any object can be invoked from a Jactl script.
 
 IMPORTANT: `createWithHostAccess()` should only be used in scenarios where you have complete trust in the scripts being invoked.
 
+[summary="A class name predicate, checked for the runtime class of the object and for the class that declares the called method",summary-hash=4a1d3bbf]
 === `createWithHostAccess(Predicate<String> predicate)`
 
 When a predicate is supplied to `createWithHostAccess(Predicate<String>)` it will be invoked with the full Java classname
@@ -169,6 +177,7 @@ Whenever there is a method invocation in a script, the predicate is invoked twic
   the object's class is permitted but the class in which the method is implemented is also
   permitted (this could be the same class, or it could be a base class if the method is inherited).
 
+[summary="Bind a configured JactlLanguage (createWithHostAccess, withAllowContextMapAll) as jactl in the registry, or build one from your own JactlContext",summary-hash=9e3b1f54]
 == Binding the Jactl Language
 
 To configure `withAllowContextMapAll(boolean)` or `createWithHostAccess()` you should
@@ -201,6 +210,7 @@ camelContext.getRegistry().bind("jactl", jactl);
 ----
 
 
+[summary="Compiled scripts cached by text, 1000 entries by default, camel-jactl.maxCacheSize; dynamic scripts can exhaust memory",summary-hash=9f542529]
 == Script Cache
 
 Compiled scripts are cached by script text in a cache that defaults to 1000 entries
@@ -209,6 +219,7 @@ Note that all scripts create Java classes which are kept by the class loader own
 the `JactlContext` so don't keep dynamically creating new scripts as you will eventually
 run out of memory.
 
+[summary="Syntax shared with Groovy: comments, closures and it, def, numeric literals, Decimal, interpolated strings, regex =~, safe navigation, truthiness",summary-hash=480596bd]
 == Similarities with Groovy
 
 Jactl and Groovy have many similarities in terms of syntax and simple scripts written in one

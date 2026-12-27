@@ -30,6 +30,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="The vertx-mqtt:topic URI: a producer topic, or a consumer topic filter with + and # wildcards; options and headers tables",summary-hash=15d71f8f]
 == URI format
 
 ----
@@ -44,8 +45,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component-configure options: END
 
+[summary="Broker URL, payload and headers, shared connection and reconnect, QoS and acknowledgement, back pressure, TLS, Vert.x instance",summary-hash=e3b0c442]
 == Usage
 
+[summary="brokerUrl schemes tcp and mqtt (1883), ssl and mqtts (8883); user info and ws or wss are refused; use username and password",summary-hash=80d7aee6]
 === Broker URL
 
 The `brokerUrl` option names the broker and how to reach it:
@@ -61,6 +64,7 @@ User information in the URL is refused. Credentials belong into the `username` a
 do not end up in logs together with the URL. The WebSocket schemes `ws` and `wss` are refused as well, until the
 Vert.x MQTT client supports the WebSocket transport.
 
+[summary="byte[] body and CamelVertxMqttTopic; producer ignores consumer headers, uses CamelVertxMqttOverrideQos, OverrideRetained and OverrideTopic",summary-hash=2b5d04d1]
 === Payload
 
 The consumer sets the body to the payload as a `byte[]`, the topic it arrived on is in the `CamelVertxMqttTopic`
@@ -73,6 +77,7 @@ every retained message it receives as retained again. To choose the quality of s
 topic of a single message, the producer reads `CamelVertxMqttOverrideQos`, `CamelVertxMqttOverrideRetained` and
 `CamelVertxMqttOverrideTopic`.
 
+[summary="One connection per endpoint, unique clientId; automaticReconnect, reconnectDelay, maxReconnectDelay; cleanStart, sessionExpiryInterval, keep alive",summary-hash=000265a2]
 === Connection
 
 The consumer and the producer of an endpoint share one connection. It is opened when the first of them starts and
@@ -109,6 +114,7 @@ The keep alive of the Vert.x client only sends a PINGREQ when it wrote nothing f
 producer that publishes continuously therefore does not notice a broker that stopped answering, until `ackTimeout`
 fails its messages of quality of service 1 and 2.
 
+[summary="PUBACK and PUBCOMP complete exchanges; ackTimeout and maxInflightQueue; manualAcksEnabled; failed QoS 1 redelivered via session reconnect",summary-hash=5bc08eed]
 === Quality of service and acknowledgement
 
 The producer completes an exchange when the broker acknowledged the message, with PUBACK for quality of service 1 and
@@ -137,6 +143,7 @@ acknowledges it once its exchange completed successfully. A message whose exchan
   whatever `manualAcksEnabled` says, and the broker never sends a message again after its PUBREC, so manual
   acknowledgement only holds back the PUBCOMP.
 
+[summary="Ordered processing on one worker thread; maxPendingMessages pauses reading; receiveMaximum; shared connection effects; graceful stop",summary-hash=57032868]
 === Back pressure
 
 The consumer processes the exchanges in the order the messages arrive, on a Vert.x worker of one thread, never on
@@ -157,6 +164,7 @@ When the consumer stops, and during a graceful shutdown, it first stops reading,
 messages it already received, and only then unsubscribes and disconnects: a message acknowledged on arrival would
 otherwise be lost.
 
+[summary="ssl or mqtts URLs use sslContextParameters or the JVM trust store; host name always verified, no trust-all option",summary-hash=6d3273ac]
 === TLS
 
 A broker URL with `ssl` or `mqtts` connects over TLS. The `sslContextParameters` give the trust managers, the key
@@ -164,13 +172,16 @@ managers for a client certificate, the protocols and the cipher suites. Without 
 used. The host name of the broker is always verified against its certificate, there is no option to switch the check
 off or to trust every certificate.
 
+[summary="Uses the Vert.x set on the component, or the only one in the registry, else creates one with vertxOptions",summary-hash=c542ddc4]
 === Vert.x instance
 
 The component uses the Vert.x instance set on it, or the one in the registry if there is exactly one. Otherwise it
 creates one of its own, configured by `vertxOptions`, and closes it when it shuts down.
 
+[summary="Examples: receiving, publishing retained over TLS, MQTT 5 properties, MQTT 3.1.1",summary-hash=e3b0c442]
 == Examples
 
+[summary="Consumer on sensors/+/temperature with brokerUrl and qos=1, logging CamelVertxMqttTopic, in Java and YAML",summary-hash=d47a6208]
 === Receiving messages
 
 [tabs]
@@ -197,6 +208,7 @@ YAML::
 ----
 ====
 
+[summary="Java producer publishing a retained status over ssl with username, password and sslContextParameters",summary-hash=3bfa47d6]
 === Publishing messages
 
 [source,java]
@@ -207,6 +219,7 @@ from("timer:status?period=60000")
         + "&username=gateway-1&password=RAW(secret)&sslContextParameters=#brokerTls");
 ----
 
+[summary="Java producer setting the CamelVertxMqttResponseTopic and CamelVertxMqttContentType headers",summary-hash=ea2cc87c]
 === MQTT 5 properties
 
 [source,java]
@@ -217,6 +230,7 @@ from("direct:request")
     .to("vertx-mqtt:requests?brokerUrl=tcp://broker.example.com");
 ----
 
+[summary="Java consumer with mqttVersion=MQTT_3_1_1 on a legacy/# topic filter",summary-hash=2574fbda]
 === MQTT 3.1.1
 
 [source,java]
@@ -225,6 +239,7 @@ from("vertx-mqtt:legacy/#?brokerUrl=tcp://broker.example.com&mqttVersion=MQTT_3_
     .to("log:legacy");
 ----
 
+[summary="No WebSocket or proxy; no client session for unacked QoS 1 and 2; component reconnects, not the client; PUBREL not answered",summary-hash=a8744464]
 == Current limitations
 
 * No WebSocket transport (`ws`, `wss`) yet.

@@ -24,6 +24,7 @@ signed up to use Amazon IAM. More information is available at
 https://aws.amazon.com/iam/[Amazon IAM].
 
 
+[summary="aws2-iam://label URI; works on the aws-global region (the default); tables of options and headers; iamClient or accessKey and secretKey required",summary-hash=c0978a9a]
 == URI Format
 
 ----
@@ -53,8 +54,10 @@ You have to provide the amazonKmsClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/iam/[Amazon IAM] service.
 
+[summary="Credentials (static, default provider, profile) and the list of IAM producer operations",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, STS, ECS, EC2); useProfileCredentialsProvider, profileCredentialsName",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -74,6 +77,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="List of operation values: users, access keys, groups, roles, policies, attach and detach policies, instance profiles",summary-hash=f6b54ebb]
 === IAM Producer operations
 
 Camel-AWS2 IAM component provides the following operation on the producer side:
@@ -112,8 +116,10 @@ Camel-AWS2 IAM component provides the following operation on the producer side:
 - addRoleToInstanceProfile
 - removeRoleFromInstanceProfile
 
+[summary="Producer route examples per operation in Java, XML and YAML, and sending an AWS SDK request POJO as the body",summary-hash=e3b0c442]
 == Examples
 
+[summary="createUser, deleteUser, listUsers, createGroup, deleteGroup, listGroups in Java, XML and YAML; CamelAwsIAMUsername, CamelAwsIAMGroupName headers",summary-hash=24277d96]
 === Producer Examples
 
 - createUser: this operation will create a user in IAM
@@ -372,6 +378,7 @@ YAML::
 ----
 ====
 
+[summary="createRole, deleteRole, getRole, listRoles in Java, XML and YAML; CamelAwsIAMRoleName, CamelAwsIAMAssumeRolePolicyDocument headers",summary-hash=c5c601ba]
 ==== Role Operations
 
 - createRole: this operation will create a role in IAM
@@ -554,6 +561,7 @@ YAML::
 ----
 ====
 
+[summary="createPolicy, deletePolicy, getPolicy, listPolicies in Java, XML and YAML; CamelAwsIAMPolicyName, CamelAwsIAMPolicyDocument, CamelAwsIAMPolicyArn",summary-hash=444257f8]
 ==== Policy Operations
 
 - createPolicy: this operation will create a policy in IAM
@@ -736,6 +744,7 @@ YAML::
 ----
 ====
 
+[summary="attachUserPolicy, detachUserPolicy, attachGroupPolicy, detachGroupPolicy, attachRolePolicy, detachRolePolicy with CamelAwsIAMPolicyArn",summary-hash=6145eeb5]
 ==== Policy Attachment Operations
 
 - attachUserPolicy: this operation will attach a policy to a user
@@ -1050,6 +1059,7 @@ YAML::
 ----
 ====
 
+[summary="create, delete, get and list instance profiles, addRoleToInstanceProfile, removeRoleFromInstanceProfile; CamelAwsIAMInstanceProfileName",summary-hash=45da8769]
 ==== Instance Profile Operations
 
 - createInstanceProfile: this operation will create an instance profile in IAM
@@ -1329,6 +1339,7 @@ YAML::
 ----
 ====
 
+[summary="pojoRequest=true: send an AWS SDK request such as CreateUserRequest as the body instead of headers (Java only)",summary-hash=4e35bc41]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body.
@@ -1345,6 +1356,7 @@ from("direct:createUser")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="Maven dependency camel-aws2-iam for pom.xml",summary-hash=132636aa]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

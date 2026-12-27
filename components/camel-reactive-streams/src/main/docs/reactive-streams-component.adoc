@@ -40,6 +40,7 @@ for this component:
 </dependency>
 ----
 
+[summary="reactive-streams://stream, a logical stream name binding routes to external stream processing; the tables of options and headers",summary-hash=e2c4d372]
 == URI format
 
 ----
@@ -56,6 +57,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The four modes: get data from routes, send data to routes, request a transformation, process route data in a reactive step",summary-hash=e0268fda]
 == Usage
 
 The library is aimed to support all the communication modes needed by an application to interact with Camel data:
@@ -65,6 +67,7 @@ The library is aimed to support all the communication modes needed by an applica
 * *Request* a transformation to a Camel route (In-Out towards Camel)
 * *Process* data flowing from a Camel route using a reactive processing step (In-Out from Camel)
 
+[summary="Route sends to reactive-streams:numbers; fromStream gives a Publisher for RxJava; ReactiveStreamsNoActiveSubscriptionsException without subscriber",summary-hash=00eac266]
 === Getting data from Camel
 To subscribe to data flowing from a Camel route, exchanges should be redirected to
 a named stream, like in the following snippet:
@@ -141,6 +144,7 @@ When the stream has no subscriber, an exchange that the route sends to it fails 
 `ReactiveStreamsNoActiveSubscriptionsException`. Subscribe to the stream before the route sends to it, or handle the
 exception in the route.
 
+[summary="camel.from with an endpoint URI such as file:folder gives a Publisher without a Camel route; RxJava example",summary-hash=c55bcd46]
 ==== Getting data from Camel using the direct API
 
 For short Camel routes and for users that prefer defining the whole processing flow
@@ -161,6 +165,7 @@ Flowable.fromPublisher(files)
     .subscribe();
 ----
 
+[summary="Route consuming reactive-streams:elements; streamSubscriber gives a Subscriber that RxJava Flowable publishes into",summary-hash=8b130a5a]
 === Sending data to Camel
 When an external library needs to push events into a Camel route, the Reactive Streams
 endpoint must be set as consumer.
@@ -223,6 +228,7 @@ Flowable.interval(1, TimeUnit.SECONDS)
 
 String items are generated every second by RxJava in the example, and they are pushed into the Camel route defined above.
 
+[summary="camel.subscriber with an endpoint URI such as seda:queue to push items from RxJava into Camel",summary-hash=77873810]
 ==== Sending data to Camel using the direct API
 
 Also in this case, the direct API can be used to obtain a Camel subscriber from an endpoint URI.
@@ -237,6 +243,7 @@ Flowable.just("hello", "world")
     .subscribe(camel.subscriber("seda:queue", String.class));
 ----
 
+[summary="toStream from RxJava flatMap with a reactive-streams:readAndMarshal route that marshals to base64; Java, XML and YAML routes",summary-hash=e428ca8f]
 === Request a transformation to Camel
 
 Routes defined in some Camel DSL can be used within a reactive stream framework to perform a
@@ -295,6 +302,7 @@ YAML::
 ----
 ====
 
+[summary="camel.to with an endpoint URI such as direct:process instead of toStream, no reactive-streams route needed",summary-hash=3aae1040]
 ==== Request a transformation to Camel using the direct API
 
 An alternative approach consists of using the URI endpoints directly in the reactive flow:
@@ -353,6 +361,7 @@ YAML::
 ====
 
 
+[summary="camel.process on direct:reactive for an In-Out reactive step; works on an exchange copy, emitted items become the body; rest:get example",summary-hash=2bab7ec7]
 === Process Camel data into the reactive framework
 
 While a reactive streams _Publisher_ allows exchanging data in a unidirectional way,
@@ -442,7 +451,9 @@ camel.process("rest:get:orders", exchange ->
 
 See Camel examples (*camel-example-reactive-streams*) for details.
 
+[summary="Backpressure on the producer and consumer side, and suspending the consumer",summary-hash=e3b0c442]
 === Advanced Topics
+[summary="Internal buffer for slow subscribers; ThrottlingInflightRoutePolicy with maxInflightExchanges; backpressureStrategy=LATEST instead of BUFFER",summary-hash=8df2769a]
 ==== Controlling Backpressure (producer side)
 
 When routing Camel exchanges to an external subscriber, backpressure is handled by an internal buffer that caches exchanges
@@ -550,6 +561,7 @@ YAML::
 
 When the `LATEST` backpressure strategy is used, the publisher keeps only the last exchange received from the route, while older data is discarded (other options are available).
 
+[summary="maxInflightExchanges limits items requested from the publisher; concurrentConsumers, order kept only with one consumer",summary-hash=5e049953]
 ==== Controlling Backpressure (consumer side)
 
 When Camel consumes items from a reactive-streams publisher, the maximum number of in-flight exchanges can be set as an endpoint option.
@@ -600,6 +612,7 @@ The number of concurrent consumers (threads) can also be set as endpoint option 
 When using 1 consumer (the default), the order of items in the source stream is maintained.
 When this value is increased, items will be processed concurrently by multiple threads (so not preserving the order).
 
+[summary="Suspend via route controller, JMX, ThrottlingInflightRoutePolicy or graceful shutdown; queued items routed on resume or stop; backpressure off",summary-hash=6355829f]
 ==== Suspending the consumer
 
 The consumer can be suspended: by suspending its route (route controller, JMX), by a route policy such as

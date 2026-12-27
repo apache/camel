@@ -29,12 +29,14 @@ protected data packet and an AEAD encrypted packet, such as the OCB
 encrypted data packet that GnuPG 2.4 and later writes, are integrity
 protected.
 
+[summary="The table of options of the PGP data format",summary-hash=6a8a9705]
 == PGPDataFormat Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Headers that override the options per message: CamelPGPDataFormatKeyFileName, KeyUserid(s), KeyPassword, SignatureKeyRing, algorithms, key counts",summary-hash=e68cf4da]
 == PGPDataFormat Message Headers
 
 You can override the PGPDataFormat options by applying the below headers
@@ -90,6 +92,7 @@ symmetric key, set by PGPDataFormat during the encryption process
 signatures, set by PGPDataFormat during the signing process
 |=======================================================================
 
+[summary="Sign and encrypt with marshal().pgp, verify and decrypt with unmarshal().pgp using keyFileName, keyUserid, password; Java, XML, YAML",summary-hash=c67394b2]
 == Encrypting with PGPDataFormat
 
 The following sample uses the popular PGP format for
@@ -143,6 +146,7 @@ YAML::
 
 ====
 
+[summary="Needs a public keyring, a private keyring and its password; passphrase-only messages (gpg --symmetric) fail with IllegalArgumentException",summary-hash=c52f92fa]
 === Working with the previous example
 
 * A public keyring file which contains the public keys used to encrypt
@@ -155,6 +159,7 @@ The data format encrypts with public keys only. When decrypting, it accepts only
 A message encrypted with a passphrase only (`gpg --symmetric`) fails with an `IllegalArgumentException` that says the
 message body has an invalid format.
 
+[summary="gpg commands to create and import keys; GnuPG 2.1+ pubring.kbx and private-keys-v1.d are unusable, export to pubring.gpg and secring.gpg",summary-hash=d7bb3545]
 === Managing your keyring
 
 To manage the keyring, I use the command line tools, I find this to be
@@ -201,6 +206,7 @@ gpg --export-secret-keys > secring.gpg
 ----
 
 [[Crypto-PGPDecryptingVerifyingofMessagesEncryptedSignedbyDifferentPrivatePublicKeys]]
+[summary="Decrypt or verify messages from several keys: PGPPassphraseAccessorDefault, setEncryptionKeyRing, setSignatureKeyRing; keys found by Key ID",summary-hash=17e1c24d]
 == PGP Decrypting/Verifying of Messages Encrypted/Signed by Different Private/Public Keys
 
 A PGP Data Formatter can decrypt/verify messages which have been
@@ -245,6 +251,7 @@ same mechanism is also used to locate the public key for verifying a
 signature. Therefore, you no longer must specify User IDs for the
 unmarshalling.
 
+[summary="setSignatureKeyUserids or setSignatureKeyUserid limits which public keys verify; one valid signature suffices; unset means all keys",summary-hash=e3ea52c4]
 == Restricting the Signer Identities during PGP Signature Verification
 
 If you verify a signature, you not only want to verify the correctness of
@@ -281,6 +288,7 @@ successful as soon as one signature can be verified.
 then do not specify the signature key User IDs. In this case, all public
 keys in the public keyring are taken into account.
 
+[summary="Sign with several private keys by giving setSignatureKeyUserids on marshal; setSignaturePassword or setPassphraseAccessor; Java example",summary-hash=fc6bdcca]
 == Several Signatures in One PGP Data Format
 
 The PGP specification allows that one PGP data format can contain
@@ -310,6 +318,7 @@ from("direct:start")
         ...
 ----
 
+[summary="The marshaller picks the primary key or sub-key for signing and encryption by its OpenPGP V4 Key Flags (0x01, 0x02, 0x04, 0x08)",summary-hash=2e3048c2]
 == Support for Sub-Keys and Key Flags in PGP Data Format Marshaller
 
 An https://tools.ietf.org/html/rfc4880#section-12.1[OpenPGP V4 key] can
@@ -324,6 +333,7 @@ these Key Flags of the primary key and sub-keys in order to determine
 the right key for signing and encryption. This is necessary because the
 primary key and its sub-keys have the same User IDs.
 
+[summary="PGPKeyAccessDataFormat with PGPPublicKeyAccessor and PGPSecretKeyAccessor beans; caching default accessors; keyring options it lacks",summary-hash=f329d2ed]
 == Support for Custom Key Accessors
 
 You can implement custom key accessors for encryption/signing. The
@@ -347,6 +357,7 @@ PGPKeyAccessDataFormat has the same options as PGPDataFormat except
 password, keyFileName, encryptionKeyRing, signaturePassword,
 signatureKeyFileName, and signatureKeyRing.
 
+[summary="The camel-crypto-pgp Maven dependency to add to the pom",summary-hash=9f23209e]
 == Dependencies
 
 To use the PGP dataformat in your camel routes you

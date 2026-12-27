@@ -14,6 +14,7 @@ The `camel-test-junit6` module is used for unit testing Camel with JUnit 6.
 The class `org.apache.camel.test.junit6.CamelTestSupport` provides a base JUnit class which you would extend
 and implement your Camel unit test.
 
+[summary="A CamelTestSupport test with createRouteBuilder, getMockEndpoint, template.sendBody and MockEndpoint.assertIsSatisfied",summary-hash=e9c5a631]
 == Simple unit test example
 
 As shown below is a basic junit test which uses `camel-test-junit6`. The `createRouteBuilder` method is used
@@ -54,11 +55,13 @@ public class SimpleMockTest extends CamelTestSupport {
 }
 ----
 
+[summary="CamelTestSupport creates, configures and starts the CamelContext; common testing needs: beans, routes, processors, lifecycle, config",summary-hash=76e9b387]
 == Writing tests
 
 The base class `CamelTestSupport` creates the `CamelContext`, adds the routes and starts it.
 The sections below cover common testing needs.
 
+[summary="Override bindToRegistry or annotate a field or method with @BindToRegistry; applied before the routes are added",summary-hash=72660740]
 === Binding beans to the registry
 
 Routes often refer to beans by name, such as `bean("myBean")` or an endpoint option with `#bean:myDataSource`.
@@ -86,6 +89,7 @@ Both are applied after the `CamelContext` is created, and before the routes are 
 
 TIP: To replace a bean in a Camel Main application, see xref:components:others:test-main-junit6.adoc#_replace_an_existing_bean[Replace an existing bean] in Test Main JUnit6.
 
+[summary="Override createRouteBuilders to return several RouteBuilders instead of the single one of createRouteBuilder",summary-hash=1506dc02]
 === Testing several RouteBuilders
 
 The `createRouteBuilder` method returns a single `RouteBuilder`.
@@ -100,6 +104,7 @@ protected RoutesBuilder[] createRouteBuilders() {
 }
 ----
 
+[summary="Call a Processor directly on an Exchange from TestSupport.createExchangeWithBody, without a route or error handler",summary-hash=0c36b423]
 === Testing a Processor
 
 You can test a `Processor` without a route.
@@ -120,6 +125,7 @@ public void testProcessor() throws Exception {
 
 The processor is called directly, so no error handler or other EIP is involved.
 
+[summary="TestSupport.assertPredicate evaluates a predicate in a language such as simple on an Exchange; assertExpression for expressions",summary-hash=61e0a7c4]
 === Evaluating a predicate
 
 To check a predicate in a given language, evaluate it on an `Exchange`:
@@ -137,6 +143,7 @@ public void testPredicate() {
 
 `TestSupport.assertExpression` does the same for an expression and its expected value.
 
+[summary="A new CamelContext per test method by default; @TestInstance(Lifecycle.PER_CLASS) shares one (deprecated), reset mocks with resetMocks",summary-hash=a937a0f6]
 === The test lifecycle
 
 By default, each test method gets its own `CamelContext`.
@@ -149,6 +156,7 @@ Mock endpoints keep their received messages and expectations between the test me
 Reset them at the start of each test method, for example with `MockEndpoint.resetMocks(context)`.
 Camel logs a warning that this mode is deprecated.
 
+[summary="configureTest and configureContext: withUseAdviceWith, withUseRouteBuilder, withJMX, withDumpRoute, route filters, withMockEndpoints, stubs",summary-hash=af98ec99]
 === Configuring the test
 
 To configure the test, override `configureTest` and `configureContext`.
@@ -197,6 +205,7 @@ xref:components::stub-component.adoc[Stub] endpoints, which keep the messages in
 not started with the `CamelContext`.
 * `withShutdownTimeout(5)`: the timeout in seconds to stop the `CamelContext` after the test, 10 by default.
 
+[summary="application.properties is not loaded: withUseOverridePropertiesWithPropertiesComponent, or setLocation on the properties component",summary-hash=45255251]
 === Property placeholders
 
 `CamelTestSupport` does not load `application.properties`, which a Camel Main application loads by default, so a
@@ -232,6 +241,7 @@ The override properties take precedence over the values of the file.
 To test with the configuration of a Camel Main application, use
 xref:components:others:test-main-junit6.adoc[Test Main JUnit6].
 
+[summary="Replace the camel-test-junit5 dependency with camel-test-junit6 in the Maven pom.xml",summary-hash=a18ca0f6]
 == Migrating Camel Tests from JUnit 5 to JUnit 6
 
 Find below some hints to help in migrating camel tests from JUnit 5 to JUnit 6.
@@ -247,6 +257,7 @@ Projects using `camel-test-junit5` would need to use `camel-test-junit6`. For in
 </dependency>
 ----
 
+[summary="Replace imports of org.apache.camel.test.junit5 with org.apache.camel.test.junit6; link to the JUnit User Guide",summary-hash=36d1d246]
 === Migration Steps
 
 * Imports of `org.apache.camel.test.junit5.\*` should be replaced with `org.apache.camel.test.junit6.*`

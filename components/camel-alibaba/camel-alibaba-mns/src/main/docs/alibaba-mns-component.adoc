@@ -34,6 +34,7 @@ for this component:
 </dependency>
 ----
 
+[summary="alibaba-mns:queueName for queues and alibaba-mns:topic:topicName for topics; the tables of options and headers",summary-hash=1e6d8a82]
 == URI format
 
 Queue endpoints:
@@ -56,8 +57,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer and consumer details: operations, message body handling, queue and topic examples, exchange properties and headers",summary-hash=e3b0c442]
 == Usage
 
+[summary="Producer operations sendMessage, deleteMessage (by receipt handle) and publishMessage; the consumer ignores the operation option",summary-hash=cef83f12]
 === Operations
 
 The producer supports the following operations:
@@ -68,6 +71,7 @@ The producer supports the following operations:
 
 The consumer receives the messages of a queue: it does not use the `operation` option.
 
+[summary="String, byte[], stream or file bodies sent as bytes, other bodies as toString; consumer gives String for UTF-8 text else byte[]",summary-hash=75840d50]
 === Message body
 
 The producer sends a `String` body as it is, and a `byte[]`, a stream or a file as its bytes, so binary data is kept.
@@ -79,6 +83,7 @@ for the bytes of a file that a producer sent. Binary data whose bytes happen to 
 `String`, so when a route needs the bytes of a message, use `getBody(byte[].class)` (or `convertBodyTo(byte[].class)`),
 which gives back the same bytes in both cases, as UTF-8 is the default charset of Camel.
 
+[summary="Sending to a queue with operation=sendMessage, region, accountEndpoint, accessKey and secretKey, in Java and YAML",summary-hash=ca3e08da]
 === Queue producer example
 
 [tabs]
@@ -115,6 +120,7 @@ YAML::
 ----
 ====
 
+[summary="Publishing to alibaba-mns:topic:myTopic with operation=publishMessage, in Java and YAML",summary-hash=4751706a]
 === Topic producer example
 
 [tabs]
@@ -151,6 +157,7 @@ YAML::
 ----
 ====
 
+[summary="Consuming a queue in Java and YAML; deleteAfterRead deletes on completion by receipt handle, failed exchanges are redelivered",summary-hash=bd7de6d4]
 === Queue consumer example
 
 [tabs]
@@ -186,6 +193,7 @@ With `deleteAfterRead` (the default), the consumer deletes the message once its 
 handle it received the message with, whatever the route does with the `CamelAlibabaMnsReceiptHandle` header. If the
 exchange fails, the message is not deleted, and it is received again once it is visible again.
 
+[summary="CamelAlibabaMnsOperation, CamelAlibabaMnsQueueName, CamelAlibabaMnsTopicName and CamelAlibabaMnsReceiptHandle overrides",summary-hash=c6c5a406]
 === Exchange properties evaluated by the producer
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -202,6 +210,7 @@ exchange fails, the message is not deleted, and it is received again once it is 
 
 |=======================================================================
 
+[summary="CamelAlibabaMnsMessageId and CamelAlibabaMnsMessageBodyMd5 headers, CamelAlibabaMnsRequestId property; 4.23 set them only as properties",summary-hash=835cdeb1]
 === Headers and exchange properties set by the producer
 
 `sendMessage` and `publishMessage` set these headers, as the consumer does:
@@ -233,6 +242,7 @@ They also set these exchange properties:
 In Camel 4.23 the producer set the message id and the MD5 only as exchange properties. They are still set as
 properties, so that routes that read them keep working, but prefer the headers.
 
+[summary="Points to the unit tests of the camel-alibaba-mns module for more examples",summary-hash=bd01aeab]
 == Examples
 
 For more examples, see the unit tests in the `camel-alibaba-mns` module.

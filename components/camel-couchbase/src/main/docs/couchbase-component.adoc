@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The couchbase:url URI; tables of component and endpoint options and of message headers",summary-hash=85f07cfa]
 == URI format
 
 ----
@@ -42,6 +43,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Scheme selects TLS: couchbases or https with TLS, couchbase or http without; connectionString overrides hostname, port, additionalHosts",summary-hash=86606f4c]
 == Secure connection (TLS)
 
 When the `connectionString` option is not set, the scheme of the endpoint address selects the transport. A secure
@@ -65,10 +67,12 @@ For full control of the connection, including a non-default port, set the `conne
 connection string (such as `couchbases://host1,host2`). It is then used instead of the scheme, `hostname`, `port` and
 `additionalHosts` options.
 
+[summary="The two consumer query modes: SQL++ (default) and deprecated MapReduce Views, and migrating between them",summary-hash=0ae1f336]
 == Consuming documents
 
 The consumer supports two query modes for polling documents from Couchbase:
 
+[summary="SQL++ (N1QL) is the default; Views deprecated since Couchbase 7.0 and fail on Magma; explicit statement or auto-generated query",summary-hash=3146f641]
 === SQL++ queries (recommended, default)
 
 Since Couchbase Server 7.0, the recommended way to query documents is using SQL++ (formerly N1QL).
@@ -78,6 +82,7 @@ MapReduce Views are deprecated since Couchbase 7.0 and do not work with the Magm
 By default, the consumer uses SQL++ queries. You can either provide an explicit `statement` or
 let the consumer auto-generate one from the endpoint options.
 
+[summary="SQL++ built from bucket, collection, limit, skip, descending, rangeStartKey, rangeEndKey; scope needs collection or start fails",summary-hash=275b066b]
 ==== Auto-generated queries
 
 The simplest way to consume documents is to just use the existing endpoint options. The consumer
@@ -131,6 +136,7 @@ default collection of the bucket, which is the collection the consumer fetches t
 set, set `collection` as well: a consumer that reads the documents (`fullDocument=true`, the default) or removes them
 (`consumerProcessedStrategy=delete`) fails to start with `scope` but without `collection`, and so does a producer.
 
+[summary="statement option must select META().id AS __id; FROM resolves in the endpoint scope; fullDocument GetResult vs row JSON; primary index needed",summary-hash=6b89e6fc]
 ==== Explicit SQL++ statements
 
 For complex queries (filters, joins, aggregations), set the `statement` option directly:
@@ -158,6 +164,7 @@ view emits.
 NOTE: SQL++ queries require a primary index or appropriate secondary index on the bucket/collection.
 Create one with: `CREATE PRIMARY INDEX ON \`myBucket\`` or via the Couchbase SDK.
 
+[summary="useView=true with designDocumentName and viewName; reduce views without CamelCouchbaseId; compound keys in CamelCouchbaseKey as JSON",summary-hash=e9b7a56f]
 === MapReduce Views (deprecated)
 
 The consumer can also poll documents using MapReduce Views by setting `useView=true` with the
@@ -176,6 +183,7 @@ Reduce views and compound keys work in view mode too. A row of a reduce view has
 message body, with or without `fullDocument`, and the `CamelCouchbaseId` header is not set. A key that is not a
 string, such as the compound key `[2024, "orders"]`, is set in the `CamelCouchbaseKey` header as its JSON text.
 
+[summary="Remove designDocumentName and viewName; table mapping limit, skip, descending, rangeStartKey and rangeEndKey to SQL++ clauses; examples",summary-hash=f7ead5f6]
 === Migrating from Views to SQL++
 
 To migrate from MapReduce Views to SQL++, simply remove `designDocumentName` and `viewName` from
@@ -232,6 +240,7 @@ from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass"
     + "&statement=SELECT META().id AS __id, * FROM `_default` ORDER BY META().id DESC LIMIT 10")
 ----
 
+[summary="Id from CamelCouchbaseId or key, autoStartIdForInserts; operations CCB_PUT, CCB_GET, CCB_DEL and results; how CCB_PUT stores each body type",summary-hash=c1f875fb]
 == Producing documents
 
 The producer works on one document per message. The document id is the `CamelCouchbaseId` header, or the `key`
@@ -283,6 +292,7 @@ The `operation` option is one of the following; any other value fails when the p
 | A JSON document, serialized by the SDK
 |===
 
+[summary="Collections and scopes need Couchbase Server 7.0+; Java SDK 3.x; bucket name and password now read as username and password",summary-hash=8c773a84]
 == Couchbase SDK compatibility
 
 Using collections and scopes is supported only for Couchbase Server 7.0 and later.

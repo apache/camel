@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The opensearch://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=8826dc20]
 == URI format
 
 ----
@@ -41,8 +42,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Operations and their bodies, host addresses and basic auth, API keys, per-endpoint clients, documentClass for results",summary-hash=e3b0c442]
 == Usage
 
+[summary="operation option or CamelOpensearchOperation header: Index, GetById, Delete, DeleteIndex, Bulk, Search, MultiSearch, MultiGet, Exists, Update, Ping",summary-hash=b13f6a00]
 === Message Operations
 
 The following https://opensearch.org/[OpenSearch] operations are currently supported.
@@ -105,6 +108,7 @@ You can set the indexId by setting the message header
 
 |===
 
+[summary="Minimum setup with setHostAddresses on OpensearchComponent; basic authentication with setUser and setPassword, in Java",summary-hash=a18cdc13]
 === Configure the component and enable basic authentication
 To use the OpenSearch component, it has to be configured with a minimum configuration.
 
@@ -131,6 +135,7 @@ camelContext.addComponent("opensearch", opensearchComponent);
 ----
 
 
+[summary="apiKey option (OpenSearch 3.7+) sent as Authorization ApiKey header only to hostAddresses; not with user and password; bulk permission",summary-hash=fbf61635]
 === Authenticate with an API key
 
 Since OpenSearch 3.7, the Security plugin has API keys. Instead of a user and password, the component can log in with
@@ -152,6 +157,7 @@ the target of a redirect. Setting `apiKey` together with `user` and `password` f
 NOTE: A key to index documents needs the `indices:data/write/bulk` cluster permission, besides its index permissions:
 OpenSearch runs the index of a single document as a bulk request.
 
+[summary="openSearchClient endpoint option referencing a registry OpenSearchClient per endpoint; precedence over component client; the app closes it",summary-hash=6b2e87e4]
 === Custom clients per endpoint
 
 Use the `openSearchClient` endpoint option to reference an
@@ -177,6 +183,7 @@ client; `hostAddresses` is not required when supplying a client.
 The application owns supplied clients and must close them when they are no longer
 needed. Camel does not close them when a route stops or when `disconnect=true`.
 
+[summary="documentClass option (default Jackson ObjectNode); CamelOpensearchDocumentClass header used only with allowDocumentClassFromHeader",summary-hash=0112f5be]
 === Document type
 
 For all the search operations, it is possible to indicate the type of document to retrieve to get the result already unmarshalled with the expected type.
@@ -187,8 +194,10 @@ The `CamelOpensearchDocumentClass` header, set to a `Class` or to the fully qual
 `documentClass` option only when the `allowDocumentClassFromHeader` option is enabled; otherwise the header is ignored.
 Enable it only when the routes control the value of the header.
 
+[summary="Examples: Index, Search with scroll and split, MultiSearch, custom OpenSearchClient, opensearch:application-json transformer",summary-hash=e3b0c442]
 == Examples
 
+[summary="Index operation with indexName, in Java, XML and YAML; optional CamelOpensearchIndexId; ProducerTemplate sending a Map",summary-hash=681a59bd]
 === Index Example
 
 Below is a simple INDEX example
@@ -242,6 +251,7 @@ map.put("content", "test");
 String indexId = template.requestBody("direct:index", map, String.class);
 ----
 
+[summary="Search with a JSON String or Map query; useScroll and scrollKeepAliveMs with OpensearchScrollRequestIterator; streaming split; Java, XML, YAML",summary-hash=e28517b9]
 === Search Example
 
 Searching on specific field(s) and value use the Operation ´Search´.
@@ -417,6 +427,7 @@ YAML::
 ----
 ====
 
+[summary="MultiSearch operation route in Java, XML and YAML; an MsearchRequest.Builder sent with a ProducerTemplate",summary-hash=04f702ba]
 === MultiSearch Example
 
 MultiSearching on specific field(s) and value uses the Operation `MultiSearch`.
@@ -470,6 +481,7 @@ MsearchRequest.Builder builder = new MsearchRequest.Builder().index("twitter").s
 List<MultiSearchResponseItem<?>> response = template.requestBody("direct:multiSearch", builder, List.class);
 ----
 
+[summary="Bind a pre-configured OpenSearchClient (such as an AWS transport) in the registry for autowiring; it wins over a RestClient",summary-hash=7d5b72f7]
 === Custom OpenSearchClient Example
 
 You can provide a pre-configured `OpenSearchClient` instance instead of letting the component
@@ -489,6 +501,7 @@ context.getRegistry().bind("myOpenSearchClient", customClient);
 The component will automatically pick up the `OpenSearchClient` from the registry via autowiring.
 When both a `RestClient` and an `OpenSearchClient` are available, the `OpenSearchClient` takes precedence.
 
+[summary="opensearch:application-json turns JsonpSerializable responses and lists of them into JSON with Content-Type application/json; YAML example",summary-hash=d24fa81c]
 === JSON data type transformer
 
 The `opensearch:application-json` data type transformer converts OpenSearch Java client response payloads to
