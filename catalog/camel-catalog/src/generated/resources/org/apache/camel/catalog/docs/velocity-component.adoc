@@ -30,6 +30,7 @@ for this component:
 </dependency>
 ----
 
+[summary="velocity:templateName, classpath or file URL; tables of options and headers; headers set in the template, $headers.put, allowContextMapAll",summary-hash=4162ac2f]
 == URI format
 
 ----
@@ -60,8 +61,10 @@ The `fruit` header is now set on the message after the velocity endpoint.
 With `allowContextMapAll=true`, the template can also use `$in.setHeader("fruit", "Apple")`,
 as the `in` entry is only in the Velocity context with that option.
 
+[summary="Velocity context entries, Velocity Tools, hot reloading, included templates, logging and dynamic templates from headers",summary-hash=e3b0c442]
 == Usage
 
+[summary="Context keys body, headers, variables, exception; exchange, camelContext, in, out only with allowContextMapAll; CamelVelocityContext header",summary-hash=07a01dbe]
 === Velocity Context
 
 Camel will provide exchange information in the Velocity context (just a
@@ -105,6 +108,7 @@ VelocityContext velocityContext = new VelocityContext(variableMap);
 exchange.getIn().setHeader("CamelVelocityContext", velocityContext);
 ----
 
+[summary="Pass an EscapeTool in an exchange variable, velocity-tools-generic dependency; esc.xml, html, json, sql, url in the template; Java, XML, YAML",summary-hash=2085bb34]
 === Using Velocity Tools such as EscapeTool
 
 Anything you store in an exchange variable is available to the template via `$variables`.
@@ -185,6 +189,7 @@ The same works with `$variables.esc.html(...)`, `$variables.esc.json(...)`, `$va
 TIP: A message header works the same way (`setHeader("esc", constant(new EscapeTool()))` and `$headers.esc` in the template),
 but a variable keeps the tool out of the message, so it is not sent along to the next endpoint.
 
+[summary="contentCache=true by default loads the template once; contentCache=false reloads it for each message, file and classpath",summary-hash=dd09a490]
 === Hot reloading
 
 By default, `contentCache` is `true`: Camel loads the Velocity template
@@ -195,17 +200,20 @@ To hot reload the template, set `contentCache=false`. Camel then loads the
 resource again for each message, for both file and classpath resources
 (expanded jar).
 
+[summary="Templates loaded by #parse or #include are decoded as UTF-8 or by BOM; the encoding option does not apply",summary-hash=7bab864a]
 === Included templates
 
 Velocity decodes the templates that `#parse` or `#include` loads, from the file system or the classpath,
 as UTF-8 by default, or with the encoding of a byte order mark (BOM) at the start of the file.
 The `encoding` option of the endpoint does not apply to them.
 
+[summary="The engine logs to org.apache.camel.component.velocity.Velocity, covered by the org.apache.camel.component.velocity logger config",summary-hash=306ef5e1]
 === Logging
 
 The Velocity engine logs to the logger `org.apache.camel.component.velocity.Velocity`,
 so the logging configuration of `org.apache.camel.component.velocity` also applies to it.
 
+[summary="With allowTemplateFromHeader=true, the CamelVelocityResourceUri and CamelVelocityTemplate headers override the endpoint template",summary-hash=3ad942ae]
 === Dynamic templates
 
 Camel provides two headers by which you can define a different resource
@@ -223,6 +231,7 @@ endpoint configured.
 |`CamelVelocityTemplate` |String |The template to use instead of the endpoint configured.
 |=======================================================================
 
+[summary="Java, XML and YAML: JMS reply via a template, InOnly to another queue, contentCache, file resource, CamelVelocityResourceUri and CamelVelocityTemplate",summary-hash=de218449]
 == Examples
 
 For example, you could use something like
@@ -480,6 +489,7 @@ YAML::
 ----
 ====
 
+[summary="Order confirmation letter.vm template using headers and body, with a Java unit test and MockEndpoint assertions",summary-hash=954a115d]
 === The Email Example
 
 In this sample, we want to use Velocity templating for an order

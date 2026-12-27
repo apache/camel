@@ -10,12 +10,14 @@
 The Kubernetes components integrate your application with Kubernetes standalone or on top of Openshift.
 
 
+[summary="Generated list of the Kubernetes components (pods, secrets, config maps and others) with a description of each",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:
 
 indexDescriptionList::[attributes='group={doctitle}',descriptionformat=description]
 
+[summary="Maven dependency camel-kubernetes, same version as Camel core",summary-hash=1c250688]
 == Installation
 
 Maven users will need to add the following dependency to
@@ -31,12 +33,15 @@ their `pom.xml` for this component:
 ------------------------------------------------------------
 
 
+[summary="Producer examples with the kubernetes-pods component: create a pod and delete a pod",summary-hash=e3b0c442]
 == Usage
 
+[summary="Lead-in to the producer examples of camel-kubernetes that follow",summary-hash=b9a77a9a]
 === Producer examples
 
 Here we show some examples of producer using camel-kubernetes.
 
+[summary="kubernetes-pods operation=createPod with oauthToken, PodSpec in the CamelKubernetesPodSpec header; Java, XML and YAML",summary-hash=7066ad4b]
 === Create a pod
 
 [tabs]
@@ -77,6 +82,7 @@ YAML::
 
 By using the `CamelKubernetesPodSpec` header, you can specify your PodSpec and pass it to this operation.
 
+[summary="kubernetes-pods operation=deletePod with oauthToken, pod name in the CamelKubernetesPodName header; Java, XML and YAML",summary-hash=32fd826c]
 === Delete a pod
 
 [tabs]
@@ -117,6 +123,7 @@ YAML::
 
 By using the `CamelKubernetesPodName` header, you can specify your Pod name and pass it to this operation.
 
+[summary="Property placeholder functions that load values from Kubernetes ConfigMaps or Secrets; link to the Property Placeholder page",summary-hash=a684af31]
 == Using Kubernetes ConfigMaps and Secrets
 
 The `camel-kubernetes` component also provides xref:manual:ROOT:using-propertyplaceholder.adoc[Property Placeholder]

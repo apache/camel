@@ -39,6 +39,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Body is the SQL as with JDBC; DataSourceUtils joins the Spring transaction, auto-commit untouched whatever resetAutoCommit; YAML example",summary-hash=50067ae0]
 == Usage
 
 The message body is the SQL to run, as with the xref:jdbc-component.adoc[JDBC] component.

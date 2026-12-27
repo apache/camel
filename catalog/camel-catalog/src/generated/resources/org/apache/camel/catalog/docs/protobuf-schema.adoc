@@ -25,6 +25,7 @@ protobuf-java cannot parse `.proto` text, so the parser is in this module, `came
 
 In a Kamelet, declare `camel:protobuf-schema`. Without it, a protobuf data format with `schema` fails at startup with a message that says to add `camel-protobuf-schema`.
 
+[summary="YAML route unmarshalling JSON to an Order with schema and messageName, sent to Kafka with a schema registry; schema as text or resource",summary-hash=226975f8]
 == Example
 
 A YAML route that turns JSON text into a Protobuf message of the type `Order`, and writes it to Kafka through a schema registry:
@@ -50,10 +51,12 @@ A YAML route that turns JSON text into a Protobuf message of the type `Order`, a
 
 `schema` is the `.proto` text, or a resource such as `classpath:order.proto`, `file:order.proto` or an `http:` URL. `messageName` is the message type, such as `Order`, `shop.Order` or the nested `Order.Line`; by default the first message type of the schema.
 
+[summary="proto2 and proto3 with nested messages, enums, maps, oneof; supported google/protobuf well-known imports; imports of other files fail",summary-hash=66535e3a]
 == Supported schemas
 
 `proto2` and `proto3` files with nested messages, enums, maps, `oneof` and repeated fields. A schema may import these well-known types of `google/protobuf`, which are read in their JSON form (a `Timestamp` as RFC 3339 text): `any.proto`, `descriptor.proto`, `duration.proto`, `empty.proto`, `struct.proto`, `timestamp.proto` and `wrappers.proto`. Other imports are not supported, including `api.proto`, `field_mask.proto`, `source_context.proto` and `type.proto`: the schema is one file, and a schema that imports another file (such as `import "shop/common.proto";`) fails with a message that names the import. Put the types of the imported file in the schema itself.
 
+[summary="Bind a ProtobufSchemaParser bean in the registry, or use META-INF/services/org/apache/camel/protobuf-schema-parser",summary-hash=1be3f3f8]
 == Your own parser
 
 The parser is found as a single bean of the type `org.apache.camel.dataformat.protobuf.ProtobufSchemaParser` in the registry, or else on the classpath through `META-INF/services/org/apache/camel/protobuf-schema-parser`. Bind your own implementation to use another parser.

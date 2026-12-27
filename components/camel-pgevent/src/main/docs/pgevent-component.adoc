@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="pgevent://host:port/database/channel or with the datasource option; default port 5432 and host localhost; tables of options and headers",summary-hash=f8026f07]
 == URI format
 
 The pgevent component uses the following two styles of endpoint URI
@@ -49,8 +50,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="LISTEN and NOTIFY routes, and a common problem connecting through a DataSource",summary-hash=e3b0c442]
 == Usage
 
+[summary="Consumer LISTENs and the body is the notification payload; producer NOTIFYs the body; YAML routes with user and pass",summary-hash=b245e5c2]
 === Listening and notifying
 
 The consumer listens on a channel (`LISTEN`), and the message body is the payload of each notification.
@@ -84,8 +87,10 @@ The producer sends the message body as the payload of a notification on the chan
               pass: "{{pg.password}}"
 ----
 
+[summary="Known connection problem: the PostgreSQL JDBC driver does not work with a DataSource, use pgjdbc-ng",summary-hash=e3b0c442]
 === Common problems
 
+[summary="The PostgreSQL driver (jdbc:postgresql:) does not work with a DataSource; use the pgjdbc-ng driver (jdbc:pgsql:) instead",summary-hash=2eef93c0]
 ==== Unable to connect to PostgreSQL database using DataSource
 Using the driver provided by PostgreSQL itself (`jdbc:postgresql:/...`) when using a DataSource to connect to a PostgreSQL database does not work.
 

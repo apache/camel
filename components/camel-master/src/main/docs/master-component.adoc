@@ -18,6 +18,7 @@ with automatic fail over if that JVM dies.
 This can be handy if you need to consume from some legacy back end that either doesn't support concurrent
 consumption or due to commercial or stability reasons, you can only have a single connection at any point in time.
 
+[summary="master:namespace:endpoint wraps any Camel endpoint to run it in master/slave mode; the tables of options and headers",summary-hash=b696b00f]
 == URI format
 
 ----
@@ -33,8 +34,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Starting the delegated consumer with retries, and prefixing an endpoint with master:someName: for leader election",summary-hash=e3b0c442]
 == Usage
 
+[summary="Start retries on leadership with backOffDelay (5000 ms) and backOffMaxAttempts (10); 0 retries forever; after that the leader consumes nothing",summary-hash=271e8792]
 === Starting the delegated consumer
 
 When a node takes the leadership, the delegated consumer is started in the background, and the start is
@@ -46,6 +49,7 @@ Once the attempts are used up, the node keeps the leadership but consumes nothin
 changes again, which is logged at ERROR level. Set `backOffMaxAttempts` to 0 to keep retrying for as long as
 the node is the leader instead.
 
+[summary="master:cheese:jms:foo in Java, XML and YAML: only the leader node consumes, another node is re-elected on failure; ActiveMQ Exclusive Consumers",summary-hash=753a296e]
 === Using the master endpoint
 
 Prefix any camel endpoint with **master:someName:** where _someName_ is a logical name and is
@@ -94,6 +98,7 @@ and re-elect another node to be active, which will then become active and start 
 TIP: Apache ActiveMQ 5.x has such a feature out of the box called https://activemq.apache.org/exclusive-consumer.html[Exclusive Consumers].
 
 
+[summary="Files consumed on one active node via master:myGroup:file:...; ZooKeeperClusterService in Java, Spring XML and camel.cluster.zookeeper properties",summary-hash=04b83593]
 == Example
 
 You can protect a clustered Camel application to only consume files from one active node.
@@ -164,6 +169,7 @@ camel.cluster.zookeeper.basePath = /camel/cluster
 camel.cluster.zookeeper.nodes    = myzk:2181
 ----
 
+[summary="ClusterService implementations: camel-consul, camel-file, camel-infinispan, camel-jgroups-raft, camel-kubernetes, camel-zookeeper",summary-hash=721d75d0]
 == Implementations
 
 Camel provides the following ClusterService implementations:

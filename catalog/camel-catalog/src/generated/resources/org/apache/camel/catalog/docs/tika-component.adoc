@@ -39,8 +39,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The detect and parse operations, and how endpoints load the Tika configuration",summary-hash=e3b0c442]
 == Usage
 
+[summary="tika:detect takes text, bytes, a stream or a file and sets the MIME type as text in the body; Java, XML and YAML",summary-hash=8a9cbdb1]
 === To Detect a file's MIME Type
 
 The body is the document: text, bytes, a stream or a file. After `detect`, the body is the MIME type as text, such as
@@ -79,6 +81,7 @@ YAML::
 ----
 ====
 
+[summary="tika:parse gives XHTML, HTML or text (tikaParseOutputFormat), metadata headers, tikaParseOutputEncoding; PDF parser module; InvalidPayloadException",summary-hash=1aabdee1]
 === To Parse a File
 
 The body is the document: text, bytes, a stream or a file. After `parse`, the body is a `ByteArrayOutputStream` with
@@ -125,6 +128,7 @@ YAML::
 ----
 ====
 
+[summary="Endpoints share one default Tika loader from the classpath, unless they set tikaConfigFile or tikaLoader",summary-hash=0f6bb7f6]
 === Tika configuration
 
 Without `tikaLoader` and `tikaConfigFile`, the endpoints use the Tika parsers and detectors found on the classpath.

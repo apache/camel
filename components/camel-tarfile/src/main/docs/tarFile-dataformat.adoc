@@ -18,6 +18,7 @@ xref:dataformats:gzipDeflater-dataformat.adoc[gzipDeflater] data format as well.
 There is also an aggregation strategy that can
 aggregate multiple messages into a single Tar File.
 
+[summary="The table of options of the Tar File data format",summary-hash=6a8a9705]
 == TarFile Options
 
 
@@ -26,6 +27,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
+[summary="Marshal a payload into a single-entry Tar File; entry name from CamelFileName, output name with .tar suffix or message ID; Java, XML, YAML",summary-hash=f2aa27eb]
 == Marshal
 
 In this example, we marshal a regular text/XML payload to a Tar File
@@ -177,6 +179,7 @@ YAML::
 This route would result in a Tar File named "report.txt.tar" in the
 output directory, containing a single Tar entry named "report.txt".
 
+[summary="Unmarshal a single-entry Tar File; usingIterator with streaming Split for many entries; CamelTarFileEntryName; allowEmptyDirectory; TarSplitter",summary-hash=d6baf1d0]
 == Unmarshal
 
 In this example we unmarshal a Tar File payload from an ActiveMQ queue
@@ -311,6 +314,7 @@ from("file:inbox")
 IMPORTANT: You cannot use TarSplitter in _parallel_ mode with the splitter.
 
 
+[summary="TarAggregationStrategy with eagerCheckCompletion and completionFromBatchConsumer; temp file name with .tar or set CamelFileName; Java",summary-hash=733ff84e]
 == Aggregate
 
 [NOTE]
@@ -350,6 +354,7 @@ the `CamelFileName` header explicitly in your route:
    .to("file:output/directory");
 ----
 
+[summary="Maven dependency camel-tarfile for the pom.xml",summary-hash=c8f24c26]
 == Dependencies
 
 To use Tar Files in your camel routes, you need to add a dependency on

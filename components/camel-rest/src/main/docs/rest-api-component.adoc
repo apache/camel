@@ -21,6 +21,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Not used directly: Rest DSL creates the route when apiContextPath is set, serving the OpenAPI document; needs camel-openapi-java; YAML example",summary-hash=67045fc0]
 == Usage
 
 You do not use the `rest-api` endpoint in a route yourself.

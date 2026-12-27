@@ -30,6 +30,7 @@ for this component:
 </dependency>
 ----
 
+[summary="ldap:ldapServerBean names a DirContext bean in the registry; producer only, not usable in from; the tables of options and headers",summary-hash=9f0a4e51]
 == URI format
 
 ----
@@ -49,12 +50,15 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Search results, the ldap:application-json transformer, DirContext beans and their scope, LDAP injection",summary-hash=e3b0c442]
 == Usage
 
+[summary="The result is set on the Out body as a List of javax.naming.directory.SearchResult",summary-hash=8079cf0f]
 === Result
 
 The result is returned to Out body as a `List<javax.naming.directory.SearchResult>` object.
 
+[summary="ldap:application-json turns SearchResult lists into a JSON array: dn first, single or array values, Base64 binary, returnedAttributes",summary-hash=2b46b9de]
 === JSON data type transformer
 
 The `ldap:application-json` data type transformer converts LDAP search results to JSON strings. It accepts:
@@ -111,6 +115,7 @@ For example, with the LDAP filter `(uid=tcruise)` as the message body, the route
 [{"dn":"uid=tcruise,ou=actors,ou=system","uid":"tcruise","cn":"Tom Cruise","ou":["drama","adventure"]}]
 ----
 
+[summary="DirContext bean in Quarkus, Spring or YAML (Hashtable environment); prototype scope or @Dependent, closed after each search, NoSuchBeanException",summary-hash=c585f5b7]
 === DirContext
 
 The URI, `ldap:ldapserver`, references a bean with the ID 
@@ -189,6 +194,7 @@ If no bean is found in the registry for the name in the URI, the message fails w
 For Camel Quarkus applications, you can achieve similar behavior by using the `@Dependent` annotation. When you annotate a component or bean with `@Dependent`, a new instance of the component is created for each injection point or usage, which effectively provides the same concurrency guarantees as Spring's `prototype` scope. This ensures that each part of your application interacts with a separate and isolated `DirContext` instance, preventing unintended thread interference.
 ====
 
+[summary="The message body is the search filter: escape values with the LdapHelper utility class against LDAP injection; OWASP cheat sheet",summary-hash=4e4776aa]
 === Security concerns related to LDAP injection
 
 IMPORTANT: The camel-ldap component uses the message body to filter the search results.
@@ -199,6 +205,7 @@ to escape string values to be LDAP injection safe.
 See the following link
 for information about https://cheatsheetseries.owasp.org/cheatsheets/LDAP_Injection_Prevention_Cheat_Sheet.html[LDAP Injection].
 
+[summary="Search a group for a member and read its cn attribute, with ProducerTemplate in Java and in YAML; wildcard filter (cn=*)",summary-hash=3470129b]
 == Examples
 
 Following on from the configuration above, the code sample below
@@ -260,6 +267,7 @@ If the LDAP entry has a Common Name, use a filter expression like:
 (cn=*)
 ----
 
+[summary="Bind with SECURITY_AUTHENTICATION simple, SECURITY_PRINCIPAL and SECURITY_CREDENTIALS in a Properties bound in the registry (Java)",summary-hash=9ca398f0]
 === Binding using credentials
 
 A Camel end user donated this sample code he used to bind to the ldap
@@ -284,6 +292,7 @@ reg.bind("myldap", props);
 from("direct:start").to("ldap:myldap?base=ou=test");
 ----
 
+[summary="ldaps with a custom SSLSocketFactory in java.naming.ldap.factory.socket; Quarkus truststore via ConfigProvider, Spring sslContextParameters",summary-hash=0a18dcde]
 == Configuring SSL
 
 All that is required is to create a custom socket factory and reference it in

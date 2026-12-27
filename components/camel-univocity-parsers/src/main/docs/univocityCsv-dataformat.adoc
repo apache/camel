@@ -33,6 +33,7 @@ substituting the version number for the latest and greatest release.
 </dependency>
 ----------------------------------------------------
 
+[summary="Most uniVocity-parsers settings are options of the three data formats, shared and dedicated ones; link to the uniVocity settings docs",summary-hash=995f0ff0]
 == Options
 
 Most configuration options of the uniVocity-parsers are available in the
@@ -44,6 +45,7 @@ page].
 The three data formats share common options and have dedicated ones, this
 section presents them all.
 
+[summary="The table of options of the data format",summary-hash=6a8a9705]
 == Options
 
 
@@ -52,6 +54,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
+[summary="Marshal accepts a List of Maps, one per line, or a single Map for one line; other bodies throw an exception",summary-hash=cf3a24ca]
 == Marshalling usages
 
 The marshalling accepts either:
@@ -61,6 +64,7 @@ The marshalling accepts either:
 
 Any other body will throw an exception.
 
+[summary="marshal univocityCsv in Java, XML and YAML",summary-hash=fac78ee4]
 === Usage example: marshalling a Map into CSV format
 
 [tabs]
@@ -102,6 +106,7 @@ YAML::
 ----
 ====
 
+[summary="marshal univocityFixed with padding and univocityHeader lengths in Java, XML and YAML",summary-hash=0471e27f]
 === Usage example: marshalling a Map into fixed-width format
 
 [tabs]
@@ -148,6 +153,7 @@ YAML::
 ----
 ====
 
+[summary="marshal univocityTsv in Java, XML and YAML",summary-hash=1936bef7]
 === Usage example: marshalling a Map into TSV format
 
 [tabs]
@@ -189,6 +195,7 @@ YAML::
 ----
 ====
 
+[summary="Unmarshal from an InputStream: rows as lists or maps with asMap, collected or read lazily with lazyLoad; close the Closeable iterator",summary-hash=94fd7a0e]
 == Unmarshalling usages
 
 The unmarshalling uses an `InputStream` in order to read the data.
@@ -209,6 +216,7 @@ The iterator implements `Closeable`, so you should ensure it is closed when no l
 (for example, by fully consuming it or by explicitly calling `close()` in a processor).
 If the iterator is not closed, the input stream will not be released until garbage collection.
 
+[summary="unmarshal univocityCsv with headerExtractionEnabled=true and asMap=true in Java, XML and YAML",summary-hash=464a1ddf]
 === Usage example: unmarshalling a CSV format into maps with automatic headers
 
 [tabs]
@@ -252,6 +260,7 @@ YAML::
 ----
 ====
 
+[summary="unmarshal univocityFixed with univocityHeader lengths in Java, XML and YAML",summary-hash=26fdee16]
 === Usage example: unmarshalling a fixed-width format into lists
 
 [tabs]

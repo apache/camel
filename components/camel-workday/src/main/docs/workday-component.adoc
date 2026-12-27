@@ -31,6 +31,7 @@ following dependency to their `pom.xml`:
 ----
 
 
+[summary="workday:report or workday:commonAPI with a path; host, tenant, clientId, clientSecret, tokenRefresh YAML examples; the tables of options and headers",summary-hash=a0beb622]
 == Usage
 
 The entity is `report` (a Workday report as a service) or `commonAPI` (the Workday REST API), and the path is the path of

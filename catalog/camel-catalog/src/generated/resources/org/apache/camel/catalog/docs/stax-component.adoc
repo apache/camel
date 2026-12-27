@@ -30,6 +30,7 @@ for this component:
 </dependency>
 ----
 
+[summary="stax:content-handler-class, or stax:#myHandler looked up per message; a singleton bean is shared by concurrent messages, use prototype scope",summary-hash=cc6faa86]
 == URI format
 
 ----
@@ -63,8 +64,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Parsing with a SAX ContentHandler, and splitting JAXB records with StAXBuilder",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body as text, bytes, stream, file, Source or DOM Document; the handler becomes the body; CountingHandler examples in Java and YAML",summary-hash=0d9029d4]
 === Usage of a content handler as StAX parser
 
 The message body to parse can be text, bytes, a stream, a file or path, a `javax.xml.transform.Source` or a DOM `Document`.
@@ -99,6 +102,7 @@ For example, with a counting handler that has a `getNumber()` method:
             message: "The file has ${body.number} elements"
 ----
 
+[summary="JAXB Records and Record classes; split(stax(Record.class)).streaming(), namespace aware toggle; StAXBuilder bean in Spring XML and YAML",summary-hash=e659b039]
 === Iterate over a collection using JAXB and StAX
 
 First, we suppose you have JAXB objects.

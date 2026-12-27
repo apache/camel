@@ -14,6 +14,7 @@
 
 *{component-header}*
 
+[summary="tahu-edge://groupId/edgeNodeId for Edge Nodes (clientId, primaryHostId, deviceIds) and tahu-edge://groupId/edgeNodeId/deviceId for Devices",summary-hash=066e3077]
 == URI format
 
 Tahu Edge Nodes and Devices use the same URI scheme and Tahu Edge Component and Endpoint.
@@ -48,8 +49,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Edge Node and Device endpoint configuration, their interaction, the message body and a YAML example",summary-hash=e3b0c442]
 == Usage
 
+[summary="Group ID and Edge Node ID form the path; primaryHostId ties to a Host Application; useAliases enables metric aliasing",summary-hash=c0be8c3d]
 === Edge Node Endpoint Configuration
 
 Sparkplug Edge Nodes are identified by a unique combination of Group ID and 
@@ -63,6 +66,7 @@ query string variable can be set to enable the required Sparkplug behavior.
 Metric aliasing is handled automatically by the Eclipse Tahu library and
 enabled with the `useAliases` query string variable.
 
+[summary="NBIRTH and NDEATH sequence numbers stored in a local file set by bdSeqNumPath; a custom Tahu BdSeqManager via bdSeqManager",summary-hash=00738858]
 ==== Birth/Death Sequence Numbers
 
 The Sparkplug specification requires careful handling of NBIRTH/NDEATH sequence
@@ -75,6 +79,7 @@ that Edge Node should use when publishing its NBIRTH message and setting its NDE
 Should another Sparkplug spec-compliant Eclipse Tahu `BdSeqManager` instance be
 required, use the `bdSeqManager` Endpoint property setter method.
 
+[summary="One Tahu client per Edge Node across all CamelContexts; first producer sets servers, clientId, deviceIds and more; others values ignored",summary-hash=788baf27]
 ==== One Tahu Client per Edge Node
 
 The producers of the same Edge Node (the same Group ID and Edge Node ID) share one Tahu
@@ -89,6 +94,7 @@ Edge Node Endpoint with the same path but other values of these options uses thi
 as it is, so its own values of these options are not used. Configure them on one
 Edge Node Endpoint per Edge Node.
 
+[summary="Device path adds deviceId; inherits MQTT connection from the Edge Node; sending with no Edge Node producer started gives IllegalStateException",summary-hash=16205fcc]
 === Device Endpoint Configuration
 
 Sparkplug Devices are identified by a unique combination of the Edge Node Descriptor
@@ -107,6 +113,7 @@ A Device Producer publishes through the client of its Edge Node Producer and nev
 creates one, so sending to a Device Endpoint while no producer of its Edge Node
 Endpoint is started fails the exchange with an `IllegalStateException`.
 
+[summary="Device-level metrics need deviceIds on the Edge Node; a SparkplugBPayloadMap via metricDataTypePayloadMap on each endpoint for NBIRTH and DBIRTH",summary-hash=ccc988a8]
 === Edge Node and Device Endpoint Interaction
 
 Sparkplug Edge Nodes are not required to have a Device hierarchy and physical
@@ -125,6 +132,7 @@ using the `metricDataTypePayloadMap` Endpoint property setter method.
 
 These requirements allow Sparkplug 3.0.0 compliant behavior.
 
+[summary="SparkplugBPayload published as is; else CamelTahuMetric.name headers are metrics and the body as bytes; InvalidPayloadException otherwise",summary-hash=2d9d2798]
 === Message Body
 
 A message body that is a Tahu `SparkplugBPayload` is published as it is. For any other body the producer makes the
@@ -133,6 +141,7 @@ added as it is), and the body, converted to bytes, is the body of the payload. A
 the body of the published payload, and a message without a body gives a payload without body. A body that does not
 convert to bytes fails the exchange with an `InvalidPayloadException`.
 
+[summary="YAML routes publishing a temperature for device D1: Edge Node with servers and deviceIds, Groovy metric beans; camel run needs --dep=camel:tahu",summary-hash=c00f16a6]
 === Example
 
 The following routes publish a temperature for device `D1` of Edge Node `EdgeNode` in group `Basic`:

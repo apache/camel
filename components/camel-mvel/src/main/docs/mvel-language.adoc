@@ -35,6 +35,7 @@ Or use similar syntax as in Java:
 getRequest().getBody().getFamilyName()
 ----
 
+[summary="The table of options of the MVEL language",summary-hash=2817f056]
 == MVEL Options
 
 // language options: START
@@ -42,6 +43,7 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
+[summary="this (the Exchange), context, exchange, exchangeId, exception, request, headers, properties, variables; getHeader, getProperty, getVariable",summary-hash=97203639]
 == Variables
 
 The following Camel related variables are made available:
@@ -72,6 +74,7 @@ called by their full name, as in `getHeader('foo')` or `getVariable('foo')`. The
 read as `headers.foo` or `variables['foo']`. `getVariable` also resolves global and route
 variables, such as `getVariable('global:foo')`, which are not in the `variables` map.
 
+[summary="MVEL predicate headers.foo == 'bar' in a Message Filter, in Java, XML and YAML",summary-hash=abb22e1d]
 == Example
 
 For example, you could use MVEL inside a xref:eips:filter-eip.adoc[Message
@@ -119,6 +122,7 @@ YAML::
 ----
 ====
 
+[summary="Load the script with resource:classpath:, resource:file: or resource:http:, e.g. mvel(resource:classpath:script.mvel) in Java",summary-hash=49bc256a]
 == Loading script from external resource
 
 You can externalize the script and have Apache Camel load it from a resource
@@ -132,6 +136,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").mvel("resource:classpath:script.mvel")
 ----
 
+[summary="Add the camel-mvel Maven dependency, which implements the MVEL language",summary-hash=f745b56f]
 == Dependencies
 
 To use MVEL in your Camel routes, you need to add the dependency on

@@ -11,16 +11,19 @@
 
 The camel-platform-http-vertx is a Vert.x based implementation of the `PlatformHttp` SPI.
 
+[summary="Looks up VertxPlatformHttpRouter in the registry, or set one on the VertxPlatformHttpEngine",summary-hash=a7259c9c]
 == Vert.x Route
 
 This implementation will by default lookup the instance of `VertxPlatformHttpRouter` on the registry, however, you can
 configure an existing instance using the getter/setter on the `VertxPlatformHttpEngine` class.
 
+[summary="Adding camel-platform-http-vertx to the classpath is enough; the platform-http component auto-detects it",summary-hash=7797133c]
 == Auto-detection from classpath
 
 To use this implementation all you need to do is to add the `camel-platform-http-vertx` dependency to the classpath,
 and the platform http component should auto-detect this.
 
+[summary="CamelVertxPlatformHttpAuthenticatedUser, LocalAddress and RemoteAddress headers; request parameters and headers become message headers",summary-hash=bf66a58e]
 == Message Headers
 
 [width="100%",cols="10%,20%,70%",options="header",]
@@ -37,6 +40,7 @@ For example, given a client request with the URL,
 `\http://myserver/myserver?orderid=123`, the exchange will contain a
 header named `orderid` with value `123`.
 
+[summary="Start the Vert.x HTTP server yourself with VertxPlatformHttpServerConfiguration, setBindPort and context.addService (Java)",summary-hash=8224b183]
 == VertxPlatformHttpServer
 
 In addition to the implementation of the `PlatformHttp` SPI based on Vert.x, this module provides a Vert.x based HTTP
@@ -55,6 +59,7 @@ from("platform-http:/test")
     .setBody().constant("Hello from Camel's PlatformHttp service");
 ----
 
+[summary="Exchange.HTTP_URI and HTTP_HOST are filled from the absolute request URL; a proxy route with toD to the origin host (Java)",summary-hash=b6f09227]
 == Implementing a reverse proxy
 
 Platform HTTP component can act as a reverse proxy, in that case `Exchange.HTTP_URI`, `Exchange.HTTP_HOST` headers are populated from the absolute URL received on the request line of the HTTP request.
@@ -69,6 +74,7 @@ from("platform-http:proxy")
         + "${headers." + Exchange.HTTP_HOST + "}");
 ----
 
+[summary="Get HttpMessage in a Processor and use getRequest and getResponse for the Vert.x objects, e.g. add a response header (Java)",summary-hash=d05fb9e3]
 == Access to Request and Response
 
 The Vertx HTTP server has its own API abstraction for HTTP request/response objects which you can access via
@@ -89,6 +95,7 @@ Camel `HttpMessage` as shown in the custom `Processor` below :
 });
 ----
 
+[summary="Reply written as text, bytes or stream in the Content-Type charset; numbers and enums as text; Map, List or objects need marshalling or 500",summary-hash=38d3bc31]
 == Response body
 
 The body of the reply is written as text, bytes or a stream. Text is written in the charset that the response
@@ -96,6 +103,7 @@ The body of the reply is written as text, bytes or a stream. Text is written in 
 `setBody(constant(42))` replies with `42`. A Map, a List or an object must be marshalled first (for example with
 `marshal().json()`), or the consumer answers `500`.
 
+[summary="synchronous=false (default) vs synchronous=true on the Vert.x worker pool; deadlock with vertx-http on a shared Vert.x; Throttle asyncDelayed",summary-hash=7441d92e]
 == Synchronous or asynchronous routing
 
 Each request is routed on a thread of the Vert.x worker pool, as the first steps of a route may block. The
@@ -164,6 +172,7 @@ xref:eips:throttle-eip.adoc[Throttle] EIP in concurrent requests mode with `asyn
 not hold a worker thread either. Without it, the waiting requests hold the worker threads, and on a shared Vert.x
 they can again hold every worker thread that the asynchronous producer needs.
 
+[summary="useStreaming=true with stream caching and disk spooling for large bodies; needs application/octet-stream, not multipart",summary-hash=b4d4d0cc]
 == Handling large request / response payloads
 
 When large request / response payloads are expected, there is a `useStreaming` option, which can be enabled to improve performance.
@@ -211,6 +220,7 @@ YAML::
 
 NOTE: This requires to upload the content as `application/octet-stream` to leverage streaming mode. You cannot upload using `multipart`.
 
+[summary="AuthenticationConfig setEnabled, AuthenticationConfigEntry with BasicAuthHandler and PropertyFileAuthentication per path; handler order matters",summary-hash=64f4f9a3]
 == Setting up http authentication
 
 Http authentication is disabled by default. In can be enabled by calling `setEnabled(true)` of `AuthenticationConfig`.

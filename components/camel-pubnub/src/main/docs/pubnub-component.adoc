@@ -37,6 +37,7 @@ for this component:
 </dependency>
 ----
 
+[summary="pubnub:channel where channel is the PubNub channel to publish or subscribe to; the tables of options and headers",summary-hash=7fccddb8]
 == URI format
 
 ----
@@ -51,8 +52,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The message body: JSON serializable data sent, PNMessageResult received",summary-hash=e3b0c442]
 == Usage
 
+[summary="Any JSON serializable data, serialized automatically on send; received as PNMessageResult, getMessage() a Gson JsonElement, converts to String",summary-hash=6f2c02a8]
 === Message body
 
 The message body can contain any JSON serializable data, including Objects, Arrays, Integers, and Strings.
@@ -68,8 +71,10 @@ A message is a `PNMessageResult`, and `getMessage()` is the payload as a Gson `J
 The `PNMessageResult` converts to a `String`, so `+${body}+` or `convertBodyTo(String.class)` gives the payload:
 a string message as its text, and any other message (an object, an array, a number) as JSON.
 
+[summary="Publishing, firing PubNub Functions events, subscribing, and the herenow, setstate and gethistory operations",summary-hash=e3b0c442]
 == Examples
 
+[summary="Java: publish, the default producer operation, of a POJO to the iot channel with publishKey, subscribeKey and uuid",summary-hash=bd6f2e42]
 === Publishing events
 
 Default operation when producing.
@@ -84,6 +89,7 @@ from("timer:mytimer")
     .to("pubnub:iot?publishKey=mypublishKey&subscribeKey=mySubscribeKey&uuid=myuuid");
 ----
 
+[summary="Java: operation=fire to invoke a PubNub Functions geolocation lookup, and a consumer of its output channel",summary-hash=74508978]
 === Fire events (PubNub Functions event handlers)
 
 See the https://www.pubnub.com/docs/admin-api/functions-catalog-introduction[Functions catalog] for all kinds of serverless functions that can be invoked.
@@ -101,6 +107,7 @@ from("pubnub:eon-map-geolocation-output?subscribeKey=mysubkey&uuid=myuuid")
     .log("${body}");
 ----
 
+[summary="Consumer on the iot channel with subscribeKey and uuid in Java, XML and YAML; withPresence for Join and Leave events",summary-hash=1d309587]
 === Subscribing to events
 
 The following snippet listens for events on the iot channel.
@@ -146,6 +153,7 @@ YAML::
 ----
 ====
 
+[summary="operation=herenow (occupancy, subscribed user ids) and gethistory in Java, XML, YAML; setstate key/value pairs for a uuid in Java",summary-hash=b1cfc22f]
 === Performing operations
 
 - `herenow`: obtain information about the current state of a channel including a list of unique user-ids currently subscribed to the channel and the total occupancy count of the channel:

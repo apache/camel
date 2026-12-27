@@ -47,6 +47,7 @@ See the documentation of the http://jsmpp.org[JSMPP Library] for more
 details about the underlying library.
 ====
 
+[summary="SMS is neither reliable nor secure: faked delivery receipts, spam filtering, forged senders, no end-to-end encryption; XMPP or SIP instead",summary-hash=b7dfe73c]
 == SMS limitations
 
 SMS is neither reliable nor secure. Users who require reliable and
@@ -74,6 +75,7 @@ schemes and other purposes where security is important.
 While the Camel component makes it as easy as possible to send messages
 to the SMS network, it cannot offer an easy solution to these problems.
 
+[summary="CamelSmppCommand: SubmitSm default, ReplaceSm, QuerySm, SubmitMulti, CancelSm, DataSm; body required; result headers like CamelSmppId",summary-hash=9e5152e7]
 == Commands
 
 The `CamelSmppCommand` header selects the command the producer sends: `SubmitSm` (used when the header is missing),
@@ -88,6 +90,7 @@ such as a stream, is read once and replaced by its content (a String, or a byte 
 The producer sets its result headers, such as `CamelSmppId` and `CamelSmppSentMessageCount`, on the message of the
 exchange. The body and the headers that were set before the send stay, also when the exchange pattern is `InOut`.
 
+[summary="Data coding vs alphabet headers and dataCoding, alphabet, encoding options; 8-bit byte array bodies; UCS-2; the SMSC default alphabet 0",summary-hash=bc2b0fc8]
 == Data coding, alphabet and international character sets
 
 Data coding and alphabet can be specified on a per-message basis. 
@@ -162,6 +165,7 @@ control panel option]. It is suggested that users check with their SMSC
 operator to confirm exactly which character set is being used as the
 default.
 
+[summary="Automatic split into 140-byte parts: 160 GSM characters, 140 bytes for 8-bit, 70 for UCS-2; SMSC throttling and the Throttler",summary-hash=6a7fc3a8]
 == Message splitting and throttling
 
 After transforming a message body from a String to a byte array, the
@@ -184,6 +188,7 @@ that has been split may be counted separately by the provider's
 throttling mechanism.  The Camel Throttler component can be useful for
 throttling messages in the SMPP route before handing them to the SMSC.
 
+[summary="smpp and smpps URIs, default user smppclient and port 2775; usingSSL, sslContextParameters, useGlobalSslContextParameters, hostnameVerification",summary-hash=a23484e5]
 == URI format
 
 ----
@@ -243,6 +248,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="lazySessionCreation=true connects on the first message; allowSystemIdAndPasswordFromHeaders with CamelSmppSystemId and CamelSmppPassword",summary-hash=07bce0b6]
 == Lazy session creation
 
 By default, the producer connects to the SMSC when it starts. With `lazySessionCreation=true`, it connects when it
@@ -260,6 +266,7 @@ smpp://localhost:2775?lazySessionCreation=true&allowSystemIdAndPasswordFromHeade
 Enable `allowSystemIdAndPasswordFromHeaders` only when the route sets these headers itself, and remove them from
 messages that come from elsewhere.
 
+[summary="SmppException with NegativeResponseException and getCommandStatus(); throw ProcessRequestException in a consumer to return an error code",summary-hash=133c04c7]
 == Exception handling
 
 This component supports the general Camel exception handling
@@ -294,6 +301,7 @@ from("smpp://smppclient@localhost:2775?password=password&enquireLinkTimer=3000&t
 Please refer to the http://smsforum.net/SMPP_v3_4_Issue1_2.zip[SMPP
 specification] for the complete list of error codes and their meanings.
 
+[summary="Send and receive SMS routes in Java, XML and YAML; transceiver (TRX) binding with messageReceiverRouteId in Java; SMSC simulator",summary-hash=e1d3a0d4]
 == Examples
 
 A route which sends an SMS:
@@ -405,6 +413,7 @@ provided by
 https://github.com/opentelecoms-org/jsmpp/wiki/GettingStarted#running-smpp-server[JSMPP].
 ====
 
+[summary="Set the org.apache.camel.component.smpp logger to DEBUG, for example in log4j",summary-hash=6343ca75]
 == Debug logging
 
 This component has log level *DEBUG*, which can be helpful in debugging

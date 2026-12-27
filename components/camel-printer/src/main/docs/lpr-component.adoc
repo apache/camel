@@ -35,6 +35,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The lpr scheme: lpr://localhost/default or lpr://remotehost:port/path/to/printer; the tables of options and headers",summary-hash=7e800cb1]
 == URI format
 
 Since the URI scheme for a printer has not been standardized (the
@@ -53,10 +54,13 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Sending messages to a printer with the producer: doc flavor and PrintException",summary-hash=e3b0c442]
 == Usage
 
+[summary="Printing with the lpr producer endpoint: doc flavor from flavor and mimeType, PrintException when unsupported",summary-hash=e3b0c442]
 === Sending Messages to a Printer
 
+[summary="Doc flavor from the flavor and mimeType options; an unsupported flavor fails with javax.print.PrintException and no job, also with sendToPrinter=false",summary-hash=e9d7ed62]
 ==== Printer Producer
 
 Sending data to the printer is very straightforward and involves
@@ -68,10 +72,12 @@ When the print service does not support that doc flavor, the exchange fails with
 `javax.print.PrintException` that names the doc flavor and the print service, and no
 print job is created. This also applies with `sendToPrinter=false`.
 
+[summary="Printing text, GIF and JPEG payloads from a file route to local and remote printers, in Java, XML and YAML",summary-hash=0f07eb0a]
 == Examples
 
 Usage samples.
 
+[summary="Default printer, copies=2, flavor=DocFlavor.INPUT_STREAM, mimeType=AUTOSENSE, mediaSize=NA_LETTER, sides=one-sided; Java, XML, YAML",summary-hash=6d04124a]
 === Printing text-based payloads
 
 .Printing text-based payloads on a Default printer using letter stationary and one-sided mode
@@ -116,6 +122,7 @@ YAML::
 ----
 ====
 
+[summary="Remote printer with mimeType=GIF, mediaSize=ISO_A4, sides=one-sided, copies=2, DocFlavor.INPUT_STREAM; Java, XML, YAML",summary-hash=246cc203]
 === Printing GIF-based payloads
 
 .Printing GIF-based payloads on a remote printer using A4 stationary and one-sided mode
@@ -160,6 +167,7 @@ YAML::
 ----
 ====
 
+[summary="Remote printer with mimeType=JPEG, mediaSize=JAPANESE_POSTCARD, sides=one-sided, copies=2; Java, XML, YAML",summary-hash=6b28bb1d]
 === Printing JPEG-based payloads
 
 .Printing JPEG-based payloads on a remote printer using Japanese Postcard stationary and one-sided mode

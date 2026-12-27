@@ -27,6 +27,7 @@ You only have to include additional Camel
 components if the language of choice mandates it, such as using
 xref:languages:groovy-language.adoc[Groovy] or xref:languages:js-language.adoc[JavaScript] languages.
 
+[summary="language://languageName[:script], or a script loaded from an external resource:scheme:location; the tables of options and headers",summary-hash=63a2deb6]
 == URI format
 
 ----
@@ -47,6 +48,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Simple as Message Translator, bodyAs conversion, Groovy body * 2 (Java, XML, YAML); script in Exchange.LANGUAGE_SCRIPT with allowTemplateFromHeader",summary-hash=7b43631e]
 == Examples
 
 For example, you can use the xref:languages:simple-language.adoc[Simple] language as
@@ -172,6 +174,7 @@ assertEquals("Hello World", out);
 A script from the header is used for that message only: it is never cached as the script of the endpoint, also with
 `cacheScript=true`, and the header is removed after use, so a later language endpoint runs its own script.
 
+[summary="file:, classpath:, http:, https:, ref: or bean: schemes; resource: prefix content cached, contentCache=false reloads on each evaluation",summary-hash=89c8c5ca]
 == Loading scripts from resources
 
 You can specify a resource uri for a script to load in either the
@@ -301,6 +304,7 @@ YAML::
 ----
 ====
 
+[summary="binary=true returns the resource as a java.io.InputStream instead of evaluating it, e.g. an image; with or without resource: prefix",summary-hash=ef427b16]
 === Binary content
 
 With `binary=true`, the content of the resource is not evaluated as a script, but is the result as a stream

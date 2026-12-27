@@ -24,12 +24,14 @@ This dataformat is not for working with zip files such as uncompressing and buil
 Instead, use the xref:dataformats:zipFile-dataformat.adoc[zipfile] dataformat.
 ====
 
+[summary="The table of options of the Zip Deflater data format",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Compress with zipDeflater(Deflater.BEST_COMPRESSION) in Java, or the default level in Java, XML and YAML, and send to an ActiveMQ queue",summary-hash=42596a42]
 == Marshal
 
 In this example we marshal a regular text/XML payload to a compressed
@@ -80,6 +82,7 @@ YAML::
 ----
 ====
 
+[summary="Decompress from an ActiveMQ queue to a file in Java, XML and YAML; any compression level is read, no level needed",summary-hash=63e30340]
 == Unmarshal
 
 In this example, we unmarshal a zipped payload from an ActiveMQ queue
@@ -122,6 +125,7 @@ YAML::
 ----
 ====
 
+[summary="Maven dependency on camel-zip-deflater",summary-hash=41ebf5e9]
 == Dependencies
 
 If you use Maven you could add the following to your `pom.xml`, substituting the version number for the latest and greatest release (see the download page for the latest versions).

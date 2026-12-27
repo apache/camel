@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="The snmp URI takes a hostname, optional port and options; polling OID values and receiving traps",summary-hash=77d5082b]
 == URI format
 
 --------------------------------
@@ -37,6 +38,7 @@ snmp://hostname[:port][?Options]
 The component supports polling OID values from an SNMP enabled device
 and receiving traps.
 
+[summary="Producer type=POLL sends GET of the oids, GET_NEXT walks them, TRAP sends a PDU; SnmpMessage body; default ports 161 and 162",summary-hash=719b38a7]
 == Snmp Producer
 
 It can also be used to request information using GET method: the producer with `type=POLL`, or without a `type`,
@@ -56,8 +58,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The XML result of polling OIDs, extra entries the device adds, and setting snmpVersion",summary-hash=e3b0c442]
 == Usage
 
+[summary="XML body of snmp, entry, oid and value elements; a device may add OIDs; snmpVersion 0 version1 default, 1 version2c, 3 version3",summary-hash=a3014d7e]
 === The result of a poll
 
 Given the situation, that I poll for the following OIDs:
@@ -113,6 +117,7 @@ As you may notice, default `snmpVersion` is 0, which means `version1` in the end
 Make sure you explicitly set `snmpVersion` which is not default value, in a case of where you are able to query SNMP tables with different versions.
 Other possible values are 1, which means `version2c`, and 3, which means `version3`.
 
+[summary="POLL and TRAP URIs; securityName and peerAddress headers; SNMPv3 trap receiver with securityLevel, auth and privacy protocols; Java, XML, YAML route",summary-hash=83d63607]
 == Examples
 
 Polling a remote device:

@@ -25,8 +25,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The supported producer operations, listNodes to deleteNode",summary-hash=e3b0c442]
 == Usage
 
+[summary="Operations: listNodes, listNodesByLabels, getNode, createNode, updateNode, deleteNode",summary-hash=ab3e5828]
 === Supported producer operation
 
 - `listNodes`
@@ -36,8 +38,10 @@ include::partial$component-endpoint-headers.adoc[]
 - `updateNode`
 - `deleteNode`
 
+[summary="Producer examples (listNodes, listNodesByLabels) and a consumer example watching Node events",summary-hash=e3b0c442]
 == Examples
 
+[summary="listNodes in Java, XML and YAML; listNodesByLabels in Java with the CamelKubernetesNodesLabels Map header as label selector",summary-hash=f812b01b]
 === Kubernetes Nodes Producer Examples
 
 - `listNodes`: this operation lists the nodes on a kubernetes cluster
@@ -100,6 +104,7 @@ from("direct:listByLabels")
 
 This operation returns a list of nodes from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
 
+[summary="Consumer with oauthToken in Java, XML and YAML, one message per Node event; narrow with labelKey and labelValue, or resourceName",summary-hash=d319f596]
 === Kubernetes Nodes Consumer Example
 
 [tabs]

@@ -33,8 +33,10 @@ Importing `camel-mail-microsoft-oauth` it will automatically import the `camel-m
 Parameters `authenticator` and `mail.imaps.auth.mechanisms` (with value `XOAUTH2`) are mandatory.
 See the example below for more information.
 
+[summary="IMAP example with the Microsoft Exchange Online OAuth2 authenticator: Azure AD registration, bean, endpoint parameters",summary-hash=e3b0c442]
 == Usage
 
+[summary="Register an Azure AD app, bind MicrosoftExchangeOnlineOAuth2MailAuthenticator in Quarkus or Spring Boot; authenticator=#auth, XOAUTH2",summary-hash=be7873b9]
 === Microsoft Exchange Online OAuth2 Mail Authenticator IMAP example
 
 To use OAuth, an application must be registered with Azure Active Directory.

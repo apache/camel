@@ -35,6 +35,7 @@ data into the test cases implemented.
 </dependency>
 ----
 
+[summary="robotframework:resourceUri, a file system path to a .robot suite or directory, no classpath: or file:; one run at a time per JVM",summary-hash=67f6b676]
 == URI format
 
 ----
@@ -55,6 +56,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="CamelRobotResourceUri with allowTemplateFromHeader; body, headers, variables, properties (allowContextMapAll) as string variables; null not passed",summary-hash=deb5a474]
 == Examples
 
 For example, you could use something like:

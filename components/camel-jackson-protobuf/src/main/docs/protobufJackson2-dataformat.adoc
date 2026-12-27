@@ -60,14 +60,17 @@ YAML::
 ----
 ====
 
+[summary="The table of options of the Protobuf Jackson data format",summary-hash=6a8a9705]
 == Protobuf Jackson Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Setting up the data format: a SchemaResolver to look up the schema, and a custom ProtobufMapper",summary-hash=e3b0c442]
 == Usage
 
+[summary="Protobuf is schema-based: a single SchemaResolver in the registry is looked up automatically, or reference a custom one",summary-hash=cdeccf6a]
 === Configuring the `SchemaResolver`
 
 Since Protobuf serialization is schema-based, this data format requires that you provide a SchemaResolver object
@@ -76,6 +79,7 @@ that is able to look up the schema for each exchange that is going to be marshal
 You can add a single SchemaResolver to the registry, and it will be looked up automatically.
 Or you can explicitly specify the reference to a custom SchemaResolver.
 
+[summary="objectMapper=#myMapper; autoDiscoverObjectMapper=true uses the only ProtobufMapper in the registry; include, enableFeatures, timezone not applied",summary-hash=00b2ee10]
 === Using custom ProtobufMapper
 
 You can configure `JacksonProtobufDataFormat` to use a custom `ProtobufMapper` in case you need more control of the mapping configuration.
@@ -87,6 +91,7 @@ By default, Camel does not look up a `ProtobufMapper` in the registry. To look o
 one in the registry, and otherwise creates its own. The options of the data format that configure the mapper, such as
 `include`, `enableFeatures`, `disableFeatures` and `timezone`, are not applied to a `ProtobufMapper` from the registry.
 
+[summary="Maven dependency camel-jackson-protobuf, same version as Camel core",summary-hash=12db31ce]
 == Dependencies
 
 To use Protobuf Jackson in your Camel routes, you need to add the dependency

@@ -17,6 +17,7 @@
 
 The Openstack Swift component allows messages to be sent to an OpenStack object storage services.
 
+[summary="Maven dependency camel-openstack, with the version of Camel",summary-hash=f19b7c72]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.
@@ -34,6 +35,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 where `${camel-version`} must be replaced by the actual version of Camel.
 
 
+[summary="The openstack-swift://hosturl URI; the tables of options and headers",summary-hash=fe52d6f1]
 == URI Format
 
 ----------------------------
@@ -47,12 +49,15 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer operations per subsystem, containers and objects, and a YAML example that stores files as objects",summary-hash=cf56469d]
 == Usage
 
 You can use the following settings for each subsystem:
 
+[summary="The containers subsystem and the operations of its producer",summary-hash=e3b0c442]
 === Containers
 
+[summary="Operations create, get, getAll, update, delete, getMetadata, createUpdateMetadata, deleteMetadata; CreateUpdateContainerOptions, ContainerListOptions",summary-hash=f76a9a0f]
 ==== Operations you can perform with the Container producer
 [width="100%",cols="20%,80%",options="header",]
 |=========================================================================
@@ -78,8 +83,10 @@ You can use the following settings for each subsystem:
 If you need more precise container settings, you can create a new object of the type `org.openstack4j.model.storage.object.options.CreateUpdateContainerOptions` (in case of create or update operation)
 or `org.openstack4j.model.storage.object.options.ContainerListOptions` for listing containers and send in the message body.
 
+[summary="The objects subsystem and the operations of its producer",summary-hash=e3b0c442]
 === Objects
 
+[summary="Object operations create, get, getAll, delete, getMetadata, createUpdateMetadata",summary-hash=f06c9e57]
 ==== Operations you can perform with the Object producer
 [width="100%",cols="20%,80%",options="header",]
 |=========================================================================
@@ -99,6 +106,7 @@ or `org.openstack4j.model.storage.object.options.ContainerListOptions` for listi
 
 |=========================================================================
 
+[summary="YAML: file:outbox to the reports container, CamelOpenstackSwiftContainerName and ObjectName headers, Keystone endpoint, body types",summary-hash=a432d56e]
 === Example
 
 The following route stores each file of the `outbox` folder as an object of the `reports` container.
