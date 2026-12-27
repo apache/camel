@@ -1892,7 +1892,7 @@ named configurations in indirect call chains, you may now observe it firing wher
   the first route are now kept as beans of the caller, so the later routes share these instances instead of each
   getting new ones. Use a new `RouteTemplateContext` per route to get new template beans for each route.
 
-===== A route id that is already used (Breaking change)
+===== A route id that is already used
 
 Creating a route from a route template (`TemplatedRouteBuilder`, `templatedRoute`, `addRouteFromTemplate`, or a
 Kamelet endpoint with a route id) with the id of an existing route that was not created from the same template (a
