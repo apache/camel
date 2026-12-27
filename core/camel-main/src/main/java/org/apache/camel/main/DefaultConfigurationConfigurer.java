@@ -137,7 +137,7 @@ public final class DefaultConfigurationConfigurer {
             ecc.setAdditionalSensitiveKeywords(config.getAdditionalSensitiveKeywords());
         }
         if (config.getStartupRecorder() != null) {
-            if ("false".equals(config.getStartupRecorder())) {
+            if ("false".equals(config.getStartupRecorder()) || "off".equals(config.getStartupRecorder())) {
                 ecc.getStartupStepRecorder().setEnabled(false);
             } else if ("logging".equals(config.getStartupRecorder())) {
                 if (!(ecc.getStartupStepRecorder() instanceof LoggingStartupStepRecorder)) {
@@ -147,7 +147,8 @@ public final class DefaultConfigurationConfigurer {
                 if (!(ecc.getStartupStepRecorder() instanceof BacklogStartupStepRecorder)) {
                     ecc.setStartupStepRecorder(new BacklogStartupStepRecorder());
                 }
-            } else if ("java-flight-recorder".equals(config.getStartupRecorder())) {
+            } else if ("java-flight-recorder".equals(config.getStartupRecorder())
+                    || "jfr".equals(config.getStartupRecorder())) {
                 if (!ecc.getStartupStepRecorder().getClass().getName().startsWith("org.apache.camel.startup.jfr")) {
                     throw new IllegalArgumentException(
                             "Cannot find Camel Java Flight Recorder on classpath. Add camel-jfr to classpath.");
