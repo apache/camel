@@ -15,6 +15,8 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === Known regressions
 
+[.upgrade-impact-breaking]#Breaking#
+
 On Windows, Camel Jbang export is no more working out of the box. A workaround consists in providing `--maven-wrapper=false`.
 
 On Windows, when using an URL starting with `classpath:` with Camel JBang, most of the actions are not working.
@@ -23,6 +25,8 @@ Both are fixed in Camel 4.13.
 
 === Component Verifier Extensions and Metadata Extension
 
+[.upgrade-impact-breaking]#Breaking#
+
 All the component verifier extensions and metadata extensions have been removed from components.
 
 There is one single exception for ServiceNow Metadata Extension since it is used in a MOJO.
@@ -30,6 +34,8 @@ There is one single exception for ServiceNow Metadata Extension since it is used
 More details could be found in CAMEL-22013.
 
 === camel-core
+
+[.upgrade-impact-breaking]#Breaking#
 
 The package scan classes has moved from `camel-base-engine` to `camel-support` JAR and moved to a new package:
 
@@ -73,9 +79,13 @@ this to not be the case. Using type converters that can return `null` is a rare 
 
 === camel-main
 
+[.upgrade-impact-behavior]#Behavior change#
+
 We have introduced the possibility to use a management server where to expose management endpoints (such as health, metrics, etcetera). The new server will be available by default on port `9876`. This and other several configuration can be changed using `camel.management` application properties group. In order to avoid breaking compatibility, the previous services running on business port (default `8080`) will be still running on the old port AND on the new port for a few future releases. However, you're invited to move your configuration and adopt the new `camel.management` embedded server for management services as soon as possible.
 
 === Java DSL
+
+[.upgrade-impact-breaking]#Breaking#
 
 When using Choice EIP then in some situations you may need to use `.endChoice()`
 to be able to either continue added more nodes to the current Choice EIP, or that you
@@ -184,23 +194,33 @@ It is also recommended to migrate your XML-IO XML files to use the new namespace
 
 === camel-as2
 
+[.upgrade-impact-info]#Good to know#
+
 Add options allowing the addition of an `Authorization` header for Basic or Bearer authentication to client and
 asynchronous MDN requests.
 
 === camel-dsl-modeline
 
+[.upgrade-impact-breaking]#Breaking#
+
 Removed deprecated `camel-k:` specific modelines.
 
 === camel-http
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 Deprecate NTLM as an authentication method, you can use the Basic/Bearer authentication with TLS.
 
 === camel-jackson / camel-jacksonxml
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The default unmarshalType has been changed from `HashMap` to `LinkedHashMap` that keeps ordering of the elements
 so they have similar order as the input document.
 
 === camel-langchain4j-tokenizer
+
+[.upgrade-impact-breaking]#Breaking#
 
 The code was upgraded to LangChain4j version 1.0.0, which brings a few breaking changes:
 
@@ -209,10 +229,14 @@ The code was upgraded to LangChain4j version 1.0.0, which brings a few breaking 
 
 === camel-micrometer
 
+[.upgrade-impact-breaking]#Breaking#
+
 The `tags` parameter has been _fixed_ to be multivalued and tooling friendly. So
 instead of configuring `tags=a=1&b=2` then this should be configured as `tags.a=1&tags.b=2` and so forth.
 
 === camel-microprofile-fault-tolerance
+
+[.upgrade-impact-breaking]#Breaking#
 
 Some options on the `faultToleranceConfiguration` DSL have been removed:
 
@@ -227,9 +251,13 @@ Similarly, there is now only a single `camel-main` configuration option for the 
 
 === camel-observability-services
 
+[.upgrade-impact-behavior]#Behavior change#
+
 As seen in `camel-main` change, the component is now adopting the new management port to expose its services. However, it will be still possible to use also the old port to avoid introducing any breaking compatibility. Mind that this possibility will be removed in future versions.
 
 === camel-smb
+
+[.upgrade-impact-info]#Good to know#
 
 The `path` option is now configured in the context-path instead of query parameter.
 This makes the endpoint more similar to other file based components.
@@ -251,6 +279,8 @@ TIP: The `path` can still be specified in the URI as backwards compatible.
 
 === camel-spring-boot
 
+[.upgrade-impact-deprecation]#Deprecation#
+
 Upgraded to Spring Boot 3.5.0.
 
 The `camel-servetl-starter` has a minor code change for the Spring Boot 3.5 upgrade.
@@ -260,6 +290,8 @@ The `camel-jetty-starter` has been deprecated in favor of `camel-platform-http-s
 The `camel-undertow-starter` has been deprecated in favor of `camel-platform-http-starter` to use the HTTP server from Spring Boot.
 
 === camel-jbang
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel cmd send` command now sends the message without the need for any existing running Camel integration.
 To use any existing integration then specify the integration name or PID.

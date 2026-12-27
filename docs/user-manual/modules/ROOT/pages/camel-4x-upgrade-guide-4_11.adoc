@@ -15,6 +15,8 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === file based components
 
+[.upgrade-impact-breaking]#Breaking#
+
 The file based component such as `camel-file`, `camel-ftp`, `camel-smb`, and `camel-azure-files` has
 been improved to allow optimized dynamic poll when using dynamic `fileName` header.
 
@@ -26,6 +28,8 @@ And if so, your custom code may need to be changed slightly as well.
 
 === camel-api
 
+[.upgrade-impact-breaking]#Breaking#
+
 Added `removeTraits` method to `org.apache.camel.Message`.
 
 Added `bind` method that accepts `Supplier` for the bean and also accepts init and destroy methods,
@@ -33,11 +37,15 @@ to the `org.apache.camel.spi.Registry` interface.
 
 === camel-main
 
+[.upgrade-impact-breaking]#Breaking#
+
 Remove the deprecated `camel.main.lightweight` option that was not in use.
 
 === EIPs
 
 ==== Recipient List, Split and Multicast EIP
+
+[.upgrade-impact-info]#Good to know#
 
 In parallel processing mode, you can also enable `synchronous=true` to force these EIPs to process
 the sub-tasks using the upper bounds of the thread-pool. If using `synchronous=false` then Camel
@@ -48,11 +56,15 @@ Setting `synchronous=true` is the same behaviour is in Camel 2 which did not hav
 
 ==== WireTap and OnCompletion EIP
 
+[.upgrade-impact-behavior]#Behavior change#
+
 When MDC is enabled, then the WireTap and OnCompletion (in parallel mode) will now propagate MDC
 context when creating threads to process the exchanges. This makes these EIPs similar to how
 other EIPs such as Multicast EIP already does this.
 
 === camel-as2
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-as2` component has been made more tooling friendly to configure options.
 
@@ -62,6 +74,8 @@ The option `ediMessageType` is changed from `ContentType` into two options as `S
 This allows to define the content-type and charset separately and more user-friendly.
 
 === camel-attachments
+
+[.upgrade-impact-breaking]#Breaking#
 
 The attachments have been refactored to be stored internally as a _message trait_,
 and the `org.apache.camel.attachment.AttachmentMessage` is only a facade to provide
@@ -79,6 +93,8 @@ Removed `getDelegateMessage` method from `org.apache.camel.attachment.Attachment
 
 === camel-bean
 
+[.upgrade-impact-breaking]#Breaking#
+
 The header `Exchange.BEAN_METHOD_NAME` with constant value `CamelBeanMethodName` has been deprecated, and support for using this header has been removed.
 Instead, you can specify the `method` option directly as shown, or using any other header of your choosing as follows.
 
@@ -89,18 +105,26 @@ Instead, you can specify the `method` option directly as shown, or using any oth
 
 === camel-etcd3
 
+[.upgrade-impact-breaking]#Breaking#
+
 This deprecated component was removed in this release.
 
 === camel-ftp
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The file name header `Exchange.FILE_NAME` now includes the relative path such as `subdir/hello.txt`
 when using `recursive=true`, to be similar to how `camel-file` component behaves.
 
 === camel-kafka
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The camel-kafka option `recordMetadata` has changed default from `true` to `false`.
 
 === camel-metrics
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A new gauge metric, `app.info` is available by default. This is providing information related to the runtime provider such as:
 
@@ -115,13 +139,19 @@ This information is evaluated at runtime startup and available through the usual
 
 === camel-observability-services
 
+[.upgrade-impact-behavior]#Behavior change#
+
 In this version we're moving the telemetry component from `camel-opentelemetry` to `camel-opentelemetry2`.
 
 === camel-platform-http
 
+[.upgrade-impact-breaking]#Breaking#
+
 The `org.apache.camel.component.platform.http.PlatformHttpHeaderFilterStrategy` class has been removed. Use the `org.apache.camel.http.base.HttpHeaderFilterStrategy`
 
 === camel-sql
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When inserting or updating many rows in `batch=true` mode (producer) then this component
 has been optimized to execute the entire batch operation in a single transaction; by turning off auto-commit
@@ -130,9 +160,13 @@ on some databases. The old behaviour can be restored by setting the `batchAutoCo
 
 === camel-undertow
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `org.apache.camel.component.undertow.UndertowHeaderFilterStrategy` class has been deprecated. The default header filter strategy is now the `org.apache.camel.http.base.HttpHeaderFilterStrategy`
 
 === camel-jbang
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The option `lazy-bean` has changed to be default `true` when exporting to make the export
 work in more situations out of the box.
