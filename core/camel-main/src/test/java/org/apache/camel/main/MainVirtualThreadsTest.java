@@ -17,13 +17,22 @@
 package org.apache.camel.main;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.util.concurrent.ThreadType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledForJreRange;
+import org.junit.jupiter.api.condition.JRE;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MainVirtualThreadsTest {
 
@@ -55,6 +64,32 @@ public class MainVirtualThreadsTest {
         main.start();
         try {
             assertEquals(ThreadType.VIRTUAL, ThreadType.current());
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
+    @EnabledForJreRange(min = JRE.JAVA_21)
+    void testFixedThreadPoolLargerThanMaxQueueSizeRunsAllTasks() throws Exception {
+        Main main = new Main();
+        main.configure().withVirtualThreadsEnabled(true);
+        main.addInitialProperty("camel.threadpool.max-queue-size", "2");
+        main.start();
+        try {
+            ExecutorService pool = main.getCamelContext().getExecutorServiceManager().newFixedThreadPool(this, "test", 5);
+            CountDownLatch allRunning = new CountDownLatch(5);
+            List<Future<Boolean>> tasks = new ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                tasks.add(pool.submit(() -> {
+                    allRunning.countDown();
+                    return allRunning.await(5, TimeUnit.SECONDS);
+                }));
+            }
+
+            for (Future<Boolean> task : tasks) {
+                assertTrue(task.get(), "The 5 tasks did not run at the same time");
+            }
         } finally {
             main.stop();
         }

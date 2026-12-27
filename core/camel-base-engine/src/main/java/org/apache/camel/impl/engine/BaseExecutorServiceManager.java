@@ -242,6 +242,11 @@ public class BaseExecutorServiceManager extends ServiceSupport implements Execut
         profile.setMaxPoolSize(poolSize);
         profile.setKeepAliveTime(0L);
         profile.setAllowCoreThreadTimeOut(false);
+        // with virtual threads the max queue size limits the number of running tasks, so it must not be below the pool size
+        int maxQueueSize = getDefaultThreadPoolProfile().getMaxQueueSize();
+        if (maxQueueSize > 0 && maxQueueSize < poolSize) {
+            profile.setMaxQueueSize(poolSize);
+        }
         return newThreadPool(source, name, profile);
     }
 
