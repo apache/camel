@@ -7092,6 +7092,10 @@ longer needed for `camel mcp`, and JBang settings (such as its Java version or `
 first start needs network access to Maven Central, or to the Maven repositories configured for the Camel CLI. See
 xref:camel-jbang-mcp.adoc[Camel CLI MCP Server].
 
+The Claude Code plugin `camel-mcp` of the Camel marketplace now runs `camel mcp` as well, instead of JBang. It needs
+the Camel CLI 4.25 or newer on the `PATH`. Without the Camel CLI, configure the server by hand with `java -jar` on its
+runner JAR, as xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] shows.
+
 === Camel CLI - camel run and camel export load all the files of the YAML and XML DSL
 
 [.upgrade-impact-behavior]#Behavior change#

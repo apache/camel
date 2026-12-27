@@ -1,7 +1,7 @@
 {
   "name": "camel-mcp",
-  "version": "0.1.0",
-  "description": "Apache Camel MCP server for AI coding assistants. Launches the Camel CLI MCP server (org.apache.camel:camel-jbang-mcp) over STDIO, exposing the Camel Catalog and tools for catalog exploration, route and YAML DSL validation, security hardening, error diagnosis, dependency check, OpenAPI contract-first scaffolding, and migration. Requires JBang on the PATH.",
+  "version": "0.2.0",
+  "description": "Apache Camel MCP server for AI coding assistants. Runs the Camel CLI MCP server (org.apache.camel:camel-jbang-mcp) over STDIO with camel mcp, exposing the Camel Catalog and tools for catalog exploration, route and YAML DSL validation, security hardening, error diagnosis, dependency check, OpenAPI contract-first scaffolding, and migration. Requires the Camel CLI 4.25 or newer on the PATH, which downloads the server from Maven the first time.",
   "author": {
     "name": "Apache Camel",
     "email": "dev@camel.apache.org",
@@ -16,7 +16,7 @@
     "integration",
     "mcp",
     "model-context-protocol",
-    "jbang",
+    "camel-cli",
     "spring-boot",
     "quarkus",
     "catalog"
