@@ -484,6 +484,21 @@ class McpServerBridgeTest extends CamelTestSupport {
     }
 
     @Test
+    void testProgrammaticAdvertisedScopesNeedAnOAuthProfile() throws Exception {
+        try (DefaultCamelContext oauthContext = new DefaultCamelContext()) {
+            oauthContext.getRegistry().bind("mcpServerEngine", new RecordingMcpServerEngine());
+            McpServerConfiguration configuration = new McpServerConfiguration();
+            configuration.setTags("crm");
+            configuration.setAdvertisedScopes("https://mcp.example.test/mcp/mcp:read");
+            McpServerBridge oauthBridge = new McpServerBridge(configuration);
+
+            assertThatThrownBy(() -> oauthContext.addService(oauthBridge))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("advertisedScopes requires an oauthProfile");
+        }
+    }
+
+    @Test
     void testProgrammaticResourceUriNeedsAnOAuthProfile() throws Exception {
         try (DefaultCamelContext oauthContext = new DefaultCamelContext()) {
             oauthContext.getRegistry().bind("mcpServerEngine", new RecordingMcpServerEngine());

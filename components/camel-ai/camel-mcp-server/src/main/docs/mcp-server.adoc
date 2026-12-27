@@ -368,6 +368,7 @@ JBang (see the xref:main.adoc[camel-main] options) or on
   origins are allowed. See <<_origins_and_binding>>. | loopback origins | engine
 | `camel.server.mcp-oauth-profile` | Name of the `camel-oauth` profile used to validate bearer tokens. Requires `camel-oauth` on the classpath. Supported by the Camel Main / JBang Vert.x HTTP engine. |  | engine
 | `camel.server.mcp-required-scopes` | Comma-separated OAuth scopes required to access the MCP HTTP endpoint. Requires `camel.server.mcp-oauth-profile`. |  | engine
+| `camel.server.mcp-advertised-scopes` | Comma-separated OAuth scopes advertised to clients in `scopes_supported` of the RFC 9728 metadata and in the `scope` of the `WWW-Authenticate` challenges, when the authorization server expects other scope values in the authorization request than it puts in the access token. Tokens are still checked against `camel.server.mcp-required-scopes`. Requires `camel.server.mcp-oauth-profile`. See <<_advertised_scopes>>. | the required scopes | engine
 | `camel.server.mcp-resource-uri` | Explicit public HTTPS resource identifier for the MCP endpoint, used by RFC 9728 metadata. Requires `camel.server.mcp-oauth-profile`; its path must match `camel.server.mcp-path`. It is never inferred from request headers. |  | engine
 |===
 
@@ -618,7 +619,7 @@ The unauthenticated RFC 9728 document is served at
 `/.well-known/oauth-protected-resource` followed by the MCP resource path. Requests without a
 bearer token or with an invalid token receive HTTP 401 and a `WWW-Authenticate` challenge containing
 `resource_metadata`; a valid token missing a required scope receives HTTP 403 with
-`error="insufficient_scope"`, the required scopes, and the metadata URL. A valid token that does not
+`error="insufficient_scope"`, the advertised scopes, and the metadata URL. A valid token that does not
 meet the configured step-up requirements (see `required-acr` and `max-auth-age-seconds` in the OAuth
 profile) receives HTTP 401 with `error="insufficient_user_authentication"` and `acr_values` and/or
 `max_age` hints per RFC 9470. Identity-provider
@@ -666,6 +667,24 @@ mode has no HTTP authentication layer: it logs a warning and ignores these OAuth
 Spring Boot and Quarkus MCP engines own their security configuration; passing these Camel-engine
 OAuth options to an unsupported programmatic engine fails at bridge initialization instead of
 silently leaving an endpoint unprotected.
+
+==== Advertised scopes
+
+The required scopes are also the scopes advertised to clients, in `scopes_supported` of the RFC 9728
+document and in the `scope` of the `WWW-Authenticate` challenges, which a client uses in its
+authorization request. Some authorization servers expect other values there than they put in the
+access token: Microsoft Entra ID expects resource-qualified scopes such as
+`+https://mcp.example.com/mcp/mcp.read+` in the request, and issues a token whose `scp` claim holds
+`mcp.read`. Set `camel.server.mcp-advertised-scopes` to the scopes to advertise; the token is still
+checked against `camel.server.mcp-required-scopes`:
+
+[source,properties]
+----
+camel.server.mcp-required-scopes = mcp.read,mcp.write
+camel.server.mcp-advertised-scopes = https://mcp.example.com/mcp/mcp.read,https://mcp.example.com/mcp/mcp.write
+----
+
+When `camel.server.mcp-advertised-scopes` is not set, the required scopes are advertised.
 
 ==== Calling an API on behalf of the user
 
