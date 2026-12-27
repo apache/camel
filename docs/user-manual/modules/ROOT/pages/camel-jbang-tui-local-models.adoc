@@ -1,7 +1,6 @@
 = Camel TUI Local Models
-:experimental:
 
-The xref:camel-jbang-tui-ai.adoc[AI panel] (kbd:[F8]) works with a model running on your own machine, through
+The xref:camel-jbang-tui-ai.adoc[AI panel] (`F8`) works with a model running on your own machine, through
 https://ollama.com[Ollama] or any OpenAI-compatible server, so no API key is needed and nothing has to leave
 your machine. A local model spends its time differently from a hosted one, and the TUI shows you where.
 
@@ -28,7 +27,7 @@ camel tui
 On a Mac with Apple Silicon and Ollama 0.40 or later, pull the MLX build `qwen3.6:35b-mlx` instead: the same model,
 with faster prompt processing and answers on the M chips.
 
-Then press kbd:[F8]. How to install Ollama, which models work well (the ones measured on Camel tasks; the
+Then press `F8`. How to install Ollama, which models work well (the ones measured on Camel tasks; the
 mixture-of-experts model `qwen3.6:35b-a3b` is the fastest) and how the context window is chosen
 are described in xref:camel-jbang-ai-providers.adoc#_ollama[AI Providers and Local Models], shared with
 `camel ask` and the other AI commands.
@@ -41,7 +40,7 @@ xref:camel-jbang-ai-providers.adoc#_openai_compatible_local_servers[OpenAI-compa
 
 The panel uses the first model the server lists on `/v1/models`. To use another one, run
 `/model <name>` in the panel (`/model` alone lists what the server offers), set _AI Model_ in
-kbd:[F2] -> _Settings_, or set `camel.tui.ai.model`. The model must support tool calling, otherwise the
+`F2` -> _Settings_, or set `camel.tui.ai.model`. The model must support tool calling, otherwise the
 panel answers from training data instead of inspecting your integration. When a request fails, the
 panel shows the HTTP status and the server's error message, for example a model that the server
 does not host.
@@ -56,7 +55,7 @@ filters) to Ollama
 and to any provider on `localhost`, which roughly halves the prompt. Hosted providers get every
 tool, including the drawing, animation and automation tools. Use `/tools full` in the panel to send
 all tools to a local model too, `/tools core` to trim the set for a hosted one, pick _AI Tools_ in
-kbd:[F2] -> _Settings_, or set `camel.tui.ai.tools` in `.camel-cli.properties`. Ollama requests also ask the server to keep the
+`F2` -> _Settings_, or set `camel.tui.ai.tools` in `.camel-cli.properties`. Ollama requests also ask the server to keep the
 model loaded for 30 minutes and for a context window of 32k or 64k (see <<_working_with_a_local_ollama_model>>;
 `OLLAMA_CONTEXT_LENGTH` overrides it), so follow-up questions reuse the cached prompt instead of reloading
 the model.
@@ -148,18 +147,18 @@ measured prompt; the panel title shows the fill as `ctx 34%`.
 *Choosing the model.* With no `camel.tui.ai.model` set the panel takes the installed model best at tool calling, as
 `camel ask` does: the first installed model of the families measured on Camel tasks and others that call tools well
 (`qwen3.6` first), otherwise the first installed model that is not an embedding model; run `/model <name>` in the panel or set _AI Model_ in
-kbd:[F2] -> _Settings_ to pin one. The model must support tool calling; small models do not call the tools
+`F2` -> _Settings_ to pin one. The model must support tool calling; small models do not call the tools
 reliably, so pick one of the models measured on Camel tasks, listed in
 xref:camel-jbang-ai-providers.adoc#_model_requirements[Model requirements]. The mixture-of-experts model
 `qwen3.6:35b-a3b` prefills several times faster than a dense model of similar quality, which is what
-matters for a tool-heavy prompt. kbd:[F2] -> _Run Doctor_ shows
+matters for a tool-heavy prompt. `F2` -> _Run Doctor_ shows
 whether Ollama was found, which models are installed and whether they are large enough.
 
 *Where to look.* The <<_ollama_tab,Ollama tab>> is the instrument for all of the above: tokens per second live and
 per request, time to first token with cold starts marked, cache hit, how full the context window is
 and how it grows per question, GPU and process load, and one line per question with the requests it
 took, the question being answered right now on top with `working` as its reason and its time counting
-up, and a footer with the average per question. In the AI panel, `/context` prints what the next request will cost, `/usage` and kbd:[Ctrl+U] the
+up, and a footer with the average per question. In the AI panel, `/context` prints what the next request will cost, `/usage` and `Ctrl+U` the
 session totals per question.
 
 *Remote and containerised Ollama.* Everything above applies to an Ollama on another host or inside
@@ -171,7 +170,7 @@ and the live runner state and host load on the Ollama tab need the server on the
 The Ollama tab (under More, in the _AI_ group) shows how the model served by a local
 https://ollama.com[Ollama] is performing, in the spirit of an LLM dashboard. It works with or without a
 running integration: it finds Ollama at `localhost:11434`, at the address of `camel infra run ollama`,
-or at the endpoint the AI panel (kbd:[F8]) is using. The tab is listed only while an Ollama server answers;
+or at the endpoint the AI panel (`F8`) is using. The tab is listed only while an Ollama server answers;
 the TUI checks every ten seconds, so it appears shortly after `ollama serve` starts.
 
 image::jbang/camel-tui-ollama-tab.png["The Ollama tab with qwen3.6 loaded: throughput, context, host and the last question"]
@@ -189,7 +188,7 @@ image::jbang/camel-tui-ollama-tab.png["The Ollama tab with qwen3.6 loaded: throu
 * *Host* -- GPU utilization and memory (Apple silicon through `ioreg`, NVIDIA through `nvidia-smi`),
   and CPU and memory of the Ollama server and its model runner.
 * *Requests* -- one line per question asked in the AI panel (a question with tool calls costs one
-  request per step; kbd:[Enter] unfolds the steps) with the question text, prompt and generated tokens,
+  request per step; `Enter` unfolds the steps) with the question text, prompt and generated tokens,
   cache hit, the share of the context window reached, prefill and decode tokens per second, time to
   first token, the time you waited and the stop reason. Calls made by Camel routes are listed as
   their own lines.
@@ -208,6 +207,6 @@ and says which panels are unavailable. A model with safetensors weights that Oll
 silicon) is served by Ollama's own runner instead, which has no slot state: the throughput and context
 panels then show the figures of the last request.
 
-Press kbd:[r] to reset the request log and the session totals, kbd:[F5] to refresh immediately. The same data
+Press `r` to reset the request log and the session totals, `F5` to refresh immediately. The same data
 is available to AI agents through the `tui_get_ollama` MCP tool. For what the figures mean for the AI
 panel and which knobs to turn, see <<_working_with_a_local_ollama_model>>.

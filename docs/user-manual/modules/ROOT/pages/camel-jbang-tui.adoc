@@ -1,5 +1,4 @@
 = Camel TUI
-:experimental:
 
 Camel TUI is a terminal dashboard for developing, prototyping and understanding Camel integrations. It finds the
 integrations that run on your machine and shows them in tabs: the source with inline documentation, the route
@@ -30,7 +29,7 @@ image::jbang/camel-tui-overview.png[TUI Overview showing multiple routes]
   with live message counts.
 * *Watch and troubleshoot* -- xref:camel-jbang-tui-observe.adoc[the timeline, message history, errors, traces], and
   deep dives into Kafka, SQL, memory leaks, JFR and CVEs.
-* *Ask the AI* -- the xref:camel-jbang-tui-ai.adoc[AI panel] (kbd:[F8]) with a hosted or a local model, and
+* *Ask the AI* -- the xref:camel-jbang-tui-ai.adoc[AI panel] (`F8`) with a hosted or a local model, and
   xref:camel-jbang-tui-ai-agents.adoc[AI coding agents] that see and drive the TUI over MCP and ACP.
 * *Make it yours* -- xref:camel-jbang-tui-settings.adoc[themes, settings], the embedded shell and browser access.
 * *Show it* -- xref:camel-jbang-tui-recording.adoc[screenshots, captions and demo recordings] as animated GIFs,
@@ -46,19 +45,19 @@ camel tui                 # in another: finds every running integration
 camel tui .               # or open a project directory and press F10 to run it
 ----
 
-No route yet? Press kbd:[F2] and pick _Run an example..._ to run one of the built-in examples on Camel Main,
+No route yet? Press `F2` and pick _Run an example..._ to run one of the built-in examples on Camel Main,
 Spring Boot, Quarkus or JBang.
 
 See xref:camel-jbang-tui-getting-started.adoc[Camel TUI Getting Started] for each way to start, and for
 connecting existing Spring Boot and Quarkus applications.
 
-TIP: Press kbd:[F1] or kbd:[?] on any screen for context-sensitive help.
+TIP: Press `F1` or `?` on any screen for context-sensitive help.
 Keyboard shortcuts are always shown in the footer bar.
 
 == Tabs Overview
 
-The TUI organizes information into tabs. Press the number keys kbd:[1] through kbd:[0] to jump directly to a tab, or
-kbd:[Shift+F2] to go to a tab by name.
+The TUI organizes information into tabs. Press the number keys `1` through `0` to jump directly to a tab, or
+`Shift+F2` to go to a tab by name.
 
 [cols="1,2,5",options="header"]
 |===
@@ -86,9 +85,9 @@ the open circuit breakers on More (`(1 OPEN)`, in red).
 
 === The More tabs
 
-Key kbd:[0] opens the _More_ menu, a popup with the other tabs in six groups. Press the highlighted letter of a tab to open
-it; when several tabs share a letter, pressing it again moves to the next one, and kbd:[Enter] opens the selected tab.
-kbd:[Up]/kbd:[Down] move one entry, kbd:[PgUp]/kbd:[PgDn] to the previous or next group, and kbd:[Esc] closes the menu.
+Key `0` opens the _More_ menu, a popup with the other tabs in six groups. Press the highlighted letter of a tab to open
+it; when several tabs share a letter, pressing it again moves to the next one, and `Enter` opens the selected tab.
+`Up`/`Down` move one entry, `PgUp`/`PgDn` to the previous or next group, and `Esc` closes the menu.
 
 A tab is listed only when the selected integration has what it shows:
 
@@ -150,8 +149,8 @@ xref:next@components:languages:semantic-language.adoc[Semantic language]
 
 See xref:camel-jbang-tui-observe.adoc[Observing Integrations] for what each tab shows, and its keys.
 
-Two panels can be opened on top of any tab: kbd:[F6] opens an xref:camel-jbang-tui-settings.adoc#_embedded_shell_f6[embedded shell]
-for running `camel` commands, and kbd:[F8] opens the xref:camel-jbang-tui-ai.adoc[AI panel] for asking
+Two panels can be opened on top of any tab: `F6` opens an xref:camel-jbang-tui-settings.adoc#_embedded_shell_f6[embedded shell]
+for running `camel` commands, and `F8` opens the xref:camel-jbang-tui-ai.adoc[AI panel] for asking
 questions about the running integrations. The panel is one of several ways to use AI with the TUI; see
 xref:camel-jbang-tui-ai-ways.adoc[Ways to Use AI] for how they compare.
 
@@ -189,31 +188,31 @@ a tape and converting it to a GIF
 |===
 | Key | Action
 
-| kbd:[1] - kbd:[0] | Jump to a tab by number (kbd:[0] opens the More menu)
-| kbd:[Shift+F2] | Go to a tab by name
-| kbd:[F1] / kbd:[?] | Context-sensitive help of the tab (toggle)
-| kbd:[F2] | Actions menu (screenshots and recordings are under _Screen..._), see
+| `1` - `0` | Jump to a tab by number (`0` opens the More menu)
+| `Shift+F2` | Go to a tab by name
+| `F1` / `?` | Context-sensitive help of the tab (toggle)
+| `F2` | Actions menu (screenshots and recordings are under _Screen..._), see
 xref:camel-jbang-tui-settings.adoc#_actions_menu_f2[Actions Menu]
-| kbd:[F3] | Switch between integrations (when more than one runs)
-| kbd:[Ctrl+F] | Browse the selected integration's source files (the Overview tab also has plain kbd:[f])
-| kbd:[Ctrl+L] | Pin the log below the other tabs; press again to change its height, until it is unpinned
-| kbd:[F6] / kbd:[Shift+F6] | Toggle the embedded shell panel / cycle its height
-| kbd:[F8] / kbd:[Shift+F8] | Toggle the AI prompt panel / cycle its height (while the panel is open; on a tab, kbd:[Shift+F8]
+| `F3` | Switch between integrations (when more than one runs)
+| `Ctrl+F` | Browse the selected integration's source files (the Overview tab also has plain `f`)
+| `Ctrl+L` | Pin the log below the other tabs; press again to change its height, until it is unpinned
+| `F6` / `Shift+F6` | Toggle the embedded shell panel / cycle its height
+| `F8` / `Shift+F8` | Toggle the AI prompt panel / cycle its height (while the panel is open; on a tab, `Shift+F8`
 is fix or explain with AI)
-| kbd:[F10] | Run menu of the selected integration, see <<_run_menu_f10,Run Menu>>
-| kbd:[q] / kbd:[F2] → Quit | Quit, after a confirmation (see the _Confirm Actions_ setting)
-| kbd:[Ctrl+C] | Quit at once
-| kbd:[Esc] | Close the popup, go back, or return to the Overview tab
+| `F10` | Run menu of the selected integration, see <<_run_menu_f10,Run Menu>>
+| `q` / `F2` → Quit | Quit, after a confirmation (see the _Confirm Actions_ setting)
+| `Ctrl+C` | Quit at once
+| `Esc` | Close the popup, go back, or return to the Overview tab
 |===
 
-The keys of each tab are in the help of the tab (kbd:[F1]), and on the pages of the tabs:
+The keys of each tab are in the help of the tab (`F1`), and on the pages of the tabs:
 xref:camel-jbang-tui-source-editor.adoc#_keyboard_shortcuts[Source],
 xref:camel-jbang-tui-diagram.adoc#_keyboard_shortcuts[Diagram], and
 xref:camel-jbang-tui-observe.adoc#_keyboard_shortcuts[the other tabs].
 
 === Run Menu (F10)
 
-kbd:[F10] opens a menu of what can be done with the selected integration or service. It lists only the entries that
+`F10` opens a menu of what can be done with the selected integration or service. It lists only the entries that
 apply:
 
 [cols="2,5",options="header"]
@@ -226,7 +225,7 @@ apply:
 | Restart | Restarts the integration.
 | Stop | Stops the integration or infrastructure service.
 | Kill | Kills the process.
-| Stop All | Stops all running integrations, all infrastructure services, or both (kbd:[Space] picks, kbd:[Enter] stops).
+| Stop All | Stops all running integrations, all infrastructure services, or both (`Space` picks, `Enter` stops).
 |===
 
 Restart, Stop, Kill and Stop All ask first, unless the _Confirm Actions_ setting is off.
@@ -239,31 +238,31 @@ The text fields (filters, forms, the AI prompt, the source editor) share the sam
 |===
 | Key | Action
 
-| kbd:[Left/Right], kbd:[Home/End] | Move the cursor
-| kbd:[Backspace] / kbd:[Delete] | Delete a character
-| kbd:[Ctrl+Left/Right] | Move a word (kbd:[Alt+Left/Right] on macOS)
-| kbd:[Ctrl+Backspace] / kbd:[Ctrl+W] | Delete the word before the cursor (kbd:[Alt+Backspace] on macOS)
-| kbd:[Ctrl+Delete] | Delete the word after the cursor (kbd:[Alt+Delete] on macOS)
+| `Left/Right`, `Home/End` | Move the cursor
+| `Backspace` / `Delete` | Delete a character
+| `Ctrl+Left/Right` | Move a word (`Alt+Left/Right` on macOS)
+| `Ctrl+Backspace` / `Ctrl+W` | Delete the word before the cursor (`Alt+Backspace` on macOS)
+| `Ctrl+Delete` | Delete the word after the cursor (`Alt+Delete` on macOS)
 |===
 
 The TUI asks the terminal for the https://sw.kovidgoyal.net/kitty/keyboard-protocol/[Kitty keyboard protocol], which
 Kitty, Ghostty, WezTerm, foot and iTerm2 support. It lets the terminal report keys together with their modifiers, such as
-kbd:[Shift+Enter] and kbd:[Ctrl+Backspace], which a terminal without it sends as a plain kbd:[Enter] or kbd:[Backspace]. A terminal
-without the protocol ignores the request, and the keys that need it have an alternative (kbd:[Ctrl+W] for kbd:[Ctrl+Backspace],
-kbd:[Ctrl+N] for kbd:[Shift+Enter] in the AI prompt).
+`Shift+Enter` and `Ctrl+Backspace`, which a terminal without it sends as a plain `Enter` or `Backspace`. A terminal
+without the protocol ignores the request, and the keys that need it have an alternative (`Ctrl+W` for `Ctrl+Backspace`,
+`Ctrl+N` for `Shift+Enter` in the AI prompt).
 
 == Pattern Recipe Browser
 
-Open kbd:[F2] and choose _Browse Recipes..._ to browse the curated integration-pattern recipes shipped in Camel Catalog.
+Open `F2` and choose _Browse Recipes..._ to browse the curated integration-pattern recipes shipped in Camel Catalog.
 The browser keeps the searchable recipe list on the left and the selected recipe's Markdown guide on the right. Use
-kbd:[Up] and kbd:[Down] to change the selection; the guide follows the selected recipe. The guide includes the problem,
+`Up` and `Down` to change the selection; the guide follows the selected recipe. The guide includes the problem,
 components and EIPs, recommended options, pitfalls, YAML route, transport variants, requirements and related examples.
 
-* kbd:[F6] saves the selected YAML route as `camel-recipe-<id>.yaml` in the current project directory. It never overwrites
+* `F6` saves the selected YAML route as `camel-recipe-<id>.yaml` in the current project directory. It never overwrites
   an existing file; review the recipe requirements and configure any required beans, dependencies and services.
-* kbd:[F7] launches the selected route through the TUI's integration launcher. The example may need external brokers,
+* `F7` launches the selected route through the TUI's integration launcher. The example may need external brokers,
   credentials, beans or dependencies before it can start successfully.
-* kbd:[Esc] closes the browser. The preview can be scrolled with kbd:[Page Up] and kbd:[Page Down] or the mouse wheel.
+* `Esc` closes the browser. The preview can be scrolled with `Page Up` and `Page Down` or the mouse wheel.
 
 == Command Line Options
 
@@ -273,7 +272,7 @@ components and EIPs, recommended options, pitfalls, YAML route, transport varian
 
 | `[name\|pid\|directory]`
 | Name or PID of a running Camel integration to select, or the path of a directory. A directory opens as a project in
-the Source tab -- you can browse the source code and run it with kbd:[F10]. When omitted, the TUI finds all running
+the Source tab -- you can browse the source code and run it with `F10`. When omitted, the TUI finds all running
 integrations.
 |
 
@@ -305,7 +304,7 @@ setting for this session.
 |
 
 | `--panel-theme`
-| Color theme of the shell (kbd:[F6]) and AI (kbd:[F8]) panels for this session, or `same` for the main theme. See xref:camel-jbang-tui-settings.adoc#_panel_theme[Panel Theme]. Overrides the persisted `camel.tui.panelTheme` preference when set.
+| Color theme of the shell (`F6`) and AI (`F8`) panels for this session, or `same` for the main theme. See xref:camel-jbang-tui-settings.adoc#_panel_theme[Panel Theme]. Overrides the persisted `camel.tui.panelTheme` preference when set.
 |
 
 | `--defaults`

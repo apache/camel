@@ -1,7 +1,6 @@
 = Camel TUI Actions, Settings and Themes
-:experimental:
 
-The TUI is configured from inside: the actions menu (kbd:[F2]) holds what is not tied to one tab, the settings are kept in
+The TUI is configured from inside: the actions menu (`F2`) holds what is not tied to one tab, the settings are kept in
 `~/.camel-cli.properties`, and the themes change the whole look. This page also covers the embedded shell and opening the
 TUI in a browser.
 
@@ -18,7 +17,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 
 == Actions Menu (F2)
 
-Press kbd:[F2] to open the actions menu with the operations that are not tied to one tab. Entries that need a selected
+Press `F2` to open the actions menu with the operations that are not tied to one tab. Entries that need a selected
 integration (Send Message, Browse Files) are dimmed when none is selected.
 
 [cols="2,5",options="header"]
@@ -36,7 +35,7 @@ xref:camel-jbang-tui.adoc#_pattern_recipe_browser[Pattern Recipe Browser]).
 | Open Project... | Open a project directory in the Source tab for browsing and editing. Run it with F10.
 | Run Dev/Infra Service... | Start an infrastructure service (Kafka, a database...) in a container, as
 `camel infra run` does.
-| Browse Files... | Browse the selected integration's source files with syntax highlighting (also kbd:[Ctrl+F]).
+| Browse Files... | Browse the selected integration's source files with syntax highlighting (also `Ctrl+F`).
 | Run Doctor | Check your environment (see <<_doctor,Doctor>>).
 | Reset Stats | Reset all statistics and metrics of the selected integration.
 | Screen... | Themes, screenshots, tape recording, captions and keystrokes for demos (see below).
@@ -45,9 +44,9 @@ xref:camel-jbang-tui.adoc#_pattern_recipe_browser[Pattern Recipe Browser]).
 Info and MCP Log: the MCP server of the session and the calls agents made to it. Called _AI..._ when the MCP server is
 off.
 | Shell (F6) | Open the embedded Camel CLI shell.
-| Quit | Quit the TUI, with the same confirmation as pressing kbd:[q]. The last entry of the menu, so quitting is one menu
-away on tabs and in input fields where kbd:[q] is taken by something else. Integrations started from the TUI keep running
-after it quits (until the terminal closes); when some do, the confirmation says how many, and kbd:[s] stops them and quits.
+| Quit | Quit the TUI, with the same confirmation as pressing `q`. The last entry of the menu, so quitting is one menu
+away on tabs and in input fields where `q` is taken by something else. Integrations started from the TUI keep running
+after it quits (until the terminal closes); when some do, the confirmation says how many, and `s` stops them and quits.
 |===
 
 The _Screen..._ entry opens a menu of its own (`..` goes back):
@@ -56,8 +55,8 @@ The _Screen..._ entry opens a menu of its own (`..` goes back):
 |===
 | Action | Description
 
-| Themes... | Pick a theme from the list of dark and light themes; moving through the list previews each one, kbd:[Enter]
-keeps it and kbd:[Esc] goes back to the theme you had (see <<_theme,Theme>>).
+| Themes... | Pick a theme from the list of dark and light themes; moving through the list previews each one, `Enter`
+keeps it and `Esc` goes back to the theme you had (see <<_theme,Theme>>).
 | Take Screenshot | Save the screen as SVG, text and ANSI art (see
 xref:camel-jbang-tui-recording.adoc#_screenshots[Screenshots]).
 | Reset Screen | Clear the terminal and draw the screen again, for when another program left marks on it.
@@ -69,29 +68,29 @@ xref:camel-jbang-tui-recording.adoc#_live_recording[Live Recording]).
 | Camel Animation | Play a short camel animation over the screen.
 |===
 
-The run menu (kbd:[F10]: run, stop, restart, kill, stop all) is described on the
+The run menu (`F10`: run, stop, restart, kill, stop all) is described on the
 xref:camel-jbang-tui.adoc#_run_menu_f10[Camel TUI] page.
 
 image::jbang/camel-tui-actions-menu.png[The F2 actions menu over the Overview]
 
 === Sending Test Messages
 
-Select _Send Message_ from the kbd:[F2] menu to send a message to a route of the selected integration:
+Select _Send Message_ from the `F2` menu to send a message to a route of the selected integration:
 
 image::jbang/camel-tui-send.png[Send Message view with body editor and response area]
 
-* *Choose the route* -- kbd:[Left]/kbd:[Right] on the route row picks the target route
-* *Enter the body* -- type the message body (kbd:[Enter] is a new line), or `file:path/to/file` to send a file; kbd:[Ctrl+F]
+* *Choose the route* -- `Left`/`Right` on the route row picks the target route
+* *Enter the body* -- type the message body (`Enter` is a new line), or `file:path/to/file` to send a file; `Ctrl+F`
   picks the file
-* *Add headers* -- kbd:[+] adds a header as a key and a value
-* *Set exchange pattern* -- kbd:[Left]/kbd:[Right] on the pattern row toggles between InOnly (fire-and-forget) and InOut
+* *Add headers* -- `+` adds a header as a key and a value
+* *Set exchange pattern* -- `Left`/`Right` on the pattern row toggles between InOnly (fire-and-forget) and InOut
   (request/reply)
-* kbd:[Tab] (or kbd:[Up]/kbd:[Down]) moves between the fields, and kbd:[F5] sends
+* `Tab` (or `Up`/`Down`) moves between the fields, and `F5` sends
 
 For InOut exchanges, the response is displayed below with status, elapsed time, response headers, and body. Outside
-the body and header fields, kbd:[p] toggles pretty-printing for JSON and XML responses, kbd:[b] and kbd:[h] show or hide the body
-and the headers of the response, kbd:[w] wraps it, and kbd:[PgUp]/kbd:[PgDn] scroll it. The messages you sent are listed under
-_History_, where kbd:[Enter] fills the form with one again.
+the body and header fields, `p` toggles pretty-printing for JSON and XML responses, `b` and `h` show or hide the body
+and the headers of the response, `w` wraps it, and `PgUp`/`PgDn` scroll it. The messages you sent are listed under
+_History_, where `Enter` fills the form with one again.
 
 === Doctor
 
@@ -109,13 +108,13 @@ The Doctor checks your development environment and reports issues:
 
 == Embedded Shell (F6)
 
-Press kbd:[F6] to open an embedded Camel CLI shell at the bottom (or top) of the screen. Any `camel`
+Press `F6` to open an embedded Camel CLI shell at the bottom (or top) of the screen. Any `camel`
 command can be run there -- `camel run`, `camel infra run kafka`, `camel cmd send`, `camel get` and
 so on -- without leaving the dashboard, and the tabs keep updating while the command runs. Press
-kbd:[F6] again to close the panel, kbd:[Shift+F6] to cycle its height, kbd:[PgUp]/kbd:[PgDn] to scroll the output
-and kbd:[↑]/kbd:[↓] to recall earlier commands (see <<_input_history>>).
+`F6` again to close the panel, `Shift+F6` to cycle its height, `PgUp`/`PgDn` to scroll the output
+and `↑`/`↓` to recall earlier commands (see <<_input_history>>).
 
-The shell and the AI prompt panel (kbd:[F8]) share the same space: opening one closes the other. Both
+The shell and the AI prompt panel (`F8`) share the same space: opening one closes the other. Both
 open at the bottom by default; see _Panel Position_ in <<_settings>>, and <<_panel_theme>> to draw
 them in a theme of their own.
 
@@ -151,7 +150,7 @@ The TUI ships with 21 color themes, defined as stylesheets. The name in the firs
 | `turbo-pascal` | Turbo Pascal | dark
 |===
 
-To switch themes, open the kbd:[F2] actions menu and choose _Screen..._ > _Themes..._, which previews each theme as you
+To switch themes, open the `F2` actions menu and choose _Screen..._ > _Themes..._, which previews each theme as you
 move through the list, or _Settings..._ (the _Theme_ row), or pass `--theme=<name>` on the command line (such as
 `--theme=tokyo-night`). The command line value is for that session only: it overrides the saved setting and does not
 change it.
@@ -180,7 +179,7 @@ open the TUI.
 
 === Panel theme
 
-The shell (kbd:[F6]) and AI (kbd:[F8]) panels can be drawn in a theme of their own, so they stand apart
+The shell (`F6`) and AI (`F8`) panels can be drawn in a theme of their own, so they stand apart
 from the tab underneath. Set _Panel Theme_ in <<_settings>>, which previews each theme as you cycle
 through them, or pass `--panel-theme=<name>` on the command line. Everything inside the panel takes
 that theme: its frame, the text, the AI answers and their code blocks. The tabs, the footer and the
@@ -208,9 +207,9 @@ image::jbang/camel-tui-theme-latte.png[The Overview in the Catppuccin Latte them
 
 == Settings
 
-Open the kbd:[F2] actions menu and choose _Settings..._ to change TUI preferences in one place.
-Use kbd:[↑]/kbd:[↓] to move between rows, kbd:[Space] (or kbd:[←]/kbd:[→]) to cycle a choice, type to edit a text
-field, kbd:[Enter] to save, and kbd:[Esc] to cancel.
+Open the `F2` actions menu and choose _Settings..._ to change TUI preferences in one place.
+Use `↑`/`↓` to move between rows, `Space` (or `←`/`→`) to cycle a choice, type to edit a text
+field, `Enter` to save, and `Esc` to cancel.
 
 Each row is stored under a `camel.tui.*` key in the Camel CLI configuration file, so the same
 setting can also be written there by hand. To see the TUI as a new user does, for a demo or to
@@ -235,7 +234,7 @@ what you change lasts for that session only, so your own settings are left as th
 
 | Log Pin | `camel.tui.logPin`
 | Pin the log at the bottom of the other tabs at startup, at `25`, `50` or `75` percent of the
-  height, or `off`. kbd:[Ctrl+L] pins and resizes the log at runtime.
+  height, or `off`. `Ctrl+L` pins and resizes the log at runtime.
 | `off`
 
 | Rate per | `camel.tui.ratePer`
@@ -243,7 +242,7 @@ what you change lasts for that session only, so your own settings are left as th
 | `seconds`
 
 | Panel Position | `camel.tui.panelPosition`
-| Where the shell (kbd:[F6]) and AI (kbd:[F8]) panels open: `bottom` or `top`.
+| Where the shell (`F6`) and AI (`F8`) panels open: `bottom` or `top`.
 | `bottom`
 
 | Panel Space | `camel.tui.panelSpace`
@@ -267,7 +266,7 @@ what you change lasts for that session only, so your own settings are left as th
 | `true`
 
 | Route Tree | `camel.tui.routeTree`
-| Whether the source editor shows the route tree when it opens (kbd:[Ctrl+T] shows or hides it).
+| Whether the source editor shows the route tree when it opens (`Ctrl+T` shows or hides it).
 | `false`
 
 | Default Folder | `camel.tui.defaultFolder`
@@ -345,8 +344,8 @@ The TUI also keeps a few keys of its own in the same file, which are not in the 
 
 === Input history
 
-The embedded shell (kbd:[F6]) and AI prompt (kbd:[F8]) keep a recall list for the command line and prompt
-respectively. Use kbd:[↑]/kbd:[↓] on the input line to walk previous entries. Limits are configured with
+The embedded shell (`F6`) and AI prompt (`F8`) keep a recall list for the command line and prompt
+respectively. Use `↑`/`↓` on the input line to walk previous entries. Limits are configured with
 `camel.tui.shell.history` and `camel.tui.ai.promptHistory` in `.camel-cli.properties` (default
 `100` each; set to `0` to disable recall and persistence). Shell history is stored in
 `~/.camel/tui-shell.history`; AI prompt history in `~/.camel/tui-ai-prompt.history`.
@@ -355,8 +354,8 @@ respectively. Use kbd:[↑]/kbd:[↓] on the input line to walk previous entries
 
 Both panels accept text pasted from the terminal (for example a model name such as
 `qwen3.6:35b-a3b` after `/model`). In the AI prompt, line breaks in the pasted text are collapsed
-to spaces so the paste stays a single prompt you can review before pressing kbd:[Enter]. In the shell,
-line breaks are sent as kbd:[Enter], so a multi-line paste runs line by line as in a regular terminal.
+to spaces so the paste stays a single prompt you can review before pressing `Enter`. In the shell,
+line breaks are sent as `Enter`, so a multi-line paste runs line by line as in a regular terminal.
 
 == Web Browser Access
 
@@ -373,7 +372,7 @@ Open `http://localhost:8090` in a browser to get a full xterm.js terminal drivin
 TUI dashboard, with the same tabs, keyboard shortcuts, and F2 actions menu as a local session.
 
 Without an interactive terminal -- started from a script, a CI job or a background shell -- `camel tui --web`
-serves browsers only: it prints the address and keeps serving until you press kbd:[Ctrl+C] or stop the
+serves browsers only: it prints the address and keeps serving until you press `Ctrl+C` or stop the
 process. The MCP server drives the screen of the terminal, so `--mcp` needs one and is refused in this mode.
 
 Like the MCP server, the web server is bound to `127.0.0.1` only -- it never listens on

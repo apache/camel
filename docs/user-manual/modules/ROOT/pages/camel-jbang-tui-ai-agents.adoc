@@ -1,5 +1,4 @@
 = Camel TUI and AI Agents
-:experimental:
 
 The TUI is also a tool for AI coding agents: over MCP an agent sees the running integrations as you do and can act
 on them, and over ACP a coding agent such as Claude Code drives the TUI's AI panel. Every change to a file waits for
@@ -51,7 +50,7 @@ The server is bound to `127.0.0.1` only -- it never listens on external interfac
 When MCP is active, the TUI footer shows the connection status: the port and the name of the connected client,
 with ● while it calls tools and ○ while it is idle (it stays connected while idle, as an MCP client only sends a
 request when it uses a tool), or _no client_ when no client has connected yet or the client closed its session.
-Use kbd:[F2] -> _MCP Info_ to see server details and _MCP Log_ to view the tool call history.
+Use `F2` -> _MCP Info_ to see server details and _MCP Log_ to view the tool call history.
 
 == Status document resources
 
@@ -85,7 +84,7 @@ route sources with its own tools.
 
 image::jbang/camel-tui-ai-acp-claude-code.gif[Claude Code picked with Ctrl+P in the AI panel answers a question about the running integration from the TUI's tools]
 
-Any agent that speaks ACP works. Press kbd:[Ctrl+P] in the AI panel and pick one of the agents known to work, or
+Any agent that speaks ACP works. Press `Ctrl+P` in the AI panel and pick one of the agents known to work, or
 `acp:custom` to run any other ACP agent:
 
 [options="header"]
@@ -103,11 +102,11 @@ Any agent that speaks ACP works. Press kbd:[Ctrl+P] in the AI panel and pick one
 The `npx` entries need Node.js 22 or newer (the Claude adapter requires it). The agent starts with your first
 question; the first start can take a while when `npx` has to download the adapter. Once the session is open the
 panel shows a two-row header with the agent's coloured glyph, the agent's name and version, the session id, the
-working directory and the number of commands it advertises. Use kbd:[F2] -> _Settings_ to make an
+working directory and the number of commands it advertises. Use `F2` -> _Settings_ to make an
 agent the default provider or to set the custom command (a plain command line split on whitespace, no quoting).
 
 The MCP server is started automatically on a random localhost port when an agent needs it, so `--mcp` is not
-required. kbd:[F2] -> _MCP Info_ shows the port and the tool calls the agent makes. Like the server started with
+required. `F2` -> _MCP Info_ shows the port and the tool calls the agent makes. Like the server started with
 `--mcp`, it is bound to `127.0.0.1` with no authentication, and it rejects requests that carry an `Origin`
 header (so a web page cannot reach it) or that are not JSON.
 
@@ -115,11 +114,11 @@ Permissions: calls to the TUI's own tools are approved without asking, as for th
 TUI asks you itself before the few calls that need it, such as a file write, a message to an endpoint the
 integration does not have, SQL that is not a `SELECT`, or a Groovy expression (see
 xref:camel-jbang-tui-ai.adoc#_what_asks_first[What asks first]). For anything the agent wants to do with its own
-tools, such as editing a file or running a command, a popup shows the agent's options; kbd:[Enter] selects, kbd:[Esc]
-rejects that one call and lets the turn continue, and kbd:[Ctrl+C] cancels the whole turn. While a tape records, or
+tools, such as editing a file or running a command, a popup shows the agent's options; `Enter` selects, `Esc`
+rejects that one call and lets the turn continue, and `Ctrl+C` cancels the whole turn. While a tape records, or
 `--record` plays one, nothing asks.
 The preamble tells the agent to edit route sources through `camel_write_file` rather than its own file tools, so
-that you see the diff or watch the edit; when it still asks to edit a file directly, the popup says so and kbd:[Esc]
+that you see the diff or watch the edit; when it still asks to edit a file directly, the popup says so and `Esc`
 sends it back to `camel_write_file`.
 "Always allow" choices are remembered by the agent for the session. The model, reasoning settings and any
 "always allow" rules are configured in the agent, not in the TUI; `/model` only reports the agent in use.
@@ -185,7 +184,7 @@ by purpose:
   answers it
 * *Act* -- send test messages to endpoints, start/stop/restart routes, change log levels,
   list and launch the bundled examples, start/stop/restart infra services, run any entry of
-  the kbd:[F2] actions menu by its label
+  the `F2` actions menu by its label
 * *Edit* -- write a source file in the integration's source directory (`camel_write_file`), see below
 * *Annotate* -- locate text and diagram nodes by coordinates, draw shapes (boxes, highlights,
   arrows, underlines, text labels), show captions with typewriter animation
@@ -195,7 +194,7 @@ by purpose:
 
 == Editing source files from an AI agent
 
-The TUI is for prototyping, human and AI together, so an agent (the built-in kbd:[F8] panel or an
+The TUI is for prototyping, human and AI together, so an agent (the built-in `F8` panel or an
 external MCP client) can change the routes it is looking at. `camel_get_files` tells the agent where
 the sources are, which differs with how the integration was started (plain files, `--source-dir`,
 an example extracted to a temporary folder, or an exported project), and whether editing makes
@@ -213,9 +212,9 @@ absolute path inside that directory is taken too, and a path that leaves it, als
 refused.
 
 Every write is confirmed in the TUI first: a dialog names the file, the directory and the size of the
-change (`+3 -1` lines); press kbd:[d] to see the change as a unified diff, with removed lines on red and
-added lines on green like the Source tab's kbd:[F7] diff, and scroll it with the arrow keys; kbd:[Enter], kbd:[Esc] or
-kbd:[d] returns to the summary. In the summary kbd:[Enter] applies the write and kbd:[Esc] rejects it, in which case the
+change (`+3 -1` lines); press `d` to see the change as a unified diff, with removed lines on red and
+added lines on green like the Source tab's `F7` diff, and scroll it with the arrow keys; `Enter`, `Esc` or
+`d` returns to the summary. In the summary `Enter` applies the write and `Esc` rejects it, in which case the
 agent is told that the file is unchanged and not to retry. The dialog cannot be skipped by the agent on
 its own: `confirm=false` is honoured only after you switched to `/write auto` in the AI panel (the default
 `/write confirm` shows the dialog for every write, whatever the agent passes). Only plain file names in the source
@@ -263,12 +262,12 @@ first change, removed lines disappear and added lines are typed at a readable pa
 faster, so no single change takes longer than a few seconds. The AI panel comes
 back once you have saved or discarded. This is meant for learning Camel and the YAML DSL: you see the edit land in
 the full, syntax-highlighted file and can look up what the new lines mean. Every change is its own step,
-even when changes sit a line apart, and between them the replay pauses: kbd:[Enter] continues with the next change, kbd:[Esc] stops (what was typed stays in the editor), any
-other key finishes the current change at once, and kbd:[F4] (the editor's edit key) hands the keyboard to you
-so you can edit yourself; kbd:[F9] then continues with the remaining changes. Those are located by their surrounding lines,
+even when changes sit a line apart, and between them the replay pauses: `Enter` continues with the next change, `Esc` stops (what was typed stays in the editor), any
+other key finishes the current change at once, and `F4` (the editor's edit key) hands the keyboard to you
+so you can edit yourself; `F9` then continues with the remaining changes. Those are located by their surrounding lines,
 so your own edits elsewhere in the file shift them rather than break them; a change whose surroundings
-you edited is skipped and reported to the agent. When the replay is over you review with kbd:[F7] and
-save with kbd:[Ctrl+S] or kbd:[F5], which is the confirmation, or discard with kbd:[Esc]. The agent waits until then
+you edited is skipped and reported to the agent. When the replay is over you review with `F7` and
+save with `Ctrl+S` or `F5`, which is the confirmation, or discard with `Esc`. The agent waits until then
 and is told what was applied, what was skipped, and the content of the saved file if you changed it. If you take
 longer than five minutes, the agent stops waiting and ends its turn; the edit stays in the editor, and the agent is
 told what became of it with your next question.
@@ -277,12 +276,12 @@ An edit (`camel_edit_file`, which the agent uses to change a file without rewrit
 snippet is replaced in the file's content and the result is confirmed or replayed like any write, so what you see
 in the editor is the finished file either way. An edit with several changes (`edits`) is one change to confirm.
 
-While the replay pauses you can also ask the agent about the change it just made: kbd:[F8] opens the AI panel
-with the question prefilled (`About edit 2 of 3:`), in a compact panel that leaves the edit in view (kbd:[Shift+F8]
-sizes it), you complete it and press kbd:[Enter]. The waiting
+While the replay pauses you can also ask the agent about the change it just made: `F8` opens the AI panel
+with the question prefilled (`About edit 2 of 3:`), in a compact panel that leaves the edit in view (`Shift+F8`
+sizes it), you complete it and press `Enter`. The waiting
 `camel_write_file` call returns to the agent with the question, the edits applied so far and the editor's
-content, and the agent answers in the same turn -- nothing is written meanwhile. Close the panel with kbd:[F8]
-(or kbd:[Esc] to leave without asking) and the pause continues where it was; while the panel is open, the
+content, and the agent answers in the same turn -- nothing is written meanwhile. Close the panel with `F8`
+(or `Esc` to leave without asking) and the pause continues where it was; while the panel is open, the
 keys stay with it and do not reach the editor beneath. If your question makes the agent
 revise the change, its next `camel_write_file` of the same file continues in the editor from the current
 content instead of starting over. If you save or discard without the agent being involved again, it is
