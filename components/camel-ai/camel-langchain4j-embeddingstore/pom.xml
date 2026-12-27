@@ -40,6 +40,9 @@
         <!-- Make use of native access during unit and IT test execution only -->
         <camel.surefire.fork.additional-vmargs>--enable-native-access=ALL-UNNAMED</camel.surefire.fork.additional-vmargs>
         <camel.failsafe.fork.additional-vmargs>--enable-native-access=ALL-UNNAMED</camel.failsafe.fork.additional-vmargs>
+        <!-- each IT class waits for its own container (Qdrant, Weaviate, Milvus), so start them concurrently -->
+        <camel.failsafe.parallel>true</camel.failsafe.parallel>
+        <camel.failsafe.parallel.factor>1</camel.failsafe.parallel.factor>
     </properties>
 
     <dependencies>
