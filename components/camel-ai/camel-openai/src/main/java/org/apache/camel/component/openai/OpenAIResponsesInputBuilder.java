@@ -132,7 +132,11 @@ final class OpenAIResponsesInputBuilder {
                 .addContent(ResponseInputContent.ofInputText(
                         ResponseInputText.builder().text(userPrompt).build()))
                 .addContent(ResponseInputContent.ofInputImage(
-                        ResponseInputImage.builder().imageUrl(dataUrl).build()))
+                        ResponseInputImage.builder()
+                                .imageUrl(dataUrl)
+                                // the SDK requires detail; AUTO matches the API default when it is omitted
+                                .detail(ResponseInputImage.Detail.AUTO)
+                                .build()))
                 .build();
         items.add(ResponseInputItem.ofMessage(message));
         return InputSpec.structured(items);
