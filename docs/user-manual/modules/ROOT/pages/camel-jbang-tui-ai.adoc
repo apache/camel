@@ -1,6 +1,7 @@
 = Camel TUI AI Panel
+:experimental:
 
-The AI panel (*F8*) lets you ask about your integrations in plain language: the AI sees what the TUI sees, reads the
+The AI panel (kbd:[F8]) lets you ask about your integrations in plain language: the AI sees what the TUI sees, reads the
 sources and the catalog, and can change files with your confirmation. It works with hosted models and with local
 models through Ollama, so nothing has to leave your machine (see xref:camel-jbang-tui-local-models.adoc[Local Models]).
 
@@ -19,23 +20,23 @@ xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI] for the options side
 
 == Choosing an AI provider
 
-Press *F8* to open the built-in AI prompt panel. The panel detects the provider from the environment
+Press kbd:[F8] to open the built-in AI prompt panel. The panel detects the provider from the environment
 (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, a local Ollama, and others) the same way as
 `camel ask`; the order is listed in xref:camel-jbang-ai-providers.adoc#_choosing_a_provider[AI Providers and Local Models].
 
-Press *Ctrl+P* inside the AI panel to switch provider or model at any time.
+Press kbd:[Ctrl+P] inside the AI panel to switch provider or model at any time.
 
-A question can span several lines: *Shift+Enter* (or *Alt+Enter*) starts a new line, pasted text keeps its line
-breaks, and *Up* and *Down* move between the lines of the question before they recall earlier prompts. *Enter* sends
+A question can span several lines: kbd:[Shift+Enter] (or kbd:[Alt+Enter]) starts a new line, pasted text keeps its line
+breaks, and kbd:[Up] and kbd:[Down] move between the lines of the question before they recall earlier prompts. kbd:[Enter] sends
 it. A terminal without the Kitty keyboard protocol (see xref:camel-jbang-tui.adoc#_text_fields[Text Fields]), such as
-macOS Terminal, sends *Shift+Enter* as a plain *Enter*; use *Ctrl+N* there.
+macOS Terminal, sends kbd:[Shift+Enter] as a plain kbd:[Enter]; use kbd:[Ctrl+N] there.
 
 The same guidance, together with the provider that is currently detected, is available inside the TUI
-via *F2* -> _AI & MCP_ -> _Setup AI_. Use *F2* -> _Settings_ to pin a provider, model or base URL
+via kbd:[F2] -> _AI & MCP_ -> _Setup AI_. Use kbd:[F2] -> _Settings_ to pin a provider, model or base URL
 (`camel.tui.ai.provider`, `camel.tui.ai.model`, `camel.tui.ai.url`) regardless of the environment.
 `camel.tui.ai.acp.command` sets the command line of the custom ACP agent (`acp:custom`).
 
-To set the panel apart from the tab under it, give it a theme of its own: *Panel Theme* in *F2* -> _Settings_,
+To set the panel apart from the tab under it, give it a theme of its own: _Panel Theme_ in kbd:[F2] -> _Settings_,
 or `--panel-theme=<name>` on the command line, draws the AI and shell panels in another of the themes, such as a
 Light panel on the Dark theme (see xref:camel-jbang-tui-settings.adoc#_panel_theme[Panel theme]).
 
@@ -49,10 +50,10 @@ what a question costs and the Ollama tab.
 
 When the AI panel is open, input that starts with `/` runs a local panel command instead of sending a question to the configured AI provider. `/provider` and `/model` are unavailable while a response or command is already in progress; the panel shows a message asking you to wait.
 
-Press *Tab* to complete a command name. After `++/model ++` *Tab* completes the model name against the
+Press kbd:[Tab] to complete a command name. After `++/model ++` kbd:[Tab] completes the model name against the
 models the current provider reports (the list is fetched in the background on the first press, so
-press *Tab* again once it has arrived), and after `/tools ` it completes `auto`, `core` or `full`.
-With several matches *Tab* fills in the common prefix and then cycles through them; *Shift+Tab*
+press kbd:[Tab] again once it has arrived), and after `/tools ` it completes `auto`, `core` or `full`.
+With several matches kbd:[Tab] fills in the common prefix and then cycles through them; kbd:[Shift+Tab]
 cycles backward.
 
 [cols="1,3",options="header"]
@@ -84,10 +85,10 @@ cycles backward.
 | Send the last question again, starting from a clean turn in the model history.
 
 | `/usage [reset]` (`/u`)
-| Print the AI usage so far in the chat: requests, tokens in and out, average latency, one line per model (and per route for the GenAI calls of the integration), and the last request. *Ctrl+U* opens the full view with the per-question chart. `/usage reset` clears the counters and the chart without touching the conversation; GenAI calls the integration made before the reset are hidden from the view as well.
+| Print the AI usage so far in the chat: requests, tokens in and out, average latency, one line per model (and per route for the GenAI calls of the integration), and the last request. kbd:[Ctrl+U] opens the full view with the per-question chart. `/usage reset` clears the counters and the chart without touching the conversation; GenAI calls the integration made before the reset are hidden from the view as well.
 
 | `/copy` (`/y`), `/export` (`/e`)
-| The same as *Ctrl+Y* (copy the last response) and *Ctrl+E* (export the conversation to Markdown). Copying is code-aware: when the response has one fenced code block only the code is copied (without the fences and the prose, which is what selecting it with the mouse cannot give you because of the panel borders); when it has several, a picker lists the blocks with their language and size plus the whole response; when it has none, the whole response is copied.
+| The same as kbd:[Ctrl+Y] (copy the last response) and kbd:[Ctrl+E] (export the conversation to Markdown). Copying is code-aware: when the response has one fenced code block only the code is copied (without the fences and the prose, which is what selecting it with the mouse cannot give you because of the panel borders); when it has several, a picker lists the blocks with their language and size plus the whole response; when it has none, the whole response is copied.
 
 | `/prompt`
 | Show the system prompt the panel sends with every request.
@@ -96,7 +97,7 @@ cycles backward.
 | Clear the AI conversation, usage counters, and model context without changing the provider or model.
 
 | `/clear-history`
-| Clear the prompt history that *Up* and *Down* recall.
+| Clear the prompt history that kbd:[Up] and kbd:[Down] recall.
 
 | `/close`
 | Close the AI panel.
@@ -132,8 +133,8 @@ tools, so a local model does it as well as a hosted one. It runs in the backgrou
 appears in the panel.
 
 The answer is saved in `camel-summary.md` in the project directory, a Markdown file you can read,
-review and commit. The TUI treats it as the project's generated README: `/overview show`, or *s* in the
-Diagram tab, opens it rendered in the document viewer (*t* lists its sections), at the routes from the
+review and commit. The TUI treats it as the project's generated README: `/overview show`, or kbd:[s] in the
+Diagram tab, opens it rendered in the document viewer (kbd:[t] lists its sections), at the routes from the
 topology and at the Architecture section from the architecture view. The title says when the routes changed since
 the AI wrote its part. A project without a summary gets the facts derived from its sources, with a note
 on how to add the AI part. In the Overview tab a project with a summary shows the 📖 mark, as one with a
@@ -145,24 +146,24 @@ A route description comes in two parts: a short label, and a note of a sentence 
 `description` and `note` of a route in the DSL. The model writes both for a route that lacks them.
 
 What an AI wrote is never shown as if it came from the source or the runtime. When a route has no
-description of its own, the *Routes* tab (with descriptions on, *n*) and the topology in the *Diagram*
-tab show the suggested label in italic, in the `ai-assisted` theme color, marked with `✦`. The *Info*
+description of its own, the _Routes_ tab (with descriptions on, kbd:[n]) and the topology in the _Diagram_
+tab show the suggested label in italic, in the `ai-assisted` theme color, marked with `✦`. The _Info_
 panel beside the topology shows the whole label and note of the selected route, word-wrapped, the
 AI-assisted parts marked the same way. Once you agree with them, `/overview apply` puts the suggestions
 into the route sources (`description` and `note` in YAML and XML, `.routeDescription(...)` and
 `.routeNote(...)` in Java); each changed file goes through the confirm dialog with its diff, whatever the
 `/write` mode. From then on they are part of the routes and no longer marked.
 
-With *AI Overview* set to *auto* in *F2 -> Settings*, the panel explains the project by itself when
+With _AI Overview_ set to _auto_ in kbd:[F2] -> _Settings_, the panel explains the project by itself when
 it opens and the summary is missing or out of date, once per project state. It starts once the panel has
 been idle for a few seconds, so a question asked right away is answered first. A local model answers one
 request at a time: a question asked while the summary is being written waits for it, and the panel says
-so; *Esc* then stops the summary so the question goes first (`/overview` writes it later). External AI agents get the
+so; kbd:[Esc] then stops the summary so the question goes first (`/overview` writes it later). External AI agents get the
 same through the `camel_project_overview` and `camel_save_project_summary` tools; from the TUI's MCP
 server the summary they save goes through the confirm dialog too.
 
 Submitted prompts (including slash commands) participate in AI prompt history when
-`camel.tui.ai.promptHistory` is not `0`. Use *↑*/*↓* on the prompt line to recall them.
+`camel.tui.ai.promptHistory` is not `0`. Use kbd:[↑]/kbd:[↓] on the prompt line to recall them.
 
 Every answer ends with a byline saying what the question cost: the time it took, how many tools the
 model called and the time spent in them, the number of requests, the tokens and, with Ollama, how full
@@ -182,7 +183,7 @@ operator wrong: a fallback without its quotes (`${header.user ?: Guest}`), or an
 its spaces (`${header.user ?:'Guest'}` reads a header named `user ?:'Guest'`).
 When the check finds such an expression the panel sends the answer back to the model once, with what is
 wrong and the rule, and shows the corrected answer with `1 correction` in the byline. When the model
-does not fix it the answer is shown as it is with a *Simple check* line under it naming the expression
+does not fix it the answer is shown as it is with a _Simple check_ line under it naming the expression
 and the error, and the AI log has the exchange. Placeholders that are not simple (a Maven
 `$\{camel-version}`, a shell variable) are left alone.
 
@@ -202,20 +203,20 @@ with its line in the block and the hint of the validator when it has one:
 The answer is not sent back for a correction, which would cost a local model the whole answer again.
 Your next question tells the model about the marks and any simple expression it did not fix, so
 its next answer does not repeat them. What a snippet leaves out on purpose is not marked: a required
-option, the steps of a route, a placeholder value, the options of an EIP shown without the EIP. *Copy*
+option, the steps of a route, a placeholder value, the options of an EIP shown without the EIP. _Copy_
 still copies only the code of a block.
 
-Press *Ctrl+U* while the AI panel is open to toggle the AI Usage view. It shows token consumption from
-the embedded AI prompt (*TUI ask*) and from LLM calls made by the monitored integration (*integration*),
+Press kbd:[Ctrl+U] while the AI panel is open to toggle the AI Usage view. It shows token consumption from
+the embedded AI prompt (_TUI ask_) and from LLM calls made by the monitored integration (_integration_),
 the latter taken from the `genai` dev console of camel-ai-observability. That needs no tracer and no `--observe`:
 `camel run` adds camel-ai-observability when a `camel.aiObservability` option is set (such as the level), and the
 console records while the dev console is on, as with `camel run`. The view refreshes every few seconds while it is
 open. The
-*Tokens per question* chart has one bar per question you asked, so a question that needed several tool
-calls shows as a single bar. The summary line splits the session time into *AI time* (waiting for the
-model) and *Tool time* (running the TUI tools the model called, with the number of calls), the summary line gives the
-average time per question (and per request in brackets), the model table has an *AVG/REQ* column with
-the average per request for that model, and the *Time per question* chart next to the token chart shows the
+_Tokens per question_ chart has one bar per question you asked, so a question that needed several tool
+calls shows as a single bar. The summary line splits the session time into _AI time_ (waiting for the
+model) and _Tool time_ (running the TUI tools the model called, with the number of calls), the summary line gives the
+average time per question (and per request in brackets), the model table has an _AVG/REQ_ column with
+the average per request for that model, and the _Time per question_ chart next to the token chart shows the
 two side by side for each question, so you can see whether a slow answer was the model or the tools.
 
 The integration rows count model calls only. At the GenAI observability level `detailed` or `full`
@@ -223,7 +224,7 @@ The integration rows count model calls only. At the GenAI observability level `d
 counts its model calls, and a third summary line gives the agent runs, their model and tool calls, and the level of
 the integration. At the default level `basic`, agent runs and tool calls are not recorded: camel-openai records each
 model call, and camel-langchain4j-agent records a whole run as one call. The summary line then tells how to see them,
-and it also says when the integration does not record because its dev console is off. The *CACHED* column shows the
+and it also says when the integration does not record because its dev console is off. The _CACHED_ column shows the
 input tokens served from the provider's prompt cache, when the provider reports them.
 
 image::jbang/camel-tui-ai-usage-agent-runs.png["The AI Usage view of an integration whose agent calls a route tool, at GenAI level detailed"]
@@ -248,14 +249,14 @@ code ask you first, in a dialog that shows the call:
 * SQL other than a single `SELECT`, `SHOW` or `DESCRIBE`, and updating a row;
 * evaluating an expression in a language that runs code, such as Groovy, Java, JavaScript or Python.
 
-*Enter* runs the call and *Esc* rejects it; the model is told that you rejected it. An HTTP request
+kbd:[Enter] runs the call and kbd:[Esc] rejects it; the model is told that you rejected it. An HTTP request
 (`tui_http_request`) reaches only the integration's own server on `localhost`. While a tape records, or
 `--record` plays one, nothing asks. The same applies to a coding agent driving the panel and to an MCP client
 (see xref:camel-jbang-tui-ai-agents.adoc[AI agents]).
 
 == AI log
 
-Every request the panel makes is recorded in the AI log (*F2* -> _AI & MCP_ -> _AI Log_, or the
+Every request the panel makes is recorded in the AI log (kbd:[F2] -> _AI & MCP_ -> _AI Log_, or the
 `tui_get_ai_log` tool): the question, each tool the model called with its arguments, the result with
 how long the tool took, and a `Response` line with the elapsed time and the token counts. When the
 model called tools, the elapsed time is broken down into the time spent waiting for the model and the
