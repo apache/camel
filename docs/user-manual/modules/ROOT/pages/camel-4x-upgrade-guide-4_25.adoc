@@ -2144,6 +2144,17 @@ the port to the URI, such as `coap://0.0.0.0:5684/sensors`, to keep it on 5684.
 The `configurationFile` of the component no longer replaces the JVM-wide standard configuration of Californium
 (`Configuration.getStandard()`): it is only used by the servers and clients that the component creates.
 
+=== camel-coap - servers are keyed by port and scheme
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`CoAPComponent` now keys its servers by port and scheme instead of by port alone. When endpoints with different schemes
+share a `CoAPComponent` instance (by default `DefaultCamelContext` creates a separate component per scheme), a `coap`
+(UDP) and `coap+tcp` (TCP) consumer on the same port (or `coaps` and `coaps+tcp`) now each get their own server and are
+both reachable. Requesting two different schemes on the same transport and port from the same component (such as `coap`
+and `coaps`, or `coap+tcp` and `coaps+tcp`) now fails with an `IllegalStateException` instead of silently attaching the
+second endpoint to the first server.
+
 === camel-cometd - baseResource, filterPath and deprecated options
 
 [.upgrade-impact-breaking]#Breaking#
