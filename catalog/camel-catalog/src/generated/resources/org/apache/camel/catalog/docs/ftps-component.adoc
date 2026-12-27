@@ -35,6 +35,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="FTPS is FTP over TLS: securityProtocol, implicit, sslContextParameters; key and trust store file paths; YAML download and upload routes",summary-hash=41a77c14]
 == Usage
 
 The FTPS component works as the xref:ftp-component.adoc[FTP] component, over TLS.
@@ -82,6 +83,7 @@ And this route uploads the files of a local folder:
               binary: true
 ----
 
+[summary="The ftps consumer supports readLock none, rename and changed; other values fail with ReadLock invalid",summary-hash=dab7d6d3]
 === Read locks
 
 The ftps consumer supports the read locks `none`, `rename` and `changed`.
@@ -92,6 +94,7 @@ consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentExc
 The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
 is set, as it does not apply then.
 
+[summary="Servers requiring TLS session reuse (vsftpd require_ssl_reuse, 522): custom FTPSClient overriding _prepareDataSocket_ via ftpClient",summary-hash=906f794c]
 === TLS session reuse on the data connection
 
 Some FTPS servers, such as vsftpd with `require_ssl_reuse=YES`, require that the data connection reuses
@@ -116,6 +119,7 @@ A custom client is used as it is: Camel does not apply the `sslContextParameters
 `implicit`, `hostnameVerification` and `ftpClient.keyStore.*` / `ftpClient.trustStore.*` options to it,
 so configure TLS on the client itself. All the consumers and producers of the endpoint use this same client.
 
+[summary="See the FTP component for more information",summary-hash=6ace909e]
 == More Information
 
 For more information, you can look at xref:ftp-component.adoc[FTP component].

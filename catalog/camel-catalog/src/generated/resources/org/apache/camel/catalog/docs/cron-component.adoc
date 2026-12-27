@@ -48,6 +48,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="cron:tab?schedule= example in Java, XML and YAML; parts of the expression, 5 to 7 fields; quartz vs spring day-of-week and year rules",summary-hash=30ec084a]
 == Usage
 
 The component can be used to trigger events at specified times, as in the following example:

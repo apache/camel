@@ -37,6 +37,7 @@ for this component:
 This component can only be used to define producer endpoints, which
 means that you cannot use the JDBC component in a `from()` statement.
 
+[summary="The jdbc:dataSourceName URI; the tables of component and endpoint options and headers",summary-hash=a180fc86]
 == URI format
 
 ----
@@ -50,8 +51,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer details: result types, generated keys, named and ? parameters, database timeouts",summary-hash=e3b0c442]
 == Usage
 
+[summary="outputType SelectList, SelectOne, StreamList; outputClass with beanRowMapper; CamelJdbcUpdateCount, CamelJdbcRowCount; BLOB/CLOB, useGetBytesForBlob",summary-hash=f55336c4]
 === Result
 
 By default, the result of a select is returned in the OUT body as an
@@ -90,6 +93,7 @@ The `SQL` of the message body is mandatory: a message without a body fails with 
 The `transacted` option is not used (and deprecated). To take part in a Spring transaction, use the
 xref:spring-jdbc-component.adoc[Spring JDBC Component].
 
+[summary="CamelRetrieveGeneratedKeys=true returns auto generated keys of an INSERT in headers; CamelGeneratedKeysRows",summary-hash=4021b85b]
 === Generated keys
 
 If you insert data using SQL INSERT, then the RDBMS may support auto
@@ -102,6 +106,7 @@ table above.
 The generated keys in the header `CamelGeneratedKeysRows` are a `List` of `Map` objects with the key columns,
 whatever the `outputClass` and `readSize` of the endpoint.
 
+[summary=":?name parameters from headers with useHeadersAsParameters, or a Map in CamelJdbcParameters; no escaping of SQL text; Java, XML, YAML",summary-hash=f288fe6f]
 === Using named parameters
 
 In the given route below, we want to get all the projects from the
@@ -176,6 +181,7 @@ Camel does not escape the values that a route writes into the SQL text, such as 
 `simple("insert into customer values('${body[NAME]}')")`. A value with a quote breaks the statement, or changes it. Bind
 the values as parameters instead.
 
+[summary="Plain ? placeholders take values only from a List, array or Map in CamelJdbcParameters; allowNamedParameters=false",summary-hash=4a2958c2]
 === Using plain ? placeholders
 
 A query with plain `?` placeholders (and no named parameters) takes the values of the placeholders, in order, only from
@@ -195,6 +201,7 @@ from("direct:projects")
     .to("jdbc:myDataSource?useHeadersAsParameters=true");
 ----
 
+[summary="No network timeout of its own; driver socketTimeout per driver (PostgreSQL, MySQL, MariaDB, SQL Server, Oracle); pool drops broken connections",summary-hash=f6f213e0]
 === Noticing a dead or silent database
 
 The JDBC component has no network timeout of its own: how long the producer waits for a database that stopped
@@ -227,6 +234,7 @@ exception sorter. See xref:sql-component.adoc#_noticing_a_dead_or_silent_databas
 in the SQL component for the pool settings, Spring Boot and Quarkus properties, and starting while the database is
 down.
 
+[summary="Registering a DataSource as testdb, a route to jdbc:testdb in Java, XML, YAML, and sending the SQL with ProducerTemplate",summary-hash=b6d4af11]
 == Examples
 
 In the following example, we set up the DataSource that camel-jdbc requires.
@@ -294,6 +302,7 @@ exchange.getMessage().setBody("select * from customer order by ID");
 Exchange out = template.send(endpoint, exchange);
 ----
 
+[summary="outputType=StreamList with streaming split; commit when the exchange is done; statement.fetchSize, statement.maxRows per driver",summary-hash=aa75909f]
 === Reading large results
 
 If you want to work on the rows one by one instead of the entire
@@ -372,6 +381,7 @@ many rows to fetch at a time, and `statement.maxRows` limits the number of rows 
   the rows are read or the result set is closed.
 * The Oracle driver fetches 10 rows at a time by default: set a larger `statement.fetchSize` for a large result.
 
+[summary="Polling with a timer or Quartz every 60 seconds and sending the rows to a queue; Java, XML, YAML",summary-hash=be24d9af]
 === Polling the database every minute
 
 If we want to poll a database using the JDBC component, we need to
@@ -424,6 +434,7 @@ YAML::
 ----
 ====
 
+[summary="ETL: select rows, split, set each row as CamelJdbcParameters and insert with :?ID, :?NAME; Java, XML, YAML",summary-hash=555d1513]
 === Move Data Between Data Sources
 
 A common use case is to query for data, process it and move it to
@@ -515,6 +526,7 @@ YAML::
 ----
 ====
 
+[summary="SecretRotationAware evicts pool connections on reload: HikariCP softEvictConnections, Agroal flush; native reflection; credentials not updated",summary-hash=7cbf6e15]
 == Secret Rotation
 
 The JDBC component implements `SecretRotationAware`. When a secret rotation event is triggered

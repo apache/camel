@@ -21,6 +21,7 @@ JDK `ScheduledExecutorService`, whereas the timer uses a JDK `Timer`.
 
 You can only consume events from this endpoint.
 
+[summary="scheduler:name URI; endpoints with the same name share one thread pool; the body is null; the tables of options and headers",summary-hash=e0a14951]
 == URI format
 
 ----
@@ -43,6 +44,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The scheduler is a Polling Consumer; link to the Polling Consumer page for its options and examples",summary-hash=e4c5f145]
 == More information
 
 This component is a scheduler
@@ -51,8 +53,10 @@ you can find more information about the options above, and examples at
 the http://camel.apache.org/polling-consumer.html[Polling
 Consumer] page.
 
+[summary="Scheduler consumer details: exchange properties, overlapping fires, greedy mode, idle backoff, clustering",summary-hash=e3b0c442]
 == Usage
 
+[summary="With includeMetadata=true: Exchange.TIMER_NAME, Exchange.TIMER_FIRED_TIME and the CamelMessageTimestamp header",summary-hash=b0dbf8bf]
 === Exchange Properties
 
 With `includeMetadata=true`, when the scheduler fires, the consumer adds the following information as properties
@@ -71,6 +75,7 @@ It also sets the `CamelMessageTimestamp` header to the same time, in millisecond
 
 With the default `includeMetadata=false`, the consumer sets none of these properties, nor the header.
 
+[summary="useFixedDelay vs fixed rate; consumers of one name share poolSize threads; synchronous=true with async steps",summary-hash=a227bcf0]
 === Long-running routes and overlapping fires
 
 A consumer does not fire again while the route still processes its previous exchange on the scheduler thread. With
@@ -85,12 +90,14 @@ a scheduler name of its own.
 When a step of the route continues asynchronously on another thread, the scheduler can fire again while the previous
 exchange is still routed. Set `synchronous=true` to let the consumer wait until the route has completed the exchange.
 
+[summary="greedy=true fires again as soon as the previous task completes; use with caution",summary-hash=b2f5dea7]
 === Forcing the scheduler to trigger immediately when completed
 
 To let the scheduler trigger as soon as the previous task is complete,
 you can set the option `greedy=true`. But beware then the scheduler will
 keep firing all the time. So use this with caution.
 
+[summary="Set exchange property Exchange.SCHEDULER_POLLED_MESSAGES to false to report no messages and enter backoff idle mode",summary-hash=e75dd22d]
 === Forcing the scheduler to be idle
 
 There can be use cases where you want the scheduler to trigger and be
@@ -105,12 +112,14 @@ The consumer will otherwise as by default return 1 message polled to the
 scheduler, every time the consumer has completed processing the
 exchange.
 
+[summary="Each instance fires its own scheduler; use the master component with a cluster service, e.g. master:myLock:scheduler:job",summary-hash=d534e4f9]
 === Firing on one node of a cluster
 
 Each instance of the application runs its own scheduler. To fire on one node of a cluster only, use the
 xref:master-component.adoc[Master] component with a cluster service (see xref:manual::clustering.adoc[Clustering]),
 for example `from("master:myLock:scheduler:job?delay=600000")`.
 
+[summary="Fire every 60 seconds with delay=60000 and call a bean method, in Java, XML and YAML",summary-hash=e133ca60]
 == Example
 
 To set up a route that generates an event every 60 seconds:

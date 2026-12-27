@@ -36,6 +36,7 @@ The xref:direct-component.adoc[Direct] component provides synchronous invocation
 consumer when sending) of any consumers when a producer sends a message exchange.
 ====
 
+[summary="seda:someId URI, where someId uniquely identifies the queue within the CamelContext; the tables of options and headers",summary-hash=6e1fff7f]
 == URI format
 
 ----
@@ -52,8 +53,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="SEDA details: queue implementations, request reply, concurrent consumers, when the caller's message commits, thread pools",summary-hash=e3b0c442]
 == Usage
 
+[summary="Default LinkedBlockingQueue; queue=#bean; never add non-Exchange objects; queueFactory with Linked, Array, PriorityBlockingQueueFactory",summary-hash=00967548]
 === Choosing BlockingQueue implementation
 
 By default, the SEDA component always instantiates a `LinkedBlockingQueue`,
@@ -96,6 +99,7 @@ Three implementations are provided:
 <from uri="seda:priority?queueFactory=#priorityQueueFactory&amp;size=100"/>
 ----
 
+[summary="InOut callers wait: waitForTaskToComplete=IfReplyExpected, timeout, ExchangeTimedOutException; InOnly or waitForTaskToComplete=Never",summary-hash=932d9881]
 === Use of Request Reply
 
 The xref:seda-component.adoc[SEDA] component supports using
@@ -166,6 +170,7 @@ services, MINA with `sync=true`, and `ProducerTemplate.requestBody()` in Java co
 To hand off a message without waiting, send it as `InOnly`, for example `to(ExchangePattern.InOnly, "seda:input")`, or
 set `waitForTaskToComplete=Never` on the endpoint. The example below shows the first one.
 
+[summary="concurrentConsumers vs thread pools; it does not cap exchanges in flight with async steps; throttle concurrentRequestsMode, syncDelayed",summary-hash=4adab057]
 === Concurrent consumers
 
 By default, the SEDA endpoint uses a single consumer thread, but you can
@@ -265,6 +270,7 @@ YAML::
 
 The throttle waits on the consumer thread for a permit, and releases it when the exchange completes.
 
+[summary="InOnly copies hand over on completions (file move, message ack) to the SEDA route; failIfNoConsumers, discardIfNoConsumers, queue full",summary-hash=763874b3]
 === When the caller's message is committed
 
 When the producer does not wait (an `InOnly` exchange), it puts a copy of the exchange in the queue, and hands over the
@@ -281,6 +287,7 @@ caller is rolled back, although the caller route has completed.
 * With `waitForTaskToComplete=Always` (or an `InOut` exchange), the producer waits for the copy, and the on
   completions stay with the caller.
 
+[summary="threads() on a SEDA route gives two queues; use direct with threads(), or concurrentConsumers",summary-hash=c1bc7b81]
 === Thread pools
 
 Be aware that adding a thread pool to a SEDA endpoint by doing something
@@ -307,6 +314,7 @@ from("direct:stageName").threads(5).process(...)
 You can also directly configure number of threads that process messages
 on a SEDA endpoint using the `concurrentConsumers` option.
 
+[summary="Fire-and-forget to seda:next as InOnly while returning a constant OK reply, in Java, XML and YAML",summary-hash=b1b0f09e]
 == Examples
 
 In the route below, we use the SEDA queue to send the request to this
@@ -378,6 +386,7 @@ another thread for further processing. Since this is from a unit test,
 it will be sent to a `mock` endpoint where we can do assertions in the
 unit test.
 
+[summary="multipleConsumers=true on every consumer gives each route its own copy (publish/subscribe); Java, XML and YAML",summary-hash=94979d4d]
 === Using multipleConsumers
 
 In this example, we have defined two consumers.
@@ -440,6 +449,7 @@ such as `seda:foo?multipleConsumers=true&concurrentConsumers=5`, and still each 
 their own copy of the message. The `multipleConsumers=true` option must be specified
 on every consumer.
 
+[summary="SedaEndpoint.getCurrentQueueSize(), getExchanges() to browse, a timer route logging the size, CurrentQueueSize JMX attribute",summary-hash=616f7080]
 === Queue size
 
 `getEndpoint(String)` returns an `Endpoint`. Ask for the `SedaEndpoint` type to read the number of

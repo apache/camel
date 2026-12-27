@@ -38,6 +38,7 @@ Maven users will need to add the following dependency to their
 </dependency>
 ----
 
+[summary="rest-openapi:[specificationPath#]operationId; spec loading, host and basePath overrides, componentName delegate lookup, auth options",summary-hash=a2d75a87]
 == URI format
 
 ----
@@ -113,8 +114,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Contract-first Rest DSL, calling operations, consumer OAuth bearer validation and restricting $ref external references",summary-hash=e3b0c442]
 == Usage
 
+[summary="Serve a contract with rest().openApi(): each operation routed to direct:operationId; Java, XML, YAML",summary-hash=579e9452]
 === Contract-first REST DSL
 
 To serve the operations of an OpenAPI contract, use the Rest DSL in _contract-first_ mode rather than a
@@ -165,6 +168,7 @@ YAML::
 ----
 ====
 
+[summary="Path/query parameters from headers, body as request, host override, HttpOperationFailedException on errors; Java, XML, YAML",summary-hash=5be5ef87]
 === Calling an operation of an API
 
 To call an API by its contract, send to a `rest-openapi` endpoint with the contract and the _operation id_. Camel
@@ -267,6 +271,7 @@ YAML::
 An answer with an error status (a `404` or a `409`) fails the exchange with an `HttpOperationFailedException`; handle
 it with `onException` to read `${exception.statusCode}` and `${exception.responseBody}`.
 
+[summary="oauthProfile via restConfiguration endpointProperty or consumer URI; platform-http delegate, supportsOAuthProfile, fails at startup",summary-hash=7e0d8f0e]
 === Consumer OAuth Bearer token validation
 
 When `rest-openapi` is used as a consumer, HTTP requests are served by the selected
@@ -338,6 +343,7 @@ so a misconfigured delegate cannot start without the expected protection. Custom
 enforce the option must override `RestOpenApiConsumerFactory.supportsOAuthProfile()` to return
 `true`.
 
+[summary="externalReferences option all, local or none to limit $ref documents the parser loads; how references are checked",summary-hash=c114349c]
 === Restricting the external references of the specification
 
 An OpenAPI specification can reference other documents with `$ref`: files on the classpath or the file system,
@@ -370,6 +376,7 @@ The option can also be set once on the component, for example with
 element as shown in xref:manual::rest-dsl-openapi.adoc[REST DSL with contract-first OpenAPI]; the component setting
 applies there as well, also to the specification served as api-doc.
 
+[summary="requestValidationEnabled checks body, JSON, Content-Type, required headers, query and path parameters; RestOpenApiValidationException",summary-hash=09a7fc19]
 == Request validation
 
 API requests can be validated against the configured OpenAPI specification before they are sent by setting the `requestValidationEnabled` option to `true`.
@@ -398,6 +405,7 @@ If any of the validation checks fail, then a `RestOpenApiValidationException` is
 has a `getValidationErrors` method that returns the error messages from the validator.
 
 
+[summary="404, 405, 415 and 406 answers; unmatchedRequestHandling=camel catch-all, Spring Boot and nested base paths, RestUnmatchedRequestHandler",summary-hash=fec76798]
 == Unmatched requests
 
 By default, an incoming request that does not match any operation in the OpenAPI specification is answered by the
@@ -522,8 +530,10 @@ public class JsonErrorHandler implements RestUnmatchedRequestHandler {
 ----
 
 
+[summary="A PetStore example with Spring Boot, the HTTP component and ProducerTemplate",summary-hash=e3b0c442]
 == Examples
 
+[summary="Spring Boot PetStore: camel-http-starter, a RestOpenApiComponent bean with specificationUri and host, ProducerTemplate call",summary-hash=31830791]
 === PetStore
 
 Checkout the `rest-openapi-simple` example project in

@@ -34,8 +34,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="SFTP details: paths, host key checking, private keys, certificates, algorithms, errors, symlinks, read locks, timeouts",summary-hash=e3b0c442]
 == Usage
 
+[summary="sftp URI syntax; directoryname is relative to the login directory, no absolute paths; ../ with jailStartingDirectory=false; CamelFileName",summary-hash=3b59cf2a]
 === URI format and paths
 
 ----
@@ -61,10 +63,12 @@ For the producer, `directoryname` is the directory to write to, and the file nam
 or the `fileName` option. A file name that leaves the directory with `../` is refused unless
 `jailStartingDirectory=false`.
 
+[summary="Default strictHostKeyChecking=no is open to MITM attacks; enable strict host key checking in production",summary-hash=6733e0ad]
 === Security Best Practices: Host Key Verification
 
 WARNING: By default, the SFTP component has `strictHostKeyChecking=no`, which disables host key verification and makes connections vulnerable to man-in-the-middle (MITM) attacks. For production environments, you should enable strict host key checking to ensure you are connecting to the expected server.
 
+[summary="strictHostKeyChecking and knownHostsFile on SftpComponent for all endpoints, in Java or application.properties",summary-hash=ed72004c]
 ==== Global Configuration (Component Level)
 
 You can configure host key verification settings globally on the SFTP component, which will apply to all SFTP endpoints unless overridden at the endpoint level:
@@ -93,6 +97,7 @@ camel.component.sftp.strict-host-key-checking=yes
 camel.component.sftp.known-hosts-file=/path/to/known_hosts
 ----
 
+[summary="strictHostKeyChecking=yes with knownHostsFile, knownHostsUri=classpath: or ~/.ssh/known_hosts (useUserKnownHostsFile); Java, XML, YAML",summary-hash=72eefec0]
 ==== Per-Endpoint Configuration
 
 Host key verification prevents MITM attacks by verifying the server's host key against a known list of trusted keys. When `strictHostKeyChecking=yes` is enabled, the SFTP client will reject connections to servers whose host key is not in the known hosts file.
@@ -220,6 +225,7 @@ YAML::
 
 NOTE: When `strictHostKeyChecking=yes` is enabled, Camel's security policy enforcement framework will not flag this as a security violation. The default `strictHostKeyChecking=no` may trigger warnings or failures depending on your configured security policy.
 
+[summary="Public key auth with privateKeyFile, privateKeyUri, privateKey (byte[]) or keyPair; privateKeyPassphrase; keep key line breaks",summary-hash=315f709e]
 === Providing the private key
 
 For public key authentication, set the private key with one of these options:
@@ -240,6 +246,7 @@ The key must keep its line breaks. A key whose line breaks were replaced, for ex
 into a one-line property or environment variable, fails with `invalid privatekey`. Load such a key from a file instead,
 or from a bean that holds the original bytes.
 
+[summary="CA-signed user keys with certFile, certUri or certBytes beside the private key; PubkeyAcceptedAlgorithms; caSignatureAlgorithms",summary-hash=32244534]
 === OpenSSH Certificate Authentication
 
 Camel supports OpenSSH certificate-based authentication for SFTP connections, where a user's public key is signed by a Certificate Authority (CA) rather than being individually authorized on the server. This is common in enterprise environments using tools like HashiCorp Vault or custom CA infrastructure.
@@ -335,6 +342,7 @@ https://datatracker.ietf.org/doc/html/draft-miller-ssh-cert-04[draft-04]) are re
 If you need to control the CA signature algorithms that JSch will accept, use the
 `caSignatureAlgorithms` parameter.
 
+[summary="Hybrid mlkem768x25519-sha256 proposed by default; sntrup761x25519 for older OpenSSH; pin keyExchangeProtocols to require it",summary-hash=4c8c7af3]
 === Post-Quantum Key Exchange
 
 The SFTP client proposes the hybrid post-quantum key exchange `mlkem768x25519-sha256` ahead of the classical groups,
@@ -361,6 +369,7 @@ it.
 The same applies to the `ssh` component through its `kex` option. The `scp` component (`camel-jsch`) has no endpoint
 option for the proposal: the `jsch.kex` system property sets it for the whole JVM.
 
+[summary="Re-enable SHA1 ssh-rsa, ssh-dss with serverHostKeys, publicKeyAcceptedAlgorithms, keyExchangeProtocols, ciphers, or JSch.setConfig",summary-hash=c0f37c9c]
 === Restoring Deprecated Key Types and Algorithms
 
 As of Camel 3.17.0, key types and algorithms that use SHA1 are disabled by default: JSch no longer proposes the `ssh-rsa`
@@ -403,6 +412,7 @@ command to inspect your server's configuration:
 ssh -vvv <server_address>
 ----
 
+[summary="Cannot connect causes: reject HostKey, Algorithm negotiation fail, Auth fail, invalid privatekey, Incorrect passphrase; no login retry",summary-hash=c7a5b530]
 === Connection errors
 
 When the connection fails, the exception is a `GenericFileOperationFailedException` with the message
@@ -448,6 +458,7 @@ the password is right. A rejected login (`Auth fail ...` or `Auth cancel ...`) d
 poll, so a wrong password is sent once per poll (and once more when the consumer starts with `autoCreate=true`), and
 the producer tries again on its next message.
 
+[summary="GenericFileOperationFailedException with SFTP status: getCode() such as SSH_FX_NO_SUCH_FILE, getReason(); relative directory hint",summary-hash=adb02e3b]
 === Operation errors
 
 When the server refuses a request, such as a change of directory, a listing, an upload or a download, the exception is
@@ -461,6 +472,7 @@ from, such as `Cannot change directory to: inbox: SSH_FX_NO_SUCH_FILE: No such f
 current directory: /home/admin`. The directory of the endpoint starts from the login directory, see
 <<_uri_format_and_paths,URI format and paths>>.
 
+[summary="chmodDirectory on created directories; a POSIX server silently clears setgid when the user is not in the group",summary-hash=25d4d76b]
 === Directory permissions and the setgid bit
 
 With `chmodDirectory`, Camel sends a `chmod` request for each directory it creates, also for the intermediate
@@ -473,6 +485,7 @@ below it gets the primary group of the user instead, so it keeps the bit and the
 To keep the setgid bit on all the directories, add the user of the SFTP connection to the group that owns the
 directory, or make that group the primary group of the user.
 
+[summary="With jailStartingDirectory the consumer resolves symlinks via lstat/readlink and skips links outside the starting directory",summary-hash=b8d9d641]
 === Symbolic links and the starting directory
 
 With `jailStartingDirectory` enabled (the default), the consumer resolves a listed file that the server reports as a
@@ -488,6 +501,7 @@ resolved: OpenSSH and Apache MINA SSHD list a link as a link, but a server that 
 instead does not show it as a link, and with `useList=false` there is no listing. The check and the download that
 follows are not atomic, so the permissions and link settings of the SFTP server still matter.
 
+[summary="Supported readLock values none, rename and changed; other values fail with IllegalArgumentException: ReadLock invalid",summary-hash=6e17bc31]
 === Read locks
 
 The sftp consumer supports the read locks `none`, `rename` and `changed`.
@@ -498,6 +512,7 @@ consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentExc
 The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
 is set, as it does not apply then.
 
+[summary="connectTimeout, soTimeout, serverAliveInterval, serverAliveCountMax for silent connections; throwExceptionOnConnectFailed, tempPrefix",summary-hash=952b77c4]
 === Timeouts and dead connections
 
 The SFTP endpoint opens the connection with `connectTimeout` (10 seconds) and uses `soTimeout` (5 minutes) as the read
@@ -524,6 +539,7 @@ upload does not leave a truncated file under its final name. See
 xref:ftp-component.adoc#_noticing_a_dead_or_silent_server[Noticing a dead or silent server] and
 xref:ftp-component.adoc#_uploads_interrupted_by_a_broken_connection[Uploads interrupted by a broken connection].
 
+[summary="Single lstat request for fileExist, tempFileName, doneFileName, readLock=changed; fastExistsCheck no longer matters; fallback listing",summary-hash=1b5aa62a]
 === Checking whether a file exists
 
 The `sftp` component checks whether a remote file exists with a single `lstat` request, whatever the number of files
@@ -542,6 +558,7 @@ When the server answers the request with another status than "no such file", for
 support it on the path, the component lists the directory instead and compares the names, as before. This listing is
 the same with and without `fastExistsCheck`.
 
+[summary="Points to the FTP component page for more information",summary-hash=92c06e5a]
 == More Information
 
 For more information, you can look at the xref:ftp-component.adoc[FTP component].

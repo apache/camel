@@ -22,6 +22,7 @@ xref:eips:enterprise-integration-patterns.adoc[Enterprise Integration
 Patterns] and Camel's large range of Components
 together with the powerful Bean Integration.
 
+[summary="mock:someName URI, where someName uniquely identifies the endpoint; the tables of options and headers",summary-hash=66b16e75]
 == URI format
 
 ----
@@ -37,6 +38,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Declarative expectations on counts, payloads, order, predicates; DataSet Test; memory use, retainFirst/retainLast; reset(), resetMocks; log=true",summary-hash=b31b813d]
 == Usage
 
 The Mock component provides a powerful declarative testing mechanism,
@@ -113,8 +115,10 @@ With the `log` option, the mock logs each message it receives:
 
 A test then sets the expectations on `mock:orders` and asserts them, as the examples below show in Java.
 
+[summary="MockEndpoint test examples: expectations, assertPeriod, stubbing replies, auto mocking endpoints, retain limits, arrival times",summary-hash=e3b0c442]
 == Examples
 
+[summary="getEndpoint as MockEndpoint, expectedMessageCount, assertIsSatisfied which waits 10 seconds by default, setResultWaitTime",summary-hash=011fe72e]
 === Simple Example
 
 Here's a simple example of Mock endpoint in use. First, the endpoint is
@@ -143,6 +147,7 @@ Camel will by default wait 10 seconds when the `assertIsSatisfied()` is
 invoked. This can be configured by setting the
 `setResultWaitTime(millis)` method.
 
+[summary="setAssertPeriod keeps checking after the assertion is satisfied, to catch messages that arrive later",summary-hash=9a77aa99]
 === Using assertPeriod
 
 When the assertion is satisfied then Camel will stop waiting and
@@ -165,6 +170,7 @@ resultEndpoint.expectedMessageCount(2);
 resultEndpoint.assertIsSatisfied();
 ----
 
+[summary="expectedMessageCount, expectedMinimumMessageCount, expectedBodiesReceived, expectedHeaderReceived, expectsAscending, expectsNoDuplicates",summary-hash=22938bb8]
 === Setting expectations
 
 You can see from the Javadoc of
@@ -210,6 +216,7 @@ Here's another example:
 resultEndpoint.expectedBodiesReceived("firstMessageBody", "secondMessageBody", "thirdMessageBody");
 ----
 
+[summary="message(index) and allMessages() predicates; expectedBodyReceived and expectsAscending take expressions only; call expectedMessageCount too",summary-hash=5c8f879d]
 === Adding expectations to specific messages
 
 In addition, you can use the
@@ -239,6 +246,7 @@ There are some examples of the Mock endpoint in use in the
 https://github.com/apache/camel/tree/main/core/camel-core/src/test/java/org/apache/camel/processor[`camel-core`
 processor tests].
 
+[summary="Built-in regex and xpath functions on message(n).header(...), with isTrue, isFalse, isEqualTo and not()",summary-hash=e9b69410]
 ==== Using built-in language for expectations
 
 When you want to check that a given message body or header is as expected, and the format is XML or JSon,
@@ -288,6 +296,7 @@ mock.message(2).header("cheese").xpath(name).isEqualTo("Jack");
 
 There are a number of built-in languages you can use, see next section for using all the languages.
 
+[summary="expression() fluent builder for any Camel language in message(n).predicate(...); xpath with source header:cheese; not()",summary-hash=6f7576fa]
 ==== Using all the language for expectations using language builder
 
 When you want to check that a given message body or header is as expected, and the format is XML or JSon,
@@ -323,6 +332,7 @@ By default, the source is the message body, and therefore is only needed when yo
 
 To use any of the Camel languages then do as shown previously with the XPath example.
 
+[summary="A java.util.Function in message(n).header(...).expression(...) to compute a value for the expectation",summary-hash=b8962df1]
 ==== Using a custom inlined function
 
 You can also use a custom `java.util.Function` as part of mock expectations. This allows you full power
@@ -343,6 +353,7 @@ mock.message(0).header("num").expression(o -> {
 This example is a bit silly, and in a real use-case you would use custom functions
 in advanced testing where you need to do some special coding based on business logic and data.
 
+[summary="whenAnyExchangeReceived, whenExchangeReceived(index), returnReplyBody, returnReplyHeader; throwing to test error handling; last call wins",summary-hash=0afaf61a]
 === Stubbing replies
 
 A mock endpoint records the messages it receives, and by default it does not change them.
@@ -410,6 +421,7 @@ getMockEndpoint("mock:inventory").returnReplyBody(simple("${body} is in stock"))
 
 When the endpoint is mocked with `mockEndpointsAndSkip` (see below), the stub replaces the reply of the real endpoint.
 
+[summary="adviceWith mockEndpoints with optional pattern; mock:direct:foo naming, parameters stripped; applies to all routes, ProducerTemplate, toD, not from",summary-hash=53c2d17a]
 === Mocking existing endpoints
 
 Camel now allows you to automatically mock existing endpoints in your
@@ -489,6 +501,7 @@ That means Camel will use more memory. This may not be suitable when you
 send in a lot of messages.
 
 
+[summary="Override isMockEndpoints in the camel-test kit to return * or a pattern such as log* to mock endpoints",summary-hash=dde2762a]
 === Mocking existing endpoints using the `camel-test` component
 
 Instead of using the `adviceWith` to instruct Camel to mock endpoints,
@@ -510,6 +523,7 @@ include::{examplesdir}/components/camel-test/camel-test-junit6/src/test/java/org
 ----
 
 
+[summary="A test XML file that includes the route file and an InterceptSendToMockEndpointStrategy bean, optionally with a pattern like log*",summary-hash=461c7df0]
 === Mocking existing endpoints with XML DSL
 
 If you do not use the `camel-test` component for unit testing (as shown
@@ -551,6 +565,7 @@ in the constructor for the bean:
 </bean>
 ----
 
+[summary="mockEndpointsAndSkip in adviceWith and isMockEndpointsAndSkip in the test kit; the * pattern also skips direct:start",summary-hash=130e9712]
 === Mocking endpoints and skip sending to original endpoint
 
 Sometimes you want to easily mock and skip sending to certain
@@ -579,6 +594,7 @@ WARNING: Use a pattern that matches only the endpoints to skip.
 The pattern `*` also matches `direct:start`, which the test uses to send messages to the route.
 The `ProducerTemplate` then sends the message only to `mock:direct:start`, and the route never receives it.
 
+[summary="retainFirst and retainLast in Java or as endpoint options with expectedCount; getExchanges and expectations see only retained copies",summary-hash=4f1267be]
 === Limiting the number of messages to keep
 
 The xref:mock-component.adoc[Mock] endpoints will by default keep a copy of every
@@ -630,6 +646,7 @@ methods that work on message bodies, headers, etc. will only operate on
 the retained messages. In the example above, they can test only the
 expectations on the 10 retained messages.
 
+[summary="Exchange.RECEIVED_TIMESTAMP; arrives() with noLaterThan, between, beforeNext, afterPrevious, allMessages; seconds, milliseconds, minutes",summary-hash=15ed4df3]
 === Testing with arrival times
 
 The xref:mock-component.adoc[Mock] endpoint stores the arrival time of the message

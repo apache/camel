@@ -16,6 +16,7 @@
 The Timer component is used to generate message exchanges when a
 timer fires. You can only consume events from this endpoint.
 
+[summary="timer:name URI; timers of the same name share one java.util.Timer and thread; the body is null; Quartz for advanced scheduling; options and headers",summary-hash=1cf70a3d]
 == URI format
 
 ----
@@ -44,8 +45,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Timer consumer details: exchange properties with includeMetadata, the shared timer thread and overlapping fires, clustering",summary-hash=e3b0c442]
 == Usage
 
+[summary="With includeMetadata=true: TIMER_NAME, TIMER_TIME, TIMER_PERIOD, TIMER_FIRED_TIME, TIMER_COUNTER, CamelTimerFiredTime and CamelMessageTimestamp",summary-hash=bcf12570]
 === Exchange Properties
 
 With `includeMetadata=true`, when the timer fires, the consumer adds the following information as properties
@@ -72,6 +75,7 @@ The consumer also sets the headers `CamelTimerFiredTime` (a `Date`) and `CamelMe
 
 With the default `includeMetadata=false` (since Camel 4.1), the consumer sets none of these properties, nor the headers.
 
+[summary="One thread per timer name: a slow route delays the next fire and other routes; fixedRate catch-up; synchronous=true with async steps",summary-hash=f2cfe939]
 === Long-running routes and overlapping fires
 
 Each timer name has one `java.util.Timer` with one thread, and the route runs on that thread. A fire does not start
@@ -86,12 +90,14 @@ When a step of the route continues asynchronously on another thread, the timer t
 can start while the previous exchange is still routed. Set `synchronous=true` to let the timer thread wait until the
 route has completed the exchange.
 
+[summary="Each instance fires its own timer; use the master component with a cluster service, e.g. master:myLock:timer:job",summary-hash=8f408e33]
 === Firing on one node of a cluster
 
 Each instance of the application runs its own timer. To fire on one node of a cluster only, use the
 xref:master-component.adoc[Master] component with a cluster service (see xref:manual::clustering.adoc[Clustering]),
 for example `from("master:myLock:timer:job?period=600000")`.
 
+[summary="Fire every 60 seconds with fixedRate=true and period=60000 and call a bean, in Java, XML and YAML",summary-hash=0a3f303f]
 == Example
 
 To set up a route that generates an event every 60 seconds:
@@ -137,6 +143,7 @@ The above route will generate an event and then invoke the
 `someMethodName` method on the bean called `myBean` in the
 Registry.
 
+[summary="delay=-1 fires immediately; combine with repeatCount to stop after a fixed number; Java, XML and YAML",summary-hash=8921239c]
 === Firing as soon as possible
 
 You may want to fire messages in a Camel route as soon as possible, you
@@ -187,6 +194,7 @@ reached.
 If you don't specify a `repeatCount` then the timer will continue firing
 messages until the route will be stopped. 
 
+[summary="repeatCount=1 fires a single message, e.g. when the route starts; Java, XML and YAML",summary-hash=f6e9d342]
 === Firing only once
 
 You may want to fire a message in a Camel route only once, such as when

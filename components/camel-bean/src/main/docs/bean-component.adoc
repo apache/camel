@@ -15,6 +15,7 @@
 
 The Bean component binds beans to Camel message exchanges.
 
+[summary="bean:beanName URI, where beanName looks up the bean in the Registry; the tables of options and headers",summary-hash=273c578d]
 == URI format
 
 ----
@@ -29,6 +30,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer only; call a POJO by class name in Java, XML and YAML; injector needs a no-arg constructor; constructor args via a declared bean",summary-hash=500acc14]
 == Examples
 
 A *bean:* endpoint cannot be defined as the input to the route; i.e., you
@@ -102,6 +104,7 @@ The bean component can also call a bean by _bean id_ by looking up the bean
 in the xref:manual::registry.adoc[Registry] instead of using the class name.
 ====
 
+[summary="Java .bean() shorthand: by name and method, by instance, by class, or a lambda cast to a @FunctionalInterface with @Handler",summary-hash=aaf35f32]
 === Java DSL specific bean syntax
 
 Java DSL comes with syntactic sugar for the xref:bean-component.adoc[Bean]
@@ -143,6 +146,7 @@ from("direct:start")
     .bean((ExampleInterface) () -> ""))
 ----
 
+[summary="Bean Binding chooses the method when no method parameter is given and builds parameters from the message; Bean Language",summary-hash=d5d7f75b]
 == Bean Binding
 
 The xref:manual::bean-binding.adoc[Bean Binding] mechanism defines how methods to be invoked are chosen (if they are not specified
