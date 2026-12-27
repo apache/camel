@@ -413,6 +413,7 @@ public final class ToolRegistry {
         register(tool("trace_control",
                 "Enable, disable, or dump message tracing.")
                 .param("action", "string", "Action: enable, disable, or dump", true)
+                .readOnly(false)
                 .executor((ctx, args) -> {
                     String action = args.get("action");
                     if (action == null) {
@@ -670,7 +671,8 @@ public final class ToolRegistry {
     private static void registerRouteControlTool(String name, String command, String description) {
         register(tool(name, description)
                 .param("routeId", "string", "The ID of the route", true)
-                .readOnly(false).destructive(command.equals("stop"))
+                // stop and suspend take the consumer of the route offline
+                .readOnly(false).destructive(command.equals("stop") || command.equals("suspend"))
                 .executor((ctx, args) -> {
                     String routeId = args.get("routeId");
                     if (routeId == null || routeId.isBlank()) {

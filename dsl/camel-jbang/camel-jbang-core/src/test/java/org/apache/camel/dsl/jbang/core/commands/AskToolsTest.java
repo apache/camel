@@ -294,5 +294,6 @@ class AskToolsTest {
         // camel_runtime_sql is the start of camel_runtime_sql_trace: the longer name is replaced first
         assertThat(AskTools.sharedToolNames("camel_runtime_sql_trace and camel_runtime_sql"))
                 .isEqualTo("get_sql_trace and execute_sql");
+        assertThat(AskTools.sharedToolNames("camel_runtime_sql_select")).isEqualTo("execute_sql");
     }
 }

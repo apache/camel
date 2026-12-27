@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 public final class ToolGroups {
 
     public static final String SQL_TOOL = "camel_runtime_sql";
+    public static final String SQL_SELECT_TOOL = "camel_runtime_sql_select";
     public static final String DATASOURCES_TOOL = "camel_runtime_datasources";
     public static final String SQL_TRACE_TOOL = "camel_runtime_sql_trace";
     public static final String SPANS_TOOL = "camel_runtime_spans";
@@ -111,9 +112,9 @@ public final class ToolGroups {
                         "Semantic audit history is available through the Camel CLI: camel semantic audit."));
                 case SQL -> groups.add(new Group(
                         group,
-                        List.of(SQL_TOOL, DATASOURCES_TOOL, SQL_TRACE_TOOL),
+                        List.of(SQL_TOOL, SQL_SELECT_TOOL, DATASOURCES_TOOL, SQL_TRACE_TOOL),
                         "SQL: " + describeSql(f) + ". Table names come from the SQL trace (" + SQL_TRACE_TOOL
-                                                                             + "); don't guess a schema."));
+                                                                                              + "); don't guess a schema."));
                 case TRACING -> {
                     List<String> tools = new ArrayList<>();
                     List<String> parts = new ArrayList<>();
