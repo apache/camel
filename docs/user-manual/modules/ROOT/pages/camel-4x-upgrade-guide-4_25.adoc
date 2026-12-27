@@ -3501,6 +3501,16 @@ of the object right after it read the content into the body, and `maxConnections
 (configure the connection pool of the `OkHttpClient` of the `customHttpClient` option instead). Remove them from your
 endpoints.
 
+=== camel-mllp - acknowledgement type is read from the route-set acknowledgement
+
+[.upgrade-impact-behavior]#Behavior change# When a route sets the acknowledgement itself,
+through the `CamelMllpAcknowledgement` or `CamelMllpAcknowledgementString` exchange property,
+the `CamelMllpAcknowledgementType` header now contains the acknowledgement type (`AA`, `AE` or
+`AR`) from the `MSA` segment of that acknowledgement. Before, the consumer scanned the original
+HL7 message for an `MSA` segment instead, so the header could contain a type from the original
+message, or be missing when the original message had no `MSA` segment, even though the
+acknowledgement sent to the client was correct.
+
 === camel-mock - expectedBodyReceived() fails when a predicate is added to it
 
 A predicate added to `MockEndpoint.expectedBodyReceived()` was never checked. For example,
