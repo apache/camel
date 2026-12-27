@@ -229,7 +229,7 @@ not redeliver it when the route fails.
 
 A message that the route sends with the JMS component is part of the transaction of the consumer when the producer uses
 the same connection factory, see
-xref:ROOT:jms-component.adoc#_enabling_transacted_consumption[Enabling Transacted Consumption].
+xref:others:jms-consumer.adoc#_enabling_transacted_consumption[Enabling Transacted Consumption].
 Otherwise, a producer with `transacted=true` sends in a local JMS transaction that is synchronized with the
 transaction of the route (such as a database transaction) and commits right after it. A producer without `transacted`
 sends the message at once, also when the route rolls back later.
