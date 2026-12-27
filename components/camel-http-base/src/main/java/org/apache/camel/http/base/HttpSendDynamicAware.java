@@ -131,6 +131,8 @@ public class HttpSendDynamicAware extends SendDynamicAwareSupport {
      * Parses the uri into a string array with 3 elements.
      *
      * 0 = host:port 1 = path 2 = authority
+     *
+     * The path has the form that {@link #parsePath(URI)} returns.
      */
     public String[] parseUri(DynamicAwareEntry entry) {
         String u = entry.getUri();
@@ -166,7 +168,7 @@ public class HttpSendDynamicAware extends SendDynamicAwareSupport {
             u = UnsafeUriCharactersEncoder.encode(u);
             URI parse = new URI(u);
             String host = parse.getHost();
-            String path = parse.getPath();
+            String path = parsePath(parse);
             String authority = parse.getAuthority();
 
             // we want host to include port
@@ -198,6 +200,15 @@ public class HttpSendDynamicAware extends SendDynamicAwareSupport {
 
         // no context path
         return new String[] { u, null, null };
+    }
+
+    /**
+     * Returns the path of the uri for the {@link Exchange#HTTP_PATH} header. This implementation keeps each
+     * percent-encoded character of the path, such as %2F, as it is. A component can override this method when its
+     * producer needs the decoded path.
+     */
+    protected String parsePath(URI uri) {
+        return uri.getRawPath();
     }
 
     private String parseDefaultUri(String u) {
