@@ -22,6 +22,7 @@ Prerequisites
 You must have a valid IBM Cloud account, and be signed up to use IBM Cloud Object Storage.
 More information is available at https://www.ibm.com/cloud/object-storage[IBM Cloud Object Storage].
 
+[summary="ibm-cos://bucketName URI, autoCreateBucket; tables of options and headers; apiKey, serviceInstanceId and endpointUrl are required",summary-hash=b5deb1bd]
 == URI Format
 
 ----
@@ -47,8 +48,10 @@ Required IBM COS component options
 You have to provide the `apiKey` and `serviceInstanceId` to access IBM Cloud Object Storage,
 along with the `endpointUrl` for your region.
 
+[summary="Batch consumer, the producer operations and the content length of putObject",summary-hash=e3b0c442]
 == Usage
 
+[summary="The consumer is a batch consumer: the number of messages in the batch, for example for the Aggregator",summary-hash=38342529]
 === Batch Consumer
 
 This component implements the Batch Consumer.
@@ -57,6 +60,7 @@ This allows you, for instance, to know how many messages exist in this
 batch and for instance, let the Aggregator
 aggregate this number of messages.
 
+[summary="Producer operations copyObject, createBucket, deleteBucket, deleteObject(s), getObject(Range), headBucket, listBuckets, listObjects, putObject",summary-hash=720fd556]
 === IBM COS Producer operations
 
 The IBM COS component provides the following operation on the producer side:
@@ -78,6 +82,7 @@ If you don't specify an operation explicitly, the producer will do:
 - a single file upload
 - a multipart upload if multiPartUpload option is enabled
 
+[summary="putObject uses the known body length (byte[], String, File, Path, stream cache); CamelIBMCOSContentLength only for streams of unknown length",summary-hash=206c937a]
 === Content length of putObject
 
 The putObject operation sends the content length of the object with the upload. When the length of the body is
@@ -89,6 +94,7 @@ changed the body, and the upload would fail.
 Only for a stream of unknown length is the `CamelIBMCOSContentLength` header used, so the stream does not have to be
 read to know its length. Without the header, the stream is read into a stream cache first to compute its length.
 
+[summary="Reading hello.txt from a bucket with apiKey, serviceInstanceId, endpointUrl and prefix, in Java, XML and YAML",summary-hash=35bdd414]
 == Examples
 
 For example, to read file `hello.txt` from bucket `helloBucket`, use the following snippet:
@@ -131,6 +137,7 @@ YAML::
 ----
 ====
 
+[summary="Your own client instance with cosClient=#client, for firewalls or more control, with delay and maxMessagesPerPoll; Java, XML and YAML",summary-hash=0cf7178b]
 === Advanced IBM COS Client configuration
 
 If your Camel Application is running behind a firewall or if you need to
@@ -174,6 +181,7 @@ YAML::
 ----
 ====
 
+[summary="IBM Cloud IAM authentication: apiKey, serviceInstanceId (the CRN) and endpointUrl of the region",summary-hash=779990fd]
 === IBM COS Authentication
 
 IBM Cloud Object Storage uses IBM Cloud IAM (Identity and Access Management) for authentication.
@@ -188,6 +196,7 @@ You can find your service instance ID and create API keys in the IBM Cloud conso
 For more information about IBM COS authentication, see the
 https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-iam[IBM COS IAM documentation].
 
+[summary="Public, private and direct regional endpoint URLs, such as us-south and eu-gb; several operations need a regional endpoint",summary-hash=362054c0]
 === IBM COS Endpoints
 
 IBM COS provides different endpoints for different regions and access types (public, private, direct).
@@ -202,6 +211,7 @@ https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-endpo
 
 Note that several operations requires a regional endpoint, as opposed to a cross-region endpoint.
 
+[summary="Upload, multipart upload, copyObject, deleteObject(s), listBuckets, createBucket, listObjects with prefix, getObjectRange, headBucket examples",summary-hash=69e62d77]
 === IBM COS Producer Operation examples
 
 - Single Upload: This operation will upload a file to IBM COS based on the body content
@@ -806,6 +816,7 @@ YAML::
 
 This operation will check if the bucket _mycamelbucket_ exists. The result (true/false) will be in the message body. It is also true when the bucket exists but access to it is denied.
 
+[summary="Polling a bucket with delay, maxMessagesPerPoll and deleteAfterRead=true, in Java, XML and YAML",summary-hash=21269a44]
 === IBM COS Consumer
 
 The IBM COS consumer will poll a bucket for new objects and process them.
@@ -850,6 +861,7 @@ YAML::
 
 This route will poll the _mycamelbucket_ bucket every 5 seconds, processing up to 10 objects per poll, and deleting each object after it's been successfully processed.
 
+[summary="moveAfterRead=true with destinationBucket and destinationBucketPrefix instead of deleting, in Java, XML and YAML",summary-hash=b5298d14]
 === Move After Read
 
 Instead of deleting objects after reading, you can move them to a different bucket or prefix:
@@ -895,6 +907,7 @@ YAML::
 
 This route will move processed objects from _mycamelbucket_ to _processed-bucket_, prefixing each object key with "done-".
 
+[summary="Consuming only the objects whose keys start with a prefix (prefix=inbox/), in Java, XML and YAML",summary-hash=a3c2e02a]
 === IBM COS Consumer with prefix filter
 
 You can filter which objects to consume by using a prefix:
@@ -938,10 +951,12 @@ YAML::
 
 This route will only consume objects whose keys start with "inbox/".
 
+[summary="Integration tests need IBM Cloud credentials: creating them, mapping them to test properties, running and troubleshooting",summary-hash=07e5ef1f]
 == Running Integration Tests
 
 Integration tests require valid IBM Cloud credentials. Follow these steps to set up and run the tests.
 
+[summary="Steps in the IBM Cloud Console to create a service credential with the Manager role for the tests",summary-hash=f1970dd5]
 === Creating Service Credentials
 
 1. Log in to the https://cloud.ibm.com[IBM Cloud Console]
@@ -953,6 +968,7 @@ Integration tests require valid IBM Cloud credentials. Follow these steps to set
 7. Click **Add**
 8. Expand the newly created credential to view the JSON
 
+[summary="camel.ibm.cos.apiKey, serviceInstanceId and endpointUrl from the credential JSON fields apikey and resource_instance_id; pick a regional endpoint",summary-hash=889354e3]
 === Mapping Credentials to Test Properties
 
 From the service credential JSON, extract the following values:
@@ -976,6 +992,7 @@ From the service credential JSON, extract the following values:
 
 NOTE: The `endpoints` field in the credentials JSON is a control API URL, not the actual COS endpoint. You must choose a regional endpoint from the https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-endpoints[IBM COS Endpoints documentation].
 
+[summary="mvn verify command with the camel.ibm.cos.* system properties; quote the serviceInstanceId CRN",summary-hash=b5d8683a]
 === Running the Tests
 
 [source,bash]
@@ -988,10 +1005,12 @@ mvn verify -pl components/camel-ibm/camel-ibm-cos \
 
 TIP: Use single quotes around the `serviceInstanceId` value to prevent shell interpretation of special characters in the CRN.
 
+[summary="403 Forbidden: the service credential needs the Manager role, Writer is not enough to create buckets",summary-hash=42e20a82]
 === Troubleshooting
 
 * **403 Forbidden**: Ensure your service credential has the **Manager** role. Writer role is not sufficient for bucket creation.
 
+[summary="The camel-ibm-cos Maven dependency for pom.xml",summary-hash=342c3932]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.

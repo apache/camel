@@ -5,6 +5,7 @@ that facilitates route activation, de-activation, suspension and resumption of r
 based on the xref:components::quartz-component.adoc[Quartz] simple trigger.
 
 
+[summary="Instantiate org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy; all scheduled route policies share the Quartz component scheduler",summary-hash=6f18c378]
 == How it works
 
 In order to use a `SimpleScheduledRoutePolicy` it is necessary to
@@ -15,6 +16,7 @@ NOTE: All Scheduled route policies share the scheduler created by the Quartz
 component. In this way, scheduler, jobs and triggers can be managed in a
 common and consistent way.
 
+[summary="Tables for start, stop, suspend and resume: routeStartDate, routeStartRepeatCount, routeStartRepeatInterval, routeStopGracePeriod, timeUnit",summary-hash=3db49242]
 === Configuration options
 
 In order to perform a route operation at a given time the following
@@ -86,6 +88,7 @@ Once the
 `org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy` is
 created it can be wired into the camel route as follows.
 
+[summary="Java, XML and YAML examples with routeStartDate and repeat settings and routePolicyRef; the route must not auto-start; a policy never sends messages",summary-hash=d0988a76]
 == Using the SimpleScheduledRoutePolicy
 
 The `SimpleScheduledRoutePolicy` can be used as shown:
@@ -162,6 +165,7 @@ while the route is started, its consumer (such as JMS or file) takes the message
 To run a task at a given time, use the xref:components::quartz-component.adoc[Quartz],
 xref:components::timer-component.adoc[Timer] or xref:components::scheduler-component.adoc[Scheduler] component instead.
 
+[summary="Add the camel-quartz Maven dependency, same version as Camel core",summary-hash=083de56c]
 == Dependency
 
 Maven users will need to add a `camel-quartz` dependency to their

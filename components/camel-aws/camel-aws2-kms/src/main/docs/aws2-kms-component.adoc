@@ -23,6 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon KMS. More information is available at
 https://aws.amazon.com/kms/[Amazon KMS].
 
+[summary="The aws2-kms://label URI with query options; tables of options and headers; amazonKmsClient in the registry or accessKey and secretKey required",summary-hash=304ac515]
 == URI Format
 
 ----
@@ -45,8 +46,10 @@ You have to provide the amazonKmsClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/kms/[Amazon KMS] service.
 
+[summary="Usage details: static, default and profile credentials providers, and the list of KMS producer operations",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credentials kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -66,6 +69,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="The producer operations: listKeys, createKey, disableKey, scheduleKeyDeletion, describeKey, enableKey",summary-hash=f68dbb12]
 === KMS Producer operations
 
 Camel-AWS KMS component provides the following operation on the producer side:
@@ -77,8 +81,10 @@ Camel-AWS KMS component provides the following operation on the producer side:
 - describeKey
 - enableKey
 
+[summary="Examples of the KMS producer operations, and sending an AWS SDK request POJO as the body",summary-hash=e3b0c442]
 == Examples
 
+[summary="listKeys, createKey, disableKey and enableKey routes with kmsClient and the CamelAwsKMSKeyId header, in Java, XML and YAML",summary-hash=5432989f]
 === Producer Examples
 
 - listKeys: this operation will list the available keys in KMS
@@ -247,6 +253,7 @@ YAML::
 ----
 ====
 
+[summary="pojoRequest=true sends an AWS SDK request such as ListKeysRequest from the body instead of headers and options; Java only",summary-hash=e1ba91c0]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options.
@@ -263,6 +270,7 @@ from("direct:createUser")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="The Maven dependency on camel-aws2-kms",summary-hash=dd4b2706]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

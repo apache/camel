@@ -26,6 +26,7 @@ for this component:
 </dependency>
 ----
 
+[summary="Micrometer statistics enabled automatically when the JAR is on the classpath; camel.resilience4j.micrometerEnabled true or false",summary-hash=2f584799]
 == Configuring Resilience4j Micrometer
 
 When adding `camel-resilience4j-micrometer` JAR to the classpath, then CircuitBreakers will automatically enable gathering

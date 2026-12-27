@@ -27,12 +27,14 @@ the right order and the route has to know the namespaces. With the schema:
 a file, or a `Map`). The schema is read once, when the data format starts. The module has one third-party dependency,
 https://ws.apache.org/xmlschema/[Apache XmlSchema], the library that Apache CXF uses as well.
 
+[summary="The table of options of the XSD JSON data format",summary-hash=6a8a9705]
 == XSD JSON Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="JSON is the root element content, or with includeRoot a single field; element option as namespace plus name; CamelXsdJsonElement header",summary-hash=155159e1]
 == The root element
 
 The JSON is the content of the root element: `{"orderId": "42"}` for `<getOrder><orderId>42</orderId></getOrder>`.
@@ -47,6 +49,7 @@ The `CamelXsdJsonElement` header overrides the `element` option for one message,
 SOAP service differs per operation. It may only name a global element of the schema. As a `Camel*` header, it is
 removed from messages that come in over HTTP by the header filter.
 
+[summary="XML Schema types to JSON: numbers, xs:decimal scale, booleans, arrays, attributePrefix, textName, xsi:nil, choice; ignoreUnknown, name conflicts",summary-hash=161a6a52]
 == Mapping
 
 [width="100%",cols="1,2,2",options="header"]
@@ -128,6 +131,7 @@ Two children of one type with the same local name, or an attribute and a child e
 told apart in JSON. The message names them, and for the attribute and element case the `attributePrefix` option
 solves it. When `element` is set, such a conflict fails when the data format starts.
 
+[summary="xs:any, xs:anyType, mixed content, substitution groups, abstract types and xsi:type fail; no schema validation, use Validator or camel-cxf",summary-hash=f4c35ceb]
 == Not supported
 
 The following constructs are not mapped. A schema that has them can still be used for the other elements; the
@@ -142,6 +146,7 @@ mapping fails with a message that names the construct when a message reaches one
 The data format does not validate the XML against the schema: use the xref:ROOT:validator-component.adoc[Validator]
 component or the schema validation of camel-cxf for that.
 
+[summary="Schema imports with no DOCTYPE or XInclude and the same scheme only; StAX with DTDs off; 512 nesting levels, jdk.xml.maxElementDepth, -Xss",summary-hash=8e345d4c]
 == Security
 
 The schema is configuration of the route and so is trusted. Even so, the schema, the WSDL and every document they
@@ -163,6 +168,7 @@ Two other limits can be lower:
   normally holds 512 levels, but a stack lowered with `-Xss` (such as `-Xss256k`) holds far fewer. A message nested
   deeper than the stack holds fails with an `IllegalArgumentException` that says the level the conversion reached.
 
+[summary="A document/literal getOrder WSDL, its response unmarshalled to JSON and JSON marshalled with element=getOrder; namespace prefixes",summary-hash=b85b08ef]
 == Usage
 
 The WSDL of the following examples is a document/literal service with the operation `getOrder`:
@@ -219,6 +225,7 @@ and the JSON `{"orderId": "42"}` is marshalled with `element=getOrder` to
 
 The prefix of a namespace is the one that the schema declares for it, else `ns1`, `ns2` and so on.
 
+[summary="unmarshal with xsdJson and schema classpath:orders.wsdl; Java, XML, YAML",summary-hash=076d27a8]
 === XML to JSON
 
 [tabs]
@@ -261,6 +268,7 @@ YAML::
 ----
 ====
 
+[summary="marshal with xsdJson, schema and element=getOrder; Java, XML, YAML",summary-hash=d5f7cd60]
 === JSON to XML
 
 [tabs]
@@ -304,6 +312,7 @@ YAML::
 ----
 ====
 
+[summary="YAML example: set the CamelXsdJsonElement header from a header before marshal, to pick the root element per message",summary-hash=aad8e880]
 === The element per message
 
 [source,yaml]
@@ -320,6 +329,7 @@ YAML::
               schema: classpath:orders.wsdl
 ----
 
+[summary="camel generate wsdl with --samples writes XML and JSON samples; XsdJsonSamples json() and xml() from Java, and how values are filled",summary-hash=6d03c68f]
 == Samples
 
 The Camel CLI writes a sample of each message of a WSDL, as XML and as JSON in the form of this data format, with
@@ -338,6 +348,7 @@ try (XsdJsonSamples samples = new XsdJsonSamples(camelContext, "classpath:orders
 }
 ----
 
+[summary="The camel-xsd-json Maven dependency, with the same version as Camel core",summary-hash=003b955a]
 == Dependencies
 
 Maven users need to add the following dependency:

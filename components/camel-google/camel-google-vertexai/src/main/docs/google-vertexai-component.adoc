@@ -16,6 +16,7 @@
 
 This component integrates with Google Cloud Vertex AI, supporting both Google's native models (Gemini, Imagen) and partner models (Claude, Llama, Mistral) through the rawPredict API.
 
+[summary="A GCP account with the Vertex AI API enabled, and a service account with permissions or Application Default Credentials",summary-hash=7f79e7f9]
 == Prerequisites
 
 * A Google Cloud Platform account with Vertex AI API enabled
@@ -23,6 +24,7 @@ This component integrates with Google Cloud Vertex AI, supporting both Google's 
 
 For setup instructions, see https://cloud.google.com/vertex-ai/docs[Vertex AI Documentation].
 
+[summary="google-vertexai:projectId:location:modelId URI; the GCP project, the region such as us-central1 or us-east5, and the model id",summary-hash=06c7bafc]
 == URI Format
 
 ----
@@ -33,6 +35,7 @@ google-vertexai:projectId:location:modelId[?options]
 * `location` - Region where the model is available (e.g., `us-central1`, `us-east5`)
 * `modelId` - Model identifier (e.g., `gemini-2.0-flash`, `claude-sonnet-4@20250514`)
 
+[summary="The tables of component options, endpoint options and message headers",summary-hash=dbaa1ea4]
 == Configuring Options
 
 // component-configure options: START
@@ -49,6 +52,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 // endpoint options: END
 
+[summary="serviceAccountKey pointing to a service account JSON key file, or Application Default Credentials when no key is set",summary-hash=38dfb2a0]
 == Authentication
 
 The component supports two authentication methods:
@@ -61,8 +65,10 @@ serviceAccountKey=file:/path/to/service-account.json
 
 2. *Application Default Credentials* - If no key is provided, the component uses ADC automatically.
 
+[summary="Operations for Google models (Gemini, Imagen) and for partner models (Claude, Llama, Mistral) through rawPredict",summary-hash=e3b0c442]
 == Operations
 
+[summary="generateText, generateChat, generateChatStreaming, generateCode, generateImage, generateEmbeddings and generateMultimodal operations",summary-hash=fbc841ee]
 === Google Models
 
 Use these operations with Gemini, Imagen, and other Google models:
@@ -93,6 +99,7 @@ Use these operations with Gemini, Imagen, and other Google models:
 |Generate content from multimodal inputs (text + images/video/audio)
 |===
 
+[summary="rawPredict and streamRawPredict for Claude, Llama and Mistral; publisher parameter anthropic, meta or mistralai required",summary-hash=34647b0a]
 === Partner Models
 
 Use `rawPredict` and `streamRawPredict` for Claude, Llama, and Mistral models:
@@ -110,8 +117,10 @@ Use `rawPredict` and `streamRawPredict` for Claude, Llama, and Mistral models:
 
 Partner models require the `publisher` parameter: `anthropic`, `meta`, or `mistralai`.
 
+[summary="Java, XML and YAML examples: Gemini text, chat streaming, Imagen, embeddings, multimodal input, Claude with rawPredict and streamRawPredict",summary-hash=e3b0c442]
 == Examples
 
+[summary="Java, XML and YAML routes sending a text prompt to gemini-2.0-flash and logging the answer",summary-hash=5409abf5]
 === Text Generation with Gemini
 
 [tabs]
@@ -157,6 +166,7 @@ YAML::
 ----
 ====
 
+[summary="Java, XML and YAML routes setting serviceAccountKey=file: with the path to a key JSON file",summary-hash=a153ed61]
 === Using a Service Account
 
 [tabs]
@@ -198,6 +208,7 @@ YAML::
 ----
 ====
 
+[summary="CamelGoogleVertexAISystemInstruction and CamelGoogleVertexAISafetySettings headers; SafetyRatings; ContentBlocked when the prompt is blocked",summary-hash=9c24fe52]
 === System Instruction and Safety Settings
 
 The `generateText`, `generateChat`, `generateChatStreaming`, `generateCode` and `generateMultimodal` operations send the
@@ -223,6 +234,7 @@ When the safety filters block the prompt, the response has no text: the body is 
 `CamelGoogleVertexAISafetyRatings` header. When they stop the answer, the exchange fails with an `IllegalArgumentException`
 that names the finish reason, such as `SAFETY`.
 
+[summary="Java, XML and YAML routes calling claude-sonnet-4 with operation=rawPredict and publisher=anthropic; plain prompts wrapped automatically",summary-hash=c3ced0c7]
 === Calling Claude with rawPredict
 
 [tabs]
@@ -273,6 +285,7 @@ YAML::
 
 The component automatically wraps simple text prompts in the required Anthropic format.
 
+[summary="Java, XML and YAML routes with generateChatStreaming and maxOutputTokens; accumulated text and CamelGoogleVertexAIChunkCount header",summary-hash=ada8e7a8]
 === Streaming Chat with Gemini
 
 [tabs]
@@ -321,6 +334,7 @@ YAML::
 ----
 ====
 
+[summary="Java, XML and YAML routes with generateImage on imagen-3.0 and CamelGoogleVertexAIImageNumberOfImages; body is a List of Image",summary-hash=06d89a2b]
 === Image Generation with Imagen
 
 [tabs]
@@ -377,6 +391,7 @@ YAML::
 
 The body will contain a `List<Image>` with the generated images. Each `Image` has `imageBytes()` and `mimeType()` methods.
 
+[summary="Java, XML and YAML routes with generateEmbeddings on text-embedding-005; List of float vectors, List of String body for batches",summary-hash=7a49aa48]
 === Text Embeddings
 
 [tabs]
@@ -426,6 +441,7 @@ YAML::
 
 The body will contain a `List<List<Float>>` — one embedding vector per input text. For batch embeddings, pass a `List<String>` as the body.
 
+[summary="generateMultimodal with CamelGoogleVertexAIPrompt, MediaGcsUri, MediaData and MediaMimeType headers; body as media, file consumer example",summary-hash=2b8243cd]
 === Multimodal Input (Image + Text)
 
 [tabs]
@@ -535,6 +551,7 @@ YAML::
 ----
 ====
 
+[summary="Java, XML and YAML routes calling claude-sonnet-4 with operation=streamRawPredict and publisher=anthropic",summary-hash=7b91600a]
 === Streaming Claude with streamRawPredict
 
 [tabs]
@@ -583,6 +600,7 @@ YAML::
 ----
 ====
 
+[summary="Send your own JSON request body to rawPredict; anthropic_version from CamelGoogleVertexAIAnthropicVersion or anthropicVersion; Java text block",summary-hash=2fdda841]
 === Claude with Custom Request
 
 For more control, pass a JSON body. The request can be a `String`, bytes, a stream or a file (such as a JSON file or the body of an HTTP request), which is read as text, or a `Map`, which is written as JSON.
@@ -608,8 +626,10 @@ from("direct:claude")
     .log("${body}");
 ----
 
+[summary="The Google model ids and the partner model ids with their publishers and regions",summary-hash=e3b0c442]
 == Supported Models
 
+[summary="Gemini, Imagen, Gemma and text-embedding model ids to use with the generate operations",summary-hash=d1591e40]
 === Google Models
 
 Use with `generateText`, `generateChat`, `generateChatStreaming`, `generateCode`, `generateImage`, `generateEmbeddings`, or `generateMultimodal`:
@@ -619,6 +639,7 @@ Use with `generateText`, `generateChat`, `generateChatStreaming`, `generateCode`
 * *Gemma*: `gemma-3-27b-it`, `gemma-2-27b-it`, `gemma-2-9b-it`
 * *Embeddings*: `text-embedding-005`, `text-embedding-004`
 
+[summary="anthropic, meta and mistralai model ids and regions for rawPredict and streamRawPredict; VertexAIModels lists all ids",summary-hash=ed6d55c9]
 === Partner Models
 
 Use with `rawPredict` or `streamRawPredict` and the appropriate `publisher`:
@@ -642,6 +663,7 @@ Use with `rawPredict` or `streamRawPredict` and the appropriate `publisher`:
 
 See `VertexAIModels` for all available model identifiers.
 
+[summary="Maven dependency camel-google-vertexai",summary-hash=a949aee9]
 == Dependencies
 
 Add the following dependency:

@@ -48,6 +48,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The google-calendar-stream://index URI; the tables of options and headers",summary-hash=6754da05]
 == URI Format
 
 The Google Calendar Component uses the following URI format:
@@ -63,6 +64,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Polls events into messages with CamelGoogleCalendarEventId; syncFlow=false, maxResults page size, considerLastUpdate with updatedMin; YAML example",summary-hash=5fd70265]
 == Usage
 
 The consumer polls a calendar and sends each event as a message, with its id in the `CamelGoogleCalendarEventId` header.

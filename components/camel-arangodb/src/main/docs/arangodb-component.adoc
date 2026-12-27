@@ -28,6 +28,7 @@ for this component:
 ----
 
 
+[summary="arangodb:database URI; tables of options and headers; the operation option is required, no default, else the route fails to start",summary-hash=3ca0f08f]
 == URI format
 
 ----
@@ -43,10 +44,13 @@ include::partial$component-endpoint-headers.adoc[]
 The `operation` option must be set, on the endpoint or on the component configuration: there is no default
 operation, and a route that sends to an arangodb endpoint without it fails to start.
 
+[summary="Producer examples: saving a document in a collection and running an AQL query, in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
+[summary="SAVE_DOCUMENT into a collection with a BaseDocument or a List body; AQL_QUERY with query and bind parameter headers",summary-hash=e3b0c442]
 === Producer Examples
 
+[summary="SAVE_DOCUMENT with documentCollection in Java, XML, YAML; BaseDocument body; a List body, CamelArangoDbMultiInsert, MultiDocumentEntity",summary-hash=f779890d]
 ==== Save document on a collection
 
 [tabs]
@@ -96,6 +100,7 @@ myObject.addAttribute("b", 42);
 A `Collection` body, such as a `List` of documents, saves each of them as a document, with or without the
 `CamelArangoDbMultiInsert` header, and the body after the operation is a `MultiDocumentEntity`.
 
+[summary="operation=AQL_QUERY in Java, XML, YAML; ProducerTemplate setting the AQL_QUERY and AQL_QUERY_BIND_PARAMETERS headers with bind variables",summary-hash=d27f65c7]
 ==== Query a collection
 
 [tabs]

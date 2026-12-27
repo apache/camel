@@ -27,6 +27,7 @@ The component follows the same design philosophy as xref:rest-openapi-component.
 The https://a2a-protocol.org[A2A protocol] is an open standard for communication between AI agents. It defines how agents discover each other (via agent cards), exchange messages, manage long-running tasks, stream progress updates, and deliver push notifications. The protocol supports both REST (HTTP+JSON) and JSON-RPC 2.0 bindings over HTTP.
 ====
 
+[summary="No GetExtendedAgentCard; validateAuth and securitySchemes for exposed agents; SSE-capable servers; in-memory task store; Maven dependency",summary-hash=97468b42]
 == Preview Limitations
 
 The A2A component is Preview in Camel {since}. It targets the A2A v1.0 protocol, but endpoint options, model classes, generated metadata, and the task-store SPI may still change before the component reaches stable support.
@@ -52,6 +53,7 @@ Maven users will need to add the following dependency to their `pom.xml`:
 
 Consumer routes also need an HTTP server component at runtime. For example, add `camel-platform-http-vertx` for JSON-RPC agents and REST custom-method routes (including SSE streaming), or `camel-undertow` / `camel-jetty` for REST custom-method routes. See <<Dependencies>> and <<HTTP Server Component Discovery>>.
 
+[summary="agentCardSource as remote URL (partial or full), classpath, file or plain name with params; the tables of options and headers",summary-hash=d2f84f5a]
 == URI Format
 
 ----
@@ -88,6 +90,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Links to the Consumer Guide (auth, SSE streaming, async tasks, push notifications) and the Producer Guide (streaming, multicast)",summary-hash=69500e0e]
 == Sub-Pages
 
 For more details on consumer and producer usage, see:
@@ -95,6 +98,7 @@ For more details on consumer and producer usage, see:
 * xref:others:a2a-consumer.adoc[Consumer Guide] - Exposing an A2A agent with authentication, SSE streaming, async tasks, push notifications, and capacity limiting
 * xref:others:a2a-producer.adoc[Producer Guide] - Calling remote agents with streaming, async task lifecycle, push notifications, and parallel multicast
 
+[summary="a2a: Simple functions: a2a:emit for status updates, a2a:text, a2a:data, a2a:file part extraction, a2a:card fields such as skills",summary-hash=3cedbecd]
 == Simple Language Functions
 
 The component registers custom Simple language functions under the `a2a:` namespace:
@@ -199,6 +203,7 @@ steps:
       type: String
 ----
 
+[summary="CamelA2AOperation, CamelA2ATaskId, CamelA2AContextId, CamelA2AReplyType, CamelA2AReplyTaskState, ListTasks filters; exchange properties",summary-hash=ce902084]
 == Exchange Headers
 
 [cols="2,1,3"]
@@ -312,6 +317,7 @@ steps:
 
 NOTE: `CamelA2AResponseTask` and `CamelA2AUserProfile` are exchange *properties*, not headers. Access them via `$\{exchangeProperty.CamelA2AResponseTask}` and `$\{exchangeProperty.CamelA2AUserProfile}` in Simple expressions. `CamelA2AResponseTask` contains the full `Task` object from the producer response, useful in polling workflows. `CamelA2AUserProfile` contains the authenticated user's profile map, available when `validateAuth=true`.
 
+[summary="SendMessage, SendStreamingMessage, GetTask, ListTasks, CancelTask, SubscribeToTask, push config CRUD: producer and consumer behavior",summary-hash=11fecf4b]
 == Supported Operations
 
 [cols="1,1,1,1"]
@@ -374,6 +380,7 @@ The `CamelA2AOperation` header accepts both the enum name (left column) and the 
 
 The built-in JSON-RPC consumer dispatches `SendMessage`, `SendStreamingMessage`, `GetTask`, `ListTasks`, `CancelTask`, `SubscribeToTask`, and the push notification config operations.
 
+[summary="A2ASecuritySchemeHandler SPI: bearer, apiKey, oauth2, openIdConnect handlers; overriding a handler bean; mtls with sslContextParameters",summary-hash=b63e0624]
 == Pluggable Authentication
 
 Authentication uses a strategy-per-scheme pattern via the `A2ASecuritySchemeHandler` SPI. Handlers apply producer credentials and validate consumer credentials. The producer handles mutual TLS during the HTTPS handshake.
@@ -421,6 +428,7 @@ For `mtls`, configure xref:others:a2a-producer.adoc[`sslContextParameters`] with
 A registered `mtls` handler can validate the authenticated peer on the consumer side. Configure inbound client
 authentication on the underlying HTTP server.
 
+[summary="Scheme selection order by oauthProfile, bearerToken, apiKey, else card order; consumer tries all schemes until one succeeds or 401",summary-hash=46fb9d5d]
 === Security Scheme Priority
 
 When the agent card declares multiple security schemes, selection is based on the first configuration hint that is set, in this order:
@@ -432,6 +440,7 @@ When the agent card declares multiple security schemes, selection is based on th
 
 The producer selects the first security requirement for which it can supply every credential. On the consumer, all declared schemes are tried until one succeeds (or all fail with 401).
 
+[summary="Task states SUBMITTED, WORKING, COMPLETED, FAILED, CANCELED, INPUT_REQUIRED, AUTH_REQUIRED, REJECTED; automatic transitions, emit",summary-hash=bccd5265]
 == Task State Machine
 
 A2A tasks follow this state machine:
@@ -493,6 +502,7 @@ The consumer manages transitions automatically:
 
 Routes can emit any state explicitly via `${a2a:emit(INPUT_REQUIRED, 'Please provide your address')}` or `A2AProgress.emit(exchange, TaskState.AUTH_REQUIRED, "Re-authentication needed")`.
 
+[summary="setBody is the final response for sync, streaming SSE, async polling via GetTask and push notifications; optional a2a:emit events",summary-hash=cce1b8ae]
 == Unified Body-as-Response
 
 Both streaming and async agents use the same route pattern — `setBody` is always the final response:
@@ -517,6 +527,7 @@ The consumer handles delivery regardless of mechanism:
 * *Async + polling*: stored in the task's history and status message, returned via `GetTask`
 * *Push notifications*: included in the `COMPLETED` status webhook payload
 
+[summary="Card precedence: JSON file, agentCard bean reference, URI params name, description, version; merged fields; cached at startup",summary-hash=b29e5440]
 == Agent Card Resolution
 
 Card fields are resolved with layered precedence (lowest to highest):
@@ -564,6 +575,7 @@ The resolver currently merges these card fields from file and bean cards: `name`
 
 NOTE: The card is loaded once at endpoint startup and cached. Periodic card refresh is not yet implemented.
 
+[summary="httpServerComponent, camel.rest.component, platform-http, RestConsumerFactory discovery order; tested servers, netty-http buffers SSE",summary-hash=67b2e451]
 == HTTP Server Component Discovery
 
 The consumer needs an HTTP server to register A2A endpoints. The discovery order is:
@@ -582,6 +594,7 @@ Tested behavior in this Preview release:
 * `camel-undertow` and `camel-jetty` - suitable for REST custom-method paths and real-time SSE streaming.
 * `camel-netty-http` - not suited for SSE streaming: it buffers the response until the stream ends.
 
+[summary="dataFormat PAYLOAD (text), POJO (Message, Task, lazy Iterator) or RAW (JSON, InputStream passthrough); YAML examples",summary-hash=a33421f9]
 == Data Format
 
 The `dataFormat` parameter controls what the exchange body contains, following the same convention as the xref:cxf-component.adoc[CXF component]. It applies to both consumer (inbound request) and producer (response) sides.
@@ -633,6 +646,7 @@ Example — producer in RAW mode for proxying:
             message: "Raw JSON: ${body}"
 ----
 
+[summary="InMemoryTaskStore with completedTaskTtl, maxStoredTasks, cleanupInterval, stuckTaskTtlMs; custom A2ATaskStore SPI, putIfNotTerminal",summary-hash=6f466d11]
 == Task Store
 
 The default `InMemoryTaskStore` manages task state with lazy cleanup. It is thread-safe, using concurrent maps for storage and lock-protected eviction for task-associated data such as message-id mappings, subscribers, and push configs.
@@ -677,6 +691,7 @@ public A2ATaskStore taskStore() {
 }
 ----
 
+[summary="Task, Message, SendMessageRequest, SendMessageConfiguration, StreamResponse, TextPart, DataPart, FilePart, Artifact, push config classes",summary-hash=0f0a14b1]
 == Model Classes
 
 The component uses Java model classes aligned with A2A v1.0:
@@ -733,6 +748,7 @@ The component uses Java model classes aligned with A2A v1.0:
 
 Core immutable model types such as `Task`, `Message`, `Artifact`, and `AgentCard` provide builders, for example: `Task.builder().id("t1").contextId("ctx-1").status(new TaskStatus(TaskState.WORKING)).build()`. Mutable request/configuration classes use standard getters and setters.
 
+[summary="Stable surface: options, headers, model classes, A2ATaskStore, A2AExtensionHandler, A2ASecuritySchemeHandler; sealed A2AProtocol",summary-hash=64b0ab5f]
 == Preview API and SPI Boundaries
 
 The stable user-facing surface for this Preview release is the endpoint URI/options, exchange headers, documented model classes, type converters, and these registry SPIs: `A2ATaskStore`, `A2AExtensionHandler`, and `A2ASecuritySchemeHandler`.
@@ -741,6 +757,7 @@ The protocol and operation implementation classes under `org.apache.camel.compon
 
 The JSON mapper helper returns a shared, immutable Jackson 3 `ObjectMapper`. Use `rebuild()` to derive a customized mapper: this does not change component-wide serialization behavior.
 
+[summary="Runtime transport: RestConsumerFactory servers for consumers, built-in HttpClient for producers, optional camel-oauth; Maven snippets",summary-hash=9e45d49e]
 == Dependencies
 
 The component has zero compile-time coupling to any HTTP library. Transport is discovered at runtime:
@@ -803,6 +820,7 @@ Add the HTTP server component you want as a runtime dependency. Consumer routes 
 </dependency>
 ----
 
+[summary="Links to the Camel 4.21 upgrade notes, the A2A v1.0 specification, protocol definitions and the A2A GitHub project",summary-hash=c72a9944]
 == See Also
 
 * xref:manual::camel-4x-upgrade-guide-4_21.adoc[Camel 4.21 upgrade notes for A2A]

@@ -41,6 +41,7 @@ for this component:
 </dependency>
 ----
 
+[summary="lucene:searcherName:insert and lucene:searcherName:query endpoints; the tables of options and headers",summary-hash=94468323]
 == URI format
 
 ----
@@ -54,8 +55,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The insert and query producers, and the LuceneQueryProcessor for queries without a producer",summary-hash=e3b0c442]
 == Usage
 
+[summary="insert indexes the body as field contents plus exchangeId, headers and srcDir files with path; query takes a Lucene Query in CamelLuceneQuery",summary-hash=df82dff4]
 === Lucene Producers
 
 This component supports 2 producer endpoints.
@@ -74,15 +77,18 @@ property name called `CamelLuceneQuery`. The value of the header property `Camel
 is a Lucene Query. For more details on how to create Lucene Queries,
 check out https://lucene.apache.org/core/8_4_1/queryparser/org/apache/lucene/queryparser/classic/package-summary.html#package.description[Query Parser Classic syntax]
 
+[summary="LuceneQueryProcessor runs queries against Lucene without creating a producer",summary-hash=b50d83e8]
 === Lucene Processor
 
 There is a processor called LuceneQueryProcessor available to perform
 queries against lucene without the need to create a producer.
 
+[summary="Lucene samples: building an index, binding beans in the registry, searching with a query producer or LuceneQueryProcessor",summary-hash=b7fbbcaa]
 == Examples
 
 Lucene usage samples.
 
+[summary="insert endpoint with analyzer, indexDir and srcDir bean references in Java, XML and YAML",summary-hash=08a947c1]
 === Example 1: Creating a Lucene index
 
 [tabs]
@@ -126,6 +132,7 @@ YAML::
 ----
 ====
 
+[summary="Java: binding the index directory File, the source directory and a WhitespaceAnalyzer in the CamelContext registry",summary-hash=045476df]
 === Example 2: Binding beans in the registry of the Camel Context
 
 ._Java-only: programmatic CamelContext and registry configuration_
@@ -138,6 +145,7 @@ registry.bind("load_dir", new File("src/test/resources/sources"));
 registry.bind("whitespaceAnalyzer", new WhitespaceAnalyzer());
 ----
 
+[summary="CamelLuceneQuery header with a query endpoint using analyzer, indexDir and maxHits=20, results to a bean, in Java, XML and YAML",summary-hash=2f5f7cc8]
 === Example 2: Performing searches using a Query Producer
 
 [tabs]
@@ -207,6 +215,7 @@ YAML::
 ----
 ====
 
+[summary="Java: CamelLuceneQuery header with new LuceneQueryProcessor(indexDir, analyzer, null, 20) in place of an endpoint",summary-hash=75b18b3d]
 === Example 3: Performing searches using a Query Processor
 
 ._Java-only: uses LuceneQueryProcessor_

@@ -21,6 +21,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="filter() with an xquery predicate in Java, XML and YAML; functions need a result type such as String.class to avoid HIERARCHY_REQUEST_ERR",summary-hash=54975dc2]
 == Examples
 
 [tabs]
@@ -76,8 +77,10 @@ from("direct:start")
   .recipientList().xquery("concat('mock:foo.', /person/@city)", String.class);
 ----
 
+[summary="Query variables, XML configuration with namespaces, xquery endpoints as templates, scripts from resources, learning resources",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body as contextItem; parameters exchange, in.body, out.body, in.headers and out.headers by name, exchange properties and parameters option",summary-hash=f7e5375a]
 === Variables
 
 The IN message body will be set as the `contextItem`. Besides this, these
@@ -105,6 +108,7 @@ with their own key name, for instance, if there is an exchange property with the
 key name *foo* then it is added as *foo*.
 |=======================================================================
 
+[summary="Spring XML filter with a namespace prefix in the xquery, also Java and YAML; resultType attribute when using functions",summary-hash=a4d2c10e]
 === Using XML configuration
 
 If you prefer to configure your routes in your Spring
@@ -174,6 +178,7 @@ attribute:
 ----
 
 
+[summary="Transform a message with an xquery: endpoint naming a .xquery template on the classpath; Java, XML and YAML",summary-hash=ef64ced0]
 === Using XQuery as an endpoint
 
 Sometimes an XQuery expression can be quite large; it can essentially be
@@ -223,6 +228,7 @@ YAML::
 ----
 ====
 
+[summary="Load the query with resource:scheme:location from classpath:, file: or http:, for example in setHeader with String.class",summary-hash=31bda0d6]
 === Loading script from external resource
 
 You can externalize the script and have Apache Camel load it from a resource
@@ -236,6 +242,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").xquery("resource:classpath:myxquery.txt", String.class)
 ----
 
+[summary="Links to the XQuery Primer of Mike Kay and the W3Schools XQuery Tutorial",summary-hash=5e786864]
 === Learning XQuery
 
 XQuery is a very powerful language for querying, searching, sorting and
@@ -245,6 +252,7 @@ For help learning XQuery, try these tutorials
 * Mike Kay's http://www.stylusstudio.com/xquery_primer.html[XQuery Primer]
 * The W3Schools https://www.w3schools.com/xml/xquery_intro.asp[XQuery Tutorial]
 
+[summary="Maven dependency on camel-saxon, which implements the XQuery language",summary-hash=6d5c233b]
 == Dependencies
 
 To use XQuery in your Camel routes, you need to add the dependency on

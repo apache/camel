@@ -57,7 +57,8 @@ class StdioMcpServerProcessIT {
                     .doesNotContain("hidden_tool");
 
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("say_hello", Map.of("name", "Camel")));
+                    = client.callTool(
+                            McpSchema.CallToolRequest.builder("say_hello").arguments(Map.of("name", "Camel")).build());
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(textOf(result)).isEqualTo("Hello Camel");
         } finally {
@@ -91,7 +92,7 @@ class StdioMcpServerProcessIT {
                     .doesNotContain("camel:///stdio/hidden/{id}", "camel:///stdio/other/{id}");
 
             McpSchema.ReadResourceResult fixedResult
-                    = client.readResource(new McpSchema.ReadResourceRequest("camel:///stdio/config"));
+                    = client.readResource(McpSchema.ReadResourceRequest.builder("camel:///stdio/config").build());
             assertThat(fixedResult.contents()).hasSize(1);
             assertThat(fixedResult.contents().get(0)).isInstanceOf(McpSchema.TextResourceContents.class);
             McpSchema.TextResourceContents fixedContents
@@ -100,7 +101,7 @@ class StdioMcpServerProcessIT {
             assertThat(fixedContents.text()).isEqualTo("stdio-fixed-resource");
 
             McpSchema.ReadResourceResult templateResult = client.readResource(
-                    new McpSchema.ReadResourceRequest("camel:///stdio/customers/42"));
+                    McpSchema.ReadResourceRequest.builder("camel:///stdio/customers/42").build());
             assertThat(templateResult.contents()).hasSize(1);
             assertThat(templateResult.contents().get(0)).isInstanceOf(McpSchema.TextResourceContents.class);
             McpSchema.TextResourceContents templateContents
@@ -128,7 +129,7 @@ class StdioMcpServerProcessIT {
 
             int beforeStop = notifications.get();
             McpSchema.CallToolResult stopped
-                    = client.callTool(new McpSchema.CallToolRequest("stop_customer_template", Map.of()));
+                    = client.callTool(McpSchema.CallToolRequest.builder("stop_customer_template").arguments(Map.of()).build());
             assertThat(stopped.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(textOf(stopped)).isEqualTo("stopped");
             await().atMost(10, TimeUnit.SECONDS).until(() -> notifications.get() > beforeStop);
@@ -139,7 +140,7 @@ class StdioMcpServerProcessIT {
 
             int beforeStart = notifications.get();
             McpSchema.CallToolResult started
-                    = client.callTool(new McpSchema.CallToolRequest("start_customer_template", Map.of()));
+                    = client.callTool(McpSchema.CallToolRequest.builder("start_customer_template").arguments(Map.of()).build());
             assertThat(started.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(textOf(started)).isEqualTo("started");
             await().atMost(10, TimeUnit.SECONDS).until(() -> notifications.get() > beforeStart);
@@ -162,7 +163,8 @@ class StdioMcpServerProcessIT {
             client.initialize();
 
             // harness does not expose fail_tool; add a quick inline check via missing required arg
-            McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("say_hello", Map.of()));
+            McpSchema.CallToolResult result
+                    = client.callTool(McpSchema.CallToolRequest.builder("say_hello").arguments(Map.of()).build());
             assertThat(result.isError()).isEqualTo(Boolean.TRUE);
             assertThat(textOf(result)).contains("name");
         } finally {
@@ -179,7 +181,8 @@ class StdioMcpServerProcessIT {
             client = createClient();
             client.initialize();
 
-            McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("order_costs", Map.of()));
+            McpSchema.CallToolResult result
+                    = client.callTool(McpSchema.CallToolRequest.builder("order_costs").arguments(Map.of()).build());
             assertThat(result.isError()).isEqualTo(Boolean.TRUE);
             assertThat(textOf(result)).isEqualTo("Access denied: not authorized to call tool 'order_costs'");
             assertThat(result.meta()).containsOnly(
@@ -199,7 +202,8 @@ class StdioMcpServerProcessIT {
             client.initialize();
 
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("say_hello", Map.of("name", "Camel")));
+                    = client.callTool(
+                            McpSchema.CallToolRequest.builder("say_hello").arguments(Map.of("name", "Camel")).build());
             assertThat(textOf(result)).isEqualTo("Hello Camel");
         } finally {
             if (client != null) {
@@ -215,11 +219,13 @@ class StdioMcpServerProcessIT {
             client = createClient();
             client.initialize();
 
-            McpSchema.CallToolResult printed = client.callTool(new McpSchema.CallToolRequest("print_tool", Map.of()));
+            McpSchema.CallToolResult printed
+                    = client.callTool(McpSchema.CallToolRequest.builder("print_tool").arguments(Map.of()).build());
             assertThat(textOf(printed)).isEqualTo("printed");
             // the printed line went to stderr, so the next call still works
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("say_hello", Map.of("name", "Camel")));
+                    = client.callTool(
+                            McpSchema.CallToolRequest.builder("say_hello").arguments(Map.of("name", "Camel")).build());
             assertThat(textOf(result)).isEqualTo("Hello Camel");
         } finally {
             if (client != null) {

@@ -7,6 +7,7 @@ https://gsuite.google.co.in/[G Suite].
 Google offers a great palette of different components like use of calendar, mail, sheets and 
 drive . The main reason to use Google is the G Suite features.
 
+[summary="Generated list of the components in the Google group, each with its description, linking to its own page",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:

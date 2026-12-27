@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ----
 
+[summary="thrift://host:port/service URI; the tables of options and headers",summary-hash=875f9aac]
 == URI format
 
 ----
@@ -41,6 +42,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Parameters as a List body with all types (struct, binary, list, set, map); one argument as plain body; consumer result body and TApplicationException",summary-hash=2eee1412]
 == Thrift method parameters mapping
 
 Parameters in the called procedure must be passed as a list of objects inside the message body. The primitives are converted from the objects on the fly.
@@ -77,6 +79,7 @@ The body at the end of the consumer route is the result of the method, converted
 return type, no body, or a body that does not convert to that type, fails the call: the client gets a `TApplicationException`
 instead of a null result, or `0` for a numeric result. The body is ignored for a `void` method.
 
+[summary="Synchronous producer with method=calculate and an asynchronous consumer, in Java, XML and YAML; thrift-maven-plugin for code generation",summary-hash=cfdefd48]
 == Examples
 
 Below is a simple synchronous method invoke with host and port parameters
@@ -154,6 +157,7 @@ YAML::
 
 It's possible to automate Java code generation for .thrift files using *thrift-maven-plugin*, but before start the thrift compiler binary distribution for your operating system must be present on the running host.
 
+[summary="negotiationType=SSL with sslParameters needs synchronous=true; no SASL; consumer clientAuthentication=REQUIRE and producer mTLS in Java",summary-hash=018f6d40]
 == SSL/TLS
 
 Set `negotiationType=SSL` and configure `sslParameters` to use SSL/TLS. SSL/TLS requires the synchronous communication
@@ -220,6 +224,7 @@ context.getRegistry().bind("sslParams", sslParameters);
 to("thrift://server:9090/org.example.Calculator?negotiationType=SSL&sslParameters=#sslParams&synchronous=true");
 ----
 
+[summary="IDL-declared exceptions are sent as is; others as TApplicationException INTERNAL_ERROR without message unless muteException=false",summary-hash=a09c78ae]
 == Errors sent to the client
 
 When the exchange of a consumer fails, the Thrift client receives an error. An exception that the Thrift method
@@ -228,6 +233,7 @@ Any other exception is sent as a generic `TApplicationException` of type `INTERN
 exception, as long as the `muteException` option is enabled (the default). Set `muteException=false` to send the
 message of the exception to the client.
 
+[summary="Links to the Thrift project on GitHub and the Apache Thrift Java tutorial",summary-hash=ebcf9cf8]
 == For more information, see these resources
 
 https://github.com/apache/thrift/[Thrift project GitHub]

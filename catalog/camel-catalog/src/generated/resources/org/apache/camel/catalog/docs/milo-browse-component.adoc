@@ -34,6 +34,7 @@ for this component:
 ----
 
 
+[summary="milo-browse:opc.tcp://host:port/path with a node parameter; URI construction as in Milo Client; tables of options and headers",summary-hash=18291ff2]
 == URI format
 
 The URI syntax of the endpoint is:
@@ -51,6 +52,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Shares the Milo Client base options: discovery, security policies, server certificate validation, node id construction",summary-hash=81436133]
 === Client
 
 The browse component shares the same base options like the Camel Milo Client component, e.g. concerning topics like discovery,
@@ -58,6 +60,7 @@ security policies, the validation of the server certificate, the construction of
 
 Please refer to the documentation of the Camel Milo Client component for further details.
 
+[summary="Browse the node tree to find node ids, then read them with milo-client via the CamelMiloNodeIds header; Java enrich and YAML examples",summary-hash=ba226ec5]
 === Browsing
 
 The main use of this component is to be able to determine the nodes values to be retrieved or to be written by first browsing
@@ -114,11 +117,13 @@ xref:milo-server-component.adoc[OPC UA Server] example:
             message: "Values: ${body}"
 ----
 
+[summary="Browsing a hierarchy of nodes may be required by the server, and can be a very expensive operation",summary-hash=dcd3411d]
 === Recursion
 
 Dependent to the OPC-UA server there it might be required to browse a hierarchy of nodes.
 Be aware that this is potentially a very expensive operation.
 
+[summary="The browse API stays largely compatible in Milo 1.0.5, with the same security configuration changes as the Milo Client",summary-hash=9a469905]
 === Milo 1.0.5 Migration Notes
 
 With Milo 1.0.5, the browse API remains largely compatible, but shares the same security-related

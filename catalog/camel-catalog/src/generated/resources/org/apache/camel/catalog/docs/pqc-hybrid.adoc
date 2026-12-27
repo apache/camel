@@ -9,6 +9,7 @@ Hybrid cryptography combines classical (pre-quantum) algorithms with post-quantu
 2. **Backward compatibility**: Systems can validate the classical signature even if they don't support PQC
 3. **"Harvest now, decrypt later" protection**: Prevents adversaries from storing encrypted data now to decrypt with future quantum computers
 
+[summary="hybridSign and hybridVerify: ECDSA, Ed25519, Ed448 or RSA with ML-DSA; classicalSignatureAlgorithm; v2 wire format; CamelPQCHybridSignature headers",summary-hash=fad3e1b1]
 == Hybrid Signature Operations
 
 The component supports hybrid signatures that combine a classical signature (e.g., ECDSA, Ed25519, RSA) with a PQC signature (e.g., ML-DSA).
@@ -110,6 +111,7 @@ Since Camel 4.24, hybrid signatures use wire format v2 which includes magic byte
 - `CamelPQCPqcSignature` - The PQC signature component
 - `CamelPQCHybridVerification` - Verification result (true if both pass)
 
+[summary="ECDH or X25519/X448 with ML-KEM via HKDF; hybridGenerateSecretKeyEncapsulation, classicalKEMAlgorithm, hybridKdfAlgorithm; CamelPQCHybrid headers",summary-hash=fe3669dc]
 == Hybrid KEM Operations
 
 The component supports hybrid Key Encapsulation Mechanisms that combine classical key agreement (e.g., ECDH, X25519) with PQC KEM (e.g., ML-KEM). The shared secrets from both algorithms are combined using HKDF.
@@ -223,6 +225,7 @@ Since Camel 4.24, hybrid encapsulations use wire format v2 which includes magic 
 - `CamelPQCPqcEncapsulation` - The PQC encapsulation component
 - `CamelPQCHybridSecretKey` - The combined shared secret key
 
+[summary="Tables of classical plus PQC pairs with security level and use case: ECDSA_P256 or ED25519 with ML-DSA-65, X25519 with ML-KEM-768",summary-hash=a405ffd5]
 == Recommended Algorithm Combinations
 
 Based on NIST recommendations for the transition period:
@@ -274,6 +277,7 @@ Based on NIST recommendations for the transition period:
 |Higher security requirements
 |===
 
+[summary="Both algorithms must succeed; two sets of keys; slower, larger signatures; implementation-specific wire format; HKDF combiner not bound to ciphertext",summary-hash=50a555f1]
 == Security Considerations
 
 1. **Both algorithms must succeed**: For hybrid verification, both the classical and PQC signatures must be valid. For hybrid KEM, both shared secrets are combined.
@@ -288,10 +292,12 @@ Based on NIST recommendations for the transition period:
 
 6. **KEM combiner**: The hybrid shared secret is derived by concatenating the two component secrets and running them through HKDF. Binding the combined secret to ciphertext or public-key material (as proposed in draft-irtf-cfrg-hybrid-kem) is not yet implemented and is deferred to a future release.
 
+[summary="Since Camel 4.24 the hybrid outputs carry self-describing algorithm metadata: algorithm IDs, header layout, v1 compatibility",summary-hash=64f1ffc0]
 == Wire Format v2 and Algorithm Identification
 
 Starting with Camel 4.24, the hybrid signature and hybrid KEM wire formats include self-describing algorithm metadata. This makes the binary output portable and verifiable without out-of-band knowledge of which algorithms were used.
 
+[summary="PQCAlgorithmId enum of 16-bit algorithm IDs by range; fromJcaName, fromId, getJcaName; parsed IDs are unauthenticated metadata",summary-hash=beb505f5]
 === PQCAlgorithmId
 
 The `PQCAlgorithmId` enum maps every supported algorithm -- classical signature, PQC signature, classical KEM, PQC KEM, and symmetric -- to a unique 16-bit identifier used in the wire format header.
@@ -366,6 +372,7 @@ int version              = components.version();              // 2
 // v1 components (backward-compatible) return null algorithm IDs and version 1
 ----
 
+[summary="Header with PQ magic bytes, version 0x02, format type, two algorithm IDs, payload length; types hybrid signature, hybrid KEM, KEM data encryption",summary-hash=6f418683]
 === Wire Format v2 Layout
 
 Both output types (hybrid signature and hybrid KEM) share the same 8-byte header:
@@ -403,6 +410,7 @@ Both output types (hybrid signature and hybrid KEM) share the same 8-byte header
 |Symmetric algorithm
 |===
 
+[summary="sign, encapsulate and combine methods write v2; parse, verify and extract detect the 0x50 0x51 magic bytes and fall back to v1",summary-hash=da9ba0d0]
 === Backward Compatibility
 
 Wire format v2 is fully backward-compatible with v1:

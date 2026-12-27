@@ -6,6 +6,7 @@ to help you understand, troubleshoot, and secure your integrations.
 The commands work with local models (Ollama) or hosted APIs (Anthropic, OpenAI, Gemini, and others).
 The CLI auto-detects the LLM provider, see xref:camel-jbang-ai-providers.adoc[AI Providers and Local Models].
 
+[summary="camel ask questions a live process, or opens an interactive ask> chat; history bounds: 18,000 char tool results, last 20 questions",summary-hash=2e43d7c9]
 == Ask — chat with a running integration
 
 The `camel ask` command is an AI agent that can inspect and interact with a live Camel process.
@@ -34,6 +35,7 @@ result is cut at 18,000 characters, once a question is answered the tool results
 one are shrunk to their start, and the chat keeps the last 20 questions. A question that fails (the model cannot be
 reached, or gives no answer within `--max-iterations`) leaves no trace in the history, so you can ask again.
 
+[summary="Tools for routes, health, tracing, route control, catalog, files; --show-tools; answer on stdout, exit 1; Check: lines on invalid code",summary-hash=b3b8d241]
 === What the AI can do
 
 The agent has access to tools that let it:
@@ -76,6 +78,7 @@ Check: code block 1, line 4: `deleteAfterRead` is not an option of the `file` co
 
 In a chat, the model is told of them with your next question, so its next answer does not repeat them.
 
+[summary="File writes (diff), unknown endpoints, non-SELECT SQL, Groovy, stopping routes, changing camel commands ask first; --yes; 60 second limit",summary-hash=12304b63]
 === What asks first
 
 Most tools only read, and run without asking. A call that changes the project,
@@ -103,6 +106,7 @@ and stops after 60 seconds. A command that runs until it is stopped is not run,
 and the model is told the form that returns: `camel run` without `--background`,
 `--watch` without `--duration`, `camel log` that follows, or `camel shell`.
 
+[summary="Local models get the core tool set, hosted the full set: --tools=core, full or auto; Ollama picks qwen3.6; warning under 8B parameters",summary-hash=484e0fa4]
 === Local and hosted models
 
 A local model gets a core set of tools: the project's files, the catalog, the
@@ -117,6 +121,7 @@ as `qwen3.6`. `camel ask` notes when the model is small (under 8 billion
 parameters): the answers of such a model about a running integration are often
 wrong.
 
+[summary="--name by name or pid when several Camel processes run; auto-detected when only one; catalog and file tools need no process",summary-hash=ee034b0f]
 === Connecting to a specific process
 
 When multiple Camel processes are running, specify which one to inspect:
@@ -131,6 +136,7 @@ Without `--name`, the CLI auto-detects when exactly one Camel process is running
 
 NOTE: The catalog, example, file, and CLI tools work even without a running Camel process.
 
+[summary="camel explain reads route files and explains them step by step; --format=markdown, --verbose, --catalog-context",summary-hash=7f3efa2f]
 == Explain — understand a route
 
 The `camel explain` command reads route files from disk and uses an LLM to explain
@@ -153,6 +159,7 @@ camel explain hello.yaml --verbose --catalog-context
 
 TIP: Use `--format=markdown` for structured output with headers, lists, and code blocks.
 
+[summary="camel overview from sources: entry points, routes, flows, error handling, message bodies, external systems, findings, architecture; --format=json",summary-hash=2bb4aee5]
 == Project overview
 
 Where `camel explain` explains one route, `camel overview` gives a high-level view of all the integrations in
@@ -203,6 +210,7 @@ a helper method, cannot be read; the overview says which Java routes have such p
 incomplete.
 Endpoint URIs are shown without their query, as a query may carry credentials.
 
+[summary="camel overview --ai writes camel-summary.md: overview, capabilities, route labels and notes; --save, --apply-descriptions; camel_project_overview",summary-hash=c2319680]
 === AI-assisted summary
 
 A diagram of many routes quickly becomes spaghetti, especially when the routes have no `description`.
@@ -250,6 +258,7 @@ The same overview is available to AI agents through the `camel_project_overview`
 and in the xref:camel-jbang-tui.adoc[Camel TUI] with the `/overview` command of the AI panel. The TUI draws
 the architecture in the Diagram tab: its top level, Architecture.
 
+[summary="camel harden finds security concerns in route files by severity (Critical to Low); --catalog-context; Ollama and OpenAI-compatible only",summary-hash=0e81c8d5]
 == Harden — security analysis
 
 The `camel harden` command analyzes route files for security concerns and suggests hardening measures.
@@ -273,6 +282,7 @@ camel harden my-routes.yaml --catalog-context
 
 NOTE: `camel harden` currently supports Ollama and OpenAI-compatible APIs only (no Anthropic).
 
+[summary="Table of options per command: --timeout, --temperature, --system-prompt, --stream, --format, --max-iterations, --tools, --show-stats, --yes",summary-hash=3f68f5e0]
 == Options of the AI commands
 
 The commands share the provider options `--url`, `--api-type`, `--api-key` and `--model` (see
@@ -301,6 +311,7 @@ All options are listed in the command reference: xref:jbang-commands/camel-jbang
 xref:jbang-commands/camel-jbang-explain.adoc[camel explain], xref:jbang-commands/camel-jbang-harden.adoc[camel harden]
 and xref:jbang-commands/camel-jbang-overview.adoc[camel overview].
 
+[summary="camel get genai shows model calls, tokens and agent runs from the genai dev console; camel.aiObservability.level basic, detailed, full",summary-hash=6d7daef5]
 == GenAI calls of a running integration
 
 The commands above use an LLM themselves. An integration that calls an LLM, with components such as `openai` or
@@ -321,6 +332,7 @@ It reads the `genai` dev console of xref:next@components:others:ai-observability
 show. Without the console, `camel get genai` says what to set. See
 xref:jbang-commands/camel-jbang-get-genai.adoc[camel get genai] for the options.
 
+[summary="Provider detected from ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY or local Ollama, or set with --url, --api-type, --model, --api-key",summary-hash=742ecbc5]
 == Choosing an LLM provider
 
 The commands detect the provider from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`,
@@ -329,6 +341,7 @@ a local Ollama, and others), or take it from `--url`, `--api-type` (`ollama`, `o
 See xref:camel-jbang-ai-providers.adoc[AI Providers and Local Models] for the detection order and for
 running a model on your own machine with Ollama or an OpenAI-compatible server.
 
+[summary="Links: Camel CLI MCP Server, Camel TUI Ways to Use AI, Exposing Routes to AI Agents",summary-hash=d4941789]
 == See also
 
 * xref:camel-jbang-mcp.adoc[Camel CLI MCP Server] -- the Camel tools for your own AI coding assistant

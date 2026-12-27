@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="The asterisk URI names the endpoint; the tables of component options, endpoint options and headers",summary-hash=ce80dae8]
 == URI format
 
 ----
@@ -41,6 +42,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="QUEUE_STATUS, SIP_PEERS and EXTENSION_STATE actions; ResponseEvents body with getEvents, split on the events; ManagerResponse, ManagerError",summary-hash=1a79b4d5]
 == Action
 
 Supported actions are:
@@ -58,6 +60,7 @@ and `getEvents()` the events of the list, such as `QueueParamsEvent` and `QueueM
 EXTENSION_STATE sets the `ManagerResponse` (an `ExtensionStateResponse`) as the message body.
 When Asterisk answers with an error, the response is a `ManagerError`.
 
+[summary="ssl=true and port 5039 for AMI over TLS; manager.conf tlsenable and tlsbindaddr; JVM trust store, no SSLContextParameters or host name check",summary-hash=b28e31eb]
 == TLS
 
 By default the consumer and the producer connect to the Asterisk Manager Interface (AMI) over plain TCP, so the
@@ -80,8 +83,10 @@ the JVM trusts, add it to a trust store and point the JVM to it with the `javax.
 `javax.net.ssl.trustStorePassword` system properties. A custom `SSLContextParameters` is not supported, and the host
 name of the server is not checked against the certificate: asterisk-java offers neither.
 
+[summary="Producer and consumer route examples in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
+[summary="Producer sending action=EXTENSION_STATE with hostname, username and password; Java, XML and YAML",summary-hash=c3a411aa]
 === Producer Example
 
 [tabs]
@@ -122,6 +127,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer receiving Asterisk events and logging them, with hostname, username and password; Java, XML and YAML",summary-hash=ccd0b983]
 === Consumer Example
 
 [tabs]

@@ -34,6 +34,7 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 [[GoogleFirestore-AuthenticationConfiguration]]
 
+[summary="GCP service account credentials: the serviceAccountKey and projectId endpoint options, or the GOOGLE_APPLICATION_CREDENTIALS environment variable",summary-hash=18f6e9e6]
 == Authentication Configuration
 
 Google Firestore component authentication is targeted for use with GCP Service Accounts.
@@ -58,6 +59,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
+[summary="The google-firestore URI names the collection; getDocumentById example with CamelGoogleFirestoreDocumentId in Java, XML and YAML; options tables",summary-hash=6b2a4c7b]
 == URI Format
 
 ----
@@ -124,8 +126,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Usage: producer operations, accepted input formats, the polling and real-time consumer, a custom Firestore client",summary-hash=e3b0c442]
 == Usage
 
+[summary="The operations setDocument (default), createDocument, getDocumentById, updateDocument, deleteDocument, queryCollection, listDocuments, listCollections",summary-hash=8576409f]
 === Google Firestore Producer Operations
 
 Google Firestore component provides the following operations on the producer side:
@@ -141,6 +145,7 @@ Google Firestore component provides the following operations on the producer sid
 
 If you don't specify an operation explicitly, the producer will perform a `setDocument` operation.
 
+[summary="Body for setDocument, createDocument and updateDocument: a Map, a JSON object string or a convertible object; JSON example in Java, XML, YAML",summary-hash=b77ebc55]
 === Supported Input Formats
 
 For operations that require document data (`setDocument`, `createDocument`, `updateDocument`), the component accepts the following input formats:
@@ -199,6 +204,7 @@ YAML::
 ----
 ====
 
+[summary="Polling or realtimeUpdates=true listeners; maxPendingChanges bounds the change buffer; 30 second first snapshot wait, listener errors and restart",summary-hash=ce356885]
 === Google Firestore Consumer
 
 The consumer can poll documents from a collection or listen for real-time updates.
@@ -261,6 +267,7 @@ error. Firestore does not call a listener again after an error, so an error that
 handler of the consumer (or to the routing error handler with `bridgeErrorHandler=true`), and the route must be
 restarted to listen again.
 
+[summary="Use your own Firestore client instance with firestoreClient=#myFirestoreClient; example in Java, XML and YAML",summary-hash=c9ee92f0]
 === Advanced Component Configuration
 
 If you need more control over the `Firestore` client instance configuration, you can create your own instance and refer to it in your Camel google-firestore component configuration:
@@ -300,8 +307,10 @@ YAML::
 ----
 ====
 
+[summary="Examples of each producer operation: create, set, merge, get, update, delete, list documents, query and list collections",summary-hash=e3b0c442]
 == Producer Operation Examples
 
+[summary="createDocument with a JSON body, logging the CamelGoogleFirestoreResponseDocumentId header; Java, XML and YAML",summary-hash=3dea563e]
 === Create Document with Auto-Generated ID
 
 This operation creates a new document with an auto-generated unique ID:
@@ -351,6 +360,7 @@ YAML::
 ----
 ====
 
+[summary="setDocument to create or overwrite a document with the CamelGoogleFirestoreDocumentId header; Java, XML and YAML",summary-hash=290e21c3]
 === Set Document with Specific ID
 
 This operation creates or overwrites a document with a specific ID:
@@ -407,6 +417,7 @@ YAML::
 ----
 ====
 
+[summary="setDocument with the CamelGoogleFirestoreMerge header to merge fields into an existing document; Java, XML and YAML",summary-hash=91f422f0]
 === Set Document with Merge
 
 To merge data with an existing document instead of overwriting:
@@ -470,6 +481,7 @@ YAML::
 ----
 ====
 
+[summary="getDocumentById with CamelGoogleFirestoreDocumentId; the body is a Map of the document, or null if missing; Java, XML and YAML",summary-hash=38922400]
 === Get Document by ID
 
 This operation retrieves a document by its ID:
@@ -522,6 +534,7 @@ YAML::
 
 The response body will contain a `Map<String, Object>` with the document data, or `null` if the document doesn't exist.
 
+[summary="updateDocument changes specific fields without overwriting the document; Java, XML and YAML",summary-hash=d7de78a1]
 === Update Document
 
 This operation updates specific fields without overwriting the entire document:
@@ -578,6 +591,7 @@ YAML::
 ----
 ====
 
+[summary="deleteDocument with the CamelGoogleFirestoreDocumentId header; Java, XML and YAML",summary-hash=732173d5]
 === Delete Document
 
 This operation deletes a document:
@@ -628,6 +642,7 @@ YAML::
 ----
 ====
 
+[summary="listDocuments returns a List of Maps, each with _id and _path fields; Java, XML and YAML",summary-hash=e0ae45e2]
 === List Documents
 
 This operation lists all documents in a collection:
@@ -673,6 +688,7 @@ YAML::
 The response body will contain a `List<Map<String, Object>>` with each document's data.
 Each document includes `_id` and `_path` fields with the document ID and path.
 
+[summary="queryCollection with the QueryField, QueryOperator, QueryValue, QueryLimit and QueryOrderBy headers; the operators ==, in, array-contains and more",summary-hash=fcfc74d0]
 === Query Collection
 
 This operation queries documents with filters:
@@ -764,6 +780,7 @@ Supported query operators:
 - `array-contains-any` - Array contains any value in list
 - `not-in` - Value not in list
 
+[summary="listCollections for the database, or the subcollections of a document with CamelGoogleFirestoreDocumentId; Java, XML and YAML",summary-hash=cab08feb]
 === List Collections
 
 This operation lists all collections in the database:
@@ -854,8 +871,10 @@ YAML::
 ----
 ====
 
+[summary="Consumer examples: polling documents with delay, and real-time updates with change types",summary-hash=e3b0c442]
 == Consumer Examples
 
+[summary="Poll all documents of a collection every 30 seconds with delay=30000, logging the document ID header and data; Java, XML and YAML",summary-hash=3d098f5f]
 === Poll Documents
 
 Poll all documents from a collection every 30 seconds:
@@ -901,6 +920,7 @@ YAML::
 ----
 ====
 
+[summary="realtimeUpdates=true with the CamelGoogleFirestoreChangeType header: ADDED, MODIFIED or REMOVED; Java, XML and YAML",summary-hash=bc8fd3c3]
 === Real-time Updates
 
 Listen for document changes in real-time:
@@ -951,8 +971,10 @@ YAML::
 
 The `CamelGoogleFirestoreChangeType` header indicates the type of change: `ADDED`, `MODIFIED`, or `REMOVED`.
 
+[summary="Input body formats, Java to Firestore type mapping, output body per operation, invalid input errors",summary-hash=e3b0c442]
 == Data Types
 
+[summary="Table of body formats for write operations: Map, JSON string, POJO converted to Map",summary-hash=97266d3e]
 === Input Data Formats
 
 For write operations (`setDocument`, `createDocument`, `updateDocument`), the component accepts the following input formats in the message body:
@@ -965,6 +987,7 @@ For write operations (`setDocument`, `createDocument`, `updateDocument`), the co
 | POJO | Any object convertible to Map via Camel's type converter | Custom Java beans
 |===
 
+[summary="A JSON string body is parsed; Java examples with a simple string and a multi-line text block with nested objects and arrays",summary-hash=2356e0a8]
 ==== JSON String Input
 
 You can send a JSON string directly as the message body. The component will automatically parse it:
@@ -1000,6 +1023,7 @@ from("direct:start")
     .to("google-firestore://users?operation=createDocument");
 ----
 
+[summary="Import JSON files from a file endpoint with setDocument, using ${file:name.noext} as the document ID; Java, XML and YAML",summary-hash=9feaafab]
 ==== Reading JSON from Files
 
 [tabs]
@@ -1051,6 +1075,7 @@ YAML::
 ----
 ====
 
+[summary="A rest:post endpoint calls createDocument and returns the new document ID from the response header; Java, XML and YAML",summary-hash=4cc1924f]
 ==== REST API Integration
 
 [tabs]
@@ -1094,6 +1119,7 @@ YAML::
 ----
 ====
 
+[summary="Table of Java types mapped to Firestore types: String, Integer, Double, Boolean, Timestamp, Array, Map, Bytes, GeoPoint, Reference",summary-hash=0d809f79]
 === Supported Firestore Data Types
 
 The following Java types are automatically converted to Firestore data types:
@@ -1115,8 +1141,10 @@ The following Java types are automatically converted to Firestore data types:
 | `com.google.cloud.firestore.DocumentReference` | Reference | Reference to another document
 |===
 
+[summary="The response body per operation: single document, list and query, delete, list collections",summary-hash=e3b0c442]
 === Output Data Formats
 
+[summary="getDocumentById returns a Map of the document data, or null when the document does not exist",summary-hash=e3fe626a]
 ==== Single Document Operations
 
 For `getDocumentById`, the response body is:
@@ -1124,6 +1152,7 @@ For `getDocumentById`, the response body is:
 * `Map<String, Object>` - Document data if found
 * `null` - If document does not exist
 
+[summary="listDocuments and queryCollection return a List of Maps, each with _id and _path metadata fields",summary-hash=1b320e89]
 ==== List/Query Operations
 
 For `listDocuments` and `queryCollection`, the response body is:
@@ -1135,18 +1164,21 @@ Each document Map includes additional metadata fields:
 * `_id` - The document ID
 * `_path` - The full document path (e.g., `users/user123`)
 
+[summary="deleteDocument returns Boolean true always, as Firestore delete is idempotent",summary-hash=84501482]
 ==== Delete Operation
 
 For `deleteDocument`, the response body is:
 
 * `Boolean` - Always `true` (Firestore delete is idempotent)
 
+[summary="listCollections returns a List of collection ID strings",summary-hash=21c3789b]
 ==== List Collections Operation
 
 For `listCollections`, the response body is:
 
 * `List<String>` - List of collection IDs
 
+[summary="A body that cannot be converted to a Map, such as invalid JSON, throws InvalidPayloadException",summary-hash=278953b3]
 === Error Handling
 
 If the input body cannot be converted to a Map (e.g., invalid JSON), an `InvalidPayloadException` is thrown:
@@ -1157,10 +1189,12 @@ org.apache.camel.InvalidPayloadException: No body available of type: java.util.M
   ...Caused by: Unexpected character ('x' (code 120)): was expecting...
 ----
 
+[summary="Tables of the producer input headers and the consumer and response output headers",summary-hash=b37453a4]
 == Message Headers
 
 The component uses the following headers:
 
+[summary="CamelGoogleFirestoreOperation, CollectionName, DocumentId, the Query headers, QueryOrderDirection, Merge and MergeFields with nested dotted names",summary-hash=989f4352]
 === Producer Headers (Input)
 
 [width="100%",cols="25%,10%,65%",options="header"]
@@ -1179,6 +1213,7 @@ The component uses the following headers:
 | `CamelGoogleFirestoreMergeFields` | `List<String>` | Specific fields to merge; a dotted name such as `address.city` is a nested field
 |===
 
+[summary="CamelGoogleFirestoreResponseDocumentId, DocumentPath, CreateTime, UpdateTime, ReadTime, and ChangeType for real-time updates",summary-hash=1526381d]
 === Consumer/Response Headers (Output)
 
 [width="100%",cols="25%,10%,65%",options="header"]

@@ -33,6 +33,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="influxdb2://connectionBean URI, an InfluxDB client in the registry, producer only; the tables of options and headers",summary-hash=9f2b35ab]
 == URI format
 
 -------------------------------
@@ -47,6 +48,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer route writing a point with org=myOrg and bucket=myBucket; Java, XML and YAML",summary-hash=1fa72529]
 == Example
 
 Below is an example route that stores a point into the db (taking the db name from the URI) specific key:
@@ -87,6 +89,7 @@ YAML::
 ----
 ====
 
+[summary="WriteApiBlocking; rejected writes fail with CamelInfluxDb2Exception; Points, Measurements or Records bodies for one request; fieldless points fail",summary-hash=f52ada97]
 == Writes are synchronous
 
 The producer writes with the synchronous write API of the InfluxDB client (`WriteApiBlocking`): the exchange
@@ -103,6 +106,7 @@ at all, or only fields whose value is `null`, NaN or infinite) instead of writin
 from a `Map` or one of the points of a `Points` body, fails the exchange with a `CamelInfluxDb2Exception`, and nothing
 is written.
 
+[summary="autoCreateOrg and autoCreateBucket (default true) look up or create them at start; both false skip InfluxDB at startup, missing ones fail the write",summary-hash=cab99e69]
 == Organization and bucket at startup
 
 When `autoCreateOrg` is `true` (the default), the endpoint looks the organization up when it starts and creates it when

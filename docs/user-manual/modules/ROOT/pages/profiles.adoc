@@ -11,6 +11,7 @@ Use a profile to:
 * keep the settings of each environment in their own `application-\{profile}.properties` file
 * make Camel stricter in production, where an insecure configuration stops the startup instead of logging a warning
 
+[summary="camel.main.profile dev, test or prod via properties, -Dcamel.main.profile, CAMEL_MAIN_PROFILE, withProfile, camel run --profile; defaults per runtime",summary-hash=34e86db9]
 == Choosing a profile
 
 The profile is the `camel.main.profile` option. Its values are `dev`, `test` and `prod`.
@@ -51,6 +52,7 @@ INFO  ProfileConfigurer : The application is starting with profile: dev
 The `prod` profile is logged as `production`. The developer console, `camel get` and the `/observe/info` endpoint
 show the profile too.
 
+[summary="application-prod.properties and the like override application.properties keys; classpath lookup, current dir in the CLI; Spring and Quarkus profiles",summary-hash=faeb8b98]
 == Profile properties files
 
 Camel Main (and so the Camel CLI) loads `application-\{profile}.properties` next to `application.properties`, for
@@ -80,6 +82,7 @@ NOTE: With Camel Spring Boot and Camel Quarkus, use the profiles of the runtime 
 environment (Spring profiles, and the `%dev`, `%test` and `%prod` prefixes of Quarkus). They are separate from
 `camel.main.profile`.
 
+[summary="Table of defaults per profile: dev console, tracer standby, message history, JMX Extended, shutdownTimeout, security policy fail in prod; test: none",summary-hash=f52884f1]
 == What each profile changes
 
 The table lists what the profile changes in Camel Main and the Camel CLI. An empty cell means the default of the
@@ -214,6 +217,7 @@ option (the "No profile" column).
 The `test` profile has no defaults of its own: it loads `application-test.properties` and sets the profile name,
 and otherwise behaves as no profile.
 
+[summary="Tracers on standby, log EIP named by source file and line, rest-openapi mock data for missing operations, in-memory otel spans; your own settings win",summary-hash=ef56a2aa]
 === The dev profile
 
 The `dev` profile turns on the features that help while you build and debug routes. They cost a little memory and
@@ -236,6 +240,7 @@ A default of the `dev` profile only applies when you did not set the option your
 profile. The one exception is the tracer: the `dev` profile always puts it on standby (`camel.main.tracingStandby`)
 when tracing is not on.
 
+[summary="Security policy fail stops insecure config at startup; HTTP servers refuse authenticationEnabled without basic or JWT; CLI WebSocket and chaos refused",summary-hash=4d2a34ed]
 === The prod profile
 
 The `prod` profile does not turn anything on. It makes Camel stricter:
@@ -254,6 +259,7 @@ TIP: The `prod` profile only checks the configuration. It does not turn off a de
 yourself: with `camel.security.insecureDevPolicy=allow`, `camel.main.devConsoleEnabled=true` still enables the
 developer console in production.
 
+[summary="camel.main.profile sets the same Camel defaults on Spring Boot; Quarkus dev mode sets the dev profile; HTTP server and config files follow the runtime",summary-hash=f21b8360]
 == Spring Boot and Quarkus
 
 With Camel Spring Boot, `camel.main.profile` sets the same `camel.main.*` defaults of the `dev` profile (developer
@@ -266,6 +272,7 @@ The rest of the runtime, such as the HTTP server, the health endpoints and the c
 Spring Boot and Quarkus, and follows their own profiles. The rows of the table about the Camel Main HTTP servers and
 the Camel CLI connector do not apply there.
 
+[summary="Links to Camel Main options, Security Policy Enforcement, Startup Diagnostics, Backlog Tracer and Error Registry",summary-hash=bb40c975]
 == See also
 
 * xref:components:others:main.adoc[Camel Main] lists all the `camel.main.*` options and their defaults.

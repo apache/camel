@@ -37,6 +37,7 @@ this feature _Dev Services_ to align with Spring Boot and Quarkus terminology: t
 | Stops a service.
 |===
 
+[summary="camel infra list output: ALIAS, IMPLEMENTATION flavors such as Redpanda for Kafka, the UI column, description and service data",summary-hash=500070ac]
 == Listing available services
 
 [source,text]
@@ -59,6 +60,7 @@ $ camel infra list
 A service with an `IMPLEMENTATION` has more than one flavor, such as Redpanda for Kafka. A service marked in the `UI`
 column comes with a web UI (see <<_web_uis,Web UIs>>).
 
+[summary="camel infra run with an implementation; connection details JSON named as component options; usual host ports, --port, --property, --no-ui, --json",summary-hash=e2cf7b29]
 == Running a service
 
 [source,bash]
@@ -130,6 +132,7 @@ The other options of `camel infra run`:
 | Prints only the connection details, as JSON.
 |===
 
+[summary="--background waits up to 60 seconds and prints connection details; exit code 124 when still starting; --background-wait=5m or false; pid-run.log",summary-hash=8454761a]
 === Running in the background
 
 Use `--background` to run the service detached from the terminal. The command waits until the service has started
@@ -152,6 +155,7 @@ starting after the wait, such as when it pulls its container image the first tim
 exits with `124`. Set how long with `--background-wait`, such as `--background-wait=5m`, or do not wait with
 `--background-wait=false`. The output of the service is in `~/.camel/<pid>-run.log` until `camel infra stop` stops it.
 
+[summary="--property key=value for service settings: ollama.model, ollama.embedding.model, GPU, container.properties; artemis.ports=mqtt,amqp; port in use",summary-hash=4d8601c7]
 == Configuring a service
 
 A service reads its own settings from system properties, so `--property` passes them through. The
@@ -189,6 +193,7 @@ Starting service artemis (PID: 45390)
 ERROR: Cannot start artemis: port 1883 is in use by mosquitto (PID 45211), stop it first with: camel infra stop mosquitto
 ----
 
+[summary="Services with a web UI or companion UI container such as Kafka UI; uiUrl in the connection details; leave it out with --no-ui",summary-hash=cbbaa119]
 === Web UIs
 
 Some services come with a web UI, marked in the `UI` column of `camel infra list`: a management console of their own,
@@ -203,6 +208,7 @@ A companion UI is one more container to pull and run. Leave it out with `--no-ui
 camel infra run kafka --no-ui
 ----
 
+[summary="camel infra stop by name, or by PID when several instances run; --kill sends SIGKILL",summary-hash=78591ba1]
 == Stopping a service
 
 Stop a service by its name, or by its PID when more than one instance of it runs:
@@ -214,6 +220,7 @@ camel infra stop arangodb
 
 `--kill` kills the process (`SIGKILL`) instead of stopping it gracefully.
 
+[summary="camel infra restart stops and starts a service again, to apply configuration or get a clean state; --background",summary-hash=e83fd8bc]
 == Restarting a service
 
 Stops a running service and starts it again. This is handy after changing configuration or to
@@ -231,6 +238,7 @@ Use `--background` to restart the service detached from the terminal:
 camel infra restart kafka --background
 ----
 
+[summary="camel infra ps: one row per instance with PID, CONTAINER for docker exec and logs, containerName and containerId; filter by name, --json",summary-hash=dfa73190]
 == Listing running services
 
 [source,bash]
@@ -266,6 +274,7 @@ camel infra ps ftp --json
 
 Services whose process is no longer running are not listed, and their leftover files are removed.
 
+[summary="camel infra get prints the connection details of one or all running services; --json with pid, alias and serviceData",summary-hash=3c5ae961]
 == Getting service details
 
 `camel infra get` prints the connection details of a running service, or of all of them without a name:
@@ -279,6 +288,7 @@ Service ftp (PID: 92417)
 
 Add `--json` for one JSON document with the `pid`, the `alias` and the `serviceData` of each service.
 
+[summary="camel infra log tails all or one service, alias-pid prefixes for several instances, --lines (50 default), --duration=30s for scripts",summary-hash=f901980f]
 == Viewing service logs
 
 Tail logs from all running services:
@@ -302,6 +312,7 @@ are prefixed with `<alias>-<pid>` instead of `<alias>` so they can be told apart
 the log until you press Enter; in a script, use `--duration=30s` to follow it for a while (see
 xref:camel-jbang-exit-codes.adoc#_without_a_terminal[Without a terminal]).
 
+[summary="Links: camel cmd send --infra to send to a service, and camel infra run jaeger or observability for OpenTelemetry traces",summary-hash=31cb6d4b]
 == See Also
 
 * xref:camel-jbang-devtools.adoc#_sending_to_infrastructure_services[Sending messages to infrastructure services]:

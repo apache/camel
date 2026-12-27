@@ -30,6 +30,7 @@ for this component:
 </dependency>
 ----
 
+[summary="Deprecated Main command line tool: -c encrypt or decrypt, -p password, -i input, -a algorithm; running it with JBang; ENC() values in properties files",summary-hash=35ba2273]
 == Tooling
 
 [WARNING]
@@ -103,6 +104,7 @@ The idea is to then use the encrypted values in your xref:ROOT:properties-compon
 my.secret = ENC(qaEEacuW7BUti8LcMgyjKw==)
 ----
 
+[summary="password with sysenv: or sys: prefix, CAMEL_ENCRYPTION_PASSWORD env variable, camel.security.jasypt.password, JasyptPropertiesParser.setPassword",summary-hash=1462d4fe]
 == Protecting the master password
 
 The _master_ password used by Jasypt must be provided,
@@ -147,6 +149,7 @@ Or if configuring `JasyptPropertiesParser` manually, you can set the password li
 jasyptPropertiesParser.setPassword("sysenv:CAMEL_ENCRYPTION_PASSWORD");
 ----
 
+[summary="camel.security.jasypt options table (algorithm, earlyDecryptionEnabled); Main, CLI and Spring Boot defaults; env variables, prod security policy",summary-hash=eff6337f]
 == Configuring with properties
 
 With Camel Main, the Camel CLI and Spring Boot, Camel Jasypt is configured with the `camel.security.jasypt` options
@@ -208,6 +211,7 @@ adds the dependency to the exported project.
 When the properties component already has a properties parser of its own (such as one set in Java), it is kept, and the
 `camel.security.jasypt` options are not used.
 
+[summary="JasyptPropertiesParser on the PropertiesComponent in Java, custom algorithms; Spring XML bean, propertyPlaceholder propertiesParserRef; ENC() values",summary-hash=fee41194]
 == Example configuration
 
 [tabs]

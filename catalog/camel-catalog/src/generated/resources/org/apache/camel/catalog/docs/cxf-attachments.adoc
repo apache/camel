@@ -3,8 +3,10 @@
 
 xref:ROOT:cxf-component.adoc[Back to CXF Component]
 
+[summary="Attachments and MTOM per data format: POJO mode and PAYLOAD mode",summary-hash=e3b0c442]
 == Attachment Support
 
+[summary="MTOM is supported when enabled; attachments are unmarshalled into the POJO parameter list in the body, not read with AttachmentMessage",summary-hash=a479c120]
 == POJO Mode
 
 Message Transmission Optimization Mechanism (MTOM) is supported if enabled - check
@@ -19,6 +21,7 @@ possible to retrieve attachments by Camel Message API
 DataHandler handler = Exchange.getIn(AttachmentMessage.class).getAttachment("id");
 ----
 
+[summary="SwA by default, MTOM with mtomEnabled=true; Java examples sending and consuming MTOM attachments with CxfPayload and AttachmentMessage",summary-hash=a8b82d43]
 == Payload Mode
 
 Message Transmission Optimization Mechanism (MTOM) is supported by this Mode.

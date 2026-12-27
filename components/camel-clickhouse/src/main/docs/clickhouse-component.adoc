@@ -33,6 +33,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="clickhouse://database.table URI; shared Client bean or serverUrl, username, password, ssl; component-level settings; options and headers tables",summary-hash=9ac249fa]
 == URI format
 
 -------------------------------
@@ -50,6 +51,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer-only insert, query and ping via operation or CamelClickHouseOperation; body types, batchSize, format, WrittenRows, ReadRows, PingOk headers",summary-hash=168f4d09]
 == Operations
 
 The component is producer-only and supports the following operations, selected with the `operation` option or the
@@ -73,6 +75,7 @@ to the number of rows the server read to run the query, which is not the number 
 `CamelClickHousePingOk` header.
 |===
 
+[summary="CamelClickHouseOperation and CamelClickHouseFormat per message; Database and Table headers need allowDatabaseAndTableFromHeaders; removeHeaders",summary-hash=5a341769]
 == Headers that override the endpoint
 
 The `CamelClickHouseOperation` and `CamelClickHouseFormat` headers take the place of the `operation` and `format`
@@ -87,8 +90,10 @@ insert writes to.
 When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers,
 remove these headers with `removeHeaders("CamelClickHouse*")` before the `clickhouse` endpoint.
 
+[summary="Examples in Java and YAML: batch ingestion, server-side async inserts, a scheduled query and a ping health check",summary-hash=e3b0c442]
 == Examples
 
+[summary="Aggregating Kafka events with GroupedBodyAggregationStrategy and inserting in batches with format=RowBinary; CamelClickHouseWrittenRows; Java, YAML",summary-hash=1fbebffd]
 === High-throughput event ingestion
 
 Batch-insert aggregated events into ClickHouse using the native `RowBinary` format:
@@ -134,6 +139,7 @@ YAML::
 ----
 ====
 
+[summary="Inserts from platform-http with asyncInsert=true and waitForAsyncInsert=false so ClickHouse buffers server-side; Java and YAML",summary-hash=14540ad4]
 === Server-side asynchronous inserts
 
 Let ClickHouse buffer and flush inserts server-side, ideal for many concurrent producers sending small payloads:
@@ -165,6 +171,7 @@ YAML::
 ----
 ====
 
+[summary="Timer route that sets a SELECT as the body and runs operation=query with format=JSONEachRow, sending the result to Kafka; Java and YAML",summary-hash=e54db50e]
 === Scheduled OLAP query
 
 Run an aggregation query on a timer and route the result set downstream:
@@ -205,6 +212,7 @@ YAML::
 ----
 ====
 
+[summary="Timer route with operation=ping and a choice on the CamelClickHousePingOk header to mark healthy or alert; Java and YAML",summary-hash=0704d724]
 === Health check
 
 Verify connectivity to the ClickHouse server:

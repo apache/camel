@@ -13,6 +13,7 @@ The OCSF Data Format uses the https://github.com/FasterXML/jackson[Jackson libra
 
 OCSF is an open-source standard for cybersecurity event logging and data normalization. It provides a vendor-neutral schema for security events, enabling interoperability between different security tools and platforms.
 
+[summary="34 event classes and 70 objects of OCSF schema 1.8.0 by category: DetectionFinding, FileActivity, HttpActivity, Authentication; base OcsfEvent",summary-hash=6d3fc700]
 == Supported OCSF Event Classes
 
 This data format includes POJOs for 34 OCSF event classes and 70 reusable object types (based on OCSF schema 1.8.0). Key event classes include:
@@ -44,8 +45,10 @@ This data format includes POJOs for 34 OCSF event classes and 70 reusable object
 
 All event classes extend `OcsfEvent` which provides common attributes like `time`, `severity_id`, `class_uid`, and `metadata`.
 
+[summary="Marshalling, unmarshalling, unmarshalling to an event class, and processing AWS Security Hub findings",summary-hash=e3b0c442]
 == Usage
 
+[summary="marshal().ocsf() to JSON before sending to Kafka; Java, XML, YAML",summary-hash=4cbfe901]
 === Marshalling OCSF Events
 
 [tabs]
@@ -87,6 +90,7 @@ YAML::
 ----
 ====
 
+[summary="unmarshal().ocsf() of OCSF JSON from Kafka; Java, XML, YAML",summary-hash=6461f4c4]
 === Unmarshalling OCSF Events
 
 [tabs]
@@ -128,6 +132,7 @@ YAML::
 ----
 ====
 
+[summary="unmarshalType, ocsf(DetectionFinding.class), to unmarshal into a given event class; Java, XML, YAML",summary-hash=d1e68e5f]
 === Unmarshalling to a Specific Event Class
 
 [tabs]
@@ -170,6 +175,7 @@ YAML::
 ----
 ====
 
+[summary="Unmarshal aws-securityhub findings as DetectionFinding and route by severityId with choice; Java, XML, YAML",summary-hash=0512ccd5]
 === Using with AWS Security Hub
 
 AWS Security Hub now outputs findings in OCSF format. You can use this data format to process those findings:
@@ -234,12 +240,14 @@ YAML::
 ----
 ====
 
+[summary="The table of the data format options",summary-hash=6a8a9705]
 == OCSF Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Table of the category IDs 1-7: System Activity, Findings, IAM, Network Activity, Discovery, Application Activity, Remediation",summary-hash=dfd63797]
 == OCSF Event Categories
 
 OCSF defines the following event categories:
@@ -257,6 +265,7 @@ OCSF defines the following event categories:
 |7 |Remediation |Remediation activities
 |===
 
+[summary="Build a DetectionFinding with severity, message and FindingInfo, and marshal it to JSON; Java only",summary-hash=40ed3e11]
 == Example: Creating a Detection Finding
 
 ._Java-only: creating and marshalling a DetectionFinding POJO_
@@ -279,6 +288,7 @@ from("direct:start")
     .to("splunk-hec:...");
 ----
 
+[summary="Combine OCSF with LangChain4j Chat to summarize, prioritize and enrich security findings with AI",summary-hash=ce65fe7b]
 == Example: AI-Powered Security Finding Summarization
 
 You can combine the OCSF DataFormat with the LangChain4j Chat component to use an AI agent that analyzes and summarizes security findings. This is useful for:
@@ -287,6 +297,7 @@ You can combine the OCSF DataFormat with the LangChain4j Chat component to use a
 * Prioritizing alerts based on AI assessment
 * Enriching findings with additional context and recommendations
 
+[summary="Unmarshal a DetectionFinding, build a prompt in a processor and send it to langchain4j-chat; Java only",summary-hash=cefe43b1]
 === Java DSL Example
 
 ._Java-only: AI-powered security finding summarization with process and langchain4j_
@@ -322,6 +333,7 @@ from("kafka:security-events")
     .to("direct:ai-summary");
 ----
 
+[summary="YAML route that sets finding headers, builds a prompt with setBody simple and calls langchain4j-chat",summary-hash=42cb59fd]
 === YAML DSL Example
 
 [source,yaml]
@@ -370,6 +382,7 @@ from("kafka:security-events")
             uri: direct:ai-summary
 ----
 
+[summary="The camel-ocsf Maven dependency",summary-hash=7f1e9478]
 == Dependencies
 
 [source,xml]
@@ -381,10 +394,12 @@ from("kafka:security-events")
 </dependency>
 ----
 
+[summary="Generated OCSF POJOs in the org.apache.camel.dataformat.ocsf.model package",summary-hash=930bc577]
 == Generated Model Classes
 
 The component includes generated Java POJOs for OCSF events and objects in the package `org.apache.camel.dataformat.ocsf.model`.
 
+[summary="Table of event classes with category and description: OcsfEvent, findings, system, network, IAM, application, remediation",summary-hash=534b1ada]
 === Event Classes
 
 [cols="1,1,2"]
@@ -428,6 +443,7 @@ The component includes generated Java POJOs for OCSF events and objects in the p
 |`RemediationActivity` |Remediation |Remediation actions
 |===
 
+[summary="Reusable objects: Actor, User, Device, Process, Attack, FindingInfo, Metadata, Certificate, HttpRequest, Cve, Cvss and more",summary-hash=02b1090e]
 === Object Classes
 
 Reusable objects used within event classes:
@@ -444,12 +460,14 @@ Reusable objects used within event classes:
 * `Location`, `Organization`, `Service`, `Token` - Context objects
 * `Cve`, `Cvss`, `Cwe`, `Epss` - Vulnerability reference objects
 
+[summary="POJOs are generated from JSON Schema by jsonschema2pojo at build time; a Python script regenerates the schemas",summary-hash=603ebdaa]
 == Updating OCSF Schema Version
 
 The Java POJOs in this component are generated from JSON Schema files using the jsonschema2pojo Maven plugin.
 The classes are generated at build time to `target/generated-sources/jsonschema2pojo` and included in the released JAR.
 A Python script is provided to regenerate the JSON schemas from the official OCSF specification when a new version is released.
 
+[summary="pip install of the ocsf-json-schema Python package",summary-hash=ae74c190]
 === Prerequisites
 
 Install the `ocsf-json-schema` Python package:
@@ -459,6 +477,7 @@ Install the `ocsf-json-schema` Python package:
 pip install ocsf-json-schema
 ----
 
+[summary="Run generate-ocsf-schemas.py with --version, --output, --clean, then mvn clean test; downloads unbundled versions from schema.ocsf.io",summary-hash=e03032cb]
 === Generating Schemas and Java Classes
 
 To update the OCSF model classes to a new version:
@@ -485,6 +504,7 @@ bundled `ocsf-json-schema` Python package. If the version is not bundled
 yet (typical for the most recent OCSF release), the script automatically
 downloads the schema from `https://schema.ocsf.io/\{version}/export/schema`.
 
+[summary="Table of script options: --version, --output, --clean, --all-classes, --all-objects with defaults",summary-hash=2a20a2ac]
 === Script Options
 
 The script supports the following options:
@@ -500,6 +520,7 @@ The script supports the following options:
 |`--all-objects` |false |Generate all available objects (not just the default list)
 |===
 
+[summary="Generates OcsfEvent.json, object and event schemas; JSON Schema Draft-07, file-based ref, javaType, allOf, additionalProperties",summary-hash=a12a9454]
 === Schema Generation Details
 
 The script generates:
@@ -516,6 +537,7 @@ The generated schemas use:
 * `allOf` pattern for event class inheritance from OcsfEvent
 * `additionalProperties: true` for forward compatibility
 
+[summary="Links to the OCSF Schema Browser, the OCSF schema on GitHub and the AWS Security Hub OCSF docs",summary-hash=c374a3dc]
 == See Also
 
 * https://schema.ocsf.io/[OCSF Schema Browser]

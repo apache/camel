@@ -63,6 +63,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="debezium-oracle:name URI; the tables of options and headers; links to the Debezium engine and Oracle connector properties",summary-hash=3daf9144]
 == URI format
 
 ----
@@ -81,8 +82,10 @@ https://debezium.io/documentation/reference/1.18/operations/embedded.html#engine
 https://debezium.io/documentation/reference/1.18/connectors/oracleql.html#connector-properties[https://debezium.io/documentation/reference/0.10/connectors/oracleql.html#connector-properties]
 
 
+[summary="What the message body holds for an Oracle change event",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body is the row after the event as Struct, or Map via type converter, null for tombstones; ExtractNewRecordState unwrap, CamelDebeziumOperation",summary-hash=d8975b92]
 === Message body
 
 If the message body is not `null` (in case of tombstones), it contains the state of the row after the event occurred. It is one of two formats:
@@ -99,6 +102,7 @@ transformation adds the operation, with `additionalProperties.transforms.unwrap.
 See below for more details.
 
 
+[summary="FileOffsetBackingStore with offsetStorageFileName (folder must exist); FileSchemaHistory; KafkaOffsetBackingStore, offsetStorageTopic, SASL settings",summary-hash=8643b817]
 == Where the position is saved
 
 Debezium saves how far the connector got, so that after a restart it goes on from there. With the default
@@ -118,8 +122,10 @@ The Kafka clients of the offset store take their other settings from `additional
 `additionalProperties.sasl.jaas.config=...` for a broker that requires authentication. The options of the
 xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not apply to Debezium.
 
+[summary="A consumer route that logs Debezium events and their headers",summary-hash=e3b0c442]
 == Examples
 
+[summary="Route logging the body and CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before headers; Java, XML, YAML; Struct to Map; Schema",summary-hash=0b8c4eb1]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from oracle connector.

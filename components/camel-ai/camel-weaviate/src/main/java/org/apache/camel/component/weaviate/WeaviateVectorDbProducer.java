@@ -151,22 +151,30 @@ public class WeaviateVectorDbProducer extends DefaultProducer {
 
     private void updateById(Exchange exchange) throws Exception {
         final Message in = exchange.getMessage();
-        float[] primitiveVectors = toVector(exchange);
         String indexId = ExchangeHelper.getMandatoryHeader(exchange, WeaviateVectorDbHeaders.INDEX_ID, String.class);
 
         String collectionName = resolveCollectionName(in);
-
-        HashMap<String, Object> props = in.getHeader(WeaviateVectorDbHeaders.PROPERTIES, HashMap.class);
 
         CollectionHandle<Map<String, Object>> collection = client.collections.use(collectionName);
 
         boolean updateWithMerge = in.getHeader(WeaviateVectorDbHeaders.UPDATE_WITH_MERGE, true, Boolean.class);
         if (updateWithMerge) {
-            collection.data.update(indexId,
-                    u -> u.properties(props != null ? props : Map.of()).vectors(Vectors.of(primitiveVectors)));
+            HashMap<String, Object> props = in.getHeader(WeaviateVectorDbHeaders.PROPERTIES, HashMap.class);
+            // without the properties header the vector is the only thing to update, so it stays mandatory
+            float[] primitiveVectors = in.getBody() != null || props == null ? toVector(exchange) : null;
+            collection.data.update(indexId, u -> {
+                u.properties(props != null ? props : Map.of());
+                if (primitiveVectors != null) {
+                    u.vectors(Vectors.of(primitiveVectors));
+                }
+                return u;
+            });
         } else {
-            collection.data.replace(indexId,
-                    r -> r.properties(props != null ? props : Map.of()).vectors(Vectors.of(primitiveVectors)));
+            float[] primitiveVectors = toVector(exchange);
+            // a replace without the header would remove all properties of the object
+            HashMap<String, Object> props
+                    = ExchangeHelper.getMandatoryHeader(exchange, WeaviateVectorDbHeaders.PROPERTIES, HashMap.class);
+            collection.data.replace(indexId, r -> r.properties(props).vectors(Vectors.of(primitiveVectors)));
         }
 
         populateResponse(true, exchange);

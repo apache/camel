@@ -26,6 +26,7 @@ of the exchange determines whether a reply needs to be sent back to the caller o
 no reply will be sent back. If it’s `InOut`, Camel will take the out message from the last
 step and return it.
 
+[summary="The functional Processor interface with its single process(Exchange) method; the base of all EIP implementations",summary-hash=8e171e31]
 == Processor API
 
 The `Processor` interface is a central API in Camel.
@@ -50,6 +51,7 @@ public interface Processor {
 The `Processor` is used heavily internally in Camel, such as the base for all implementations of
 the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
+[summary="A MyProcessor class called with process(new MyProcessor()), by registry bean id, or with the class: syntax; Java, XML, Spring XML, YAML",summary-hash=397e9c9d]
 === Using a processor in a route
 
 Once you have written a class which implements `Processor` like this:
@@ -163,6 +165,7 @@ YAML::
 ----
 ====
 
+[summary="An anonymous inner Processor class inline in a Java route to change the body quickly; refactor into a class when it grows",summary-hash=02e0b091]
 === Why use `process` when you can use `to` instead?
 
 The process can be used in routes as an anonymous inner class such:

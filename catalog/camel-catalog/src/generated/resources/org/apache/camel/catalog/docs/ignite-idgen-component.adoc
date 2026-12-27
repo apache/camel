@@ -26,6 +26,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="An Ignite node via ignite-configuration in application.properties, --add-opens on Java 17; YAML INCREMENT_AND_GET on a sequence with initialValue",summary-hash=767dbab0]
 == Usage
 
 The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.

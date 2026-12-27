@@ -2,6 +2,7 @@
 :description: The Camel components that load routes from files in the supported DSLs, such as Java, XML and YAML.
 :doctitle: DSL
 
+[summary="The generated list of the DSL group components that load routes from files, with a description of each",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:

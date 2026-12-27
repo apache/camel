@@ -35,6 +35,7 @@ for this component:
     </dependency>
 ----
 
+[summary="wasm:module loads the .wasm resource from classpath:, file: or http:; use a static URI, not toD, pick modules with Choice; tables of options",summary-hash=de60175c]
 == URI format
 
 ----
@@ -56,8 +57,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Writing and running WASI modules: access to stdin, args and env, limits, errors, the body after a failure, and compile=true performance",summary-hash=e3b0c442]
 == Usage
 
+[summary="An upper-case program in Rust and Go reading stdin and writing stdout, built for wasm32-wasip1 and GOOS=wasip1",summary-hash=0737fe28]
 === Writing a module
 
 A module is an ordinary program that reads its standard input and writes its standard output. For example, in
@@ -96,6 +99,7 @@ func main() {
 
 Built with `GOOS=wasip1 GOARCH=wasm go build -o upper.wasm`.
 
+[summary="New instance per exchange; body as stdin, args, environment; CamelWasmExitCode and CamelWasmStderr headers; WasmExitCodeException; failOnNonZeroExit",summary-hash=180e88fd]
 === Running a module
 
 For every exchange the component:
@@ -120,6 +124,7 @@ run in parallel without a lock. A module cannot keep state from one message to t
 The `CamelWasmExitCode` and `CamelWasmStderr` headers always describe the current run: a value already on the
 message is removed before the module runs.
 
+[summary="Stdin, stdout; args with the module file name as argument zero; environment.NAME and environmentHeaders; no files or network; host clock; SecureRandom",summary-hash=742ad88a]
 === What the module can access
 
 * *Standard input, output and error*: the message body, the new body and the `CamelWasmStderr` header. They are
@@ -137,6 +142,7 @@ header reaches the module unless it is listed. The environment of the JVM is nev
 * *Random numbers*: WASI `random_get` (used by Go `crypto/rand` and Rust `getrandom`) returns bytes from a
 `java.security.SecureRandom` of the host.
 
+[summary="maxMemoryPages, timeout with ExchangeTimedOutException, maxOutputSize; with a timeout the body is read into memory first; robustness, not a sandbox",summary-hash=9cd3df35]
 === Limits
 
 The following options bound what one run of a module can use. They are off by default.
@@ -173,6 +179,7 @@ processor or a bean, as described in the xref:manual::security-model.adoc[securi
 misbehaving module from turning one message into an unbounded use of memory, time or threads, but they are not a
 defence against a module written to attack the host.
 
+[summary="Table of outcomes: exit 0, non-zero WasmExitCodeException, trap as CamelExchangeException, output limit, timeout, invalid module fails route start",summary-hash=971d8509]
 === Errors
 
 [width="100%",cols="2,4",options="header"]
@@ -191,6 +198,7 @@ wrote to its standard error, `CamelWasmExitCode` is not.
 
 In every case, the instance the program ran on is discarded.
 
+[summary="What the body holds after a failed run: String or byte[] unchanged, StreamCache reset, uncached stream consumed, or a byte[] copy with a timeout",summary-hash=d758b9ff]
 === The message body after a failure
 
 When the exchange fails (a non-zero exit code, a trap, the output limit or the timeout), the component does not set
@@ -212,6 +220,7 @@ memory before the run, and the component puts that copy back.
 So keep stream caching on when an `onException` or a dead letter channel needs the body of a failed exchange and the
 body is a stream.
 
+[summary="Per-message start-up cost; compile=true makes JVM bytecode once per endpoint; reloads, toD and metaspace, native image, 64 KB methods",summary-hash=6f2b6f65]
 === Performance
 
 Creating an instance per exchange is cheap for a small module, but the start-up code of the program itself runs
@@ -265,6 +274,7 @@ Endive also has a https://endive.run/docs/execution/build-time-compiler[build-ti
 built, so that nothing is compiled when it runs. The `wasm` endpoint does not use such classes: it loads the module
 from its location, and interprets it or compiles it as described above.
 
+[summary="Java, XML and YAML routes running upper.wasm with timeout and maxMemoryPages; Java and YAML with args, environment.LOG_LEVEL and environmentHeaders",summary-hash=3fe29cb3]
 == Examples
 
 A route that upper-cases the message body with the module `upper.wasm` from the classpath:

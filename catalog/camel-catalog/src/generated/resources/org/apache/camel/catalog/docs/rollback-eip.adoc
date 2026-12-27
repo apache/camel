@@ -9,17 +9,20 @@
 The Rollback EIP is used for marking an xref:manual::exchange.adoc[Exchange]
 to rollback and stop continue routing the message.
 
+[summary="The table of options of the Rollback EIP",summary-hash=a2c40cd3]
 == Options
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Rollback EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Force a rollback with a message inside a choice in Java, XML and YAML; Camel throws RollbackExchangeException with that message",summary-hash=83ea8431]
 == Using Rollback
 
 We want to test a message for some conditions and force a rollback if a message may be faulty.
@@ -82,6 +85,7 @@ YAML::
 
 When Camel is rolling back, then a `RollbackExchangeException` is thrown with the cause message `_"That do not work"_`.
 
+[summary="markRollbackOnly (markRollbackOnly=true) marks the exchange for rollback and stops routing without throwing RollbackExchangeException; Java, XML, YAML",summary-hash=5bf47df6]
 === Marking for Rollback only
 
 When a message is rolled back, then Camel will by default throw a `RollbackExchangeException`
@@ -145,6 +149,7 @@ YAML::
 
 Then no exception is thrown, but the message is marked to rollback and stopped routing.
 
+[summary="Rollback works together with transactions; points to the Transactional Client EIP for details",summary-hash=f331f67d]
 === Using Rollback with Transactions
 
 Rollback can be used together with xref:transactional-client.adoc[transactions].

@@ -30,6 +30,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="The spring-ldap URI names the Spring LdapTemplate bean, which holds the LDAP URL and credentials; the tables of options and headers",summary-hash=e283ad9f]
 == URI format
 
 ----------------------------------------
@@ -49,6 +50,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer only; the body must be a java.util.Map with a dn entry unless the ContextSource sets a base DN; InvalidPayloadException; result body",summary-hash=94f461ac]
 == Usage
 
 The component supports producer endpoint only. An attempt to create a
@@ -65,6 +67,7 @@ and `modify_attributes` operations. For the `search` and `function_driven` opera
 the search, see
 http://static.springsource.org/spring-ldap/site/apidocs/org/springframework/ldap/core/LdapTemplate.html#search%28java.lang.String,%20java.lang.String,%20int,%20org.springframework.ldap.core.AttributesMapper%29[http://static.springsource.org/spring-ldap/site/apidocs/org/springframework/ldap/core/LdapTemplate.html#search%28java.lang.String,%20java.lang.String,%20int,%20org.springframework.ldap.core.AttributesMapper%29].
 
+[summary="The body Map needs a filter entry with an LDAP filter; YAML beans for LdapContextSource with initMethod and LdapTemplate; list of Attributes",summary-hash=976c4e2a]
 === Search
 
 The message body must have an entry with the key *`filter`*. The value
@@ -110,6 +113,7 @@ The result is a list of `javax.naming.directory.Attributes`:
             message: "Found ${body.size()} people: ${body}"
 ----
 
+[summary="The body Map needs an attributes entry, a javax.naming.directory.Attributes describing the node to create",summary-hash=19659c1b]
 === Bind
 
 The message body must have an entry with the key *`attributes`*. The
@@ -117,11 +121,13 @@ value must be an instance of
 http://docs.oracle.com/javase/6/docs/api/javax/naming/directory/Attributes.html[javax.naming.directory.Attributes]
 This entry specifies the LDAP node to be created.
 
+[summary="No further entries needed; the node with the given dn is deleted",summary-hash=139d6538]
 === Unbind
 
 No further entries necessary, the node with the specified *`dn`* is
 deleted.
 
+[summary="The body Map needs filter and password entries; a missing or empty password fails with AuthenticationException without contacting LDAP",summary-hash=b8c6b756]
 === Authenticate
 
 The message body must have entries with the keys *`filter`* and  *`password`*. The
@@ -129,12 +135,14 @@ values must be an instance of `String` representing a valid LDAP filter and a us
 A missing or empty password fails the operation with an `org.springframework.ldap.AuthenticationException`,
 without contacting the LDAP server.
 
+[summary="The body Map needs a modificationItems entry, an array of javax.naming.directory.ModificationItem",summary-hash=446cf9da]
 === Modify Attributes
 
 The message body must have an entry with the key *`modificationItems`*. The
 value must be an instance of any array of type 
 http://docs.oracle.com/javase/6/docs/api/javax/naming/directory/ModificationItem.html[javax.naming.directory.ModificationItem]
 
+[summary="function (a BiFunction on LdapOperations) and request entries to call any LdapTemplate method; SpringLdapProducer key constants DN, FILTER",summary-hash=8270633e]
 === Function-Driven
 
 The message body must have entries with the keys *`function`* and *`request`*. The *`function`* value must be of type `java.util.function.BiFunction<L, Q, S>`. The `L` type parameter must be of type `org.springframework.ldap.core.LdapOperations`. The *`request`* value must be the same type as the `Q` type parameter in the *`function`* and it must encapsulate the parameters expected by the LdapTemplate method being invoked within the *`function`*. The `S` type parameter represents the response type as returned by the LdapTemplate method being invoked.

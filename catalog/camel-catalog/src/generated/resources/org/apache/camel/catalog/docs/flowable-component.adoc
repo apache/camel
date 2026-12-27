@@ -14,6 +14,7 @@
 
 Communicate with the Flowable Event Registry for sending and receiving messages from the Flowable BPMN and CMMN engines.
 
+[summary="flowable:channelKey URI, the key of the channel model in the Flowable Event Registry; the tables of options and headers",summary-hash=4b6cebca]
 == URI format
 
 ------------------------------
@@ -28,13 +29,16 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Body content, parsing of XML events, and sending before the channel model is deployed",summary-hash=e3b0c442]
 == Usage
 
+[summary="The body follows the event model deployed to the Event Registry and maps to BPMN process or CMMN case variables",summary-hash=9e15a01a]
 === Body content
 
 The body content is defined by the event model deployed to the Flowable Event Registry.
 The event message can then be mapped to process or case variables in the process BPMN or case CMMN model.
 
+[summary="Inbound camel channel with deserializerType=xml: no external DTDs, entities or XInclude; deserializerDelegateExpression for your own deserializer",summary-hash=6e803626]
 === XML events
 
 For an inbound channel of type `camel` with `deserializerType` set to `xml`, the producer parses the event with the XML
@@ -45,12 +49,14 @@ is not processed.
 To parse the event in another way, set `deserializerDelegateExpression` in the channel model to your own
 `InboundEventDeserializer`. The producer keeps a custom deserializer as it is.
 
+[summary="A route may start before the channel is deployed; until then each send fails with a FlowableException naming the channel key",summary-hash=d59a1efc]
 === Sending to a channel that is not deployed yet
 
 A route that sends to `flowable:channelKey` can start before the inbound channel model with that key is deployed
 in the Flowable Event Registry. Once the channel is deployed, the producer sends to it.
 Until then, every send fails with a `FlowableException` that names the channel key.
 
+[summary="Send an event to the Flowable Event Registry with to flowable:exampleChannel; Java, XML and YAML",summary-hash=a93efb24]
 == Examples
 
 The following example sends an event to the Flowable event registry for further processing:
@@ -87,6 +93,7 @@ YAML::
 ----
 ====
 
+[summary="The camel-flowable Maven dependency for pom.xml",summary-hash=3b6bce85]
 == Dependencies
 
 To use Flowable in your Camel routes, you need to add a dependency on

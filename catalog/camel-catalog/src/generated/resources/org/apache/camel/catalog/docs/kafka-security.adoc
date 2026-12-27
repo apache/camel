@@ -5,6 +5,7 @@ xref:ROOT:kafka-component.adoc[Back to Kafka Component]
 
 How to secure the connection of the Kafka component to the brokers: TLS, with the Camel JSSE configuration or the Kafka `ssl.*` options, and SASL authentication.
 
+[summary="sslContextParameters with CamelSslEngineFactory overrides Kafka ssl.* options and ssl. additionalProperties; sslEndpointAlgorithm still applies",summary-hash=4e06c4e0]
 == TLS with sslContextParameters
 
 When `sslContextParameters` is configured, Camel creates Kafka TLS engines with its `CamelSslEngineFactory` and the `SSLContext` created from those parameters. The complete Camel JSSE configuration is applied, including key and trust managers, cipher suites, enabled protocols, named groups, signature schemes and Camel's post-quantum named-group preference when available.
@@ -13,6 +14,7 @@ In this mode, `sslContextParameters` is authoritative. All Kafka-specific SSL en
 
 Without `sslContextParameters`, Camel keeps using Kafka's default SSL engine factory and the Kafka `ssl.*` endpoint options and additional properties as before.
 
+[summary="SSL via sslKeystoreLocation, sslKeystorePassword, securityProtocol=SSL endpoint options, or an SSLContextParameters bean; Java, XML, YAML",summary-hash=40e02feb]
 == SSL configuration
 
 You have two different ways to configure the SSL communication on the Kafka component.
@@ -117,10 +119,12 @@ YAML::
 
 For details on how `sslContextParameters` is applied to Kafka TLS connections, see the <<_tls_with_sslcontextparameters>> section above.
 
+[summary="Kafka client authentication is JAAS based: plain text, certificates over TLS, SASL mechanisms; simplified or JAAS configuration",summary-hash=10e3c595]
 == Authentication to Kafka
 
 Kafka supports several ways to authenticate the clients to the server, including plain text, PKI (certificates) over TLS, you can refer to the https://kafka.apache.org/documentation/#security_sasl[Kafka documentation] for a detailed view of the supported mechanisms. The kafka authentication and authorization is based on JAAS, so you must use a JAAS Login Module implementation on the client side.
 
+[summary="saslAuthType PLAIN, SCRAM_SHA_512, SSL, OAUTH, AWS_MSK_IAM, KERBEROS with saslUsername, saslPassword, oauthClientId; oauthbearer.allowed.urls",summary-hash=41e1dd8d]
 === Simplified Authentication Configuration
 
 Instead of manually constructing JAAS configuration strings, you can use the `saslAuthType` option along with dedicated credential properties. This approach automatically derives the correct `securityProtocol`, `saslMechanism`, and `saslJaasConfig` values based on the selected authentication type.
@@ -276,6 +280,7 @@ YAML::
 
 The simplified configuration is optional. If you need more control or are using a custom JAAS login module, you can still use the traditional approach with explicit `securityProtocol`, `saslMechanism`, and `saslJaasConfig` properties as shown below.
 
+[summary="securityProtocol, saslMechanism and saslJaasConfig with PlainLoginModule or Strimzi OAuthBearerLoginModule; quote values, RAW() in URIs",summary-hash=3778067e]
 === Traditional JAAS Configuration
 
 This section will outline the main points for the authentication using https://github.com/strimzi/strimzi-kafka-oauth/blob/main/README.md[Strimzi JAAS Login Module] and plain text. The Strimzi OAuth contains several properties to fine tune, the authentication mechanism, so you can set them into the `OAuthBearerLoginModule` section.
@@ -373,6 +378,7 @@ camel.component.kafka.sasl-jaas-config = org.apache.kafka.common.security.oauthb
 camel.component.kafka.additional-properties[sasl.login.callback.handler.class]=io.strimzi.kafka.oauth.client.JaasClientOauthLoginCallbackHandler
 ----
 
+[summary="krb5.conf location via KafkaComponent.setKerberosConfigLocation or the java.security.krb5.conf system property",summary-hash=eae1ba24]
 == Setting Kerberos config file
 
 Configure the 'krb5.conf' file directly through the API:

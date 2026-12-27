@@ -26,6 +26,7 @@ version as Camel:
 </plugin>
 ----
 
+[summary="mvn compile camel:run runs the application in the Maven JVM with the project classpath, no compile; stop with Ctrl+C or -Dcamel.duration=60",summary-hash=b7e7c822]
 == camel:run
 
 `camel:run` runs the Camel application from Maven, inside the Maven JVM, with the classpath of the project. You do not
@@ -58,6 +59,7 @@ Stop it with Ctrl+C, or let it stop by itself after a time or a number of messag
 mvn compile camel:run -Dcamel.duration=60
 ----
 
+[summary="Main class order: mainClass option, KameletMain with camel-kamelet-main or a kamelets directory (useKamelet), else org.apache.camel.spring.Main",summary-hash=80ba30eb]
 === Which main class runs
 
 The goal starts the application with the `main` method of a class, chosen in this order:
@@ -69,6 +71,7 @@ The goal starts the application with the `main` method of a class, chosen in thi
 . Otherwise `org.apache.camel.spring.Main`, which needs `camel-spring-main` and loads the Spring XML files in
   `META-INF/spring/*.xml` (`applicationContextUri` and `fileApplicationContextUri` change this).
 
+[summary="camel:run options and properties: duration, durationIdle, durationMaxMessages (camel.duration.maxMessages), profile, loggingLevel, trace, mainClass",summary-hash=1b0b9abd]
 === Options
 
 Set the options in the `<configuration>` of the plugin in the `pom.xml`, or on the command line with the property,
@@ -111,6 +114,7 @@ thread to end. A value of 0 or less waits without a limit.
 
 NOTE: The property of `durationMaxMessages` is `camel.duration.maxMessages`, unlike the other two.
 
+[summary="-Dcamel.loggingLevel=INFO turns on colored console logging; the plugin writes log4j2.properties to target/classes, replacing the project one",summary-hash=93a4dc5f]
 === Built-in logging
 
 When you want to see the log on the console without setting up logging in the project, turn on the built-in logging:
@@ -123,6 +127,7 @@ mvn compile camel:run -Dcamel.loggingLevel=INFO
 It logs to the console with colors, in a format like Spring Boot logging. The plugin writes a `log4j2.properties` file
 to `target/classes` for it, which then replaces the one of the project in `target/classes`.
 
+[summary="camel:run with the dev profile and live reload of XML, YAML and Java route files in src/main/resources; not RouteBuilder classes; routesDirectory",summary-hash=fa6b0bcb]
 == camel:dev
 
 `camel:dev` is `camel:run` in developer mode. It runs the application with the `dev`
@@ -161,6 +166,7 @@ code, and is not reloaded.
 resource directory of the project (`src/main/resources`).
 |===
 
+[summary="camel:dev with the route debugger for IDEs: adds camel-debug, JMX, suspend option (true) until a debugger attaches; CAMEL_DEBUGGER_SUSPEND conflict",summary-hash=2a643ae0]
 == camel:debug
 
 `camel:debug` is `camel:dev` with the route debugger on, so you can set breakpoints in the routes and step through
@@ -186,6 +192,7 @@ the first messages.
 WARNING: When the environment variable `CAMEL_DEBUGGER_SUSPEND` is set, and its value differs from the `suspend`
 option, the goal fails. Remove the variable, or set `suspend` to the same value.
 
+[summary="Merges type converter loaders into UberTypeConverterLoader for fat jars; pom.xml setup with maven-assembly-plugin jar-with-dependencies; shade plugin",summary-hash=ffbce1ee]
 == camel:prepare-fatjar
 
 The `camel:prepare-fatjar` goal of the Camel Maven Plugin is used to prepare your Camel application
@@ -273,6 +280,7 @@ without them, `mvn package` builds no fat jar.
 The `maven-shade-plugin` with the `ServicesResourceTransformer` merges the files below `META-INF/services`, the
 `TypeConverterLoader` files of Camel included, so it does not lose type converters.
 
+[summary="camel-repackager-maven-plugin repackage goal: executable jar with dependency jars in BOOT-INF/lib, no prepare-fatjar needed; .jar.original kept",summary-hash=ca43ca04]
 === Alternative: camel-repackager-maven-plugin
 
 The `camel-repackager-maven-plugin` builds an executable jar that keeps each dependency as a separate jar inside it

@@ -12,12 +12,14 @@ https://ignite.apache.org/[Apache Ignite] In-Memory Data Fabric is a high perfor
 image::apache-ignite.png[]
 
 
+[summary="Generated list of the Ignite components (ignite-cache, ignite-queue and the others) with their descriptions",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:
 
 indexDescriptionList::[attributes='group={doctitle}',descriptionformat=description]
 
+[summary="The camel-ignite Maven dependency to add to the pom.xml",summary-hash=f8f1cfc8]
 == Installation
 
 To use this component, add the following dependency to your `pom.xml`:
@@ -32,6 +34,7 @@ To use this component, add the following dependency to your `pom.xml`:
 ----
 
 
+[summary="ignite, igniteConfiguration or configurationResource on IgniteCacheComponent and the others; fromIgnite, fromConfiguration; one shared node",summary-hash=e8d9fbb0]
 == Initializing the Ignite component
 
 Each instance of the Ignite component is associated with an underlying `org.apache.ignite.Ignite` instance.
@@ -99,6 +102,7 @@ context.addComponent("ignite-cache", IgniteCacheComponent.fromIgnite(ignite));
 context.addComponent("ignite-messaging", IgniteMessagingComponent.fromIgnite(ignite));
 ----
 
+[summary="Options shared by all endpoints: propagateIncomingBodyIfNoReturnValue and treatCollectionsAsCacheObjects",summary-hash=89ade298]
 == General options
 
 All endpoints share the following options:

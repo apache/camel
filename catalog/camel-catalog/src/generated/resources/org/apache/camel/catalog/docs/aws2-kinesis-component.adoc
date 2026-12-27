@@ -26,6 +26,7 @@ signed up to use Amazon Kinesis. More information is available
 at https://aws.amazon.com/kinesis/[AWS Kinesis]
 
 
+[summary="aws2-kinesis://stream-name, the stream must exist first; the options and headers tables; a KinesisClient in the registry is required",summary-hash=5ce340b1]
 == URI Format
 
 -----------------------------------
@@ -51,8 +52,10 @@ You have to provide the KinesisClient in the
 Registry with proxies and relevant credentials
 configured.
 
+[summary="Batch consumer and producer, read quotas and polling, resume actions, credentials, KCL consumer and its failures, producer health check",summary-hash=e3b0c442]
 == Usage
 
+[summary="The consumer is a Batch Consumer; leave shardId empty to read all shards, or set it to read one shard",summary-hash=6acaca62]
 === Batch Consumer
 
 This component implements the Batch Consumer.
@@ -66,6 +69,7 @@ all available shards (multiple shards consumption) of Amazon Kinesis, therefore,
 property in the DSL configuration empty, then it'll consume all available shards
 otherwise only the specified shard corresponding to the shardId will be consumed.
 
+[summary="maxResultsPerRequest, maxConcurrentShards, per-shard quotas, ProvisionedThroughputExceededException, delay and greedy, stopping mid-poll",summary-hash=60399a6e]
 === Consumer throughput and the Kinesis read quotas
 
 In each poll the consumer sends one `GetRecords` request to each shard it reads. The request asks for up to
@@ -113,6 +117,7 @@ within the shutdown timeout (45 seconds by default), or the shutdown is forced.
 These options apply to the polling consumer only. The KCL consumer (`useKclConsumers=true`) fetches the records with
 the settings of the Kinesis Client Library and does not use `maxResultsPerRequest`, `delay` or `greedy`.
 
+[summary="A KinesisResumeAction subclass bound as CamelKinesisDbResumeAction; one instance per shard, needs a no-arg constructor; evalEntry and getShardId",summary-hash=a62a7521]
 === Custom Resume Action
 
 The consumer supports a custom `KinesisResumeAction` for controlling where each shard starts reading
@@ -129,6 +134,7 @@ shard id as key and the sequence number (a `String`, or the `KinesisOffset` stor
 value. The default action starts the shard after the sequence number of its own entry and ignores the entries of
 the other shards; a subclass should compare the key with `getShardId()` the same way.
 
+[summary="Iterable body split into PutRecords of 500 records/10 MiB; retries, ordering, CamelAwsKinesisFailedRecordCount, duplicates on redelivery",summary-hash=32442264]
 === Batch Producer
 
 This component implements the Batch Producer.
@@ -177,6 +183,7 @@ A body that is not an `Iterable` is sent as a single record, converted to a `byt
 A body that does not convert to a `byte[]` fails with an `InvalidPayloadException`.
 
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credential kind at a time",summary-hash=297ddbac]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -196,6 +203,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Refer to your own KinesisClient with the amazonKinesisClient=#kinesisClient option, in Java, XML and YAML",summary-hash=e03c2871]
 === AmazonKinesis configuration
 
 You then have to reference the KinesisClient in the `amazonKinesisClient` URI option.
@@ -237,6 +245,7 @@ YAML::
 ----
 ====
 
+[summary="DefaultAWSCredentialsProviderChain is recommended; another AWSCredentialsProvider can be given when calling createClient",summary-hash=69350ef1]
 === Providing AWS Credentials
 
 It is recommended that the credentials are obtained by using the
@@ -246,6 +255,7 @@ however, a
 different http://docs.aws.amazon.com/AWSJavaSDK/latest/javadoc/com/amazonaws/auth/AWSCredentialsProvider.html[AWSCredentialsProvider]
 can be specified when calling createClient(...).
 
+[summary="useKclConsumers=true with asyncClient, region and credentials; shared shard leases per applicationName in DynamoDB, checkpoints; 60-70 s startup",summary-hash=4f1625dc]
 === AWS Kinesis KCL Consumer
 
 The component supports also the KCL (Kinesis Client Library) for consuming from a Kinesis Data Stream.
@@ -305,6 +315,7 @@ Everything will work out of the box, by simply using your AWS Credentials.
 
 NOTE: In the beginning the consumer will require 60/70 seconds for preparing everything, listing the shards, creating/querying the Lease table on Dynamo DB. Keep it in mind while working with the KCL consumer.
 
+[summary="Failed records are checkpointed by default; kclStopCheckpointOnFailure=true keeps the checkpoint before the failed record, with its costs",summary-hash=736e7d2c]
 === Failed records with the KCL consumer
 
 By default, a record whose exchange fails (the route ends with an exception) is reported to the exception handler of the
@@ -326,6 +337,7 @@ stream;
 * at the end of a shard (resharding) the end is still checkpointed, as KCL requires, so the failed records of that shard
 are not consumed again.
 
+[summary="camel.health.producersEnabled; DescribeStreamSummary check, kinesis:DescribeStreamSummary permission, healthCheckProducerEnabled=false, throttling",summary-hash=17a7ec65]
 === Producer health check
 
 When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see
@@ -345,6 +357,7 @@ the check on the component, for example with `camel.component.aws2-kinesis.healt
 account. With many producers (each endpoint runs its own check), or a short interval between the checks, the probes can
 be throttled, and a throttled probe reports DOWN. Then disable the check, or check less often.
 
+[summary="Maven dependency org.apache.camel:camel-aws2-kinesis for pom.xml",summary-hash=42c0f566]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

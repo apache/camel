@@ -14,18 +14,21 @@ Submit the message to a thread pool, which then is responsible for the continued
 
 In Camel, this is implemented as the Threads EIP.
 
+[summary="The table of options of the Threads EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Threads EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="threads with poolSize 5, with maxQueueSize 20, and with maxQueueSize 0 for no task queue, in Java, XML and YAML",summary-hash=3290a73e]
 == Using Threads EIP
 
 The example below will add a Thread pool with a pool size of five threads before sending to `mock:result`.
@@ -147,6 +150,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer threads, direct runs in the caller, SEDA, parallelProcessing; no hand-off if transacted; waiting callers, asyncConsumer, concurrentConsumers",summary-hash=008fb926]
 === Which thread runs a route
 
 The consumer at the start of the route decides which thread routes a message:
@@ -170,6 +174,7 @@ an HTTP consumer waits for the reply to send it back to the client.
 To process messages at the same time, use `parallelProcessing` on the EIP, the concurrency options of the consumer
 (such as `concurrentConsumers` of xref:ROOT:jms-component.adoc[JMS] and SEDA), or `asyncConsumer=true` on JMS.
 
+[summary="Full queue and maxPoolSize reject tasks; rejectedPolicy, callerRunsWhenRejected (default), Abort throws RejectedExecutionException; Discard removed",summary-hash=41abbfe9]
 === About rejected tasks
 
 The Threads EIP uses a thread pool which has a worker queue for tasks.
@@ -189,6 +194,7 @@ The `Abort` policy, means the task is rejected, and a
 
 IMPORTANT: The reject policy options `Discard` and `DiscardOldest` is deprecated in Camel 3.x and removed in Camel 4 onwards.
 
+[summary="Default thread pool profile: poolSize 10, keepAliveTime 60, maxPoolSize 20, maxQueueSize 1000, allowCoreThreadTimeOut, rejectedPolicy CallerRuns",summary-hash=6bcc35b6]
 === Default values
 
 The Threads EIP uses the default values from the default xref:manual:ROOT:threading-model.adoc[Thread Pool Profile].
@@ -206,6 +212,7 @@ If the profile has not been altered, then the default profile is as follows:
 `Abort`, `CallerRuns`, `Block`.
 |===
 
+[summary="Link to the Threading Model page",summary-hash=eab02e32]
 === See Also
 
 See xref:manual:ROOT:threading-model.adoc[Threading Model]

@@ -39,14 +39,17 @@ for this component:
 </dependency>
 ----
 
+[summary="Generated list of the Tahu components (edge node, device, host application) with links to their pages",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:
 
 indexDescriptionList::[attributes='group={doctitle}',descriptionformat=description]
 
+[summary="URI syntax of the producer endpoints (tahu-edge, tahu-device) and of the consumer endpoints (tahu-host)",summary-hash=e3b0c442]
 == URI format
 
+[summary="tahu-edge://groupId/edgeNodeId and tahu-device://groupId/edgeNodeId/deviceId; examples with clientId, primaryHostId and deviceIds",summary-hash=5eee1f3f]
 === Edge Nodes and Devices (Producers)
 
 .Edge Node and Device endpoints, where `groupId`, `edgeNodeId`, and `deviceId` are the Sparkplug Group, Edge Node, and Device IDs describing the Edge Node or Device.
@@ -68,6 +71,7 @@ tahu-device://Basic/EdgeNode/D3
 tahu-device://Basic/EdgeNode/D4
 ------
 
+[summary="tahu-host://hostId URI for a Sparkplug Host Application; example with clientId",summary-hash=e0135def]
 === Host Applications (Consumers)
 
 .Host Application endpoints, where `hostId` is the Sparkplug Host Application ID
@@ -81,6 +85,7 @@ tahu-host://hostId?options
 tahu-host:BasicHostApp?clientId=HostClient1
 ------
 
+[summary="Endpoint IDs must follow Sparkplug naming and uniqueness rules, device IDs may contain slashes; edge and device produce only, host consumes only",summary-hash=7fb50732]
 == Endpoints
 
 Tahu component endpoints describe a Sparkplug Edge Node, Device, or Host
@@ -92,6 +97,7 @@ uniqueness in IDs, etc. Device IDs can include additional hierarchy with
 Tahu Edge Node and Device endpoints only allow Producers to be created.
 Tahu Host Application endpoints only allow Consumers to be created.
 
+[summary="Sparkplug B payloads need a Protobuf structure and message order, so component and endpoint configuration matter",summary-hash=d2b5ead7]
 == Usage
 
 The Sparkplug 3.0.0 specification requires Sparkplug B MQTT message payloads to follow 
@@ -99,6 +105,7 @@ a Google Protobuf format with an specific structure and message order.
 Many of these requirements necessitate careful Tahu Component and Endpoint
 configurations.
 
+[summary="servers syntax (tcp or ssl), clientId, checkClientIdLength, username, password, javax.net.ssl trust store, no sslContextParameters; keepAliveTimeout",summary-hash=05d8360c]
 === Component Configuration
 
 Tahu Component configuration is primarily composed of MQTT Server connection

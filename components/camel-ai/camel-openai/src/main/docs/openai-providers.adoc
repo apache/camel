@@ -3,6 +3,7 @@
 
 xref:ROOT:openai-component.adoc[Back to OpenAI Component]
 
+[summary="baseUrl and apiKey for OpenAI, OpenRouter, Ollama, LM Studio, vLLM; use 127.0.0.1 not localhost for local servers (IPv6 fallback)",summary-hash=843eceea]
 == OpenAI-Compatible Providers
 
 Because the component speaks the OpenAI API, you do not need a separate component to use third-party
@@ -32,6 +33,7 @@ then on, and as the OpenAI SDK turns off the connection retries of its HTTP clie
 `127.0.0.1`: every later request can fail to connect until the application restarts.
 ====
 
+[summary="ollama run llama3.2, then openai:chat-completion with baseUrl port 11434 and model, no API key; Java and YAML",summary-hash=897d4e56]
 === Ollama (local)
 
 https://ollama.com[Ollama] runs models locally and does not require an API key. Install Ollama and
@@ -70,6 +72,7 @@ steps:
 For local embeddings, use an embedding model such as `nomic-embed-text` (see the *Embedding Models by
 Provider* table below).
 
+[summary="baseUrl port 1234 with model set to the identifier of the model loaded in LM Studio; Java, XML and YAML",summary-hash=dce61050]
 === LM Studio (local)
 
 https://lmstudio.ai[LM Studio] serves the model currently loaded in the app. Set `model` to the
@@ -111,6 +114,7 @@ YAML::
 ----
 ====
 
+[summary="vllm serve on port 8000 with baseUrl and model, apiKey when started with --api-key; vllm-mlx on Apple Silicon; Java, XML, YAML",summary-hash=94991193]
 === vLLM (self-hosted)
 
 https://docs.vllm.ai[vLLM] is a high-throughput LLM serving engine. Install it with `pip install vllm`
@@ -167,6 +171,7 @@ On Apple Silicon, the `vllm-mlx` variant uses Apple's MLX framework and runs the
 vllm-mlx serve mlx-community/Qwen2.5-7B-Instruct-4bit --port 8000
 ----
 
+[summary="baseUrl https://openrouter.ai/api/v1, apiKey and a cross-provider model id such as anthropic/claude-sonnet; Java, XML and YAML",summary-hash=e994c152]
 === OpenRouter
 
 https://openrouter.ai[OpenRouter] is an OpenAI-compatible gateway that routes requests across many
@@ -211,6 +216,7 @@ YAML::
 ----
 ====
 
+[summary="additionalBodyProperty.provider JSON for routing order and allow_fallbacks; HTTP-Referer and X-Title headers cannot be set",summary-hash=62f48acd]
 ==== Provider Routing
 
 OpenRouter accepts a `provider` object in the request body to control routing order and fallbacks.
@@ -237,6 +243,7 @@ currently expose a way to set custom HTTP request headers, so they cannot be con
 are optional and do not affect chat completions.
 ====
 
+[summary="maxTokens sent as max_completion_tokens; older Ollama reads only max_tokens, so add additionalBodyProperty.max_tokens; CamelOpenAIMaxTokens",summary-hash=61a4819a]
 === Limiting the Answer Length
 
 The `maxTokens` option is sent as `max_completion_tokens` in a chat completion request, as OpenAI rejects
@@ -263,6 +270,7 @@ steps:
 The `CamelOpenAIMaxTokens` header changes `maxTokens` for one message, but not `additionalBodyProperty.max_tokens`,
 which keeps the value of the endpoint.
 
+[summary="Recommended embedding models and dimensions: text-embedding-3-small/large, nomic-embed-text, mxbai-embed-large, mistral-embed",summary-hash=3a907463]
 === Embedding Models by Provider
 
 [cols="1,2,1"]

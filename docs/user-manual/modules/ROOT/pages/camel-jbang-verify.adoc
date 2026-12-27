@@ -15,6 +15,7 @@ camel plugin add verify
 
 NOTE: This command is a preview. The models and the output may change from one release to the next.
 
+[summary="The checked properties: NoLoss, NoDuplicateEffect, NoDeadlock (seda send that waits) and GroupCompletes (aggregator)",summary-hash=d3699544]
 == The properties
 
 [cols="1m,3",options="header"]
@@ -38,6 +39,7 @@ stop and a restart.
 A property that a route cannot break is not printed: GroupCompletes only for a route with an aggregator, NoDeadlock
 only for a route with a `seda` send that waits.
 
+[summary="Example report with a counterexample; the Route, Models, Assumed, Limits, Other settings lines; which files of a directory are read",summary-hash=e791eab2]
 == Checking routes
 
 [source,bash]
@@ -145,6 +147,7 @@ settings the routes use with `--properties`:
 camel verify src/main/java/org/acme/routes --properties=src/main/resources/application.properties
 ----
 
+[summary="Models of file, idempotentConsumer, aggregate, seda, split, filter, direct, local steps; limits: other EIPs, error handlers, builder code, beans",summary-hash=ece081b2]
 == Models
 
 [cols="1m,3",options="header"]
@@ -292,6 +295,7 @@ These are limits for now, so the routes they apply to are not checked:
   `allowedSchemes`, an aggregator with `ignoreInvalidCorrelationKeys`, and a route with `autoStartup`, a
   `precondition`, a route policy, `shutdownRoute` or `shutdownRunningTask`, `inputType` or `outputType`.
 
+[summary="Kafka requestRequiredAcks and enableIdempotence, JMS deliveryPersistent and deliveryMode decide if a send is kept; when it stays assumed",summary-hash=d9473016]
 == Remote sends
 
 A remote send is done once it returns. For most components, verify cannot tell whether the remote system then keeps the
@@ -430,6 +434,7 @@ the message, or write it twice, is still reported so, and its Assumed line names
 component set up in Java code is a limit already (see above). The options of other components are not read yet, those of
 `activemq`, `amqp` and `sjms2` included, although these are JMS components too.
 
+[summary="Bound options and defaults: --messages, --bodies, --records, --crashes, --stops, --failed-calls, --state-limit; ok is no proof beyond the bounds",summary-hash=ea7dc16d]
 == Bounds
 
 [cols="1m,1,3",options="header"]
@@ -472,6 +477,7 @@ The bounds are small on purpose: most of the runs that break a property need onl
 fault. A property that holds within the bounds is printed as `ok`, with no counterexample within these bounds, which is
 not a proof for more messages or more faults.
 
+[summary="Placeholders from application.properties, --properties and --prop; ISO-8859-1 or camel.component.properties.encoding; env and sys functions not read",summary-hash=ae356439]
 == Property placeholders
 
 Placeholders such as `{{csv.location}}`, `{{key:default}}` and `{{?key}}` are resolved from `application.properties`
@@ -502,6 +508,7 @@ A placeholder that cannot be resolved is kept, and so is a function of the prope
 variables that override the configuration of Camel Main. Where the value decides a model, such as the `timeout` of a
 `seda` send, it is a limit, so the route is not checked until the value is given.
 
+[summary="--check checks only the given properties; guarantee printed only when NoLoss and NoDuplicateEffect are both checked",summary-hash=0bf0429c]
 == Choosing the properties
 
 `--check` checks only the properties given. The guarantee and the other settings are printed only when both NoLoss and
@@ -512,6 +519,7 @@ NoDuplicateEffect are checked, as the guarantee is the answer of both:
 camel verify JpaIdempotentRoute.java --check=NoDuplicateEffect
 ----
 
+[summary="Exit codes 0, 1 (failed, or with --strict not checked), 2 (usage error) and 66 (no file or routes); camel verify --strict in CI",summary-hash=aa6a359b]
 == Exit codes and CI
 
 [cols="1m,3",options="header"]
@@ -534,6 +542,7 @@ verdict within the state limit, or a route is not checked.
 
 So `camel verify --strict src/main/java` can run in CI. See xref:camel-jbang-exit-codes.adoc[Exit Codes and Output].
 
+[summary="--json prints per route the models, assumptions, limits, bounds and per property verdict and steps; notChecked and notRead arrays",summary-hash=70e25b9c]
 == JSON output
 
 `--json` prints, per route that reads messages, what the text has as data: the routes, the models, the assumptions,
@@ -563,6 +572,7 @@ $ camel verify JpaIdempotentRoute.java --json
 }
 ----
 
+[summary="Not read yet: YAML routes, rest DSL, route templates; code still a limit; to come: Kafka and JMS consumers, transactions, SQL and JDBC",summary-hash=d5dec5a7]
 == Not yet
 
 * YAML routes, Camel settings in YAML, the rest DSL, route templates and the routes made from them are not read yet.

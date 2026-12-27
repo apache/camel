@@ -27,6 +27,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="cm-sms URI with defaultFrom, defaultMaxNumberOfParts, productToken; an SMSMessage body built from the phoneNumber header in YAML",summary-hash=a8e591b3]
 == Example
 
 ----

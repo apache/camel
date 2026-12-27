@@ -69,6 +69,7 @@ YAML::
 ----
 ====
 
+[summary="The table of data format options of jacksonXml, such as unmarshalType, jsonView, include, useList, prettyPrint and enableFeatures",summary-hash=6a8a9705]
 == JacksonXML Options
 
 
@@ -76,8 +77,10 @@ YAML::
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Spring XML setup, JSON views, include, dynamic unmarshal type, lists, modules, features, map to POJO conversion, pretty printing",summary-hash=e3b0c442]
 == Usage
 
+[summary="Declare a named jacksonXml data format in dataFormats with unmarshalType (a Map without it); refer to its id in Java, XML, YAML",summary-hash=3ed00177]
 === Using Jackson XML in Spring DSL
 
 When using Data Format in Spring DSL, you need to
@@ -133,6 +136,7 @@ YAML::
 ----
 ====
 
+[summary="Exclude POJO fields from the XML output with JSON views: marker classes and the @JsonView annotation on fields or getters",summary-hash=8a1cb9e0]
 === Excluding POJO fields from marshalling
 
 When marshalling a POJO to XML, you might want to exclude certain fields
@@ -153,6 +157,7 @@ Note that the weight field is missing in the resulting XML:
 <pojo age="30" weight="70"/>
 ----
 
+[summary="The jsonView option with a view class such as Views.Age: JacksonXMLDataFormat constructor, jacksonXml() DSL, XML and YAML examples",summary-hash=e77e3c4c]
 === Include/Exclude fields using the `jsonView` attribute with ``JacksonXML``DataFormat
 
 As an example of using this attribute, you can instead of:
@@ -216,6 +221,7 @@ YAML::
 ----
 ====
 
+[summary="Skip null fields with @JsonInclude(Include.NON_NULL) on the POJO, or the include=NON_NULL option in Java or XML",summary-hash=13b814e2]
 === Setting serialization include option
 
 If you want to marshal a POJO to XML, and the POJO has some fields with
@@ -252,6 +258,7 @@ Or from XML DSL you configure this as
 </dataFormats>
 ----
 
+[summary="The CamelJacksonUnmarshalType header names the POJO class to unmarshal to; allowJmsType=true to use the JMS JMSType header",summary-hash=ea2bde25]
 === Unmarshalling from XML to POJO with dynamic class name
 
 If you use Jackson to unmarshal XML to POJO, then you can now specify a
@@ -281,6 +288,7 @@ Or from XML DSL you configure this as:
 </dataFormats>
 ----
 
+[summary="useList=true or ListJacksonXMLDataFormat to unmarshal XML to a list of maps or POJOs, with unmarshalType; Java and XML",summary-hash=7aceb543]
 === Unmarshalling from XML to `List<Map>` or `List<POJO>`
 
 If you are using Jackson to unmarshal XML to a list of map/POJO, you can
@@ -320,6 +328,7 @@ And you can specify the POJO type also
 </dataFormats>
 ----
 
+[summary="moduleClassNames creates modules with their default constructor; moduleRefs refers to configured module beans, comma separated",summary-hash=61ceacaf]
 === Using custom Jackson modules
 
 You can use custom Jackson modules by specifying the class names of
@@ -353,6 +362,7 @@ to the module as shown below:
 
 Multiple modules can be specified separated by comma, such as `moduleRefs="myJacksonModule,myOtherModule"`.
 
+[summary="enableFeatures and disableFeatures, e.g. FAIL_ON_UNKNOWN_PROPERTIES; tools.jackson enums incl. XmlReadFeature, XmlWriteFeature; disableFeature in Java",summary-hash=1502ebfc]
 === Enabling or disable features using Jackson
 
 Jackson XML has a number of features you can enable or disable, which its
@@ -396,6 +406,7 @@ df.disableFeature(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 df.disableFeature(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES);
 ----
 
+[summary="Type converter from java.util.Map to POJOs with XmlMapper; uses the single XmlMapper in the registry, else a default mapper",summary-hash=e935405b]
 === Converting Maps to POJO using Jackson
 
 Jackson `XmlMapper` can be used to convert maps to POJO objects.
@@ -418,6 +429,7 @@ If there is a single `XmlMapper` instance available in the Camel
 registry, it will be used by the converter to perform the conversion.
 Otherwise, the default mapper will be used.
 
+[summary="prettyPrint=true for formatted XML output, in XML or jacksonXml(true) in Java; overloaded jacksonXml() DSL methods",summary-hash=6eb5cecd]
 === Formatted XML marshalling (pretty-printing)
 
 Using the `prettyPrint` option one can output a well-formatted XML while
@@ -443,6 +455,7 @@ Please note that there are 5 different overloaded `jacksonXml()` DSL
 methods which support the `prettyPrint` option in combination with other
 settings for `unmarshalType`, `jsonView` etc. 
 
+[summary="Maven dependency camel-jackson3xml, same version as Camel core",summary-hash=e2c03c97]
 == Dependencies
 
 To use Jackson XML in your Camel routes, you need to add the dependency

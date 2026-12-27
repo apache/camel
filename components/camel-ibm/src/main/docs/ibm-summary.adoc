@@ -5,6 +5,7 @@ The *ibm-* component allows you to work with the
 https://cloud.ibm.com/[IBM].
 IBM offers a great palette of different components like Cloud Object Storage, Watson, Event Stream etc.
 
+[summary="Generated list of the IBM components, such as Cloud Object Storage, Watson and Event Streams, with a description of each",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:

@@ -35,6 +35,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The dns://operation form; the tables of component options, endpoint options and headers",summary-hash=d40333fd]
 == URI format
 
 The URI scheme for a DNS component is as follows
@@ -50,8 +51,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The ip, lookup and dig operations in Java, XML and YAML, and DnsActivationPolicy to start and stop routes by DNS state",summary-hash=e3b0c442]
 == Examples
 
+[summary="dns:ip resolves the domain in the CamelDnsDomain header to its IP; Java, XML and YAML",summary-hash=d55e6444]
 === IP lookup
 
 [tabs]
@@ -93,6 +96,7 @@ This looks up a domain's IP. For example, _www.example.com_ resolves to
 
 The domain to resolve must be provided in the header with key `"CamelDnsDomain"`.
 
+[summary="dns:lookup returns the records of the name in the CamelDnsName header as an array of org.xbill.DNS.Record; Java, XML and YAML",summary-hash=50f4aad3]
 === DNS lookup
 
 [tabs]
@@ -133,6 +137,7 @@ This returns the DNS records associated with a domain, as an array of `org.xbill
  The name to lookup must be provided in the header with key
 `"CamelDnsName"`.
 
+[summary="dns:dig runs the query in CamelDnsName (IllegalArgumentException without it); CamelDnsType defaults to A, CamelDnsClass to IN; Java, XML and YAML",summary-hash=fc99e0a4]
 === DNS Dig
 
 Dig is a Unix command-line utility to run DNS queries.
@@ -177,6 +182,7 @@ the query, such as `MX`, and defaults to `A` when it is not set or not a known t
 `"CamelDnsClass"` header sets the DNS class, and defaults to `IN`.
 
 
+[summary="DnsActivationPolicy starts or stops routes when hostname resolves to resolvesTo, for region failover; ttl, stopRoutesOnException; Java, XML, YAML",summary-hash=1284c14a]
 === Dns Activation Policy
 
 The `DnsActivationPolicy` can be used to dynamically start and stop routes based on dns state.

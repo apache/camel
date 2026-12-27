@@ -36,12 +36,14 @@ for this language:
 </dependency>
 ----
 
+[summary="The table of options of the XML Tokenize language",summary-hash=2817f056]
 == XML Tokenizer Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Prefixes declared inline, via a Namespaces bean and namespacesRef (Java, XML, YAML), or namespaceMappings string; inline wins over namespacesRef",summary-hash=8ccbcd73]
 == Namespaces
 
 The XML Tokenize language is namespace aware, so a tokenized element can be selected by its
@@ -119,6 +121,7 @@ Instead of a bean, several namespaces can also be given inline in one string, wi
 such as `namespaceMappings: "c=http://acme.com/cheese,w=http://acme.com/wine"`. See the
 xref:xpath-language.adoc#_several_namespaces_in_one_string[XPath] language for the syntax.
 
+[summary="Splitting orders with xtokenize //shop:order, mode i and a shop namespace, streaming, in Java, XML and YAML; the two output messages",summary-hash=76f6c22d]
 == Example
 
 Suppose the input XML contains multiple orders:
@@ -218,6 +221,7 @@ The body of the second message is:
 The `shop` namespace is mapped to `urn:shop`, allowing the XPath expression
 `//shop:order` to identify the namespaced `order` elements.
 
+[summary="mode option: i (default, ancestor namespaces added), w (wrapped in ancestors), u (content only), t (text content)",summary-hash=2562558a]
 == Extraction modes
 
 The `mode` option sets what each token holds:
@@ -230,6 +234,7 @@ The `mode` option sets what each token holds:
 The Split EIP page shows the token of each mode for one input, see
 xref:eips:split-eip.adoc#_streaming_big_xml_payloads_using_xml_tokenize_language[Streaming big XML payloads using XML Tokenize language].
 
+[summary="group=N puts N tokens in one message; mode w wraps once in ancestors per parent, i, u and t use a group element; Java, XML, YAML",summary-hash=48502841]
 == Grouping
 
 The `group` option puts N tokens together in one token, so the Split EIP sends one message for every N elements.

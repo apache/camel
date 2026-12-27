@@ -28,6 +28,7 @@ for this component.
 </dependency>
 ----
 
+[summary="kafka:topic syntax; the options and headers tables, links to Kafka consumer and producer configs; CamelKafkaOverrideTopic for a dynamic topic",summary-hash=e14a6407]
 == URI format
 
 ----
@@ -47,6 +48,7 @@ http://kafka.apache.org/documentation.html#producerconfigs[http://kafka.apache.o
 
 If you want to send a message to a dynamic topic then use the `CamelKafkaOverrideTopic` header as it is used as a one-time header that is not sent along the message, and actually is removed in the producer.
 
+[summary="Links to the Security, Schema Registry, Transactions and Commits and Idempotency pages; consumer, headers, batching and producer topics",summary-hash=56e4aa36]
 == Usage
 
 These topics have their own pages:
@@ -56,11 +58,13 @@ These topics have their own pages:
 * xref:others:kafka-transactions.adoc[Transactions] - Kafka transactions and exactly-once (read-process-write)
 * xref:others:kafka-commits.adoc[Commits and Idempotency] - Manual commits, the batching consumer and its commits, and the Kafka idempotent repository
 
+[summary="Queue-like consumption with more consumers than partitions and per-record acknowledgement: use the Kafka Share component (KIP-932)",summary-hash=18297e9a]
 === Share groups (queues)
 
 To consume the records of a topic like a queue, with more consumers than partitions and an acknowledgement per record,
 use a share group (KIP-932) with the xref:kafka-share-component.adoc[Kafka Share] component.
 
+[summary="pollOnError DISCARD, ERROR_HANDLER, RECONNECT, RETRY, STOP; authorization errors; java.lang.Error kills the thread; PollExceptionStrategyFactory",summary-hash=83e2f68e]
 === Consumer error handling
 
 While kafka consumer is polling messages from the kafka broker, then errors can happen. This section describes what happens and what
@@ -103,6 +107,7 @@ The factory is invoked each time a consumer thread creates its Kafka consumer, s
 it when the endpoint runs more than one consumer thread (`consumersCount` > 1), or to decorate a built-in strategy by
 extending `org.apache.camel.component.kafka.consumer.errorhandler.DefaultPollExceptionStrategyFactory`.
 
+[summary="breakOnFirstError=true stops at the failed record and repolls from the committed offset; what each CommitManager commits at the break",summary-hash=133558a5]
 === Consumer error handling (advanced)
 
 By default, Camel will poll using the *ERROR_HANDLER* to process exceptions.
@@ -137,6 +142,7 @@ camel.component.kafka.break-on-first-error=true
 It is recommended that you read the section below "Manual commits with the Kafka consumer" to understand how `breakOnFirstError`
 will work based on the `CommitManager` that is configured.
 
+[summary="Redeliveries run on the consumer thread within maxPollIntervalMs and maxPollRecords; poison records; Dead Letter Channel to a Kafka DLQ topic",summary-hash=bcd9c9a3]
 ==== Retrying a failed record
 
 A consumer thread routes the records of a poll one at a time, and waits for each exchange to complete. The
@@ -187,6 +193,7 @@ YAML::
 ----
 ====
 
+[summary="groupId or additionalProperties group.id; without either a generated group id each start, WARN, no resume and every instance gets every record",summary-hash=6732c7ec]
 === Consumer groups
 
 The `groupId` option sets the Kafka consumer group of the consumer. The consumers of a group share the partitions of
@@ -209,6 +216,7 @@ Without either, the consumer uses a generated group id, a new one at each start,
 This only suits a consumer that must receive every record in each instance, from the time it starts. Set `groupId` on
 the other consumers.
 
+[summary="consumersCount threads, partitions limit parallelism, order per partition; seda breaks order and risks loss; suspend pauses consumers",summary-hash=e1c1df6b]
 === Consumer threads, ordering and parallelism
 
 The consumer runs `consumersCount` threads (1 by default), and each thread has its own Kafka consumer in the group.
@@ -230,6 +238,7 @@ Suspending the route pauses the Kafka consumers after the records of the current
 polling with the partitions paused, so the consumers stay in the group and the group does not rebalance. On resume,
 the consumers continue from the committed offsets.
 
+[summary="autoOffsetReset latest, earliest, none, by_duration only for groups without committed offsets; seekTo BEGINNING or END on every start",summary-hash=a8ae3cf5]
 === Where a new consumer group starts reading
 
 The `autoOffsetReset` option controls where a Kafka consumer group begins reading when it has *no previously committed offset* for the topic partition, or when the committed offset is no longer available on the broker (e.g. it has been deleted by retention).
@@ -273,6 +282,7 @@ YAML::
 
 NOTE: If you want to reposition an *existing* consumer group on every restart, use the `seekTo` option (`BEGINNING` or `END`) instead. Unlike `autoOffsetReset`, `seekTo` applies unconditionally on each consumer start, regardless of whether committed offsets exist.
 
+[summary="pausable EIP with KafkaConsumerListener and a check; seeks back to unprocessed records; consumersCount=1, manual commits; prefer RoutePolicy",summary-hash=bb2b264b]
 === Pausable Consumers
 
 The Kafka component supports pausable consumers. This type of consumer can pause consuming data based on
@@ -311,6 +321,7 @@ offsets for records that were polled but not yet processed, which can lead to me
 
 NOTE: most users should prefer using the xref:manual::route-policy.adoc[RoutePolicy], which offers better control of the route.
 
+[summary="Supported header types and their byte encoding; byte[] on consume, numericHeader; headerSerializer, headerDeserializer, KafkaHeaderFilterStrategy",summary-hash=fabb5395]
 === Kafka Headers propagation
 
 When consuming messages from Kafka, headers will be propagated to camel exchange headers automatically.
@@ -422,6 +433,7 @@ YAML::
 
 `myStrategy` object should be a subclass of `HeaderFilterStrategy` and must be placed in the Camel registry, either manually or by registration as a bean in Spring, as it is `CamelContext` aware.
 
+[summary="useIterator sends one record per element; CamelKafkaKey, CamelKafkaOverrideTopic per Exchange element; batchWithIndividualHeaders, recordMetadata",summary-hash=6b38db6c]
 === Sending several records at once
 
 With `useIterator=true` (the default), the producer does not send a body that is an `Iterable` or an `Iterator`
@@ -448,6 +460,7 @@ With `recordMetadata=true`, the `CamelKafkaRecordMeta` header holds the `RecordM
 NOTE: The Kafka producer has no request-reply. With the `InOut` exchange pattern, the exchange continues once Kafka has
 acknowledged the record, and the body is unchanged.
 
+[summary="SubscribeAdapter bean named subscribeAdapter; assign chosen partitions instead of subscribe: no rebalance, seekTo not applied",summary-hash=99858235]
 === Custom Subscription Adapters
 
 Applications with complex subscription logic may provide a custom bean to handle the subscription process. To so, it is
@@ -496,8 +509,10 @@ committed offset of its `groupId`, or else from `autoOffsetReset`. The `seekTo` 
 act when partitions are assigned by a rebalance, are not applied. With `consumersCount` greater than 1, each consumer
 assigns itself the same partitions, so they all read the same records.
 
+[summary="Interoperating Kafka with other messaging systems; the JMS case of coercing JMS headers",summary-hash=e3b0c442]
 === Interoperability
 
+[summary="JMSDeserializer as headerDeserializer to deserialize JMS headers from Kafka per the JMS spec for camel-jms; Java, XML, YAML",summary-hash=8327270d]
 ==== JMS
 
 When interoperating Kafka and JMS, it may be necessary to coerce the JMS headers into their expected type.
@@ -553,6 +568,7 @@ YAML::
 ----
 ====
 
+[summary="Aggregate with GroupedExchangeAggregationStrategy, completionSize and completionTimeout before sending to Kafka for batched async sends",summary-hash=1b990f7c]
 === Producer Performance
 
 If the producer is performing too slowly for your needs, you may want to aggregate the exchanges before sending.
@@ -614,8 +630,10 @@ The reason for this is related to how the producer handles the two different cas
 
 NOTE: the downside of this approach is an increased number of in-flight exchanges and the potential risks (even though small and rare) associated with that.
 
+[summary="Sample consumer and producer routes",summary-hash=e3b0c442]
 == Examples
 
+[summary="Consumer routes with groupId logging CamelKafkaTopic, partition, offset, key; multiple topics, topicIsPattern; FileStateRepository offsetRepository",summary-hash=3f4596dd]
 === Consuming messages from Kafka
 
 Here is the minimal route you need to read messages from Kafka. Set `groupId` so that the consumer resumes from its
@@ -822,6 +840,7 @@ YAML::
 ----
 ====
 
+[summary="Minimal producer route setting the CamelKafkaKey header, in Java, XML and YAML",summary-hash=aaf94197]
 === Producing messages to Kafka
 
 Here is the minimal route you need to produce messages to Kafka.

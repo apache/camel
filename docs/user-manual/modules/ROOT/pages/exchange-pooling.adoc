@@ -6,6 +6,7 @@ Please remove any `camel.main.exchange-factory=pooled` configuration from your a
 Exchange pooling reused `Exchange` objects and the internal objects of the routing engine to reduce object
 allocations. It is deprecated: use the default `prototype` exchange factory.
 
+[summary="Table of the deprecated pooling options: exchange-factory (prototype or pooled), exchange-factory-capacity, exchange-factory-statistics-enabled",summary-hash=4a88a359]
 == Configuration Options
 
 You can configure exchange pooling with the following options:
@@ -18,10 +19,12 @@ You can configure exchange pooling with the following options:
 | exchange-factory-statistics-enabled | Whether to capture usage statistics | false
 |===
 
+[summary="With pooling enabled, a JMX MBean shows the pools and their usage; needs camel-management on the classpath",summary-hash=aa32f914]
 == Management
 
 If object pooling is enabled, then Camel provides a JMX MBean which allows us to introspect the pools and their usage via JMX. This requires adding `camel-management` JAR to the classpath.
 
+[summary="Link to the timer-log profiling example in the camel-performance-tests repository",summary-hash=4ab8de9c]
 == Examples
 
 We have provided a few examples which we are using for performance profiling.

@@ -20,6 +20,7 @@ https://cloud.ibm.com/apidocs/watsonx-ai[IBM watsonx.ai API].
 
 This component is built on top of the https://github.com/IBM/watsonx-ai-java-sdk[IBM watsonx.ai Java SDK].
 
+[summary="IBM Cloud account with watsonx.ai access, an IAM API key, a project or deployment space ID, optionally a Cloud Object Storage connection",summary-hash=e33b16ad]
 == Prerequisites
 
 You must have a valid IBM Cloud account with access to watsonx.ai services.
@@ -33,6 +34,7 @@ To use this component, you need:
 4. A project ID or deployment space ID
 5. (optional) IBM Content Object Storage connection to watsonx
 
+[summary="ibm-watsonx-ai:label URI with query options; the tables of options and headers",summary-hash=0d3dd486]
 == URI Format
 
 ----
@@ -49,6 +51,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="apiKey (or oauthProfile, authenticator), regional baseUrl, projectId or spaceId, modelId; documentConnectionId, documentBucket, cosUrl, wxUrl",summary-hash=b0927f51]
 == Required watsonx.ai component options
 
 You must provide the following options to use this component:
@@ -60,6 +63,7 @@ You must provide the following options to use this component:
 * (optional) `documentConnectionId`, `documentBucket`, `cosUrl` - needed by services like `textExtraction` or `textClassification`
 * (optional) `wxUrl` - For hosted IBM tools
 
+[summary="Three ways, shared by the services of an endpoint: apiKey exchanged at IBM Cloud IAM, oauthProfile Bearer token, or an SDK Authenticator bean",summary-hash=20198142]
 == Authentication
 
 The endpoint authenticates in one of three ways. All the services of an endpoint share its authenticator, and so its
@@ -74,6 +78,7 @@ the Client Credentials grant.
 * `authenticator`: any `com.ibm.watsonx.ai.core.auth.Authenticator` of the watsonx.ai SDK, given as a bean reference,
 such as a `CP4DAuthenticator` for watsonx.ai software on Cloud Pak for Data.
 
+[summary="oauthProfile with a camel-oauth Client Credentials profile, token cached and renewed; camel.oauth properties and routes in Java, XML and YAML",summary-hash=834d17ac]
 === OAuth profile
 
 Set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. This requires
@@ -126,6 +131,7 @@ YAML::
 ----
 ====
 
+[summary="authenticator option with a CP4DAuthenticator bean for watsonx.ai software on Cloud Pak for Data, Java example",summary-hash=3cc19082]
 === Custom authenticator
 
 The `authenticator` option takes an authenticator of the watsonx.ai SDK, for example to call watsonx.ai software on
@@ -151,23 +157,29 @@ from("direct:chat")
         + "&modelId=ibm/granite-4-h-small&operation=chat");
 ----
 
+[summary="Security notes: logging of sensitive data",summary-hash=e3b0c442]
 == Security Considerations
 
+[summary="logRequests may log HTTP requests including the API key; only for development, never in production",summary-hash=9ee680be]
 === Sensitive Data Logging
 
 WARNING: When the `logRequests` option is enabled, HTTP requests to the watsonx.ai API may be logged, which can expose sensitive data including your API key. Only enable request logging in development or debugging scenarios, and ensure logs are properly secured. Never enable request logging in production environments where logs might be accessible to unauthorized parties.
 
+[summary="Supported operations by group, how the body is read as text, and recommended operations and models per use case",summary-hash=e3b0c442]
 == Usage
 
+[summary="The operations of the component, grouped by capability",summary-hash=55304ee9]
 === Supported Operations
 
 The IBM watsonx.ai component provides the following operations:
 
+[summary="textGeneration and textGenerationStreaming operations, deprecated in favour of chat",summary-hash=8f227601]
 ==== Text Generation (Deprecated, use chat instead)
 
 * `textGeneration` - Generate text from a prompt
 * `textGenerationStreaming` - Generate text with streaming responses
 
+[summary="chat and chatStreaming (CamelIBMWatsonxAiStreamConsumer, streamEndpoint); messages from CamelIBMWatsonxAiMessages or the body, system message header",summary-hash=ca80883e]
 ==== Chat
 
 * `chat` - Chat with conversation history supporting system, user, and assistant messages
@@ -181,6 +193,7 @@ text (so a `String`, a `byte[]` or an `InputStream` works), after the system mes
 `CamelIBMWatsonxAiSystemMessage` header if that is set. The `CamelIBMWatsonxAiUserMessage` header takes the place of the
 body. `deploymentChat` reads its messages the same way.
 
+[summary="embedding operation; texts from the CamelIBMWatsonxAiInputs header, or the body as a List of String or one text",summary-hash=0feae594]
 ==== Embeddings
 
 * `embedding` - Generate embeddings for text inputs (single or batch)
@@ -188,6 +201,7 @@ body. `deploymentChat` reads its messages the same way.
 The texts come from the `CamelIBMWatsonxAiInputs` header, or from the message body: a `List` of `String`, or one
 text, read as text (so a `String`, a `byte[]` or an `InputStream` works).
 
+[summary="rerank operation; query in CamelIBMWatsonxAiRerankQuery, documents from CamelIBMWatsonxAiInputs or the body",summary-hash=8facbd9d]
 ==== Reranking
 
 * `rerank` - Rerank documents by relevance to a query
@@ -195,10 +209,12 @@ text, read as text (so a `String`, a `byte[]` or an `InputStream` works).
 The query comes from the `CamelIBMWatsonxAiRerankQuery` header, and the documents from the `CamelIBMWatsonxAiInputs`
 header or the message body, as for `embedding`.
 
+[summary="tokenize operation to count and retrieve the tokens of a text",summary-hash=01bebbb0]
 ==== Tokenization
 
 * `tokenize` - Count and retrieve tokens for text
 
+[summary="detect (PII, HAP, Granite Guardian), detectContext and detectGenerated; detectors option, governanceInstanceId for watsonx.governance",summary-hash=8911da2d]
 ==== Content Detection
 
 * `detect` - Detect PII (Personal Identifiable Information) and HAP (Harmful, Abusive, Profane) content in text, or
@@ -211,6 +227,7 @@ The `detectors` option names the detectors, such as `granite_guardian` for `dete
 `detectContext` and `detectGenerated` run in a watsonx.governance instance, given by the `governanceInstanceId` option:
 with a project or space only, watsonx.ai answers `detector_not_accessible`.
 
+[summary="textExtraction and textClassification operations on COS; extraction options, CamelIBMWatsonxAiOutputFileName, removeUploadedFile, processingTimeout",summary-hash=5e52f434]
 ==== Document Processing
 
 Text Extraction operations:
@@ -246,21 +263,25 @@ wait at most `processingTimeout`, which defaults to the `timeout` of the endpoin
 
 NOTE: Document processing operations require Cloud Object Storage (COS) configuration with HMAC credentials. See <<cos-connection-setup>> for details.
 
+[summary="forecast operation for time series forecasts with foundation models",summary-hash=1dbf9dee]
 ==== Time Series
 
 * `forecast` - Generate time series forecasts using foundation models
 
+[summary="listModels and listTasks operations to list foundation models and supported tasks",summary-hash=4c9adeed]
 ==== Model Discovery
 
 * `listModels` - List available foundation models
 * `listTasks` - List supported tasks
 
+[summary="deploymentGenerate, deploymentChat and deploymentForecast operations on deployed models",summary-hash=acbfc0c1]
 ==== Deployment Operations
 
 * `deploymentGenerate` - Generate text using deployed models
 * `deploymentChat` - Chat using deployed models
 * `deploymentForecast` - Forecast using deployed time series models
 
+[summary="runTool (GoogleSearch, Weather, WebCrawler, Wikipedia), listTools and processToolCalls; the operation parameter",summary-hash=d5c290cf]
 ==== Utility Tools (Experimental)
 
 * `runTool` - Run utility tools (GoogleSearch, Weather, WebCrawler, Wikipedia, etc.)
@@ -269,6 +290,7 @@ NOTE: Document processing operations require Cloud Object Storage (COS) configur
 
 If you don't specify an operation explicitly, you must set it via the `operation` parameter.
 
+[summary="Bodies read as text (String, byte[], stream, file, UUID, URI, dates); a Map or POJO fails with IllegalArgumentException; marshal or convertBodyTo",summary-hash=e0dc6a83]
 === Message body read as text
 
 Many operations read the message body as text: the prompt of `textGeneration`, `textGenerationStreaming`, `tokenize`,
@@ -285,6 +307,7 @@ when the text Camel gives for it is no more than its `toString()`. Marshal such 
 to the text, or, when the `toString()` of the object is the text to send, say so with `convertBodyTo(String.class)`
 before the endpoint.
 
+[summary="Table of use cases with the recommended operations and models, such as granite-4-h-small, granite-embedding, granite-ttm",summary-hash=47d88404]
 === Common Use Cases
 
 [cols="1,2,2"]
@@ -340,12 +363,14 @@ before the endpoint.
 |ibm/granite-4-h-small, meta-llama/llama-3-3-70b-instruct, mistralai/mistral-small-3-1-24b-instruct-2503
 |===
 
+[summary="Link to the Examples page: chat, embeddings, reranking, content detection, document processing, forecasting and model operations",summary-hash=f9a28b92]
 == Sub-Pages
 
 For more details, see:
 
 * xref:others:ibm-watsonx-ai-examples.adoc[Examples] - Comprehensive examples for chat, embeddings, reranking, content detection, document processing, forecasting, and model operations
 
+[summary="camel.component.ibm-watsonx-ai.configuration.* properties (api-key, base-url, project-id, model-id); routes in Java, XML and YAML",summary-hash=e976c1e7]
 == Spring Boot and Camel Main Configuration
 
 When using Spring Boot or Camel Main, you can configure the component in `application.properties`:
@@ -410,6 +435,7 @@ YAML::
 ----
 ====
 
+[summary="Creating an IBM Cloud IAM API key in the IBM Cloud console",summary-hash=1bb95f5b]
 == watsonx.ai Authentication
 
 IBM watsonx.ai uses IBM Cloud IAM (Identity and Access Management) for authentication.
@@ -425,12 +451,14 @@ For more information about authentication, see the
 https://cloud.ibm.com/docs/watson?topic=watson-iam[IBM Cloud IAM documentation].
 
 [[cos-connection-setup]]
+[summary="Document processing needs a COS connection with HMAC credentials; EmptyStaticCreds error without them",summary-hash=3850ffba]
 == Cloud Object Storage Connection Setup
 
 Document processing operations (text extraction and classification) require a properly configured IBM Cloud Object Storage (COS) connection in your watsonx.ai project.
 
 IMPORTANT: The COS connection must include HMAC credentials (access_key_id and secret_access_key), not just IAM Service Credentials. Without HMAC credentials, you will encounter errors like "EmptyStaticCreds: static credentials are empty".
 
+[summary="Steps to create COS service credentials with Include HMAC Credential, giving cos_hmac_keys access_key_id and secret_access_key",summary-hash=7fcdd917]
 === Creating COS Credentials with HMAC
 
 1. Go to your IBM Cloud console
@@ -453,6 +481,7 @@ IMPORTANT: The COS connection must include HMAC credentials (access_key_id and s
 }
 ----
 
+[summary="Steps to add an IBM Cloud Object Storage connection with HMAC keys; its Connection ID for documentConnectionId and resultConnectionId",summary-hash=61fb459b]
 === Creating the COS Connection in watsonx.ai
 
 1. In your watsonx.ai project, go to **Manage** → **Connections**
@@ -463,11 +492,13 @@ IMPORTANT: The COS connection must include HMAC credentials (access_key_id and s
 
 The Connection ID is what you use for the `documentConnectionId` and `resultConnectionId` parameters.
 
+[summary="Links to IBM docs on the watsonx.ai COS connection and on COS bucket names and regional endpoints",summary-hash=8f6cbf40]
 === Additional Resources
 
 * For more information about how to create the *IBM Cloud Object Storage connection*, see the https://dataplatform.cloud.ibm.com/docs/content/wsj/manage-data/conn-cos.html?context=wx&locale=en[IBM watsonx.ai COS connection documentation].
 * To find the *bucket name* and COS endpoint for your region, see the https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-endpoints[IBM Cloud Object Storage buckets documentation].
 
+[summary="Maven dependency camel-ibm-watsonx-ai; brings watsonx-ai-jackson3, do not add watsonx-ai-jackson2",summary-hash=4c446fcc]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.

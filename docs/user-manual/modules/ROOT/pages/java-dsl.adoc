@@ -4,6 +4,7 @@ Apache Camel offers a Java-based DSL.
 
 In the Java DSL you create a route by extending the xref:manual::route-builder.adoc[`RouteBuilder` class], and implementing the `configure` method.
 
+[summary="A MyRouteBuilder class extending RouteBuilder: a file consumer with noop=true and a choice with xpath routing London persons to another folder",summary-hash=a5ab761a]
 == Java DSL example
 
 This is best illustrated by an example.
@@ -64,6 +65,7 @@ Then we use the xref:components:eips:choice-eip.adoc[Content-Based Router] EIP
         .to("file:target/messages/others");
 ----
 
+[summary="Declare a long endpoint URI, such as a debezium-postgres URI with many options, in a Java text block instead of concatenated strings",summary-hash=6483d200]
 === Using Text Blocks for long URIs
 
 If you have very long endpoint xref:uris.adoc[uris], then you can declare those in Java text blocks, instead
@@ -83,6 +85,7 @@ of breaking a String into multiple added elements:
         .to("kafka:cheese");
 ----
 
+[summary="A route in one line as a lambda, rb -> rb.from(kafka).to(jms), coded in a method that returns a LambdaRouteBuilder",summary-hash=23c1db38]
 === Routes using Java lambda style
 
 Camel supports defining routes in Java DSL using Lambda style. This can be beneficial for microservices or serverless where
@@ -99,6 +102,7 @@ rb -> rb.from("kafka:cheese").to("jms:queue:foo");
 There is a bit more to this as the lambda route must be coded in a Java method that returns an instance of `LambdaRouteBuilder`.
 See more at the xref:lambda-route-builder.adoc[LambdaRouteBuilder] documentation.
 
+[summary="addRoutes calls addRoutesToCamelContext and configure(); from, filter, choice build the model (RouteDefinition, FilterDefinition), not processors",summary-hash=110c4de6]
 === The Java DSL under the hood
 
 You can use Camel's Java DSL in a way that almost looks like a DSL. For instance:
@@ -134,6 +138,7 @@ These methods do not create the endpoints and processors. They build the route _
 `header("foo").isEqualTo("bar")` expression. When Camel starts the routes, it creates the endpoints and the processors,
 such as a `FilterProcessor`, from this model.
 
+[summary="configure() runs once, so Java arguments like System.currentTimeMillis() or new Foo() are fixed; use Simple functions or lambdas per message",summary-hash=4a9b50c8]
 === When values in configure() are computed
 
 The `configure()` method runs once, when the routes are added to the `CamelContext`.
@@ -168,6 +173,7 @@ from("direct:a")
 `setHeader(String, Supplier)` and `setBody(Function<Exchange, R>)` also take a lambda, such as `setHeader("time", () -> System.currentTimeMillis())`.
 
 
+[summary="Links to the DSL, Routes, Processor and Lambda Route Builder pages",summary-hash=3cee28d4]
 == More Information
 
 For more details see:

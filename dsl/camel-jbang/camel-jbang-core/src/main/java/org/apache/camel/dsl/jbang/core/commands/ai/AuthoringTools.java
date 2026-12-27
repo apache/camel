@@ -336,7 +336,9 @@ public final class AuthoringTools {
                 .param("file", "string", FILE_PATH_DESC + " (subdirectories are created)", true)
                 .param("content", "string", "The complete new content", true)
                 .param("camelVersion", "string", VERSION_DESC, false)
+                // it replaces the whole file; camel_edit_file changes only the text it was given to find
                 .readOnly(false)
+                .destructive(true)
                 .core(true)
                 .executor(versioned((ctx, args) -> {
                     FileTarget target = fileTarget(ctx, args.get("directory"), required(args, "file"), FileAccess.WRITE);

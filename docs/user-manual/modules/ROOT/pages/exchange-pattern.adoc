@@ -16,6 +16,7 @@ the Message Exchange indicating if a message
 exchange is a one way xref:components:eips:event-message.adoc[Event Message] (*InOnly*) or
 a xref:components:eips:requestReply-eip.adoc[Request Reply] message exchange (*InOut*).
 
+[summary="InOnly vs InOut is a contract with the producer endpoint, not EIPs; fixed for HTTP and Kafka; JMS, SEDA, AMQP use it; requestTimeout",summary-hash=38d3fea7]
 == How Exchange Pattern Works
 
 The exchange pattern is a contract between the route and the *component endpoint*.

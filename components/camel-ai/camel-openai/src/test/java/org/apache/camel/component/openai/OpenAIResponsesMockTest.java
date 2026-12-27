@@ -18,6 +18,7 @@ package org.apache.camel.component.openai;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -73,7 +74,8 @@ class OpenAIResponsesMockTest extends CamelTestSupport {
                             "title":"Apache Camel","start_index":0,"end_index":12}]}]}]""").end().when("search off")
             .replyWith("off").when("search on").replyWith("on").when("find weather").invokeTool(AiToolSearch.TOOL_NAME)
             .withParam("terms", Arrays.asList("weather")).invokeTool("get_weather").replyWith("Sunny in Rome").end()
-            .when("Summarize this document").replyWith("A short report").end().when("weather-tool").invokeTool("get_weather")
+            .when("Summarize this document").replyWith("A short report").end()
+            .when("Describe this image").replyWith("A red pixel").end().when("weather-tool").invokeTool("get_weather")
             .withParam("city", "Rome").replyWith("It is sunny in Rome").end().when("order-tool").invokeTool("lookup_order")
             .withParam("id", "42").replyWith("Not expected, the tool returns directly").end().build();
 
@@ -243,6 +245,25 @@ class OpenAIResponsesMockTest extends CamelTestSupport {
         assertThat(file.path("type").asString()).isEqualTo("input_file");
         assertThat(file.path("filename").asString()).isEqualTo("report.pdf");
         assertThat(file.path("file_data").asString()).startsWith("data:application/pdf;base64,");
+    }
+
+    @Test
+    void imageBodyIsSentAsInputImage() {
+        byte[] png = { (byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n' };
+
+        Exchange result = template.request("direct:responses-basic", e -> {
+            e.getIn().setBody(png);
+            e.getIn().setHeader(OpenAIConstants.MEDIA_TYPE, "image/png");
+            e.getIn().setHeader(OpenAIConstants.USER_MESSAGE, "Describe this image");
+        });
+
+        assertThat(result.getException()).isNull();
+        assertThat(result.getMessage().getBody(String.class)).isEqualTo("A red pixel");
+        JsonNode image = openAIMock.getLastRequest().bodyAsJson().path("input").path(0).path("content").path(1);
+        assertThat(image.path("type").asString()).isEqualTo("input_image");
+        assertThat(image.path("detail").asString()).isEqualTo("auto");
+        assertThat(image.path("image_url").asString())
+                .isEqualTo("data:image/png;base64," + Base64.getEncoder().encodeToString(png));
     }
 
     @Test

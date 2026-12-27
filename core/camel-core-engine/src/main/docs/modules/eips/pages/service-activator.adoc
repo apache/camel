@@ -20,6 +20,7 @@ where the route defines the endpoints and wires it up to the bean.
 In addition, you can use the xref:manual::bean-integration.adoc[Bean Integration] to wire messages
 to a bean using Java annotation.
 
+[summary="A direct endpoint as messaging interface to a POJO service with to bean:myService, in Java, XML and YAML",summary-hash=8c3d5086]
 == Example
 
 Here is a simple example of using a xref:ROOT:direct-component.adoc[Direct] endpoint

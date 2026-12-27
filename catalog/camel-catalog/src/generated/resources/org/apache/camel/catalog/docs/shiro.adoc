@@ -32,6 +32,7 @@ for this component:
 </dependency>
 ----
 
+[summary="Shiro security applied to segments of a route as a Camel Policy that intercepts processors",summary-hash=70dc90ce]
 == Usage
 
 The camel shiro-security component allows authentication and
@@ -47,6 +48,7 @@ example, security, transactions, etc.), on sections/segments of a Camel
 route.
 
 [[ShiroSecurity-ShiroSecurityBasics]]
+[summary="ShiroSecurityPolicy configured from a Shiro Ini file or Ini object; sample shiro.ini with users, passwords, roles and wildcard permissions",summary-hash=676af80b]
 === Shiro Security Basics
 
 To use Shiro security on a camel route, a ShiroSecurityPolicy object
@@ -84,6 +86,7 @@ sec-level1 = zone1:readonly:*
 ----
 
 [[ShiroSecurity-InstantiatingaShiroSecurityPolicyObject]]
+[summary="Java: new ShiroSecurityPolicy with iniResourcePath classpath:shiro.ini, passPhrase byte array and a list of WildcardPermission",summary-hash=77aaf44d]
 === Instantiating a ShiroSecurityPolicy Object
 
 A ShiroSecurityPolicy object is instantiated as follows
@@ -106,6 +109,7 @@ A ShiroSecurityPolicy object is instantiated as follows
 ----
 
 [[ShiroSecurity-ShiroSecurityPolicyOptions]]
+[summary="Table: iniResourcePath or ini, passPhrase, alwaysReauthenticate, permissionsList, rolesList, cipherService, base64, allPermissionsRequired",summary-hash=0b3db403]
 === ShiroSecurityPolicy Options
 
 [width="100%",cols="10%,10%,10%,90%",options="header",]
@@ -157,6 +161,7 @@ require all the roles to be met.
 |=======================================================================
 
 [[ShiroSecurity-ApplyingShiroAuthenticationonaCamelRoute]]
+[summary="Java route with policy(securityPolicy) checking the encrypted token; onException for UnknownAccount, IncorrectCredentials, LockedAccount",summary-hash=680c3955]
 === Applying Shiro Authentication on a Camel Route
 
 The ShiroSecurityPolicy, tests and permits incoming message exchanges
@@ -183,6 +188,7 @@ from("direct:secureEndpoint")
 ----
 
 [[ShiroSecurity-ApplyingShiroAuthorizationonaCamelRoute]]
+[summary="Permissions list on the ShiroSecurityPolicy that a user needs to continue the route segment; Java route example",summary-hash=666375de]
 ==== Applying Shiro Authorization on a Camel Route
 
 Authorization can be applied on a camel route by associating a
@@ -209,6 +215,7 @@ from("direct:secureEndpoint")
 ----
 
 [[ShiroSecurity-CreatingaShiroSecurityTokenandinjectingitintoaMessageExchange]]
+[summary="ShiroSecurityTokenInjector processor with a ShiroSecurityToken username and password and the passPhrase, in a Java client route",summary-hash=0c6aa6f3]
 === Creating a ShiroSecurityToken and injecting it into a Message Exchange
 
 A ShiroSecurityToken object may be created and injected into a Message
@@ -229,6 +236,7 @@ ShiroSecurityTokenInjector in the client is shown below
 ----
 
 [[ShiroSecurity-SendingMessagestoroutessecuredbyaShiroSecurityPolicy]]
+[summary="Token encrypted with AES 128 by default in the exchange header; Java test sending with ProducerTemplate and a token injector",summary-hash=f1554234]
 === Sending Messages to routes secured by a ShiroSecurityPolicy
 
 Messages and Message Exchanges sent along the camel route where the
@@ -264,6 +272,7 @@ ProducerTemplate in Camel along with a SecurityToken
 ----
 
 [[ShiroSecurity-UsingShiroSecurityToken]]
+[summary="CamelShiroSecurityToken header, or CamelShiroSecurityUsername and CamelShiroSecurityPassword headers turned into a token; base64=true",summary-hash=afd2ba47]
 === Using ShiroSecurityToken
 
 You can send a message to a Camel route with a header of key

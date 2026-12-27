@@ -4,6 +4,7 @@
 This component supports the xref:circuitBreaker-eip.adoc[Circuit Breaker] EIP with the
 xref:others:microprofile-fault-tolerance.adoc[MicroProfile Fault Tolerance] library.
 
+[summary="The two EIP options faultToleranceConfiguration (inline, end with end()) and configuration (a named configuration)",summary-hash=6da845e1]
 == Options
 
 The Fault Tolerance EIP supports two options which are listed below:
@@ -18,6 +19,7 @@ The Fault Tolerance EIP supports two options which are listed below:
 See xref:faultToleranceConfiguration-eip.adoc[Fault Tolerance Configuration] for all the configuration options
 on the Fault Tolerance xref:circuitBreaker-eip.adoc[Circuit Breaker].
 
+[summary="circuitBreaker around an HTTP call with onFallback in Java, XML, YAML; without fallback it throws; an open breaker lets the message continue",summary-hash=10256662]
 == Using Fault Tolerance EIP
 
 Below is an example route showing a Fault Tolerance EIP circuit breaker
@@ -88,6 +90,7 @@ However, when the circuit breaker is open and rejects a call, the message contin
 
 TIP: For more information about fallback, see xref:onFallback-eip.adoc[onFallback].
 
+[summary="faultToleranceConfiguration with timeoutEnabled and timeoutDuration=2000, in Java, XML and YAML; the exchange fails with TimeoutException",summary-hash=90c60570]
 === Configuring Fault Tolerance
 
 You can fine-tune the Fault Tolerance EIP by the many xref:faultToleranceConfiguration-eip.adoc[Fault Tolerance Configuration] options.
@@ -154,6 +157,7 @@ YAML::
 In this example, if calling the downstream service does not return a response within 2 seconds,
 a timeout is triggered, and the exchange will fail with a TimeoutException.
 
+[summary="The circuit breaker handles errors itself; inheritErrorHandler=true lets the error handler redeliver the whole block, in Java, XML, YAML",summary-hash=45237ef1]
 == Camel's Error Handler and Circuit Breaker EIP
 
 By default, the xref:circuitBreaker-eip.adoc[Circuit Breaker] EIP handles errors by itself.
@@ -235,6 +239,7 @@ That means the `mock:a` endpoint will receive the message again, and a total of 
 If we turn off the `inheritErrorHandler` option (default) then the Circuit Breaker EIP will only be
 executed once because it handled the error itself.
 
+[summary="The camel-microprofile-fault-tolerance Maven dependency; MicroProfile Fault Tolerance as one Circuit Breaker implementation",summary-hash=6eb95f65]
 == Dependencies
 
 [NOTE]
@@ -255,6 +260,7 @@ Maven users will need to add the following dependency to their pom.xml to use th
 </dependency>
 ----
 
+[summary="The fault-tolerance dev console shows each breaker state (CLOSED, OPEN, HALF_OPEN) but no live metrics, unlike Resilience4j",summary-hash=786ea0ad]
 === Developer Console
 
 The Fault Tolerance dev console (`fault-tolerance`) displays the circuit breaker state (CLOSED, OPEN, HALF_OPEN)
@@ -262,6 +268,7 @@ for each breaker in the context. Unlike the Resilience4j dev console, it does no
 (success/failure counts, failure rate) because the underlying SmallRye Fault Tolerance API does not expose
 per-breaker metric counters.
 
+[summary="Not supported on Spring Boot; supported standalone and with Camel Quarkus",summary-hash=f9691acb]
 === Using Fault Tolerance with Spring Boot
 
 This component is **not supported** Spring Boot.

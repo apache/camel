@@ -3,6 +3,7 @@
 
 xref:ROOT:kafka-component.adoc[Back to Kafka Component]
 
+[summary="allowManualCommit and the CamelKafkaManualCommit header; sync or DefaultKafkaManualAsyncCommitFactory; rebalances; breakOnFirstError and CommitManager",summary-hash=0356c5a8]
 == Manual commits with the Kafka consumer
 
 By default, the Kafka consumer will use auto commit, where the offset will be committed automatically in the background using a given interval.
@@ -97,6 +98,7 @@ NOTE: A synchronous commit must be called by the consumer thread. Certain EIPs, 
 for example, the Aggregate EIP completes its groups on its own `Aggregator` thread. A synchronous commit on such a thread makes the Kafka client throw
 a `java.util.ConcurrentModificationException` with the message `KafkaConsumer is not safe for multi-threaded access`. Use the asynchronous commit there instead.
 
+[summary="batching=true puts records in a list; batch size maxPollRecords, pollTimeoutMs and batchingIntervalMs for batch completion",summary-hash=289fdb01]
 == Batching Consumer
 
 To use a Kafka batching consumer with Camel, an application has to set the configuration `batching` to `true`.
@@ -123,6 +125,7 @@ receiving new messages from the broker. Camel is not active during this processi
 has been configured with a high value, then Camel cannot trigger batch timeout or interval completion ahead
 of time. Therefore, it's recommended to keep this value as default.
 
+[summary="CamelKafkaTopic and CamelKafkaPartition set on the batch only when all records agree; CamelKafkaOffset per record after split",summary-hash=4f1ef044]
 === Batch Headers
 
 The exchange carrying the batch also exposes the record metadata headers that every record in the batch agrees on:
@@ -144,6 +147,7 @@ multiple topics or partitions, the corresponding header is not set, since no sin
 batch as a whole. Per-record headers that naturally differ, such as `CamelKafkaOffset`, are never set on the batch —
 read those from the individual exchanges in the body.
 
+[summary="Default automatic commit of batch records after successful processing; Java example iterating the exchange list",summary-hash=7d200290]
 === Automatic Commits
 
 By default, Camel uses automatic commits when using batch processing. In this case, Camel automatically commits the records after they have been successfully processed by the application.
@@ -170,6 +174,7 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
     .to("mock:result");
 ----
 
+[summary="Failed batches are not committed and may be reprocessed; onException with continued(true) example; send failures to a dead-letter topic",summary-hash=3919f100]
 ==== Handling Errors with Automatic Commits
 
 When using automatic commits, Camel will not commit records if there is a failure in processing. Because of this, there is a risk that records could be reprocessed multiple times.
@@ -203,6 +208,7 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
 
 TIP: In a production scenario, applications should send failed records to a separate topic (dead-letter queue) or fix the condition that led to the failure.
 
+[summary="breakOnFirstError with batching: auto commit retries the whole batch from its first offset; manual commit in the error handler; Java and YAML",summary-hash=dc6f8bd3]
 ==== Break on First Error in Batching Mode
 
 The `breakOnFirstError` option is also supported in batching mode, providing the same error handling behavior as in streaming mode but applied to batch processing.
@@ -437,6 +443,7 @@ public class SuccessCommitProcessor implements Processor {
 ----
 ====
 
+[summary="Batch with allowManualCommit and DefaultKafkaManualCommitFactory: commit the whole batch through the last exchange of the list",summary-hash=aa081b44]
 === Manual Commits
 
 When working with batch processing with manual commits, it's up to the application to commit the records, and handle the outcome of potentially invalid records.
@@ -464,6 +471,7 @@ from("kafka:topic?batching=true&allowManualCommit=true&maxPollRecords=100&kafkaM
     });
 ----
 
+[summary="Long pollTimeoutMs needs a higher maxPollIntervalMs and a longer shutdown timeout (camel.main.shutdown-timeout)",summary-hash=00c65ac2]
 === Dealing with long polling timeouts
 
 In some cases, applications may want the polling process to have a long timeout (see: `pollTimeoutMs`).
@@ -485,6 +493,7 @@ Or using configuration properties:
 camel.main.shutdown-timeout=10000
 ----
 
+[summary="KafkaIdempotentRepository: topic, bootstrapServers, maxCacheSize, pollDurationMs, consumerConfig; eventually consistent; numeric ids",summary-hash=badd1fd0]
 == The Kafka idempotent repository
 
 The `camel-kafka` library provides a Kafka topic-based idempotent repository. This repository stores broadcasts all changes to idempotent state (add/remove) in a Kafka topic, and populates a local in-memory cache for each repository's process instance through event sourcing.

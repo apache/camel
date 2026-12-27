@@ -35,6 +35,7 @@ Maven users will need to add the following dependency to their `pom.xml`:
 </dependency>
 ----
 
+[summary="camel-mcp-server-api bridge and McpServerEngine SPI vs the MCP Java SDK engine; engine resolution, Quarkus and Spring Boot, McpServerRefusedException",summary-hash=a094d1c7]
 == Architecture
 
 The module is split in two artifacts:
@@ -80,6 +81,7 @@ Java SDK (a schema that declares another `$schema` dialect is not checked); its 
 keeps running. Over stdio, which does not serve output schemas, only the input schema
 is checked.
 
+[summary="Tag ai-tool routes to expose them as MCP tools; query_db example in Java, XML and YAML",summary-hash=0006b774]
 == Usage
 
 Define tools as regular `ai-tool` routes and give them tags:
@@ -127,6 +129,7 @@ YAML::
 ----
 ====
 
+[summary="ai-resource routes as MCP resources: resourceUri, mimeType as text or base64 blob, read errors, uriTemplate templates and their variable headers",summary-hash=b594f74d]
 === Resources
 
 Read-only content is exposed as MCP resources through `ai-resource` routes,
@@ -170,6 +173,7 @@ The bridge exposes these as MCP resource templates and resolves a concrete URI o
 `resources/read`. Captured values remain raw (percent-encoding is retained), are not
 property-resolved or evaluated, and must be validated by the route before use.
 
+[summary="ai-prompt routes as MCP prompts: argument.NAME.description and required, String or List body as user and assistant messages",summary-hash=12f6ae48]
 === Prompts
 
 Reusable prompt templates are exposed through `ai-prompt` routes. Prompt argument
@@ -193,6 +197,7 @@ content block. Camel Main and JBang serve prompts over both streamable HTTP
 and stdio. Changes to prompt routes are announced with
 `notifications/prompts/list_changed`.
 
+[summary="ToolAnnotations hints on ai-tool routes: title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint, returnDirect; advisory only",summary-hash=4206b00d]
 === Tool annotation hints
 
 `ai-tool` routes can declare optional MCP `ToolAnnotations` hints
@@ -204,6 +209,7 @@ for configuration examples. Hints are advisory UX metadata only — not authoriz
 On Camel Main and Camel JBang no code is needed — like Jolokia or
 Prometheus, the server starts from configuration properties alone.
 
+[summary="camel.server.mcp-* properties for HTTP: mcp-tags wildcards, server name and icons; /mcp endpoint, JBang auto-enable, camel-openai MCP client example",summary-hash=558ee637]
 === Streamable HTTP (default)
 
 [source,properties]
@@ -246,6 +252,7 @@ from("direct:agent")
         + "&mcpServer.myCamelTools.url=http://localhost:8080/mcp");
 ----
 
+[summary="camel.server.mcp-transport=stdio or --mcp-stdio, --mcp-tags vs --mcp; logging to stderr, mcp.json subprocess config",summary-hash=4d0ced9d]
 === Stdio (local IDE / agent subprocess)
 
 For local IDE or agent integration, serve MCP over process stdin/stdout instead
@@ -295,6 +302,7 @@ the Camel process as a subprocess:
 }
 ----
 
+[summary="Table of camel.server.mcp-* options (tags, timeouts, path, server info, sessions, protocol era, stateless, origins, OAuth); McpServerBridge wiring",summary-hash=f2c54d7f]
 == Options
 
 The options, configurable as `camel.server.mcp-*` properties on Camel Main /
@@ -368,6 +376,7 @@ JBang (see the xref:main.adoc[camel-main] options) or on
   origins are allowed. See <<_origins_and_binding>>. | loopback origins | engine
 | `camel.server.mcp-oauth-profile` | Name of the `camel-oauth` profile used to validate bearer tokens. Requires `camel-oauth` on the classpath. Supported by the Camel Main / JBang Vert.x HTTP engine. |  | engine
 | `camel.server.mcp-required-scopes` | Comma-separated OAuth scopes required to access the MCP HTTP endpoint. Requires `camel.server.mcp-oauth-profile`. |  | engine
+| `camel.server.mcp-advertised-scopes` | Comma-separated OAuth scopes advertised to clients in `scopes_supported` of the RFC 9728 metadata and in the `scope` of the `WWW-Authenticate` challenges, when the authorization server expects other scope values in the authorization request than it puts in the access token. Tokens are still checked against `camel.server.mcp-required-scopes`. Requires `camel.server.mcp-oauth-profile`. See <<_advertised_scopes>>. | the required scopes | engine
 | `camel.server.mcp-resource-uri` | Explicit public HTTPS resource identifier for the MCP endpoint, used by RFC 9728 metadata. Requires `camel.server.mcp-oauth-profile`; its path must match `camel.server.mcp-path`. It is never inferred from request headers. |  | engine
 |===
 
@@ -394,6 +403,7 @@ configuration.setServerIcons(List.of(new McpServerIcon(
 camelContext.addService(new McpServerBridge(configuration));
 ----
 
+[summary="Transport details of the Camel Main and JBang engines; not for the native Quarkus and Spring Boot engines",summary-hash=b37ee5a7]
 == Protocol
 
 This section describes the engines shipped in `camel-mcp-server` for Camel
@@ -402,6 +412,7 @@ the native engine instead — quarkus-mcp-server and the Spring Boot embedded
 HTTP server (Spring AI MCP server) respectively — and the details below do not
 apply.
 
+[summary="POST and SSE GET /mcp, Last-Event-ID replay, Mcp-Session-Id, DELETE, keep-alive and idle TTL eviction; list_changed notifications",summary-hash=5abf8b11]
 === Streamable HTTP (Vert.x engine)
 
 The Vert.x engine implements the MCP streamable HTTP transport:
@@ -430,6 +441,7 @@ The sessions, the `GET` channel and the session options above belong to the
 protocol versions that open with an `initialize` handshake; see the next section
 for protocol version 2026-07-28.
 
+[summary="Sessions for initialize clients vs sessionless 2026-07-28; MCP-Protocol-Version, Mcp-Method, Mcp-Name headers; mcp-protocol-era dual, legacy, modern",summary-hash=7283e286]
 === Protocol versions
 
 The Vert.x engine serves two kinds of MCP clients on the same endpoint, and
@@ -488,6 +500,7 @@ NOTE: Serving protocol version 2026-07-28 is a preview: it is built on the
 change in minor releases. Set `camel.server.mcp-protocol-era = legacy` to serve
 only the protocol versions that open with `initialize`.
 
+[summary="camel.server.mcp-stateless=true: no Mcp-Session-Id, no list_changed or sampling, GET and DELETE get 405; legacy era interplay",summary-hash=93490583]
 ==== Serving without sessions
 
 Several instances without session affinity, autoscaling, rolling restarts or a
@@ -526,6 +539,7 @@ version. A request without a session, of 2026-07-28 or with `mcp-stateless`, is
 authenticated on its own, so its OAuth token does not need the subject claim a
 session requires to know its owner.
 
+[summary="StdioServerTransportProvider: JSON-RPC on stdin and stdout, logs to stderr, stops on stdin end; initialize answered after routes warm up",summary-hash=420447cc]
 === Stdio engine
 
 The stdio engine uses the MCP Java SDK `StdioServerTransportProvider`. MCP
@@ -542,6 +556,7 @@ warmed up and the tools, resources and prompts of the `ai-tool`, `ai-resource` a
 it launches the process gets the full lists. With the supervising route
 controller, this is after that controller has started its routes.
 
+[summary="Untrusted MCP clients: tag opt-in, name clash refusal, error sanitization, authorization denied _meta, timeouts, HTTP and stdio authentication",summary-hash=f31c8d65]
 == Security
 
 External MCP clients are *untrusted senders* under the
@@ -582,6 +597,7 @@ following rules:
   only explicitly tagged tools are exposed.
 
 
+[summary="mcp-oauth-profile, mcp-required-scopes, mcp-resource-uri with camel-oauth; RFC 9728 metadata, 401 and 403, session bound to sub, CamelMcpOAuthSubject",summary-hash=e521ddb3]
 === OAuth bearer-token authentication (Camel Main / Camel JBang)
 
 The Vert.x streamable HTTP engine can protect the MCP endpoint with OAuth bearer tokens. Add
@@ -618,7 +634,7 @@ The unauthenticated RFC 9728 document is served at
 `/.well-known/oauth-protected-resource` followed by the MCP resource path. Requests without a
 bearer token or with an invalid token receive HTTP 401 and a `WWW-Authenticate` challenge containing
 `resource_metadata`; a valid token missing a required scope receives HTTP 403 with
-`error="insufficient_scope"`, the required scopes, and the metadata URL. A valid token that does not
+`error="insufficient_scope"`, the advertised scopes, and the metadata URL. A valid token that does not
 meet the configured step-up requirements (see `required-acr` and `max-auth-age-seconds` in the OAuth
 profile) receives HTTP 401 with `error="insufficient_user_authentication"` and `acr_values` and/or
 `max_age` hints per RFC 9470. Identity-provider
@@ -667,6 +683,26 @@ Spring Boot and Quarkus MCP engines own their security configuration; passing th
 OAuth options to an unsupported programmatic engine fails at bridge initialization instead of
 silently leaving an endpoint unprotected.
 
+[summary="mcp-advertised-scopes sets the scopes advertised in RFC 9728 metadata and 401 challenges, such as Entra ID ones; tokens still use required scopes",summary-hash=490729e5]
+==== Advertised scopes
+
+The required scopes are also the scopes advertised to clients, in `scopes_supported` of the RFC 9728
+document and in the `scope` of the `WWW-Authenticate` challenges, which a client uses in its
+authorization request. Some authorization servers expect other values there than they put in the
+access token: Microsoft Entra ID expects resource-qualified scopes such as
+`+https://mcp.example.com/mcp/mcp.read+` in the request, and issues a token whose `scp` claim holds
+`mcp.read`. Set `camel.server.mcp-advertised-scopes` to the scopes to advertise; the token is still
+checked against `camel.server.mcp-required-scopes`:
+
+[source,properties]
+----
+camel.server.mcp-required-scopes = mcp.read,mcp.write
+camel.server.mcp-advertised-scopes = https://mcp.example.com/mcp/mcp.read,https://mcp.example.com/mcp/mcp.write
+----
+
+When `camel.server.mcp-advertised-scopes` is not set, the required scopes are advertised.
+
+[summary="Token exchange profile with retain-token=true and camel-http oauthProfile; remove tool argument headers before calling the API",summary-hash=1f0fb027]
 ==== Calling an API on behalf of the user
 
 A tool route can call another API as the user of the MCP client. Instead of forwarding the token of
@@ -713,6 +749,7 @@ only the ones the API needs, before the call. Without an authenticated caller, a
 server without OAuth, or without `retain-token=true`, the call fails before any request to the
 identity provider or the API; it is never sent with the identity of the MCP server itself.
 
+[summary="Origin check with mcp-allowed-origins (loopback by default, 403), mcp-allowed-hosts against DNS rebinding (421), bind camel.server.host to 127.0.0.1",summary-hash=17ff643d]
 === Origins and binding
 
 The MCP streamable HTTP transport requires a server to validate the `Origin`
@@ -787,6 +824,7 @@ camel.server.host = 127.0.0.1
 
 Stdio mode has no HTTP transport and is not affected.
 
+[summary="Camel Main and JBang over HTTP or stdio, Quarkus camel-quarkus-mcp-server extension, Spring Boot camel-mcp-server-starter",summary-hash=73e92658]
 == Runtime notes
 
 * *Camel Main / JBang (HTTP)*: requires the Camel main HTTP server

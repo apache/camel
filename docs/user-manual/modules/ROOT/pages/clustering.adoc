@@ -18,6 +18,7 @@ Represent a view of the cluster with its own set of isolated resources. As today
 Represent a member of the cluster.
 
 
+[summary="context.addService; table of the consul, file, infinispan, jgroups-raft, kubernetes and zookeeper services and starters; no JDBC service",summary-hash=5d585933]
 == Cluster SPI Setup
 
 A _Cluster Service_ is just like any other camel service so set it up you only need to register your implementations
@@ -55,6 +56,7 @@ Kubernetes.
 
 Configuration options:
 
+[summary="sessionTtl, sessionLockDelay, sessionRefreshInterval and rootPath options of the Consul cluster service",summary-hash=8125e401]
 === ConsulClusterService
 
 [options="header", cols="15,55,15,15"]
@@ -66,6 +68,7 @@ Configuration options:
 | rootPath | The key prefix in the Consul key/value store under which each cluster namespace has its lock key, named rootPath/namespace. | /camel | String
 |===
 
+[summary="root, acquireLockDelay, acquireLockInterval, clusterDataTaskMaxAttempts and timeout, heartbeatTimeoutMultiplier; clocks must be in sync",summary-hash=c31e6569]
 === FileLockClusterService
 
 [options="header", cols="15,55,15,15"]
@@ -87,6 +90,7 @@ Configuration options:
 As with most clustering implementations, it is important that the clocks on all machines in the file lock cluster are kept in sync.
 ====
 
+[summary="NFS client mount options for reliable failover: soft, timeo=10, retrans=1, lookupcache=none, sync",summary-hash=a02255f1]
 ==== Storing the cluster root directory on NFS
 
 When storing the FileLockClusterService cluster root directory (see the root configuration option) on NFS, all cluster members must use NFS client mount options that allow failover to work reliably.
@@ -101,6 +105,7 @@ The following NFS client mount options can help with this. You may need to adjus
 
 For more information about NFS mount options, see https://man7.org/linux/man-pages/man5/nfs.5.html.
 
+[summary="lifespan of the leader key and membership entry, refreshed every half lifespan, and lifespanTimeUnit",summary-hash=8cdeba36]
 === InfinispanClusterService
 
 [options="header", cols="15,55,15,15"]
@@ -110,6 +115,7 @@ For more information about NFS mount options, see https://man7.org/linux/man-pag
 | lifespanTimeUnit | The time unit of lifespan. | SECONDS | TimeUnit
 |===
 
+[summary="jgroupsConfig (raft.xml), jgroupsClusterName, an existing raftHandle, and the unique Raft id of the member",summary-hash=37a54a9c]
 === JGroupsRaftClusterService
 
 [options="header", cols="15,55,15,15"]
@@ -121,6 +127,7 @@ For more information about NFS mount options, see https://man7.org/linux/man-pag
 | id | Unique Raft id of this member | | String
 |===
 
+[summary="leaseResourceType, namespace, resource name, groupName, podName, clusterLabels, jitterFactor, lease duration, renew deadline, retry period",summary-hash=865fcead]
 === KubernetesClusterService
 
 [options="header", cols="15,55,15,15"]
@@ -138,6 +145,7 @@ For more information about NFS mount options, see https://man7.org/linux/man-pag
 | retryPeriodMillis | The time between two subsequent attempts to check and acquire the leadership. It is randomized using the jitter factor | 2000 | long
 |===
 
+[summary="clusterLabels pod selector and membership, lease renewal and takeover timings, startup checks of the margins, no fencing so make routes idempotent",summary-hash=48926491]
 ==== Leadership handover on Kubernetes
 
 The leader is the pod named in the lease resource. The members of the cluster are the pods that match `clusterLabels`
@@ -166,6 +174,7 @@ long to stop can let two pods do the work of the leader for a short time. Make t
 idempotent (for example with the Idempotent Consumer EIP), or protect it with a lock of its own, such as a database
 lock.
 
+[summary="nodes, Curator namespace, basePath, reconnect backoff and max retries, sessionTimeout, connectionTimeout, authInfoList, maxCloseWait, retryPolicy",summary-hash=21193a93]
 === ZooKeeperClusterService
 
 [options="header", cols="15,55,15,15"]
@@ -189,6 +198,7 @@ lock.
 | basePath | The ZooKeeper path under which each cluster namespace has its leader election node, named basePath/namespace. |  | String
 |===
 
+[summary="Spring Boot properties for the file cluster service: camel.cluster.file.enabled, id and root",summary-hash=99b32a35]
 === Configuration examples:
 
 - *Spring Boot*, with the `camel-file-cluster-service-starter` dependency
@@ -202,6 +212,7 @@ camel.cluster.file.root = ${java.io.tmpdir}
 
 
 
+[summary="ClusteredRoutePolicy and its retry delay, ClusteredRoutePolicyFactory, ClusteredRouteController via camel.clustered.controller, master component",summary-hash=a94cb49a]
 == Cluster SPI Usage
 
 The _Cluster SPI_ is leveraged by the following implementations:

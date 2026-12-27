@@ -17,6 +17,7 @@
 
 The Openstack Glance component allows messages to be sent to an OpenStack image services.
 
+[summary="Maven dependency camel-openstack for pom.xml, with the Camel version",summary-hash=f19b7c72]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.
@@ -34,6 +35,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 where `${camel-version`} must be replaced by the actual version of Camel.
 
 
+[summary="The openstack-glance URI with the host URL; the tables of options and headers",summary-hash=5cfd9691]
 == URI Format
 
 ----------------------------
@@ -46,6 +48,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Table of operations: reserve, create, update, upload, get, getAll and delete of images",summary-hash=eba353c2]
 == Usage
 
 [width="100%",cols="20%,80%",options="header",]
@@ -67,6 +70,7 @@ include::partial$component-endpoint-headers.adoc[]
 |`delete` | Delete the image.
 |=========================================================================
 
+[summary="YAML route listing images with getAll against the Keystone address; username, password and project as property placeholders",summary-hash=f7eeedcf]
 === Example
 
 The following route lists the images.

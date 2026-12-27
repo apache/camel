@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The hwcloud-smn:service URI to send a notification; the tables of component options, endpoint options and headers",summary-hash=8b881770]
 == URI format
 
 To send a notification.
@@ -45,8 +46,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer details: exchange properties read and set, message body, services and operations, route examples, ServiceKeys bean",summary-hash=e3b0c442]
 == Usage
 
+[summary="Input properties CamelHwCloudSmnSubject, CamelHwCloudSmnTopic, CamelHwCloudSmnMessageTtl, CamelHwCloudSmnTemplateTags and CamelHwCloudSmnTemplateName",summary-hash=5b46b488]
 === Message properties evaluated by the SMN producer
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -66,6 +69,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 |=======================================================================
 
+[summary="Output properties CamelHwCloudSmnMessageId and CamelHwCloudSmnRequestId; CamelHwCloudSmnMesssageId (typo name) is deprecated",summary-hash=49d191f3]
 === Message properties set by the SMN producer
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -80,6 +84,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 |=======================================================================
 
+[summary="The body is published as text: String as is, bytes, streams and files read as text, XML as text, Map, List or POJO as JSON",summary-hash=89a1caaf]
 === Message body
 
 The body of the message is the message to publish, as text. A `String` is published as it is, and bytes, a stream or a
@@ -90,6 +95,7 @@ can have no body.
 The body of the message is not changed by the producer.
 
 
+[summary="publishMessageService supports the operations publishAsTextMessage and publishAsTemplatedMessage",summary-hash=01bba5fc]
 === Supported list of smn services and corresponding operations
 
 [width="100%",cols="50%,50%",options="header",]
@@ -100,8 +106,10 @@ The body of the message is not changed by the producer.
 |=======================================================================
 
 
+[summary="Route examples that set the SMN exchange properties inline and publish a text message",summary-hash=e3b0c442]
 === Inline Configuration of route
 
+[summary="publishAsTextMessage with subject, topic and TTL properties and accessKey, secretKey, projectId, region in the URI, in Java, XML and YAML",summary-hash=7a84a6a7]
 ==== publishAsTextMessage
 
 [tabs]
@@ -171,6 +179,7 @@ YAML::
 ====
 
 
+[summary="Java example of publishAsTemplatedMessage with CamelHwCloudSmnTemplateTags (a Map) and CamelHwCloudSmnTemplateName",summary-hash=b21db12f]
 === publishAsTemplatedMessage
 
 ._Java-only: requires Java Map variable for template tags_
@@ -186,6 +195,7 @@ from("direct:triggerRoute")
 .to("hwcloud-smn:publishMessageService?operation=publishAsTemplatedMessage&accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4")
 ----
 
+[summary="Keep accessKey and secretKey out of the URI with a ServiceKeys bean in the registry, referenced by the serviceKeys option",summary-hash=80719312]
 === Using ServiceKey configuration Bean
 
 Access key and secret keys are required to authenticate against cloud smn service. You can avoid having them being exposed

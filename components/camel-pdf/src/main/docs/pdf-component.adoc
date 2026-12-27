@@ -32,6 +32,7 @@ following dependency to their `pom.xml`:
 </dependency>
 ------------------------------------------------------------
 
+[summary="The pdf:operation URI, producer only; the tables of options and headers",summary-hash=314ed151]
 == URI format
 
 The PDF component only supports producer endpoints.
@@ -46,8 +47,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Reading a PDF body through the type converter, the create operation with page sizes, fonts and fontFile, and merge",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body as PDDocument from byte[], ByteArrayOutputStream, InputStream, File or Path; extractText in Java, XML, YAML; InvalidPayloadException",summary-hash=32b92cac]
 === Type converter
 
 Since Camel 4.8, the component is capable of doing simple document conversions. For instance,
@@ -103,6 +106,7 @@ The type converter reads a PDF from a `byte[]`, a `ByteArrayOutputStream`, an `I
 NOTE: this only works for unprotected PDF files. For password-protected, the files still need to be converted
 manually.
 
+[summary="create needs a text body; textProcessingFactory=lineTermination, tabs and control characters; pageSize LETTER, LEGAL, A0 to A6, default A4",summary-hash=d3b9e371]
 === Creating a PDF from text
 
 The `create` operation needs a body with the text to write; without a body it fails with an `InvalidPayloadException`.
@@ -113,6 +117,7 @@ With the default `textProcessingFactory=lineTermination`, the text is written li
 The `pageSize` option takes `LETTER`, `LEGAL` or `A0` to `A6` (default `A4`). The older names `PAGE_SIZE_A0` to
 `PAGE_SIZE_A6` and `PAGE_SIZE_LETTER` are still accepted. An unknown value fails when the endpoint is created.
 
+[summary="font option with the 14 standard fonts, WinAnsiEncoding limits, IllegalArgumentException; fontFile with a TrueType .ttf, Java and YAML example",summary-hash=85e5defd]
 === Fonts
 
 The `font` option selects one of the 14 standard fonts of PDF (default `HELVETICA`). These fonts are not embedded in
@@ -160,6 +165,7 @@ YAML::
 Choose a font that has the characters of the text. It must be a TrueType font: OpenType fonts with CFF outlines
 (most `.otf` files) and font collections (`.ttc`) cannot be used, and fail when the endpoint is created.
 
+[summary="The merge operation takes the CamelPdfFilesToMerge header: a list of at least two File or Path elements",summary-hash=95a80c08]
 === Merging PDF files
 
 The `merge` operation reads the files to merge from the `CamelPdfFilesToMerge` header: a list of at least two

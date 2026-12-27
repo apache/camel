@@ -22,6 +22,7 @@ Prerequisites
 You must have a valid IBM Cloud account and an instance of the Watson Text to Speech service.
 More information is available at https://cloud.ibm.com/catalog/services/text-to-speech[IBM Watson Text to Speech].
 
+[summary="ibm-watson-text-to-speech:label URI; tables of options and headers; apiKey required, serviceUrl for a dedicated or private instance",summary-hash=1e48e0ee]
 == URI Format
 
 ----
@@ -43,8 +44,10 @@ Required Watson Text to Speech component options
 You must provide the `apiKey` to access IBM Watson Text to Speech.
 Optionally, you can specify a custom `serviceUrl` if you're using a dedicated or private instance.
 
+[summary="The producer operations of the component",summary-hash=e3b0c442]
 == Usage
 
+[summary="Operations synthesize, listVoices, getVoice, listCustomModels, getCustomModel and getPronunciation, set with the operation parameter",summary-hash=b44b1407]
 === Watson Text to Speech Producer operations
 
 The IBM Watson Text to Speech component provides the following operations:
@@ -58,8 +61,10 @@ The IBM Watson Text to Speech component provides the following operations:
 
 If you don't specify an operation explicitly, you must set it via the `operation` parameter.
 
+[summary="Examples of synthesis, voices, audio formats, custom models and pronunciation, plus authentication and regional endpoints",summary-hash=e3b0c442]
 == Examples
 
+[summary="synthesize with the default voice from the CamelIBMWatsonTTSText header to a WAV file, in Java, XML and YAML",summary-hash=815fa8bb]
 === Synthesize Text to Speech
 
 Convert text to speech using the default voice:
@@ -115,6 +120,7 @@ YAML::
 
 This will synthesize the text and produce an audio WAV file.
 
+[summary="synthesize French body text with voice=fr-FR_NicolasV3Voice and accept=audio/mp3 to an MP3 file, in Java, XML and YAML",summary-hash=08707061]
 === Synthesize with Custom Voice
 
 Convert text to speech using a specific voice:
@@ -171,6 +177,7 @@ YAML::
 
 This will synthesize French text using the Nicolas voice and produce an MP3 file.
 
+[summary="Common voice names per language: en-US, en-GB, es-ES, fr-FR, de-DE, it-IT, ja-JP, pt-BR V3 voices",summary-hash=9e0ebc6c]
 === Available Voices
 
 Some commonly used voices include:
@@ -184,6 +191,7 @@ Some commonly used voices include:
 - Japanese (JP): ja-JP_EmiV3Voice
 - Portuguese (BR): pt-BR_IsabelaV3Voice
 
+[summary="listVoices returning a List of Voice SDK objects with name, language and description; Java only",summary-hash=ecde319c]
 === List Available Voices
 
 Get a list of all available voices:
@@ -204,6 +212,7 @@ from("direct:listVoices")
   });
 ----
 
+[summary="getVoice with the CamelIBMWatsonTTSVoiceName header returning a Voice SDK object; Java only",summary-hash=6041629e]
 === Get Voice Information
 
 Get detailed information about a specific voice:
@@ -221,6 +230,7 @@ from("direct:getVoice")
   });
 ----
 
+[summary="accept parameter values audio/wav (default), audio/mp3, audio/ogg, audio/flac, audio/webm; MP3 example in Java, XML and YAML",summary-hash=3c7b95ea]
 === Audio Format Options
 
 The component supports various audio formats via the `accept` parameter:
@@ -282,6 +292,7 @@ YAML::
 ----
 ====
 
+[summary="synthesize with a custom voice model via the CamelIBMWatsonTTSCustomizationId header, in Java, XML and YAML",summary-hash=cb20da30]
 === Using Custom Voice Models
 
 If you have created a custom voice model, you can use it for synthesis:
@@ -339,6 +350,7 @@ YAML::
 ----
 ====
 
+[summary="listCustomModels returning CustomModel SDK objects with customization ID, name and language; Java only",summary-hash=b79a0287]
 === List Custom Models
 
 List all your custom voice models:
@@ -359,6 +371,7 @@ from("direct:listCustomModels")
   });
 ----
 
+[summary="getPronunciation with the CamelIBMWatsonTTSWord and CamelIBMWatsonTTSFormat (ipa) headers returning a Pronunciation object; Java only",summary-hash=91fc016e]
 === Get Pronunciation
 
 Get the pronunciation for a specific word:
@@ -377,6 +390,7 @@ from("direct:pronunciation")
   });
 ----
 
+[summary="IBM Cloud IAM authentication with an API key created in the IBM Cloud console",summary-hash=46aee18e]
 === Watson Text to Speech Authentication
 
 IBM Watson Text to Speech uses IBM Cloud IAM (Identity and Access Management) for authentication.
@@ -390,6 +404,7 @@ You can create API keys in the IBM Cloud console:
 For more information about authentication, see the
 https://cloud.ibm.com/docs/text-to-speech?topic=text-to-speech-getting-started[IBM Watson TTS documentation].
 
+[summary="serviceUrl for a dedicated or regional instance, in Java, XML and YAML; regional URLs for Dallas, Washington, Frankfurt, London, Tokyo, Sydney",summary-hash=1fcf523f]
 === Watson Text to Speech Endpoints
 
 If you have a dedicated or regional instance, you can specify a custom service URL:
@@ -449,10 +464,12 @@ Common regional endpoints:
 - Tokyo: https://api.jp-tok.text-to-speech.watson.cloud.ibm.com
 - Sydney: https://api.au-syd.text-to-speech.watson.cloud.ibm.com
 
+[summary="Integration tests against the real Watson service, disabled by default: prerequisites, running, coverage, output files",summary-hash=2c9fc331]
 == Integration Tests
 
 This component includes comprehensive integration tests that validate the functionality against the actual IBM Watson Text to Speech service. These tests are disabled by default to prevent accidental API calls during regular builds.
 
+[summary="IBM Cloud account, a Text to Speech instance, and the API key and service URL from Manage, Credentials",summary-hash=9d2b5648]
 === Prerequisites for Running Integration Tests
 
 1. **IBM Cloud Account**: You need a valid IBM Cloud account
@@ -466,6 +483,7 @@ To get your credentials:
 3. Go to "Manage" → "Credentials"
 4. Copy your **API Key** and **Service URL**
 
+[summary="mvn verify with camel.ibm.watson.tts.apiKey and camel.ibm.watson.tts.serviceUrl system properties, or from environment variables",summary-hash=d81c9b26]
 === Running Integration Tests
 
 Integration tests are executed with the `verify` goal and require system properties:
@@ -489,6 +507,7 @@ mvn verify \
   -Dcamel.ibm.watson.tts.serviceUrl=${CAMEL_IBM_WATSON_TTS_SERVICE_URL}
 ----
 
+[summary="Tests cover synthesis with voices, formats and languages, listing and getting voices, IPA pronunciation, saving MP3 and WAV files",summary-hash=64841518]
 === Integration Test Coverage
 
 The integration tests cover all major operations:
@@ -517,6 +536,7 @@ The integration tests cover all major operations:
 - Creating audio files with different voices
 - Creating multilingual audio files
 
+[summary="Sample MP3 and WAV files per voice and language written to target/audio-output by the integration tests",summary-hash=d1bfde0a]
 === Generated Audio Files
 
 When integration tests run successfully, audio files are created in `target/audio-output/`:
@@ -528,6 +548,7 @@ When integration tests run successfully, audio files are created in `target/audi
 
 These files can be played with any media player to verify audio quality and compare different voices and languages.
 
+[summary="Integration tests make real, possibly billed API calls; skipped by mvn test; MP3 ID3 and WAV RIFF checks",summary-hash=0bdc4ccd]
 === Important Notes
 
 - Integration tests make **real API calls** to IBM Watson and may incur charges
@@ -536,6 +557,7 @@ These files can be played with any media player to verify audio quality and comp
 - File format validation checks MP3 ID3 tags and WAV RIFF headers
 - All tests include proper resource cleanup
 
+[summary="Sample console output of a WatsonTextToSpeechIT run",summary-hash=fc0a22de]
 === Example Output
 
 [source]
@@ -551,6 +573,7 @@ Successfully created audio files in 4 different languages
 [INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
 ----
 
+[summary="Maven dependency camel-ibm-watson-text-to-speech",summary-hash=43bed107]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.

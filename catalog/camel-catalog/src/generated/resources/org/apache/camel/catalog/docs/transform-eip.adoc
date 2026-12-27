@@ -29,18 +29,21 @@ to marshal and unmarshal messages in different encodings.
 
 This page is documenting the first approach by using Transform EIP.
 
+[summary="The table of options of the Transform EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties set by the Transform EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="transform with a Simple expression that prepends Hello to the body, shown in Java, XML and YAML",summary-hash=b0a3b8fe]
 == Using Transform EIP
 
 You can use a xref:transform-eip.adoc[Transform] which uses an
@@ -90,6 +93,7 @@ YAML::
 ----
 ====
 
+[summary="Transform always sets the OUT message body; Set Body sets the result according to the Exchange Pattern",summary-hash=6d419927]
 == What is the difference between Transform and Set Body?
 
 The Transform EIP always sets the result on the OUT message body.

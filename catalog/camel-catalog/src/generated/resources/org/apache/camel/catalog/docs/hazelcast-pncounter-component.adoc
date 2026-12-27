@@ -27,6 +27,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer operations get, increment, decrement, getAndAdd and destroy; a CRDT with eventual consistency, no compareAndSet or set",summary-hash=cbe68653]
 == PN Counter producer - to("hazelcast-pncounter:foo")
 
 The operations for this producer are:
@@ -39,6 +40,7 @@ The operations for this producer are:
 
 NOTE: PNCounter is a CRDT (Conflict-free Replicated Data Type) that provides eventual consistency. Operations are local and fast but do not support strong consistency operations like `compareAndSet` or `set`.
 
+[summary="increment with the CamelHazelcastOperationType header in Java, XML and YAML; the body holds the value after the increment",summary-hash=e40fa415]
 === Example for *increment*:
 
 [tabs]
@@ -85,6 +87,7 @@ YAML::
 
 The actual value (after increment) will be provided inside the message body.
 
+[summary="decrement with the CamelHazelcastOperationType header in Java, XML and YAML; the body holds the value after the decrement",summary-hash=b2ab9bb8]
 === Example for *decrement*:
 
 [tabs]
@@ -131,6 +134,7 @@ YAML::
 
 The actual value (after decrement) will be provided inside the message body.
 
+[summary="get with the CamelHazelcastOperationType header in Java, XML and YAML; read the counter as a Long with template.requestBody",summary-hash=59b07862]
 === Example for *get*:
 
 [tabs]
@@ -178,6 +182,7 @@ YAML::
 You can get the counter value with
 `long body = template.requestBody("direct:get", null, Long.class);`.
 
+[summary="getAndAdd in Java, XML and YAML; the delta is the numeric body, the previous value is returned; fails without a numeric body",summary-hash=9d48849a]
 === Example for *getAndAdd*:
 
 [tabs]
@@ -227,6 +232,7 @@ Provide the delta value in the message body (e.g., 5 to add 5 to the counter):
 
 The previous value (before the add) will be returned in the message body. Without a numeric body the producer fails.
 
+[summary="destroy with the CamelHazelcastOperationType header in Java, XML and YAML; destroys the PN Counter instance",summary-hash=bf793fea]
 === Example for *destroy*:
 
 [tabs]

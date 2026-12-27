@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ---------------------------------------------------------------------------------
 
+[summary="mustache:templateName, a classpath resource or a URL such as file:; the tables of options and headers",summary-hash=08fe7679]
 == URI format
 
 -------------------------------
@@ -45,8 +46,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The Mustache context map, dynamic templates from headers, and the content cache",summary-hash=e3b0c442]
 == Usage
 
+[summary="Context map keys body, header(s), variable(s), exception always; exchange, camelContext, request, response only with allowContextMapAll=true",summary-hash=5bcce7c5]
 === Mustache Context
 
 Camel will provide exchange information in the Mustache context (just a
@@ -75,6 +78,7 @@ there; the others only when the endpoint has `allowContextMapAll=true`.
 |`response` |The Out message (only for InOut message exchange pattern).
 |=======================================================================
 
+[summary="Two headers set the template location or content at runtime when the endpoint has allowTemplateFromHeader=true",summary-hash=5946b0c5]
 === Dynamic templates
 
 Camel provides two headers by which you can define a different resource
@@ -82,6 +86,7 @@ location for a template or the template content itself. If any of these
 headers is set, and the endpoint has `allowTemplateFromHeader=true`, then Camel uses this
 over the endpoint configured resource. This allows you to provide a dynamic template at runtime.
 
+[summary="contentCache=true compiles the template once; contentCache=false reads and compiles it per exchange to pick up changes",summary-hash=83789b95]
 === Content cache
 
 By default (`contentCache=true`) the endpoint reads and compiles its template once and uses it for every exchange.
@@ -89,6 +94,7 @@ With `contentCache=false` the template is read and compiled again for each excha
 that changes while the route runs (such as a file) is picked up by the next exchange.
 
 
+[summary="Render a reply for InOut JMS, forward to another queue, and pick the template with CamelMustacheResourceUri, in Java, XML and YAML",summary-hash=21639dfe]
 == Examples
 
 For example, you could use something like:
@@ -216,6 +222,7 @@ YAML::
 ----
 ====
 
+[summary="A Mustache template for an order confirmation email using headers.lastName, headers.firstName, headers.item and body",summary-hash=544807f3]
 === The Email Example
 
 In this sample, we want to use Mustache templating for an order

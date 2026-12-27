@@ -7,6 +7,7 @@ When enabled, the registry stores rich error snapshots that can be browsed globa
 The exchange data is captured as a detached snapshot at the time of the error, so the original exchange
 can be safely garbage collected after routing completes.
 
+[summary="The error registry is off by default; enable it with context.getErrorRegistry().setEnabled(true) or camel.errorRegistry.enabled=true",summary-hash=63583fe1]
 == Enabling
 
 The error registry is disabled by default (opt-in). It can be enabled via Java:
@@ -23,6 +24,7 @@ Or via configuration properties:
 camel.errorRegistry.enabled = true
 ----
 
+[summary="Table of camel.errorRegistry options: maximumEntries, maximumEntriesPerKind, timeToLiveSeconds, bodyMaxChars, bodyIncludeStreams, includeRouteStopping",summary-hash=f961d514]
 == Configuration
 
 [width="100%",cols="3,1,1,5",options="header"]
@@ -40,6 +42,7 @@ camel.errorRegistry.enabled = true
 | `camel.errorRegistry.includeRouteStopping` | `false` | boolean | Whether to also capture an exchange cut off by a route stop, a route reload or a CamelContext stop (`RouteStoppingException`). Nothing in the route failed, but a consumer that does not roll back may lose the message, so enable it to see how often stops cut off work.
 |===
 
+[summary="Fields of each error entry: exchange id, route and from-route id, node id, source location, endpoint URI, exception, handled, message snapshot, thread",summary-hash=ba736ee7]
 == Captured Data
 
 Each error entry captures:
@@ -58,12 +61,14 @@ Each error entry captures:
 - *Message history* — the trace of every node the message was routed through up until the failure point (requires message history to be enabled)
 - *Processing thread* — the name of the thread that was processing the exchange at the time of the error
 
+[summary="With Message History enabled on the CamelContext, each error entry also holds the trace of nodes routed up to the failure",summary-hash=db6cd986]
 == Message History
 
 When xref:components:eips:message-history.adoc[Message History] is enabled on the `CamelContext`, the error registry
 also captures the message history trace for each error. This shows every node the message was
 routed through up until the point of failure, which is very useful for debugging.
 
+[summary="The errors dev console and its filter options: routeId, limit, exception, ago, handled, stackTrace",summary-hash=f978def2]
 == Dev Console
 
 A dev console named `errors` is available for browsing captured errors.
@@ -77,6 +82,7 @@ Options:
 * `handled` — only the errors that an error handler handled (`true`) or that failed the exchange (`false`)
 * `stackTrace` — set to `true` to include stack traces in the output (stack traces are captured by default but not displayed unless this option is set, to keep the output concise)
 
+[summary="The ManagedErrorRegistry MBean: enable or disable, browse entries globally or by route, set maximum entries and time-to-live, clear",summary-hash=4f424824]
 == JMX
 
 A JMX MBean (`ManagedErrorRegistry`) is registered when JMX is enabled, providing operations to:

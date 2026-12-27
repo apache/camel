@@ -40,6 +40,7 @@ If you use Maven, you must add the following dependency to your `pom.xml`:
 </dependency>
 ----
 
+[summary="infinispan-embedded://cacheName: producer to, and consumer of events from, a local cache; an embedded cacheContainer when no configuration is given",summary-hash=3e76eb17]
 == URI format
 
 ----
@@ -51,6 +52,7 @@ The consumer allows listening for events from local infinispan cache.
 
 If no cache configuration is provided, embedded cacheContainer is created directly in the component.
 
+[summary="configurationUri, cacheContainer, cacheContainerConfiguration, flags apply on the component only (endpoint logs a WARN); options and headers tables",summary-hash=4998aa18]
 === Options read on the component only
 
 All the endpoints of the component share one cache manager, which the component creates when it starts. So the
@@ -73,8 +75,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The producer operations with their headers, and how key and cache name headers take precedence",summary-hash=e3b0c442]
 == Usage
 
+[summary="PUT, PUTALL, GET, GETORDEFAULT, CONTAINSKEY, CONTAINSVALUE, REMOVE, REPLACE, CLEAR, SIZE, STATS, QUERY, async variants; their headers; resultHeader",summary-hash=e495fd40]
 === Camel Operations
 This section lists all available operations, along with their header information.
 
@@ -229,6 +233,7 @@ This section lists all available operations, along with their header information
 Write methods like put(key, value) and remove(key) do not return the previous value by default.
 ====
 
+[summary="key option beats CamelInfinispanKey; CamelInfinispanCacheName beats the endpoint cache; consumer sets both, removeHeaders before a producer",summary-hash=3189e8cc]
 === Key and cache name headers
 
 The `key` option of the endpoint takes precedence over the `CamelInfinispanKey` header. When the endpoint does not set
@@ -248,6 +253,7 @@ from("infinispan-embedded:source")
     .to("infinispan-embedded:target?operation=PUT&key=myKey&value=myValue");
 ----
 
+[summary="PUT with key and value headers, lifespan headers, QUERY with InfinispanQueryBuilder (Java); customListener in Java, XML and YAML",summary-hash=a3a92aeb]
 == Examples
 
 * Put a key/value into a named cache:
@@ -343,6 +349,7 @@ The instance of `myCustomListener` must exist and Camel should be able to look i
 Users are encouraged to extend the `org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedCustomListener` class and annotate the resulting class with `@Listener` which can be found in the package `org.infinispan.notifications`.
 
 
+[summary="InfinispanEmbeddedIdempotentRepository with configurationUri used by idempotentConsumer on a MessageID header; Java, XML and YAML",summary-hash=77df02e4]
 === Using the Infinispan based idempotent repository
 
 In this section, we will use the Infinispan based idempotent repository.
@@ -433,6 +440,7 @@ YAML::
 
 ====
 
+[summary="InfinispanEmbeddedAggregationRepository with configurationUri in an aggregate with completionSize; Java, XML, YAML; Infinispan 11 encoding note",summary-hash=96fbf22b]
 === Using the Infinispan based aggregation repository
 
 In this section, we will use the Infinispan based aggregation repository.

@@ -11,6 +11,7 @@ Configuring for xref:resequence-eip.adoc[Resequence EIP] in stream mode.
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START

@@ -8,18 +8,21 @@
 
 The Remove Property EIP allows you to remove a single property from the `Exchange`.
 
+[summary="The table of options of the Remove Property EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Remove Property EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="removeProperty removing the exchange property myProperty, in Java, XML and YAML",summary-hash=35988455]
 == Example
 
 We want to remove an exchange property with key "myProperty" from the exchange:
@@ -61,6 +64,7 @@ YAML::
 ----
 ====
 
+[summary="Related EIPs: Remove Header, Remove Headers, Remove Property and Remove Properties, for single or several headers and properties",summary-hash=aa82f232]
 == See Also
 
 Camel provides the following EIPs for removing headers or exchange properties:

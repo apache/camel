@@ -28,6 +28,7 @@ To get started, Maven users need to add the following dependency to their `pom.x
 </dependency>
 ----
 
+[summary="opentelemetry-metrics: with counter, summary or timer and a metric name; the tables of options and headers",summary-hash=fd5f7bb9]
 == URI format
 
 ----
@@ -41,20 +42,24 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer usage: meters, counter, distribution summary and timer, event notifiers, route policy, message history factory",summary-hash=e3b0c442]
 == Usage
 
 [[OpenTelemetry-meter]]
+[summary="A MeterProvider creates the Meter instances that create instruments such as counters, gauges and histograms",summary-hash=683ab543]
 === OpenTelemetry Meter
 
 OpenTelemetry meter configuration involves setting up a `MeterProvider` that is responsible for creating `Meter` instances.
 These `Meters` are then used to create instruments like counters, gauges or histograms.
 
+[summary="The OpenTelemetry SDK aggregates and batches measurements and exports them, directly or via the Collector; SdkMeterProvider",summary-hash=9b4abad6]
 ==== How it works
 OpenTelemetry metrics are collected by instrumented applications that record measurements using instruments like counters and gauges.
 These measurements are then processed by an OpenTelemetry SDK, which aggregates and batches them before exporting them,
 either directly or through the OpenTelemetry Collector. See https://opentelemetry.io/docs/languages/java/sdk/#sdkmeterprovider[SdkMeterProvider documentation]
 for details on how to configure this.
 
+[summary="Meter type (counter by default) and name as a Simple expression; attributes.key=value URI parameters evaluated as Simple",summary-hash=550028fd]
 === Usage of producers
 
 Each meter has a type and name. Supported types are xref:#OpenTelemetryComponent-counter[counter],
@@ -70,6 +75,7 @@ Both `key` and `value` are strings that are evaluated as `Simple` expressions.
 For example, the URI parameter `attributes.X=${header.Y}` would assign the current value of header `Y` to the key `X`.
 
 [[OpenTelemetryComponent-headers]]
+[summary="CamelMetricsName overrides the meter name, CamelMetricsAttributes adds attributes, not evaluated as Simple; headers removed after",summary-hash=65ff984b]
 ==== Headers
 
 The meter name defined in the URI can be overridden by populating a header with name `CamelMetricsName`.
@@ -99,12 +105,14 @@ All Metrics specific headers are removed from the message once the OpenTelemetry
 If updating the metric fails, the exception is set on the exchange.
 
 [[OpenTelemetryComponent-counter]]
+[summary="The opentelemetry-metrics:counter URI",summary-hash=28483427]
 === Counter
 
 ----
 opentelemetry-metrics:counter:name[?options]
 ----
 
+[summary="increment and decrement as Simple expressions with a Long result; default increment by one; IllegalArgumentException if not a number",summary-hash=adc59810]
 ==== Options
 
 [width="100%",options="header"]
@@ -240,6 +248,7 @@ YAML::
 ----
 ====
 
+[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI values; constant and body.length examples",summary-hash=7ff0bf6f]
 ==== Headers
 
 Message headers can be used to override `increment` and `decrement` values specified in the OpenTelemetry endpoint URI.
@@ -344,12 +353,14 @@ YAML::
 ====
 
 [[OpenTelemetryComponent-summary]]
+[summary="The opentelemetry-metrics:summary URI",summary-hash=45df9fe1]
 === Distribution Summary
 
 ----
 opentelemetry-metrics:summary:metricname[?options]
 ----
 
+[summary="value to record in the histogram as a Simple expression; nothing recorded when unset; IllegalArgumentException if not a number",summary-hash=2994fdae]
 ==== Options
 
 [width="100%",options="header"]
@@ -481,6 +492,7 @@ YAML::
 ----
 ====
 
+[summary="CamelMetricsHistogramValue overrides the value in the URI; Java, XML and YAML example",summary-hash=7f26311d]
 ==== Headers
 
 A specific Message header can be used to override the value specified in the OpenTelemetry endpoint URI.
@@ -539,12 +551,14 @@ YAML::
 ====
 
 [[OpenTelemetryComponent-timer]]
+[summary="The opentelemetry-metrics:timer URI",summary-hash=8fe39dde]
 === Timer
 
 ----
 opentelemetry-metrics:timer:metricname[?options]
 ----
 
+[summary="action=start or action=stop around a step to time it; no action, no update; TaskTimer stored as exchange property",summary-hash=1ebc121e]
 ==== Options
 
 [width="100%",options="header"]
@@ -604,6 +618,7 @@ YAML::
 The timer `action` is evaluated as a `Simple` expression returning a result of type `OpenTelemetryTimerAction`.
 `TaskTimer` objects are stored as Exchange properties between different Metrics component calls.
 
+[summary="CamelMetricsTimerAction header of type OpenTelemetryTimerAction overrides the action in the URI",summary-hash=61166b68]
 ==== Headers
 
 A specific Message header can be used to override action value specified in the OpenTelemetry endpoint URI.
@@ -626,6 +641,7 @@ from("direct:in")
     .to("direct:out");
 ----
 
+[summary="Event notifiers: the route notifier counts added and running routes, the exchange notifier times exchanges",summary-hash=aa00bd18]
 === OpenTelemetry Event Notification
 
 There are event notifiers available for OpenTelemetry to capture Camel route and exchange events.
@@ -633,6 +649,7 @@ The xref:#OpenTelemetryComponent-route-event-notifier[Route Event Notifier] coun
 while the xref:#OpenTelemetryComponent-exchange-event-notifier[Exchange Event Notifier] times exchanges from their creation to their completion.
 
 [[OpenTelemetryComponent-route-event-notifier]]
+[summary="OpenTelemetryRouteEventNotifier: camel.routes.added, camel.routes.reloaded, camel.routes.running; namingStrategy",summary-hash=4d722d66]
 ==== Camel Route Event Notifier
 
 A Route event notifier can be added to the CamelContext as follows:
@@ -663,6 +680,7 @@ The following options are supported:
 |=======================================================================
 
 [[OpenTelemetryComponent-exchange-event-notifier]]
+[summary="OpenTelemetryExchangeEventNotifier: camel.exchange.sent, elapsed, last.time, inflight; errorType attribute; ignoreExchanges, baseEndpointURI",summary-hash=cf45528e]
 ==== Camel Exchange Event Notifier
 
 An Exchange event notifier can be added to the CamelContext as follows:
@@ -705,6 +723,7 @@ By default, static values are used. When using dynamic attributes a dynamic to (
 leading to high cardinality in metrics.
 |=======================================================================
 
+[summary="OpenTelemetryRoutePolicyFactory metrics such as camel.route.policy and exchanges succeeded or failed; not with MicrometerRoutePolicy",summary-hash=86875ce0]
 === OpenTelemetry Route Policy
 
 Route policy metrics can be enabled by adding the `OpenTelemetryRoutePolicyFactory` to the `CamelContext`:
@@ -750,6 +769,7 @@ The following options are supported:
 | longTaskTimeUnit | TimeUnit.MILLISECONDS | The time unit for the 'long task' timer that measures total duration of all active tasks.
 |=======================================================================
 
+[summary="OpenTelemetryMessageHistoryFactory records camel.message.history time per node; namingStrategy, nodePattern, timeUnit",summary-hash=15dfad1f]
 === OpenTelemetry Message History Factory
 
 `OpenTelemetryMessageHistoryFactory` allows the capture of Message History performance statistics while routing messages.
@@ -782,9 +802,11 @@ The following options are supported on the `OpenTelemetryMessageHistoryFactory`:
 |timeUnit | TimeUnit.MILLISECONDS | The time unit for recording the processing time.
 |=======================================================================
 
+[summary="Setting up OpenTelemetry: the Java agent, and the Spring Boot starter",summary-hash=e3b0c442]
 == OpenTelemetry Configuration
 
 [[OpenTelemetry-JavaAgent]]
+[summary="The opentelemetry-javaagent.jar with -javaagent; OTLP exporter to localhost:4318; otel.service.name, otel.metrics.exporter",summary-hash=35b9157b]
 === Java Agent
 
 Your application will require a Java agent in order to get the metrics generated by the Camel application.
@@ -813,6 +835,7 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
      -jar myapp.jar
 ----
 
+[summary="camel-opentelemetry-metrics-starter enables metrics capture automatically when an OpenTelemetry Meter is available",summary-hash=4d80cc58]
 === Using Camel OpenTelemetry Metrics with Spring Boot
 
 When you use `camel-opentelemetry-metrics-starter` with Spring Boot, then Spring Boot autoconfiguration will automatically enable metrics capture if a `io.opentelemetry.api.metrics.Meter` is available.

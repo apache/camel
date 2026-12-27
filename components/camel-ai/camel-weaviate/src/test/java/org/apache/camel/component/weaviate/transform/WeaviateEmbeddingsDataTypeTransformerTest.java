@@ -79,6 +79,12 @@ class WeaviateEmbeddingsDataTypeTransformerTest {
     }
 
     @Test
+    void queryDoesNotStoreTheKeyInProperties() throws Exception {
+        // CAMEL-27796: QUERY does not read the CamelWeaviateProperties header
+        assertThat(transformProperties(WeaviateVectorDbAction.QUERY)).isNull();
+    }
+
+    @Test
     @SuppressWarnings("unchecked")
     void createMergesTextIntoAnExistingPropertiesHeader() throws Exception {
         Embedding embedding = new Embedding(new float[] { 0.1f, 0.2f, 0.3f });

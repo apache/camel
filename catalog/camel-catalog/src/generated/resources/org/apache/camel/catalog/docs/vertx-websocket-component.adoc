@@ -27,6 +27,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The vertx-websocket URI with hostname, port and resource URI; the tables of options and headers",summary-hash=939f0112]
 == URI format
 
 ----
@@ -40,6 +41,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Echo server route in Java, XML, YAML; consumeAsClient, parallelProcessing, connectMessage; extra query parameters to the server, RAW values",summary-hash=d5dfeee2]
 == Usage
 The following example shows how to expose a WebSocket on http://localhost:8080/echo and returns an '_echo_' response back to the same channel:
 
@@ -143,6 +145,7 @@ URI, Camel decodes the URI before the component reads it, so write a value that 
 token or a signature) as a raw value, for example `token=RAW(a+b/c=)`. It then reaches the server as written. See
 xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_such_as_passwords[raw values].
 
+[summary="Producer and consumeAsClient as clients; wss: and default ports; handshake. header options; reconnectInterval, maxReconnectAttempts",summary-hash=887ffc15]
 === Connecting to a remote WebSocket server
 
 The producer and a consumer with `consumeAsClient=true` are WebSocket clients. They connect to the server at the host,
@@ -210,6 +213,7 @@ YAML::
 ----
 ====
 
+[summary="Path parameters in the server path and client query parameters as exchange headers, in Java, XML, YAML; producer continues on a Vert.x worker thread",summary-hash=e9f34a0c]
 === Path & query parameters
 
 The WebSocket server consumer supports the configuration of parameterized paths. The path parameter value will be set
@@ -303,6 +307,7 @@ A message the producer sends completes on a Vert.x event loop thread. The route 
 Vert.x worker pool, so a step after the producer may block (such as an HTTP call, or another `vertx-websocket` producer
 that connects to a server) without stalling the WebSocket I/O of that event loop.
 
+[summary="Broadcast with sendToAll=true or CamelVertxWebsocket.sendToAll; CamelVertxWebsocket.connectionKey for specific peers, WARN if none connected",summary-hash=a097ebed]
 === Sending messages to peers connected to the vertx-websocket server consumer
 
 NOTE: This section only applies when producing messages to a WebSocket hosted by the camel-vertx-websocket consumer.
@@ -437,6 +442,7 @@ YAML::
 ----
 ====
 
+[summary="wss: with the JVM default trust; sslContextParameters for clients and wss servers; same instance per host and port; signature schemes not applied",summary-hash=f0209821]
 === SSL
 
 By default, the `ws://` protocol is used. A producer, or a consumer with `consumeAsClient=true`, connects with TLS when the

@@ -27,6 +27,7 @@ from and a future synchronising engine can find a document's vectors again:
 * `camel_ingest_pipeline` — the pipeline name from the endpoint URI
 * `camel_ingest_document_id` — the stable document id of the ingested payload
 
+[summary="The langchain4j-ingest:pipelineName URI; the tables of options and headers",summary-hash=937646fc]
 == URI format
 
 ----
@@ -39,8 +40,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Ingest pipelines: directory and any-consumer sources, filtering, dedup, parsed documents, pre-split segments, size limits, media, failures",summary-hash=e3b0c442]
 == Usage
 
+[summary="File consumer with noop and readLock=changed; maxSegmentSize, maxOverlapSize, embeddingBatchSize, documentSplitter; embeddingStore autowiring",summary-hash=631a4de2]
 === Ingesting a directory
 
 Point a file consumer at a folder and the files in it become a knowledge base:
@@ -100,6 +103,7 @@ be remembered is which document ids were already ingested — the `idempotentRep
 below.
 ====
 
+[summary="documentIdHeader such as CamelAwsS3Key; CamelLangChain4jIngestDocumentId; accepted bodies, InvalidPayloadException; IngestResult outcomes",summary-hash=9cf57faa]
 === Any consumer as the source
 
 Any Camel consumer can feed the endpoint; where the document id lives in the exchange is the
@@ -157,6 +161,7 @@ written and the outcome — `ingested`, `empty` (blank document or empty list of
 nothing written), `skipped` (duplicate id, see below) or `filtered` (rejected by a filter
 option, or media of a type that cannot be told; see below).
 
+[summary="includeId and excludeId Ant patterns on the document id, minDocumentSize, documentFilter Predicate; filtered outcome; IngestIdFilter",summary-hash=291f2a0f]
 === Filtering deliveries
 
 Not everything a consumer delivers belongs in a knowledge base. `includeId` and `excludeId`
@@ -208,6 +213,7 @@ documents first can check `IngestIdFilter.of(includeId, excludeId).accepts(docum
 with the same values as the endpoint, before the parse, so a filtered document is never
 parsed.
 
+[summary="idempotentRepository claims each document id, duplicates answered skipped; eager claim and partial-write limits; repository lifecycle",summary-hash=898be57f]
 === Deduplicating deliveries
 
 With an `idempotentRepository` configured, the producer claims each document id before
@@ -264,6 +270,7 @@ store that fails half-way through that one write leaves the written half behind,
 retried delivery then duplicates it. The synchronising engine, which can replace a document's
 segments by their identity metadata, is the eventual answer to both.
 
+[summary="Set the CamelLangChain4jIngestDocumentId property before a Tika parse so documents cannot forge ids; TikaTextDecode, Tika modules, removeHeaders",summary-hash=514851bc]
 === Parsed documents and the id property
 
 A parser such as Tika copies document metadata over the message headers, so a route that
@@ -331,6 +338,7 @@ out by camel-tika); when the route continues past ingestion, sweep them with a
 `removeHeaders` step — the same hygiene the docling recipe applies to `CamelDocling*` — so
 document-chosen values do not leak into later steps.
 
+[summary="A List of TextSegment as one pre-split document: identity metadata, kept segment metadata, checks, batching; MarkdownSections processor example",summary-hash=5ddb3c26]
 === Ingesting segments that are already split
 
 A splitter that counts characters cuts where the size runs out: in the middle of a table, or
@@ -423,6 +431,7 @@ YAML::
 The written segments are the sections as they are, each with its `heading` beside the identity
 metadata, whatever the section length.
 
+[summary="maxDocumentSize caps characters before splitting, also for segment lists; releases the dedup claim; stream caching and spooling",summary-hash=8b11982c]
 === Limiting document size
 
 The pipeline holds a document in memory whole — the parsed text, its segments and their
@@ -444,6 +453,7 @@ the cap. Stream caching, on by default, reads a stream into memory before the ro
 the endpoint, unless it spools to disk: on a consumer-fed pipeline, limit the size at the
 consumer as well, or enable spooling.
 
+[summary="modality=media embeds bytes whole with a multimodal model; contentType or extension MIME lookup; camel_ingest_content_type; byte limits",summary-hash=d8953052]
 === Ingesting media: images, audio, video and PDF
 
 With `modality=media` the body is read as bytes and embedded whole, as one vector, by a
@@ -524,6 +534,7 @@ Only a listener added by hand is affected; the Quarkus and Spring Boot LangChain
 integrations attach none to embedding models today. Media embedding goes through
 LangChain4j's `EmbeddingRequest` API, still experimental in 1.20, so it may change.
 
+[summary="Split, embed or store failures propagate to the consumer and release the id; file retried each poll, moveFailed; Kafka commits and drops",summary-hash=fd713379]
 === When ingestion fails
 
 A failure while splitting, embedding or storing — a rate-limited model, an unreachable store —

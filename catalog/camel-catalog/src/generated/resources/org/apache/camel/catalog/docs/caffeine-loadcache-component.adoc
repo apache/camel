@@ -28,6 +28,7 @@ their `pom.xml` for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="caffeine-loadcache://cacheName with query options and bean references; options and headers tables",summary-hash=b6743bf1]
 == URI format
 
 -----------------------------
@@ -43,6 +44,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="cacheLoader loads a missing key on the first GET; cache shared by name; Groovy loader bean and CamelCaffeineKey YAML example",summary-hash=4aaa064e]
 == Usage
 
 A loading cache has a `cacheLoader`, which makes the value of a key that is not in the cache yet.

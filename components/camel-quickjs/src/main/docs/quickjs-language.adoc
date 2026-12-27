@@ -25,12 +25,14 @@ scripting APIs and Exchange bindings are different.
 For example, you can use QuickJS in a xref:manual::predicate.adoc[Predicate] with the
 xref:eips:choice-eip.adoc[Content-Based Router] EIP.
 
+[summary="The table of options of the QuickJS language",summary-hash=2817f056]
 == QuickJS Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Bound JSON snapshots: body, headers, properties, exchangeId, variables, exception, camel; message, exchange, context are not bound",summary-hash=c3fc9c97]
 == Variables
 
 The following variables are bound for each evaluation. Values are JSON snapshots taken before the
@@ -56,6 +58,7 @@ Assigning to `headers`, `properties`, `variables` or `body` inside a script chan
 JavaScript snapshot. It does not mutate the Camel `Exchange`. Use the `camel` API, or the
 expression result (for example `.transform().quickjs(...)`) when you need to change the message.
 
+[summary="camel.getBody, setBody, getHeader, setHeader, removeHeader, property and variable functions, camel.log; Java, XML and YAML example",summary-hash=a507c35d]
 === The camel API
 
 `camel` is a frozen object whose functions read and write the *current* exchange through
@@ -119,6 +122,7 @@ YAML::
 The `camel` API is only available while a route expression is evaluated; the generic
 `ScriptingLanguage.evaluate(script, bindings, resultType)` entry point has no current exchange.
 
+[summary="Single expression returns its value, statements return the completion value like eval; ScriptingLanguage.evaluate keys must be JS identifiers",summary-hash=fca98c28]
 === Expressions and statements
 
 A script that is a single expression (`body.amount > 100`, `{ a: body }`) is compiled as an
@@ -133,6 +137,7 @@ map keys as JavaScript function parameters. Those keys must be valid JavaScript 
 `for` are rejected with a Camel evaluation exception rather than a raw JavaScript `SyntaxError`.
 Route expressions do not use this map.
 
+[summary="JSON conversion: Map to object, List to array, byte[] to Base64, Jackson for other types; Exchange and streaming bodies are rejected",summary-hash=3b8fb831]
 == Data types
 
 Values cross the Java/JavaScript boundary as JSON:
@@ -158,6 +163,7 @@ Values cross the Java/JavaScript boundary as JSON:
 Serialization failures of the message body raise a Camel evaluation exception that names
 the unsupported type.
 
+[summary="Result to Map, List, ISO date or null; BigInt and cyclic objects fail, Promise resolves; predicates use evaluateValuePredicate",summary-hash=8be98c2a]
 == Expression and predicate
 
 As an expression, the JSON value of the script becomes the Camel result (then converted
@@ -173,6 +179,7 @@ As a predicate (`.when().quickjs(...)` or `.filter().quickjs(...)`), the result 
 boolean with Camel's standard `ObjectHelper.evaluateValuePredicate` rules: a `Boolean` is used
 directly; the strings `true`/`false` are parsed; any other non-empty, non-null value is true.
 
+[summary="One engine per thread caching 1,000 compiled scripts; recycled after engineMaxMemory (64 MB) or engineMaxEvaluations (50,000)",summary-hash=1c2a8f91]
 == Engine lifecycle
 
 Every worker thread owns one QuickJS engine, created on first use and closed when the language stops. Each
@@ -194,6 +201,7 @@ camel.language.quickjs.engineMaxEvaluations = 100000
 
 or programmatically through `((QuickjsLanguage) context.resolveLanguage("quickjs")).setEngineMaxMemory(...)`.
 
+[summary="QuickJS4J sandbox: no Java classes, reflection or WASI filesystem and network; java_invoke and quickjs4j_engine blocked; camel API only bridge",summary-hash=9a448a75]
 == Security
 
 JavaScript runs in the QuickJS4J sandbox. The runtime does not expose Java classes, reflection,
@@ -207,6 +215,7 @@ QuickJS4J host plumbing is not available to user scripts: `java_invoke` throws a
 `globalThis`. The `camel` API is the only host bridge scripts can reach, and it only
 dispatches to the functions listed above.
 
+[summary="choice() with a quickjs predicate on headers.MyHeader, transform() of the body, in Java, XML and YAML; resource:classpath: scripts",summary-hash=db9f966d]
 == Usage
 
 [tabs]
@@ -323,6 +332,7 @@ input such as message headers or query parameters. A path taken from untrusted
 data can cause Camel to load and evaluate an unexpected JavaScript file.
 ====
 
+[summary="Maven dependency on camel-quickjs; QuickJS4J is Apache License 2.0",summary-hash=d38653c9]
 == Dependencies
 
 To use QuickJS in your Camel routes, you need to add the dependency on

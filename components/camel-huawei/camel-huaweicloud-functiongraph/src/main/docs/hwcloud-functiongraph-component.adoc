@@ -28,6 +28,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="hwcloud-functiongraph:operation URI; the tables of component options, endpoint options and headers",summary-hash=819d512d]
 == URI Format
 
 ----
@@ -42,8 +43,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer details: properties it reads and sets, the invokeFunction operation, message body, ServiceKeys bean",summary-hash=e3b0c442]
 == Usage
 
+[summary="CamelHwCloudFgOperation, CamelHwCloudFgFunction, CamelHwCloudFgPackage, CamelHwCloudFgXCffLogType; they override the query parameters",summary-hash=0c43ea85]
 === Message properties evaluated by the FunctionGraph producer
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -62,6 +65,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 If the operation, function name, or function package are set, they will override their corresponding query parameter.
 
+[summary="CamelHwCloudFgXCffLogs: the log FunctionGraph returns when CamelHwCloudFgXCffLogType is set",summary-hash=70789f61]
 === Message properties set by the FunctionGraph producer
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -72,10 +76,12 @@ If the operation, function name, or function package are set, they will override
 
 |=======================================================================
 
+[summary="The only operation: invokeFunction, to invoke a serverless function",summary-hash=64f3a748]
 === List of Supported FunctionGraph Operations
 
 - invokeFunction - to invoke a serverless function
 
+[summary="Event as a JSON object (Map, String, bytes, stream, file), arrays fail with IllegalArgumentException; result body, top-level body field of API Gateway",summary-hash=a1cc6cba]
 === Message body
 
 The body of the message is the event of the function, which FunctionGraph takes as a JSON object. It can be a `Map`,
@@ -91,6 +97,7 @@ an object or an array as JSON. The body is null when the field is null.
 * Otherwise, the body is the whole result as it is, such as a JSON object without a `body` field, a JSON array or
 plain text.
 
+[summary="ServiceKeys bean with accessKey and secretKey referenced by serviceKeys; invokeFunction route with projectId, region; Java, XML, YAML",summary-hash=16db5493]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against cloud FunctionGraph service. You can avoid having them being exposed

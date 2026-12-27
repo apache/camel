@@ -32,6 +32,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------------------------------
 
+[summary="optaplanner:problemName with query options; the tables of options and headers",summary-hash=3bead8be]
 == URI format
 
 ----------------------------------
@@ -47,6 +48,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="PlanningSolution body is solved, ProblemChange added; consumer gets CamelOptaPlannerBestSolution; shared SolverManager, CamelOptaPlannerProblemId",summary-hash=f6671e73]
 == Message Body
 
 Camel takes the planning problem from the message body, solves it and sets
@@ -72,6 +74,7 @@ To solve several problems at the same time on one endpoint, set a different prob
 exchange with the `CamelOptaPlannerProblemId` header, which overrides the `problemId` option.
 
 
+[summary="Solve problems from an ActiveMQ queue with solverManager, and behind a cxfrs REST service with configFile, in Java, XML and YAML",summary-hash=c04bf94f]
 === Examples
 
 Solve a planning problem on the ActiveMQ queue with OptaPlanner, passing the `SolverManager`:

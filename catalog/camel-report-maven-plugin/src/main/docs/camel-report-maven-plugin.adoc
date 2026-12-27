@@ -16,6 +16,7 @@ source code, without running Camel.
 To run the goals with the `camel-report:` prefix, add the plugin to the `pom.xml`. Without it, use the full name of
 the plugin, such as `mvn org.apache.camel:camel-report-maven-plugin:4.25.0:validate`.
 
+[summary="Checks endpoint URIs, Simple expressions, duplicate route ids, direct/seda pairs and application.properties of Java and XML routes; failOnError",summary-hash=bca23153]
 == camel-report:validate
 
 The `validate` goal reads the routes in the source code, and checks:
@@ -70,6 +71,7 @@ The goal validates with the catalog of the Camel version of the project: it dete
 dependencies, and downloads its `camel-catalog` JAR with Maven (`downloadVersion`). Otherwise it uses the catalog of
 the plugin.
 
+[summary="Bind validate to the process-classes phase with failOnError; process-test-classes with includeTest or -Dcamel.includeTest=true",summary-hash=9dddedf9]
 === In the build
 
 To catch the errors in every build, bind the goal to a phase. `process-classes` runs after the compilation of the main
@@ -117,6 +119,7 @@ Or from the command line:
 mvn camel-report:validate -Dcamel.includeTest=true
 ----
 
+[summary="Validate options: skip, failOnError, downloadVersion, includeTest, includes, excludes, ignoreLenientProperties, ignoreDeprecated, configurationFiles",summary-hash=f445bc58]
 === Options
 
 Set the options in the `<configuration>` of the plugin, or on the command line with the property, such as
@@ -160,6 +163,7 @@ dependencies too. Use with care: it downloads the whole dependency tree.
 from.
 |===
 
+[summary="Endpoint pair check across a dependency by reading its sources JAR: sourcesArtifacts and extraMavenRepositories example",summary-hash=cfaee4ec]
 === Routes in dependencies
 
 When your routes send to `direct` or `seda` endpoints whose consumer routes are in a dependency, the endpoint pair
@@ -194,6 +198,7 @@ dependency. For example:
 </plugin>
 ----
 
+[summary="Checks dependencies against OSV.dev and Camel security advisories; byArtifact table with FIXES ALL, failOn=high, verify phase, advisoriesUrl, offline",summary-hash=de3da5f6]
 == camel-report:audit
 
 Checks the dependencies of the project for known vulnerabilities (CVEs), for a CI/CD pipeline: every JAR against
@@ -269,6 +274,7 @@ CLI), so an older plugin knows the advisories published after its release. When 
 the day before is used, else those of the catalog, with a warning. `advisoriesUrl` reads them from a mirror instead (a
 JSON file in the format of the catalog), and `offline` checks those of the catalog only.
 
+[summary="osvDatabase matches the OSV Maven ZIP locally in ~/.camel/osv; osvDatabaseUrl for a Nexus or Artifactory mirror; Maven proxy or HTTPS_PROXY",summary-hash=7d0b71d4]
 === The offline OSV database
 
 By default the goal sends the coordinates (`groupId:artifactId:version`) of the dependencies to the OSV.dev API. With
@@ -288,6 +294,7 @@ mvn camel-report:audit -Dcamel.audit.osvDatabaseUrl=https://nexus.corp.com/repos
 The goal reaches OSV.dev, or the URL of the database, through the proxy of the Maven settings (`settings.xml`, with its
 username, password and `nonProxyHosts`), else the `HTTPS_PROXY` and `NO_PROXY` environment variables.
 
+[summary="camel-audit-suppressions.txt beside the pom.xml: a CVE or GHSA id per line with the reason; suppressed findings do not fail the build",summary-hash=17314c2d]
 === Suppressions
 
 A vulnerability that does not apply to the project, such as one in a feature the project does not use, goes in
@@ -300,6 +307,7 @@ and does not fail the build:
 CVE-2022-1471 the YAML comes from our own configuration only
 ----
 
+[summary="target/camel-audit.json and target/camel-audit.sarif; uploading the SARIF to GitHub code scanning with upload-sarif",summary-hash=166d80b6]
 === Reports
 
 The goal writes `target/camel-audit.json` (in the shape of `camel dependency audit --json`, with the suppressed
@@ -315,6 +323,7 @@ which then shows the vulnerabilities in the Security tab of the repository:
     sarif_file: target/camel-audit.sarif
 ----
 
+[summary="Audit options (camel.audit. prefix): scopes, severity, byArtifact, failOn, offline, advisoriesUrl, osvDatabase, excludeGroupIds, JSON, SARIF reports",summary-hash=911800df]
 === Options
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -340,6 +349,7 @@ which then shows the vulnerabilities in the Security tab of the repository:
 
 Each option can be set as a property with the `camel.audit.` prefix, such as `-Dcamel.audit.failOn=high`.
 
+[summary="Reports which route steps the tests ran; needs camel-management on the test classpath, route ids, and plain @Test methods",summary-hash=8f644f44]
 == camel-report:route-coverage
 
 The `route-coverage` goal reports which steps of your Camel routes the tests have run, as code coverage does for Java
@@ -362,6 +372,7 @@ IMPORTANT: The routes must have a route id, such as `.routeId("hello")` in Java 
 the goal can match the coverage of a route with its source code. The goal reads the routes from Java and XML source
 files. Only regular `@Test` methods are supported: a `@ParameterizedTest` can give inaccurate results.
 
+[summary="CamelTestRouteCoverage=true, withDumpRouteCoverage, @CamelMainTest(dumpRouteCoverage), @EnableRouteCoverage; files in target/camel-route-coverage",summary-hash=4c5eff8e]
 === Turning on route coverage in the tests
 
 Each test writes its coverage to an XML file in `target/camel-route-coverage`. Turn it on in one of these ways:
@@ -419,6 +430,7 @@ With Camel Spring Boot:
 public class FooApplicationTest {
 ----
 
+[summary="Run tests then mvn camel-report:route-coverage; per-step counts and lines; coverageThreshold, overallCoverageThreshold, HTML and JaCoCo XML reports",summary-hash=714bd8e4]
 === Generating the report
 
 Run the tests, then the goal:
@@ -464,6 +476,7 @@ below `coverageThreshold`, or all routes together are below `overallCoverageThre
 `generateJacocoXmlReport` also write the report as HTML (`target/site/route-coverage/html/index.html`) and in the
 JaCoCo XML format (`target/site/jacoco/xmlJacoco.xml`), for tools that read JaCoCo reports.
 
+[summary="bodyTypes shows the body types per step when message history is on; mixed kinds null, payload, data, collection; failOnMixedBodyKinds",summary-hash=1cc598f6]
 === Showing the body types
 
 When the tests run with the message history on (such as `camel.main.messageHistory=true`), the route coverage dump also has
@@ -504,6 +517,7 @@ mvn camel-report:route-coverage -Dcamel.failOnMixedBodyKinds=true
 [ERROR] Failed to execute goal org.apache.camel:camel-report-maven-plugin:route-coverage (default-cli): There are 1 step(s) reached with bodies of more than one kind!
 ----
 
+[summary="Route coverage options: failOnError, coverageThreshold, overallCoverageThreshold, includeTest, generateHtmlReport, generateJacocoXmlReport, bodyTypes",summary-hash=3662acfc]
 === Options
 
 Set the options in the `<configuration>` of the plugin, or on the command line with the property, such as

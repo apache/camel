@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="fhir://endpoint-prefix/endpoint, prefixes such as create, read, search, update, validate; options tables; removeHeaders for untrusted Camel headers",summary-hash=536a301f]
 == URI Format
 
 The FHIR Component uses the following URI format:
@@ -69,6 +70,7 @@ producers, strip these internal headers at the trust boundary -- for example wit
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
 ====
 
+[summary="API and method in the URI, CamelFhir. headers as parameters, inBody; YAML create, read by id, searchByUrl; MethodOutcome or Bundle result",summary-hash=a66aa9fe]
 == Usage
 
 The URI names the API and its method, such as `fhir://read/resourceById`. The parameters of the method are endpoint options, or headers that start with `CamelFhir.`, such as `CamelFhir.stringId`. The routes below create a patient from JSON, read a patient by its id, and search patients by family name:

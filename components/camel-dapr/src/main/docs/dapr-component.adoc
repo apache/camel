@@ -14,6 +14,7 @@
 
 The Dapr Component provides support for interacting with the https://docs.dapr.io/developing-applications/building-blocks/[Dapr Building Blocks].
 
+[summary="The dapr:operation URI, where the operation names the Dapr building block; the tables of component and endpoint options and headers",summary-hash=12cbcaa8]
 == URI format
 
 ----
@@ -29,6 +30,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer keeps message headers and adds Dapr response headers; body conversion to bytes or JSON; contentType or CamelDaprContentType for pubSub",summary-hash=d67c4abd]
 === Dapr Producer operations
 
 Camel Dapr component provides a wide range of operations on the producer side:
@@ -37,12 +39,15 @@ The producer keeps the headers of the message, and adds the headers of the Dapr 
 
 The `invokeService`, `pubSub`, `invokeBinding` and `state` `save` operations send the message body as the data: a text or stream body is converted to bytes and sent as it is, bytes are sent as they are, and other bodies, such as a `Map` or a POJO, are serialized as JSON. For `pubSub`, set the content type of the data with the `contentType` option or the `CamelDaprContentType` header.
 
+[summary="Service invocation over HTTP with other applications; serviceToInvoke and methodToInvoke are mandatory",summary-hash=ca8d41b1]
 === 1. *invokeService*:
 Using service invocation, your application can reliably and securely communicate with other applications using the standard HTTP protocol. For this operation `serviceToInvoke` and `methodToInvoke` are mandatory.
 
+[summary="State management: save, get and delete key-value pairs in a state store; stateStore is required",summary-hash=34f3c559]
 === 2. *state*:
 State management in Dapr allows your application to save, get and delete key-value pairs in a reliable and consistent way. For these operations `stateStore` is required.
 
+[summary="Table of stateOperation values: save, saveBulk, get, getBulk, delete, executeTransaction, with their required key, states, keys or transactions",summary-hash=09a41e03]
 ==== State Operations
 [width="100%",cols="10%,90%",options="header",]
 |===
@@ -55,23 +60,29 @@ State management in Dapr allows your application to save, get and delete key-val
 |`executeTransaction` |Execute a batch of operations (save or delete) atomically within a transaction. For this operation (List<TransactionalStateOperation<?>>) `transactions` is a required field.
 |===
 
+[summary="Publish events to a Dapr Pub/Sub topic; pubSubName and topic are required",summary-hash=f8946550]
 === 2. *pubSub*:
 Dapr’s publish-subscribe (Pub/Sub) building block enables asynchronous, event-driven communication between microservices. For this operation, the pubSubName and topic are required.
 
+[summary="Send data to an output binding; bindingName and bindingOperation (create, get, delete, per binding) are required",summary-hash=eed63b4a]
 === 3. *invokeBinding*:
 Dapr’s bindings building block allows interaction with external systems via input/output bindings. The invokeBinding operation enables sending data to a configured output binding. This operation requires specifying the bindingName (the name of the binding component) and the bindingOperation (such as create, get, or delete, depending on the binding's capabilities).
 
+[summary="Fetch one secret by key or all secrets of a secretStore; CamelDaprSecretStore, CamelDaprKey headers only with allowSecretStoreAndKeyFromHeaders=true",summary-hash=17d036b5]
 === 4. *secret*:
 Dapr’s secret management building block enables secure retrieval of secrets from external secret stores. The secret operation fetches a secret from the specified secret store. If a key is provided, the operation retrieves the corresponding secret; if no key is specified, a bulk retrieval of all secrets from the store is performed. This operation requires the secretStore name, and optionally the key.
 
 The secret operation takes the secret store, the key and the metadata from the `secretStore`, `key` and `metadata` options of the endpoint, unless the endpoint sets `allowSecretStoreAndKeyFromHeaders=true`: only then do the `CamelDaprSecretStore`, `CamelDaprKey` and `CamelDaprMetadata` headers take their place. An endpoint without a key fails, instead of reading all the secrets of the store, when the message has a `CamelDaprKey` header that it ignores.
 
+[summary="Fetch dynamic configuration values for configKeys from a configuration store; configStore and configKeys are required",summary-hash=09a92834]
 === 5. *configuration*:
 Dapr’s configuration building block allows applications to retrieve dynamic configuration values from external configuration stores. The configuration operation fetches values associated with keys specified in configKeys. This operation requires the configStore name, and the configKeys.
 
+[summary="Distributed lock for mutual exclusion across services; storeName, resourceId and lockOwner are mandatory",summary-hash=6d0870d7]
 === 6. *lock*:
 Lock management in Dapr allows your application to coordinate access to shared resources using a distributed lock mechanism. This is useful for ensuring mutual exclusion across services. For these operations, `storeName`, `resourceId` and `lockOwner` are mandatory.
 
+[summary="Table of lockOperation values: tryLock with expiryInSeconds returns a Boolean; unlock returns an UnlockResponseStatus",summary-hash=4c502825]
 ==== Lock Operations
 [width="100%",cols="10%,90%",options="header",]
 |===
@@ -80,9 +91,11 @@ Lock management in Dapr allows your application to coordinate access to shared r
 |`unlock` |Releases a previously acquired lock. Returns an `UnlockResponseStatus` enum indicating whether the lock was successfully released.
 |===
 
+[summary="Dapr Workflows: long-running, persistent processes as code; the workflowOperation values follow",summary-hash=e80d6641]
 === 7. *workflow*:
 Dapr Workflows enable developers to write long-running, persistent, and reliable processes as code. Dapr Workflow simplifies complex, stateful coordination requirements in microservice architectures. 
 
+[summary="Table of workflowOperation values: scheduleNew, terminate, purge, suspend, resume, state, waitForInstanceStart, waitForInstanceCompletion, raiseEvent",summary-hash=9d689335]
 ==== Workflow Operations
 [width="100%",cols="10%,90%",options="header",]
 |===
@@ -98,6 +111,7 @@ Dapr Workflows enable developers to write long-running, persistent, and reliable
 |`raiseEvent` |Sends an event to a running workflow instance that is waiting for it. Requires `workflowInstanceId` and `eventName`. The message body is used as the event payload.
 |===
 
+[summary="CamelDapr headers override endpoint options per message; metadata. options and CamelDaprMetadata; secret header opt-in; removeHeaders CamelDapr*",summary-hash=4e9272da]
 === Headers that override the endpoint
 
 The producer headers, such as `CamelDaprServiceToInvoke`, `CamelDaprStateStore`, `CamelDaprKey`, `CamelDaprMetadata`, `CamelDaprPubSubName`, `CamelDaprTopic`, `CamelDaprBindingName`, `CamelDaprStoreName` or `CamelDaprWorkflowInstanceId`, take the place of the endpoint option of the same name for one message.
@@ -108,8 +122,10 @@ For the `secret` operation, the `CamelDaprSecretStore`, `CamelDaprKey` and `Came
 
 As the producer keeps the headers of the message, a `CamelDapr*` header also applies to the next `dapr` call of the route. When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers, or when a `dapr` call must use only the options of its endpoint, remove these headers with `removeHeaders("CamelDapr*")` before the `dapr` endpoint.
 
+[summary="Consumer side operations: pubSub topic subscriptions and configuration store change updates",summary-hash=e3b0c442]
 === Dapr Consumer operations
 
+[summary="Consume CloudEvents from a pubSubName topic; reuse a DaprPreviewClient from the registry; resubscribe with backoff from 1 to 30 seconds",summary-hash=d866cef1]
 === 1. *pubSub*:
 The Dapr PubSub Consumer in Apache Camel allows your route to consume events from a Dapr-supported Pub/Sub system. It subscribes to a specified topic on a given pubsub component (pubSubName) and processes incoming CloudEvents as Camel Exchange objects.
 
@@ -117,6 +133,7 @@ To configure a consumer, the pubSubName and topic must be provided. Alternativel
 
 When the stream of the subscription to the Dapr sidecar fails, for example because the sidecar restarts, the consumer subscribes again, first after one second and then with a delay that doubles up to 30 seconds while the sidecar cannot be reached. The delay starts again at one second once an event is received.
 
+[summary="Receive updates of configKeys from a configStore; resubscribe with growing delay up to 30 seconds; changes while unsubscribed are lost",summary-hash=49f88ff7]
 === 2. *configuration*:
 
 The Dapr Configuration Consumer in Apache Camel allows your route to receive real-time updates from a Dapr-supported configuration store. It listens for changes to specified keys in the configuration store and processes the updates as Camel Exchange objects.
@@ -125,8 +142,10 @@ To configure the consumer, the configStore name and configKeys must be provided.
 
 When the subscription ends, for example because the Dapr sidecar restarts, the consumer subscribes again, first after one second and then with a growing delay of up to 30 seconds while the sidecar cannot be reached. A change made to the configuration store while the consumer is not subscribed is not delivered.
 
+[summary="Producer and consumer route examples for each Dapr operation in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
+[summary="Producer routes in Java, XML and YAML for invokeService, state, pubSub, invokeBinding, secret, configuration, lock and workflow operations",summary-hash=41f756ac]
 === Producer Operations Examples
 - `invokeService` -
 
@@ -1063,6 +1082,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer routes in Java, XML and YAML for pubSub (pubSubName, topic) and configuration (configStore, configKeys)",summary-hash=cde74bfa]
 === Consumer Operations Examples
 
 - `pubSub` -

@@ -21,12 +21,14 @@ xref:simple-language.adoc[Simple] language, which means you can use all the file
 syntax directly within the simple language.
 
 
+[summary="The table of options of the File language",summary-hash=2817f056]
 == File Language options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="File tokens file:name, name.ext, name.noext, onlyname, ext, parent, path, absolute, length, size, modified, date:file; File vs FTP support",summary-hash=2ccb0260]
 == Syntax
 
 This language is an *extension* to the xref:simple-language.adoc[Simple] language,
@@ -92,8 +94,10 @@ the file. Notice: all the commands from the xref:simple-language.adoc[Simple]
 language can also be used.
 |===
 
+[summary="What each file token returns for a file below a relative and below an absolute starting directory",summary-hash=e3b0c442]
 == File token example
 
+[summary="Values of file:name, file:onlyname, file:parent, file:path, file:absolute and others for hello.txt under the relative ./filelanguage",summary-hash=25cb5951]
 === Relative paths
 
 We have a `java.io.File` handle for the file `hello.txt` in the
@@ -126,6 +130,7 @@ tokens will return as:
 |file:absolute.path |/workspace/camel/camel-core/target/filelanguage/test/hello.txt
 |===
 
+[summary="Values of file:name, file:parent, file:path, file:absolute=true and others for hello.txt under an absolute starting directory",summary-hash=26d2afe6]
 === Absolute paths
 
 We have a `java.io.File` handle for the file `hello.txt` in the
@@ -160,6 +165,7 @@ return as:
 |file:absolute.path |/workspace/camel/camel-core/target/filelanguage/test/hello.txt
 |===
 
+[summary="fileName expressions: backup folder with date:now:yyyyMMdd and file:name.noext, ../ sibling folder, headers, header dates, bean calls",summary-hash=f462e3f5]
 == Examples
 
 You can enter a fixed file name such as `myfile.txt`:
@@ -217,6 +223,7 @@ use the xref:file-language.adoc[File Language], xref:file-language.adoc[Simple]
 and the xref:components::bean-component.adoc[Bean] language in one combined expression. This
 is pretty powerful for those common file path patterns.
 
+[summary="The File language is part of camel-core",summary-hash=faa443f5]
 == Dependencies
 
 The File language is part of *camel-core*.

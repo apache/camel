@@ -39,6 +39,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The azure-eventgrid:topicEndpoint URI; the tables of component options, endpoint options and headers",summary-hash=a8692a64]
 == URI Format
 
 [source,text]
@@ -53,6 +54,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="credentialType ACCESS_KEY with accessKey (default), TOKEN_CREDENTIAL with tokenCredential, AZURE_IDENTITY; explicit type wins over accessKey",summary-hash=8d207966]
 == Authentication
 
 The component supports the following credential types via the `credentialType` option:
@@ -66,8 +68,10 @@ AZURE_IDENTITY:: Uses Azure Identity default credential chain automatically.
 An explicit `credentialType` of `AZURE_IDENTITY` or `TOKEN_CREDENTIAL` is kept when the `accessKey` or
 `azureKeyCredential` option is also set: the access key is then not used.
 
+[summary="Usage details: publishing CloudEvents to a topic endpoint, and how the body and headers become the event data, type, subject and id",summary-hash=e3b0c442]
 == Usage
 
+[summary="The producer publishes CloudEvents to the Event Grid topic endpoint with accessKey, in Java, XML and YAML",summary-hash=4896f8c5]
 === Sending events
 
 The producer publishes events as CloudEvents to the configured Event Grid topic endpoint:
@@ -107,6 +111,7 @@ YAML::
 ----
 ====
 
+[summary="Body to CloudEvent data: Map or POJO as JSON, bytes as data_base64, a List as one event each; CamelAzureEventGridEventType, Subject, Id, EventTime",summary-hash=077120ef]
 === The data of the event
 
 The message body is the data of the CloudEvent:

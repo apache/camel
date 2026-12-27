@@ -17,12 +17,14 @@ NOTE: This component does not support JDK 22 or later due to a Hadoop incompatib
 Hadoop relies on the deprecated `javax.security.auth.Subject.getSubject()` method, which was removed in JDK 22 (JEP 411).
 This limitation will be resolved once an updated Hadoop version with a fix is available.
 
+[summary="The table of options of the Parquet Avro data format",summary-hash=6a8a9705]
 == Parquet Data Format Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Unmarshal Parquet to a List of GenericRecord, or of POJOs with unmarshalType; lazyLoad gives an Iterator; Java and YAML",summary-hash=b1b8cb60]
 == Unmarshal
 
 There are ways to unmarshal parquet files/structures, usually binary parquet files, where camel DSL allows.
@@ -56,6 +58,7 @@ YAML::
 
 With `unmarshalType`, the records are objects of that class. Without it, they are `GenericRecord` objects.
 
+[summary="Marshal a List, Collection, array, Iterator, Stream or single GenericRecord or POJO; unmarshalType gives the schema for POJOs; Java and YAML",summary-hash=4461e138]
 == Marshal
 
 Marshalling is the reverse process of unmarshalling, so when you have a List of `GenericRecord` objects or POJOs and marshal it, you will get the parquet-formatted output stream on your producer endpoint. The body can also be another Collection, an array, an Iterator or a Stream of records, or a single record. Without `unmarshalType`, the records must be `GenericRecord` objects, as the schema of the Parquet file is taken from them, and an empty body fails.
@@ -88,6 +91,7 @@ YAML::
 To marshal POJOs, set `unmarshalType` on marshal as well: the data format makes the parquet schema from that class.
 A `GenericRecord` has its own schema.
 
+[summary="Maven dependency camel-parquet-avro for the pom.xml",summary-hash=c3b774b0]
 == Dependencies
 
 To use parquet-avro data format in your camel routes you need to add a dependency on

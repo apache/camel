@@ -27,6 +27,7 @@ AWS Verified Permissions and remote policy servers are separate integrations.
 </dependency>
 ----
 
+[summary="cedar:authorize with policiesResource, schemaResource, entitiesResource (classpath or file only); principal, action, resource, context expressions",summary-hash=720f79f4]
 == URI format
 
 [source,text]
@@ -49,6 +50,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="CamelCedarAuthorizationResult property: outcome, engineDecision, policyIds, revision; strict=true vs false; CedarSecurityPolicy throws",summary-hash=d69a8718]
 == Decision and enforcement
 
 The producer records an immutable `CedarAuthorizationResult` in the `CamelCedarAuthorizationResult` exchange property.
@@ -83,6 +85,7 @@ when it rejected the input (an expression that did not yield an entity UID, a nu
 entity data); the SDK's message is never logged.
 Do not use principal/resource values as metric labels or log an entire exchange to diagnose a decision.
 
+[summary="Startup validation, maxResourceSize, atomic reload() keeping the old revision on failure; CedarEntityProvider for request entities",summary-hash=15eb33d1]
 == Validated resources and reload
 
 Startup loads bounded resources, parses policy and schema, validates their compatibility, and validates static entities.
@@ -119,6 +122,7 @@ Provider entities are combined with static entities for this request; duplicate 
 Malformed or schema-invalid provider data produces `ERROR`.
 No exchange, provider data or credential is retained in the result.
 
+[summary="SpiffeSecurityPolicy over mutual TLS sets CamelSpiffePeerId; CedarEntityUidExpression builds UIDs; authz.cedar policy and schema files",summary-hash=2c91bb1a]
 == SPIFFE identity and DSL examples
 
 Authenticate the transport first.
@@ -157,6 +161,7 @@ entity Doc;
 action "read" appliesTo {principal: User, resource: Doc, context: {}};
 ----
 
+[summary="CedarSecurityPolicy with three CedarEntityUidExpression beans guarding a route; decision-only cedar:authorize reading the result",summary-hash=a3f2f809]
 === Java
 
 [source,java]
@@ -194,6 +199,7 @@ from("direct:verifiedWorkload")
     });
 ----
 
+[summary="Spring XML beans for the principal, action and resource expressions and a CedarSecurityPolicy used in a policy element",summary-hash=c78befe2]
 === XML
 
 [source,xml]
@@ -225,6 +231,7 @@ from("direct:verifiedWorkload")
 </beans>
 ----
 
+[summary="YAML beans for the CedarEntityUidExpression principal, action, resource and the CedarSecurityPolicy, used in a policy step",summary-hash=33231f06]
 === YAML
 
 [source,yaml]
@@ -258,6 +265,7 @@ from("direct:verifiedWorkload")
             - to: bean:orderService
 ----
 
+[summary="Cedar Java 4.11.0 uber native library: tested on Linux amd64 glibc, no musl, ppc64le, s390x or native image; noexec temp dirs",summary-hash=88c13ac8]
 == Deployment targets
 
 This preview uses Cedar Java 4.11.0's `uber` classifier, including its native library.

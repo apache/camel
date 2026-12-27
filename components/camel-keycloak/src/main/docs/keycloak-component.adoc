@@ -14,6 +14,7 @@
 
 The Keycloak component supports running operations on Keycloak instance and policy enforcements.
 
+[summary="Links to the sub-pages: producer (Admin API), consumer (user and admin events), security policies (roles, permissions, introspection)",summary-hash=45be638e]
 == Component Features
 
 The Keycloak component provides three main functionalities:
@@ -23,6 +24,7 @@ The Keycloak component provides three main functionalities:
 3. **xref:others:keycloak-security.adoc[Security Policies]** - Route-level authorization using Keycloak authentication and authorization services, including role-based access, permission-based access, and OAuth 2.0 token introspection
 
 
+[summary="keycloak://label URI with query options; tables of component options, endpoint options and headers",summary-hash=79a123b0]
 == URI Format
 
 ----
@@ -40,28 +42,34 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Short overviews of the producer, the consumer and the security policies, each with a link to its sub-page",summary-hash=e3b0c442]
 == Overview
 
+[summary="Admin API operations on users, roles, clients, groups, sessions, tokens, IdPs, organizations; link to Keycloak Producer Operations",summary-hash=32d8c5b7]
 === Producer
 
 The producer supports a comprehensive set of administrative operations on Keycloak via the Admin API, including user management, role management, client management, group management, session management, token management, identity providers, organizations, authorization services, and bulk operations.
 
 See xref:others:keycloak-producer.adoc[Keycloak Producer Operations] for the full list of supported operations, configuration details, and examples.
 
+[summary="Polls user and admin events, filters by type, operation, date, user, client, IP, fingerprint deduplication; link to the consumer page",summary-hash=5cb71a5d]
 === Consumer
 
 The consumer allows you to poll Keycloak for user events (logins, logouts, registrations) and admin events (resource creates, updates, deletes). It supports filtering by event type, operation type, date range, user, client, and IP address, with built-in fingerprint-based deduplication.
 
 See xref:others:keycloak-consumer.adoc[Keycloak Consumer Operations] for configuration, event processing patterns, and examples.
 
+[summary="Route authorization by access tokens: roles, permissions, JWT parsing, OAuth 2.0 token introspection with caches; link to the security page",summary-hash=e795bfcc]
 === Security Policies
 
 The security policy provides route-level authorization by validating Keycloak access tokens. It supports role-based and permission-based authorization, local JWT parsing and OAuth 2.0 token introspection (RFC 7662) with pluggable cache implementations.
 
 See xref:others:keycloak-security.adoc[Keycloak Security Policies] for configuration, token introspection setup, and examples.
 
+[summary="Providing access tokens to the security policy, policy route examples and federated identity operations",summary-hash=e3b0c442]
 == Usage
 
+[summary="The token in the CamelKeycloakAccessToken header, an Authorization Bearer header, or the CamelKeycloakAccessToken exchange property; Java example",summary-hash=227d276d]
 === Providing Access Tokens
 
 The security policy expects access tokens to be provided in one of the following ways:
@@ -83,6 +91,7 @@ template.sendBodyAndHeader("direct:protected", "message",
     "Authorization", "Bearer " + accessToken);
 ----
 
+[summary="Routes protected with .policy(adminPolicy), userPolicy and a rest: route with documentsPolicy, in Java and YAML",summary-hash=6ba0ea9f]
 === Route Examples
 
 [tabs]
@@ -143,6 +152,7 @@ YAML::
 ----
 ====
 
+[summary="addFederatedIdentity, removeFederatedIdentity, getFederatedIdentities with CamelKeycloakIdentityProvider and FederatedUserId headers",summary-hash=aeacb3b1]
 === Federated Identity Operations
 
 Federated identity operations manage the links between a Keycloak user and an external identity provider account
@@ -207,6 +217,7 @@ YAML::
 ----
 ====
 
+[summary="Table of security policy options: serverUrl, realm, clientId, clientSecret, requiredRoles, requiredPermissions, allRolesRequired and more",summary-hash=19121e0d]
 == Configuration Options
 
 [width="100%",cols="10%,10%,80%",options="header"]
@@ -226,6 +237,7 @@ YAML::
 | useResourceOwnerPasswordCredentials | false | Whether to use resource owner password flow
 |===
 
+[summary="Advice: HTTPS in production, store and rotate client secrets, least privilege for roles and permissions, token expiration and refresh",summary-hash=ff22ad7d]
 == Security Considerations
 
 * Always use HTTPS in production environments
@@ -234,6 +246,7 @@ YAML::
 * Use the principle of least privilege when assigning roles and permissions
 * Consider token expiration and refresh strategies
 
+[summary="CamelAuthorizationException for missing or invalid tokens, missing roles or permissions, unreachable server; onException with 403",summary-hash=0a92625e]
 == Error Handling
 
 The component throws `CamelAuthorizationException` when:
@@ -275,6 +288,7 @@ YAML::
 ----
 ====
 
+[summary="The integration tests need a running Keycloak and system properties; what they cover: roles, permissions, JWKS public keys, token parsing, errors",summary-hash=4696b3c0]
 == Running Integration Tests
 
 The component includes integration tests that require a running Keycloak instance. These tests are disabled by default and only run when specific system properties are provided.
@@ -289,8 +303,10 @@ The integration tests include comprehensive testing for:
 * Token expiration and validity checks
 * Error handling for invalid tokens and insufficient privileges
 
+[summary="Starting a Keycloak container in dev mode and opening its admin console",summary-hash=e3b0c442]
 === Starting Keycloak with Docker
 
+[summary="docker run of quay.io/keycloak/keycloak start-dev on port 8080 with KEYCLOAK_ADMIN and KEYCLOAK_ADMIN_PASSWORD",summary-hash=140997a4]
 ==== 1. Start Keycloak Container
 
 [source,bash]
@@ -300,20 +316,24 @@ docker run -p 8080:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin
   quay.io/keycloak/keycloak:latest start-dev
 ----
 
+[summary="Open http://localhost:8080/admin and log in as admin with password admin",summary-hash=4d856580]
 ==== 2. Access Keycloak Admin Console
 
 Open your browser to http://localhost:8080/admin and login with:
 - Username: `admin`
 - Password: `admin`
 
+[summary="Setting up the test realm, client, roles and users in the Keycloak admin console",summary-hash=e3b0c442]
 === Keycloak Configuration for Integration Tests
 
+[summary="Creating the realm test-realm in the admin console",summary-hash=5c4a77b7]
 ==== 3. Create Test Realm
 
 1. In the Keycloak Admin Console, click **"Add realm"**
 2. Set realm name to: `test-realm`
 3. Click **"Create"**
 
+[summary="Creating the OpenID Connect client test-client with client authentication on, and copying its client secret",summary-hash=14bffe22]
 ==== 4. Create Test Client
 
 1. In the `test-realm`, go to **Clients** -> **"Create client"**
@@ -326,6 +346,7 @@ Open your browser to http://localhost:8080/admin and login with:
    - Click **"Save"**
 3. Go to **Credentials** tab and copy the **Client Secret**
 
+[summary="Creating the realm roles admin-role, user and reader",summary-hash=f59f5afa]
 ==== 5. Create Test Roles
 
 1. Go to **Realm roles** -> **"Create role"**
@@ -334,6 +355,7 @@ Open your browser to http://localhost:8080/admin and login with:
    - `user`
    - `reader`
 
+[summary="Creating the users myuser (admin-role), test-user (user) and reader-user (reader) with passwords and role mappings",summary-hash=031cb4e3]
 ==== 6. Create Test Users
 
 Create three test users with the following configuration:
@@ -364,8 +386,10 @@ Create three test users with the following configuration:
    - Password: `reader123` (temporary: OFF)
    - Assign role: `reader`
 
+[summary="Running the tests with Maven or with environment variables",summary-hash=e3b0c442]
 === Running the Integration Tests
 
+[summary="mvn test for KeycloakSecurityIT with keycloak.server.url, realm, client.id, client.secret; KeycloakProducerIT needs manual.keycloak.test",summary-hash=7939202a]
 ==== 7. Execute Tests with Maven
 
 **Run All Integration Tests:**
@@ -423,6 +447,7 @@ mvn test -Dtest=KeycloakProducerIT \
 
 NOTE: The `-Dmanual.keycloak.test=true` flag is required to run `KeycloakProducerIT` tests. Without this flag, the tests will be skipped even if other Keycloak properties are provided. This prevents the tests from accidentally running in automated CI environments.
 
+[summary="KEYCLOAK_SERVER_URL, KEYCLOAK_REALM, KEYCLOAK_CLIENT_ID and others exported and passed to mvn test for KeycloakSecurityIT and KeycloakProducerIT",summary-hash=fb673cbb]
 ==== 8. Alternative: Set Environment Variables
 
 [source,bash]
@@ -455,6 +480,7 @@ mvn test -Dtest=KeycloakProducerIT \
   -Dkeycloak.password=$KEYCLOAK_PASSWORD
 ----
 
+[summary="Skipped tests (missing properties or manual.keycloak.test flag), 401 Unauthorized, connection refused, token validation errors",summary-hash=62de2ab1]
 === Troubleshooting
 
 **Tests are skipped**:
@@ -470,10 +496,12 @@ mvn test -Dtest=KeycloakProducerIT \
 
 **Token validation errors**: Verify the realm name and client configuration match exactly.
 
+[summary="Three ways to put permissions into tokens for permission-based authorization",summary-hash=6559fba4]
 === Setting up Permissions in Keycloak
 
 For permissions-based authorization, you have several options to include permissions in tokens:
 
+[summary="A User Attribute mapper that adds a permissions claim to ID and access tokens, and a permissions attribute on users",summary-hash=a502f101]
 ==== Option 1: Custom Claims Mapper
 
 1. In your realm, go to **Client Scopes** -> **roles** -> **Mappers** -> **Create mapper**
@@ -490,6 +518,7 @@ For permissions-based authorization, you have several options to include permiss
    - Go to **Users** -> Select user -> **Attributes** tab
    - Add attribute: `permissions` with value like `["read:documents", "write:documents"]`
 
+[summary="Client scopes used as permissions; KeycloakSecurityPolicy setRequiredPermissions and setAllPermissionsRequired(false) in Java",summary-hash=f600ade6]
 ==== Option 2: Scope-based Permissions
 
 1. Configure client scopes:
@@ -512,6 +541,7 @@ policy.setRequiredPermissions("documents,users,admin");
 policy.setAllPermissionsRequired(false); // ANY permission
 ----
 
+[summary="Enabling Keycloak Authorization Services on the client with resources, scopes and policies, for complex permission models",summary-hash=e350f9c4]
 ==== Option 3: Authorization Services (Advanced)
 
 For complex permission models, enable Keycloak Authorization Services:

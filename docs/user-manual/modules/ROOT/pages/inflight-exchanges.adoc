@@ -8,6 +8,7 @@ Use it to see what an integration is busy with, to find a message that is stuck,
 shutdown waits. A second service, the `AsyncProcessorAwaitManager`, tracks the threads that are blocked while they wait
 for an exchange to complete on another thread.
 
+[summary="getInflightRepository methods size, size(routeId), browse and oldest; an exchange counts in each route it passes, such as via direct",summary-hash=77398675]
 == The InflightRepository
 
 Each `CamelContext` has one `InflightRepository` (`org.apache.camel.spi.InflightRepository`), from
@@ -28,6 +29,7 @@ Each `CamelContext` has one `InflightRepository` (`org.apache.camel.spi.Inflight
 An exchange counts in each route it is in: an exchange that a route sends to another route (with `direct`, for
 example) counts in both routes until it leaves the second one.
 
+[summary="camel.main.inflightRepositoryBrowseEnabled, on in the dev profile; InflightExchange getDuration, getElapsed, getNodeId, getNodeSource",summary-hash=3531dd8a]
 === Browsing the inflight exchanges
 
 The `browse` and `oldest` methods need browsing to be turned on, because the repository then keeps a reference to each
@@ -88,6 +90,7 @@ for (InflightRepository.InflightExchange ie : repo.browse(5, true)) {
 
 WARNING: The exchange of a browsed entry is still being processed by another thread. Read it, but do not change it.
 
+[summary="DefaultInflightRepository MBean: Size, browse; route MBean ExchangesInflight, OldestInflightDuration, OldestInflightExchangeId",summary-hash=09159fce]
 === JMX
 
 With `camel-management` on the classpath, the repository is the MBean
@@ -106,6 +109,7 @@ With `camel-management` on the classpath, the repository is the MBean
 Each route MBean also has the `ExchangesInflight` count of the route, and the `OldestInflightDuration` and
 `OldestInflightExchangeId` (these two need browsing). See xref:jmx.adoc[JMX].
 
+[summary="camel get inflight with --watch, --sort age and --json; the inflight dev console with filter and limit at /q/dev/inflight",summary-hash=b5e1259f]
 === Camel CLI and developer console
 
 `camel get inflight` lists the inflight exchanges of the integrations that run on your machine:
@@ -127,6 +131,7 @@ The same list is the `inflight` console of the xref:camel-console.adoc[developer
 xref:management-http-server.adoc[management HTTP server] (`camel.management.devConsoleEnabled = true`), it is at
 `/q/dev/inflight`.
 
+[summary="Shutdown waits for inflight counts per route, logs waiting lines, forces stop after camel.main.shutdownTimeout; shutdownLogInflightExchangesOnTimeout",summary-hash=2c787301]
 == Inflight exchanges and graceful shutdown
 
 When Camel stops a route, or shuts down, it first stops the consumers, so no new exchanges come in, and then waits
@@ -150,6 +155,7 @@ xref:graceful-shutdown.adoc#_logging_inflight_exchange_information_on_timeout[Gr
 TIP: A shutdown that always waits for the timeout usually means a step that does not return, such as a call with no
 timeout. The waiting line and the listing tell you which step it is.
 
+[summary="Tracks threads blocked on async completion: size, browse, interrupt, statistics, setInterruptThreadsWhileStopping; camel get blocked, JMX",summary-hash=b2a49231]
 == Blocked threads: the AsyncProcessorAwaitManager
 
 Camel routes are asynchronous: a step can hand the exchange over to another thread and return, and the exchange goes
@@ -182,6 +188,7 @@ is the MBean `org.apache.camel:context=<name>,type=services,name=DefaultAsyncPro
 the statistics attributes, and the `browse`, `interrupt(exchangeId)` and `resetStatistics` operations. The
 `StatisticsEnabled` and `InterruptThreadsWhileStopping` attributes can be changed there.
 
+[summary="interrupt(exchangeId) sets a RejectedExecutionException and releases the blocked thread; last resort; blocked threads released on stop",summary-hash=3527f606]
 === Releasing a stuck exchange
 
 When a thread has waited for a long time, the exchange is probably stuck: a remote system that never answers, a
@@ -206,6 +213,7 @@ resort, for an exchange you know will not complete.
 When Camel stops, it logs the threads that are still blocked at WARN level, and releases them in the same way, unless
 `setInterruptThreadsWhileStopping(false)` was set.
 
+[summary="Steps: camel get inflight --sort age, growing ELAPSED, camel get blocked, thread dump, interrupt; watch oldest or camel.exchanges.inflight metric",summary-hash=843291c1]
 == How to find a stuck exchange
 
 . List the exchanges that have been inflight the longest: `camel get inflight --sort age`, the `inflight` console, or
@@ -221,6 +229,7 @@ To watch for stuck exchanges all the time, check `oldest(null)` of the `Inflight
 alert on the `camel.exchanges.inflight` metric of xref:components::micrometer-component.adoc[camel-micrometer]. See
 xref:observability.adoc[Observability and Management].
 
+[summary="Camel Main uses a single InflightRepository or AsyncProcessorAwaitManager bean from the registry; extend DefaultInflightRepository",summary-hash=c3c6302d]
 == Custom implementations
 
 Camel Main uses an `InflightRepository` or `AsyncProcessorAwaitManager` bean from the registry instead of its own,

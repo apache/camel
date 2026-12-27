@@ -28,6 +28,7 @@ The states are as follows:
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="Fallback properties: CamelCircuitBreakerResponseRejected, ResponseTimedOut, ResponseShortCircuited, CamelCircuitBreakerState; failed vs rejected calls",summary-hash=a72981bb]
 == Exchange properties
 
 // eip exchangeProperties: START
@@ -51,6 +52,7 @@ breaker reports `OPEN` although it was attempted; use the rejected property to k
 The caught exception is available in the fallback, for example as `${exception.message}` in the Simple language.
 The example under _Using the exchange properties in the fallback_ below uses these properties.
 
+[summary="circuitBreaker protecting a slow HTTP call with an inlined onFallback that returns a constant, in Java, XML and YAML",summary-hash=eb9dad89]
 == Example
 
 Below is an example route showing a circuit breaker endpoint that protects against
@@ -114,6 +116,7 @@ YAML::
 ----
 ====
 
+[summary="onFallback with a choice on CamelCircuitBreakerResponseRejected to answer differently when the service is down; Java, XML, YAML",summary-hash=32a4e60d]
 === Using the exchange properties in the fallback
 
 A fallback that answers differently when the service is down rather than failing once:
@@ -197,6 +200,7 @@ YAML::
 ----
 ====
 
+[summary="One breaker per service under a failover load balancer; throwExceptionWhenHalfOpenOrOpenState=true, no onFallback; Resilience4j only",summary-hash=208f1e65]
 == Circuit breaker per endpoint in a failover load balancer
 
 To call one of several services, and skip a service while its breaker is open, put one circuit breaker in front of each
@@ -307,12 +311,14 @@ message continue unchanged. Use Resilience4j for this pattern.
 TIP: To stop consuming messages while a downstream service is down, instead of skipping the calls, see the
 `ThrottlingExceptionRoutePolicy` in xref:manual::route-policy.adoc[Route Policy].
 
+[summary="Stopping and starting a route resets the breaker state (OPEN back to CLOSED) and clears collected metrics, by design",summary-hash=c7a63f2d]
 == Route lifecycle and breaker state
 
 When a route is stopped and started, the circuit breaker state is reset (an OPEN breaker returns to CLOSED)
 and any collected metrics are cleared. This is by design — a route stop/start is a full lifecycle reset,
 equivalent to a fresh boot.
 
+[summary="The two implementations: Resilience4j and MicroProfile Fault Tolerance",summary-hash=ce086f6a]
 == Circuit Breaker components
 
 Camel provides two implementations of this pattern:

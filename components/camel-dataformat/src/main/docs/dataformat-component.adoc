@@ -15,6 +15,7 @@
 
 The Data Format component allows using xref:manual::data-format.adoc[Data Format] as a Camel Component.
 
+[summary="dataformat:name:marshal or unmarshal URI; the options configure the named data format, see that data format's page",summary-hash=95bc3ae2]
 == URI format
 
 ----
@@ -26,6 +27,7 @@ And then followed by the operation which must either be `marshal` or `unmarshal`
 The options are used for configuring the xref:manual::data-format.adoc[Data Format] in use.
 See the Data Format documentation for which options it supports.
 
+[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
 == DataFormat Options
 
 
@@ -36,6 +38,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Unmarshal with JAXB via dataformat:jaxb:unmarshal?contextPath=com.acme.model between two queues; Java, XML and YAML",summary-hash=d9c25584]
 == Examples
 
 For example, to use the xref:dataformats:jaxb-dataformat.adoc[JAXB] xref:manual::data-format.adoc[Data Format], we can do as follows:

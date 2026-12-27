@@ -27,6 +27,7 @@ their `pom.xml` for this component.
 </dependency>
 ----
 
+[summary="nats:topic with options; the tables of component and endpoint options and headers",summary-hash=bb4a30e9]
 == URI format
 
 ----
@@ -42,8 +43,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Configuring servers and credentials on the component or endpoint, and request/reply on the producer and consumer",summary-hash=e3b0c442]
 == Usage
 
+[summary="Comma-separated servers on NatsComponent setServers or the servers endpoint option, which overrides the component; Java, XML and YAML",summary-hash=38b66acb]
 === Configuring servers
 
 You configure the NATS servers on either the component or the endpoint.
@@ -97,6 +100,7 @@ YAML::
 
 The endpoint configuration will override any server configuration on the component level.
 
+[summary="Credentials in the server URLs as username:password@url or token@url, in Java or camel.component.nats.servers in application.properties",summary-hash=198e3b5a]
 === Configuring username and password or token
 
 You can specify username and password for the servers in the server URLs,
@@ -115,6 +119,7 @@ If you are using Camel Main or Spring Boot, you can configure the server urls in
 camel.component.nats.servers=scott:tiger@someserver:4222,superman:123@someotherserver:42222
 ----
 
+[summary="InOut producer waits up to requestTimeout, else ExchangeTimedOutException; consumer replies with the body as bytes; replyToDisabled; not for JetStream",summary-hash=2bdf2514]
 === Request/Reply support
 The producer supports request/reply: when the exchange pattern is InOut, it waits for the reply message, up to
 `requestTimeout`, and the payload of the reply becomes the message body, as a byte array. When no reply arrives within
@@ -137,8 +142,10 @@ Replies are for core NATS only. The reply subject of a JetStream message is its 
 `jetstreamEnabled=true` never replies to a JetStream message, even when `exchangePattern` is `InOut`.
 The consumer logs a WARN when it starts with this combination.
 
+[summary="Producer and consumer routes, JetStream producer, manual JetStream acknowledgment, push consumer recovery after its consumer was deleted",summary-hash=e3b0c442]
 == Examples
 
+[summary="Producer to nats:mytopic, with username:password@ or token@ credentials in the servers option; Java, XML and YAML",summary-hash=132ebdc4]
 === Producer example
 
 [tabs]
@@ -248,6 +255,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer of nats:mytopic with maxMessages and queueName, in Java, XML and YAML",summary-hash=3436a74f]
 === Consumer example
 
 [tabs]
@@ -286,6 +294,7 @@ YAML::
 ----
 ====
 
+[summary="jetstreamEnabled publishes and waits for storage; 503 No Responders; jetstreamName check or creation; requestTimeout and requestCleanupInterval",summary-hash=bae09e2b]
 === JetStream producer
 
 With `jetstreamEnabled=true`, the producer publishes each message to JetStream and waits until the stream that takes
@@ -301,6 +310,7 @@ that takes in the subject, whatever its name.
 NATS client also gives up on the acknowledgement after `requestCleanupInterval` (5 seconds by default) to twice that,
 so set both to wait longer.
 
+[summary="manualAck=true exposes NatsManualAck in the CamelNatsManualAck header; unacknowledged messages are redelivered after ackWait (default 30s)",summary-hash=3a73d17a]
 === Manual Acknowledgment (JetStream)
 
 When consuming from JetStream, by default messages are automatically acknowledged
@@ -325,6 +335,7 @@ from("nats:mytopic?jetstreamEnabled=true&jetstreamName=mystream&durableName=myco
 If the route completes without calling any NatsManualAck method, the message remains unacknowledged
 and NATS will redeliver it after `ackWait` expires (default 30 seconds).
 
+[summary="Ephemeral push consumers deleted on disconnect are recreated after reconnect from the first unacked message; durable consumers are not; retries",summary-hash=6af6db60]
 === JetStream push consumer whose consumer was deleted
 
 With `jetstreamEnabled=true` and `pullSubscription=false`, the server deletes an ephemeral

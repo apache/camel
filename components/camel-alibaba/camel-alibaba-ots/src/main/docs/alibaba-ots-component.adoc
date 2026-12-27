@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The alibaba-ots:operation URI format; the tables of component options, endpoint options and headers",summary-hash=eb34c441]
 == URI format
 
 [source]
@@ -42,8 +43,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Operations of the producer and an example route that inserts a row and lists tables",summary-hash=e3b0c442]
 == Usage
 
+[summary="putRow, getRow, updateRow, deleteRow and listTables; body is a Tablestore request (PutRowRequest...); response Map with row key, byte[] for BINARY",summary-hash=f44febf1]
 === Operations
 
 The component supports the following operations:
@@ -60,6 +63,7 @@ A row operation sets the body to a `Map` of the response, with any returned row 
 A `BINARY` value of a primary key column or an attribute column is a `byte[]`.
 A value of another type is a `String`, such as `42` for an `INTEGER` value.
 
+[summary="Java route sending a PutRowRequest with endpoint, instanceName, accessKey and secretKey; listTables in YAML with no body",summary-hash=b25bb38a]
 === Producer example
 
 [source,java]
@@ -91,6 +95,7 @@ The `listTables` operation needs no message body, so it needs no Java code. In Y
             message: "Tables: ${body}"
 ----
 
+[summary="Points to the unit tests of the camel-alibaba-ots module for more examples",summary-hash=d390af83]
 == Examples
 
 For more examples, see the unit tests in the `camel-alibaba-ots` module.

@@ -178,7 +178,8 @@ public class VertxMcpServerEngine extends ServiceSupport implements McpServerEng
                 jsonMapper, info.path(),
                 info.sessionKeepAliveIntervalMs(), info.sessionIdleTtlMs(), info.allowedOrigins(),
                 camelContext, oauthSecurity, info.requiredScopes(), info.resourceUri(),
-                authorizationServerIssuer, allowInsecureAuthorizationServer, info.allowedHosts());
+                authorizationServerIssuer, allowInsecureAuthorizationServer, info.allowedHosts(),
+                info.advertisedScopes());
         McpProtocolEra era = info.protocolEra();
         if (info.sessions()) {
             McpServer.SyncSpecification<?> specification = McpServer.sync(transport)

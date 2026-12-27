@@ -8,18 +8,21 @@
 
 The Loop EIP allows for processing a message a number of times, possibly in a different way for each iteration.
 
+[summary="The generated table of options of the Loop EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The generated table of exchange properties of the Loop EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Default mode reuses the same Exchange, copy mode copies the original each iteration, while mode loops until false or null",summary-hash=0004386c]
 == Looping modes
 
 The Loop EIP can run in three modes: default, copy, or while mode.
@@ -37,6 +40,7 @@ So if the predicate is `false` from the start, the loop body does not run at all
 NOTE: The Loop EIP is not intended to be looping a very high number. So keep the number of loops to a reasonable
 number such as 10000 or less. A very high number can degrade performance.
 
+[summary="Loop count as a constant, header or xpath expression in Java, XML, YAML; must be an int; property placeholder in constant",summary-hash=8ee2c0d9]
 == Example
 
 The following example shows how to take a request from the `direct:x` endpoint,
@@ -186,6 +190,7 @@ YAML::
 ====
 
 
+[summary="loop(3).copy() and copy=true: each iteration starts from a copy of the input, so mock:loop gets AB each time; Java, XML, YAML",summary-hash=02e3a578]
 == Using copy mode
 
 Now suppose we send a message to direct:start endpoint containing the letter A.
@@ -252,6 +257,7 @@ YAML::
 
 However, if we do *not* enable copy mode, then mock:loop will receive `_"AB"_`, `_"ABB"_`, `_"ABBB"_`, etc. messages.
 
+[summary="Loop keeps only the last iteration message; collect results into a list in a variable in default mode; Multicast does not help",summary-hash=128f95f3]
 == Collecting the result of each iteration
 
 The Loop EIP does not collect the messages of its iterations. Each iteration continues with the message that the
@@ -261,6 +267,7 @@ variable in the loop body (for example with a processor after a `pollEnrich`), a
 the loop. A Multicast around the Loop does not help, as the whole Loop is one output of the Multicast.
 
 
+[summary="loopDoWhile and doWhile=true: a Java while loop that checks the predicate first and can run zero times; Java, XML, YAML",summary-hash=8030f183]
 == Looping using while
 
 The loop can act like a while loop that loops until the expression evaluates to `false` or `null`.
@@ -328,6 +335,7 @@ YAML::
 ----
 ====
 
+[summary="do ... while pattern: call the step once before loopDoWhile and again in the body, e.g. fetching pages while morePages header",summary-hash=dcb7648b]
 === Running the body once before the predicate is checked
 
 To run a step at least once, like a `do ... while` loop, call it once before the loop,

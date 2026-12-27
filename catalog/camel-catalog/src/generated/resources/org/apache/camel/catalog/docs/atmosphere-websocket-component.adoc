@@ -39,12 +39,14 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The endpoint as consumer reads from the websocket, as producer writes to it",summary-hash=f903e8b3]
 == Reading and Writing Data over Websocket
 
 An atmopshere-websocket endpoint can either write data to the socket or
 read from the socket, depending on whether the endpoint is configured as
 the producer or the consumer, respectively.
 
+[summary="events init-param of CamelWebSocketServlet: open, close and error exchanges, CamelAtmosphereWebsocketEventType, ConnectionKey, query params as headers",summary-hash=2834778f]
 == Connection Events
 
 When the init-param `events` of the `CamelWebSocketServlet` is set to `true`, the consumer also routes an exchange,
@@ -56,8 +58,10 @@ The query parameters of the request that opened the connection are set as header
 connection, with their names and values URL-decoded. The header filter strategy of the endpoint applies, so for
 example a parameter whose name starts with `Camel` is not set as a header.
 
+[summary="Consumer and producer example routes in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
+[summary="Route reading from atmosphere-websocket:///servicepath, in Java, XML and YAML",summary-hash=afffbb5d]
 === Consumer Example
 
 In the route below, Camel will read from the specified websocket
@@ -96,6 +100,7 @@ YAML::
 ----
 ====
 
+[summary="Route writing to atmosphere-websocket:///servicepath, in Java, XML and YAML",summary-hash=4402008c]
 === Producer Example
 
 In the route below, Camel will write to the specified websocket

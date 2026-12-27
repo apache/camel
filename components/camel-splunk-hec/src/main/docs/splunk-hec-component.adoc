@@ -27,6 +27,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The splunk-hec:splunkURL URI with options; the tables of options and headers",summary-hash=1fc99bfb]
 == URI format
 
 ----
@@ -40,8 +41,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="What the Splunk HEC producer accepts as the message body",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body must serialize to JSON: String or Map; bytes, InputStream, Reader or file sent as a JSON string; unserializable body fails",summary-hash=d0b5cd16]
 === Message body
 
 The body must be serializable to JSON, so it may be sent to Splunk.
@@ -52,11 +55,13 @@ A byte array, an `InputStream`, a `Reader` or a file (such as the body of the fi
 and sent as a JSON string. The payload is written as JSON before the request is sent, so a body that cannot be
 serialized fails the exchange without sending anything to Splunk.
 
+[summary="Streaming high-volume machine data to Splunk for ingestion through the HEC endpoint",summary-hash=29dddbc6]
 == Use Cases
 The Splunk HEC endpoint may be used to stream data to Splunk for ingestion.
 
 It is meant for high-volume ingestion of machine data.
 
+[summary="Default index time is arrival at Splunk; override with the CamelSplunkHECIndexTime header or the time option via toD; Java, XML, YAML",summary-hash=df32552b]
 === Configuring the index time
 
 By default, the index time for an event is when the event makes it to the Splunk

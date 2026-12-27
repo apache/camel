@@ -18,6 +18,7 @@ to the remote data storage.
 Thus guaranteeing that records can be recovered in case that system crashes.
 
 
+[summary="Create WriteAheadResumeStrategy with a log File and the wrapped strategy, bind it as ResumeStrategy.DEFAULT_NAME, use resumable() (Java)",summary-hash=194a6e8d]
 == Usage
 
 Because this strategy wraps another one,

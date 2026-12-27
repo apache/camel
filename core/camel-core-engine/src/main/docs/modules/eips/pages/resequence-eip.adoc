@@ -30,18 +30,21 @@ By default, the Resequencer does not support duplicate messages. If a message ar
 a message the Resequencer already holds, it keeps the message that arrived first and drops the later one.
 However, in the batch mode you can enable it to allow duplicates.
 
+[summary="The table of EIP options",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Default batch mode, batchSize 100 and batchTimeout 1000 ms; ordering by body or header mySeqNo; how numbers, Strings and NodeList compare",summary-hash=f30888a8]
 == Batch Resequencing
 
 The following example shows how to use the Resequencer in xref:batchConfig-eip.adoc[batch mode] (default),
@@ -225,6 +228,7 @@ So two messages whose elements differ only in their tags or attributes can be du
 To order by an attribute, select the attribute, as in `/order/@id`.
 With a `NodeList` or a `String` result, two messages in which the expression selects nothing can be duplicates.
 
+[summary="allowDuplicates in batch mode keeps duplicate messages instead of only the first, in Java, XML and YAML",summary-hash=52851e7a]
 === Allow Duplicates
 
 When allowing duplicates, then the resequencer retains the duplicate message instead
@@ -277,6 +281,7 @@ YAML::
 ----
 ====
 
+[summary="reverse in batch mode flips the default 0..9,A..Z ordering, in Java, XML and YAML",summary-hash=c9bab464]
 === Reverse Ordering
 
 You can reverse the expression ordering.
@@ -331,6 +336,7 @@ YAML::
 ----
 ====
 
+[summary="ignoreInvalidExchanges discards exchanges whose expression fails instead of a CamelExchangeException; batch and stream mode",summary-hash=8a0501f3]
 === Ignoring invalid messages
 
 The Resequencer throws a `CamelExchangeException` if the incoming Exchange is not valid for the resequencer
@@ -389,6 +395,7 @@ YAML::
 
 This option is available for both batch and stream mode.
 
+[summary="Batch mode on header JMSPriority with allowDuplicates, reverse and batchTimeout 3000, so priority 9 goes out first",summary-hash=b7f5ccd1]
 === Resequence JMS messages based on JMSPriority
 
 It's now much easier to use the Resequencer to resequence messages from JMS queues based on JMSPriority.
@@ -447,6 +454,7 @@ YAML::
 ----
 ====
 
+[summary="stream mode for 1,2,3...N sequence numbers, e.g. header seqnum; backlog capacity (default 1000) and timeout options",summary-hash=e1903976]
 == Stream Resequencing
 
 In streaming mode, then the Resequencer will send out messages as soon as possible when
@@ -554,6 +562,7 @@ This uses a capacity of 5000 elements. And the timeout has been set to 4 seconds
 In case of a timeout, then the resequencer disregards the current expected sequence number,
 and moves to the next expected number.
 
+[summary="Gap detection with timeouts; set timeout to the max out-of-sequence gap, capacity against memory; first message waits the full timeout",summary-hash=bcabbf04]
 === How streaming mode works?
 
 The stream-processing resequencer algorithm is based on the detection of gaps in a message stream rather than on a fixed batch size.
@@ -584,6 +593,7 @@ The last delivered sequence number is kept in memory only.
 Stopping and starting the route keeps it, so this first wait does not happen again after a route restart.
 After the application is restarted, or the route is removed and created again, the first message waits for the full timeout again.
 
+[summary="A custom Expression turning a YYYYMMDD-DNNN file name into a long sequence number for stream mode; Java, XML, YAML",summary-hash=692a1b3e]
 === Using custom streaming mode sequence expression
 
 By default, the stream Resequencer expects long sequence numbers,
@@ -660,6 +670,7 @@ YAML::
 ====
 
 
+[summary="rejectOld in stream mode throws MessageRejectedException for messages older than the last delivered one",summary-hash=925db45b]
 === Rejecting old messages
 
 Rejecting old messages is used to prevent out of order messages from being sent,

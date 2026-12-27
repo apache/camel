@@ -9,18 +9,21 @@
 The Remove Properties EIP allows you to remove one or more `Exchange` properties,
 based on pattern syntax.
 
+[summary="The generated table of options of the Remove Properties EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The generated table of exchange properties of the Remove Properties EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Pattern matching rules applied in order: exact name, wildcard, then regular expression",summary-hash=dcc874f1]
 == Remove Exchange Properties by pattern
 
 The Remove Properties EIP supports pattern
@@ -30,6 +33,7 @@ matching by the following rules in the given order:
 * match by wildcard
 * match by regular expression
 
+[summary="removeProperties with pattern * in Java, XML and YAML; warning that Camel keeps internal state in exchange properties",summary-hash=9b14d96e]
 == Remove all properties
 
 For example to remove all properties use * as follows:
@@ -75,6 +79,7 @@ IMPORTANT: Be careful to remove all exchange properties as Camel uses internally
 to keep state on the `Exchange` during routing. So use this with care. You should generally only remove
 custom exchange properties that are under your own control.
 
+[summary="removeProperties with the wildcard pattern Foo* to remove properties starting with Foo; Java, XML, YAML",summary-hash=a6065b50]
 == Remove properties by pattern
 
 To remove all exchange properties that start with `Foo` then use `Foo*` as shown:
@@ -116,6 +121,7 @@ YAML::
 ----
 ====
 
+[summary="excludePattern keeps matching properties: one pattern, use a regex with a pipe (no comma); several Java exclude arguments",summary-hash=2fd81cfb]
 == Keeping some properties
 
 The `excludePattern` option keeps the exchange properties it matches, with the same rules as `pattern`.
@@ -162,6 +168,7 @@ YAML::
 ----
 ====
 
+[summary="Links to Remove Header, Remove Headers, Remove Property and Remove Properties EIPs for removing headers and properties",summary-hash=aa82f232]
 == See Also
 
 Camel provides the following EIPs for removing headers or exchange properties:

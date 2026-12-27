@@ -29,18 +29,21 @@ to marshal and unmarshal messages in different encodings.
 
 This page is documenting the last approach by using Transform Data Type EIP.
 
+[summary="The table of options of the Transform Data Type EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Transform Data Type EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="transformDataType with toType myDataType, an org.apache.camel.spi.DataType handled by a Transformer, in Java, XML and YAML; fromType",summary-hash=a47babed]
 == Using Transform DataType EIP
 
 The xref:transformDataType-eip.adoc[Transform DataType] references a given from/to data type (`org.apache.camel.spi.DataType`).

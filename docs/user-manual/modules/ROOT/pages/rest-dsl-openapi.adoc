@@ -2,18 +2,21 @@
 
 The xref:rest-dsl.adoc[Rest DSL] supports a _contract-first_ approach using a vanilla OpenAPI specification.
 
+[summary="Rest DSL OpenAPI is a facade over the rest-openapi consumer, on platform-http, for Spring Boot, Quarkus or Camel Main",summary-hash=39dc9ceb]
 == How it works
 
 The Rest DSL OpenAPI is a facade that builds xref:components::rest-openapi-component.adoc[Rest OpenAPI] endpoint as
 consumer for Camel routes. The actual HTTP transport is leveraged by using the xref:components::platform-http-component.adoc[Platform HTTP],
 so it plugs into Camel Spring Boot, Camel Quarkus, or runs standalone with Camel Main.
 
+[summary="No OpenAPI 3.1 websockets; securitySchemes and operation security requirements are not read, configure endpoint security yourself",summary-hash=a3eecdb9]
 === Limitations
 
 Camel does not support websockets from the OpenAPI 3.1 specification.
 OpenAPI security schemes and operation security requirements are not interpreted from the
 specification; configure any Camel endpoint security explicitly.
 
+[summary="oauthProfile endpointProperty on restConfiguration for Bearer tokens, Java, XML, YAML; platform-http enforces it; startup fails if not enforced",summary-hash=f7e3a174]
 === OAuth Bearer token validation
 
 OpenAPI `securitySchemes` are not mapped automatically to Camel endpoint security options.
@@ -69,6 +72,7 @@ enforcing it. The route fails at startup when the resolved `RestOpenApiConsumerF
 declare that its consumers enforce `oauthProfile`, so a misconfigured delegate cannot start
 without the expected protection.
 
+[summary="rest().openApi with an OpenAPI 3.0/3.1 file in Java, XML, YAML; each operation is routed to direct:operationId; petstore user APIs",summary-hash=81bfe07f]
 == Contract first
 
 The _contract-first_ approach requires you to have an existing OpenAPI v3 specification file.
@@ -182,6 +186,7 @@ YAML::
 ----
 ====
 
+[summary="Server url of the contract as default base path; override with camel.component.rest-openapi.base-path or restConfiguration contextPath",summary-hash=a56bf8ee]
 === Configuring Base Path
 
 By default, Camel uses the base path of the server URL in the OpenAPI contract, such as:
@@ -241,6 +246,7 @@ YAML::
 ====
 
 
+[summary="Startup fails without a direct:operationId route per operation; missingOperation=ignore; dev profile mocks them; Java, XML, YAML",summary-hash=ce352141]
 === Ignoring missing API operations
 
 When using OpenAPI with _contract-first_, then Camel will on startup check if there is a corresponding `direct:operationId` route
@@ -282,6 +288,7 @@ YAML::
 
 This allows you to implement the APIs one by one over time.
 
+[summary="Unmatched requests get 404 or 405 from the HTTP layer; unmatchedRequestHandling=camel routes them to a RestUnmatchedRequestHandler",summary-hash=f9bb0c24]
 === Handling unmatched requests
 
 By default, requests that do not match any operation in the OpenAPI specification are answered by the HTTP
@@ -325,6 +332,7 @@ YAML::
 ----
 ====
 
+[summary="missingOperation=mock: canned files from mockIncludePattern (camel-mock folder), inline OpenAPI response examples, echo body, or 204",summary-hash=39254fcf]
 === Mocking API operations
 
 This is similar to ignoring missing API operations, as you can tell Camel to mock instead, as shown:
@@ -462,6 +470,7 @@ so make sure it's the best example you want to let Camel use as mocked response 
     }
 ----
 
+[summary="bindingMode json with bindingPackageScan or camel.rest.bindingPackageScan; schema ref or title gives the POJO class name; swagger-codegen",summary-hash=62a8c69f]
 === Binding to POJO classes
 
 _contract-first_ Rest DSL with OpenAPI also supports binding mode to JSON and XML.
@@ -571,6 +580,7 @@ Here Camel will detect the class name as `PetResponseDto` and try to discover it
 You can source code generate Java POJO classes from an OpenAPI specification via tooling such as the `swagger-codegen-maven-plugin` Maven plugin.
 For more details, see this https://github.com/apache/camel-spring-boot-examples/tree/main/openapi-contract-first[Spring Boot example].
 
+[summary="apiContextPath=/api-doc serves the contract; hostNameResolver localIp or none controls the server section; Java, XML, YAML",summary-hash=bdb0ef0f]
 === Expose API specification
 
 The OpenAPI specification is by default not exposed on the HTTP endpoint. You can make this happen by setting the rest-configuration as follows:
@@ -661,6 +671,7 @@ YAML::
 ----
 ====
 
+[summary="externalReferences all (default), local or none limits the ref documents loaded at startup; camel.component.rest-openapi.external-references",summary-hash=c3e677c7]
 === Restricting external references
 
 A contract can reference other documents with `$ref`: files on the classpath or the file system, and documents on an
@@ -704,6 +715,7 @@ The option can also be set once on the `rest-openapi` component, for example wit
 `camel.component.rest-openapi.external-references=none`, which covers every contract and the specification served as
 api-doc. See the xref:components::rest-openapi-component.adoc[REST OpenAPI component] for the details.
 
+[summary="Camel CLI examples openapi-server and openapi-client, the Spring Boot contract-first example, and a Camel CLI example with mock responses",summary-hash=bb684896]
 == Examples
 
 You can find a few examples such as:

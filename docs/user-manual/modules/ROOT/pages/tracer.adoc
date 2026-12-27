@@ -5,6 +5,7 @@ you can see the route path of each message as they happen. Details of the messag
 
 TIP: There is an alternative tracer that captures the messages in a xref:backlog-tracer.adoc[Backlog Tracer] for on-demand tracing. For example tools, Camel CLI, Hawtio and others are using this.
 
+[summary="Turn on logging tracing with context.setTracing(true) or camel.main.tracing = true",summary-hash=f2361a9f]
 == Enabling Tracing
 
 The logging tracing is easily enabled by setting a single flag.
@@ -31,6 +32,7 @@ camel.main.tracing = true
 ----
 ====
 
+[summary="setTracingStandby or camel.main.tracing-standby to enable tracing later via JMX or Tracer.setEnabled; automatic with the dev profile",summary-hash=c8ca7450]
 === Setting Tracing in Standby mode
 
 By default, Camel optimizes and opt-out tracing. Therefore, you would either have to enable tracing from the startup,
@@ -73,6 +75,7 @@ Tracer tracer = context.getTracer();
 tracer.setEnabled(true);
 ----
 
+[summary="INFO lines in category org.apache.camel.Tracing, ExchangeFormatter; arrow, routeId, label prefix; setTracingLoggingFormat, tracing-logging-format",summary-hash=412a4246]
 === Trace Logging Formatting
 
 The tracer formats the execution of exchanges to log lines. They are
@@ -114,6 +117,7 @@ camel.main.tracing-logging-format = %-4.4s [%-30.30s] [%-50.50s]
 ----
 ====
 
+[summary="Body clipped after 10000 chars; Exchange.LOG_DEBUG_BODY_MAX_CHARS or globalOptions CamelLogDebugBodyMaxChars; 0 no limit, -1 no body",summary-hash=46fd4a4a]
 === Configuring maximum length of message body
 
 When you run Camel with logging, it will log the messages and its
@@ -158,6 +162,7 @@ shown. Setting a negative value, such as -1, means
 the message body is not logged at all.
 
 
+[summary="Links to the Backlog Tracer, Debugger and Backlog Debugger pages",summary-hash=e0abd340]
 == See Also
 
 - xref:backlog-tracer.adoc[Backlog Tracer]

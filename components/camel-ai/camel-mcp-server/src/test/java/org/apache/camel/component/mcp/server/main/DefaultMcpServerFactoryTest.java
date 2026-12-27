@@ -62,12 +62,15 @@ class DefaultMcpServerFactoryTest extends CamelTestSupport {
         server.setMcpEnabled(true);
         server.setMcpOauthProfile("keycloak");
         server.setMcpRequiredScopes("mcp:read,mcp:write");
+        server.setMcpAdvertisedScopes("https://mcp.example.test/mcp/mcp:read,https://mcp.example.test/mcp/mcp:write");
         server.withMcpResourceUri("https://mcp.example.test/mcp");
 
         McpServerBridge bridge = (McpServerBridge) factory.newMcpServer(context, server);
 
         assertThat(bridge.getConfiguration().getOauthProfile()).isEqualTo("keycloak");
         assertThat(bridge.getConfiguration().getRequiredScopes()).isEqualTo("mcp:read,mcp:write");
+        assertThat(bridge.getConfiguration().getAdvertisedScopes())
+                .isEqualTo("https://mcp.example.test/mcp/mcp:read,https://mcp.example.test/mcp/mcp:write");
         assertThat(bridge.getConfiguration().getResourceUri()).isEqualTo("https://mcp.example.test/mcp");
     }
 
@@ -93,6 +96,18 @@ class DefaultMcpServerFactoryTest extends CamelTestSupport {
         assertThatThrownBy(() -> factory.newMcpServer(context, server))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("camel.server.mcp-oauth-profile");
+    }
+
+    @Test
+    void rejectsAdvertisedScopesWithoutOAuthProfile() {
+        DefaultMcpServerFactory factory = new DefaultMcpServerFactory();
+        HttpServerConfigurationProperties server = new MainConfigurationProperties().httpServer();
+        server.setMcpEnabled(true);
+        server.setMcpAdvertisedScopes("https://mcp.example.test/mcp/mcp:read");
+
+        assertThatThrownBy(() -> factory.newMcpServer(context, server))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("camel.server.mcp-advertised-scopes requires camel.server.mcp-oauth-profile");
     }
 
     @Test

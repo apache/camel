@@ -26,14 +26,17 @@ To use a DataSonnet expression, use the following Java code:
 datasonnet("someDSExpression");
 ----
 
+[summary="The table of options of the DataSonnet language",summary-hash=2817f056]
 == DataSonnet Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Using DataSonnet: result types, media types, cml functions, the camel.libsonnet library, reading XML, external scripts",summary-hash=e3b0c442]
 == Usage
 
+[summary="Default result is a com.datasonnet.document.Document; resultType such as String, or List and Map with application/x-java-object; Java, XML, YAML",summary-hash=d3c40d22]
 === Setting a result type
 
 The xref:datasonnet-language.adoc[DataSonnet] expression will return a `com.datasonnet.document.Document` by default, or
@@ -93,6 +96,7 @@ or `Map.class`, respectively, as long as the output media type is `application/x
 NOTE: The default `Document` object is useful in situations where there are intermediate transformation steps, and so
 retaining the content metadata through a route execution is valuable.
 
+[summary="bodyMediaType and outputMediaType lookup order: Document, DSL option, CamelDatasonnetBodyMediaType, Content-Type, DataSonnet header",summary-hash=62e00d8a]
 === Specifying Media Types
 
 Traditionally, the input and output media types are specified through the
@@ -122,6 +126,7 @@ not an object, so `body.foo` fails on it. Set `bodyMediaType`, or a `Content-Typ
 stream or a file in that format, such as `application/json`, `application/xml` or `application/csv`. Without a
 media type, a stream is read as text.
 
+[summary="Camel functions to access the exchange: cml.properties, cml.header, cml.exchangeProperty and cml.variable with an optional media type",summary-hash=2c8b25ec]
 === Functions
 
 Camel adds the following DataSonnet functions that can be used to access the
@@ -141,6 +146,7 @@ xref:ROOT:properties-component.adoc[Properties] component (property placeholders
 |cml.variable |the variable name, and an optional media type |String |Will return the exchange variable.
 |===
 
+[summary="Media type as second argument, cml.variable('customer', 'application/json'), to index JSON or XML text; enrich example; ds.read",summary-hash=da1923b0]
 ==== Reading a header, variable or property as JSON or XML
 
 Without a media type, `cml.header`, `cml.variable` and `cml.exchangeProperty` return the value as a Java object.
@@ -209,6 +215,7 @@ YAML::
 The `ds.read` function of DataSonnet does the same for a value that is already a string, for example
 `ds.read(cml.variable('customer'), 'application/json')`; it does not accept a `byte[]` or an `InputStream`.
 
+[summary="cml.defaultVal for a fallback value, and cml.isEmpty for null, empty string or empty array",summary-hash=3779b6f5]
 === Null Handling Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
@@ -220,6 +227,7 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.isEmpty(value) |`cml.isEmpty(body.name)` |Returns `true` if the value is null, an empty string, or an empty array.
 |===
 
+[summary="cml.toInteger, cml.toDecimal and cml.toBoolean (true, false, yes, no, 1, 0); null input gives null",summary-hash=637dede8]
 === Type Coercion Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
@@ -233,6 +241,7 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.toBoolean(value) |`cml.toBoolean('true')` |Converts a string (`true`/`false`/`yes`/`no`/`1`/`0`) or number to boolean. Returns null for null input.
 |===
 
+[summary="cml.now, nowFmt, formatDate, formatDateLocale, parseDate, formatNumber, parseDateTime, dateAdd with ISO-8601 periods, datePart",summary-hash=d970a4e1]
 === Date/Time Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
@@ -260,6 +269,7 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.datePart(value, part) |`cml.datePart('2020-01-31', 'year')` |A part of an ISO-8601 date or time: `year`, `month`, `day`, `hour`, `minutes`, `seconds`, `milliseconds`, `nanoseconds`, `dayOfWeek`, `dayOfYear`, `quarter`, `offsetSeconds` or `timezone`. Returns null for null input.
 |===
 
+[summary="cml.sqrt, the square root of a number; null for null input",summary-hash=b7752fb8]
 === Math Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
@@ -269,6 +279,7 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.sqrt(value) |`cml.sqrt(body.x)` |Computes the square root of a number. Returns null for null input.
 |===
 
+[summary="cml.uuid for a random UUID string, and cml.typeOf for the type name of a value",summary-hash=2d93f6e5]
 === Utility Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
@@ -280,6 +291,7 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.typeOf(value) |`cml.typeOf(body.x)` |Returns the type name: `string`, `number`, `boolean`, `object`, `array`, `null`, or `function`.
 |===
 
+[summary="Importing camel.libsonnet as local c in a DataSonnet script, with sumBy, join, first and sortBy in an example",summary-hash=458286c8]
 === Camel Standard Library (`camel.libsonnet`)
 
 Camel ships a standard library of helper functions that can be imported in any DataSonnet script:
@@ -294,6 +306,7 @@ local c = import 'camel.libsonnet';
 }
 ----
 
+[summary="c.capitalize, trim, split, join, contains, startsWith, endsWith, replace, lower and upper",summary-hash=eb022366]
 ==== String Helpers
 
 [width="100%",cols="30%,70%",options="header",]
@@ -311,6 +324,7 @@ local c = import 'camel.libsonnet';
 |`c.lower(s)` / `c.upper(s)` |Case conversion.
 |===
 
+[summary="c.sum, sumBy, first, last, count, avg, distinct, distinctBy, flatMap, sortBy, groupBy, min, max, take, drop, zip",summary-hash=6254da43]
 ==== Collection Helpers
 
 [width="100%",cols="30%,70%",options="header",]
@@ -332,6 +346,7 @@ local c = import 'camel.libsonnet';
 |`c.zip(a, b)` |Zips two arrays into pairs.
 |===
 
+[summary="c.abs for the absolute value and c.round to the nearest integer",summary-hash=3a7cb1a7]
 ==== Math Helpers
 
 [width="100%",cols="30%,70%",options="header",]
@@ -342,6 +357,7 @@ local c = import 'camel.libsonnet';
 |`c.round(x)` |Rounds to nearest integer.
 |===
 
+[summary="c.pick, omit, merge, keys, values, entries and fromEntries to select, remove and convert object keys",summary-hash=36a5b36d]
 ==== Object Helpers
 
 [width="100%",cols="30%,70%",options="header",]
@@ -356,6 +372,7 @@ local c = import 'camel.libsonnet';
 |`c.fromEntries(arr)` |Converts `[{key, value}]` array back to object.
 |===
 
+[summary="c.asArray and c.xmlValue for data read from XML; example with cml.properties in Java, XML and YAML",summary-hash=8898532d]
 ==== XML Helpers
 
 See <<Reading XML>> for when to use them.
@@ -413,6 +430,7 @@ YAML::
 ----
 ====
 
+[summary="How the XML reader maps an element: attributes in @ keys, text in $, children by prefixed name, ~ position, @xmlns, $n and #n",summary-hash=aede9cbf]
 === Reading XML
 
 With the body media type `application/xml`, the XML reader of DataSonnet gives an element as an object with:
@@ -446,6 +464,7 @@ is read as:
            "Items": {"~": 2, "Item": [{"@sku": "a", "$": "2", "~": 1}, {"@sku": "b", "$": "1", "~": 2}]}}}
 ----
 
+[summary="A single element is an object, a repeated one an array; wrap with c.asArray; std.get for a missing element",summary-hash=b835b5e3]
 ==== One element or several
 
 An element that repeats under the same name is an array, but an element that appears once is an object. A script that
@@ -470,6 +489,7 @@ A missing element is an error (`Field does not exist: Item`) before `c.asArray` 
 missing, read it with `std.get`, which gives `null` for a missing field:
 `c.asArray(std.get(body.Order.Items, 'Item'))`.
 
+[summary="The ~, $ and @xmlns keys leak into JSON output; c.xmlValue strips them; custom TextValueKey or AttributeCharacter not handled",summary-hash=63314c37]
 ==== Keys of the XML reader in the output
 
 When a part of an XML document is written as JSON as it is, the `~`, `$` and `@xmlns` keys are written too:
@@ -489,6 +509,7 @@ NOTE: `c.asArray` works on any value, while `c.xmlValue` expects the keys of the
 changes them with the parameters of the `input` line of its DataSonnet header (such as `TextValueKey=__text` or
 `AttributeCharacter=*`) maps them itself.
 
+[summary="Load the script with resource:classpath:, resource:file: or resource:http:, such as resource:classpath:mydatasonnet.ds",summary-hash=fec111cd]
 === Loading script from external resource
 
 You can externalize the script and have Apache Camel load it from a resource
@@ -502,6 +523,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").datasonnet("resource:classpath:mydatasonnet.ds");
 ----
 
+[summary="A DataSonnet predicate in a filter, and a transform from XML to JSON with bodyMediaType and outputMediaType; Java, XML, YAML",summary-hash=b5f6851a]
 == Examples
 
 Here is a simple example using a DataSonnet expression as a predicate in a Message Filter:
@@ -600,11 +622,13 @@ YAML::
 ====
 
 
+[summary="Camel runs DataWeave .dwl scripts by transpiling them to DataSonnet at load time, with no extra configuration",summary-hash=728e9028]
 == DataWeave Support
 
 Camel can execute DataWeave (`.dwl`) scripts directly by auto-detecting and transpiling them to DataSonnet at load time.
 No extra configuration is needed -- just reference a `.dwl` resource and Camel handles the conversion automatically.
 
+[summary="DataWeave detected by the .dwl file extension or a %dw header in inline expressions; transpiled once at route initialization",summary-hash=630c80a0]
 === Auto-detection
 
 DataWeave scripts are detected in two ways:
@@ -615,6 +639,7 @@ DataWeave scripts are detected in two ways:
 Once detected, the script is transpiled to DataSonnet and executed via the datasonnet-mapper runtime.
 The conversion happens once at route initialization, so there is no runtime overhead.
 
+[summary="A transform.dwl DataWeave script on the classpath used with datasonnet resource:classpath:transform.dwl in Java, XML and YAML",summary-hash=668eaff8]
 === Example
 
 Given a DataWeave file `transform.dwl` on the classpath:
@@ -676,6 +701,7 @@ YAML::
 ----
 ====
 
+[summary="camel transform dataweave to convert an expression, a .dwl file or a directory to DataSonnet ahead of time",summary-hash=720a94c7]
 === CLI Transpiler
 
 You can also convert DataWeave scripts ahead of time using the Camel CLI:
@@ -687,6 +713,7 @@ camel transform dataweave --input my-transform.dwl --output my-transform.ds
 camel transform dataweave --input src/main/resources/dwl/ --output src/main/resources/ds/
 ----
 
+[summary="DataWeave null semantics kept via camel-dataweave.libsonnet (dw); DataWeaveConversionException on invalid or unknown constructs; CLI TODO",summary-hash=a75fff9d]
 === How DataWeave is converted
 
 The converted script keeps the DataWeave semantics, which differ from plain Jsonnet in important ways. For example, in
@@ -702,6 +729,7 @@ The conversion either produces a script that gives the same result as the DataWe
   to start with a `DataWeaveConversionException`, instead of running a script that gives a different result.
   The CLI transpiler emits such constructs as a `TODO` comment and `null`, and reports how many need manual review.
 
+[summary="Converted header, selectors, Mule payload, vars and attributes, operators, functions, XML input and output, coercion; what is not converted",summary-hash=4919cbc8]
 === Supported Constructs
 
 - *Header*: `%dw`, `output` (JSON, XML, CSV, Java and text; for JSON the writer properties `skipNullOn`, `indent` and
@@ -762,6 +790,7 @@ script gives an array of the values: for elements that repeat under the same nam
 `payload.order` with two `item` elements), and for the text of mixed content (`__text`). An XML output does repeat the
 elements.
 
+[summary="The camel-datasonnet Maven dependency",summary-hash=8735d95d]
 == Dependencies
 
 To use scripting languages in your camel routes, you need to add a

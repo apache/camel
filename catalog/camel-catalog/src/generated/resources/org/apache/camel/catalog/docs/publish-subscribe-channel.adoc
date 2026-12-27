@@ -22,6 +22,7 @@ There is also messaging based in the cloud from cloud providers such as Amazon, 
 
 TIP: See also the related xref:point-to-point-channel.adoc[Point to Point Channel] EIP
 
+[summary="One route sends to the JMS topic jms:topic:cheese and two routes consume it into bean:foo and bean:bar, in Java, XML and YAML",summary-hash=a47fd4cc]
 == Example
 
 The following example demonstrates publish subscriber messaging using

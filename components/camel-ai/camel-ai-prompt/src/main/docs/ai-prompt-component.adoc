@@ -29,6 +29,7 @@ Maven users will need the following dependency:
 </dependency>
 ----
 
+[summary="The ai-prompt URI names the prompt by the promptName identifier shown to MCP clients; the tables of options and headers",summary-hash=160a0357]
 == URI format
 
 ----
@@ -43,6 +44,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Arguments as headers via argument.NAME.description and .required, component and endpoint merge; String or List body as user and assistant messages",summary-hash=a1e3078a]
 == Usage
 
 Each configured prompt argument is received by the route as a message header whose name is the argument name.
@@ -83,12 +85,14 @@ from("ai-prompt:review_code?tags=developer&argument.language.required=true")
     });
 ----
 
+[summary="Tags select which prompts an MCP server exposes; untagged prompts stay in a default pool, not remote; camel.server.mcp-tags",summary-hash=7df6ebf0]
 == Tags and exposure
 
 Tags group prompts so an MCP server can select which prompts to expose. A prompt without tags is placed in
 a default pool and is not exposed to remote clients. Configure `camel.server.mcp-tags` to select prompt routes
 alongside `ai-tool` and `ai-resource` routes.
 
+[summary="Registered on route start or resume, removed on stop or suspend; notifications/prompts/list_changed; missing required arguments; errors; timeout",summary-hash=5d420e3e]
 == Lifecycle and errors
 
 A prompt is registered when its route starts or resumes and removed when it stops or suspends. Supporting MCP
@@ -98,6 +102,7 @@ Missing required arguments are rejected before the route executes. Route excepti
 returned to remote MCP clients as a generic prompt execution error. The MCP server applies a per-prompt execution
 timeout; a timed-out route may continue running on its worker thread until it completes.
 
+[summary="Prompt injection from untrusted data; caller in CamelAiToolSecurityPrincipalName and Roles, CamelMcpSecurityPrincipal, OAuth properties",summary-hash=64c26130]
 == Security
 
 The messages returned by a prompt route are sent to the MCP client and placed in the model's

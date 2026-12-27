@@ -15,6 +15,7 @@ image::eip/ContentFilter.gif[image]
 * Using a xref:manual::processor.adoc[Processor] with the filtering programmed in Java
 * Using an xref:manual::expression.adoc[Expression]
 
+[summary="setBody with an XPath expression selecting the foo/bar elements of an XML message, in Java, XML and YAML; XQuery also possible",summary-hash=326a3c90]
 == Message Content filtering using expression
 
 Some languages like xref:languages:xpath-language.adoc[XPath], and xref:languages:xquery-language.adoc[XQuery]
@@ -63,6 +64,7 @@ YAML::
 ----
 ====
 
+[summary="Filter the body in an inline Java Processor, or in a @BindToRegistry Processor class referenced by id with process ref in Java, XML and YAML",summary-hash=207b1117]
 == Message Content filtering using a Processor
 
 In this example, we add our own xref:manual::processor.adoc[Processor] using
@@ -142,6 +144,7 @@ YAML::
 ====
 
 
+[summary="Bean EIP calling the doFilter method of a bean as content filter, in Java, XML and YAML",summary-hash=9d8d94ca]
 == Message Content filtering using a Bean EIP
 
 We can use xref:bean-eip.adoc[Bean EIP] to use any Java

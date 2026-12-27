@@ -3,10 +3,12 @@
 
 xref:exception-clause.adoc[Back to Exception Clause]
 
+[summary="Advanced onException setups: global and per-route clauses, .end(), nested error handlers, onWhen, onRedelivery, onExceptionOccurred, retryWhile",summary-hash=1a6f7585]
 == Advanced Usage of Exception Clause
 
 Camel supports advanced configuration of exception clauses.
 
+[summary="Java example of global onException clauses with a deadLetterChannel error handler, maximumRedeliveries(0), handled(true) and a bean handler",summary-hash=5033e831]
 === Using Global and Per Route Exception Clauses
 
 You can define exception clauses either as global or route specific (see
@@ -42,6 +44,7 @@ from("direct:start").choice().when().xpath("//type = 'myType'").to("bean:myServi
 In the next sample we change the global exception policies to be pure route
 specific.
 
+[summary="Route-specific onException in Java must end with .end(); combining global and per-route clauses; a route-level errorHandler with its own clauses",summary-hash=d6ee3419]
 === Must use `.end()` for route specific exception policies
 
 [IMPORTANT] This requires to end the *`onException`* route with
@@ -136,6 +139,7 @@ from("direct:start3")
     .onException(IOException.class).maximumRedeliveries(3).end().to("bean:myServiceBean").to("mock:result");
 ----
 
+[summary="Global onException clauses of the RouteBuilder also apply to routes that have their own nested error handler",summary-hash=53e635c7]
 === Global exception policies and nested error handlers
 
 The sample above with both nested error handlers and both global and per
@@ -145,6 +149,7 @@ for nested error handlers. So if a
 *`MyTechnicalException`* is thrown then it's the global exception policy
 that is selected.
 
+[summary="onWhen predicate selects an onException clause, such as a header not null, with a fallback clause; order matters; Java, XML and YAML",summary-hash=8563ccab]
 === Using Fine Grained Selection Using `onWhen` Predicate
 
 You can attach an xref:expression.adoc[Expression] to the exception
@@ -239,6 +244,7 @@ This is not required, if the second clause is omitted, then the
 error handler (here the dead letter channel) handles it.
 ====
 
+[summary="onRedelivery processor per onException runs before each redelivery attempt; onRedeliveryRef in XML and YAML; CamelRedeliveryCounter header",summary-hash=812e0d6b]
 === Using onRedelivery Processor
 
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] has support
@@ -325,6 +331,7 @@ public static class MyIORedeliverProcessor implements Processor {
 }
 ----
 
+[summary="onExceptionOccurred runs right after the exception, unlike onRedelivery, also without redelivery; its errors logged as WARN; onExceptionOccurredRef",summary-hash=0551daa8]
 === Using onExceptionOccurred Processor
 
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] has support
@@ -389,6 +396,7 @@ YAML::
 ====
 
 
+[summary="retryWhile predicate redelivers until it returns false, overruling maximumRedeliveries; a bean method on Exchange.REDELIVERY_COUNTER",summary-hash=94ada89f]
 === Using Fine Grained Retry Using retryWhile Predicate
 
 When you need fine-grained control for determining if an exchange should

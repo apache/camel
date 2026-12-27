@@ -380,11 +380,12 @@ public interface GoogleVertexAIEndpointBuilderFactory {
          * generateChatStreaming, generateCode and generateMultimodal, where the
          * CamelGoogleVertexAITopP header overrides it, and in the request that
          * rawPredict and streamRawPredict build from a plain text prompt for
-         * publisher anthropic or meta.
+         * publisher anthropic or meta. Not set by default, so the model uses
+         * its own default (the newer Claude models do not accept both
+         * temperature and top-P).
          * 
          * The option is a: <code>java.lang.Float</code> type.
          * 
-         * Default: 0.95
          * Group: producer
          * 
          * @param topP the value to set
@@ -402,11 +403,12 @@ public interface GoogleVertexAIEndpointBuilderFactory {
          * generateChatStreaming, generateCode and generateMultimodal, where the
          * CamelGoogleVertexAITopP header overrides it, and in the request that
          * rawPredict and streamRawPredict build from a plain text prompt for
-         * publisher anthropic or meta.
+         * publisher anthropic or meta. Not set by default, so the model uses
+         * its own default (the newer Claude models do not accept both
+         * temperature and top-P).
          * 
          * The option will be converted to a <code>java.lang.Float</code> type.
          * 
-         * Default: 0.95
          * Group: producer
          * 
          * @param topP the value to set

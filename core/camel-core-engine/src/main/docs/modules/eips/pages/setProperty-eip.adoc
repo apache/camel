@@ -11,18 +11,21 @@ The SetProperty EIP is used for setting an xref:manual:ROOT:exchange.adoc[Exchan
 NOTE: An `Exchange` property is a key/value set as a `Map` on the `org.apache.camel.Exchange` instance.
 This is *not* for setting xref:manual:ROOT:using-propertyplaceholder.adoc[property placeholders].
 
+[summary="The table of options of the Set Property EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Set Property EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="setProperty myProperty to constant test; Java, XML, YAML",summary-hash=7cdcb48e]
 == Example
 
 The following example shows how to set a property on the exchange in a Camel route:
@@ -69,6 +72,7 @@ YAML::
 ----
 ====
 
+[summary="setProperty foo from exchangeProperty bar; Java, XML, YAML",summary-hash=cb13807b]
 === Setting an exchange property from another exchange property
 
 You can also set an exchange property with the value from another exchange property.
@@ -117,6 +121,7 @@ YAML::
 ----
 ====
 
+[summary="setProperty myBody from the message body with a simple expression; Java, XML, YAML",summary-hash=a982acc7]
 === Setting an exchange property with the current message body
 
 It is also possible to set an exchange property with a value

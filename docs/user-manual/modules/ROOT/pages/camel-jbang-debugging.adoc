@@ -8,6 +8,7 @@ TIP: Just type `camel tui` — the plugin auto-installs on first use.
 The xref:camel-jbang-tui.adoc[Camel TUI] includes a Spans tab that shows OpenTelemetry traces
 as a waterfall view — useful for understanding message flow and spotting slow processors.
 
+[summary="camel debug runs the integration in the background with a terminal debugger: log output, current breakpoint with source context, message content",summary-hash=5f7afa94]
 == Camel route debugging
 
 Debug Camel routes directly from the terminal:
@@ -56,6 +57,7 @@ Source: foo.camel.yaml:13                                                       
     Breakpoint suspended. Press ENTER to continue.
 ----
 
+[summary="--breakpoint by node id (wildcard, regex), EIP kind such as setHeader or choice, or source file and line numbers, comma-separated",summary-hash=d0ac6991]
 === Configuring breakpoints
 
 By default, breakpoints are added to every route. Use `--breakpoint` to target specific nodes.
@@ -74,6 +76,7 @@ camel debug hello.yaml --breakpoint=18
 camel debug hello.yaml --breakpoint=18,34
 ----
 
+[summary="Options table: --breakpoint, --templates, --stop-on-exit, --log-lines, --output, --source, --background, --remote-attach; plus camel run options",summary-hash=1e4d784d]
 === Options of camel debug
 
 `camel debug` takes the options of `camel run` (to run the integration) and these of its own:
@@ -94,6 +97,7 @@ camel debug hello.yaml --breakpoint=18,34
 The options that choose what is shown of the message, such as `--show-headers`, are in
 <<What is shown of a message>>.
 
+[summary="Type e at a breakpoint to edit headers, variables, exchange properties and body in VISUAL or EDITOR; values keep their type; needs Camel 4.25",summary-hash=098210f4]
 === Changing the message at a breakpoint
 
 When the debugger is suspended at a breakpoint, type `e` and press ENTER to change the headers, variables, exchange
@@ -123,6 +127,7 @@ when you save the file as it is.
 
 Editing the message needs Camel 4.25 or newer in the integration, and a terminal of its own (not `camel shell`).
 
+[summary="Stepping into Kamelets and route templates; --templates custom (default), all (also catalog Kamelets) or none; line breakpoints in Kamelet files",summary-hash=5ef324e2]
 === Debugging inside Kamelets and route templates
 
 When the debugger is at a step that calls a Kamelet, such as `to: kamelet:my-transform`, the next step goes into the
@@ -145,6 +150,7 @@ camel debug orders.yaml --templates=all
 Only the routes of the integration get the breakpoints that `camel debug` adds by default, not the routes of the
 Kamelets.
 
+[summary="camel debug --background for CI without a TTY: logs in ~/.camel, --background-wait, exit codes 0 and 124; attach later with --remote-attach",summary-hash=7ca6c31a]
 === Running the debugger in background mode
 
 Use `--background` to start the debug-enabled integration without an interactive terminal:
@@ -169,6 +175,7 @@ NOTE: `--background` is not supported for Spring Boot or Quarkus projects.
 Once the integration is running in the background with the route debugger enabled, you can
 attach to it from an interactive terminal with `camel debug --remote-attach <name>`.
 
+[summary="camel debug pom.xml detects camel-spring-boot-bom, builds a fat JAR and runs it in the background with debugging enabled",summary-hash=ffad7641]
 === Spring Boot route debugging
 
 Debug an existing Spring Boot Maven project by pointing at its `pom.xml`:
@@ -181,6 +188,7 @@ camel debug pom.xml
 Camel CLI detects `camel-spring-boot-bom`, builds a fat JAR, and launches it in the background
 with debugging enabled — the same experience as debugging plain Camel files.
 
+[summary="Shared display options of debug, trace, cmd send and cmd receive: --show-body, --show-headers, --show-exchange-properties, --pretty, --mask, --prefix",summary-hash=95fce109]
 == What is shown of a message
 
 `camel debug`, `camel trace`, `camel cmd send` and `camel cmd receive` show messages in the same way, and share the
@@ -232,6 +240,7 @@ camel trace md-shop --action=dump --show-headers=false --show-exchange-variables
 `camel get history` and `camel cmd browse` take several of these options too. With `camel cmd send`
 the options apply to the reply (see xref:camel-jbang-devtools.adoc#_waiting_for_a_reply[Waiting for a reply]).
 
+[summary="Route debugger over JMX on localhost:1099; IntelliJ, VS Code and Eclipse plugins; the camel.debug Maven profile adds camel-debug on export",summary-hash=8819cd62]
 == IDE route debugging
 
 The Camel route debugger is available by default via JMX at
@@ -245,6 +254,7 @@ https://marketplace.eclipse.org/content/textual-debugging-apache-camel[Eclipse D
 TIP: When exporting to a Maven project, use the `camel.debug` Maven profile to include
 the `camel-debug` JAR for IDE-based route debugging.
 
+[summary="camel run --jvm-debug opens a Java debug socket on port 4004 (or --jvm-debug=5005) for an IDE to attach; --jvm-args for the new JVM",summary-hash=52d986b2]
 == Java debugging
 
 Use `--jvm-debug` to open a standard Java debug socket (default port 4004):
@@ -265,6 +275,7 @@ The integration runs in a new JVM that waits until a debugger attaches, listenin
 gives that JVM more options. With the Camel CLI installed with JBang, `jbang --debug` starts that JVM.
 `--open-telemetry-agent` needs the Camel CLI installed with JBang.
 
+[summary="Debugging any CLI command with a jdwp agent in JAVA_OPTS (replaces the default -Xmx512m), or jbang --debug when installed with JBang",summary-hash=11914a21]
 === Debugging the Camel CLI itself
 
 To debug any CLI command (not just `run`), give the JVM of the Camel CLI a debug agent with `JAVA_OPTS`:

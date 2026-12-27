@@ -3,16 +3,19 @@
 
 xref:ROOT:openai-component.adoc[Back to OpenAI Component]
 
+[summary="The component as MCP client: lists tools, converts them to OpenAI functions and loops until a final answer; ai-tool route tools via tags",summary-hash=3dcc751a]
 == MCP Tool Calling (Agentic Loop)
 
 The component supports automatic tool calling via the https://modelcontextprotocol.io[Model Context Protocol (MCP)]. When MCP servers are configured, the component acts as an MCP client: it lists available tools, converts them to OpenAI function-calling format, and runs an agentic loop — the model requests tool calls, the component executes them via MCP, feeds results back, and repeats until the model produces a final text answer.
 
 The same loop runs route tools: Camel routes that start with the xref:components::ai-tool-component.adoc[ai-tool component] and are selected with the `tags` option. Route tools need no MCP server, and an endpoint can use both kinds of tools together. See <<_route_tools>>.
 
+[summary="MCP servers set inline with the mcpServer.name. prefix: transportType, url or command and args per named server",summary-hash=369a28b0]
 === MCP Server Configuration
 
 MCP servers are configured inline on the endpoint URI using the `mcpServer.` prefix pattern. Each server is identified by a name, with sub-properties for transport type, command/URL, and arguments.
 
+[summary="transportType=streamableHttp with url of the MCP endpoint, path included; /mcp when the URL has no path; Java, XML, YAML",summary-hash=14a86930]
 ==== Streamable HTTP Transport
 
 [tabs]
@@ -58,6 +61,7 @@ The `url` is the URL of the MCP endpoint of the server, path included, for examp
 `http://localhost:9090/mcp` or `https://example.com/api/mcp`. When the URL has no path, such as
 `http://localhost:9090`, the component uses `/mcp`.
 
+[summary="transportType=sse with url of the SSE endpoint, /sse by default; how the message endpoint path sent by the server is resolved",summary-hash=bb6b3a67]
 ==== SSE Transport (Deprecated)
 
 [tabs]
@@ -106,6 +110,7 @@ stream, resolved against the scheme, host and port of the URL. An absolute path,
 quarkus-mcp-server send, works; a path-relative one such as `message?sessionId=...` from a server on `/custom/sse` goes
 to `/message`, while some other clients resolve it against the SSE URL (`/custom/message`).
 
+[summary="transportType=stdio with command and comma-separated args, e.g. npx server-filesystem; examples in Java, XML and YAML",summary-hash=6f08e61c]
 ==== Stdio Transport
 
 [tabs]
@@ -149,6 +154,7 @@ YAML::
 ----
 ====
 
+[summary="Several mcpServer entries on one endpoint, e.g. stdio and sse; tools of all servers are merged; Java and YAML",summary-hash=bfb723ac]
 ==== Multiple MCP Servers
 
 Multiple servers can be configured on the same endpoint. Tools from all servers are merged and made available to the model:
@@ -190,6 +196,7 @@ YAML::
 ----
 ====
 
+[summary="Per-server toolNames include list; unknown names logged as warning; empty means all tools; reapplied on mcpReconnect",summary-hash=cd5e9d2b]
 ==== Tool Filtering
 
 By default, all tools from every configured MCP server are registered and advertised to the model.
@@ -248,6 +255,7 @@ server are registered (the default behavior).
 The filter is also applied consistently on MCP server reconnection (`mcpReconnect=true`), so the
 tool set remains stable across connection recovery.
 
+[summary="maxToolIterations (50), maxAgenticTokens budget, CamelOpenAIAgentic token headers vs per-call ones; autoToolExecution=false for raw tool calls",summary-hash=0a13a3e2]
 === Agentic Loop Behavior
 
 When the model responds with tool calls, the component automatically:
@@ -315,6 +323,7 @@ YAML::
 ----
 ====
 
+[summary="ai-tool routes selected by tags: arguments arrive as headers, the body is the result; no mcpServer needed; Java, XML, YAML",summary-hash=200229af]
 === Route Tools
 
 A route that starts with `ai-tool:` is a tool the model can call. Set `tags` on the OpenAI endpoint to the tags of
@@ -390,6 +399,7 @@ the `tool-execution` operation work the same for route tools as for MCP tools. S
 xref:components::ai-tool-component.adoc[ai-tool component] for the tool parameters, argument schemas and tag-based
 discovery.
 
+[summary="parallelToolExecution=true runs one batch of tool calls concurrently; parallelToolTimeout, result order, failExchange, thread pool, stdio limits",summary-hash=2bb5358d]
 === Parallel Tool Execution
 
 A model can request several tool calls in a single response. By default, the component executes them one after another,
@@ -459,6 +469,7 @@ Notes:
 * `stdio` MCP servers multiplex all calls over a single child process, so the achievable parallelism there depends on
   the server implementation. HTTP-based transports (`streamableHttp`, `sse`) benefit the most.
 
+[summary="autoToolExecution=false with openai:tool-execution in loopDoWhile on CamelOpenAIFinishReason; storeFullResponse, originalPrompt; Java, YAML",summary-hash=e3d88451]
 === Manual Tool Loop with `tool-execution` Operation
 
 When `autoToolExecution=false`, you can implement your own tool loop using the `openai:tool-execution` operation and Camel's `loopDoWhile` EIP. This gives you full control to add logging, filtering, retry logic, or custom routing between tool calls — without writing any Java code.
@@ -549,6 +560,7 @@ YAML::
 
 NOTE: The `tool-execution` operation requires the `originalPrompt` exchange property (set via `setProperty` before the first call) and the `CamelOpenAIResponse` exchange property (set by `storeFullResponse=true`).
 
+[summary="When all tools of a batch have returnDirect=true, the tool result is the body and CamelOpenAIMcpReturnDirect is set; errors bypass it",summary-hash=8c59946e]
 === returnDirect
 
 MCP tools can declare `returnDirect=true` in their annotations. When *all* tools invoked in a single batch carry this flag, the component short-circuits: it returns the tool result directly as the exchange body without sending it back to the model for further processing.
@@ -561,6 +573,7 @@ NOTE: Tool execution errors always bypass `returnDirect` — errors are sent bac
 
 Route-based tools registered via the xref:components::ai-tool-component.adoc[ai-tool component] can also declare `returnDirect=true` on the `ai-tool` endpoint. Configure the OpenAI endpoint with the `tags` option to expose matching route tools alongside MCP tools; their annotations (including `returnDirect`) are honoured in the agentic loop the same way as MCP tool annotations.
 
+[summary="toolSearch=true hides searchable tools behind tool_search_tool; KEYWORD or VECTOR, toolSearchMaxResults, CamelOpenAIToolSearchSessionId sessions",summary-hash=0aa9a0b0]
 === Tool search
 
 `toolSearch=true` is a visibility policy. Route tools with `searchable=false` stay in the initial model request. Route tools with `searchable=true`, and remote MCP tools that already passed the server, name, and provider filters, are omitted until the model calls the synthetic `tool_search_tool`. Route and MCP tools are ranked together. A match is sent with its full definition on the next model turn and is executed by the original route or MCP handler.
@@ -585,6 +598,7 @@ Enabling tool search does not skip MCP `tools/list`. It only reduces the definit
               toolSearchStrategy: KEYWORD
 ----
 
+[summary="CamelOpenAIToolIterations, CamelOpenAIMcpToolCalls, token headers; CamelOpenAIAgenticTrace property; AiEvent loop and tool call events",summary-hash=9465da13]
 === MCP Tool Call Headers
 
 The following headers are set after the agentic loop completes:
@@ -616,6 +630,7 @@ interface, without depending on this component:
 
 These events provide a lightweight integration point for future OpenTelemetry GenAI instrumentation.
 
+[summary="conversationMemory=true stores tool call requests, tool results and the final answer in CamelOpenAIConversationHistory",summary-hash=b679e70e]
 === Conversation Memory with MCP Tools
 
 When `conversationMemory=true`, the full tool call chain is stored in the conversation history exchange property (`CamelOpenAIConversationHistory`). This includes:
@@ -626,6 +641,7 @@ When `conversationMemory=true`, the full tool call chain is stored in the conver
 
 This enables multi-turn agentic conversations where the model can reference previous tool interactions across exchanges.
 
+[summary="Route with conversationMemory and an MCP server, then two turns passing CamelOpenAIConversationHistory; systemMessage resets history",summary-hash=99004f46]
 ==== Multi-Turn Example
 
 [tabs]
@@ -683,6 +699,7 @@ The conversation history includes the full tool call chain from turn 1 (the assi
 
 NOTE: When `systemMessage` is set and `conversationMemory` is enabled, the conversation history is reset. This allows starting fresh conversations within the same route.
 
+[summary="mcpProtocolVersions restricts the MCP protocol versions advertised over Streamable HTTP, e.g. 2024-11-05; Java, XML, YAML",summary-hash=1b0a318e]
 === MCP Protocol Version
 
 When using the Streamable HTTP transport, the component advertises MCP protocol versions during initialization. By default, the SDK's built-in versions are used. If your MCP server does not support the latest protocol version, you can restrict the advertised versions:
@@ -728,6 +745,7 @@ YAML::
 ----
 ====
 
+[summary="mcpToolRefresh (default true) follows tools/list_changed; per-server refresh, toolNames reapplied, removed tools, pinned list on reconnect",summary-hash=1fcc6505]
 === Runtime Tool Refresh
 
 MCP servers may add, remove or change tools while they are running, and announce it with a `tools/list_changed`
@@ -794,6 +812,7 @@ Notes:
   a tool the server added is not published. When the tools listed after the reconnect differ, a WARN is logged. A
   server that was unreachable at startup publishes the tools of its first listing.
 
+[summary="mcpReconnect (default true) reconnects, relists tools and retries a tool call once after a transport error; disable with false",summary-hash=a1e6767a]
 === MCP Connection Recovery
 
 When `mcpReconnect=true` (the default), the component automatically recovers from MCP server connection failures. If a tool call fails with a transport error, the component:
@@ -848,6 +867,7 @@ YAML::
 ----
 ====
 
+[summary="toolExecutionErrorStrategy and hallucinatedToolNameStrategy, failExchange or repromptModel; table of failure scenarios and behavior",summary-hash=47b9c9fa]
 === Error Handling in the Agentic Loop
 
 Two endpoint options control what happens when a tool call fails:

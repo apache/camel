@@ -38,12 +38,14 @@ NOTE: This page documents the Enrich EIP.
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Enrich EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Enrich sends to a resource endpoint with a Producer; subsections on variableReceive, aggregation strategies and dynamic uris",summary-hash=b537dd22]
 == Content enrichment using Enrich EIP
 
 Enrich EIP is the most common content enricher that uses a `Producer` to obtain the data.
@@ -51,6 +53,7 @@ Enrich EIP is the most common content enricher that uses a `Producer` to obtain 
 The content enricher (`enrich`) retrieves additional data from a _resource endpoint_
 to enrich an incoming message (contained in the _original exchange_).
 
+[summary="variableReceive keeps the body and headers and stores the reply; reply headers as header:var.name variables; variableSend; Java, XML, YAML",summary-hash=ad88d351]
 === Keeping the message: the reply in a variable
 
 By default, the reply of the resource endpoint becomes the message, as with `to`: the reply body replaces the body.
@@ -114,6 +117,7 @@ xref:pollEnrich-eip.adoc[Poll Enrich]. See xref:manual::variables.adoc[Variables
 and `variableReceive`. When an aggregation strategy is set as well, the result of the strategy is stored in the
 variable.
 
+[summary="AggregationStrategy.aggregate(original, resource) merging bodies with a colon; enrich from http with aggregationStrategy; Java, XML, YAML",summary-hash=ecc8914d]
 === Merging the reply with an aggregation strategy
 
 An `AggregationStrategy` is used to combine the original exchange and the _resource exchange_. The first parameter of the `AggregationStrategy.aggregate(Exchange, Exchange)` method corresponds to the original exchange, the second parameter the resource exchange.
@@ -190,6 +194,7 @@ YAML::
 ----
 ====
 
+[summary="Without an aggregationStrategy the reply replaces the body, the same as to; Java, XML, YAML examples of both",summary-hash=5c3d687e]
 === Aggregation Strategy is optional
 
 The aggregation strategy is optional.
@@ -277,6 +282,7 @@ YAML::
 ----
 ====
 
+[summary="enrich and pollEnrich with a simple expression using the orderId header in the http uri; cacheSize; Java, XML, YAML",summary-hash=3c44aa68]
 === Using dynamic uris
 
 Both `enrich` and `pollEnrich` supports using dynamic uris computed based on information from the current Exchange. For example, to enrich from a HTTP endpoint where the header with key orderId is used as part of the content-path of the HTTP url:
@@ -324,6 +330,7 @@ YAML::
 
 TIP: See the `cacheSize` option for more details on _how much cache_ to use depending on how many or few unique endpoints are used.
 
+[summary="AggregationStrategies builder, AggregationStrategies.bean with a POJO merge method; enrich calls aggregate only, not onCompletion",summary-hash=af8664ef]
 === Using out-of-the-box Aggregation Strategies
 
 The `org.apache.camel.builder.AggregationStrategies` is a builder that can
@@ -350,6 +357,7 @@ in `onCompletion`, such as `AggregationStrategies.string(":")`, therefore leaves
 There are many other possibilities with the `AggregationStrategies` builder, and for
 more details see the https://www.javadoc.io/doc/org.apache.camel/camel-core-model/latest/org/apache/camel/builder/AggregationStrategies.html[AggregationStrategies javadoc].
 
+[summary="Link to the Poll Enrich EIP page",summary-hash=e7525236]
 == See More
 
 See xref:pollEnrich-eip.adoc[Poll Enrich] EIP

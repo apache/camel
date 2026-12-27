@@ -42,6 +42,7 @@ Camel's default registry supplies its CamelContext. The adapter uses the Camel-m
 it does not require separate initialization or destruction methods. Classpath presence alone never selects
 an expert.
 
+[summary="camel-semantic-typesafe-ai brings camel-semantic and camel-typesafe-ai; TypeSafe AI component options; camel run --dep for JBang",summary-hash=876ba558]
 == Dependency
 
 [source,xml]
@@ -65,6 +66,7 @@ For Camel JBang, add the expert dependency explicitly:
 camel run route.yaml --dep=camel-semantic-typesafe-ai
 ----
 
+[summary="Add the adapter next to camel-typesafe-ai-starter and register TypeSafeAiSemanticAdapter as a named bean; uses camel.component.typesafe-ai",summary-hash=d55200e9]
 == Spring Boot
 
 Keep `org.apache.camel.springboot:camel-typesafe-ai-starter` for the component and TypeSafe AI
@@ -92,6 +94,7 @@ public class ExpertConfiguration {
 The expert uses the component's `camel.component.typesafe-ai.*` configuration. No dedicated
 Semantic starter is required, and adding the expert dependency does not automatically select an expert.
 
+[summary="String, Map or List state; image, audio, video and binary parts, data:image strings and $semanticInput are rejected; media part detection",summary-hash=6218afef]
 == Supported input
 
 The expert accepts a `String`, `Map` or `List`. Structured state may contain nested maps and lists,
@@ -120,6 +123,7 @@ payload fields, `bytes`, or an explicitly typed `source` before they are treated
 File and document parts require file-specific payload fields (such as `file_data` or `file_url`)
 or a structured `source` with an explicit `type: base64` and `data`, or `type: url` and `url`.
 
+[summary="boolean, choice and score operations; explicit batches evaluate one state in one provider request with named typed results",summary-hash=979d88d9]
 == Operations and batching
 
 The expert exposes `boolean`, `choice` and `score` with the existing TypeSafe AI criteria and

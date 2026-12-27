@@ -110,12 +110,12 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the gRPC endpoint of Weaviate. Not used when the client
-         * option is set.
+         * The port of the gRPC endpoint of Weaviate. If not set, the port is
+         * 443 with the https scheme and 50051 otherwise. Not used when the
+         * client option is set.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
-         * Default: 50051
          * Group: producer
          * 
          * @param grpcPort the value to set
@@ -126,13 +126,13 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the gRPC endpoint of Weaviate. Not used when the client
-         * option is set.
+         * The port of the gRPC endpoint of Weaviate. If not set, the port is
+         * 443 with the https scheme and 50051 otherwise. Not used when the
+         * client option is set.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
          * 
-         * Default: 50051
          * Group: producer
          * 
          * @param grpcPort the value to set
@@ -144,8 +144,10 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
         }
         /**
          * The host name or IP address of the Weaviate server, with an optional
-         * port for the HTTP (REST) connection, such as localhost:8080, without
-         * a scheme. The port is 8080 if not given. Not used when the client
+         * port for the HTTP (REST) connection and an optional scheme, such as
+         * localhost:8080, [::1]:8080 or https://localhost:8443. A scheme in the
+         * host wins over the scheme option. Without a port, the port is 443
+         * with the https scheme and 8080 otherwise. Not used when the client
          * option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -161,9 +163,9 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
         }
         /**
          * The scheme of the connection to Weaviate: http, or https to use TLS
-         * for both the HTTP (REST) and the gRPC connection. With https, the
-         * ports stay 8080 and 50051 unless set in the host and grpcPort
-         * options. Not used when the client option is set.
+         * for both the HTTP (REST) and the gRPC connection. With https, both
+         * ports are 443 unless set in the host and grpcPort options. Not used
+         * when the client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -443,7 +445,9 @@ public interface WeaviateVectorDbEndpointBuilderFactory {
          * CamelWeaviateProperties header into the object (true, a PATCH
          * request), or replaces all properties of the object with them (false,
          * a PUT request), which removes the properties that are not in the
-         * header. The vector of the object is replaced in both cases.
+         * header. A merge without a vector in the body keeps the vector of the
+         * object; a replace requires the vector and the CamelWeaviateProperties
+         * header.
          * 
          * The option is a: {@code Boolean} type.
          * 

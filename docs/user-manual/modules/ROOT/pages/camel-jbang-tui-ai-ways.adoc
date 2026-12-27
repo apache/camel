@@ -8,6 +8,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 
 image::jbang/camel-tui-ai-ways.svg["Four ways to use AI with the Camel TUI: the built-in AI panel, a coding agent in the panel over ACP, your own agent driving the TUI over MCP, and the camel mcp server without the TUI"]
 
+[summary="Table of the four ways: built-in panel, ACP agent, agent over MCP, camel mcp; where you type, the model, how tools are reached; tui_ and camel_ tools",summary-hash=0a0246bc]
 == At a glance
 
 [cols="1,2,2,2,2",options="header"]
@@ -15,16 +16,16 @@ image::jbang/camel-tui-ai-ways.svg["Four ways to use AI with the Camel TUI: the 
 | | You type in | The model | Camel tools via | Start with
 
 | *1. Built-in AI panel*
-| The AI panel (*F8*) in the TUI
+| The AI panel (`F8`) in the TUI
 | An LLM provider the TUI calls: Anthropic, OpenAI, Gemini, or a local model through Ollama or an OpenAI-compatible server
 | The panel itself, in-process (no MCP)
-| `camel tui`, then *F8*
+| `camel tui`, then `F8`
 
 | *2. Coding agent in the panel*
-| The AI panel (*F8*) in the TUI
+| The AI panel (`F8`) in the TUI
 | An agent the TUI starts over ACP (Claude Code, Codex, opencode, IBM Bob, Qwen, ...), with its own model and login
 | The TUI's MCP server, started for the agent on a random localhost port
-| `camel tui`, then *F8*, *Ctrl+P* and an `acp:` provider
+| `camel tui`, then `F8`, `Ctrl+P` and an `acp:` provider
 
 | *3. Your agent drives the TUI*
 | Your agent, in its own terminal or IDE
@@ -45,13 +46,14 @@ tools build and run integrations (catalog documentation, validation, reading and
 `camel_*` tools are the same ones the `camel mcp` server offers, so an agent gets the same Camel through either door;
 only the `tui_*` tools need the TUI.
 
+[summary="F8 panel calls Anthropic, OpenAI, Gemini or a local model itself, no MCP; provider from API key env vars, Ctrl+P to switch",summary-hash=2eadf190]
 == 1. The built-in AI panel
 
-Press *F8* and ask. The TUI is the agent: it sends your question to the model, runs the tools the model asks for
+Press `F8` and ask. The TUI is the agent: it sends your question to the model, runs the tools the model asks for
 itself, and shows the answer. No MCP server is involved, and nothing runs outside the TUI except the model.
 
 The provider is detected from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, a local
-Ollama, ...) and *Ctrl+P* switches it. With a local model nothing leaves your machine, and the panel sends a smaller
+Ollama, ...) and `Ctrl+P` switches it. With a local model nothing leaves your machine, and the panel sends a smaller
 tool set to keep prompts short.
 
 Pick this when you want answers inside the TUI with no other tool installed, or when you want to run a local model.
@@ -61,9 +63,10 @@ image::jbang/camel-tui-fix-with-ai.gif["A local model fixes a failing route from
 * xref:camel-jbang-tui-ai.adoc[Camel TUI AI Panel] -- providers, slash commands, AI project overview, AI log
 * xref:camel-jbang-tui-local-models.adoc[Camel TUI Local Models] -- Ollama, OpenAI-compatible servers, what a question costs
 
+[summary="Ctrl+P and an acp: provider (acp:claude, acp:codex, acp:opencode, acp:bob) starts an agent over ACP; TUI MCP server on a random port",summary-hash=3df827cd]
 == 2. A coding agent in the panel (ACP)
 
-The same panel can hand the conversation to a coding agent instead of a model. Press *Ctrl+P* in the panel and pick
+The same panel can hand the conversation to a coding agent instead of a model. Press `Ctrl+P` in the panel and pick
 an `acp:` provider (`acp:claude`, `acp:codex`, `acp:opencode`, `acp:bob`, ...). The TUI starts the agent as a subprocess and talks
 to it over the https://agentclientprotocol.com[Agent Client Protocol] (ACP). The agent brings its own model, login,
 settings and skills; the TUI shows its answers, tool calls and permission questions in the panel.
@@ -78,6 +81,7 @@ image::jbang/camel-tui-ai-acp-claude-code.gif[Claude Code picked with Ctrl+P in 
 
 * xref:camel-jbang-tui-ai-agents.adoc#_using_a_coding_agent_acp[Using a coding agent (ACP)]
 
+[summary="camel tui --mcp and your agent pointed at localhost:8123/mcp to switch tabs, send messages, start routes, draw and edit sources",summary-hash=54452bd4]
 == 3. Your agent drives the TUI (MCP)
 
 Here you work in your agent (Claude Code in another terminal, an IDE assistant, any MCP client) and the TUI is the
@@ -91,6 +95,7 @@ image::jbang/camel-tui-ai-agent-teaching.gif[An agent connected over MCP explain
 
 * xref:camel-jbang-tui-ai-agents.adoc#_enabling_mcp[Enabling MCP] and xref:camel-jbang-tui-ai-agents.adoc#_connecting_an_ai_agent[Connecting an AI Agent]
 
+[summary="ACP vs --mcp: who starts the server, random port or 8123 and --mcp-port; 127.0.0.1 only, no auth; MCP Info and MCP Log in F2",summary-hash=30ea2fb6]
 === One MCP server, two ways to start it
 
 Ways 2 and 3 use the same MCP server inside the TUI, with the same tools. The difference is only who starts it and
@@ -105,8 +110,9 @@ who connects:
 |===
 
 Either way the server listens on `127.0.0.1` only, has no authentication, and rejects requests from web pages.
-*F2* -> _AI & MCP_ -> _MCP Info_ shows the port and the client, and _MCP Log_ the calls it made.
+`F2` -> _AI & MCP_ -> _MCP Info_ shows the port and the client, and _MCP Log_ the calls it made.
 
+[summary="camel mcp gives an agent the catalog, the camel_ authoring tools and inspection of camel run integrations; no tui_ tools",summary-hash=1353637f]
 == 4. The Camel CLI MCP server, without the TUI
 
 `camel mcp` is a separate MCP server that does not need the TUI at all. It gives an agent the Camel catalog
@@ -118,32 +124,35 @@ to the TUI; the agent then has both servers.
 
 * xref:camel-jbang-mcp.adoc[Camel CLI MCP Server]
 
+[summary="camel_write_file writes wait for a diff confirm or /write live; AI log and MCP log; Shift+F8 fix or explain with AI; /overview needs a model",summary-hash=0e792baf]
 == What is the same in every way inside the TUI
 
 * *Changes to files wait for you.* A file the model writes through `camel_write_file` is validated first, and then
   shows a confirm dialog with the diff (or, with `/write live`, is typed into the Source editor while you watch).
   This holds for the built-in panel, an ACP agent and an external MCP agent alike.
-* *You can see what happened.* The AI log (*F2* -> _AI & MCP_ -> _AI Log_) records the questions, tool calls and
+* *You can see what happened.* The AI log (`F2` -> _AI & MCP_ -> _AI Log_) records the questions, tool calls and
   answers of the panel; the MCP log records the calls agents made through the MCP server.
-* *The same shortcuts open the panel.* *Shift+F8* in the Source editor, the Log tab, the Errors view, the Health
+* *The same shortcuts open the panel.* `Shift+F8` in the Source editor, the Log tab, the Errors view, the Health
   tab, and on a failing route, SQL statement or Kafka consumer writes the question for you ("fix with AI"). On the
   Timeline, Chaos, Circuit Breaker and CVE Audit screens and on a slow route or SQL statement, it writes a question that
   asks for an explanation ("explain with AI"). The panel sends the question to whichever provider or agent it uses. `/overview`, which
   explains the project, needs a model (way 1); an agent explains it with the `camel_project_overview` and
   `camel_save_project_summary` tools when you ask it to.
 
+[summary="LLM calls of openai or langchain4j routes listed as integration with Ctrl+U in the AI panel; routes exposed as MCP tools or A2A agents",summary-hash=b543ebf7]
 == Not the TUI's AI: LLM calls from your integration
 
 An integration can call an LLM itself, for example with the `openai` or `langchain4j` components. That has nothing
-to do with the ways above, but the TUI shows it: with observability enabled on the integration, *Ctrl+U* in the AI
-panel lists those calls as *integration* next to the panel's own (*TUI ask*).
+to do with the ways above, but the TUI shows it: with observability enabled on the integration, `Ctrl+U` in the AI
+panel lists those calls as _integration_ next to the panel's own (_TUI ask_).
 
 The other way round, an integration can offer its routes to AI agents as MCP tools, resources and prompts, or as an
 A2A agent; see xref:exposing-routes-to-ai-agents.adoc[Exposing Routes to AI Agents].
 
+[summary="Pick 1 for new users or local models, 2 for a paid coding agent in the TUI, 3 for an agent driving the TUI, 4 for no TUI",summary-hash=a440ac2d]
 == Which one should I pick?
 
-* New to the TUI, or want to try a local model: *1*.
-* Already pay for a coding agent such as Claude Code, Codex or IBM Bob and want it in the TUI: *2*.
-* Already work in an agent and want it to see and drive your running integrations: *3*.
-* No TUI, just Camel knowledge for your agent: *4*.
+* New to the TUI, or want to try a local model: `1`.
+* Already pay for a coding agent such as Claude Code, Codex or IBM Bob and want it in the TUI: `2`.
+* Already work in an agent and want it to see and drive your running integrations: `3`.
+* No TUI, just Camel knowledge for your agent: `4`.

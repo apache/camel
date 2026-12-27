@@ -12,12 +12,14 @@ link:/community/mailing-list/[send a mail] to the Camel PMC with a description o
 <<_policy_for_additions_to_this_page,Policy for additions to this page>> for what is appropriate to add.
 
 
+[summary="Independent Apache Camel consulting and support: route design, migrations, upgrades and production troubleshooting",summary-hash=9de6082c]
 == https://camelexperts.com[Camel Experts]
 
 https://camelexperts.com[Camel Experts] provides independent Apache Camel consulting and support,
 including route design, migrations, upgrades, and production troubleshooting.
 
 
+[summary="Swiss consultancy: enterprise consulting, coding, systems integration, training and support for Camel and related Apache projects",summary-hash=fa7051a6]
 == http://www.cyberlogic.ch[Cyberlogic Consulting]
 
 http://www.cyberlogic.ch[Cyberlogic Consulting] is a consultancy based in Switzerland.
@@ -26,6 +28,7 @@ and support for Apache Camel and related Apache open source software,
 and helps its clients to realize new projects and deliver them from end to end.
 
 
+[summary="Estonian consultancy with a German office: migrations from TIBCO BusinessWorks, SAP PI/PO and Boomi to Spring Boot and Camel",summary-hash=c2d8bc85]
 == https://devtech.pro/services/integration-migration-ai/[devtech.pro]
 
 https://devtech.pro[devtech.pro] is an integration consultancy based in Estonia with an office in Germany.
@@ -33,12 +36,14 @@ It migrates integrations from TIBCO BusinessWorks, SAP PI/PO and Boomi to Java w
 and provides architecture and development services for Apache Camel in English and German.
 
 
+[summary="Austrian consultancy and ISV for system integration with Apache Camel and modern middleware",summary-hash=735f2009]
 == https://digitalchange.eu[Digital Change]
 
 https://digitalchange.eu[Digital Change] is an Austrian consultancy and ISV specializing in system integration
 with Apache Camel and modern middleware.
 
 
+[summary="Worldwide Camel services from centers in Europe and Asia: integration development, managed services, commercial maintenance support",summary-hash=6726139b]
 == https://www.eadx.com/apachecamel[EADX]
 
 https://www.eadx.com/apachecamel[EADX] offers services for Apache Camel worldwide, through service centers in Europe and Asia,
@@ -46,6 +51,7 @@ with consulting in English and German. The services cover enterprise integration
 managed services, and commercial maintenance support for Apache Camel.
 
 
+[summary="Dutch low-code integration platform on Apache Camel, ActiveMQ and Assimbly, plus cloud services, support and training",summary-hash=4901d37c]
 == https://fluxygen.com[Fluxygen]
 
 https://fluxygen.com[Fluxygen] is a company based in the Netherlands.
@@ -54,6 +60,7 @@ https://assimbly.org[Assimbly], which aims to make integration easy and to let b
 It also provides cloud services, support and training.
 
 
+[summary="Cross-platform Camel support and consulting; Instana Camel monitoring with discovery and tracing; Camel examples for IBM i; support via Red Hat",summary-hash=180e3f85]
 == https://www.ibm.com[IBM]
 
 https://www.ibm.com[IBM] provides cross-platform support and consulting for
@@ -64,6 +71,7 @@ and tracing. IBM also maintains https://github.com/IBM/ibmi-oss-examples/tree/ma
 and offers enterprise Camel support through its subsidiary https://www.redhat.com[Red Hat].
 
 
+[summary="Consulting, implementation and maintenance for middleware, especially Apache Camel and related Apache projects",summary-hash=b0a132c5]
 == https://linuxpolska.com/[Linux Polska]
 
 https://linuxpolska.com/[Linux Polska] provides consulting,
@@ -71,6 +79,7 @@ implementation and maintenance services for middleware, especially for Apache Ca
 The company also designs and creates its own open source solutions.
 
 
+[summary="Support for Camel routes and runtimes: monitoring, troubleshooting, management and exchange tracking alongside ActiveMQ and Kafka",summary-hash=a6496cfc]
 == https://www.meshiq.com[meshIQ]
 
 https://www.meshiq.com[meshIQ] provides support for Apache Camel routes and Camel runtimes, including monitoring,
@@ -78,12 +87,14 @@ troubleshooting and management of Camel routes. It gives visibility into, and tr
 Camel routes process, together with other systems such as Apache ActiveMQ or Apache Kafka.
 
 
+[summary="OpenLogic by Perforce: 24/7 Camel support for issues and outages, architecture consulting and instructor-led training",summary-hash=5dc9e004]
 == http://www.openlogic.com/[OpenLogic]
 
 http://www.openlogic.com/[OpenLogic] by Perforce provides 24/7 support for troubleshooting issues and outages,
 consulting on architecture and design, and instructor-led, hands-on training for Apache Camel.
 https://www.openlogic.com/solutions/support-activemq-apache-camel-kafka#apache-camel[Learn more about OpenLogic's Camel support].
 
+[summary="Supported Red Hat build of Camel in Red Hat Integration and Application Foundations; developer and production support, training, consulting",summary-hash=ecf0511d]
 == https://www.redhat.com[Red Hat]
 
 https://www.redhat.com[Red Hat] offers a https://developers.redhat.com/products/redhat-build-of-camel/overview[supported build of Camel] as part of
@@ -96,6 +107,7 @@ https://www.redhat.com/en/services/consulting[consulting], and
 https://developers.redhat.com/products/redhat-build-of-camel/overview[a developer community].
 
 
+[summary="RiverLog Software helps integrators deploy Camel-based ESB model integration with custom scripts and generic modules",summary-hash=96971415]
 == https://riverlog.com/systemintegration/esb-model-and-camel-based-systems-integration[RiverLog]
 
 https://www.riverlog.com[RiverLog Software] works with systems integrators and implementers to deploy Camel-based,
@@ -103,6 +115,7 @@ ESB model integration within enterprises. Its custom scripts and generic modules
 Camel integration across the enterprise.
 
 
+[summary="Enterprise consulting, training and support for Camel; best practice mentoring, architecture and design reviews, troubleshooting",summary-hash=2cfc9a86]
 == http://www.savoirtech.com[Savoir Technologies, Inc]
 
 http://www.savoirtech.com[Savoir Technologies, Inc] provides enterprise
@@ -111,12 +124,14 @@ Savoir can provide best practice mentoring for developing with Camel,
 as well as architectural/design reviews and troubleshooting.
 
 
+[summary="Indian company giving guidance on using Apache Camel in all phases of the software development life cycle",summary-hash=0cce98da]
 == https://skintegrationsolutions.com[SK Integration Solutions Private Limited]
 
 https://skintegrationsolutions.com[SK Integration Solutions Private Limited] is a company based in India that offers
 guidance on using Apache Camel in all phases of the software development life cycle (SDLC).
 
 
+[summary="Enterprise services, training and support for Apache Camel and the Talend ESB product that includes Camel",summary-hash=c7aa325a]
 == http://www.talend.com[Talend, Inc]
 
 http://www.talend.com[Talend, Inc] provides enterprise level services,
@@ -124,6 +139,7 @@ training and support for Apache Camel and their Talend ESB
 product which includes Apache Camel.
 
 
+[summary="Integration lifecycle platform on Camel Karavan: visual design, AI-assisted development, deployment control plane, monitoring, API gateway",summary-hash=b1a46672]
 == https://talismancloud.io[Talisman Platform]
 
 The https://talismancloud.io[Talisman Platform] is an enterprise integration lifecycle platform
@@ -132,6 +148,7 @@ It provides visual design, AI-assisted development, a deployment control plane,
 and enterprise features including authentication, monitoring, observability, and API gateway capabilities.
 
 
+[summary="London consultancy: migrations from MuleSoft, Boomi, BizTalk, webMethods and TIBCO to Camel; managed support and training",summary-hash=b4fdeaca]
 == https://www.xagrose.com/apache-camel/[Xagrose]
 
 https://www.xagrose.com[Xagrose] is an integration consultancy based in London, UK.
@@ -139,6 +156,7 @@ It migrates integrations from MuleSoft, Boomi and legacy platforms such as BizTa
 to Apache Camel, and provides managed support, architecture work and team training for Apache Camel.
 
 
+[summary="Camel contributor and committer; consulting, training and support for Camel, Karaf, ActiveMQ, Kafka and Unomi",summary-hash=8582e833]
 == https://www.yupiik.com[Yupiik]
 
 https://www.yupiik.com[Yupiik] contributes and commits to the Apache Camel project. It provides consulting,
@@ -146,6 +164,7 @@ training and support for Apache Camel and related projects such as Apache Karaf,
 Apache Unomi.
 
 
+[summary="Rules for adding a company: alphabetical order, factual entries without marketing statements; ask on the dev list when in doubt",summary-hash=be020263]
 == Policy for additions to this page
 
 Companies are free to add information about their products and services to this page:

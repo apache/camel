@@ -61,7 +61,7 @@ public class DnsDigEndpointSpringTest extends CamelSpringTestSupport {
         resultEndpoint.expectedMessageCount(1);
         resultEndpoint.expectedMessagesMatches(new Predicate() {
             public boolean matches(Exchange exchange) {
-                String str = ((Message) exchange.getIn().getBody()).getSectionArray(Section.ANSWER)[0].rdataToString();
+                String str = ((Message) exchange.getIn().getBody()).getSection(Section.ANSWER).get(0).rdataToString();
                 return RESPONSE_MONKEY.equals(str);
             }
         });

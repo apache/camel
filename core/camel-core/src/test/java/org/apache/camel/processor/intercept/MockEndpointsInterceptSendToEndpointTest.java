@@ -21,10 +21,8 @@ import java.util.concurrent.TimeUnit;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.RepeatedTest;
 
-@Disabled
 public class MockEndpointsInterceptSendToEndpointTest extends ContextTestSupport {
 
     @Override

@@ -50,6 +50,7 @@ YAML::
 ----
 ====
 
+[summary="The table of data format options of jackson3, such as unmarshalType, useList, prettyPrint, include and enableFeatures",summary-hash=6a8a9705]
 == Jackson 3 Options
 
 
@@ -57,8 +58,10 @@ YAML::
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="The json() DSL, unmarshalling to POJOs and lists, the unmarshal type header, modules, features, custom ObjectMapper, type conversion",summary-hash=e3b0c442]
 == Usage
 
+[summary="Java json(JsonLibrary.Jackson) DSL, with pretty print or an unmarshal type such as MyPojo.class as extra parameters",summary-hash=7be22daa]
 === Using Jackson with the json() DSL
 
 Jackson can also be used via the generic `json()` DSL method by specifying `JsonLibrary.Jackson`:
@@ -87,6 +90,7 @@ from("activemq:My.Queue")
   .to("mqseries:Another.Queue");
 ----
 
+[summary="Without unmarshalType a JSON object becomes a LinkedHashMap and an array an ArrayList of maps; unmarshalType in Java, XML, YAML",summary-hash=61667a2e]
 === Unmarshalling to a POJO
 
 Without an unmarshal type, the data format unmarshals a JSON object to a `LinkedHashMap`, and a JSON array to an
@@ -130,6 +134,7 @@ YAML::
 ----
 ====
 
+[summary="useList=true with unmarshalType to read a JSON array into a List of POJOs; Java-only MyOrder[].class for an array",summary-hash=539dda18]
 === Unmarshalling a JSON array to a List
 
 With `unmarshalType` alone, the JSON must be an object: Jackson cannot read a JSON array into a single `MyOrder`.
@@ -184,6 +189,7 @@ from("file:inbox")
     .to("bean:orderService");
 ----
 
+[summary="allowUnmarshallType=true lets the CamelJacksonUnmarshalType header pick the class; security note; allowJmsType uses JMSType",summary-hash=47106b10]
 === Unmarshal type from a header
 
 With `allowUnmarshallType=true`, the `CamelJacksonUnmarshalType` header picks the class to unmarshal to. The header
@@ -242,6 +248,7 @@ YAML::
 
 For JMS, `allowJmsType=true` uses the `JMSType` header the same way, when `CamelJacksonUnmarshalType` is not set.
 
+[summary="moduleClassNames and moduleRefs register modules; they must be Jackson 3 tools.jackson.databind.JacksonModule, not Jackson 2 ones",summary-hash=297a0e44]
 === Custom modules
 
 Use `moduleClassNames` to register Jackson 3 modules by their class name. Separate several class names with a comma.
@@ -249,12 +256,14 @@ Camel creates each module with its default constructor. To configure a module fi
 registry, and refer to it with `moduleRefs`. The modules must be Jackson 3 modules (`tools.jackson.databind.JacksonModule`),
 not Jackson 2 modules from the `com.fasterxml.jackson` packages.
 
+[summary="Jackson 3 handles LocalDate and Instant as ISO-8601 text out of the box; DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS for numbers",summary-hash=11190d96]
 ==== Java date and time types
 
 Jackson 3 handles `java.time` types such as `LocalDate` and `Instant` without an extra module. It writes them as
 ISO-8601 text, such as `"2026-12-20"`. To write them as numbers and arrays instead, such as `[2026,12,20]`, enable
 the `DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS` feature.
 
+[summary="enableFeatures and disableFeatures with feature enums such as DateTimeFeature, enum-class prefix; Jackson 3 ignores unknown properties by default",summary-hash=d25ff102]
 === Enabling or disabling features
 
 Use `enableFeatures` and `disableFeatures` to turn Jackson 3 features on or off. The values are names of the enums
@@ -309,6 +318,7 @@ YAML::
 ----
 ====
 
+[summary="4-byte characters such as Japanese are written as escaped surrogate pairs; combineUnicodeSurrogates=true avoids it",summary-hash=cb17aa95]
 === 2 and 4 bytes characters
 
 Jackson 3 by default outputs 4-byte characters (in languages such as Japanese) as surrogate pair, escaped. This is
@@ -316,6 +326,7 @@ compliant with Json specification. This can however frustrate users, because it 
 names and texts with Unicode escapes. To avoid this, users commonly use 4-bytes would need to turn on `combineUnicodeSurrogates=true`
 in the Camel dataformat.
 
+[summary="A JSON file, InputStream, byte[] or a String holding a JSON object or array is written unchanged by marshal; other Strings become JSON strings",summary-hash=f4245632]
 === A body that is already JSON
 
 A body that already is the JSON text is written as it is, not serialized as a Java object: a file from a consumer
@@ -325,6 +336,7 @@ JSON with a template or a Simple expression, sends that JSON unchanged. Any othe
 string, and POJOs, maps and lists are marshalled as usual. The Jackson, Gson, Jsonb and Fastjson JSON data formats
 do the same.
 
+[summary="objectMapper=#myMapper; autoDiscoverObjectMapper uses the only tools.jackson ObjectMapper in the registry; Jackson 2 mappers ignored",summary-hash=c77445e8]
 === Using custom ObjectMapper
 
 You can configure `JacksonDataFormat` to use a custom `ObjectMapper` in case you need more control of the mapping configuration.
@@ -342,6 +354,7 @@ Camel uses an `ObjectMapper` from the registry as it is: the options of the data
 as `include`, `prettyPrint`, `enableFeatures`, `disableFeatures`, `moduleClassNames`, `timezone` and `namingStrategy`,
 are not applied to it.
 
+[summary="camel-jackson3 as a type converter to and from JsonNode; uses the single registry ObjectMapper, not the data format options",summary-hash=6f58699b]
 === Using Jackson 3 for automatic type conversion
 
 The `camel-jackson3` module allows integrating Jackson 3 as a xref:manual::type-converter.adoc[Type Converter].
@@ -354,6 +367,7 @@ below, use the `tools.jackson.databind.ObjectMapper` in the registry when there 
 such as `JsonMapper` and `XmlMapper`), without `autoDiscoverObjectMapper`. Otherwise, the type converter creates its
 own `ObjectMapper`.
 
+[summary="Global options CamelJacksonEnableTypeConverter and CamelJacksonTypeConverterToPojo in Java or camel.main.globalOptions; JAXB annotations",summary-hash=8b6bc231]
 ==== Enabling more type converters and support for POJOs
 
 To enable POJO conversion support for `camel-jackson3` then this must be enabled,
@@ -381,6 +395,7 @@ The `camel-jackson3` type converter integrates with xref:dataformats:jaxb-datafo
 which means you can annotate POJO class with `JAXB` annotations that Jackson can use.
 You can also use Jackson's own annotations in your POJO classes.
 
+[summary="Maven dependency camel-jackson3, same version as Camel core",summary-hash=f18d4b91]
 == Dependencies
 
 To use Jackson 3 in your Camel routes, you need to add the dependency

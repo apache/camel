@@ -42,6 +42,7 @@ controlbus:command[?options]
 
 Where `command` can be any string to identify which type of command to use.
 
+[summary="The route command (routeId and action) and the language command that evaluates the body; then the tables of options and headers",summary-hash=38bdbb6d]
 == Commands
 
 [width="100%",cols="10%,90%",options="header",]
@@ -62,8 +63,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Controlling routes with the route command, getting route and context statistics, and the language command with Simple",summary-hash=e3b0c442]
 == Examples
 
+[summary="action start, status, stop via controlbus:route; routeId=current stops itself; stop, suspend, restart, fail of a calling route run async; async=true",summary-hash=e18f6c90]
 === Using route command
 
 The route command allows you to do common tasks on a given route very easily.
@@ -156,6 +159,7 @@ A copy of the message made by an EIP such as Split or Multicast does not know th
 From such a copy, a stop of one of those routes needs `async=true`, unless it is the route the message came from.
 
 [[ControlBus-Gettingperformancestatistics]]
+[summary="action=stats returns route or CamelContext statistics as XML (dumpRouteStatsAsXml, needs JMX); YAML route writing them to a file",summary-hash=bd660b9e]
 === Getting performance statistics
 
 This requires JMX to be enabled (it is enabled by default) then you can get the
@@ -200,6 +204,7 @@ To get statistics for the entire `CamelContext` you just omit the routeId parame
 String xml = template.requestBody("controlbus:route?action=stats", null, String.class);
 ----
 
+[summary="language command off by default: allowedLanguages on component or endpoint; untrusted-body warning; stop or status a route, stop Camel with async=true",summary-hash=2bbe57a2]
 === Using Simple language
 
 You can use the xref:languages:simple-language.adoc[Simple] language with the control bus.

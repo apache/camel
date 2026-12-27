@@ -42,6 +42,7 @@ configuration. This enables true namespace matching, even if the prefix
 values in the XPath query and the target XML document are not equivalent
 strings.
 
+[summary="The table of XML Security data format options, plus the key and data cipher algorithm defaults",summary-hash=6a8a9705]
 == XMLSecurity Options
 
 // dataformat options: START
@@ -49,6 +50,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
+[summary="Default key cipher XMLCipher.RSA_OAEP; RSA_v1dot5 is discouraged and rejected unless explicitly configured",summary-hash=9f211186]
 === Key Cipher Algorithm
 
 The default Key Cipher Algorithm is now
@@ -57,6 +59,7 @@ The default Key Cipher Algorithm is now
 that use RSA v1.5 as the key cipher algorithm will be rejected unless it
 has been explicitly configured as the key cipher algorithm.
 
+[summary="Default data cipher XMLCipher.AES_256_GCM; TRIPLEDES discouraged; with GCM, non-GCM payloads rejected unless xmlCipherAlgorithm set",summary-hash=7047d1b2]
 === Data Cipher Algorithm
 
 The default data (payload) Cipher Algorithm is `XMLCipher.AES_256_GCM`.
@@ -66,21 +69,25 @@ When an AES-GCM algorithm is configured (including the default `XMLCipher.AES_25
 unmarshalling rejects payloads encrypted with non-GCM algorithms unless a non-GCM
 `xmlCipherAlgorithm` is explicitly configured.
 
+[summary="Encrypt the payload with marshal followed by xmlSecurity()",summary-hash=a216f76c]
 == Marshal
 
 To encrypt the payload, the `marshal` processor needs to be
 applied on the route followed by the *`xmlSecurity()`* tag.
 
+[summary="Decrypt the payload with unmarshal followed by xmlSecurity()",summary-hash=65bae4b6]
 == Unmarshal
 
 To decrypt the payload, the `unmarshal` processor needs to be
 applied on the route followed by the *`xmlSecurity()`* tag.
 
+[summary="Encryption examples at Document, Element and Content level: full payload, passPhrase, algorithm, namespaces, asymmetric keys",summary-hash=d1eed79e]
 == Examples
 
 Given below are several examples of how marshalling could be performed
 at the Document, Element, and Content levels.
 
+[summary="Java example: encrypt and decrypt the whole payload with a generated 256-bit AES key",summary-hash=afdc3168]
 === Full Payload encryption/decryption
 
 ._Java-only: full payload encryption using generated AES key_
@@ -96,6 +103,7 @@ from("direct:start")
     .to("direct:end");
 ----
 
+[summary="Java example: encrypt only the content of an XPath-selected tag with secureTagContent and a passPhrase",summary-hash=dbb85ec6]
 === Partial Payload Content Only encryption/decryption with choice of passPhrase(password)
 
 ._Java-only: partial payload encryption with passPhrase_
@@ -111,6 +119,7 @@ from("direct:start")
     .to("direct:end");
 ----
 
+[summary="Java example: XPath tag content encryption with a passPhrase and the XMLCipher.AES_256_GCM algorithm",summary-hash=5e2f1864]
 === Partial Payload Content Only encryption/decryption with passPhrase(password) and Algorithm
 
 ._Java-only: partial payload encryption with passPhrase and algorithm_
@@ -128,6 +137,7 @@ from("direct:start")
     .to("direct:end");
 ----
 
+[summary="Namespace map for the secureTag XPath with a KeyStoreParameters truststore in Java; camelContext namespace prefixes in XML; YAML",summary-hash=59575d20]
 === Partial Payload Content with Namespace support
 
 [[XMLSecurityDataFormat-JavaDSL]]
@@ -200,6 +210,7 @@ YAML::
 ----
 ====
 
+[summary="Sender with trustStoreParams and recipient with keyStoreParams and keyPassword: recipientKeyAlias, keyCipherAlgorithm; Java, XML, YAML",summary-hash=8452fa26]
 === Asymmetric Key Encryption
 
 [[XMLSecurityDataFormat-SpringXMLSender]]
@@ -318,6 +329,7 @@ YAML::
 ----
 ====
 
+[summary="The data format is in the camel-xmlsecurity component",summary-hash=0d43e523]
 == Dependencies
 
 This data format is provided within the *camel-xmlsecurity* component.

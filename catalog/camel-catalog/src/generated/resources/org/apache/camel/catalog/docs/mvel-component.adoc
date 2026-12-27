@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="The mvel URI names the template on the classpath or a remote URL such as file://; the tables of options and headers",summary-hash=d94b51e8]
 == URI format
 
 ---------------------------
@@ -45,8 +46,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The MVEL context entries, hot reloading of templates and dynamic templates from headers",summary-hash=e3b0c442]
 == Usage
 
+[summary="Keys in the MVEL context map: body, header, headers, variable, exception; exchange, camelContext, in, out and others with allowContextMapAll=true",summary-hash=274141b2]
 === MVEL Context
 
 Camel will provide exchange information in the MVEL context (just a
@@ -73,6 +76,7 @@ there; the others only when the endpoint has `allowContextMapAll=true`.
 |`response` |The Out message (only for InOut message exchange pattern).
 |=======================================================================
 
+[summary="contentCache=true loads the template once; contentCache=false rereads file and classpath resources on each message",summary-hash=9a85f10b]
 === Hot reloading
 
 By default (`contentCache=true`), Camel loads the mvel template resource
@@ -81,6 +85,7 @@ only once, and thus hot reloading is not possible. If you set
 to file and classpath resources (expanded jar) are picked up, and compiles
 the template again when its text changed.
 
+[summary="Two headers set the template location or content at runtime, used only when the endpoint has allowTemplateFromHeader=true",summary-hash=fc52f5f6]
 === Dynamic templates
 
 Camel provides two headers by which you can define a different resource
@@ -88,6 +93,7 @@ location for a template, or the template content itself. If any of these
 headers is set, and the endpoint has `allowTemplateFromHeader=true`, then Camel uses this
 over the endpoint configured resource. This allows you to provide a dynamic template at runtime.
 
+[summary="mvel response template in Java, XML, YAML; CamelMvelResourceUri and CamelMvelTemplate headers with allowTemplateFromHeader=true",summary-hash=3d20355f]
 == Examples
 
 For example, you could use something like

@@ -19,6 +19,7 @@ Each line typed by the user becomes the body of a Camel `Exchange` that is route
 The response (exchange body after routing) is printed back to the terminal.
 Typing `exit`, sending EOF (Ctrl+D) or pressing Ctrl+C shuts down the Camel context.
 
+[summary="Maven dependency for camel-shell in pom.xml",summary-hash=b146a2e7]
 == Dependencies
 
 Maven users need to add the following dependency to their `pom.xml`:
@@ -33,6 +34,7 @@ Maven users need to add the following dependency to their `pom.xml`:
 </dependency>
 ----
 
+[summary="The shell URI names the prompt label shown before the cursor, shell:myapp shows myapp>; the tables of options and headers",summary-hash=78b00fd6]
 == URI format
 
 [source]
@@ -49,8 +51,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="How the interactive shell consumer routes typed lines and prints results",summary-hash=e3b0c442]
 == Usage
 
+[summary="Interactive JLine terminal session: each typed line becomes the exchange body, the result body is printed, errors shown in red",summary-hash=6da73d81]
 === Consumer
 
 The shell consumer starts an interactive terminal session.
@@ -59,8 +63,10 @@ The route result body is then printed back to the terminal.
 
 Errors occurring in the route are displayed in red.
 
+[summary="Shell routes that chat with an LLM, call a REST API and send to JMS",summary-hash=e3b0c442]
 == Examples
 
+[summary="shell consumer with color=green sending each line to huggingface:chat with a Qwen modelId, in Java, XML and YAML",summary-hash=66617c25]
 === Chat with an LLM
 
 [tabs]
@@ -100,6 +106,7 @@ YAML::
 ----
 ====
 
+[summary="shell consumer calling an HTTP API with toD and the typed line as a query parameter, in Java, XML and YAML",summary-hash=d9014b1d]
 === Call a REST API
 
 [tabs]
@@ -135,6 +142,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only: send each line InOnly to an activemq queue and print a confirmation built with simple from an exchange property",summary-hash=8db06afe]
 === Route to JMS (fire-and-forget)
 
 ._Java-only: using ExchangePattern.InOnly with shell consumer_

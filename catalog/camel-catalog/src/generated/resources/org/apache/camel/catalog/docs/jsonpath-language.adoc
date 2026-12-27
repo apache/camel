@@ -13,6 +13,7 @@ Camel supports https://github.com/json-path/JsonPath/[JSONPath] to allow
 using xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] on JSON messages.
 
 
+[summary="The table of jsonpath language options, such as resultType, suppressExceptions, allowSimple, writeAsString, unpackArray and source",summary-hash=2817f056]
 == JSONPath Options
 
 
@@ -20,9 +21,11 @@ using xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Pr
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="The JSONPath syntax, the easy predicate syntax, and how a JSONPath result becomes true or false as a predicate",summary-hash=e3b0c442]
 == Usage
 
 
+[summary="Standard JSONPath filter syntax, e.g. $.store.book with a price filter to find cheap books",summary-hash=5cf1ecb9]
 === JSONPath Syntax
 
 Using the JSONPath syntax takes some time to learn, even for basic predicates.
@@ -33,6 +36,7 @@ So for example, to find out all the cheap books you have to do:
 $.store.book[?(@.price < 20)]
 ----
 
+[summary="EasyPredicateParser for left OP right predicates without the $ sign, such as store.book.price < 20; Simple on the right side",summary-hash=58b349de]
 === Easy JSONPath Syntax
 
 However, what if you could just write it as:
@@ -68,6 +72,7 @@ store.book.price < ${header.limit}
 
 See the https://github.com/json-path/JsonPath[JSONPath] project page for more syntax examples.
 
+[summary="How results become true or false in choice or filter: empty list is false, Boolean, blank or false String; use setBody to get matches",summary-hash=08fd7d76]
 === JSONPath as a predicate
 
 When JSONPath is used as a predicate, such as in a `when` of a xref:eips:choice-eip.adoc[Content-Based Router] or
@@ -76,6 +81,7 @@ empty, a `Boolean` is its value, a `String` is `false` when it is blank or `fals
 is not null. So a filter expression such as `$[?(@.status == 'Start')]` that matches nothing gives an empty list,
 which is `false`. To get the matching elements, use the same expression in a `setBody`.
 
+[summary="Content-Based Router on book price in Java, XML, YAML; look up one element with resultType java.util.Map, null for no match as a 404",summary-hash=e0060ed3]
 == Examples
 
 For example, you can use JSONPath in a xref:manual::predicate.adoc[Predicate]
@@ -246,6 +252,7 @@ NOTE: When the filter matches more than one element, a non-collection `resultTyp
 this form only when at most one element can match. The `unpackArray` option does not help here: it unpacks a
 single-element list, but leaves an empty list as an empty list.
 
+[summary="Body types File, String, Map, List, Jackson 2 or 3 JsonNode, POJO via Jackson 3, InputStream; unsupported types throw",summary-hash=3b19c5de]
 ===  Supported message body types
 
 Camel JSONPath supports message body using the following types:
@@ -267,6 +274,7 @@ If a message body is of unsupported type, then an exception is thrown by default
 However, you can configure JSONPath to suppress exceptions (see below)
 
 
+[summary="suppressExceptions=true ignores a missing path for optional data, in Java, XML, YAML and on the @JsonPath annotation",summary-hash=23d41379]
 === Suppressing exceptions
 
 By default, jsonpath will throw an exception if the json payload does not
@@ -335,6 +343,7 @@ YAML::
 
 This option is also available on the `@JsonPath` annotation.
 
+[summary="Simple expressions such as header values inside JSONPath; filter by a rest path parameter with resultType java.util.List; allowSimple=false",summary-hash=0ad1b9ce]
 === Inline Simple expressions
 
 It's possible to inlined xref:languages:simple-language.adoc[Simple] language
@@ -572,6 +581,7 @@ YAML::
 ----
 ====
 
+[summary="The inline jsonpath function of Simple with variable:cars as the source to count a JSON array; Java, XML, YAML",summary-hash=6e54d56d]
 === Using variables as source
 
 By default, the message body is the source for the jsonpath evaluation.
@@ -628,6 +638,7 @@ Here we set a variable named _cars_ with a json array of 3 cars. Then we want to
 of the array using jsonpath length function. Notice how we use the inlined simple language, and can
 easily refer to the variable as the source using `variable:cars`.
 
+[summary="Bean integration with the @JsonPath annotation binding an extracted value to a method parameter, with @Consume",summary-hash=db274bc5]
 === JSONPath injection
 
 You can use xref:manual::bean-integration.adoc[Bean Integration] to invoke a
@@ -646,6 +657,7 @@ public class Foo {
 }
 ----
 
+[summary="Unicode encodings (UTF-8, UTF-16, UTF-32) are detected per RFC-4627; else pass a String or set the CamelJsonPathJsonEncoding header",summary-hash=a88546ec]
 === Encoding Detection
 
 The encoding of the JSON document is
@@ -655,6 +667,7 @@ If the encoding is a non-unicode encoding, you can either make sure that
 you enter the document in String format to JSONPath, or you
 can specify the encoding in the header `CamelJsonPathJsonEncoding`.
 
+[summary="Split with jsonpath and resultType List so a single element is wrapped; $[*] for a root array; writeAsString for JSON text parts",summary-hash=670e0201]
 === Split JSON data into sub rows as JSON
 
 You can use JSONPath to split a JSON document, such as:
@@ -760,6 +773,7 @@ YAML::
 
 Then each book is logged as a String JSON value.
 
+[summary="JSONPath loads the whole document even with streaming; JSON Lines by tokenize, a Jackson MappingIterator bean; append parts to one file",summary-hash=6bbb87a9]
 === Splitting large JSON files
 
 IMPORTANT: JSONPath reads the whole JSON document into memory before it evaluates
@@ -1019,6 +1033,7 @@ YAML::
 ----
 ====
 
+[summary="jsonpathUnpack or unpackArray=true with resultType turns a one-element array into an object such as Book; Java, XML, YAML",summary-hash=b77ac8b4]
 === Unpack a single-element array into an object
 
 It is possible to unpack a single-element array into an object:
@@ -1068,6 +1083,7 @@ YAML::
 
 If a book array contains only one book, it will be converted into a Book object.
 
+[summary="The source option, e.g. source=header:books, reads a header or variable: instead of the body; resultType int; Java, XML, YAML",summary-hash=c2e0cbc3]
 === Using header as input
 
 By default, JSONPath uses the message body as the input source. However, you can also use a header as input
@@ -1125,6 +1141,7 @@ Here the name of the header is `books`, and the result is converted to an intege
 
 TIP: You can also use `variable:` as source prefix to refer to an Exchange variable instead of a header.
 
+[summary="Use simple as a template with inline jsonpath functions to build JSON, XML or text output from an incoming JSON message",summary-hash=77263d85]
 === Transforming a JSon message
 
 For basic JSon transformation where you have a fixed structure, you can represent with a combination of using

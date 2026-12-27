@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="ssh:[username[:password]@]host[:port]; the tables of options and headers",summary-hash=d52167c1]
 == URI format
 
 -----------------------------------------------
@@ -42,8 +43,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer use, authentication with keys or password, credentials from headers, known_hosts verification, post-quantum key exchange, dependencies",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body is the command; output as body, CamelSshExitValue and CamelSshStderr headers; timeout scope; channelType=shell needs shellPrompt",summary-hash=9c8ee241]
 === Usage as a Producer endpoint
 
 When the SSH Component is used as a Producer (`.to("ssh://...")`), it
@@ -111,6 +114,7 @@ With `channelType=shell`, the `shellPrompt` option is required, and the endpoint
 The producer reads the output of the shell until it ends with the `shellPrompt` text, and checks the output
 every `sleepForShellPrompt` milliseconds (100 by default).
 
+[summary="certResource, then keyPairProvider, then username and password; polling consumer with pollCommand; FileKeyPairProvider bean via keyPairProvider=#bean:",summary-hash=35316513]
 === Authentication
 
 The SSH Component can authenticate against the remote SSH server using
@@ -190,6 +194,7 @@ from("direct:status")
 An example of using Public Key authentication is provided in
 `examples/camel-example-ssh-security`.
 
+[summary="allowUsernameAndPasswordFromHeaders enables CamelSshUsername and CamelSshPassword headers; remove CamelSsh* headers from outside messages",summary-hash=864a5b07]
 ==== User name and password from headers
 
 The producer can log in with a user name and password chosen by the route, from the `CamelSshUsername` and
@@ -259,6 +264,7 @@ YAML::
 Enable `allowUsernameAndPasswordFromHeaders` only when the route sets these headers itself, and remove them from
 messages that come from elsewhere, for example with `+removeHeaders("CamelSsh*")+` after an HTTP or JMS consumer.
 
+[summary="knownHostsResource and failOnUnknownHost; OpenSSH matching of [host]:port, wildcards, hashed and @revoked entries; @cert-authority ignored",summary-hash=0b5a4cc8]
 === Server host key verification
 
 The SSH Component verifies the host key of the SSH server only when the `knownHostsResource` option
@@ -326,6 +332,7 @@ YAML::
 ----
 ====
 
+[summary="ML-KEM and sntrup761x25519 hybrids proposed by default, mlkem768x25519-sha256 first; clientBuilder reorder; kex replaces the list, pin to require PQ",summary-hash=1d0e91a3]
 === Post-Quantum Key Exchange
 
 `sshd-core` offers the hybrid post-quantum key exchanges `mlkem768x25519-sha256`, `mlkem768nistp256-sha256` and
@@ -353,6 +360,7 @@ ssh://host:22?username=admin&kex=mlkem768x25519-sha256,sntrup761x25519-sha512,sn
 The equivalent option on the `sftp` component is `keyExchangeProtocols`.
 
 [[SSH-CertificateDependencies]]
+[summary="camel-ssh brings sshd-core and Bouncy Castle bcpg-jdk18on and bcpkix-jdk18on, so key-based authentication needs no other dependency",summary-hash=47055f2f]
 === Certificate Dependencies
 
 `camel-ssh` brings `sshd-core` and Bouncy Castle (`bcpg-jdk18on` and `bcpkix-jdk18on`), which it uses to read the keys,

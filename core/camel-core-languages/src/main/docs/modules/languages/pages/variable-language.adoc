@@ -12,12 +12,14 @@
 The Variable Expression Language allows you to extract values of named
 variables.
 
+[summary="The table of options of the Variable language",summary-hash=2817f056]
 == Variable Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="recipientList with the recipients taken from the variable myVar, in Java variable(), XML and YAML",summary-hash=2f2e426e]
 == Example usage
 
 The `recipientList` EIP can utilize a variable:
@@ -62,6 +64,7 @@ YAML::
 In this case, the list of recipients are contained in the variable
 'myVar'.
 
+[summary="The language is part of camel-core",summary-hash=ff465956]
 == Dependencies
 
 The Header language is part of *camel-core*.

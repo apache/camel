@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.openai;
 
+import com.openai.core.http.HttpResponseFor;
 import com.openai.models.audio.translations.TranslationCreateParams;
 import com.openai.models.audio.translations.TranslationCreateResponse;
 import com.openai.models.audio.translations.TranslationVerbose;
@@ -78,8 +79,9 @@ public class OpenAIAudioTranslationProducer extends DefaultProducer {
         TranslationCreateParams params = paramsBuilder.build();
         GenAiObservation observation = OpenAIGenAiProducerSupport.start(exchange, GenAiOperationName.TRANSLATION, model);
         TranslationCreateResponse response;
-        try {
-            response = getEndpoint().getClient().audio().translations().create(params);
+        try (HttpResponseFor<TranslationCreateResponse> reply
+                = getEndpoint().getClient().audio().translations().withRawResponse().create(params)) {
+            response = OpenAIAudioSupport.readTranslation(reply, responseFormat);
             OpenAIGenAiProducerSupport.recordSuccess(observation, GenAiUsage.of((Long) null, null, null, model));
         } catch (Exception e) {
             OpenAIGenAiProducerSupport.recordFailure(exchange, observation, e);

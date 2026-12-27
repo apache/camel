@@ -7,6 +7,7 @@ the route.
 It can be used to better show how things are happening nicely and slowly, so you
 are not bombarded with a zillion lines of logging output.
 
+[summary="The delayer is set globally on the CamelContext or per route",summary-hash=e78cc635]
 == Using Delayer
 
 The delayer can be configured on two levels:
@@ -14,6 +15,7 @@ The delayer can be configured on two levels:
 - Camel context: _Globally_
 - Route: _Individually per route_
 
+[summary="camelContext.setDelayer(200) delays every step of all routes globally",summary-hash=f4b9aaf7]
 === Configuring using Java
 
 You can enable delaying messages by setting the delay value on the `CamelContext` as shown:
@@ -23,6 +25,7 @@ You can enable delaying messages by setting the delay value on the `CamelContext
 camelContext.setDelayer(200);
 -----------------------------
 
+[summary="A per-route delayer overrides the context setting: delayer(200) in Java, the delayer attribute in XML, delayer in YAML",summary-hash=260373e6]
 === Configuring on route level
 
 You can also configure it on both camel context and per route

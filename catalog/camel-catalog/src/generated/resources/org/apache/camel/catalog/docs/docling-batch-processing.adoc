@@ -9,6 +9,7 @@ The component supports batch processing of multiple documents when using docling
 - High-volume document conversion scenarios
 - Better resource utilization with configurable parallelism
 
+[summary="BATCH_CONVERT_TO_MARKDOWN, BATCH_CONVERT_TO_HTML, BATCH_CONVERT_TO_JSON, BATCH_EXTRACT_TEXT, BATCH_EXTRACT_STRUCTURED_DATA; useDoclingServe=true",summary-hash=2e1a4fcd]
 == Batch Operations
 
 The following batch operations are available (all require `useDoclingServe=true`):
@@ -34,6 +35,7 @@ The following batch operations are available (all require `useDoclingServe=true`
 
 |===
 
+[summary="Java and YAML example: a list of paths with batchParallelism and batchFailOnFirstError, reading BatchProcessingResults, split by success",summary-hash=414a4cfe]
 == Basic Batch Processing
 
 [tabs]
@@ -114,6 +116,7 @@ YAML::
 ----
 ====
 
+[summary="Java and YAML: file to seda queue, aggregate into batches of 10 or a 5s timeout, batch convert, split results to output or failed",summary-hash=06f1f13a]
 == Queue-Based Batch Processing
 
 This example shows a queue-based batch processing workflow:
@@ -277,6 +280,7 @@ Then reference it in the YAML:
     type: "com.example.DocumentListProcessor"
 ----
 
+[summary="batchFailOnFirstError=true to fail the batch vs false to continue; hasAnyFailures, getFailed, failure count header; Java and YAML",summary-hash=cbc14f4d]
 == Batch Processing with Error Handling
 
 Control how errors are handled during batch processing:
@@ -374,6 +378,7 @@ YAML::
 ----
 ====
 
+[summary="batchSize, batchParallelism, batchFailOnFirstError, batchTimeout and splitBatchResults with their defaults",summary-hash=ce442293]
 == Batch Configuration Parameters
 
 [width="100%",cols="2,1,4",options="header"]
@@ -402,6 +407,7 @@ YAML::
 
 |===
 
+[summary="Per-message overrides CamelDoclingBatchSize, CamelDoclingBatchParallelism, CamelDoclingBatchTimeout; output counts and processing time",summary-hash=5c740be0]
 == Batch Processing Headers
 
 Headers can be used to override batch configuration per-message:
@@ -448,6 +454,7 @@ Headers can be used to override batch configuration per-message:
 
 |===
 
+[summary="Accepted bodies: List or array of path Strings or File objects, or a directory path",summary-hash=7ff238e0]
 == Input Formats for Batch Processing
 
 The batch operations accept multiple input formats:
@@ -472,6 +479,7 @@ File[] fileArray = {new File("doc1.pdf"), new File("doc2.pdf")};
 String dirPath = "/data/documents";
 ----
 
+[summary="results, counts, getFailed, getSuccessRate; BatchConversionResult fields, documentStatus partial_success, failOnPartialSuccess",summary-hash=adadb91a]
 == BatchProcessingResults Object
 
 The batch operations return a `BatchProcessingResults` object with:
@@ -507,6 +515,7 @@ A document whose status is `failure` or `skipped` counts as a failed document, w
 `errorMessage`, and stops the batch with `batchFailOnFirstError=true`. A document whose status is `partial_success`
 counts as a successful one, with the content that was converted, unless `failOnPartialSuccess=true`.
 
+[summary="splitBatchResults=true returns List of BatchConversionResult for split, parallel split; Java and YAML; batch stats stay in headers",summary-hash=1e8a98fa]
 == Splitting Batch Results into Individual Exchanges
 
 By default, batch operations return a single `BatchProcessingResults` object containing all results. You can enable `splitBatchResults=true` to return a `List<BatchConversionResult>` instead, allowing you to process each document individually using Camel's split EIP.

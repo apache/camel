@@ -8,18 +8,21 @@
 
 The Remove Header EIP allows you to remove a single header from the xref:message.adoc[Message].
 
+[summary="The table of options of the Remove Header EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties set by the Remove Header EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="removeHeader of the header myHeader, shown in Java, XML and YAML",summary-hash=31182d9a]
 == Example
 
 We want to remove a header with key "myHeader" from the message:
@@ -61,6 +64,7 @@ YAML::
 ----
 ====
 
+[summary="Related EIPs: Remove Header (single header), Remove Headers (one or more), Remove Property, Remove Properties",summary-hash=aa82f232]
 == See Also
 
 Camel provides the following EIPs for removing headers or exchange properties:

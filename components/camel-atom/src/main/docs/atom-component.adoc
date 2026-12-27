@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The atom://atomUri form, where atomUri is the feed to poll; the tables of options and headers",summary-hash=720509f2]
 == URI format
 
 ----
@@ -47,6 +48,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="splitEntries=true sets one rssreader Item as body, false a List of Item; the CamelAtomFeed header holds all entries, disabled by feedHeader",summary-hash=d837b546]
 == Exchange data format
 
 Camel will set the In body on the returned `Exchange` with the entries.
@@ -66,8 +68,10 @@ entry (a `com.apptasticsoftware.rssreader.Item`) or a `List<Item>`.
 Camel sets the `List<Item>` of all the entries of the feed on the `CamelAtomFeed` header (see the `feedHeader`
 option to disable this).
 
+[summary="Idempotent consumer of feed entries: the default timestamp strategy, idempotent=false, custom and repository strategies",summary-hash=e3b0c442]
 == Usage
 
+[summary="Idempotency on by default, idempotent=false; published and updated timestamps, oldest first; idempotentStrategy with a custom AtomIdempotentStrategy",summary-hash=4b76a6f8]
 === Avoid reading the same entry more than once (idempotent consumer)
 
 Camel supports Idempotent Consumer
@@ -152,6 +156,7 @@ YAML::
 ----
 ====
 
+[summary="idempotentStrategy=repository stores the entry GUID in an IdempotentRepository, MemoryIdempotentRepository by default, set with idempotentRepository",summary-hash=3a4ab73a]
 ==== Repository idempotent strategy
 As an alternative to the default idempotent strategy, a repository based strategy can be use:
 
@@ -194,8 +199,10 @@ a MemoryIdempotentRepository, but the repository can be changes to any subclass 
 `idempotentRepository` option.
 
 
+[summary="A consumer example polling a blog feed into a SEDA queue, in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
+[summary="Polls a blog Atom feed and sends the entries to seda:feeds, in Java, XML and YAML",summary-hash=a64acb05]
 === Consumer Example
 
 In this sample, we poll James Strachan's blog.

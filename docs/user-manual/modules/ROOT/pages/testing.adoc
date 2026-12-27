@@ -8,6 +8,7 @@ endpoints and tools that make testing routes easier. This page gives an overview
 
 image::testing-approaches.svg["Four ways to test a Camel application, from fast and isolated to realistic and slower: route unit tests with camel-test-junit6, application tests with camel-test-main-junit6 or camel-test-spring-junit6, integration tests with the test-infra services, and end-to-end tests with camel test and Citrus. Resilience testing with camel-chaos, camel-sanitizer and camel-test-dst applies at any level"]
 
+[summary="Table matching what to test to how: CamelTestSupport, AdviceWith and NotifyBuilder, Main or Spring Boot tests, Test Infra, Citrus, chaos",summary-hash=ce6e3745]
 == Which approach to use
 
 [cols="2,3,2",options="header"]
@@ -29,6 +30,7 @@ Test Infra, in containers |xref:test-infra.adoc[Test Infra], xref:integration-te
 |xref:chaos-testing.adoc[Resilience and Chaos Testing]
 |===
 
+[summary="Table of test modules: camel-test-junit6, -main-junit6, -spring-junit6, JUnit 5 variants, test-infra, test-citrus, test-dst, CLI test plugin",summary-hash=4e703ebb]
 == Testing modules
 
 [width="100%",cols="2m,5",options="header",]
@@ -68,6 +70,7 @@ NOTE: For Camel Quarkus, see the testing chapter of the Camel Quarkus documentat
 In all approaches, the test classes look much the same, as they all use the
 xref:bean-integration.adoc[Camel binding and injection annotations].
 
+[summary="The endpoints made for testing: Mock with expectations, DataSet for load and soak tests, DataSet Test to compare with expected messages",summary-hash=1727c05f]
 == Testing endpoints
 
 Camel has a few xref:endpoint.adoc[endpoints] made for testing:
@@ -88,6 +91,7 @@ and compares them with the messages that arrive at this endpoint.
 The main one is the xref:components::mock-component.adoc[Mock] endpoint: you set expectations on it, run the test,
 and assert at the end that the expectations are met.
 
+[summary="MockEndpoint example and methods: expectedMessageCount, expectedBodiesReceived, message(index), setAssertPeriod, whenAnyExchangeReceived",summary-hash=35e78238]
 === Mock essentials
 
 A typical test sets the expectations first, then sends the messages, then asserts:
@@ -143,6 +147,7 @@ TIP: `expectedMessageCount(n)` passes as soon as `n` messages arrived, so a test
 WARNING: Do not use `Thread.sleep` to wait for messages in a test: `assertIsSatisfied` already waits for the mock
 endpoints, and Awaitility (with an explicit `atMost`) waits for any other condition.
 
+[summary="Direct, SEDA and Stub endpoints; replace endpoints by pattern: withStubEndpoints, @StubEndpoints, replaceEndpointsWithStub, camel run --stub",summary-hash=52fca1e3]
 == Stubbing out external systems
 
 To unit test a route without its real transports, such as a transformation route, send to and consume from
@@ -193,6 +198,7 @@ The test can start them later, or send to them in another way.
 TIP: With the Camel CLI, a stubbed integration can still receive test messages: `camel cmd send` sends a message to
 a stub endpoint, see xref:camel-jbang-tips.adoc#_stub_components[Stub components].
 
+[summary="Test a route without changing it: NotifyBuilder waits for conditions on exchanges, AdviceWith changes the route before the test",summary-hash=c75a6ac3]
 == Testing existing routes
 
 These features help you test a route as it is, when you cannot or will not change it to use
@@ -210,6 +216,7 @@ xref:route-builder.adoc[RouteBuilder]. For example, replace the input endpoint, 
 xref:components::mock-component.adoc[Mock] endpoint (or send to it instead of the real one), or remove a step.
 |===
 
+[summary="Test the whole application against brokers, databases and services with test infrastructure; Citrus and the Camel CLI testing plugin",summary-hash=2845d031]
 == Integration testing
 
 An integration test verifies a whole application together with the systems it integrates with: message brokers,
@@ -227,6 +234,7 @@ the Camel CLI, and verify the messages they send. With the xref:camel-jbang-test
 write Citrus tests from the prototyping phase on. See xref:integration-test.adoc[Integration Test] for examples with
 Quarkus and Spring Boot.
 
+[summary="Find lost or duplicated messages under failure: camel-chaos fault injection, camel-sanitizer contract checks, camel-test-dst timing bugs",summary-hash=b3b04d40]
 == Testing for resilience
 
 A route that works with healthy systems may still lose or duplicate messages when a system fails or slows down.

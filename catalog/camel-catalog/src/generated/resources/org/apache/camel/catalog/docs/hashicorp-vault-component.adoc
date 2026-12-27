@@ -15,6 +15,7 @@
 The hashicorp-vault component that integrates https://www.vaultproject.io/[HashiCorp Vault].
 
 
+[summary="Only the camel-hashicorp-vault Maven dependency, no URI syntax; the tables of options and headers",summary-hash=061de62b]
 == URI Format
 
 [source,xml]
@@ -34,6 +35,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer operations createSecret, getSecret, deleteSecret and listSecrets, against an on-premise or HashiCorp Cloud (Enterprise) Vault",summary-hash=30abe934]
 == Authentication and HashiCorp Vault on-premise vs HashiCorp Cloud
 
 The component supports operations at the producer level. Specifically, it provides the following functionalities:
@@ -45,6 +47,7 @@ The component supports operations at the producer level. Specifically, it provid
 
 The component can interact with HashiCorp Vault, which may be deployed either as an on-premise/local instance or as a HashiCorp Vault Cloud instance (Enterprise version).
 
+[summary="cloud=true and namespace besides host, port, scheme and token; operations work on the namespace and secrets engine path",summary-hash=31662110]
 === Configuration for HashiCorp Vault Cloud
 
 When using a HashiCorp Vault Cloud instance, in addition to the standard parameters such as `host`, `port`, `scheme`, and `token`, you must configure the following additional parameters:
@@ -53,6 +56,7 @@ When using a HashiCorp Vault Cloud instance, in addition to the standard paramet
 * `namespace`:: The namespace of your secrets engine. The operations work on `<namespace>/<secretsEngine>`; without a
 namespace they work on the secrets engine itself, as on-premise.
 
+[summary="authentication option: token, approle, kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce, gcp-iam; authMountPath; token renewal and revocation",summary-hash=4825d4d2]
 === Logging in to HashiCorp Vault
 
 The `authentication` option chooses how the component logs in to HashiCorp Vault:
@@ -118,6 +122,7 @@ from("direct:start")
     .log("${body}");
 ----
 
+[summary="https with trustStore and keyStore (PKCS12, JKS or PEM), sslContextParameters, useGlobalSslContextParameters; stores reloaded on file change",summary-hash=328c6377]
 === TLS
 
 With the `https` scheme, the component trusts the certificate of Vault as any other TLS connection of the JVM does. For
@@ -159,6 +164,7 @@ camel.vault.hashicorp.role = my-application
 camel.vault.hashicorp.keyStore = /etc/vault/client.pem
 ----
 
+[summary="aws-iam via STS with awsStsEndpoint, awsRegion, awsIamServerId and AWS SDK deps; azure-msi with azureResource; gcp-gce; gcp-iam signJwt",summary-hash=79ea277b]
 === Cloud logins
 
 The `aws-iam` login signs a request to AWS STS with the credentials of the AWS SDK default chain: the environment
@@ -215,6 +221,7 @@ Google Cloud libraries of the Camel Google components.
 
 The metadata services are reached directly, never through an HTTP proxy.
 
+[summary="The component, properties function and refresh task also work with OpenBao and its token, AppRole, Kubernetes, JWT and cert logins",summary-hash=39cd4621]
 === OpenBao
 
 The component, the properties function and the secret refresh task also work with https://openbao.org/[OpenBao], the
@@ -222,8 +229,10 @@ open source fork of HashiCorp Vault, which keeps the API of Vault. OpenBao has t
 TLS certificate logins built in.
 
 
+[summary="Producer operation examples, the hashicorp: properties function, context reload on secret refresh and Spring Boot early resolving",summary-hash=e3b0c442]
 == Examples
 
+[summary="Secrets engine as the endpoint path, host, port, scheme, token, operation and secretPath; CamelHashicorpVaultSecretPath header overrides",summary-hash=d4e52d65]
 === Using the producer operations
 
 The producer works on a secrets engine, given as the path of the endpoint (`secret` is the default key/value
@@ -231,6 +240,7 @@ engine), and connects with the `host`, `port`, `scheme` and `token` endpoint opt
 selects what to do, and `secretPath` names the secret to work on; the `CamelHashicorpVaultProducerOperation`
 and `CamelHashicorpVaultSecretPath` headers override them per message.
 
+[summary="createSecret with a Map, POJO or JSON body of key/value pairs; an empty body fails; examples in Java, XML and YAML",summary-hash=9cf5b813]
 ==== Creating a secret
 
 The message body is the map of key/value pairs to store as the secret. A POJO is written as JSON, and text, bytes,
@@ -272,6 +282,7 @@ YAML::
 ----
 ====
 
+[summary="getSecret body is a Map with data and metadata; CamelHashicorpVaultSecretVersion and CamelHashicorpVaultSecretPath headers; Java, XML, YAML",summary-hash=7e43e524]
 ==== Getting a secret
 
 The message body becomes a Map with the fields of the secret under `data` and its version details under
@@ -363,6 +374,7 @@ YAML::
 ----
 ====
 
+[summary="deleteSecret examples with secretPath in Java, XML and YAML",summary-hash=8967910a]
 ==== Deleting a secret
 
 [tabs]
@@ -400,6 +412,7 @@ YAML::
 ----
 ====
 
+[summary="listSecrets returns the list of secret names in the engine; examples in Java, XML and YAML",summary-hash=20fdf50d]
 ==== Listing the secrets
 
 The message body becomes the list of the names of the secrets in the engine:
@@ -443,6 +456,7 @@ YAML::
 ----
 ====
 
+[summary="hashicorp:engine:name placeholders with #field, :default and @version; camel.vault.hashicorp options and env variables, logins, cloud",summary-hash=47992b1a]
 === Using HashiCorp Vault Property Function
 
 To use this function, you'll need to provide credentials for HashiCorp Vault as environment variables:
@@ -810,6 +824,7 @@ This approach will return the username field of the database secret with version
 
 The only requirement is adding the camel-hashicorp-vault jar to your Camel application.
 
+[summary="camel.vault.hashicorp.refreshEnabled, refreshPeriod, secrets list with engine:path and patterns; context-reload-enabled",summary-hash=0b51f900]
 === Automatic Camel context reloading on Secret Refresh
 
 Being able to reload Camel context on a Secret Refresh could be done by specifying the usual credentials (the same used for HashiCorp Vault Property Function).
@@ -854,6 +869,7 @@ The secret names should use the following format:
 Note that `camel.vault.hashicorp.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into account all the properties with a `hashicorp:` prefix.
 Such a secret is tracked in the engine of the property, in the format above (`hashicorp:myengine:mysecret` is tracked as `myengine:mysecret`, `hashicorp:secret:mysecret` as `mysecret`), and its first check compares the version in Vault with the version that was resolved, so an update made before the first check also triggers a reload.
 
+[summary="Polling the metadata endpoint for current_version changes, no event notifications; refreshMaxReloadAttempts retries on failed reloads",summary-hash=6d0e3fe3]
 ==== How the Refresh Mechanism Works
 
 Unlike cloud-based secret managers (AWS, GCP, Azure) that provide event-driven notifications, HashiCorp Vault does not have a native event notification system for secret changes. Therefore, this implementation uses a **polling-based approach**:
@@ -873,6 +889,7 @@ If the reload fails (for example a route cannot start because the system it conn
 This polling approach works with all HashiCorp Vault deployments (on-premise, cloud, enterprise, and open-source) without requiring additional infrastructure.
 
 
+[summary="camel.component.hashicorp-vault.early-resolve-properties=true; logs in once with the same settings, revokes its token; one-use AppRole secret IDs",summary-hash=ff95401c]
 === Using HashiCorp Vault Property Function in Spring Boot for Early resolving properties
 
 HashiCorp Vault Spring Boot component starter offers the ability to early resolve properties, so the end user could resolve properties directly in the application.properties before both Spring Boot runtime and Camel context will start.

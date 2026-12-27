@@ -27,12 +27,14 @@ xref:dataformats:tarFile-dataformat.adoc[tarFile] data format. For zip files, us
 xref:dataformats:zipFile-dataformat.adoc[zipFile] data format.
 ====
 
+[summary="The table of options of the GZip Deflater data format",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Marshal a text or XML payload with gzip and send it to an ActiveMQ queue, in Java, XML and YAML",summary-hash=d0e29703]
 == Marshal
 
 In this example, we marshal a regular text/XML payload to a compressed
@@ -74,6 +76,7 @@ YAML::
 ----
 ====
 
+[summary="Unmarshal the .gz files of inbox, set CamelFileName with file:onlyname.noext.single to drop the extension; Java, XML, YAML",summary-hash=689591f5]
 == Unmarshal
 
 In this example we unmarshal the `.gz` files of the `inbox` directory to their
@@ -129,6 +132,7 @@ YAML::
 ----
 ====
 
+[summary="The camel-zip-deflater Maven dependency for pom.xml",summary-hash=41ebf5e9]
 == Dependencies
 
 If you use Maven you could add the following to your `pom.xml`, substituting the version number for the latest and greatest release (see the download page for the latest versions).

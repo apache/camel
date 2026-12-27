@@ -48,6 +48,7 @@ for this component:
 </dependency>
 ----
 
+[summary="google-sheets://endpoint-prefix/endpoint with prefix spreadsheets or data; options tables; strip Camel-prefixed headers from untrusted senders",summary-hash=189d96d9]
 == URI Format
 
 The GoogleSheets Component uses the following URI format:
@@ -81,6 +82,7 @@ with the credential of the endpoint.
 ====
 
 
+[summary="API and method endpoints like data/get, data/update, spreadsheets/create; CamelGoogleSheets. headers; one message per poll, splitResult no effect",summary-hash=23ec0f05]
 == Usage
 
 The endpoint is the API name and the method name, such as `data/get`.
@@ -115,6 +117,7 @@ The consumer calls the method on every poll and sends one message with the resul
 this component: it does not give one message per row. For one message per row, use the
 xref:google-sheets-stream-component.adoc[Google Sheets Stream] component with `splitResults=true`.
 
+[summary="CamelGoogleSheets.valueInputOption header or valueInputOption option, RAW or USER_ENTERED, for data/append and data/update",summary-hash=d325be5a]
 == ValueInputOption
 
 The `data/append` and `data/update` APIs require the value input option, set as the following header
@@ -127,6 +130,7 @@ the request body (`BatchUpdateValuesRequest`) instead:
 | `CamelGoogleSheets.valueInputOption` | `USER_ENTERED` | The values will be parsed as if the user typed them into the UI. Numbers will stay as numbers, but strings may be converted to numbers, dates, etc. following the same rules that are applied when entering text into a cell via the Google Sheets UI.
 |====
 
+[summary="Link to the Google Sheets REST API reference for endpoints and options",summary-hash=5afafa3d]
 == More information
 
 For more information on the endpoints and options see API documentation

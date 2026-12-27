@@ -35,6 +35,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The metrics URI with type meter, counter, histogram, timer or gauge and a metric name; tables of options and headers",summary-hash=7eeb8c48]
 == URI format
 
 ----
@@ -49,6 +50,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 
 [[MetricsComponent-registry]]
+[summary="Default MetricRegistry with a 60 second Slf4jReporter; custom MetricRegistry bean, sharing with route policies needs the name metricRegistry",summary-hash=cda35f05]
 == Metric Registry
 
 Camel Metrics component uses by default a `MetricRegistry` instance with
@@ -63,6 +65,7 @@ name only. Without it, the component and the route policies each create their ow
 the `metrics:` endpoints are not in the JMX reporter of a route policy with `useJmx=true`.
 
 
+[summary="Each metric has a type and a name; meter is the default type; headers and per-type options for counter, histogram, meter, timer, gauge",summary-hash=10b0f654]
 == Usage
 
 Each metric has type and name. Supported types are
@@ -71,6 +74,7 @@ xref:#MetricsComponent-histogram[histogram], xref:#MetricsComponent-meter[meter]
 xref:#MetricsComponent-timer[timer] and xref:#MetricsComponent-gauge[gauge].
 Metric name is simple string. If a metric type is not provided, then type meter is used by default.
 
+[summary="CamelMetricsName overrides the URI metric name, in Java, XML and YAML; headers removed after processing; update failures go to the error handler",summary-hash=d221497f]
 === Headers
 
 Metric name defined in URI can be overridden by using header with name
@@ -130,12 +134,14 @@ fails, the exception is set on the exchange, so the error handler of the
 route handles it.
 
 [[MetricsComponent-counter]]
+[summary="The metrics:counter:metricname URI form; options and headers follow",summary-hash=4fd9acaa]
 === Metrics type counter
 
 ----
 metrics:counter:metricname[?options]
 ----
 
+[summary="Counter options increment and decrement; default increments by one, increment wins when both set; examples in Java, XML and YAML",summary-hash=15a4d18e]
 ==== Options
 
 [width="100%",options="header"]
@@ -267,6 +273,7 @@ YAML::
 ----
 ====
 
+[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI and win over both options; simple body.length example",summary-hash=82a0a01a]
 ==== Headers
 
 Message headers can be used to override `increment` and `decrement`
@@ -375,12 +382,14 @@ YAML::
 ====
 
 [[MetricsComponent-histogram]]
+[summary="The metrics:histogram:metricname URI form; options and headers follow",summary-hash=287222e1]
 === Metric type histogram
 
 ----
 metrics:histogram:metricname[?options]
 ----
 
+[summary="Histogram option value; without it nothing is added and a warning is logged; examples in Java, XML and YAML",summary-hash=ebddc90e]
 ==== Options
 
 [width="100%",options="header"]
@@ -470,6 +479,7 @@ YAML::
 ----
 ====
 
+[summary="CamelMetricsHistogramValue header overrides the value of the URI; examples in Java, XML and YAML",summary-hash=15cfa9c4]
 ==== Headers
 
 Message header can be used to override value specified in Metrics
@@ -529,12 +539,14 @@ YAML::
 ====
 
 [[MetricsComponent-meter]]
+[summary="The metrics:meter:metricname URI form; options and headers follow",summary-hash=89db3ea7]
 === Metric type meter
 
 ----
 metrics:meter:metricname[?options]
 ----
 
+[summary="Meter option mark; without it meter.mark() is called with no argument; examples in Java, XML and YAML",summary-hash=b6aec1e2]
 ==== Options
 
 [width="100%",options="header"]
@@ -623,6 +635,7 @@ YAML::
 ----
 ====
 
+[summary="CamelMetricsMeterMark header overrides the mark value of the URI; examples in Java, XML and YAML",summary-hash=f61826e4]
 ==== Headers
 
 Message header can be used to override `mark` value specified in Metrics
@@ -682,12 +695,14 @@ YAML::
 ====
 
 [[MetricsComponent-timer]]
+[summary="The metrics:timer:metricname URI form; options and headers follow",summary-hash=07fb5339]
 === Metrics type timer
 
 ----
 metrics:timer:metricname[?options]
 ----
 
+[summary="Timer option action=start or stop around a route; warnings on missing or invalid action; TimerContext kept as exchange property",summary-hash=44e7b913]
 ==== Options
 
 [width="100%",options="header"]
@@ -750,6 +765,7 @@ YAML::
 `TimerContext` objects are stored as Exchange properties between
 different Metrics component calls.
 
+[summary="CamelMetricsTimerAction header, a MetricsTimerAction, overrides the timer action of the URI; examples in Java, XML and YAML",summary-hash=5b0eb743]
 ==== Headers
 
 Message header can be used to override action value specified in Metrics
@@ -808,12 +824,14 @@ YAML::
 ====
 
 [[MetricsComponent-gauge]]
+[summary="The metrics:gauge:metricname URI form; options and headers follow",summary-hash=89621756]
 === Metric type gauge
 
 ----
 metrics:gauge:metricname[?options]
 ----
 
+[summary="Gauge option subject, an object to observe such as a bean reference; without it the gauge is not registered; Java, XML, YAML",summary-hash=1e0f202d]
 ==== Options
 
 [width="100%",options="header"]
@@ -864,6 +882,7 @@ YAML::
 ----
 ====
 
+[summary="CamelMetricsGaugeSubject header overrides subject; with CamelMetricsName a new gauge is registered besides the URI one",summary-hash=af13fdf3]
 ==== Headers
 
 Message headers can be used to override `subject` values specified in Metrics component URI.
@@ -923,6 +942,7 @@ YAML::
 ----
 ====
 
+[summary="Route policy per route with Dropwizard stats, Java and XML setup; options useJmx, jmxDomain, metricsRegistry, namePattern; MetricsRegistryService",summary-hash=2dff1d21]
 === MetricsRoutePolicyFactory
 
 This factory allows adding a `RoutePolicy` for each
@@ -1006,6 +1026,7 @@ if (registryService != null) {
 }
 ----
 
+[summary="Message history timers per node, Java and XML setup; options useJmx, metricsRegistry, namePattern; dumpStatisticsAsJson and JMX MBean",summary-hash=0dd7c71c]
 === MetricsMessageHistoryFactory
 
 This factory allows using metrics to
@@ -1084,6 +1105,7 @@ String json = service.dumpStatisticsAsJson();
 And the JMX API the MBean is registered in the `type=services` tree
 with `name=MetricsMessageHistoryService`.
 
+[summary="InstrumentedThreadPoolFactory gathers performance information about Camel thread pools",summary-hash=4487a00d]
 === InstrumentedThreadPoolFactory
 
 This factory allows you to gather performance information about Camel Thread Pools by injecting a `InstrumentedThreadPoolFactory`

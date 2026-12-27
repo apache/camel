@@ -13,6 +13,7 @@ Camel integrates with https://debezium.io/[Debezium], which is a CDC system.
 There are a number of Camel Debezium
 components that work with different databases such as MySQL, Postgres, and MongoDB.
 
+[summary="Link to the Camel Debezium example in camel-examples",summary-hash=d5d7f443]
 == Example
 
 See the https://github.com/apache/camel-examples/tree/main/debezium[Camel Debezium Example] for more details.

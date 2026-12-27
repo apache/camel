@@ -10,6 +10,7 @@ For example, the diagram of a route with a xref:components:eips:choice-eip.adoc[
 
 image::route-diagram-sample.png["The diagram of the route orders: from timer, setBody, a choice with a when and an otherwise branch that each log, and a to log:audit",width=538]
 
+[summary="camel cmd route-diagram for YAML and Java (parsed without compiling, --compile), --zoom, --output png; route-diagram dev console parameters",summary-hash=6827b81d]
 == Generating Route Diagrams with Camel CLI
 
 You can generate route diagrams with the Camel CLI:
@@ -71,6 +72,7 @@ The `route-diagram` developer console supports the following query parameters, a
   `fit`, default 40)
 
 
+[summary="Add camel-diagram as test dependency and a test with @CamelMainTest(dumpRouteDiagramFolder) that writes the diagrams on mvn test",summary-hash=55a05fdf]
 == Generating Route Diagrams with Camel Main
 
 This is done by adding `camel-diagram` as test scoped dependency, and then adding a special unit test that is responsible
@@ -106,6 +108,7 @@ The diagrams would then be stored in the `doc` folder, as specified in the `dump
 on the `@CamelMainTest` annotation.
 
 
+[summary="Add camel-diagram as test dependency and a @CamelSpringBootTest with @EnableRouteDiagramDump(folder) that writes the diagrams on mvn test",summary-hash=c1c322a4]
 == Generating Route Diagrams with Spring Boot
 
 This is done by adding `camel-diagram` as test scoped dependency, and then adding a special unit test that is responsible
@@ -145,6 +148,7 @@ The diagrams would then be stored in the `doc` folder, as specified in the `fold
 on the `@EnableRouteDiagramDump` annotation.
 
 
+[summary="Topology diagrams show how routes connect to each other and to external systems such as Kafka, HTTP and databases",summary-hash=e6661bfa]
 == Route Topology Diagrams
 
 In addition to individual route diagrams, Camel can generate _route topology diagrams_ that show how
@@ -152,18 +156,21 @@ routes connect to each other. While a route diagram shows the internal processor
 a topology diagram gives you a bird's-eye view of your entire application — which routes send messages to
 which other routes, and optionally which external systems (Kafka, HTTP, databases, etc.) are involved.
 
+[summary="A route diagram shows the processors inside one route; a topology diagram shows routes wired via shared endpoints like direct, seda, kafka",summary-hash=c79ede46]
 === Topology vs Route Diagram
 
 - **Route Diagram**: Shows the internal structure of a single route — the processors, EIPs, and endpoints within it.
 - **Topology Diagram**: Shows connections _between_ routes — how routes are wired together via shared endpoints
   like `direct`, `seda`, `kafka`, etc.
 
+[summary="External systems such as Kafka brokers, HTTP services, databases and cloud services drawn as separate nodes in the topology",summary-hash=6b71d19b]
 === External Endpoints
 
 External systems such as Kafka brokers, HTTP services, databases, and cloud services can be shown as
 separate nodes in the topology diagram. This makes it easy to see how your Camel routes interact with
 the outside world.
 
+[summary="endpointIdentity metadata: URIs that differ only in an identity query parameter, such as the couchbase bucket, are different destinations",summary-hash=da64d3d5]
 === Endpoint Identity
 
 Some components use query parameters to identify different destinations. For example, `couchbase:http://host:8091?bucket=orders`
@@ -171,6 +178,7 @@ and `couchbase:http://host:8091?bucket=invoices` target different buckets. Camel
 on component parameters to correctly match endpoints — two URIs that differ only in identity parameters are treated
 as different destinations in the topology.
 
+[summary="camel cmd route-topology, --theme=unicode --errors for error handling routes, --zoom compact, bare or fit; route-topology dev console",summary-hash=146f2732]
 === Generating Topology Diagrams with Camel CLI
 
 When running with Camel CLI, you can generate topology diagrams via:
@@ -198,6 +206,7 @@ See xref:jbang-commands/camel-jbang-cmd-route-topology.adoc[] for more details.
 The developer console is also available at: `http://localhost:8080/q/dev/route-topology` (JSON/text data),
 or as a visual HTML diagram at: `http://localhost:8080/q/dev/route-diagram?mode=topology`
 
+[summary="A context-name-topology.png is written with the route diagrams; options topology, topologyExternal and errors (dumpRouteDiagramErrors)",summary-hash=0c68d999]
 === Generating Topology Diagrams during `mvn test`
 
 When using `@CamelMainTest` or `@EnableRouteDiagramDump` to generate route diagrams, a topology diagram
@@ -212,6 +221,7 @@ You can control topology generation with the following options:
   clauses of each route in a frame below its steps, and the routes reached only on error in a frame below the other
   routes of the topology. Otherwise a route diagram draws only the steps of the route (default: `false`)
 
+[summary="Java example of @CamelMainTest with dumpRouteDiagramFolder, dumpRouteDiagramTopology and dumpRouteDiagramTopologyExternal",summary-hash=e2da6fec]
 ==== Camel Main Example
 
 [source,java]
@@ -229,6 +239,7 @@ class MainDiagramTest {
 }
 ----
 
+[summary="Java example of @EnableRouteDiagramDump with folder, topology and topologyExternal in a Spring Boot test",summary-hash=10910e6b]
 ==== Spring Boot Example
 
 [source,java]
@@ -246,6 +257,7 @@ public class DumpRouteDiagramTest {
 ----
 
 
+[summary="Links to the Camel Main standalone and Spring Boot examples on GitHub that generate route diagrams",summary-hash=581e8a83]
 == See Also
 
 See these examples:

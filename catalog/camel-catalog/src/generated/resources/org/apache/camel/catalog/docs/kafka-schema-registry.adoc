@@ -3,6 +3,7 @@
 
 xref:ROOT:kafka-component.adoc[Back to Kafka Component]
 
+[summary="schemaRegistryVendor confluent, apicurio, aws-glue or azure with schemaFormat avro, json, protobuf; serde jars, --repos=confluent; registry login",summary-hash=920e1c62]
 == Schema registry
 
 A schema registry stores the schemas (Avro, JSON Schema or Protobuf) of the records in a topic, and the serializer and deserializer of the registry vendor write and read the records with them.

@@ -23,18 +23,21 @@ In Camel the To EIP is used for sending xref:message.adoc[messages] to static xr
 
 The To and xref:toD-eip.adoc[ToD] EIPs are the most common patterns to use in Camel xref:manual:ROOT:routes.adoc[routes].
 
+[summary="The table of options of the To EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the To EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="to sends to one static endpoint; toD computes the endpoint URI per message from an expression, Simple by default; toF in the Java DSL",summary-hash=023be880]
 == Different between To and ToD
 
 The `to` is used for sending messages to a static xref:message-endpoint.adoc[endpoint].
@@ -47,6 +50,7 @@ the dynamic endpoint URI.
 
 NOTE: the Java DSL also provides a `toF` EIP, which can be used to avoid concatenating route parameters and making the code harder to read.
 
+[summary="A route from a file consumer endpoint to a JMS producer endpoint by their URIs, in Java, XML and YAML",summary-hash=21aa5418]
 == Using To
 
 The following example route demonstrates the use of a xref:ROOT:file-component.adoc[File] consumer endpoint and a xref:ROOT:jms-component.adoc[JMS] producer endpoint,
@@ -85,6 +89,7 @@ YAML::
 ----
 ====
 
+[summary="A Simple placeholder in to does not work, Camel logs a WARN; use toD or recipientList with simple, e.g. a freemarker template from a header",summary-hash=4892a03a]
 == How to use a dynamic URI in to
 
 A dynamic URI is an endpoint URI that varies depending on inflight

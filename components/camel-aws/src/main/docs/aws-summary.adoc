@@ -7,6 +7,7 @@ AWS offers a great palette of different components like cloudwatch, DynamoDB str
 storage service, email and queue services. The main reason to use AWS is its cloud computing platform.
 
 
+[summary="Generated list of the Camel aws- components (CloudWatch, DynamoDB streams, storage, email, queues and more), each with its description and link",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:

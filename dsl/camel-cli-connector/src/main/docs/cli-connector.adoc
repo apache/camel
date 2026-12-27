@@ -17,6 +17,7 @@ managing local running Camel integrations.
 These integrations can be using different runtimes such as Camel Main, Camel Spring Boot or Camel Quarkus etc.
 
 
+[summary="Add the camel-cli-connector dependency and Camel detects it at startup, logging Local CLI Connector started",summary-hash=2558d8b0]
 == Auto-detection from classpath
 
 To use this implementation all you need to do is to add the `camel-cli-connector` dependency to the classpath,
@@ -27,6 +28,7 @@ and Camel should auto-detect this on startup and log as follows:
 Local CLI Connector started
 ----
 
+[summary="The connector runs actions and collects snapshots; camel.cli.transport chooses file (default, ~/.camel) or websocket",summary-hash=cb7a10b3]
 == Transports
 
 The connector executes actions (start and stop routes, send messages, dump routes, trace, debug, ...) and
@@ -40,6 +42,7 @@ connector. Choose it with the `camel.cli.transport` property:
 | `websocket` | Dials out to a developer tool (for example an IDE) over a WebSocket.
 |===
 
+[summary="pid-action and pid-output JSON files per requestId, failed answers with reason not-found, status.json every second, trace.json rolling at 10 MB",summary-hash=6d9a051e]
 === File transport
 
 A tool writes an action to `~/.camel/<pid>-action-<requestId>.json`, and the connector answers in
@@ -79,6 +82,7 @@ written cancels the action.
 The shared `~/.camel/<pid>-action.json` and `~/.camel/<pid>-output.json` are still read and written for older Camel
 CLI versions: an action there only gets its result, or the error when it throws an exception.
 
+[summary="Dials out to a tool, opens no port; camel.cli.websocket.url, token, snapshot-interval, heartbeat, reconnect, allow-insecure; frame types",summary-hash=0de7fb06]
 === WebSocket transport
 
 The integration connects to the tool, so the tool does not need access to the filesystem of the integration
@@ -142,6 +146,7 @@ same JSON the file transport reads and writes:
   accepts messages of that size.
 * The extra `stop` action stops the integration.
 
+[summary="A custom CliWebSocketClient bean in the registry: whole messages up to 16 MB, CliWebSocketHandshakeException, non-blocking listener callbacks",summary-hash=1eae1f7d]
 === WebSocket client
 
 The transport does the protocol (frames, snapshots, heartbeat, reconnecting, the security checks below) and leaves
@@ -158,6 +163,7 @@ A client must:
 * never block in the listener callbacks, which may run on any thread (for example an event loop): the transport
   parses the frames and sends on its own threads, one message at a time, and waits for the returned stages there.
 
+[summary="The tool gets full control; refused with the prod profile; ws:// only to loopback unless allow-insecure, use wss://; the token; snapshot data",summary-hash=af135cc5]
 === Security
 
 The WebSocket transport is a development tool: *the tool it connects to gets full control of the integration*,

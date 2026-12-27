@@ -20,6 +20,7 @@ Prerequisites
 
 You need an AWS account with access to S3 Vectors. See https://aws.amazon.com/s3/features/vectors/[Amazon S3 Vectors].
 
+[summary="The aws2-s3-vectors URI names the vector bucket; the tables of component options, endpoint options and headers",summary-hash=c3a4ee20]
 == URI Format
 
 ------------------------------
@@ -38,8 +39,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer operations, bucket and index per message, vector keys, data and metadata, metadata filter, distance, paging, consumer",summary-hash=e3b0c442]
 == Usage
 
+[summary="putVectors, queryVectors, getVectors, deleteVectors, create, delete, describe and list of buckets and indexes; lists give one page",summary-hash=1c0c1ec3]
 === Producer Operations
 
 * `putVectors` - Insert vectors
@@ -58,6 +61,7 @@ include::partial$component-endpoint-headers.adoc[]
 `listVectorBuckets` and `listVectorIndexes` send a single request, so they return the first page of the buckets or
 indexes that S3 Vectors returns, not all of them.
 
+[summary="Endpoint bucket and vectorIndexName; CamelAwsS3VectorsVectorBucketName and CamelAwsS3VectorsVectorIndexName override per message, input only",summary-hash=24f98836]
 === Bucket and index of an operation
 
 Each operation uses the vector bucket of the endpoint URI and the `vectorIndexName` option. The
@@ -65,6 +69,7 @@ Each operation uses the vector bucket of the endpoint URI and the `vectorIndexNa
 message. These headers are inputs only: neither the producer nor the consumer sets them, so a route that reads from one
 bucket and writes to another one does not write back into the bucket it reads from.
 
+[summary="putVectors key from CamelAwsS3VectorsVectorId or the exchange id; getVectors and deleteVectors take keys from the body first, then the header",summary-hash=73a2d22c]
 === Vector keys
 
 `putVectors` puts the vector under the key of the `CamelAwsS3VectorsVectorId` header, or under the exchange id when the
@@ -78,6 +83,7 @@ same route gets the keys of its body, not the key that the `putVectors` left in 
 
 `getVectors` returns the vectors with their data and their metadata.
 
+[summary="The vector is a List of numbers, float[] or double[]; CamelAwsS3VectorsVectorMetadata Map value types; IllegalArgumentException on bad values",summary-hash=f9bbd20f]
 === Vector data and metadata
 
 The vector of `putVectors` and `queryVectors` is a `List` of numbers, a `float[]` or a `double[]`. A `null` element
@@ -86,6 +92,7 @@ fails with an `IllegalArgumentException` that names its position.
 The `CamelAwsS3VectorsVectorMetadata` header of `putVectors` is a `Map` whose values may be Strings, numbers, booleans,
 or lists of these. Any other value fails with an `IllegalArgumentException` that names its key.
 
+[summary="CamelAwsS3VectorsMetadataFilter and consumerMetadataFilter as JSON filter operators; cosine or euclidean distance; similarityThreshold deprecated",summary-hash=0b8dc36c]
 === Metadata filter and distance
 
 The `CamelAwsS3VectorsMetadataFilter` header of `queryVectors` and the `consumerMetadataFilter` option of the consumer
@@ -101,11 +108,13 @@ has no similarity threshold, so the `similarityThreshold` option and the `CamelA
 `CamelAwsS3VectorsSimilarityScore` headers are deprecated and do nothing. To keep only the close vectors, filter on the
 distance, such as `.filter(simple("${header.CamelAwsS3VectorsDistance} < 0.3"))` after the consumer.
 
+[summary="createVectorIndex options: dataType is float32 only; distanceMetric is cosine (default) or euclidean",summary-hash=1784994a]
 === Index data type and distance metric
 
 The `dataType` option of `createVectorIndex` is `float32`, the only data type of S3 Vectors. The `distanceMetric`
 option is `cosine` (the default) or `euclidean`.
 
+[summary="CamelAwsS3VectorsMaxResults or topK as page size; CamelAwsS3VectorsIsTruncated and CamelAwsS3VectorsNextToken to read the next page",summary-hash=0d154c27]
 === Paging listVectorBuckets, listVectorIndexes and queryVectors
 
 S3 Vectors answers these three operations one page at a time. Set `CamelAwsS3VectorsMaxResults` to choose how many
@@ -117,6 +126,7 @@ When more entries follow, the producer sets `CamelAwsS3VectorsIsTruncated` to `t
 read on. On the last page the producer sets `CamelAwsS3VectorsIsTruncated` to `false` and **removes**
 `CamelAwsS3VectorsNextToken`, so a route that loops while the header is present stops by itself.
 
+[summary="Polls with similarity search, skips processed vector IDs; QueryOutputVector body, CamelAwsS3VectorsVectorId and CamelAwsS3VectorsDistance headers",summary-hash=026984f6]
 === Consumer
 
 The consumer polls for vectors using similarity search. It tracks processed vector IDs to avoid duplicates.
@@ -125,12 +135,14 @@ Each consumed vector is a `QueryOutputVector` in the message body, with its meta
 `CamelAwsS3VectorsVectorId` header to the key of the vector and the `CamelAwsS3VectorsDistance` header to its distance
 from the `consumerQueryVector`.
 
+[summary="The vector body is a List, float[] or double[]; the YAML examples build it with a Groovy expression and need camel-groovy",summary-hash=096d6511]
 == Examples
 
 The vector in the message body is a `List` of numbers, a `float[]` or a `double[]`.
 The YAML DSL has no way to write such a list as a constant, so the YAML examples build it with a Groovy expression
 and need `camel-groovy` on the classpath.
 
+[summary="putVectors with a CamelAwsS3VectorsVectorId header and a vector body, in Java and YAML",summary-hash=f9d30b98]
 === Insert Vectors
 
 [tabs]
@@ -166,6 +178,7 @@ YAML::
 ----
 ====
 
+[summary="queryVectors with a query vector body and the CamelAwsS3VectorsTopK header, logging the result size, in Java and YAML",summary-hash=1d5adca4]
 === Query Similar Vectors
 
 [tabs]
@@ -204,6 +217,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer with vectorIndexName, consumerQueryVector, delay and maxMessagesPerPoll, logging the vector id, in Java and YAML",summary-hash=b5e0e30f]
 === Consumer Polling
 
 [tabs]
@@ -241,6 +255,7 @@ YAML::
 ----
 ====
 
+[summary="queryVectors with a CamelAwsS3VectorsMetadataFilter JSON header that keeps the drama vectors, in Java and YAML",summary-hash=3495eec0]
 === Query with a Metadata Filter
 
 [tabs]
@@ -279,6 +294,7 @@ YAML::
 ----
 ====
 
+[summary="createVectorIndex with the CamelAwsS3VectorsVectorDimensions, DataType (float32) and DistanceMetric (cosine) headers, in Java and YAML",summary-hash=d60c312e]
 === Create Index
 
 [tabs]
@@ -319,6 +335,7 @@ YAML::
 ----
 ====
 
+[summary="The Maven dependency camel-aws2-s3-vectors for pom.xml, with the same version as Camel core",summary-hash=69a5bd06]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.

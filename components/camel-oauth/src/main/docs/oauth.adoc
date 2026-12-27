@@ -30,8 +30,10 @@ for this component:
 ----
 
 
+[summary="The two flows: OIDC authorization code for browser logins, and client credentials grant for automated REST calls",summary-hash=e3b0c442]
 == Authentication/Authorization Flow Types
 
+[summary="The authorization code is exchanged for ID and access tokens; needs browser interaction and a client secret, not for automated REST calls",summary-hash=744c55a7]
 === OIDC Authorization Code Flow
 
 The Authorization Code Flow returns an Authorization Code to the Client, which can then exchange it for an ID Token and an Access Token directly. The Authorization Code flow is suitable for Clients that can securely maintain a Client Secret between themselves and the Authorization Server.
@@ -40,6 +42,7 @@ This code flow relies on user interaction with a browser based application. It i
 
 For details see the https://openid.net/specs/openid-connect-core-1_0.html[OIDC 1.0] spec.
 
+[summary="camel.oauth.base-uri, redirect-uri, client-id, client-secret and the optional logout.redirect-uri for the authorization code flow",summary-hash=2f9443fa]
 ==== Configuration Properties
 
 [width="100%",cols="10%,90%",options="header",]
@@ -57,6 +60,7 @@ For details see the https://openid.net/specs/openid-connect-core-1_0.html[OIDC 1
 |`camel.oauth.logout.redirect-uri` |(Optional) Valid URI pattern a browser can redirect to after a successful logout. Can be registered with the identity provider.
 |===
 
+[summary="A client gets an access token with only its client id and secret; suited to fully automated REST service interaction",summary-hash=4b1ef838]
 === Client Credentials Grant
 
 A client can request an access token using only the client id and secret shared with the identity provider.
@@ -65,6 +69,7 @@ This flow is suitable for fully automated authorization, for example in the case
 
 For details see the https://datatracker.ietf.org/doc/html/rfc6749#section-4.4[OAuth 2.0] spec.
 
+[summary="camel.oauth.base-uri, client-id and client-secret for the client credentials grant",summary-hash=cefc9454]
 ==== Configuration Properties
 
 [width="100%",cols="10%,90%",options="header",]
@@ -78,16 +83,19 @@ For details see the https://datatracker.ietf.org/doc/html/rfc6749#section-4.4[OA
 |`camel.oauth.client-secret` |The client secret provided by the identity provider.
 |===
 
+[summary="OAuthClientAuthenticationFactory found via FactoryFinder; the oauthProfile parameter of camel-openai, camel-huggingface, camel-docling, ibm-watsonx-ai",summary-hash=f7c3017e]
 == OAuth SPI for Component Integration
 
 The camel-oauth module provides an SPI (`OAuthClientAuthenticationFactory`) that allows other Camel components to use OAuth Client Credentials or Refresh Token authentication without a compile-time dependency on camel-oauth. Components discover the factory at runtime via Camel's FactoryFinder mechanism. If camel-oauth is not on the classpath, a clear error message instructs the user to add it.
 
 Components that support this integration include: camel-openai, camel-huggingface, camel-docling and camel-ibm-watsonx-ai. Each of these components exposes an `oauthProfile` parameter.
 
+[summary="Named profiles configure several identity providers in one application, each with its own properties",summary-hash=001f4d87]
 === Named Profiles (Multiple Identity Providers)
 
 Named profiles allow configuring multiple identity providers in a single application. Each profile is identified by a name and has its own set of properties.
 
+[summary="camel.oauth profile properties: client-id, client-secret, token-endpoint, scope, cache-tokens, grant-type; unresolved placeholders; token cache",summary-hash=6a397fa6]
 ==== Configuration Properties
 
 Properties are resolved from `camel.oauth.<profileName>.*`:
@@ -117,6 +125,7 @@ A property whose placeholder cannot be resolved, such as `scope={{my.scope}}` wi
 
 When token caching is enabled, profiles with the same token endpoint, client ID, client secret and requested scope can reuse a token across resolver instances. Different credentials or scopes use separate cache entries. Null, empty and whitespace-only scopes all omit the scope parameter and share the same cache identity; other scope values are matched exactly. Setting `cache-tokens=false` requests a fresh token on each resolution.
 
+[summary="Properties for a Keycloak and an Azure AD profile, and a YAML route using oauthProfile on openai:chat-completion",summary-hash=adada58c]
 ==== Example: Multiple Identity Providers
 
 [source,properties]
@@ -183,6 +192,7 @@ The new refresh token is kept in memory only: after a restart, Camel starts agai
 instances of the application do not get the new one. If the identity provider accepts each refresh token only once,
 turn that off for this client, or configure a valid refresh token before each start and use one instance.
 
+[summary="OAuthTokenValidationFactory for HTTP consumers: JWKS, introspection, scope and scp, 401, 400 and 503 cases, CamelOAuthTokenValidationResult",summary-hash=100aad20]
 === Incoming Bearer Token Validation
 
 The camel-oauth module also provides an `OAuthTokenValidationFactory` SPI for validating incoming
@@ -227,6 +237,7 @@ authentication check only: scope, role, or per-operation authorization is not en
 code must check scopes or claims itself from the `CamelOAuthTokenValidationResult` exchange
 property.
 
+[summary="Connect and read timeouts; a 30 second JVM-wide fail-fast window after failures with HTTP 503; cached JWKS keys used during an outage",summary-hash=0694c58a]
 ==== Identity-Provider Failure Behavior
 
 Calls to identity-provider infrastructure (OIDC discovery, JWKS fetch, and token introspection) are
@@ -243,6 +254,7 @@ and a previously fetched key set is cached, the cached (possibly expired) keys a
 requests with valid signatures continue to be accepted. HTTP 503 is returned only when no key set
 was ever fetched. The JWKS cache contains public key material only.
 
+[summary="base-uri, jwks-endpoint, introspection-endpoint, expected-issuer, expected-audience, timeouts, allowed-jws-algorithms, required-acr, retain-token",summary-hash=f0dbb710]
 ==== Incoming Token Validation Properties
 
 Properties are resolved from `camel.oauth.<profileName>.*` when the HTTP endpoint or route starts.
@@ -300,6 +312,7 @@ values require restarting the route or Camel context before they are used for to
 |`camel.oauth.<profile>.retain-token` |No |Set to `true` to keep a valid token on the validation result (`OAuthTokenValidationResult.bearerToken()`), so that a token exchange profile can act on behalf of the caller; see <<_token_exchange_on_behalf_of_the_caller>>. The token is never copied to a message header; do not marshal the validation result, for example to JSON, as it then carries the token. Default: `false`.
 |===
 
+[summary="How JWKS or introspection is picked; examples for JWKS, OIDC discovery, opaque and mixed tokens, RFC 9470 step-up; validation-factory, error codes",summary-hash=e05e5593]
 ==== Choosing JWT Validation, OIDC Discovery, or Opaque Introspection
 
 Camel chooses the validation path from the incoming token and the configured profile:
@@ -426,6 +439,7 @@ Stable error categories are available through `OAuthTokenValidationResult.getErr
 `INACTIVE_TOKEN`, `EXPIRED_TOKEN`, `NOT_YET_VALID`, `MISSING_EXPIRATION`, `INVALID_SIGNATURE`,
 `NO_MATCHING_KEY`, `UNSUPPORTED_ALGORITHM`, `INVALID_ISSUER`, `INVALID_AUDIENCE`, and `INSUFFICIENT_USER_AUTHENTICATION`.
 
+[summary="RFC 8693 token exchange with retain-token=true and grant-type=token-exchange; profile properties, Bearer token_type, per-caller cache, Keycloak setup",summary-hash=42bfd7fc]
 === Token Exchange on Behalf of the Caller
 
 A route that serves a user, such as a `platform-http` route or a tool of the
@@ -542,10 +556,12 @@ client the user signs in with, and the requested `audience` must be a client tha
 for example with an audience mapper on the exchanging client. A client without the switch is refused with
 `invalid_request (Standard token exchange is not enabled for the requested client)`.
 
+[summary="OAuthHelper in camel-support for validating incoming bearer tokens and resolving outgoing client credentials tokens",summary-hash=7bf6bc27]
 === Using OAuth Programmatically
 
 The `OAuthHelper` utility from `camel-support` can be used for both outgoing client credentials token acquisition and incoming bearer token validation.
 
+[summary="Java OAuthHelper.validateOAuthToken with a named or default profile, error codes and claims; a factory with an explicit OAuthTokenValidationConfig",summary-hash=1c81814d]
 ==== Validate an Incoming Bearer Token
 
 ._Java-only: programmatic token validation using OAuthHelper API_
@@ -602,6 +618,7 @@ OAuthTokenValidationConfig config = new OAuthTokenValidationConfig()
 OAuthTokenValidationResult result = factory.validateToken(config, bearerToken);
 ----
 
+[summary="Java OAuthHelper.resolveOAuthToken by profile or for an exchange; OAuthClientAuthenticationFactory with an explicit OAuthClientConfig",summary-hash=ccfde530]
 ==== Resolve an Outgoing Client Credentials Token
 
 ._Java-only: resolving an OAuth token using OAuthHelper_
@@ -643,6 +660,7 @@ String token = factory.resolveToken(
         .setTokenEndpoint("https://idp.example.com/token"));
 ----
 
+[summary="Trust the identity provider TLS certificate: openssl to fetch it, keytool import into cacerts, and trust commands for macOS and Linux",summary-hash=eaf5e1d5]
 == Trusted Certificates
 
 Naturally, we want all communication between camel and the identity provider to be secured at the transport layer (TLS). For this, the Camel service need's to trust the identity provider's certificate.
@@ -662,10 +680,12 @@ sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keyc
 sudo cp cluster.crt /etc/pki/ca-trust/source/anchors/ && sudo update-ca-trust
 ----
 
+[summary="Kafka uses strimzi-kafka-oauth directly; links an example route",summary-hash=f6395e39]
 == OAuth for Kafka
 
 For Kafka we can use https://github.com/strimzi/strimzi-kafka-oauth[strimzi-kafka-oauth] directly, for example https://github.com/tdiesler/camel-cloud-examples/blob/main/camel-main/kafka-oauth/kafka-oauth-files/kafka-oauth-route.yaml[like this] ...
 
+[summary="Supported runtimes camel-main, Spring Boot and Quarkus, with an abstraction over their native HTTP platforms",summary-hash=c21943cf]
 == Supported Runtimes
 
 Camel OAuth is supported in all Camel Runtimes
@@ -676,6 +696,7 @@ Camel OAuth is supported in all Camel Runtimes
 
 Specifically, it provides an abstraction for the various http-platforms that are native to these runtimes.
 
+[summary="Example Kubernetes environments: Docker Desktop, K3S and OpenShift; Helm charts install the infrastructure, with Keycloak preconfigured",summary-hash=0f4df7e2]
 == Supported Cluster Environments
 
 Camel applications requiring OAuth authentication are likely part of a larger more complex system architecture, which also likely are part of some larger Kubernetes cluster deployment. In our examples we support these Kubernetes environments ...
@@ -688,6 +709,7 @@ As part of this project we provide a set of https://helm.sh/[Helm] charts that i
 
 Keycloak is already configured in such a way that below examples should run without further ado.
 
+[summary="The camel-cloud-examples project has examples per flow, runtime and cluster; a makefile using camel kubernetes export with camel.oauth properties",summary-hash=0885b88e]
 == Camel OAuth Examples
 
 There is a comprehensive set of camel-oauth examples as part of https://github.com/tdiesler/camel-cloud-examples[camel-cloud-examples]. You'll find xref:manual::camel-jbang.adoc[camel-jbang kubernetes] examples for every OAuth flow, for every runtime, on every supported cluster.

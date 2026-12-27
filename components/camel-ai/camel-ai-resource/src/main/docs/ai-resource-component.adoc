@@ -34,6 +34,7 @@ for this component:
 </dependency>
 ----
 
+[summary="resourceName and resourceUri, or uriTemplate (RFC 6570 level 1) with its matching and dot-segment rules; tables of options and headers",summary-hash=646bba85]
 == URI format
 
 ----
@@ -64,6 +65,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The route gets an empty body and returns the content; read with aws2-s3 getObject or pollEnrich, always with a timeout; noop and idempotent=false",summary-hash=23d3f3c9]
 == Usage
 
 A resource read carries no arguments: the route is invoked with an empty message body (see <<Caller identity>> for
@@ -78,6 +80,7 @@ parks the route thread for good when the file is not there. The client is still 
 timeout error after `camel.server.mcp-resource-timeout` - but the route stays blocked. Note also that `noop=true`
 implies `idempotent=true`, so `idempotent=false` is what keeps the same file readable on every request.
 
+[summary="Example of a JSON config file exposed with resourceUri, tags, description and mimeType, read by pollEnrich, in Java, XML and YAML",summary-hash=2520c84d]
 === Textual resource
 
 [tabs]
@@ -127,6 +130,7 @@ YAML::
 ----
 ====
 
+[summary="uriTemplate example; CamelAiResourceUri and CamelAiResourceTemplateVariable. headers carry raw, untrusted client values to validate",summary-hash=46b82858]
 === Templated resource
 
 Use `uriTemplate` when one route serves a family of client-addressable resources. The example below exposes
@@ -150,6 +154,7 @@ passed as raw strings; percent-encoding is retained. These values are untrusted 
 an allowlist or strict format before using them to build file paths, database queries or downstream URIs. Do not treat
 them as Camel property placeholders or evaluate them as expressions.
 
+[summary="mimeType decides text vs byte[]: text types become a string, others a Base64 blob; example of a PDF from aws2-s3",summary-hash=72a6e6a1]
 === Binary resource
 
 The `mimeType` decides how the route body is read. Types denoting text are converted to a string: any `text`
@@ -167,6 +172,7 @@ from("ai-resource:latest_report"
     .to("aws2-s3://reports?keyName=latest.pdf&operation=getObject");
 ----
 
+[summary="Tags select which resources an adapter exposes; untagged resources go to a default pool camel-mcp-server never exposes",summary-hash=0eb275da]
 == Tags and exposure
 
 Tags group resources so that an adapter can select which ones to expose. A resource without tags goes into a
@@ -174,6 +180,7 @@ default pool that `camel-mcp-server` never exposes: crossing the boundary to a r
 per-route opt-in. See the xref:others:mcp-server.adoc[MCP server] documentation for how the tag patterns are
 configured.
 
+[summary="Exchange properties of the authenticated MCP caller: CamelAiToolSecurityPrincipalName, roles, CamelMcpOAuthSubject, scopes, claims",summary-hash=248bc09b]
 == Caller identity
 
 When the xref:others:mcp-server.adoc[MCP server] of Camel Main or Camel JBang serves a resource to an authenticated
@@ -186,6 +193,7 @@ then receives a generic read error. Take the caller from these properties only, 
 variables, which come from the client. Without an authenticated caller, as over stdio, the properties are not set.
 The resource has no `allowedRoles` or `authorizationPolicy` option.
 
+[summary="Registered on route start or resume, deregistered on stop or suspend; adapters send notifications/resources/list_changed",summary-hash=cd945b9b]
 == Lifecycle
 
 A resource is registered when its route starts or resumes and deregistered when the route stops or suspends.

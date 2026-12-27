@@ -306,7 +306,8 @@ class McpServerMainOAuthTest {
         try {
             client.initialize();
 
-            McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("oauth_identity", Map.of()));
+            McpSchema.CallToolResult result
+                    = client.callTool(McpSchema.CallToolRequest.builder("oauth_identity").arguments(Map.of()).build());
 
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             String content = result.content().toString();
@@ -328,7 +329,8 @@ class McpServerMainOAuthTest {
         try {
             client.initialize();
 
-            McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("oauth_admin", Map.of()));
+            McpSchema.CallToolResult result
+                    = client.callTool(McpSchema.CallToolRequest.builder("oauth_admin").arguments(Map.of()).build());
 
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(result.content().toString()).contains("admin-only");
@@ -343,7 +345,8 @@ class McpServerMainOAuthTest {
         try {
             client.initialize();
 
-            McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("oauth_admin", Map.of()));
+            McpSchema.CallToolResult result
+                    = client.callTool(McpSchema.CallToolRequest.builder("oauth_admin").arguments(Map.of()).build());
 
             assertThat(result.isError()).isEqualTo(Boolean.TRUE);
             assertThat(result.content().toString()).contains("Access denied").doesNotContain("admin-only");
@@ -469,7 +472,7 @@ class McpServerMainOAuthTest {
 
     private static McpSyncClient newClient(String token) {
         return McpClient.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + PORT)
-                .httpRequestCustomizer((builder, method, uri, body, context) -> builder
+                .addHttpRequestCustomizer((builder, method, uri, body, context) -> builder
                         .header("Authorization", "Bearer " + token))
                 .build())
                 .requestTimeout(Duration.ofSeconds(10))

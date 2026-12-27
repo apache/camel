@@ -36,6 +36,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The whatsapp:phoneNumberId URI; the tables of options and headers",summary-hash=14acb1ec]
 == URI format
 
 ----
@@ -50,12 +51,15 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The WhatsApp component supports only producer endpoints",summary-hash=5575c2b3]
 == Usage
 
 The WhatsApp component supports only producer endpoints.
 
+[summary="Sending a message through the Business Cloud API, and receiving events in webhook mode",summary-hash=e3b0c442]
 == Examples
 
+[summary="Send a TextMessageRequest with authorizationToken, in Java with a processor and in YAML with a Groovy expression; Messages and Media APIs",summary-hash=020b223b]
 === Producer Example
 
 The following is a basic example of how to send a message to a WhatsApp chat through the
@@ -103,6 +107,7 @@ In YAML, a Groovy expression builds the request:
 
 For more information you can refer to https://developers.facebook.com/docs/whatsapp/cloud-api/reference[Cloud API Reference], Supported API are: https://developers.facebook.com/docs/whatsapp/cloud-api/reference/messages[Messages] and https://developers.facebook.com/docs/whatsapp/cloud-api/reference/media[Media]
 
+[summary="webhook:whatsapp with camel-netty-http; webhookVerifyToken, webhookSecret checks X-Hub-Signature-256 (403), webhookVerification=false",summary-hash=d90c6a8e]
 === Webhook Mode
 
 The WhatsApp component supports usage in the *webhook mode* using the *camel-webhook* component.

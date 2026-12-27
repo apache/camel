@@ -10,6 +10,7 @@ This is important as you would want to be able to make your applications externa
 configurable, such as values for network addresses, port numbers, authentication credentials,
 login tokens, and configuration in general.
 
+[summary="The core Properties component resolves placeholders; see its page for where properties are loaded from",summary-hash=d3eabf6b]
 == Properties component
 
 Camel provides the xref:components::properties-component.adoc[Properties] out of the box
@@ -18,6 +19,7 @@ from the core, which is responsible for handling and resolving the property plac
 See the xref:components::properties-component.adoc[Properties] documentation for how
 to configure Camel to known from which location(a) to load properties.
 
+[summary="The double-brace key syntax in endpoint URIs, such as file.uri and a Kafka topic, in Java, XML and YAML, set in application.properties",summary-hash=77ead6cc]
 == Property placeholder syntax
 
 The value of a Camel property can be obtained by specifying its key name
@@ -80,6 +82,7 @@ file.uri = file:/var/orders/inbox?recursive=true
 ----
 
 
+[summary="A default value after a colon in the key, used when the property does not exist",summary-hash=a9d6a17d]
 === Using property placeholder with default value
 
 You can specify a default value to use if a
@@ -92,6 +95,7 @@ property with the key does not exist, where the default value is the text after 
 
 In this case the default value is `/some/path`.
 
+[summary="A question mark prefix makes a placeholder optional; a missing bufferSize option is dropped from the endpoint URI",summary-hash=da8af420]
 === Using optional property placeholders
 
 Camel's elaborate property placeholder feature supports optional placeholders,
@@ -121,6 +125,7 @@ file:foo
 Then the option `bufferSize` is not declared, and this would allow Camel to
 use the standard default value for `bufferSize` (if any exists).
 
+[summary="The ! prefix negates a boolean property, e.g. autoStartup of an FTP or a JMS route from one integration.ftpEnabled flag",summary-hash=2694739b]
 === Reverse a boolean value
 
 If a property placeholder is a boolean value, then it is possible to negate (reverse) the value by using `!` as prefix in the key.
@@ -187,6 +192,7 @@ YAML::
 In the example above then the FTP route or the JMS route should only be started. So if the FTP is enabled then JMS should be disabled, and vice versa.
 We can do this be negating the `autoStartup` in the JMS route, by using `!integration.ftpEnabled` as the key.
 
+[summary="Resolved once when the route is created, not an exchange property; per-message lookup with ${properties:key} in Simple and toD; addOverrideProperty",summary-hash=05302d9d]
 === When a placeholder is resolved
 
 A `{\{key}}` placeholder is resolved once, when Camel creates the route, bean or component that uses it.
@@ -260,6 +266,7 @@ Properties props = camelContext.getPropertiesComponent().loadProperties();
 ----
 
 
+[summary="Placeholders as the whole endpoint URI, as an option value like bufferSize, or as part of a name like mock:cheese; Java, XML, YAML",summary-hash=06a6a968]
 == Using property placeholders
 
 When using property placeholders in the endpoint xref:uris.adoc[URIs] you should use this with the syntax `{\{key}}` as shown in this example:
@@ -389,6 +396,7 @@ YAML::
 In the example above the mock endpoint, is already hardcoded to start with `mock:`,
 and the `where` placeholder has the value `cheese` so the resolved uri becomes `mock:cheese`.
 
+[summary="A property value that refers to another property, such as cool.concat built from cool.foo, used in routes",summary-hash=f5d60c4b]
 === Property placeholders referring to other properties (nested placeholders)
 
 You can also have properties with refer to each other such as:
@@ -438,6 +446,7 @@ YAML::
 ====
 
 
+[summary="Values without double braces are used as is; ?nested=false in the key or setNestedPlaceholder(false) for JSON with Mustache templates",summary-hash=0623590f]
 ==== Turning off nested placeholders (advanced)
 
 The value of a placeholder is parsed for nested placeholders only when it contains `{{`.
@@ -511,6 +520,7 @@ context.getPropertiesComponent().setNestedPlaceholder(false);
 In the situation with the JSON query with `{{` which clashes with Camel's property placeholder syntax, then it's also possible
 to use escaping as explained in the following section.
 
+[summary="Backslash-escape double curly brackets for Mustache; never put external text such as SQL into route text, pass it as a header",summary-hash=fd3fe5c6]
 ==== Escaping a property placeholder
 
 The property placeholder can be problematic if the double curly brackets are used by a third party library like for example a Mustache template, such as `+Hello {{name}}+`.
@@ -533,6 +543,7 @@ placeholder. Pass it in the message body or a header instead, for example with a
 `setHeader("query", () -> sql)`, and refer to it with `$\{body}` or `${header.query}`. Simple uses the value of the
 header as it is.
 
+[summary="One placeholder such as cool.start used several times in a route, in Java, XML and YAML",summary-hash=6eef98be]
 === Using property placeholders multiple times
 
 You can of course also use placeholders several times:
@@ -587,6 +598,7 @@ YAML::
 ----
 ====
 
+[summary="Placeholders in endpoint URIs of ProducerTemplate sendBody and ConsumerTemplate receiveBody",summary-hash=ac32cdb8]
 === Using property placeholders with consumer and producer templates
 
 You can also your property placeholders when using
@@ -604,6 +616,7 @@ This can also be done when using xref:consumertemplate.adoc[ConsumerTemplate], s
 Object body = template.receiveBody("{{cool.start}}");
 ----
 
+[summary="PropertiesComponent.resolveProperty returns an Optional; CamelContext.resolvePropertyPlaceholders interpolates placeholders in a String",summary-hash=4d66725f]
 == Resolving property placeholders from Java code
 
 If you need to resolve property placeholder(s) from some Java code, then Camel has two APIs for this:
@@ -647,6 +660,7 @@ Will be resolved to:
 Hi Camel user, Camel is awesome dont you think?
 ----
 
+[summary="Mounted Kubernetes Secrets and ConfigMaps as properties with camel.main.cloud-properties-location",summary-hash=e79fc40d]
 == Resolving property placeholders on cloud
 
 When you are running your Camel application on the cloud you may want to automatically scan any Configmap or Secret as it was an application properties. Given the following Secret:
@@ -669,8 +683,10 @@ At runtime, you will be able to read the configuration transparently as ```{{ my
 NOTE: the same configuration works with Configmap.
 
 
+[summary="Placeholders in XML DSL attributes and bridging with Spring XML placeholders",summary-hash=e3b0c442]
 == Using property placeholders in XML
 
+[summary="A placeholder in any XML attribute, also boolean or number, e.g. stopOnException of Multicast; the prop: namespace is not supported",summary-hash=be2b6cd9]
 === Using property placeholders for any kind of attribute
 
 Every attribute of the XML DSL is a string, so you can use a `+{{key}}+` placeholder in any attribute,
@@ -697,10 +713,12 @@ NOTE: The `prop:` placeholder namespace (`\http://camel.apache.org/schema/placeh
 attribute such as `prop:stopOnException="stop"` fails the XML schema validation. Use `+stopOnException="{{stop}}"+`
 instead.
 
+[summary="Link to the Spring XML page section on bridging Spring and Camel property placeholders",summary-hash=effbcd95]
 === Bridging Camel property placeholders with Spring XML files
 
 See xref:spring-xml-extensions.adoc#_bridging_spring_and_camel_property_placeholders[Spring XML].
 
+[summary="Link to Property Placeholder Functions: environment variables, system properties, Kubernetes and custom sources",summary-hash=b18e4946]
 == Property Placeholder Functions
 
 Camel supports built-in functions for looking up properties from environment variables, system properties,
@@ -708,6 +726,7 @@ Kubernetes, and custom sources.
 
 See xref:property-placeholder-functions.adoc[Property Placeholder Functions] for details.
 
+[summary="PropertiesSource and LoadablePropertiesSource, discovery via META-INF properties-source-factory or the registry; addPropertiesSource",summary-hash=8e09217e]
 == Using third party property sources
 
 The properties component allows to plugin 3rd party sources to load and lookup properties via the `PropertiesSource`

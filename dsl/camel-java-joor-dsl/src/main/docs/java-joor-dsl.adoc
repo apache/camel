@@ -17,6 +17,7 @@ This was invented for Camel K and later ported to Apache Camel.
 This means that Camel will load the `.java` source during startup and compile this to Java byte code as `.class`,
 which then are loaded via class loader and behaves as regular Java compiled routes.
 
+[summary="A MyRoute.java RouteBuilder with a timer route, compiled at runtime and run with camel run MyRoute.java",summary-hash=6267f0ad]
 == Example
 
 The following `MyRoute.java` source file:
@@ -50,6 +51,7 @@ camel run MyRoute.java
 ----
 
 
+[summary="Link to the DSL page of the user manual",summary-hash=2c16a878]
 == See Also
 
 See xref:manual:ROOT:dsl.adoc[DSL]

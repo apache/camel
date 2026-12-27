@@ -15,12 +15,14 @@ and back to XML. This is convenient when working with XML and using Groovy for d
 This data format is limited in functionality but intended to be easier to use.
 There are none or only a few options to configure.
 
+[summary="Table of the groovyXml data format options; there are few or no options to configure",summary-hash=6a8a9705]
 == Groovy XML Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Marshal to XML from groovy.util.Node, Jackson JsonNode, Camel JsonObject or Map; unmarshal XML to a groovy.util.Node",summary-hash=1d1cae65]
 == Supported Java types
 
 This data format supports marshalling from the following Java type to XML:
@@ -32,6 +34,7 @@ This data format supports marshalling from the following Java type to XML:
 
 And unmarshalling from XML to Groovy Node (`groovy.util.Node`) object.
 
+[summary="YAML route unmarshalling an XML body with groovyXml to a Groovy Node; marshal to convert back to XML",summary-hash=dd7d3355]
 == Examples
 
 For example to transform from XML to Groovy Node:
@@ -74,6 +77,7 @@ This will transform the XML into a Groovy Node object which can be manipulated u
 
 To convert back to XML you just use the opposite direction with _marshal_.
 
+[summary="Maven dependency on camel-groovy, which implements the groovyXml data format",summary-hash=485ddb9e]
 == Dependencies
 
 To use the data format in your camel routes, you need to add

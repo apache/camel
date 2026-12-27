@@ -8,6 +8,7 @@
 
 The Load Balancer Pattern allows you to delegate to one of a number of endpoints using a variety of different load balancing policies.
 
+[summary="Table of load balancer policies: custom, failover, round robin, random, sticky (correlation expression), topic (send to all) and weighted",summary-hash=e719c660]
 == Built-in load balancing policies
 
 Camel provides the following policies out-of-the-box:

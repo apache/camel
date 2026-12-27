@@ -17,12 +17,14 @@ This is convenient when working with JSon and using Groovy for data manipulation
 This data format is limited in functionality but intended to be easier to use.
 There are none or only a few options to configure.
 
+[summary="Table of the groovyJson data format options; there are few or no options to configure",summary-hash=6a8a9705]
 == Groovy XML Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Marshal to JSON from groovy.util.Node, Jackson JsonNode, Camel JsonObject, Map or List; unmarshal JSON to a Map or List",summary-hash=8bbb3211]
 == Supported Java types
 
 This data format supports marshalling from the following Java type to JSon:
@@ -35,6 +37,7 @@ This data format supports marshalling from the following Java type to JSon:
 
 And unmarshalling from JSon to (`java.util.Map`) / (`java.util.List`) object.
 
+[summary="YAML route unmarshalling a JSON body with groovyJson to a java.util.Map; marshal to convert back to JSON",summary-hash=19233f97]
 == Examples
 
 For example to transform from JSon to `java.util.Map`:
@@ -83,6 +86,7 @@ This will transform the JSon into a `java.util.Map` object which can be manipula
 
 To convert back to JSon you just use the opposite direction with _marshal_.
 
+[summary="Maven dependency on camel-groovy, which implements the groovyJson data format",summary-hash=485ddb9e]
 == Dependencies
 
 To use the data format in your camel routes, you need to add
