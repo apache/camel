@@ -52,29 +52,6 @@ public interface MllpComponentBuilderFactory {
      */
     interface MllpComponentBuilder extends ComponentBuilder<MllpComponent> {
     
-        
-        /**
-         * Whether the consumer generates the HL7 acknowledgement it sends back:
-         * AA when the exchange completes, AE when it fails, or the type set in
-         * the CamelMllpAcknowledgementType exchange property. An
-         * acknowledgement that the route sets in the CamelMllpAcknowledgement
-         * or CamelMllpAcknowledgementString exchange property is sent instead.
-         * The CamelMllpAutoAcknowledge exchange property overrides this option
-         * for one exchange.
-         * 
-         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * &#64;param autoAck the value to set
-         * &#64;return the dsl builder
-         */
-        default MllpComponentBuilder autoAck(boolean autoAck) {
-            doSetProperty("autoAck", autoAck);
-            return this;
-        }
-    
         /**
          * The charset of an HL7 message that has no MSH-18. The consumer
          * decodes, and the producer encodes, a message in the charset named in
@@ -113,25 +90,6 @@ public interface MllpComponentBuilderFactory {
     
         
         /**
-         * Whether the consumer sets the CamelMllp headers from the fields of
-         * the MSH segment of the received message, such as CamelMllpMessageType
-         * from MSH-9.
-         * 
-         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * &#64;param hl7Headers the value to set
-         * &#64;return the dsl builder
-         */
-        default MllpComponentBuilder hl7Headers(boolean hl7Headers) {
-            doSetProperty("hl7Headers", hl7Headers);
-            return this;
-        }
-    
-        
-        /**
          * Whether an MLLP frame must end with END_OF_BLOCK (0x1c) followed by
          * END_OF_DATA (a carriage return, 0x0d), as the MLLP standard
          * specifies. Some systems do not send the final END_OF_DATA byte:
@@ -149,27 +107,6 @@ public interface MllpComponentBuilderFactory {
          */
         default MllpComponentBuilder requireEndOfData(boolean requireEndOfData) {
             doSetProperty("requireEndOfData", requireEndOfData);
-            return this;
-        }
-    
-        
-        /**
-         * Whether the consumer sets the body to a String, decoded in the
-         * charset named in MSH-18 of the message, or in charsetName when the
-         * message has no MSH-18 or MSH-18 names a charset that is not
-         * supported. When disabled, the body is the byte array as received, and
-         * the CamelCharsetName exchange property holds that charset.
-         * 
-         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * &#64;param stringPayload the value to set
-         * &#64;return the dsl builder
-         */
-        default MllpComponentBuilder stringPayload(boolean stringPayload) {
-            doSetProperty("stringPayload", stringPayload);
             return this;
         }
     
@@ -212,6 +149,29 @@ public interface MllpComponentBuilderFactory {
          */
         default MllpComponentBuilder acceptTimeout(int acceptTimeout) {
             doSetProperty("acceptTimeout", acceptTimeout);
+            return this;
+        }
+    
+        
+        /**
+         * Whether the consumer generates the HL7 acknowledgement it sends back:
+         * AA when the exchange completes, AE when it fails, or the type set in
+         * the CamelMllpAcknowledgementType exchange property. An
+         * acknowledgement that the route sets in the CamelMllpAcknowledgement
+         * or CamelMllpAcknowledgementString exchange property is sent instead.
+         * The CamelMllpAutoAcknowledge exchange property overrides this option
+         * for one exchange.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * &#64;param autoAck the value to set
+         * &#64;return the dsl builder
+         */
+        default MllpComponentBuilder autoAck(boolean autoAck) {
+            doSetProperty("autoAck", autoAck);
             return this;
         }
     
@@ -297,6 +257,25 @@ public interface MllpComponentBuilderFactory {
     
         
         /**
+         * Whether the consumer sets the CamelMllp headers from the fields of
+         * the MSH segment of the received message, such as CamelMllpMessageType
+         * from MSH-9.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * &#64;param hl7Headers the value to set
+         * &#64;return the dsl builder
+         */
+        default MllpComponentBuilder hl7Headers(boolean hl7Headers) {
+            doSetProperty("hl7Headers", hl7Headers);
+            return this;
+        }
+    
+        
+        /**
          * Whether the consumer starts without waiting for its server socket to
          * be bound. When enabled, the consumer binds the port in a background
          * thread, retrying until bindTimeout, and the route starts even when
@@ -337,41 +316,22 @@ public interface MllpComponentBuilderFactory {
     
         
         /**
-         * Whether to enable the SO_REUSEADDR socket option, on the server
-         * socket of the consumer and on the socket of the producer.
+         * Whether the consumer sets the body to a String, decoded in the
+         * charset named in MSH-18 of the message, or in charsetName when the
+         * message has no MSH-18 or MSH-18 names a charset that is not
+         * supported. When disabled, the body is the byte array as received, and
+         * the CamelCharsetName exchange property holds that charset.
          * 
-         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
-         * Default: false
+         * Default: true
          * Group: consumer
          * 
-         * &#64;param reuseAddress the value to set
+         * &#64;param stringPayload the value to set
          * &#64;return the dsl builder
          */
-        default MllpComponentBuilder reuseAddress(java.lang.Boolean reuseAddress) {
-            doSetProperty("reuseAddress", reuseAddress);
-            return this;
-        }
-    
-        
-        /**
-         * The exchange pattern of the endpoint. The consumer always creates
-         * InOut exchanges: with autoAck disabled, InOnly sends no
-         * acknowledgement when the route sets none, while InOut reports a
-         * missing acknowledgement as an error. With InOnly, the producer sends
-         * the message without waiting for an acknowledgement.
-         * 
-         * The option is a:
-         * &lt;code&gt;org.apache.camel.ExchangePattern&lt;/code&gt; type.
-         * 
-         * Default: InOut
-         * Group: consumer (advanced)
-         * 
-         * &#64;param exchangePattern the value to set
-         * &#64;return the dsl builder
-         */
-        default MllpComponentBuilder exchangePattern(org.apache.camel.ExchangePattern exchangePattern) {
-            doSetProperty("exchangePattern", exchangePattern);
+        default MllpComponentBuilder stringPayload(boolean stringPayload) {
+            doSetProperty("stringPayload", stringPayload);
             return this;
         }
     
@@ -416,24 +376,6 @@ public interface MllpComponentBuilderFactory {
     
         
         /**
-         * Whether to enable the SO_KEEPALIVE socket option on the TCP
-         * connections of the producer and of the consumer.
-         * 
-         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
-         * 
-         * Default: true
-         * Group: producer
-         * 
-         * &#64;param keepAlive the value to set
-         * &#64;return the dsl builder
-         */
-        default MllpComponentBuilder keepAlive(java.lang.Boolean keepAlive) {
-            doSetProperty("keepAlive", keepAlive);
-            return this;
-        }
-    
-        
-        /**
          * Whether the producer should be started lazy (on the first message).
          * By starting lazy you can use this to allow CamelContext and routes to
          * startup in situations where a producer may otherwise fail during
@@ -454,25 +396,6 @@ public interface MllpComponentBuilderFactory {
          */
         default MllpComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
-            return this;
-        }
-    
-        
-        /**
-         * Whether to enable the TCP_NODELAY socket option (which disables
-         * Nagle's algorithm) on the TCP connections of the producer and of the
-         * consumer.
-         * 
-         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
-         * 
-         * Default: true
-         * Group: producer
-         * 
-         * &#64;param tcpNoDelay the value to set
-         * &#64;return the dsl builder
-         */
-        default MllpComponentBuilder tcpNoDelay(java.lang.Boolean tcpNoDelay) {
-            doSetProperty("tcpNoDelay", tcpNoDelay);
             return this;
         }
     
@@ -514,6 +437,46 @@ public interface MllpComponentBuilderFactory {
          */
         default MllpComponentBuilder defaultCharset(java.lang.String defaultCharset) {
             doSetProperty("defaultCharset", defaultCharset);
+            return this;
+        }
+    
+        
+        /**
+         * The exchange pattern of the endpoint. The consumer always creates
+         * InOut exchanges: with autoAck disabled, InOnly sends no
+         * acknowledgement when the route sets none, while InOut reports a
+         * missing acknowledgement as an error. With InOnly, the producer sends
+         * the message without waiting for an acknowledgement.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.ExchangePattern&lt;/code&gt; type.
+         * 
+         * Default: InOut
+         * Group: advanced
+         * 
+         * &#64;param exchangePattern the value to set
+         * &#64;return the dsl builder
+         */
+        default MllpComponentBuilder exchangePattern(org.apache.camel.ExchangePattern exchangePattern) {
+            doSetProperty("exchangePattern", exchangePattern);
+            return this;
+        }
+    
+        
+        /**
+         * Whether to enable the SO_KEEPALIVE socket option on the TCP
+         * connections of the producer and of the consumer.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * &#64;param keepAlive the value to set
+         * &#64;return the dsl builder
+         */
+        default MllpComponentBuilder keepAlive(java.lang.Boolean keepAlive) {
+            doSetProperty("keepAlive", keepAlive);
             return this;
         }
     
@@ -653,6 +616,24 @@ public interface MllpComponentBuilderFactory {
     
         
         /**
+         * Whether to enable the SO_REUSEADDR socket option, on the server
+         * socket of the consumer and on the socket of the producer.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * &#64;param reuseAddress the value to set
+         * &#64;return the dsl builder
+         */
+        default MllpComponentBuilder reuseAddress(java.lang.Boolean reuseAddress) {
+            doSetProperty("reuseAddress", reuseAddress);
+            return this;
+        }
+    
+        
+        /**
          * The SO_SNDBUF socket option, in bytes: the size of the send buffer of
          * the operating system for the TCP connections of the producer and of
          * the consumer. The operating system takes it as a hint. A value of 0
@@ -668,6 +649,25 @@ public interface MllpComponentBuilderFactory {
          */
         default MllpComponentBuilder sendBufferSize(java.lang.Integer sendBufferSize) {
             doSetProperty("sendBufferSize", sendBufferSize);
+            return this;
+        }
+    
+        
+        /**
+         * Whether to enable the TCP_NODELAY socket option (which disables
+         * Nagle's algorithm) on the TCP connections of the producer and of the
+         * consumer.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * &#64;param tcpNoDelay the value to set
+         * &#64;return the dsl builder
+         */
+        default MllpComponentBuilder tcpNoDelay(java.lang.Boolean tcpNoDelay) {
+            doSetProperty("tcpNoDelay", tcpNoDelay);
             return this;
         }
     
@@ -769,29 +769,27 @@ public interface MllpComponentBuilderFactory {
                 String name,
                 Object value) {
             switch (name) {
-            case "autoAck": getOrCreateConfiguration((MllpComponent) component).setAutoAck((boolean) value); return true;
             case "charsetName": getOrCreateConfiguration((MllpComponent) component).setCharsetName((java.lang.String) value); return true;
             case "configuration": ((MllpComponent) component).setConfiguration((org.apache.camel.component.mllp.MllpConfiguration) value); return true;
-            case "hl7Headers": getOrCreateConfiguration((MllpComponent) component).setHl7Headers((boolean) value); return true;
             case "requireEndOfData": getOrCreateConfiguration((MllpComponent) component).setRequireEndOfData((boolean) value); return true;
-            case "stringPayload": getOrCreateConfiguration((MllpComponent) component).setStringPayload((boolean) value); return true;
             case "validatePayload": getOrCreateConfiguration((MllpComponent) component).setValidatePayload((boolean) value); return true;
             case "acceptTimeout": getOrCreateConfiguration((MllpComponent) component).setAcceptTimeout((int) value); return true;
+            case "autoAck": getOrCreateConfiguration((MllpComponent) component).setAutoAck((boolean) value); return true;
             case "backlog": getOrCreateConfiguration((MllpComponent) component).setBacklog((java.lang.Integer) value); return true;
             case "bindRetryInterval": getOrCreateConfiguration((MllpComponent) component).setBindRetryInterval((int) value); return true;
             case "bindTimeout": getOrCreateConfiguration((MllpComponent) component).setBindTimeout((int) value); return true;
             case "bridgeErrorHandler": getOrCreateConfiguration((MllpComponent) component).setBridgeErrorHandler((boolean) value); return true;
+            case "hl7Headers": getOrCreateConfiguration((MllpComponent) component).setHl7Headers((boolean) value); return true;
             case "lenientBind": getOrCreateConfiguration((MllpComponent) component).setLenientBind((boolean) value); return true;
             case "maxConcurrentConsumers": getOrCreateConfiguration((MllpComponent) component).setMaxConcurrentConsumers((int) value); return true;
-            case "reuseAddress": getOrCreateConfiguration((MllpComponent) component).setReuseAddress((java.lang.Boolean) value); return true;
-            case "exchangePattern": getOrCreateConfiguration((MllpComponent) component).setExchangePattern((org.apache.camel.ExchangePattern) value); return true;
+            case "stringPayload": getOrCreateConfiguration((MllpComponent) component).setStringPayload((boolean) value); return true;
             case "connectTimeout": getOrCreateConfiguration((MllpComponent) component).setConnectTimeout((int) value); return true;
             case "idleTimeoutStrategy": getOrCreateConfiguration((MllpComponent) component).setIdleTimeoutStrategy((org.apache.camel.component.mllp.MllpIdleTimeoutStrategy) value); return true;
-            case "keepAlive": getOrCreateConfiguration((MllpComponent) component).setKeepAlive((java.lang.Boolean) value); return true;
             case "lazyStartProducer": ((MllpComponent) component).setLazyStartProducer((boolean) value); return true;
-            case "tcpNoDelay": getOrCreateConfiguration((MllpComponent) component).setTcpNoDelay((java.lang.Boolean) value); return true;
             case "autowiredEnabled": ((MllpComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "defaultCharset": ((MllpComponent) component).setDefaultCharset((java.lang.String) value); return true;
+            case "exchangePattern": getOrCreateConfiguration((MllpComponent) component).setExchangePattern((org.apache.camel.ExchangePattern) value); return true;
+            case "keepAlive": getOrCreateConfiguration((MllpComponent) component).setKeepAlive((java.lang.Boolean) value); return true;
             case "logPhi": ((MllpComponent) component).setLogPhi((java.lang.Boolean) value); return true;
             case "logPhiMaxBytes": ((MllpComponent) component).setLogPhiMaxBytes((java.lang.Integer) value); return true;
             case "maxBufferSize": getOrCreateConfiguration((MllpComponent) component).setMaxBufferSize((int) value); return true;
@@ -799,7 +797,9 @@ public interface MllpComponentBuilderFactory {
             case "readTimeout": getOrCreateConfiguration((MllpComponent) component).setReadTimeout((int) value); return true;
             case "receiveBufferSize": getOrCreateConfiguration((MllpComponent) component).setReceiveBufferSize((java.lang.Integer) value); return true;
             case "receiveTimeout": getOrCreateConfiguration((MllpComponent) component).setReceiveTimeout((int) value); return true;
+            case "reuseAddress": getOrCreateConfiguration((MllpComponent) component).setReuseAddress((java.lang.Boolean) value); return true;
             case "sendBufferSize": getOrCreateConfiguration((MllpComponent) component).setSendBufferSize((java.lang.Integer) value); return true;
+            case "tcpNoDelay": getOrCreateConfiguration((MllpComponent) component).setTcpNoDelay((java.lang.Boolean) value); return true;
             case "hostnameVerification": getOrCreateConfiguration((MllpComponent) component).setHostnameVerification((boolean) value); return true;
             case "sslContextParameters": getOrCreateConfiguration((MllpComponent) component).setSslContextParameters((org.apache.camel.support.jsse.SSLContextParameters) value); return true;
             case "useGlobalSslContextParameters": ((MllpComponent) component).setUseGlobalSslContextParameters((boolean) value); return true;
