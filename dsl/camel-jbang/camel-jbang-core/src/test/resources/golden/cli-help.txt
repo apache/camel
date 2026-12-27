@@ -1696,7 +1696,9 @@ Options:
                             applicable when NOT using an existing running Camel)
       --endpoint, --uri=<endpoint>
                             Endpoint where to send the message (can be uri,
-                            pattern, or refer to a route id)
+                            pattern, or refer to a route id). A route of the
+                            Rest DSL is called with an HTTP request to the HTTP
+                            server of the integration
       --poll                Poll instead of sending a message. This can be used
                             to receive latest message from a Kafka topic or JMS
                             queue.
