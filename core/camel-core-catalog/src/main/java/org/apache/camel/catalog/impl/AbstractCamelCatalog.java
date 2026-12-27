@@ -221,14 +221,15 @@ public abstract class AbstractCamelCatalog {
         ComponentModel model = componentModel(scheme);
         boolean lenient = Boolean.parseBoolean(properties.getOrDefault("lenient", "false"))
                 || model != null && model.isLenientProperties();
-        return validateProperties(scheme, model, properties, lenient, false, false);
+        return validateProperties(scheme, scheme, model, properties, lenient, false, false);
     }
 
     private EndpointValidationResult validateProperties(
-            String scheme, ComponentModel model, Map<String, String> properties,
+            String uri, String scheme, ComponentModel model, Map<String, String> properties,
             boolean lenient, boolean consumerOnly,
             boolean producerOnly) {
-        EndpointValidationResult result = new EndpointValidationResult(scheme);
+        // the result names the endpoint uri (or only the scheme when validating a map of properties)
+        EndpointValidationResult result = new EndpointValidationResult(uri);
 
         if (model == null) {
             result.addUnknownComponent(scheme);
@@ -495,7 +496,7 @@ public abstract class AbstractCamelCatalog {
                 // only enable lenient properties if we should not ignore
                 lenient = !ignoreLenientProperties && model.isLenientProperties();
             }
-            return validateProperties(scheme, model, properties, lenient, consumerOnly, producerOnly);
+            return validateProperties(uri, scheme, model, properties, lenient, consumerOnly, producerOnly);
         } catch (URISyntaxException e) {
             EndpointValidationResult result = new EndpointValidationResult(uri);
             result.addSyntaxError(e.getMessage());

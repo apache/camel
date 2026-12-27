@@ -989,6 +989,16 @@ public class CamelCatalogTest {
     }
 
     @Test
+    public void validateEndpointPropertiesResultNamesTheUri() {
+        String uri = "log:mylog?level=WARN&foo=bar";
+        EndpointValidationResult result = catalog.validateEndpointProperties(uri);
+        assertFalse(result.isSuccess());
+        // the result names the endpoint, not only its scheme
+        assertEquals(uri, result.getUri());
+        assertTrue(result.summaryErrorMessage(false).contains("\t" + uri + "\n"));
+    }
+
+    @Test
     public void validateProperties() {
         // valid
         EndpointValidationResult result = catalog.validateEndpointProperties("log:mylog");
