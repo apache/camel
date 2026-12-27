@@ -36,6 +36,7 @@ This proposal adds a build step that turns the guides into JSON, one entry per c
   "title": "camel-ftp - sftp uses remote file and directory names as given",
   "components": ["camel-ftp"],
   "kind": "change",
+  "impact": "behavior",
   "breaking": false,
   "summary": "The sftp component now uses a remote file or directory name exactly as given, also when it contains * or ?.",
   "text": "...the entry, as Markdown...",
@@ -216,10 +217,16 @@ is about 2 MB too, and about 600 KB as stored (compressed) in the JAR.
   and the new name in the text. There is no `addition`: the upgrade guides are for migration only, not for new
   features (the upgrade guide rule of `CLAUDE.md`), so an entry about a new feature is a `change` too.
 
+| `impact`
+| string, optional
+| What happens to an application that upgrades and changes nothing, from the impact marker of the entry (see
+  <<Impact>>): `breaking`, `behavior` (behavior change), `deprecation` or `info` (good to know). Missing when the entry
+  has no marker (the guides before 4.24).
+
 | `breaking`
 | boolean
-| `true` when the heading or its group says it is a breaking change (`(Breaking change)`, `- potential breaking change`,
-  `=== Breaking Changes`).
+| `true` when `impact` is `breaking`, or when the heading or its group says it is a breaking change (`(Breaking change)`,
+  `- potential breaking change`, `=== Breaking Changes`).
 
 | `rules`
 | array of objects, optional
@@ -232,7 +239,7 @@ is about 2 MB too, and about 600 KB as stored (compressed) in the JAR.
 
 | `summary`
 | string
-| The first sentence of the entry, as plain text: for a list, a table or a one-line view.
+| The first sentence of the entry after the impact marker, as plain text: for a list, a table or a one-line view.
 
 | `text`
 | string
@@ -275,6 +282,10 @@ Components::
 * An entry of a group with no component in its own heading gets the components of the group heading:
   `==== Split EIP - ...` under `=== camel-core - Enterprise Integration Patterns (EIPs)` is about `camel-core`.
 
+Impact::
+* The first paragraph under the heading, when it is an impact marker (see <<Impact>>), gives `impact`. It is not part
+  of `text` or `summary`.
+
 Kind::
 * `removal` for a heading or group with `(Removal)`, `Removed`, or the list of removed components.
 * `deprecation` for a heading or group with `(Deprecation)`, `(deprecated)`, `Deprecated` or ending in `deprecated`.
@@ -302,6 +313,43 @@ not part of `text`: they are in `change`, `rules` and `mechanical`.
 
 Markdown reads well in a terminal, in an IDE tooltip and in a prompt for an AI, and most tools can render it. The
 alternative, the raw AsciiDoc, is in <<Open questions>>.
+
+=== Impact
+
+An entry of the guides of Camel 4.24 and later starts with its impact, as the first paragraph under the heading, an
+AsciiDoc text span with a role:
+
+[source,asciidoc]
+----
+=== camel-ftp - sftp uses remote file and directory names as given
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The sftp component now uses a remote file or directory name exactly as given, ...
+----
+
+[cols="2,1,4",options="header"]
+|===
+| Marker | `impact` | What happens to an application that upgrades and changes nothing
+
+| `[.upgrade-impact-breaking]#Breaking#` | `breaking` | It fails to compile, to start or at runtime, or gives a wrong
+result, unless the user changes code or configuration.
+| `[.upgrade-impact-behavior]#Behavior change#` | `behavior` | It works, but behaves differently.
+| `[.upgrade-impact-deprecation]#Deprecation#` | `deprecation` | Something is deprecated and works as before.
+| `[.upgrade-impact-info]#Good to know#` | `info` | No action, and no difference for an application that works as
+documented.
+|===
+
+A group (a `===` heading with `====` headings under it) that has text of its own before the first `====` heading
+has the marker under the `===` heading, and its `====` headings take it, as they are parts of one change (`=== Bouncy
+Castle 1.87`). A group with no text of its own (`=== Breaking Changes` of the 4.23 guide) has a marker under each
+`====` heading. A `====` heading with a marker of its own keeps it.
+
+An entry with several changes takes the highest. The marker is text, not part of the heading, so the anchors of the
+headings do not change, and a reader of the page, of a Markdown copy or of `text` sees the word. The role lets the
+website show it as a badge. The meanings are on the page `camel-4x-upgrade-guide.adoc` for readers.
+
+`breaking` is kept, for the guides before 4.24 that have no marker, and as the field tools read today.
 
 === Migration rules
 
@@ -501,6 +549,9 @@ the parser, so the website and the JSON say the same. The goal checks:
 * A heading that starts with a component and goes on with no ` - ` before the summary (`=== camel-stomp removal`).
 * An entry of a patch section that matches no minor entry (87 today), or several (27 today), see <<Backports>>.
 * An `upgrade-guide-change` comment that names no entry.
+* In a guide of 4.24 or later: an entry with no impact marker (of its own, or of its group, see <<Impact>>), or with
+  an unknown one, and an entry whose heading or group says it is a breaking change while its marker is not
+  `Breaking`.
 * Two entries with the same title in one section (5 today), which share an anchor on the website only by luck of
   order.
 * A migration rule of an unknown type, with a missing or an unknown key, or with a name the catalog does not know: a
@@ -552,6 +603,7 @@ What most entries do already, written down:
   component, so it matches one entry.
 * Mark a deprecation or a removal in the heading: `(Deprecation)`, `(Removal)`, or group the entries under a
   `Deprecated` or `Removed` heading.
+* Start the entry with its impact marker (see <<Impact>>).
 * For a mechanical change, add the `upgrade-guide-rule` comments under the heading, and `upgrade-guide-mechanical`
   when the rules are all there is to do. An AI can draft them from the change. The reviewer of the pull request checks
   them, as they check the prose.
