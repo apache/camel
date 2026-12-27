@@ -562,8 +562,8 @@ public class KubernetesExporter {
 
     private static Traits traitsSpec(KubernetesExportRequest request, String[] applicationProfileProperties) {
         var annotationsTraits = TraitHelper.extractTraitsFromAnnotations(request.annotations);
-        var allTraits = TraitHelper.mergeTraits(request.traits, annotationsTraits, applicationProfileProperties,
-                request.applicationProperties);
+        // not the application properties of --property: a property such as container.name=foo is no trait (CAMEL-28928)
+        var allTraits = TraitHelper.mergeTraits(request.traits, annotationsTraits, applicationProfileProperties);
 
         if (allTraits.length > 0) {
             return TraitHelper.parseTraits(allTraits);

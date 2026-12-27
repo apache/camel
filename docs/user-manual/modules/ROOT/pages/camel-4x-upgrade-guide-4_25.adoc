@@ -6357,6 +6357,15 @@ instead of being ignored. So does any trait or trait option that `camel kubernet
 in a `trait.camel.apache.org/` annotation and in a `camel.jbang.trait.` property of `application.properties`. Remove
 the option: it had no effect.
 
+=== Camel CLI - camel kubernetes no longer reads the --property application properties as traits
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel kubernetes run` and `camel kubernetes export` no longer read the application properties of `--property` as
+traits. Before, a property whose name starts with a trait name changed the manifests: `--property container.name=foo`
+renamed the container, for example. Such properties are now only application properties. Set a trait with `--trait`, a
+`trait.camel.apache.org/` annotation, or a `camel.jbang.trait.` property in `application.properties`.
+
 === Camel CLI - camel mcp runs the MCP server without JBang
 
 [.upgrade-impact-behavior]#Behavior change#
