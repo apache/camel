@@ -15,10 +15,14 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === Camel Spring Boot
 
+[.upgrade-impact-breaking]#Breaking#
+
 Remove the deprecated `camel.springboot.xxx` configuration syntax. Use `camel.main.xxx` syntax
 which is standard across all runtimes.
 
 === template components
+
+[.upgrade-impact-breaking]#Breaking#
 
 The following components has corrected `contentCache` option to be default true. For most this was already the case,
 but the documentation was mistakenly defined as `false`. We also added `contentCache` on component level,
@@ -44,6 +48,8 @@ Also, most of the components above supports using a header to provide a custom t
 
 === camel-core
 
+[.upgrade-impact-breaking]#Breaking#
+
 Added a 2nd `lookup` method to `org.apache.camel.spi.TypeConverterRegistry` and changed the `addConverter` to no longer have
 an empty default noop implementation in the interface.
 
@@ -68,10 +74,14 @@ is similar to `BackOffTimer`.
 
 === camel-yaml-dsl
 
+[.upgrade-impact-breaking]#Breaking#
+
 The deprecated kebab-case has been removed.
 For example `set-body` and `set-header` should be `setBody` / `setHeader` etc.
 
 === camel-file / camel-ftp / camel-smb / camel-azure-files
+
+[.upgrade-impact-breaking]#Breaking#
 
 When using `poll` or `pollEnrich` with the file based components, then the `eagerMaxMessagesPerPoll` option
 has changed default from `false` to `true`. Only use-cases where you need to sort the files first,
@@ -87,17 +97,25 @@ and you would have to restart the route to attempt again.
 
 === camel-fury
 
+[.upgrade-impact-breaking]#Breaking#
+
 Camel Fury dataformat has been renamed camel-fory, this is valid for all the component elements: scheme, DSL and documentation.
 
 === camel-http
+
+[.upgrade-impact-breaking]#Breaking#
 
 Renamed class `org.apache.camel.component.http.BasicAuthenticationHttpClientConfigurer` to `org.apache.camel.component.http.DefaultAuthenticationHttpClientConfigurer`.
 
 === camel-language
 
+[.upgrade-impact-breaking]#Breaking#
+
 If using a header to provide a custom script, then this must now be turned on via `allowTemplateFromHeader=true` on the endpoint or component.
 
 === camel-salesforce
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `initialReplyIdTimeout` is now deprecated and it will be removed in a future release. Pub/sub replay ids are no longer checked at
 startup: when the client subscribes, if the replay id is invalid, an error is raised. To handle the error you can use a specific
