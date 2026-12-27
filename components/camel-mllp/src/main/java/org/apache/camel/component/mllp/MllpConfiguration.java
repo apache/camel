@@ -121,7 +121,7 @@ public class MllpConfiguration implements Cloneable {
                             + " TCP connections of the producer and of the consumer.")
     Boolean tcpNoDelay = true;
 
-    @UriParam(label = "advanced,consumer", defaultValue = "false",
+    @UriParam(label = "advanced", defaultValue = "false",
               description = "Whether to enable the SO_REUSEADDR socket option, on the server socket of the consumer and"
                             + " on the socket of the producer.")
     Boolean reuseAddress = false;
@@ -139,7 +139,7 @@ public class MllpConfiguration implements Cloneable {
     Integer sendBufferSize = 8192;
 
     @UriParam(label = "consumer", defaultValue = "true",
-              label = "consumer", description = "Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange"
+              description = "Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange"
                             + " completes, AE when it fails, or the type set in the CamelMllpAcknowledgementType exchange"
                             + " property. An acknowledgement that the route sets in the CamelMllpAcknowledgement or"
                             + " CamelMllpAcknowledgementString exchange property is sent instead. The"
