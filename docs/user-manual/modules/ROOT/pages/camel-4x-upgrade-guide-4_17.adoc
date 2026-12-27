@@ -15,18 +15,26 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === Component deprecation
 
+[.upgrade-impact-deprecation]#Deprecation#
+
 The `camel-stomp` component is deprecated.
 
 === Maven Archetypes
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The `camel-archetype-spring` maven archetype is deprecated. This archetype is generating classic old-fashioned Spring XML `<beans>`
 projects. Use Spring Boot instead.
 
 === TestContainers updated to 2.0.2
 
+[.upgrade-impact-breaking]#Breaking#
+
 TestContainers (TC) is updated to 2.0.2, see the https://github.com/testcontainers/testcontainers-java/releases[TC release notes since 2.0.0] and CAMEL-22720, noteworthy are: Removed JUnit 4 support, All modules are now prefixed with testcontainers-. For example, org.testcontainers:mysql is now org.testcontainers:testcontainers-mysql. Update docker image version to 25.0.5. Set default docker API version to 1.44.
 
 === camel-cluster
+
+[.upgrade-impact-info]#Good to know#
 
 The cluster locking components has been made more tooling friendly for configuration by exposing all their options as metadata.
 
@@ -39,6 +47,8 @@ The cluster locking components has been made more tooling friendly for configura
 - camel-zookeeper
 
 === camel-core
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `transform` EIP has moved the data-type function to a new specialized `transformDataType` EIP that
 works across all DSLs (Java, XML and YAML).
@@ -82,13 +92,19 @@ to initialize headers must now add the following method:
 
 === camel-debezium
 
+[.upgrade-impact-info]#Good to know#
+
 The `camel-debezium` component has upgraded from Debezium 3.3.2 to 3.4.0.
 
 === camel-docling
 
+[.upgrade-impact-behavior]#Behavior change#
+
 There is a regression related to `EXTRACT_METADATA` operation. Only filename, filesize and filepath are still extracted.
 
 === camel-ftp
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Add producer health check to `camel-ftp`. Notice that producer health checks are default globally off.
 
@@ -96,6 +112,8 @@ If you have enabled producer health checks globally, then you can turn off this 
 to not use the newly introduced checks in `camel-ftp` to have same behavior as previously.
 
 === camel-infinispan
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `camel-infinispan` has been upgraded to https://infinispan.org/blog/2025/11/10/infinispan-16-0[Infinispan 16].
 Virtual threads are enabled by default for embedded mode with `camel-infinispan-embedded`.
@@ -107,12 +125,16 @@ Disabling virtual threads by setting system property `org.infinispan.threads.vir
 
 ==== clientSecret now optional for refresh token authentication
 
+[.upgrade-impact-info]#Good to know#
+
 The `clientSecret` parameter is now optional when using refresh token authentication (`authenticationType=REFRESH_TOKEN`).
 This enables use of Salesforce connected apps that don't require a client secret, such as the Salesforce CLI's built-in `PlatformCLI` connected app.
 
 If you were previously providing a `clientSecret` with refresh token authentication, no changes are required - it will continue to work.
 
 ==== Integration test infrastructure changes
+
+[.upgrade-impact-info]#Good to know#
 
 The integration test setup has been modernized to use Salesforce CLI instead of the deprecated Ant-based deployment.
 If you are a developer running or contributing to the Salesforce component integration tests:
@@ -126,14 +148,20 @@ See `components/camel-salesforce/it/resources/README.md` for detailed setup inst
 
 === camel-tika
 
+[.upgrade-impact-breaking]#Breaking#
+
 Upgraded to Tika v3, and removed `textMain` from `tikaParseOutputFormat` option.
 
 === camel-undertow
+
+[.upgrade-impact-behavior]#Behavior change#
 
 This component will not skip headers that has invalid characters in key names (UT10052), implemented
 in the `UndertowHeaderFilterStrategy` class.
 
 === camel-jbang
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-kamelets-catalog` JAR is now downloaded on-demand.
 The version of the Kamelets is now specified via `--kamelets-version` option (or via maven dependencies).

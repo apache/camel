@@ -616,7 +616,7 @@ wildcard, such as `+/admin/*+`, match the same requests as before.
 
 === camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These
 consumers now all check it the same way: each entry is trimmed, and the method of a request must equal one of the
@@ -1197,7 +1197,7 @@ documented. Before, it was only set on the incoming HTTP exchange.
 
 === camel-ai-tool - required arguments with reserved names reject the call
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 Required tool arguments whose names start with `camel` or `org.apache.camel.` (case-insensitive)
 now reject the invocation before the tool route runs. Previously, these arguments could pass the
@@ -1442,7 +1442,7 @@ instead of failing with a `NullPointerException`.
 
 === camel-file - idempotent consumer with an idempotent read lock
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-info]#Good to know#
 
 With `idempotent=true` (or `noop=true`) and `readLock=idempotent`, `idempotent-changed` or `idempotent-rename`, the
 file consumer no longer adds the key to the idempotent repository eagerly, and `idempotentEager` does not apply: the
@@ -2469,7 +2469,7 @@ the producer.
 
 === camel-chunk - message data printed with a direct tag is rendered literally
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 Previously the `chunk` component bound the message body, headers and variables into the Chunk engine so that
 Chunk re-parsed those values as template source: a value that itself contained Chunk tags (such as a body of

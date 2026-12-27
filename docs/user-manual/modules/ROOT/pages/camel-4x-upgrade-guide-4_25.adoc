@@ -3325,7 +3325,7 @@ plain `?` placeholders, unless it also overrides `createPopulateIterator`.
 
 === camel-jdbc, camel-spring-jdbc - with outputClass, the column values are set on the bean as given
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC
 driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the
@@ -5275,7 +5275,7 @@ or `responseModels` option, or set the header to the `Class` itself in route cod
 
 === camel-servicenow - each identifier value is sent as one path segment
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 The producer now sends each value that it puts into the path of a request as exactly one path segment: the table
 name (`CamelServiceNowTable` header or `table` option), the record id (`CamelServiceNowSysId` header), the user id
@@ -5604,7 +5604,7 @@ default delay of 1000 milliseconds.
 
 === camel-spring-redis - RENAME and RENAMENX keep the TTL of the key on a Redis Cluster
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 Camel uses Spring Data Redis 4.2.1 (Spring Boot 4.2.1). On a Redis Cluster, when the old and the new key are in different
 hash slots, the `RENAME` and `RENAMENX` commands copy the value to the new key and delete the old key. The new key now
