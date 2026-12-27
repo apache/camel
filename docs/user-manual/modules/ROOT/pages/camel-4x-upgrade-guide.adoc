@@ -81,7 +81,7 @@ you, or a fix of something that failed before.
 |===
 
 An entry with several changes has the highest impact of them. When an entry has sub-sections, the impact under its
-heading covers them all. The guides of Camel 4.10 and later have the impact on every entry.
+heading covers them all. Every 4.x upgrade guide has the impact on every entry.
 
 == LTS and non-LTS releases
 
