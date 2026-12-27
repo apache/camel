@@ -493,7 +493,10 @@ passed as the file name, is answered with the argument the source goes in.
   `application.properties` key (`configKey`), an option of both the endpoint and the component is listed once
   (`scope` is `endpoint,component`), and the multi-value options that take any parameter with a prefix
   (`mail.*` of smtp) are listed in `prefixOptions`. A filter that matches no option says so, with the closest
-  option names. The answer lists the `sections` of the component page, those that contain the filter first, and
+  option names. The answer lists the `sections` of the component page, those that match the filter first, each with
+  the section it is part of (`parent`), its `size` in characters and what it holds (`summary`, from the summary line
+  of the page, else the first sentence of the section); a long page lists the others by title in `moreSections`, and
+  when the options leave no room the summaries are cut first (`includeOptions=false` returns them).
   `docPage=<section title>` returns one. A full key (`camel.server.port`, `camel.jbang.dependencies`) answers
   its group of `application.properties` keys, the key first. A component, data format or language that
   declares its body types has them in `bodyTypes`, a line per side: what a `from:` gives the route
