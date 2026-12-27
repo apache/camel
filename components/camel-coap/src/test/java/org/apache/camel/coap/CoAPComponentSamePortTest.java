@@ -16,6 +16,7 @@
  */
 package org.apache.camel.coap;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.eclipse.californium.core.CoapServer;
@@ -41,13 +42,28 @@ class CoAPComponentSamePortTest extends CamelTestSupport {
     @RegisterExtension
     static CoAPTestPorts.Port SHARED_COMPONENT_PORT = CoAPTestPorts.findUdpPort();
 
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        // register one component instance under both schemes so they share the servers map
+        CoAPComponent shared = new CoAPComponent();
+        context.addComponent("coap", shared);
+        context.addComponent("coap+tcp", shared);
+        return context;
+    }
+
     @Test
     void testCoapAndCoapTcpRoutesAreReachableOnSamePort() {
         CoAPComponent coapComponent = context.getComponent("coap", CoAPComponent.class);
         CoAPComponent tcpComponent = context.getComponent("coap+tcp", CoAPComponent.class);
+        assertSame(coapComponent, tcpComponent);
 
-        assertNotNull(coapComponent.servers.get(new CoAPComponent.ServerKey(PORT.getPort(), "coap")));
-        assertNotNull(tcpComponent.servers.get(new CoAPComponent.ServerKey(PORT.getPort(), "coap+tcp")));
+        CoapServer udpServer = coapComponent.servers.get(new CoAPComponent.ServerKey(PORT.getPort(), "coap"));
+        CoapServer tcpServer = coapComponent.servers.get(new CoAPComponent.ServerKey(PORT.getPort(), "coap+tcp"));
+
+        assertNotNull(udpServer);
+        assertNotNull(tcpServer);
+        assertNotSame(udpServer, tcpServer);
 
         String udpReply = template.requestBody("coap://localhost:" + PORT.getPort() + "/udp", null, String.class);
         String tcpReply = template.requestBody("coap+tcp://localhost:" + PORT.getPort() + "/tcp", null, String.class);
@@ -92,18 +108,19 @@ class CoAPComponentSamePortTest extends CamelTestSupport {
 
         IllegalStateException udpError = assertThrows(IllegalStateException.class,
                 () -> coapComponent.getServer(PORT.getPort(), coapsEndpoint));
-        assertTrue(udpError.getMessage().contains("coaps"), udpError.getMessage());
-        assertTrue(udpError.getMessage().contains("coap"), udpError.getMessage());
-        assertTrue(udpError.getMessage().contains(String.valueOf(PORT.getPort())), udpError.getMessage());
+        assertTrue(udpError.getMessage().contains("Cannot create a coaps server on port " + PORT.getPort()),
+                udpError.getMessage());
+        assertTrue(udpError.getMessage().contains("a coap server is already registered on that port"),
+                udpError.getMessage());
 
         IllegalStateException tcpError = assertThrows(IllegalStateException.class,
                 () -> tcpComponent.getServer(PORT.getPort(), coapsTcpEndpoint));
-        assertTrue(tcpError.getMessage().contains("coaps+tcp"), tcpError.getMessage());
-        assertTrue(tcpError.getMessage().contains("coap+tcp"), tcpError.getMessage());
-        assertTrue(tcpError.getMessage().contains(String.valueOf(PORT.getPort())), tcpError.getMessage());
+        assertTrue(tcpError.getMessage().contains("Cannot create a coaps+tcp server on port " + PORT.getPort()),
+                tcpError.getMessage());
+        assertTrue(tcpError.getMessage().contains("a coap+tcp server is already registered on that port"),
+                tcpError.getMessage());
 
-        assertEquals(1, coapComponent.servers.size());
-        assertEquals(1, tcpComponent.servers.size());
+        assertEquals(2, coapComponent.servers.size());
     }
 
     @Override

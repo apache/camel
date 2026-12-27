@@ -2146,7 +2146,7 @@ The `configurationFile` of the component no longer replaces the JVM-wide standar
 
 === camel-coap - servers are keyed by port and scheme
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 `CoAPComponent` now keys its servers by port and scheme instead of by port alone. When endpoints with different schemes
 share a `CoAPComponent` instance (by default `DefaultCamelContext` creates a separate component per scheme), a `coap`
