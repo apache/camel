@@ -103,6 +103,42 @@ public class MllpTcpServerConsumerSendAcknowledgementTest {
                 "MLLP_ACKNOWLEDGEMENT_TYPE should be extracted when segment delimiter is at position 13");
     }
 
+    @Test
+    void testAcknowledgementTypeReadFromAcknowledgementNotOriginalMessage() {
+        // The route-set acknowledgement is AE, while the original message contains MSA|AA:
+        // the header must be read from the acknowledgement, not from the original message.
+        byte[] originalMessage = "MSH|^~\\&|JCAPS|CC|ADT|EPIC|20160902123950||ACK^A08|00001|D|2.3\rMSA|AA|00001\r".getBytes();
+        byte[] acknowledgementBytes = "MSH|^~\\&|ACK\rMSA|AE|00001\r".getBytes();
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.setProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT, acknowledgementBytes);
+
+        TcpSocketConsumerRunnable mockRunnable = createMockRunnable(acknowledgementBytes);
+
+        consumer.sendAcknowledgement(originalMessage, exchange, mockRunnable);
+
+        assertEquals("AE", exchange.getMessage().getHeader(MllpConstants.MLLP_ACKNOWLEDGEMENT_TYPE),
+                "MLLP_ACKNOWLEDGEMENT_TYPE should be read from the acknowledgement MSA segment");
+    }
+
+    @Test
+    void testAcknowledgementTypeWithShortOriginalPayload() {
+        // An original payload shorter than the field separator index must not prevent
+        // reading the acknowledgement type from the route-set acknowledgement.
+        byte[] originalMessage = "MSH".getBytes();
+        byte[] acknowledgementBytes = "MSH|^~\\&|ACK\rMSA|AE|00002\r".getBytes();
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.setProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT, acknowledgementBytes);
+
+        TcpSocketConsumerRunnable mockRunnable = createMockRunnable(acknowledgementBytes);
+
+        consumer.sendAcknowledgement(originalMessage, exchange, mockRunnable);
+
+        assertEquals("AE", exchange.getMessage().getHeader(MllpConstants.MLLP_ACKNOWLEDGEMENT_TYPE),
+                "MLLP_ACKNOWLEDGEMENT_TYPE should be read from the acknowledgement MSA segment");
+    }
+
     private TcpSocketConsumerRunnable createMockRunnable(byte[] acknowledgementBytes) {
         TcpSocketConsumerRunnable mockRunnable = mock(TcpSocketConsumerRunnable.class);
         Socket mockSocket = mock(Socket.class);
