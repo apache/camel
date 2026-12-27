@@ -88,7 +88,7 @@ xref:spring-xml-extensions.adoc[Spring XML], or as JVM system properties.
 |`endpointRuntimeStatisticsEnabled` |`camel.main.endpointRuntimeStatisticsEnabled` |`false` |Whether endpoint runtime statistics are gathered (the usage of each incoming and outgoing endpoint). Always on with the `Extended` statistics level.
 |`mask` | |`true` |Whether to remove detected sensitive information (such as passwords) from MBean names and attributes.
 |`updateRouteEnabled` |`camel.main.jmxUpdateRouteEnabled` |`false` |Whether to allow updating routes at runtime via JMX using the `ManagedRouteMBean`. This is for development and troubleshooting, such as updating the routes of a running Camel from tooling.
-|`useHostIPAddress` | |`false` |Not used: Camel does not create a JMX connector of its own.
+|`useHostIPAddress` | |`false` |Deprecated and not used: Camel does not create a JMX connector of its own.
 |===
 
 JMX as a whole is turned on and off with `camel.main.jmxEnabled` (default `true`), see above.
