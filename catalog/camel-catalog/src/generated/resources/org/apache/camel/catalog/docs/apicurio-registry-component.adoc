@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="apicurio-registry:groupId/artifactId URI, both optional; group IDs with a slash via CamelApicurioRegistryGroupId; tables of options and headers",summary-hash=e3191963]
 == URI format
 
 ----
@@ -50,6 +51,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="createArtifact, updateArtifact, deleteArtifact, getArtifactContent, listVersions, validate, testCompatibility; content type detection; result headers",summary-hash=d3319d81]
 == Producer Operations
 
 The producer supports the following operations, set via the `operation` endpoint option or
@@ -94,6 +96,7 @@ in the body, while `validate` preserves the body.
 Operations that act on a specific group or artifact fail with an `IllegalArgumentException`
 when the group or artifact ID is set neither in the endpoint path nor in a header.
 
+[summary="searchArtifacts filters by name, description, type and labels headers; paging with SearchLimit and SearchOffset, SearchOrder and SearchOrderBy",summary-hash=750d234f]
 === Searching artifacts
 
 `searchArtifacts` filters by group ID and artifact ID (endpoint path or headers), and by the
@@ -107,6 +110,7 @@ pages, and `CamelApicurioRegistrySearchOrder` (`asc` or `desc`) and
 `CamelApicurioRegistrySearchOrderBy` (`groupId`, `artifactId`, `createdOn`, `modifiedOn`,
 `artifactType` or `name`) to sort them.
 
+[summary="Consumer group, artifact and version headers override the producer path; removeHeaders CamelApicurioRegistry* before forwarding",summary-hash=0d224438]
 === Headers from a consumer
 
 The consumer sets the group, artifact and version headers on every exchange, and producers give
@@ -120,6 +124,7 @@ from("apicurio-registry:dev/orders?registryUrl={{dev.registry}}&fetchContent=tru
     .to("apicurio-registry:prod/orders?registryUrl={{prod.registry}}&operation=updateArtifact");
 ----
 
+[summary="Polls for new versions by globalId watermark held in memory; delay, DRAFT and DISABLED versions, fetchContent, failed versions block, handled(true)",summary-hash=622b99fe]
 == Consumer
 
 The consumer polls the registry for new versions of the specified artifact. It tracks the last
@@ -161,8 +166,10 @@ When `fetchContent=true`, the consumer fetches the version content and sets it a
 closing the SDK response stream before processing the exchange.
 Otherwise, the version metadata object is set as the body.
 
+[summary="Java, XML and YAML examples: create an artifact, poll for new versions, validate a proposed schema version",summary-hash=e3b0c442]
 == Examples
 
+[summary="createArtifact with an AVRO schema body and artifactType=AVRO, in Java, XML and YAML",summary-hash=74c96a20]
 === Create an artifact
 
 [tabs]
@@ -206,6 +213,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer with delay=5000 logging the CamelApicurioRegistryVersion header, in Java, XML and YAML",summary-hash=df3db190]
 === Poll for new versions
 
 [tabs]
@@ -248,6 +256,7 @@ YAML::
 ----
 ====
 
+[summary="Java doTry with operation=validate, catching ApicurioRegistryValidationException and returning validationErrors with HTTP 400",summary-hash=cb4d5da5]
 === Validate a proposed schema version
 
 [source,java]
@@ -262,6 +271,7 @@ from("direct:validateSchema")
     .end();
 ----
 
+[summary="Shared Vert.x instance or vertx option, caller-owned registryClient, sslContextParameters for private CA or mTLS, proxyHost and proxy options",summary-hash=afd7ba5a]
 == Connection settings
 
 All endpoints of the component share a single Vert.x instance for their SDK clients. The
@@ -276,6 +286,7 @@ For HTTPS registries that use a private CA or require client certificates (mTLS)
 `sslContextParameters`. Use `proxyHost`, `proxyPort`, `proxyUsername` and `proxyPassword` to go
 through an HTTP proxy. Both settings also apply to the OAuth2 token endpoint.
 
+[summary="No HTTP redirects; producer is blocking, not on a Vert.x event loop; authType none, basic or oidc with tokenEndpoint, clientId, clientSecret",summary-hash=aab8b683]
 == Authentication
 
 The component never follows HTTP redirects, so credentials are never sent to another host. Configure

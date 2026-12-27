@@ -3,6 +3,7 @@
 
 xref:ROOT:azure-storage-blob-component.adoc[Back to Azure Storage Blob Component]
 
+[summary="Set operation on the URI; container and blob name headers override, the consumer-set name wins; virtual folders; fileDir; default listBlobContainers",summary-hash=ae150890]
 == Common Pattern
 
 Most producer operations follow the same pattern: set the `operation` parameter on the endpoint URI,
@@ -61,6 +62,7 @@ that the consumer and `downloadBlobToFile` download into: the upload operations 
 When `operation` is not set, the producer runs `listBlobContainers`: set `operation=uploadBlockBlob`, for example, to
 upload the message body.
 
+[summary="Table of all operations: containers, list, get, upload, block, append and page blobs, copy, snapshot, tags, legal hold, tier, undelete",summary-hash=2a4691b5]
 == Operations Reference
 
 The following table lists all available producer operations. Operations marked *Java-only* require
@@ -191,11 +193,13 @@ programmatic objects (PageRange, BlobBlock, etc.) that cannot be expressed in XM
 |
 |===
 
+[summary="Operations needing special setup: getBlob, chunked upload, staged blocks, page blobs, copyBlob, findBlobsByTags, legal hold, setBlobTier",summary-hash=d7d20d03]
 == Operation Details
 
 This section covers operations that require special configuration beyond the common pattern.
 
 [[getBlob]]
+[summary="Only an OutputStream body is written to; any other body becomes an InputStream; save to a file with downloadBlobToFile or a file endpoint",summary-hash=920139b5]
 === getBlob
 
 You can either set an `OutputStream` in the exchange body and write the data to it:
@@ -218,6 +222,7 @@ which can be processed further downstream. So a `File`, `Path` or the file of a 
 to save a blob into a file, use the `downloadBlobToFile` operation, or a `file` endpoint after `getBlob`.
 
 [[uploadBlockBlobChunked]]
+[summary="Chunked parallel upload of files over 256MB with blockSize and maxConcurrency; memory is about blockSize times maxConcurrency; Java, XML, YAML",summary-hash=e5360e1d]
 === uploadBlockBlobChunked
 
 This operation is recommended for uploading large files (larger than 256MB) as it uses chunked parallel uploads for memory efficiency.
@@ -277,6 +282,7 @@ The `blockSize` and `maxConcurrency` options control memory usage and upload spe
 * `maxConcurrency`: Number of parallel uploads (default: 8). Higher = faster but more memory.
 * Memory usage is approximately `blockSize × maxConcurrency`.
 
+[summary="Multi-block upload: stage a List of BlobBlock, then commit a List of Block ids; Java only",summary-hash=05dad5b9]
 === stageBlockBlobList and commitBlobBlockList
 
 These two operations work together for multi-block uploads. Both require Java-specific objects in the body.
@@ -313,6 +319,7 @@ from("direct:start")
     .to("mock:result");
 ----
 
+[summary="uploadPageBlob, resizePageBlob, clearPageBlob, getPageBlobRanges need a PageRange in the CamelAzureStorageBlobPageBlobRange header; Java only",summary-hash=a99dd332]
 === Page Blob Operations
 
 The `uploadPageBlob`, `resizePageBlob`, `clearPageBlob`, and `getPageBlobRanges` operations all require a `PageRange` object
@@ -339,6 +346,7 @@ The same pattern applies to `resizePageBlob`, `clearPageBlob`, and `getPageBlobR
 and change the `operation` parameter.
 
 [[copyBlob]]
+[summary="Copy a blob with CamelAzureStorageBlobSourceBlobContainerName and SourceBlobAccountName headers and sourceBlobAccessKey; Java, XML, YAML",summary-hash=9bf7dd9b]
 === copyBlob
 
 To copy a blob between containers (or across accounts), set the source container and account via headers:
@@ -407,6 +415,7 @@ YAML::
 This copies `file.txt` from `containerblob1` to `containerblob2` within the same account.
 
 [[findBlobsByTags]]
+[summary="Find blobs across containers with a tag filter expression in the CamelAzureStorageBlobTagFilter header",summary-hash=56aa5c25]
 === findBlobsByTags
 
 Use the `CamelAzureStorageBlobTagFilter` header with a tag filter expression to find blobs across containers:
@@ -421,6 +430,7 @@ from("direct:findBlobsByTags")
 ----
 
 [[setBlobLegalHold]]
+[summary="Place or clear a legal hold with true or false in the CamelAzureStorageBlobLegalHold header",summary-hash=93896258]
 === setBlobLegalHold
 
 Use the `CamelAzureStorageBlobLegalHold` header with `true` to place or `false` to clear a legal hold:
@@ -434,6 +444,7 @@ from("direct:setLegalHold")
 ----
 
 [[setBlobTier]]
+[summary="Change the tier with an AccessTier in CamelAzureStorageBlobAccessTier; rehydrate from ARCHIVE with CamelAzureStorageBlobRehydratePriority; Java only",summary-hash=cc1388d1]
 === setBlobTier
 
 ._Java-only: requires AccessTier and RehydratePriority enum objects_
@@ -454,6 +465,7 @@ from("direct:rehydrate")
     .to("mock:result");
 ----
 
+[summary="getBlob, downloadBlobToFile and downloadLink read a snapshot with snapshotId or the CamelAzureStorageBlobSnapshotId header; Java, XML, YAML",summary-hash=7ff6b8b7]
 == Reading a Specific Blob Snapshot
 
 The `getBlob`, `downloadBlobToFile` and `downloadLink` operations can target a specific snapshot by setting the
@@ -508,6 +520,7 @@ YAML::
 ----
 ====
 
+[summary="With versioning enabled, read a version with versionId or the CamelAzureStorageBlobVersionId header, which wins; Java, XML, YAML",summary-hash=728197ba]
 == Reading a Specific Blob Version
 
 When blob versioning is enabled on the storage account, the `getBlob`, `downloadBlobToFile` and `downloadLink`
@@ -563,6 +576,7 @@ YAML::
 ----
 ====
 
+[summary="HTTP 412 ConditionNotMet when a blob changes during a chunked download (ETag if-match); workarounds fileDir, snapshots, versions",summary-hash=3e31bacb]
 == Blob Modification During Download (ConditionNotMet)
 
 When downloading a blob via streaming (the `getBlob` operation or the consumer without `fileDir`), the Azure SDK reads the blob in chunks.
@@ -579,6 +593,7 @@ Workarounds:
 * Use blob versioning — read from a specific version via the `versionId` option or the `CamelAzureStorageBlobVersionId` header.
 * Avoid modifying blobs while they are being consumed.
 
+[summary="Generate a container SAS token with BlobServiceSasSignatureValues, set the sas-token property, use credentialType=AZURE_SAS",summary-hash=101a90a0]
 == SAS Token Generation Example
 
 SAS Blob Container tokens can be generated programmatically or via Azure UI. To generate the token with Java code, the following can be done:

@@ -37,6 +37,7 @@ for this component:
 
 [[GoogleBigQuery-AuthenticationConfiguration]]
 
+[summary="GCP service accounts: serviceAccountKey as a file path or base64: content, GOOGLE_APPLICATION_CREDENTIALS, Application Default Credentials",summary-hash=9f1d2d38]
 == Authentication Configuration
 
 Google BigQuery component authentication is targeted for use with the GCP Service Accounts.
@@ -70,6 +71,7 @@ Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
+[summary="google-bigquery-sql://project-id:query, queries from classpath: or file, component projectId default; the tables of options and headers",summary-hash=caa2706a]
 == URI Format
 
 ----
@@ -101,6 +103,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Body is empty or a map of query parameters; @name values from headers or the body map; YAML example deleting a row by id",summary-hash=57aea663]
 == Producer Endpoints
 
 Google BigQuery SQL endpoint expects the payload to be either empty or a map of query parameters.
@@ -125,6 +128,7 @@ The following route deletes the row whose id is in the message body:
             message: "Deleted ${body} rows"
 ----
 
+[summary="The two placeholder kinds: @name binds values as named query parameters, the dollar-brace form splices identifiers into the text",summary-hash=6e6b027b]
 == Query Placeholders
 
 A query may contain two kinds of placeholder. They cover different positions in a SQL
@@ -143,6 +147,7 @@ statement and are not interchangeable.
 |Spliced into the query text as literal characters before the query is sent.
 |===
 
+[summary="@name values from a Map body or headers, bound as BigQuery named parameters; StandardSQLTypeName detected from the Java type",summary-hash=da052f35]
 === @name - query parameters
 
 Use `@name` for every value.
@@ -155,6 +160,7 @@ the Java type of the value using `<T> QueryParameterValue<T>.of(T value, Class<T
 Because the value is sent to BigQuery separately from the query text, it cannot alter
 the structure of the query. It is always treated as data.
 
+[summary="Dollar-brace placeholders spliced as literal text from a header or exchange property, for dataset and table names; RuntimeExchangeException",summary-hash=25243b7a]
 === $\{name} - literal identifier substitution
 
 Parameters in the form `$\{name}` are replaced with the `String` value of the matching
@@ -176,6 +182,7 @@ syntax changes the structure of the executed query instead of being treated as d
 `$\{name}` placeholder must never be populated from message content supplied by an untrusted
 sender. Use `@name` for values.
 
+[summary="SELECT returns rows per outputType, DML (INSERT, UPDATE, DELETE) returns affected rows as Long, DDL returns a null body",summary-hash=2cebd335]
 == Query Types
 
 The component supports both SELECT and DML (INSERT, UPDATE, DELETE) queries:
@@ -184,10 +191,12 @@ The component supports both SELECT and DML (INSERT, UPDATE, DELETE) queries:
 * **DML queries** - Return the number of affected rows as `Long`
 * **Other statements**, such as DDL (CREATE TABLE, DROP TABLE) - Return no body (`null`), as BigQuery gives no number of affected rows for them
 
+[summary="The outputType option for SELECT queries: SELECT_LIST or STREAM_LIST",summary-hash=f19c14ed]
 == Output Types
 
 The component supports two output types for SELECT queries, configured using the `outputType` parameter
 
+[summary="List of Map rows of one page in memory; pageSize and pageToken paging, CamelGoogleBigQueryNextPageToken and CamelGoogleBigQueryJobId headers",summary-hash=d0fee82d]
 === SELECT_LIST (default)
 
 Returns all query results as a `List<Map<String, Object>>` loaded into memory.
@@ -201,6 +210,7 @@ Returns all query results as a `List<Map<String, Object>>` loaded into memory.
 * Sets `CamelGoogleBigQueryJobId` header for continued pagination with same job
 * Results can be accessed multiple times
 
+[summary="Lazy Iterator of Map rows for large results, automatic paging by pageSize, CamelGoogleBigQueryPageToken start; Split with streaming()",summary-hash=2a4f8b6a]
 === STREAM_LIST
 
 Returns an `Iterator<Map<String, Object>>` for memory-efficient streaming of large result sets. Rows are loaded lazily as the iterator is consumed.
@@ -223,6 +233,7 @@ Returns an `Iterator<Map<String, Object>>` for memory-efficient streaming of lar
 * One-time sequential processing of rows
 * When using Split EIP in streaming mode
 
+[summary="BigQuery types to Java: scalars such as INT64, BOOL, BYTES, TIMESTAMP as String; STRUCT as Map, ARRAY as List, RANGE as Map",summary-hash=7ae907a0]
 == Data Type Mapping
 
 BigQuery result types are mapped to Java types. The values of the scalar types are the text

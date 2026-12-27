@@ -18,6 +18,7 @@ basic features of Apache CXF without the need for the CXF Stack.
 See xref:jaxb-dataformat.adoc[JAXB] for details how you can control namespace
 prefix mappings when marshalling using SOAP data format.
 
+[summary="The table of options of the SOAP data format",summary-hash=6a8a9705]
 == SOAP Options
 
 
@@ -26,6 +27,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
+[summary="Strategies mapping objects to element names and faults to exceptions: QNameStrategy, TypeNameStrategy, ServiceInterfaceStrategy for cxf-codegen stubs",summary-hash=0b6f5d84]
 == ElementNameStrategy
 
 An element name strategy is used for two purposes. The first is to find
@@ -53,6 +55,7 @@ similar tool, then you probably will want to use the
 `ServiceInterfaceStrategy`. In the case you have no annotated service
 interface you should use `QNameStrategy` or `TypeNameStrategy`.
 
+[summary="A SoapDataFormat with a JAXB context package and ServiceInterfaceStrategy marshals objects and exceptions to a JMS queue, one way; JAXB settings apply",summary-hash=3be5e004]
 == Using the Java DSL
 
 The following example uses a named `DataFormat` of _soap_ which is
@@ -88,6 +91,7 @@ most settings apply here as well
 ====
 
 
+[summary="setVersion(1.2) or the version attribute; a ServiceInterfaceStrategy bean set as elementNameStrategy; Java, XML and YAML",summary-hash=97360e97]
 === Using SOAP 1.2
 
 *Since Camel 2.11*
@@ -161,6 +165,7 @@ YAML::
 ----
 ====
 
+[summary="SOAP header elements kept in the UNMARSHALLED_HEADER_LIST header (SOAP_UNMARSHALLED_HEADER_LIST), written on marshal; ignoreUnmarshalledHeaders",summary-hash=b3a4ad75]
 == SOAP headers
 
 When unmarshalling, the data format stores the elements of the SOAP header as a `List` in the
@@ -189,6 +194,7 @@ Set `ignoreUnmarshalledHeaders` to `true` to turn this off in both directions: u
 headers, and marshal does not write them.
 A SOAP fault, which is marshalled from an exception, is written without SOAP headers.
 
+[summary="Multipart SOAP with ServiceInterfaceStrategy: JAX-WS 2.2 Document Bare method rules, and the boolean for request or response parameters",summary-hash=d20a1deb]
 == Multi-part Messages
 
 *Since Camel 2.8.1*
@@ -214,6 +220,7 @@ ServiceInterfaceStrategy strat =  new ServiceInterfaceStrategy(com.example.custo
 SoapDataFormat soapDataFormat = new SoapDataFormat("com.example.customerservice.multipart", strat);
 ----
 
+[summary="javax.xml.ws.Holder values for In/Out and Out parameters are marshalled by the JAXB mapping of their value; no mapping on unmarshal",summary-hash=7bf42140]
 === Holder Object mapping
 
 JAX-WS specifies the use of a type-parameterized `javax.xml.ws.Holder`
@@ -223,8 +230,10 @@ values in accordance with the JAXB mapping for the class of the
 ``Holder``'s value. No mapping is provided for `Holder` objects in an
 unmarshalled response.
 
+[summary="Examples of a web service client and a web service server with the SOAP data format",summary-hash=e3b0c442]
 == Examples
 
+[summary="Marshal the request to a cxf RAW endpoint and unmarshal the response or fault in onException; call it through a ProxyHelper proxy; Java",summary-hash=5520db8d]
 === Webservice client
 
 The following route supports marshalling the request and unmarshalling a
@@ -262,6 +271,7 @@ CustomerService proxy = ProxyHelper.createProxy(startEndpoint, classLoader, Cust
 GetCustomersByNameResponse response = proxy.getCustomersByName(new GetCustomersByName());
 ----
 
+[summary="Consume from a JMS queue, unmarshal, call a CustomerServiceImpl bean, marshal the reply or the fault in onException; Java",summary-hash=03eed094]
 === Webservice Server
 
 Using the following route sets up a webservice server that consumes from the
@@ -285,6 +295,7 @@ from("jms://queue:customerServiceQueue")
   .marshal(soapDF);
 ----
 
+[summary="The camel-soap Maven dependency to add to pom.xml",summary-hash=00cb8a3b]
 == Dependencies
 
 To use the SOAP dataformat in your Camel routes, you need to add the

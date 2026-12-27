@@ -19,6 +19,7 @@ Tracing an application in a distributed deployment is an important feature suppo
 
 Using any of the concrete implementations above will instrument your Camel application with the tooling required to generate and expose traces to be collected from an external system (typically a trace collector via an agent to be run when executing the application). However, this is hidden to the abstract implementation and must be delegated to the concrete implementation instead.
 
+[summary="Table of traceProcessors, disableCoreProcessors, traceCustomIdOnly, excludePatterns, includePatterns, traceHeadersInclusion with defaults",summary-hash=f8ca824b]
 == Configuration
 
 The configuration properties for the Telemetry component are:
@@ -34,6 +35,7 @@ The configuration properties for the Telemetry component are:
 |`traceHeadersInclusion`| false | Add the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers. The ids of the current span are also kept on the exchange, so camel-mdc still has them when the message has lost the headers.
 |=======================================================================
 
+[summary="Trace and Span concepts; which spans a timer route with log, direct and http produces, shown as a span tree",summary-hash=6b504f37]
 == Tracing structure
 
 There are two important concept we are using in the abstraction. **Trace** and **Span**. A Trace is the resource we use to track the execution of a Route. It starts when the Route is fired and is closed when the Route execution ends. A Span is the unit of execution of any event fired by the Route execution. A Trace typically contains one or more Span, depending on the complexity ot the Route.
@@ -59,6 +61,7 @@ timer
 
 The above model is likely to be mapped one to one to the same related standard model (which is, Traces and Spans) in any of the concrete technology adopted. If the technology has a different or richer mapping, then, it will be the implementation that has to take care to do the mapping accordingly.
 
+[summary="Hooks used: RoutePolicySupport onExchangeBegin/onExchangeDone, ExchangeSendingEvent/ExchangeSentEvent, LogListener.onLog as span events",summary-hash=46e961a0]
 == Tracing lifecycle
 
 The `camel-telemetry` component takes care to hook into the Camel application lifecycle and capture those meaningful events we want to turn into traces. The component capture the following events:
@@ -76,28 +79,34 @@ Additionally we are also capturing:
 
 The `LogListener.onLog()` is a special case which we use in order to capture any logging trace and store it as an event into the component endpoint Span.
 
+[summary="Span storage, component exclusions, trace headers, span decorators, distributed tracing and processor tracing",summary-hash=b617cc77]
 == Main features
 
 The abstract component provides some important features. Here the most important ones.
 
+[summary="The trace is kept in each Exchange, keeping the span hierarchy consistent across threads, whatever the implementation stores",summary-hash=669c6100]
 === Span storage
 
 Camel uses a proprietary storage mechanism. The trace is serialized into each generated Exchange and the component is taking care to maintain the hierarchy and the consistency of the Spans, regardless of the threading model which is executing the application logic. Each concrete implementation may provide its additional storing mechanism which should be ignored for the scope of Camel application tracing.
 
+[summary="excludePatterns excludes components from tracing, the same for every implementation",summary-hash=8b5b4fe0]
 === Component exclusions
 
 The component provide the possibility to exclude the trace of any component when using the `excludePatterns` parameter. This feature is not implementation specific.
 
+[summary="CAMEL_TRACE_ID and CAMEL_SPAN_ID headers for camel-mdc; ids kept on the exchange after removeHeaders or useOriginalMessage; which span id is logged",summary-hash=2c96c22e]
 === Exchange headers inclusion
 
 The component provide the possibility to include the generated `trace` and `span` into the Exchange header. These headers can be then used for any observability purposes, eg, included in MDC via `camel-mdc` component.
 
 The tracer writes the headers when the span of a route or an endpoint begins, and the message can lose them, for example after `removeHeaders("*")` or in an `onException` that uses `useOriginalMessage()`. The tracer therefore also keeps the ids of the current span on the exchange, and camel-mdc uses them for `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` when the message has no `CAMEL_TRACE_ID` header. The kept ids are not written back into the message. A header that is present takes precedence, so `CAMEL_SPAN_ID` is the id of the span that was current when the headers were last written: after a call to an endpoint, that is the span of the endpoint call. When processors are traced (`traceProcessors=true`), the `log` EIP logs the id of its own span. Logging inside other processors (such as `process` or `bean`) gets the id of the step's own span when the tracer was registered before camel-mdc (as Camel Main does), and the id of the enclosing span otherwise.
 
+[summary="Per-component span attributes added out of the box, for example Kafka partition and offset",summary-hash=61541970]
 === Component Span decoration
 
 The component automatically includes certain useful parameter out of the box for the different components you may use within Camel. As an example, if you're using the Kafka component (`camel-kafka`), then, it will include in the Kafka endpoint span a few useful information such as *partition* or *offset* which you will be able to verify later in the trace collector.
 
+[summary="Extend AbstractSpanDecorator or the internal, HTTP or messaging variant; getComponent, beforeTracingEvent; META-INF/services SpanDecorator file",summary-hash=468d273b]
 ==== Implement a new component decorator
 
 You can customize each component by adding or updating the specific decorator class contained in this package. Each class should extend either `AbstractSpanDecorator`, `AbstractInternalSpanDecorator`, `AbstractHttpSpanDecorator` or `AbstractMessagingSpanDecorator`, depending on the component kind (for example, the components dealing with messaging should extend the abstract messaging class).
@@ -118,6 +127,7 @@ These methods are the ones in charge to alter the trace before and after it reac
 
 Beside that you will need to include the fully qualified name in the `resources/META-INF/services/org.apache.camel.telemetry.SpanDecorator` service provider file. This is the mechanism used by the telemetry component to load dynamically the available decorators which will be matched by the component fully qualified class name.
 
+[summary="Context propagation between applications with the traceparent header injected upstream and extracted downstream; implementation specific",summary-hash=2d3d326d]
 === Distributed Tracing
 
 Distributed tracing are required to be correlated between each other. This is quite important above all when you're running a microservice oriented architecture. When a Camel application calls another Camel applications, then, there must be in place a mechanism to correlate traces. This is done via *context propagation*.
@@ -126,6 +136,7 @@ The upstream application must inject the context into the event sent (typically 
 
 This feature is implementation specific, the abstraction just provide the interface that must be implemented concretely in each of the implementation.
 
+[summary="traceProcessors=true adds spans per processor; core processors such as bean and log are included unless disableCoreProcessors",summary-hash=27a37da0]
 === Custom Processor tracing
 
 When this feature is enabled, you will be able to collect a finer grain number of Spans into a Trace. Each of the different endpoint processors will be collected. You can enable the feature using the `traceProcessors` parameter (default `false`).
@@ -134,6 +145,7 @@ NOTE: enabling this feature will provide many more Spans for each Trace.
 
 By default, the "core" processors part of any Camel DSL (for example, `bean`, `log`, ...) are included in order to manage properly any further instrumentation done at this level. Disabling this feature is not recommended but it can be done via `disableCoreProcessors` parameter.
 
+[summary="For implementers: initTracer() provides a SpanLifecycleManager with create, activate, deactivate, close and inject",summary-hash=70f5dc1a]
 == Implementation specific abstraction
 
 NOTE: the following chapter is dedicate exclusively to developers willing to create a concrete implementation for this component.

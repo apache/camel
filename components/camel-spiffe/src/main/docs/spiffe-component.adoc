@@ -32,6 +32,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 </dependency>
 ------------------------------------------------------------
 
+[summary="The spiffe:label URI, label a logical endpoint name; the tables of options and headers",summary-hash=1955d4f3]
 == URI Format
 
 ------------------------------------------------------------
@@ -46,6 +47,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Workload API address from spiffeSocketPath or SPIFFE_ENDPOINT_SOCKET; or your own WorkloadApiClient via workloadApiClient, not closed by Camel",summary-hash=f0b2a056]
 == Workload API endpoint
 
 The address of the SPIFFE Workload API is taken from the `spiffeSocketPath` option, or, when that is not set, from
@@ -53,6 +55,7 @@ the standard `SPIFFE_ENDPOINT_SOCKET` environment variable — for example `unix
 For advanced scenarios an already-configured `io.spiffe.workloadapi.WorkloadApiClient` can be supplied through the
 `workloadApiClient` option; in that case the component neither creates nor closes the client.
 
+[summary="fetchX509Svid with x509Response chain, svid or id; fetchJwtSvid for an audience; validateJwtSvid token from CamelSpiffeToken, Bearer header or body",summary-hash=34ed1b35]
 == Operations
 
 The component supports the following producer operations:
@@ -84,6 +87,7 @@ or token. `fetchX509Svid` only puts the private key on the body when `x509Respon
 default (`chain`) and `id` keep the key off the message entirely.
 ====
 
+[summary="Fetch a JWT-SVID as a Bearer header in Java; validate a platform-http bearer token in YAML; IllegalArgumentException and JwtSvidException for 401",summary-hash=79515891]
 == Example
 
 Fetch a JWT-SVID for an outbound call:
@@ -119,6 +123,7 @@ A missing token fails with `IllegalArgumentException`; a rejected one (invalid, 
 with `io.spiffe.exception.JwtSvidException`. Catch both — `onException(io.spiffe.exception.JwtSvidException.class,
 IllegalArgumentException.class)` — to answer `401`.
 
+[summary="preserveBody=true keeps the body, token only from headers; CamelSpiffeJwtIdentity property with spiffeId, expiry, audience, claims; Java, XML, YAML",summary-hash=2bef990c]
 == Preserve an application body during JWT validation
 
 Set `preserveBody=true` on `validateJwtSvid` to validate a request without replacing or reading its body. In this mode
@@ -175,6 +180,7 @@ YAML::
 ----
 ====
 
+[summary="SpiffeJwtSecurityPolicy: audience plus acceptedSpiffeIds or acceptAnySpiffeId, CamelAuthorizationException, client lifecycle, OPA or OpenFGA",summary-hash=265eee04]
 == Protect a route segment with a JWT-SVID policy
 
 `SpiffeJwtSecurityPolicy` combines audience validation with an explicit identity rule, preserves the application body,
@@ -254,6 +260,7 @@ exchange properties to compose with OPA or OpenFGA; for example, copy its `spiff
 `acceptAnySpiffeId` asserts that audience validation is sufficient at this step and leaves finer authorization to
 the downstream policy. Always remove credential headers before forwarding requests to an unrelated destination.
 
+[summary="SpiffeSSLContextParameters for sslContextParameters: live rotated SVIDs, acceptedSpiffeIds or acceptAnySpiffeId, initTimeout, AutoCloseable",summary-hash=89cccc04]
 == Mutual TLS with SPIFFE (SSLContextParameters)
 
 For X.509-based zero-trust mTLS, the component provides
@@ -315,6 +322,7 @@ YAML::
 ----
 ====
 
+[summary="localSpiffeId picks one of several X.509-SVIDs for fetchX509Svid, fetchJwtSvid and SpiffeSSLContextParameters; fails closed, no fallback",summary-hash=67575a87]
 == Select a local X.509 identity
 
 A workload can receive several X.509-SVIDs from the Workload API. Set `localSpiffeId` to choose an exact local
@@ -419,6 +427,7 @@ terminated by changing the source; this selection applies when JSSE asks for the
 `localSpiffeId` before creating the SSL context; changing the bean afterwards does not replace its cached context.
 Leaving the option unset preserves the SDK's default selection.
 
+[summary="SpiffeSecurityPolicy on the verified TLS peer: clientAuthentication REQUIRE, supported consumers, CamelSpiffePeerId for OPA and OpenFGA",summary-hash=b51d7bf8]
 == Authorizing a route on the peer SPIFFE ID (SpiffeSecurityPolicy)
 
 `SpiffeSSLContextParameters` decides *which peers may connect*; `org.apache.camel.component.spiffe.SpiffeSecurityPolicy`
@@ -607,6 +616,7 @@ independent validated credential when TLS terminates at a reverse proxy; the pro
 
 include::spring-boot:partial$starter.adoc[]
 
+[summary="allowOperationHeader for CamelSpiffeOperation, audience fixed on validation, removeHeaders CamelSpiffe*, key material on the body, peer allow-list",summary-hash=8cf4ed5b]
 == Security notes
 
 * *The operation comes from the endpoint.* `CamelSpiffeOperation` is ignored unless the endpoint sets
@@ -631,6 +641,7 @@ include::spring-boot:partial$starter.adoc[]
   no verified certificate. The verified id it publishes is the `CamelSpiffePeerId` exchange *property*, never a header,
   so it likewise cannot be injected by an inbound message.
 
+[summary="Producer health checks via camel.health.producersEnabled: SVID expiry, healthCheckExpiryThreshold, JWT bundles, watch states, SDK reconnects",summary-hash=010db496]
 == Producer readiness and identity observations
 
 Enable producer health checks with `camel.health.producersEnabled=true` before starting the route. The component
@@ -669,6 +680,7 @@ no independent unsubscribe handle for a borrowed client. Supply your own health 
 `allowOperationHeader=true` is explicitly enabled, changing an individual message's operation does not retarget the
 readiness observer, which always reflects the endpoint's configured operation.
 
+[summary="Workload API calls block; use the Threads EIP or virtual threads to keep asynchronous consumer threads free",summary-hash=5d0a9d53]
 == Routing threads
 
 Producer calls to the Workload API block in the SDK. For routes from asynchronous consumers that need to keep their
@@ -676,6 +688,7 @@ routing threads available under load, place the xref:eips:threads-eip.adoc[Threa
 authorization step, or use virtual threads as described in the xref:manual::threading-model.adoc[Threading Model].
 The exchange still waits for the result; moving the call to a worker changes thread usage, not the work required.
 
+[summary="Link to the Authorization observations page: decision events, metrics and verified-identity composition examples",summary-hash=9316e55d]
 == Authorization observations
 
 See xref:manual::authorization-observability.adoc[Authorization observations]
