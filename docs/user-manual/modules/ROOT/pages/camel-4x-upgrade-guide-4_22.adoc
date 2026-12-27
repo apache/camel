@@ -676,7 +676,7 @@ A URL whose path is not the endpoint of the server, such as `http://host:8080/v1
 because its path was ignored, and now fails: set the URL of the endpoint, here `http://host:8080/mcp`, or remove the
 path. The URL must be absolute, with a scheme and a host.
 
-=== camel-pgvector, camel-pg-replication-slot, camel-jbang - the PostgreSQL driver rejects unknown ssl values
+=== camel-pgvector, camel-pg-replication-slot, Camel CLI - the PostgreSQL driver rejects unknown ssl values
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -949,7 +949,7 @@ they refer to the same `ConnectionConfiguration` instance (for example the same 
 `XmppEndpoint.createConnection()` now creates a new connection on every call, instead of returning the connection of
 the endpoint, and an endpoint no longer disconnects a connection when it stops.
 
-=== camel-jbang - camel update run updates to the version of the CLI by default
+=== Camel CLI - camel update run updates to the version of the CLI by default
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -965,7 +965,7 @@ version than the version to update to, as the LTS recipes set the Camel version 
 `--download=false`, the Camel CLI no longer downloads the recipes, and runs Maven with `--offline`. `--runtime=quarkus`
 still needs the version.
 
-=== camel-jbang - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
+=== Camel CLI - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -977,7 +977,7 @@ recipes use the `camel-upgrade-recipes` of the same version), which the recipes 
 recipes releases a version known to run them: 6.0.4 before 4.18.0, 6.46.1 from 4.18.0. Set `--openRewriteVersion` to
 run the recipes with another version.
 
-=== camel-jbang - the Quarkus Platform is looked up only for the Quarkus runtime
+=== Camel CLI - the Quarkus Platform is looked up only for the Quarkus runtime
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2335,7 +2335,7 @@ a Saxon PE/EE stylesheet can call Java extension functions) also restores the pr
 `Source` parsing: `setTransformerFactory(...)` replaces the factory, but the strategy's `XsltSaxonBuilder` keeps
 `secureProcessing=true`, so the body is still parsed with the restricted reader.
 
-=== camel-jbang - camel plugin add selects the plugin release built for the CLI
+=== Camel CLI - camel plugin add selects the plugin release built for the CLI
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2351,7 +2351,7 @@ version, with a warning. When the CLI is newer than all the releases, or the rel
 `--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins
 registered before are not changed. See xref:camel-jbang-projects.adoc#_plugin_versions[Plugin versions].
 
-=== camel-jbang - runtime catalogs use the selected Camel version
+=== Camel CLI - runtime catalogs use the selected Camel version
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -5024,7 +5024,7 @@ stylesheet that uses `xsl:result-document` fails to compile (`XTSE0010`), and `s
 property and `environment-variable()` return an empty string. To allow them, set `secureProcessing=false`, or set
 `http://saxon.sf.net/feature/allow-external-functions` to `true` in `saxonConfigurationProperties`.
 
-=== camel-jbang - promoted to Stable, user configuration file renamed to camel-cli.properties
+=== Camel CLI - promoted to Stable, user configuration file renamed to camel-cli.properties
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -5240,7 +5240,7 @@ when its package manager is absent, so the same entry point runs on macOS, Linux
 Windows x64 CI. Validation performs no remote publication and calls no SDKMAN Vendor
 API; that is the `publish` workflow.
 
-=== camel-jbang - camel catalog tables fill the terminal width
+=== Camel CLI - camel catalog tables fill the terminal width
 
 [.upgrade-impact-behavior]#Behavior change#
 

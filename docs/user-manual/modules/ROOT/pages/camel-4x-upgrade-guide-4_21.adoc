@@ -2757,7 +2757,7 @@ aligning the component with the rest of the Camel component catalog (`camel-kafk
 names from XMPP messages can supply a custom `headerFilterStrategy` to restore the previous
 behaviour.
 
-=== camel-jbang - camel export generates AGENTS.md
+=== Camel CLI - camel export generates AGENTS.md
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2765,7 +2765,7 @@ The project exported by `camel export` now includes additional guidance for AI c
 `readme.md` gained a _For AI coding assistants_ section linking to the Apache Camel website LLM index,
 and a new `AGENTS.md` file is generated at the project root. This applies to all runtimes (Camel Main, Spring Boot and Quarkus).
 
-=== camel-jbang - camel wrapper name, properties auto-detection, route-dump moved
+=== Camel CLI - camel wrapper name, properties auto-detection, route-dump moved
 
 [.upgrade-impact-breaking]#Breaking#
 

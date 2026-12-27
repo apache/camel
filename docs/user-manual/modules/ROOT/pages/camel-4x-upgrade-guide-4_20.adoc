@@ -52,7 +52,7 @@ If your Camel routes use topic URIs with extra `/` characters in the topic name 
 (e.g., `pulsar:persistent://public/default/my-topic/sub-path`), you must replace the extra `/` with
 another separator such as `-` (e.g., `pulsar:persistent://public/default/my-topic-sub-path`).
 
-=== camel-jbang - camel run and camel export load only .yaml and .camel.yaml files as YAML DSL
+=== Camel CLI - camel run and camel export load only .yaml and .camel.yaml files as YAML DSL
 
 [.upgrade-impact-breaking]#Breaking#
 

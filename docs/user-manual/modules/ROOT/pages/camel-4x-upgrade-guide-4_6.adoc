@@ -215,7 +215,7 @@ The Cluster Services are turned on by default unless they are explicitly disable
 camel.cluster.consul.enabled = false
 ----
 
-=== camel-jbang - --source-dir preloads files, --open-api is contract-first
+=== Camel CLI - --source-dir preloads files, --open-api is contract-first
 
 [.upgrade-impact-behavior]#Behavior change#
 

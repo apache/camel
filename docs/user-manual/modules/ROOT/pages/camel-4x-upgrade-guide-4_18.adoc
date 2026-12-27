@@ -771,7 +771,7 @@ they refer to the same `ConnectionConfiguration` instance (for example the same 
 `XmppEndpoint.createConnection()` now creates a new connection on every call, instead of returning the connection of
 the endpoint, and an endpoint no longer disconnects a connection when it stops.
 
-=== camel-jbang - camel update run updates to the version of the CLI by default
+=== Camel CLI - camel update run updates to the version of the CLI by default
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -786,7 +786,7 @@ For Camel Main and Spring Boot, `camel update run` now fails, instead of updatin
 version than the version to update to, as the LTS recipes set the Camel version also when it is older.
 `--runtime=quarkus` still needs the version.
 
-=== camel-jbang - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
+=== Camel CLI - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2173,7 +2173,7 @@ stylesheet that uses `xsl:result-document` fails to compile (`XTSE0010`), and `s
 property and `environment-variable()` return an empty string. To allow them, set `secureProcessing=false`. On 4.18.x,
 `secureProcessing` is applied after `saxonConfigurationProperties`, so setting the Saxon feature there has no effect.
 
-=== camel-jbang - runtime catalogs use the selected Camel version
+=== Camel CLI - runtime catalogs use the selected Camel version
 
 [.upgrade-impact-behavior]#Behavior change#
 

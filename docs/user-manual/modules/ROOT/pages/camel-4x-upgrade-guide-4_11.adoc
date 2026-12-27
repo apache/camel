@@ -164,7 +164,7 @@ on some databases. The old behaviour can be restored by setting the `batchAutoCo
 
 The `org.apache.camel.component.undertow.UndertowHeaderFilterStrategy` class has been deprecated. The default header filter strategy is now the `org.apache.camel.http.base.HttpHeaderFilterStrategy`
 
-=== camel-jbang - export uses lazy-bean and observability services by default
+=== Camel CLI - export uses lazy-bean and observability services by default
 
 [.upgrade-impact-behavior]#Behavior change#
 

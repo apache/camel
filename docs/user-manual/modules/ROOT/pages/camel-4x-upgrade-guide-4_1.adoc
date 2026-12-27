@@ -273,7 +273,7 @@ use
 span.setTag(TagConstants.URL_SCHEME, scheme);
 ----
 
-=== camel-jbang - pipe command renamed to script, export and init changes
+=== Camel CLI - pipe command renamed to script, export and init changes
 
 [.upgrade-impact-breaking]#Breaking#
 

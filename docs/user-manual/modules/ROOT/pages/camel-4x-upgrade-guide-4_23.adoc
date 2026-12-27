@@ -5862,7 +5862,7 @@ in the wrong file set and was therefore silently skipped.
 
 === camel-jbang
 
-==== camel-jbang - Runtime option and project execution
+==== Camel CLI - Runtime option and project execution
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -5937,7 +5937,7 @@ an `--image-builder` or `--image-push` that you set, also when Minikube is detec
 such as `--image-builder=jib`, the image is pushed by default. `--disable-auto` turns off both the
 detection and the defaults, as before.
 
-==== camel-jbang - MCP servers authoring tools
+==== Camel CLI - MCP servers authoring tools
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -6020,7 +6020,7 @@ The shared catalog tools answer for the Camel version in use, or the `camelVersi
 (`spring-boot`, `quarkus`) and `platformBom` arguments of the removed tools have no equivalent there. The
 `camel_build_integration` prompt names the shared tools now.
 
-==== camel-jbang - Terminal UI (TUI) and AI panel
+==== Camel CLI - Terminal UI (TUI) and AI panel
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -6041,7 +6041,7 @@ to the whole process, so a browser session served by `--web` would be recorded i
 file as the local session. Previously the combination was accepted, but recording never produced any
 output, so run the two modes in separate processes instead.
 
-==== camel-jbang - camel_transform_route tool uses the route DSL converter
+==== Camel CLI - camel_transform_route tool uses the route DSL converter
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -6053,7 +6053,7 @@ Property placeholders are kept as written instead of being resolved.
 In return, Java is also a target format, and rests, route templates, route configurations and beans are converted
 instead of only routes. A new `notes` field of the result lists what differs or is not carried over.
 
-==== camel-jbang - DataWeave conversion error handling in directory mode
+==== Camel CLI - DataWeave conversion error handling in directory mode
 
 [.upgrade-impact-behavior]#Behavior change#
 

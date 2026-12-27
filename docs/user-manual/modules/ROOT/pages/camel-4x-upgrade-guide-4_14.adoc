@@ -1806,7 +1806,7 @@ aligning the component with the rest of the Camel component catalog (`camel-kafk
 names from XMPP messages can supply a custom `headerFilterStrategy` to restore the previous
 behaviour.
 
-=== camel-jbang - Java 21 by default, and export changes
+=== Camel CLI - Java 21 by default, and export changes
 
 [.upgrade-impact-breaking]#Breaking#
 

@@ -180,7 +180,7 @@ You can configure `startupOnly=true` to only sync the cache once on startup,
 
 The chat-with-tools feature was deprecated. Use the new `camel-langchain4j-tool` component.
 
-=== camel-jbang - camel trace shows tracing status by default
+=== Camel CLI - camel trace shows tracing status by default
 
 [.upgrade-impact-breaking]#Breaking#
 

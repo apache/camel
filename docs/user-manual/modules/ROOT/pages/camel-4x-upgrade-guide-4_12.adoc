@@ -13,7 +13,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.11 to 4.12
 
-=== camel-jbang - known regressions on Windows
+=== Camel CLI - known regressions on Windows
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -289,7 +289,7 @@ The `camel-jetty-starter` has been deprecated in favor of `camel-platform-http-s
 
 The `camel-undertow-starter` has been deprecated in favor of `camel-platform-http-starter` to use the HTTP server from Spring Boot.
 
-=== camel-jbang - camel cmd send needs no running integration
+=== Camel CLI - camel cmd send needs no running integration
 
 [.upgrade-impact-breaking]#Breaking#
 

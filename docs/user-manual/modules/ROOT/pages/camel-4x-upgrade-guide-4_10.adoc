@@ -201,7 +201,7 @@ when using `recursive=true`, to be similar to how `camel-file` component behaves
 
 The camel-kafka option `recordMetadata` has changed default from `true` to `false`.
 
-=== camel-jbang - export uses lazy-bean by default
+=== Camel CLI - export uses lazy-bean by default
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -472,7 +472,7 @@ The `camel-k-starter` has been removed.
 
 We have deprecated the setting of MDC `trace_id` and `span_id` in favour of implementation specific feature. You need to check the specific tracing/telemetry component configuration to learn how to switch from the deprecated configuration to the new one. Most of the time you will need to remove the `camel.main.use-mdc-logging` Camel property (or set it to `false`) and add dependencies and configuration settings to enable the specific component instrumentation.
 
-=== camel-jbang - camel-k commands and the --source option removed
+=== Camel CLI - camel-k commands and the --source option removed
 
 [.upgrade-impact-breaking]#Breaking#
 

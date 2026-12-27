@@ -741,7 +741,7 @@ in the route, the auto-complete is skipped.
 
 See the camel-camunda component documentation for full details.
 
-=== camel-jbang - export to Gradle removed, Maven downloads use MIMA
+=== Camel CLI - export to Gradle removed, Maven downloads use MIMA
 
 [.upgrade-impact-breaking]#Breaking#
 

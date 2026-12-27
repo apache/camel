@@ -159,7 +159,7 @@ Upgraded to Tika v3, and removed `textMain` from `tikaParseOutputFormat` option.
 This component will not skip headers that has invalid characters in key names (UT10052), implemented
 in the `UndertowHeaderFilterStrategy` class.
 
-=== camel-jbang - Kamelets catalog downloaded on demand, and Gradle export deprecated
+=== Camel CLI - Kamelets catalog downloaded on demand, and Gradle export deprecated
 
 [.upgrade-impact-breaking]#Breaking#
 

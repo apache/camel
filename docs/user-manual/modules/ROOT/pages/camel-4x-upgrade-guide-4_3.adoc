@@ -193,7 +193,7 @@ The header name for the `List<RecordMetadata>` metadata has changed from
 `org.apache.kafka.clients.producer.RecordMetadata` to `kafka.RECORD_META`,
 and the header constant from `KAFKA_RECORDMETA` to `KAFKA_RECORD_META`.
 
-=== camel-jbang - camel transform renamed to camel transform route
+=== Camel CLI - camel transform renamed to camel transform route
 
 [.upgrade-impact-breaking]#Breaking#
 

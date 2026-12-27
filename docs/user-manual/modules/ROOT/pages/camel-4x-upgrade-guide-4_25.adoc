@@ -4799,7 +4799,7 @@ underscores.
 The short form `pgevent:mydb/mychannel` now connects to the database `mydb` on localhost and uses the channel
 `mychannel`. Before, it used the channel `mydb`.
 
-=== camel-pgvector, camel-pg-replication-slot, camel-jbang - the PostgreSQL driver rejects unknown ssl values
+=== camel-pgvector, camel-pg-replication-slot, Camel CLI - the PostgreSQL driver rejects unknown ssl values
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -6296,7 +6296,7 @@ ms). When no server can be reached, the start of the route now fails after `conn
 the producer that needs a new session after the previous one expired. Before, both waited forever. A `connectTimeout`
 of 0 or less fails the start of the endpoint.
 
-=== camel-jbang - an AOT cache for the short commands on Java 25
+=== Camel CLI - an AOT cache for the short commands on Java 25
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -6312,7 +6312,7 @@ sharing archive.
 The scripts now also follow a `java` that is a symbolic link (such as `update-alternatives` on Linux, or Homebrew) to
 the `release` file of its JDK, to read the Java version without running `java -version`.
 
-=== camel-jbang - camel debug steps into the Kamelets of the integration
+=== Camel CLI - camel debug steps into the Kamelets of the integration
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -6320,7 +6320,7 @@ When the debugger is at a step that calls a Kamelet or a route template of the i
 `.kamelet.yaml` file of the project, `camel debug` now steps into it, instead of running it as one step. The Kamelets
 of the Kamelet catalog still run as one step. To debug as before, use `camel debug --templates=none`.
 
-=== camel-jbang - camel export options win over application.properties
+=== Camel CLI - camel export options win over application.properties
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -6334,7 +6334,7 @@ takes its value from the file. A value of the user configuration (`camel config 
 the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the
 file.
 
-=== camel-jbang - camel mcp runs the MCP server without JBang
+=== Camel CLI - camel mcp runs the MCP server without JBang
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -6345,7 +6345,7 @@ longer needed for `camel mcp`, and JBang settings (such as its Java version or `
 first start needs network access to Maven Central, or to the Maven repositories configured for the Camel CLI. See
 xref:camel-jbang-mcp.adoc[Camel CLI MCP Server].
 
-=== camel-jbang - camel run --mcp no longer offers the tools that the camel_* tools replaced
+=== Camel CLI - camel run --mcp no longer offers the tools that the camel_* tools replaced
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -6371,7 +6371,7 @@ already did not offer them. Other tools that `camel run --mcp` no longer offers 
   without `kind`, the component is answered. The options leave out the advanced ones by default; `includeOptions=all`
   lists them.
 
-=== camel-jbang - camel update run updates to the version of the CLI by default
+=== Camel CLI - camel update run updates to the version of the CLI by default
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -6386,7 +6386,7 @@ version than the version to update to, as the LTS recipes set the Camel version 
 `--download=false`, the Camel CLI no longer downloads the recipes, and runs Maven with `--offline`. `--runtime=quarkus`
 still needs the version.
 
-=== camel-jbang - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
+=== Camel CLI - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -6398,7 +6398,7 @@ more. When it is not set, the command uses the `rewrite-maven-plugin.version` of
 the recipes declare from 4.25.0, and for the older recipes releases a version known to run them: 6.0.4 before 4.18.0,
 6.46.1 from 4.18.0. Set `--open-rewrite-version` to run the recipes with another version.
 
-=== camel-jbang - configuration keys auto-applied from application.properties
+=== Camel CLI - configuration keys auto-applied from application.properties
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -6413,7 +6413,7 @@ Note that `camel.jbang.prompt=true` and `camel.jbang.jfr=true` in a file are ign
 (and other silent runs such as dependency resolution), because those operations do not use an interactive
 console or add JFR instrumentation.
 
-=== camel-jbang - Kamelets 4.24 by default
+=== Camel CLI - Kamelets 4.24 by default
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -6425,7 +6425,7 @@ xref:camel-4x-upgrade-guide-4_24.adoc#_kamelets_removed_kamelets[Kamelets entrie
 removed Kamelets and what to use instead. To keep the old catalog, run with `--kamelets-version=4.23.0`, or set
 `camel.jbang.kameletsVersion=4.23.0` in `application.properties`.
 
-=== camel-jbang - the Azure Storage Queue dev service runs on Floci AZ
+=== Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -6436,7 +6436,7 @@ Queue service of the `devstoreaccount1` account under `/devstoreaccount1-queue`.
 `http://localhost:4577/devstoreaccount1-queue` instead of `http://localhost:10001/devstoreaccount1`. The account name and
 key do not change. The Blob dev service still runs on Azurite.
 
-=== camel-jbang - the Google Pub/Sub dev service runs on Floci GCP
+=== Camel CLI - the Google Pub/Sub dev service runs on Floci GCP
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -6450,7 +6450,7 @@ another of them, as it did on port `8085`. It does not need to: a running Google
 `camel infra run google storage`, already serves Pub/Sub on `localhost:4588`. To start a Pub/Sub dev service of its own
 anyway, give it another port with `--port`.
 
-=== camel-jbang - the short commands run with the C1 compiler only
+=== Camel CLI - the short commands run with the C1 compiler only
 
 [.upgrade-impact-behavior]#Behavior change#
 

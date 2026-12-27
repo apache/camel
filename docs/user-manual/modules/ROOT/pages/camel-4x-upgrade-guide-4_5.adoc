@@ -304,7 +304,7 @@ The class `org.apache.camel.component.redis.processor.idempotent.RedisStringIdem
 Upgraded to Twilio 10.1.0 which removed `call-feedback` and `call-feedback-summary` from the available APIs,
 to use from Camel.
 
-=== camel-jbang - --profile option changes, shorthand options removed
+=== Camel CLI - --profile option changes, shorthand options removed
 
 [.upgrade-impact-breaking]#Breaking#
 
