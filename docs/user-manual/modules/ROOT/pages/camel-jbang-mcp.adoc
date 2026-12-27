@@ -1697,7 +1697,7 @@ instructions and executes each step by calling the referenced tools.
   routes; camel-chaos removes the rules at the deadline. The same playbook as `camel cmd chaos-explore`.
 |===
 
-[summary="Optional, off by default: camel.mcp.security.enabled, access-level read-only, read-write or admin, audit, redaction, max-argument-length",summary-hash=2ca96994]
+[summary="Optional, off by default: camel.mcp.security.enabled, access-level read-only, read-write or admin, audit, redaction, max-argument-length",summary-hash=bf3a3980]
 == Security layer
 
 The server has an optional security layer, off by default, for a server that is shared or reached over HTTP. It is
@@ -1712,7 +1712,8 @@ or as environment variables, which `camel mcp` passes on to the server (`CAMEL_M
 | `camel.mcp.security.access-level` | `admin` | Which tools the server offers: `read-only` (the read-only tools),
   `read-write` (all but the destructive tools) or `admin` (all tools). A tool that the level does not allow is left out
   of `tools/list`. `read-write` changes existing files with `camel_edit_file`, but cannot create one: that takes
-  `camel_write_file`, which only `admin` offers.
+  `camel_write_file`, which only `admin` offers. A tool without MCP annotations has the defaults of the MCP
+  specification (not read-only, destructive), so only `admin` offers it.
 | `camel.mcp.security.audit.enabled` | `false` | Logs every tool call and its result, and the tools hidden by the
   access level.
 | `camel.mcp.security.audit.include-arguments` | `true` | Includes a summary of the arguments in the audit log.

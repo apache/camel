@@ -69,6 +69,39 @@ class RunPipelineTest {
         assertThat(initial.getProperty("camel.main.routesReloadPattern")).isEqualTo("sample2.camel.yaml");
     }
 
+    /**
+     * CAMEL-28925: with --observe, a GenAI component that a route uses and that is downloaded then (not a declared
+     * dependency) brings camel-ai-observability: KameletMain is told so.
+     */
+    @Test
+    void observeAsksForGenAiObservabilityOfTheComponentsDownloadedAtRuntime() throws Exception {
+        assertThat(aiObservability(true, false, null)).isEqualTo("true");
+        assertThat(aiObservability(false, false, "true")).isEqualTo("true");
+        // turned off in the application properties, not asked, or the silent run of camel export
+        assertThat(aiObservability(true, false, "false")).isNull();
+        assertThat(aiObservability(false, false, null)).isNull();
+        assertThat(aiObservability(true, true, null)).isNull();
+    }
+
+    private String aiObservability(boolean observe, boolean exportRun, String enabled) throws Exception {
+        Path route = Files.writeString(dir.resolve("ai.camel.yaml"), "- from:\n    uri: timer:x\n");
+        RunRequest request = new RunRequest();
+        request.workDir = dir.resolve("work");
+        request.baseDir = dir;
+        request.files.add(route.toString());
+        request.observe = observe;
+        request.exportRun = exportRun;
+        Properties profile = new Properties();
+        if (enabled != null) {
+            profile.setProperty("camel.aiObservability.enabled", enabled);
+        }
+        KameletMain main = new KameletMain(RunPipeline.CAMEL_INSTANCE_TYPE);
+
+        assertThat(new RunPipeline(request).configure(main, profile)).isZero();
+
+        return main.getInitialProperties().getProperty("camel.jbang.aiObservability");
+    }
+
     @Test
     void theLocalRouteFilesOfTheRoutesIncludePattern() {
         Properties profile = new Properties();

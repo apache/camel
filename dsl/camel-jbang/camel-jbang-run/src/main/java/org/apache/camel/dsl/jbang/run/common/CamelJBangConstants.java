@@ -31,6 +31,8 @@ public final class CamelJBangConstants {
     public static final String TRANSFORM = "camel.jbang.transform";
     public static final String EXPORT = "camel.jbang.export";
     public static final String DEBUG = "camel.jbang.debug";
+    // camel run --observe: a GenAI component that is downloaded when a route uses it brings camel-ai-observability
+    public static final String AI_OBSERVABILITY = "camel.jbang.aiObservability";
 
     /**
      * Files to add to the classpath, comma separated: JAR files, .class files and resource files. camel run fills it

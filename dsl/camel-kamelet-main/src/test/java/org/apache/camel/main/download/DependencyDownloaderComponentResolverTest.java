@@ -80,6 +80,35 @@ class DependencyDownloaderComponentResolverTest {
         assertDownloaded(downloaded, "org.messaginghub:pooled-jms");
     }
 
+    @Test
+    void aGenAiComponentDownloadsAiObservabilityWhenObserved() throws Exception {
+        // CAMEL-28925: camel run --observe, the GenAI component is downloaded when a route uses it
+        List<String> downloaded = download(true, "openai");
+        assertDownloaded(downloaded, "org.apache.camel:camel-openai");
+        assertDownloaded(downloaded, "org.apache.camel:camel-ai-observability");
+    }
+
+    @Test
+    void aGenAiComponentDoesNotDownloadAiObservabilityWhenNotObserved() throws Exception {
+        List<String> downloaded = download(false, "openai");
+        assertDownloaded(downloaded, "org.apache.camel:camel-openai");
+        assertFalse(downloaded.stream().anyMatch(gav -> gav.contains(":camel-ai-observability:")), downloaded.toString());
+    }
+
+    @Test
+    void anotherComponentDoesNotDownloadAiObservability() throws Exception {
+        List<String> downloaded = download(true, "timer");
+        assertFalse(downloaded.stream().anyMatch(gav -> gav.contains(":camel-ai-observability:")), downloaded.toString());
+    }
+
+    @Test
+    void aiObservabilityIsDownloadedOnceForManyGenAiComponents() throws Exception {
+        List<String> downloaded = download(true, "openai", "langchain4j-chat", "timer", "spring-ai-chat");
+        // assertDownloaded checks it is asked once
+        assertDownloaded(downloaded, "org.apache.camel:camel-ai-observability");
+        assertDownloaded(downloaded, "org.apache.camel:camel-langchain4j-chat");
+    }
+
     /** The dependency is asked once, with a version (the third-party versions are resolved at build time). */
     private static void assertDownloaded(List<String> downloaded, String groupIdArtifactId) {
         List<String> found = downloaded.stream().filter(gav -> gav.startsWith(groupIdArtifactId + ":")).toList();
@@ -98,6 +127,14 @@ class DependencyDownloaderComponentResolverTest {
      * the class resolver of Camel CLI, which downloads the known third-party libraries.
      */
     private static List<String> download(String component) throws Exception {
+        return download(false, component);
+    }
+
+    /**
+     * The groupId:artifactId:version the resolver asks to download for the components, as for
+     * {@link #download(String)}, with or without GenAI observability (camel run --observe).
+     */
+    private static List<String> download(boolean aiObservability, String... components) throws Exception {
         List<String> downloaded = new ArrayList<>();
         DependencyDownloader downloader = (DependencyDownloader) Proxy.newProxyInstance(
                 DependencyDownloaderComponentResolverTest.class.getClassLoader(),
@@ -117,11 +154,13 @@ class DependencyDownloaderComponentResolverTest {
             known.loadKnownDependencies();
             context.setClassResolver(new DependencyDownloaderClassResolver(context, known, false));
             DependencyDownloaderComponentResolver resolver
-                    = new DependencyDownloaderComponentResolver(context, null, false, false);
-            try {
-                resolver.resolveComponent(component, context);
-            } catch (Exception e) {
-                // the component itself need not be on the test classpath: the downloads are asked before
+                    = new DependencyDownloaderComponentResolver(context, null, false, false, aiObservability);
+            for (String component : components) {
+                try {
+                    resolver.resolveComponent(component, context);
+                } catch (Exception e) {
+                    // the component itself need not be on the test classpath: the downloads are asked before
+                }
             }
         }
         return downloaded;

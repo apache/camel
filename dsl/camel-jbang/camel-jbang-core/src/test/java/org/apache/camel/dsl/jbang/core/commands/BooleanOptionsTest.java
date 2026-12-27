@@ -53,6 +53,13 @@ class BooleanOptionsTest extends CamelCommandBaseTestSupport {
         assertThat(option("global", "config", "set", "--global", "foo=bar")).isEqualTo(true);
         assertThat(option("global", "config", "set", "--global=false", "foo=bar")).isEqualTo(false);
 
+        // the streamed answer of the AI commands is turned off with =false (CAMEL-28925)
+        for (String command : List.of("explain", "harden")) {
+            assertThat(option("stream", command, "route.camel.yaml")).isEqualTo(true);
+            assertThat(option("stream", command, "--stream", "route.camel.yaml")).isEqualTo(true);
+            assertThat(option("stream", command, "--stream=false", "route.camel.yaml")).isEqualTo(false);
+        }
+
         // the name after the flag is not taken as its value
         assertThat(option("timestamp", "log", "--timestamp", "orders")).isEqualTo(true);
         assertThat(field(parse("log", "--timestamp", "orders"), "name")).isEqualTo("orders");

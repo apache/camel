@@ -27,7 +27,8 @@ import io.quarkiverse.mcp.server.ToolManager;
  * Filters tool visibility in {@code tools/list} responses based on the configured access level.
  * <p>
  * When security is enabled, tools whose access tier exceeds the configured level are hidden from discovery. This
- * prevents LLM clients from attempting to call tools they cannot execute.
+ * prevents LLM clients from attempting to call tools they cannot execute. A tool without annotations gets the defaults
+ * of the MCP specification (readOnlyHint false, destructiveHint true), so it needs the admin level.
  */
 @ApplicationScoped
 public class McpAccessFilter implements ToolFilter {
@@ -44,8 +45,10 @@ public class McpAccessFilter implements ToolFilter {
             return true;
         }
 
-        boolean readOnlyHint = tool.annotations().map(ToolManager.ToolAnnotations::readOnlyHint).orElse(true);
-        boolean destructiveHint = tool.annotations().map(ToolManager.ToolAnnotations::destructiveHint).orElse(false);
+        // a tool without annotations has the defaults of the MCP specification: it may write and destroy, so only the
+        // admin level shows it
+        boolean readOnlyHint = tool.annotations().map(ToolManager.ToolAnnotations::readOnlyHint).orElse(false);
+        boolean destructiveHint = tool.annotations().map(ToolManager.ToolAnnotations::destructiveHint).orElse(true);
         boolean permitted = config.getAccessLevel().permits(readOnlyHint, destructiveHint);
 
         if (!permitted && config.isAuditEnabled()) {
