@@ -25,6 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 
 import org.apache.camel.component.mllp.MllpAcknowledgementGenerationException;
+import org.apache.camel.component.mllp.MllpInvalidPayloadException;
 import org.apache.camel.component.mllp.MllpProtocolConstants;
 import org.apache.camel.test.stub.camel.MllpEndpointStub;
 import org.junit.jupiter.api.Test;
@@ -859,6 +860,18 @@ public class Hl7UtilTest {
 
         assertThat(actual, startsWith(EXPECTED_ACKNOWLEDGEMENT_PAYLOAD_START_OTHER_SEPARATOR));
         assertThat(actual, endsWith("||ACK$T01$ACK" + EXPECTED_ACKNOWLEDGEMENT_PAYLOAD_END_MSH));
+    }
+
+    @Test
+    public void testValidateHl7MessageReportsActualTerminatorByte() {
+        byte[] hl7Bytes = TEST_MESSAGE.getBytes();
+        hl7Bytes[hl7Bytes.length - 1] = 'X';
+
+        MllpInvalidPayloadException exception = assertThrows(MllpInvalidPayloadException.class,
+                () -> hl7util.validateHl7Message(hl7Bytes, hl7Bytes.length));
+
+        assertTrue(exception.getMessage().contains("found [0x58] {ASCII X}"), exception.getMessage());
+        assertTrue(exception.getMessage().contains("expected [0xd] {ASCII CR}"), exception.getMessage());
     }
 
     @Test
