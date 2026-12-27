@@ -13,7 +13,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.23 to 4.24
 
-=== API components - the inBody body is converted to the type of its parameter
+=== camel-support - API components: the inBody body is converted to the type of its parameter
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -97,7 +97,7 @@ versions. When upgrading a system where both producers and consumers run indepen
 side). Regenerate any stored encrypted data when bidirectional interoperability with an older Camel version
 is required, or keep the old version on the decryption side.
 
-=== Camel K Pipe and Integration resources are removed (camel bind)
+=== camel-yaml-dsl, camel-jbang - Camel K Pipe and Integration resources and camel bind are removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -249,7 +249,7 @@ after `unmarshal().json()` in Camel JBang, pass the body between them as JSON te
 bodies. A `com.fasterxml.jackson.databind.JsonNode` is an ordinary bean to its mapper: pass it as JSON text, or produce it
 with `camel-jackson3`. Where a component reads the whole body, a body that is a Jackson 2 node is read as its JSON text.
 
-=== Jackson 3 - camel generate schema
+=== Jackson 3 - camel-jbang - camel generate schema
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -279,7 +279,7 @@ Changes to API types:
   annotations such as `@JsonSerialize`, and it writes a Jackson 2 `JsonNode` as a bean, with properties such as `nodeType`,
   instead of as its JSON. Use a Jackson 3 `JsonNode` or a `Map` instead.
 
-=== Jackson 3 - camel-cbor, camel-jsonata and camel-xj
+=== Jackson 3 - camel-cbor, camel-jsonata, camel-xj
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -320,7 +320,7 @@ WARNING: A Jackson 2 mapper writes a Jackson 3 `JsonNode` as a bean, without any
 `tools.jackson.core.exc.StreamReadException`. The public classes `XmlJsonStreamWriter`, `JsonXmlStreamReader`,
 `JsonSourceHandlerFactoryImpl` and the result handlers now take the Jackson 3 `JsonFactory`, `JsonGenerator` and `JsonParser`.
 
-=== Jackson 3 - camel-jackson3 is the Jackson line of the catalog, Camel JBang and the Kamelets
+=== Jackson 3 - camel-jackson3 - the Jackson line of the catalog, Camel JBang and the Kamelets
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -631,7 +631,7 @@ Exceptions: `camel-huaweicloud-dms` and `camel-huaweicloud-iam` let a failure to
 unchecked `tools.jackson.core.JacksonException`, which is not an `IOException`, so `onException(IOException.class)` does not
 match it.
 
-=== Jackson 3 - the MCP JSON module of camel-mcp-server and camel-openai
+=== Jackson 3 - camel-mcp-server, camel-openai
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1253,7 +1253,7 @@ for the Jira sinks or `key` for `redis-sink`), or call the Camel component direc
   `CamelCryptoKey` header set before the Kamelet no longer changes the key: use the `key` option, or the `crypto` data
   format directly for a key that differs for each message. The new `mode` option accepts only `CBC`.
 
-=== Producers that pick their operation by a header - an unknown value fails
+=== camel-support - producers that pick their operation by a header: an unknown value fails
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1269,7 +1269,7 @@ The strategy of a parent class is now tried only for `NO_METHOD`, so a void meth
 strategy too; a third-party producer with a parent class that has its own strategy must have its strategies
 regenerated with the 4.24 tooling.
 
-=== Semantic image input and audit output
+=== camel-semantic - image input and audit output
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1323,7 +1323,7 @@ Spring Web Services 5.1 removed the deprecated `WebServiceMessageSender.supports
 A custom `WebServiceMessageSender` configured on the `spring-ws` component must implement
 `supports(URI, WebServiceMessageSender.UriSource)` instead.
 
-=== Undertow servlet implementation
+=== camel-undertow - the servlet implementation comes from Undertow EE
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2938,7 +2938,7 @@ Camel sees the `&` only when it is written in the YAML as the value of an option
 placeholder, or is in a value of a map option (such as `additionalProperties`), write the value in RAW yourself, such
 as `+RAW({{name}})+`.
 
-=== KeyValueRepository and State Store - namespace partitioning on shared backends
+=== camel-state-store - namespace partitioning on shared KeyValueRepository backends
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -3405,7 +3405,7 @@ Commons Codec 1.23.0 changed how a `quoted-printable` part is decoded. The line 
 the part are now kept in the decoded payload, as RFC 2045 says. Before, every CR and LF was dropped. A soft line break
 written as `=CR` without the LF is now rejected with a `DecoderException`. Messages that Camel encodes are not affected.
 
-=== camel-as2 - server/listen - signature and MIC over the message as received
+=== camel-as2 - server/listen: signature and MIC over the message as received
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -4604,7 +4604,7 @@ set. Routes that read this header can now see `timeout` as well as `size`.
 When the share refuses to create the starting directory of the `azure-files` consumer as the route starts
 (`autoCreate=true`), such as `403 AuthorizationPermissionMismatch`, or refuses the connection, such as
 `403 AuthenticationFailed`, the route now starts and the consumer tries again on each poll, as the
-xref:camel-4x-upgrade-guide-4_13.adoc#_camel_file_camel_ftp_camel_smb_camel_azure_files[Camel 4.13 upgrade guide]
+xref:camel-4x-upgrade-guide-4_13.adoc#_camel_file_camel_ftp_camel_smb_camel_azure_files_eagermaxmessagesperpoll_defaults_to_true_starting_directory_creation_retried[Camel 4.13 upgrade guide]
 describes. Before, the route failed to start. `FilesOperations.connect` and `FilesOperations.buildDirectory` now throw a
 `GenericFileOperationFailedException` with the `ShareStorageException` of the Azure SDK as its cause, as the ftp and sftp
 operations do with the error of their client. The producer and the moves that connect or create a directory get this
@@ -5461,7 +5461,7 @@ the header.
 [.upgrade-impact-behavior]#Behavior change#
 
 The `CamelCxfOperationName` and `CamelCxfOperationNamespace` headers replaced the `operationName` and
-`operationNamespace` headers (see the xref:camel-4x-upgrade-guide-4_21.adoc#_camel_cxf[4.21 upgrade guide]). The
+`operationNamespace` headers (see the xref:camel-4x-upgrade-guide-4_21.adoc#_camel_cxf_header_names_renamed[4.21 upgrade guide]). The
 `cxf` producer does not read the former names. It now logs a WARN once when one of them is set without its replacement.
 The default `CxfHeaderFilterStrategy` filters `operationName` and `operationNamespace` again, as it did before the
 rename, so the service no longer receives them as HTTP headers. A route that maps a header named `operationName` to
@@ -6895,7 +6895,7 @@ that says the body must be a Google Calendar `Event` when the body is not one, a
 Before, it failed with a `NullPointerException`. The body of the `google-calendar-stream` consumer is always an
 `Event`, so routes that use the transformer after that consumer are not affected.
 
-=== camel-google-calendar-stream
+=== camel-google-calendar-stream - the consumer follows all result pages with considerLastUpdate
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -7701,7 +7701,7 @@ stream cache, a file), and uses the `CamelIBMCOSContentLength` header only for a
 the header won, so a route that read an object, changed the body and wrote it failed, as the header still had the
 length of the object it read.
 
-=== camel-ibm-cos - the producer takes the bucket from the CamelIBMCOSOverrideBucketName header (Breaking change)
+=== camel-ibm-cos - the producer takes the bucket from the CamelIBMCOSOverrideBucketName header
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -8045,7 +8045,7 @@ Both are now deprecated with a note that says so. Remove `retentionPolicy` from 
 header: they are silently ignored. To control how long the data is kept, set the retention period on the bucket the
 endpoint writes to.
 
-=== camel-jackson and camel-jackson3 - the bodies of the data type transformers
+=== camel-jackson, camel-jackson3 - application-json writes a Map as an object, a List as an array
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -10492,7 +10492,7 @@ The producer no longer reads the `CamelOaimphIgnoreSSLWarnings` header, and the 
 constant is removed. Use the `ignoreSSLWarnings` option of the endpoint instead; when only some repositories need it,
 send to them through an endpoint URI that sets the option.
 
-=== camel-oauth
+=== camel-oauth - bearer tokens, session rotation and audience validation
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -10575,7 +10575,7 @@ Before, a byte array was sent as a JSON array of numbers, and a stream or a file
 A response that is a JSON array or a plain value is now the body as it is parsed (a `List`, a number, a `String` or a
 boolean). Before, the producer failed with `Expected an OData JSON object response`.
 
-=== camel-ognl removed
+=== camel-ognl - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -10754,7 +10754,7 @@ multi-host cluster still receives them. Previously they were registered for any 
 including the host of a node with another scheme or port, is now sent without them. A client set with the `client` or
 `openSearchClient` option is not changed.
 
-=== camel-openstack - potential breaking change
+=== camel-openstack - remaining Swift header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -12041,7 +12041,7 @@ read. A custom `httpBinding` set on the component is now used by the Rest DSL co
 `ServletRestHttpBinding`. Any other binding set on the component is still used only by `servlet:` routes, as it does
 not map the path placeholders such as `+{id}+` to headers.
 
-=== camel-servlet and camel-jetty - gzip request body that arrives after the headers
+=== camel-servlet, camel-jetty - gzip request body that arrives after the headers
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -12183,7 +12183,7 @@ with `camel.main.profile=prod`. Configure it with a property placeholder or a va
 
 When the server refuses to create the starting directory of the `smb` consumer as the route starts (`autoCreate=true`),
 such as `STATUS_ACCESS_DENIED` on a read-only share, the route now starts and the consumer tries again on each poll, as
-the xref:camel-4x-upgrade-guide-4_13.adoc#_camel_file_camel_ftp_camel_smb_camel_azure_files[Camel 4.13 upgrade guide]
+the xref:camel-4x-upgrade-guide-4_13.adoc#_camel_file_camel_ftp_camel_smb_camel_azure_files_eagermaxmessagesperpoll_defaults_to_true_starting_directory_creation_retried[Camel 4.13 upgrade guide]
 describes. Before, the route failed to start. `SmbOperations.buildDirectory` now throws a
 `GenericFileOperationFailedException` with the smbj exception as its cause, as the ftp and sftp operations do. The
 producer and the moves that create a directory get this exception type too, and still fail as before when the server
@@ -13231,7 +13231,7 @@ detect and parse fail with an `InvalidPayloadException` for a body that does not
 instead of a `NullPointerException`. parse now sets the charset of the exchange to `tikaParseOutputEncoding`, so the
 output converts to text in that charset.
 
-=== camel-toon - the lengthMarker option is removed (Breaking change)
+=== camel-toon - the lengthMarker option is removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -13532,7 +13532,7 @@ consumer resume from an older offset. A log that rolled over and was cut short b
 log rewrote itself after the roll-over holds fewer entries and is replayed: the last entry of a key in it can then be
 an older offset, so the consumer can process again the messages after that offset.
 
-=== camel-wasm - the endpoint runs WASI command modules (Breaking change)
+=== camel-wasm - the endpoint runs WASI command modules
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -15286,7 +15286,7 @@ file, including those of a route builder created inside a test, so `validate` ca
 not see before. An endpoint uri that is only a method call, such as `from(inboxQueue())`, is not validated (it was
 validated as a property placeholder without a component before); with `logUnparseable=true` it is logged.
 
-=== camel-report-maven-plugin:validate / configuration-validate
+=== camel-report-maven-plugin, camel-jbang-mcp - all camel.* groups of camel-main are validated
 
 [.upgrade-impact-breaking]#Breaking#
 

@@ -13,7 +13,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading from 4.8.4 to 4.8.7
 
-=== camel-core
+=== camel-core - JsonLibrary: the unused Johnzon value is removed
 
 [.upgrade-impact-info]#Good to know#
 
@@ -22,7 +22,7 @@ in Camel v4. This removal also means `johnzon` was removed from XSD and YAML DSL
 
 == Upgrading from 4.8.2 to 4.8.3
 
-=== camel-mina
+=== camel-mina - object codec needs objectCodecPattern
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -33,7 +33,7 @@ which java classes (FQN) to allow for Object serialization. You can use `*` to a
 
 === camel-management
 
-==== Using Route Templates
+==== camel-core - route templates: created routes use a unique nodePrefixId
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -41,7 +41,7 @@ Camel will now ensure the created routes via route templates
 always use unique _nodePrefixId_ to ensure there are no duplicate id clashes, when the template
 is used for creating multiple routes.
 
-=== camel-debezium
+=== camel-debezium - each module has its own sub package
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -115,7 +115,7 @@ If you're using such BOM for your **Camel Spring Boot runtime** application, you
 
 == Upgrading Camel 4.7 to 4.8
 
-=== Deprecated Components
+=== camel-univocity-parsers - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -133,14 +133,14 @@ The main motivation for this change is to allow projects that still require clas
 to be able to depend on pre-3.x versions of `com.sun.xml.bind:jaxb-impl` together with the recent version of
 `org.glassfish.jaxb:jaxb-runtime` brought by Camel.
 
-=== camel-api
+=== camel-api - Registry: bind with init and destroy methods
 
 [.upgrade-impact-breaking]#Breaking#
 
 Added `void bind(String id, Class<?> type, Object bean, String initMethod, String destroyMethod)` method to `org.apache.camel.spi.Registry`
 to support init and destroy method on beans.
 
-=== camel-core
+=== camel-core - UseOriginalAggregationStrategy, stream copying and tracer defaults
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -159,14 +159,14 @@ This reduces the amount of data captured and stored and helps reduce the tracing
 The `org.apache.camel.support.DefaultExchangeHolder` will now include both exchange variables and properties,
 if the parameter `includeProperties` is set to true.
 
-=== camel-as2
+=== camel-as2 - header prefix corrected to CamelAs2
 
 [.upgrade-impact-breaking]#Breaking#
 
 The header prefixes have been corrected from `CamelAS2.` -> `CamelAs2.` to be consistent with naming convention
 used by other API-based components. The documentation uses the correct naming prefix as `CamelAs2.`.
 
-=== camel-kafka
+=== camel-kafka - KafkaIdempotentRepository keeps syncing the cache after startup
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -174,13 +174,13 @@ The `KafkaIdempotentRepository` will now continue to sync cache updates after Ca
 You can configure `startupOnly=true` to only sync the cache once on startup,
 (however, then the cache is not synced with other Camel nodes in a cluster).
 
-=== camel-langchain4j-chat
+=== camel-langchain4j-chat - chat-with-tools is deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
 The chat-with-tools feature was deprecated. Use the new `camel-langchain4j-tool` component.
 
-=== camel-jbang
+=== camel-jbang - camel trace shows tracing status by default
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -188,7 +188,7 @@ The `camel trace` command has changed to show tracing status (by default). To du
 
 *Breaking changes only in 4.8.0* The parameter `--repos` has been renamed `--repository` for `run` and `export` commands. It requires to be updated when using from command-line and in `application.properties`. In 4.8.1, the `--repos` has been set back and  `--repository` removed.
 
-=== camel-tests
+=== camel-test-junit5 - restricted CamelTestSupport methods are final
 
 [.upgrade-impact-breaking]#Breaking#
 

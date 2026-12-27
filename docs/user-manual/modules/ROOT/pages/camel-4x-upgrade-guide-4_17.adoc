@@ -13,26 +13,26 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.16 to 4.17
 
-=== Component deprecation
+=== camel-stomp - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
 The `camel-stomp` component is deprecated.
 
-=== Maven Archetypes
+=== camel-archetype-spring - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
 The `camel-archetype-spring` maven archetype is deprecated. This archetype is generating classic old-fashioned Spring XML `<beans>`
 projects. Use Spring Boot instead.
 
-=== TestContainers updated to 2.0.2
+=== camel-test-infra - TestContainers 2.0.2
 
 [.upgrade-impact-breaking]#Breaking#
 
 TestContainers (TC) is updated to 2.0.2, see the https://github.com/testcontainers/testcontainers-java/releases[TC release notes since 2.0.0] and CAMEL-22720, noteworthy are: Removed JUnit 4 support, All modules are now prefixed with testcontainers-. For example, org.testcontainers:mysql is now org.testcontainers:testcontainers-mysql. Update docker image version to 25.0.5. Set default docker API version to 1.44.
 
-=== camel-cluster
+=== camel-cluster - cluster lock options exposed as metadata
 
 [.upgrade-impact-info]#Good to know#
 
@@ -46,7 +46,7 @@ The cluster locking components has been made more tooling friendly for configura
 - camel-master
 - camel-zookeeper
 
-=== camel-core
+=== camel-core - transformDataType EIP, and pollEnrich keeps the incoming headers
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -90,19 +90,19 @@ to initialize headers must now add the following method:
     }
 ----
 
-=== camel-debezium
+=== camel-debezium - Debezium 3.4.0
 
 [.upgrade-impact-info]#Good to know#
 
 The `camel-debezium` component has upgraded from Debezium 3.3.2 to 3.4.0.
 
-=== camel-docling
+=== camel-docling - EXTRACT_METADATA extracts only filename, filesize and filepath
 
 [.upgrade-impact-behavior]#Behavior change#
 
 There is a regression related to `EXTRACT_METADATA` operation. Only filename, filesize and filepath are still extracted.
 
-=== camel-ftp
+=== camel-ftp - producer health check
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -111,7 +111,7 @@ Add producer health check to `camel-ftp`. Notice that producer health checks are
 If you have enabled producer health checks globally, then you can turn off this on `camel-ftp` component
 to not use the newly introduced checks in `camel-ftp` to have same behavior as previously.
 
-=== camel-infinispan
+=== camel-infinispan - Infinispan 16
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -123,7 +123,7 @@ Disabling virtual threads by setting system property `org.infinispan.threads.vir
 
 === camel-salesforce
 
-==== clientSecret now optional for refresh token authentication
+==== camel-salesforce - clientSecret now optional for refresh token authentication
 
 [.upgrade-impact-info]#Good to know#
 
@@ -132,7 +132,7 @@ This enables use of Salesforce connected apps that don't require a client secret
 
 If you were previously providing a `clientSecret` with refresh token authentication, no changes are required - it will continue to work.
 
-==== Integration test infrastructure changes
+==== camel-salesforce - integration test infrastructure changes
 
 [.upgrade-impact-info]#Good to know#
 
@@ -146,20 +146,20 @@ If you are a developer running or contributing to the Salesforce component integ
 
 See `components/camel-salesforce/it/resources/README.md` for detailed setup instructions.
 
-=== camel-tika
+=== camel-tika - Tika 3, textMain removed from tikaParseOutputFormat
 
 [.upgrade-impact-breaking]#Breaking#
 
 Upgraded to Tika v3, and removed `textMain` from `tikaParseOutputFormat` option.
 
-=== camel-undertow
+=== camel-undertow - headers with invalid characters in their names are skipped
 
 [.upgrade-impact-behavior]#Behavior change#
 
 This component will not skip headers that has invalid characters in key names (UT10052), implemented
 in the `UndertowHeaderFilterStrategy` class.
 
-=== camel-jbang
+=== camel-jbang - Kamelets catalog downloaded on demand, and Gradle export deprecated
 
 [.upgrade-impact-breaking]#Breaking#
 

@@ -13,7 +13,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.20 to 4.21
 
-=== Component documentation
+=== camel-spring-boot - auto-configuration options documented on a page per starter
 
 [.upgrade-impact-info]#Good to know#
 
@@ -21,7 +21,7 @@ The Spring Boot auto-configuration tables have been removed from individual comp
 Spring Boot auto-configuration options are now documented in the Camel Spring Boot documentation site,
 with a dedicated page per starter.
 
-=== Default deserialization filter tightened
+=== camel-core - default ObjectInputFilter denies java.net classes
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -58,13 +58,13 @@ defense-in-depth only. The primary mitigation should be configured at the messag
 * ActiveMQ Artemis: `deserializationAllowList` / `deserializationDenyList` (see the Artemis docs)
 * ActiveMQ Classic: the `org.apache.activemq.SERIALIZABLE_PACKAGES` system property
 
-=== Deprecation of camel-digitalocean
+=== camel-digitalocean - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
 The component camel-digitalocean is deprecated. The java library used has been unmaintained for several years and there is no replacement.
 
-=== Deprecation of camel-headersmap
+=== camel-headersmap - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -73,19 +73,19 @@ uses a custom O(1) hash table with zero-allocation lookups and header key dedupl
 cedarsoftware `java-util` dependency unnecessary. Simply remove the `camel-headersmap` dependency from your
 project — the core implementation now provides equivalent or better performance.
 
-=== Deprecation of camel-iec-60870
+=== camel-iec-60870 - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
 The component camel-iec-60870 is deprecated. The library used to implement it NeoScada is no more maintained since 2021. There are no alternatives in Java with compatible license.
 
-=== Deprecation of camel-irc
+=== camel-irc - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
 The component camel-irc is deprecated. The library used had no stable release since 2007. There is no Java library very active for this protocol.
 
-=== Deprecation of camel-ironmq
+=== camel-ironmq - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -93,7 +93,7 @@ The component camel-ironmq is deprecated. The official library used has been unm
 All the other client libraries (in other languages) are unmaintained since the same amount of time.
 The whole iron-io GitHub organization has almost no activity.
 
-=== Deprecation of camel-jasypt CLI entrypoint
+=== camel-jasypt - the CLI entrypoint is deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -106,19 +106,19 @@ link:https://github.com/jasypt/jasypt/releases/tag/jasypt-1.9.3[jasypt-1.9.3 dis
 the same workflow and let us drop the duplicate implementation maintained inside `camel-jasypt`. The component
 itself (property-source decryption at runtime) is unaffected.
 
-=== Deprecation of camel-paho
+=== camel-paho - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
 The components camel-paho is deprecated. There were no new release since 2020 of the Java client, last non-regulatory commit was in 2022.
 
-=== Deprecation of camel-reactive-executor-vertx
+=== camel-reactive-executor-vertx - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
 The `camel-reactive-executor-vertx` component has been deprecated. The component has been in an experimental state for a long time and no user feedback has been received to justify continued maintenance.
 
-=== Deprecation of camel-threadpoolfactory-vertx
+=== camel-threadpoolfactory-vertx - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -150,7 +150,7 @@ The page titles are likewise disambiguated (`JSON Jackson 2` / `JSON Jackson 3`,
 variants now appear in the dataformats navigation. Update any external `xref:` links that point
 at the old filenames; routes referencing the dataformats by `name` are unaffected.
 
-=== Tightened default ObjectInputFilter across deserialization sites - potential breaking change
+=== camel-core - default ObjectInputFilter has graph-shape limits
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -199,7 +199,7 @@ level (for example Artemis `deserializationAllowList`, ActiveMQ Classic `SERIALI
 
 === camel-core
 
-==== Simple language: internal builder classes reorganized
+==== camel-core - Simple language: internal builder classes reorganized
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -220,7 +220,7 @@ internal API (not part of `camel-api`). Applications and custom DSLs that import
 `SimpleExpressionBuilder` directly must update their imports to the appropriate
 replacement class.
 
-==== Simple language: `floor`/`ceil` return `long` instead of `int`
+==== camel-core - Simple language: `floor`/`ceil` return `long` instead of `int`
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -230,7 +230,7 @@ was cast to `int`. They now return `long`. Routes that pass the result of
 `floor`/`ceil` to a method that expects `int` may require an explicit cast or
 a converter step.
 
-==== Simple language: `range(N)` starts at 1, not 0
+==== camel-core - csimple language: `range(N)` starts at 1, not 0
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -278,7 +278,7 @@ If your code references any of these classes directly, replace them with `new De
 The class `org.apache.camel.http.common.HttpProtocolHeaderFilterStrategy` has been deprecated.
 Use `org.apache.camel.http.base.HttpProtocolHeaderFilterStrategy` directly instead.
 
-==== Error Registry SPI changes
+==== camel-core - Error Registry: SPI changes
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -309,7 +309,7 @@ New configuration properties under `camel.errorRegistry.*`:
 New capture options: `bodyMaxChars`, `bodyIncludeStreams`, `bodyIncludeFiles`,
 `includeExchangeProperties`, `includeExchangeVariables` — matching the BacklogTracer configuration.
 
-==== Virtual threads: `maxQueueSize` now honored in `threads()` EIP
+==== camel-core - Virtual threads: `maxQueueSize` now honored in `threads()` EIP
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -320,7 +320,7 @@ The virtual thread executor is wrapped with a semaphore-based concurrency limit 
 a flat cap of `maxQueueSize` on delegated tasks. The `keepAliveTime` parameter is repurposed as the
 semaphore acquisition timeout (pool sizing parameters are not applicable to virtual threads).
 
-==== New `Block` rejected policy
+==== camel-core - thread pools: new `Block` rejected policy
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -347,7 +347,7 @@ Previously these nodes were flattened to the same level as their parent `choice`
 with the tree structure exposed by `getChildren()`. This affects level values reported via JMX (`ManagedProcessor.getLevel()`)
 and dev consoles for nodes inside Choice EIP branches.
 
-=== camel-main
+=== camel-main - the self-signed development certificate uses an EC key
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -359,7 +359,7 @@ The key algorithm is configurable via the new `camel.ssl.selfSignedKeyType` opti
 This certificate is intended for development use only and is regenerated on each restart, so the change does not affect
 production deployments, which must provide their own keystore via `camel.ssl.keyStore`.
 
-=== camel-yaml-dsl
+=== camel-yaml-dsl - canonical JSON schema and compact notation warning
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -390,7 +390,7 @@ Custom step names are runtime extensions and are not included in the generated Y
 generation is extended separately.
 See xref:components:others:yaml-dsl.adoc[YAML DSL] for details.
 
-=== camel-a2a (new, preview)
+=== camel-a2a - new component (preview)
 
 [.upgrade-impact-info]#Good to know#
 
@@ -411,7 +411,7 @@ For A2A consumers, `validateAuth` defaults to `true`. The well-known agent card 
 operation endpoints fail closed unless the resolved agent card declares a security scheme that Camel can validate.
 Set `validateAuth=false` explicitly only when intentionally serving unauthenticated A2A operations. Network-exposed agents should declare `securitySchemes` and `securityRequirements` in the agent card and configure `apiKey`, `bearerToken`, or `oauthProfile` on the endpoint.
 
-=== camel-arangodb - potential breaking change
+=== camel-arangodb - the key and ResultClassType header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -442,7 +442,7 @@ As a consequence, the generated Endpoint DSL header accessors on
 `ArangoDbHeaderNameBuilder` have been renamed: `key()` -> `arangoDbKey()` and
 `resultClassType()` -> `arangoDbResultClassType()`.
 
-=== camel-as2
+=== camel-as2 - warning for signed messages delivered without verification
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -452,7 +452,7 @@ its signature because no `validateSigningCertificateChain` is configured. A new 
 unverifiable signed messages with an `insufficient-message-security` error instead of delivering them
 unverified. The default behaviour is otherwise unchanged.
 
-=== camel-atmosphere-websocket
+=== camel-atmosphere-websocket - consumer filters WebSocket query parameters
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -462,7 +462,7 @@ default `HttpHeaderFilterStrategy` filters headers starting with `Camel` / `came
 (case-insensitive). Routes that relied on receiving `Camel`-prefixed header names from WebSocket
 query parameters can supply a custom `headerFilterStrategy` to restore the previous behaviour.
 
-=== camel-aws-bedrock
+=== camel-aws-bedrock - applyGuardrail identifier header and aws-bedrock-agent modelId removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -483,13 +483,13 @@ from the endpoint URI. The unused `CamelAwsBedrockAgentRuntimeModelId` header co
 (`BedrockAgentConstants.MODEL_ID`) has also been removed. This does not affect `aws-bedrock-agent-runtime`,
 where `modelId` remains a valid and functional option.
 
-=== camel-aws-xray removal
+=== camel-aws-xray - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 Camel AWS X-Ray was deprecated with Camel 4.17. Amazon Web Services X-Ray service is in maintenance mode since February 2026. The component is now removed.
 
-=== camel-aws2-s3
+=== camel-aws2-s3 - listObjects uses the ListObjectsV2 API
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -501,7 +501,7 @@ If you use `pojoRequest=true` with `operation=listObjects`, you must change your
 
 The non-POJO path (header-based configuration) is updated automatically and requires no changes.
 
-=== camel-azure-storage-blob
+=== camel-azure-storage-blob - new listBlobVersions operation
 
 [.upgrade-impact-info]#Good to know#
 
@@ -511,7 +511,7 @@ per version of every blob in the container, each carrying its own `versionId` an
 enabled on the storage account. The same `prefix`, `regex` and `maxResultsPerPage` filters as
 `listBlobs` are honoured.
 
-=== camel-bindy
+=== camel-bindy - opt-in continueParseOnFailure for field parse failures
 
 [.upgrade-impact-info]#Good to know#
 
@@ -549,7 +549,7 @@ public class Order {
 }
 ----
 
-=== camel-couchbase
+=== camel-couchbase - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -574,7 +574,7 @@ have been renamed accordingly:
 * `ccbDdn()` -> `couchbaseDesignDocumentName()`
 * `ccbVn()` -> `couchbaseViewName()`
 
-=== camel-couchdb
+=== camel-couchdb - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -593,7 +593,7 @@ must be updated:
 The generated Endpoint DSL header accessors on `CouchDbHeaderNameBuilder` retain the same method names
 but now return the updated `CamelCouchDb*` values. No code changes are needed if you use these accessors.
 
-=== camel-cxf
+=== camel-cxf - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -692,7 +692,7 @@ If you also need OpenSAML (for SAML-based WS-Security), add the `org.opensaml` d
 explicitly and configure the Shibboleth Maven repository (`https://build.shibboleth.net/nexus/content/repositories/releases`)
 in your project's POM or Maven `settings.xml`.
 
-=== camel-dapr - potential breaking change
+=== camel-dapr - default DaprHeaderFilterStrategy, consumer no longer sets pubsubName and topic
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -728,7 +728,7 @@ the removed headers were redundant with the endpoint configuration. Routes that 
 on reading `CamelDaprPubSubName` / `CamelDaprTopic` from a consumed exchange should read
 the configured destination from the endpoint URI instead.
 
-=== camel-dataformat
+=== camel-dataformat - honors the global camel.dataformat configuration
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -739,7 +739,7 @@ endpoint URI, which could leave the data format incompletely configured. This al
 `marshal()` / `unmarshal()` DSL, which already honors the global configuration. Options specified on the endpoint URI
 continue to take precedence over the global configuration.
 
-=== camel-diagram: Embeddable web component
+=== camel-diagram - Embeddable web component
 
 [.upgrade-impact-info]#Good to know#
 
@@ -756,7 +756,7 @@ exposes CSS custom properties for full visual control.
 
 See the `camel-diagram` component documentation for usage instructions and theming options.
 
-=== camel-djl
+=== camel-djl - nlp/word_embedding zoo predictor removed
 
 [.upgrade-impact-info]#Good to know#
 
@@ -772,7 +772,7 @@ Routes that use a custom word-embedding model (no `artifactId`, with explicit
 `model` and `translator` parameters) are unaffected — `CustomWordEmbeddingPredictor`
 and the `nlp/word_embedding` branch of `getCustomPredictor` remain in place.
 
-=== camel-dns - potential breaking change
+=== camel-dns - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -829,7 +829,7 @@ to drive `DnsConstants.DNS_SERVER` (the recursive resolver target in
 `dns:dig`) without such a mapping step is not the intended use of the
 component.
 
-=== camel-docling
+=== camel-docling - EXTRACT_METADATA fills title and documentType
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -839,7 +839,7 @@ headers) when the information can be determined from the document. The title is 
 detected by Docling, and the document type is derived from the source file extension or MIME type. Previously
 these two fields were always empty.
 
-=== camel-elasticsearch / camel-elasticsearch-rest-client / camel-solr
+=== camel-elasticsearch, camel-elasticsearch-rest-client, camel-solr - sslContextParameters option
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -857,7 +857,7 @@ the TLS settings regardless of whether basic authentication (`user`/`password`) 
 that set `certificatePath` without credentials will now correctly use the configured TLS context where it
 was previously a no-op.
 
-=== camel-elasticsearch / camel-opensearch - potential breaking change
+=== camel-elasticsearch, camel-opensearch - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -916,7 +916,7 @@ been renamed accordingly (`operation()` -> `elasticsearchOperation()` /
 `opensearchOperation()`, `indexId()` -> `elasticsearchIndexId()` /
 `opensearchIndexId()`, etc.).
 
-=== camel-elasticsearch-rest-client
+=== camel-elasticsearch-rest-client - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -941,13 +941,13 @@ work without changes. Routes that set the header by its literal string value
 (for example `setHeader("SEARCH_QUERY", ...)`) must be updated to use the
 new value (`setHeader("CamelElasticsearchSearchQuery", ...)`).
 
-=== camel-elytron removal
+=== camel-elytron - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 Camel Grape was deprecated with Camel 4.0. The component is now removed.
 
-=== camel-ftp, camel-sftp, camel-mina-sftp, camel-azure-files, camel-smb
+=== camel-ftp, camel-mina-sftp, camel-azure-files, camel-smb - the local work file stays within localWorkDirectory
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -958,7 +958,7 @@ resolve to a path outside it. The containment check honours the existing `jailSt
 remote file that resolves outside the local work directory is now rejected with a
 `GenericFileOperationFailedException`.
 
-=== camel-github removal
+=== camel-github - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -966,7 +966,7 @@ Camel GitHub was deprecated with Camel 4.18. The component is now removed.
 There is `camel-github2` to replace it.
 Technically, `camel-github` was based on Eclipse EGit which is no more active. `camel-github2` is based on `org.kohsuke:github-api`.
 
-=== camel-github2 - potential breaking change
+=== camel-github2 - producer header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1005,7 +1005,7 @@ NOTE: The deprecated `camel-github` component (the predecessor of
 `camel-github2`) was removed in Camel 4.21 (see the _camel-github removal_
 entry above), so the analogous rename does not apply there.
 
-=== camel-google-functions / camel-google-secret-manager / camel-google-vision / camel-google-text-to-speech / camel-google-speech-to-text - potential breaking change
+=== camel-google-functions, camel-google-secret-manager, camel-google-vision, camel-google-text-to-speech, camel-google-speech-to-text - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1047,26 +1047,26 @@ The generated Endpoint DSL header accessor names are unchanged (for example
 deriving the accessor name; the accessors now return the new `Camel`-prefixed
 values.
 
-=== camel-grape removal
+=== camel-grape - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 Camel Grape was deprecated with Camel 4.1. The component is now removed.
 
-=== camel-grok - potential breaking change
+=== camel-grok - migrated to io.github.whatap:java-grok
 
 [.upgrade-impact-breaking]#Breaking#
 
 The library used for Camel Grok component has been migrated from no more maintained `io.krakens:java-grok` to its fork `io.github.whatap:java-grok`.
 It implies small differences listed https://github.com/whatap/java-grok#what-is-different-from-iokrakensjava-grok[here].
 
-=== camel-guava-eventbus removal
+=== camel-guava-eventbus - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 Camel Guava EventBus was deprecated with Camel 4.6. The component is now removed.
 
-=== camel-hazelcast
+=== camel-hazelcast - default Java serialization filter on Camel-created instances
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1094,7 +1094,7 @@ Hazelcast topic, queue, map, list, set, or in one of the repositories
 above must provide their own `Config` with a
 `JavaSerializationFilterConfig` configured for their class names.
 
-=== camel-http
+=== camel-http - requires Apache HttpClient 5.5
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1131,7 +1131,7 @@ The `CLIENT` policy is a deliberate choice: it preserves backward compatibility 
 `NoopHostnameVerifier` to work as documented. A future release may add an option to opt into the
 `BOTH` policy for defense-in-depth.
 
-=== camel-http, camel-jetty, camel-servlet, camel-atmosphere-websocket
+=== camel-http, camel-jetty, camel-servlet, camel-atmosphere-websocket - deserialization filter for Java serialized payloads
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1145,7 +1145,7 @@ conservative default filter (denying `+java.net.**+`, allowing `+java.**+` / `+j
 an already opt-in path; a serialized payload that was accepted before may now be rejected if it references
 a denied class.
 
-=== camel-iggy
+=== camel-iggy - consumer applies a HeaderFilterStrategy to Iggy user headers
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1157,7 +1157,7 @@ directions, aligning the component with the rest of the Camel component catalog.
 `Camel`-prefixed user-header names from Iggy messages can supply a custom `headerFilterStrategy`
 to restore the previous behaviour.
 
-=== camel-irc - potential breaking change
+=== camel-irc - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1213,7 +1213,7 @@ transport `from` and the `irc:` `to`. Allowing untrusted senders to drive
 `IrcConstants.IRC_SEND_TO` without such a mapping step is not the intended use
 of the component.
 
-=== camel-jackson - potential breaking change
+=== camel-jackson - unsafe polymorphic base types are blocked by default
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1227,7 +1227,7 @@ This only affects routes that enable polymorphic / default typing on an unsafe b
 marshalling and unmarshalling are unchanged. If you rely on that behaviour, supply your own `ObjectMapper`
 (via the `objectMapper` option or the registry) configured without this feature.
 
-=== camel-jackson-avro and camel-jackson-protobuf - potential breaking change
+=== camel-jackson-avro, camel-jackson-protobuf - unsafe polymorphic base types are blocked by default
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1241,7 +1241,7 @@ This only affects routes that enable polymorphic / default typing on an unsafe b
 marshalling and unmarshalling are unchanged. If you rely on that behaviour, supply your own mapper
 (via the `objectMapper` option) configured without this feature.
 
-=== camel-jacksonxml - potential breaking change
+=== camel-jacksonxml - unsafe polymorphic base types are blocked by default
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1254,7 +1254,7 @@ This only affects routes that enable polymorphic / default typing on an unsafe b
 marshalling and unmarshalling are unchanged. If you rely on that behaviour, supply your own `XmlMapper`
 (via the `xmlMapper` option) configured without this feature.
 
-=== camel-jgroups - potential breaking change
+=== camel-jgroups - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1278,7 +1278,7 @@ to work without changes. Routes that set the header by its literal string
 value (for example `setHeader("JGROUPS_DEST", ...)`) must be updated to use
 the new value (`setHeader("CamelJGroupsDest", ...)`).
 
-=== camel-jgroups-raft
+=== camel-jgroups-raft - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1310,7 +1310,7 @@ to work without changes. Routes that set the header by its literal string value
 (for example `setHeader("JGROUPSRAFT_SET_TIMEOUT", ...)`) must be updated to
 use the new value (`setHeader("CamelJGroupsRaftSetTimeout", ...)`).
 
-=== camel-jira - potential breaking change
+=== camel-jira - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1372,7 +1372,7 @@ As a consequence, the generated Endpoint DSL header accessors on
 * `linkType()` -> `jiraLinkType()`
 * `minutesSpent()` -> `jiraMinutesSpent()`
 
-=== camel-jms
+=== camel-jms - ObjectMessage disabled by default
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1408,7 +1408,7 @@ jms:queue:foo?objectMessageEnabled=true
 
 The `commons-dbcp` dependency has been removed. Even if is a very common usage with it, this is only a test dependency. In case, you are relying on it, you will need to add it to you project dependency. Note that, for our tests and examples, we migrated to use `commons-dbcp2`.
 
-=== camel-jt400 - potential breaking change
+=== camel-jt400 - the KEY and SENDER_INFORMATION header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1440,7 +1440,7 @@ As a consequence, the generated Endpoint DSL header accessors on
 `Jt400HeaderNameBuilder` have been renamed: `kEY()` -> `jt400Key()` and
 `senderInformation()` -> `jt400SenderInformation()`.
 
-=== camel-kafka - potential breaking change
+=== camel-kafka - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1536,7 +1536,7 @@ The generated Endpoint DSL header accessors on
 method names; only the returned string value reflects the new
 `CamelKafka*` convention.
 
-=== camel-kafka / Spring Boot
+=== camel-spring-boot - spring.kafka properties bridged to camel-kafka
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1556,7 +1556,7 @@ The bridge is enabled by default. To disable it, set:
 camel.component.kafka.bridge-spring-kafka-properties=false
 ----
 
-=== camel-kamelet
+=== camel-kamelet - YAML DSL parameters are no longer URL-encoded
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1568,7 +1568,7 @@ inline kamelet URIs (e.g., `kamelet:myKamelet?key=value`) already work.
 
 If you have workarounds in place to deal with encoded kamelet property values, they can be removed.
 
-=== camel-keycloak
+=== camel-keycloak - KeycloakSecurityPolicy always verifies an access token that is present
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1581,7 +1581,7 @@ Routes that attach a `KeycloakSecurityPolicy` without any roles or permissions a
 unverified or invalid token will now have such requests rejected with a `CamelAuthorizationException`. Provide a
 valid, verifiable token (or configure `requiredRoles` / `requiredPermissions`) for these routes.
 
-=== camel-langchain4j-tools
+=== camel-langchain4j-tools - each tool runs on its own copy of the exchange
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1595,7 +1595,7 @@ previous tool's argument headers. Each tool route starts from the original incom
 its own declared arguments as headers. Routes that (intentionally or accidentally) relied on this leaked state
 between tools must be adjusted to carry such data explicitly.
 
-=== camel-langchain4j-tools / camel-langchain4j-agent / camel-spring-ai-tools
+=== camel-langchain4j-tools, camel-langchain4j-agent, camel-spring-ai-tools - tool argument headers filtered by declared parameters
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1627,7 +1627,7 @@ from("langchain4j-tools:test1?tags=user&description=Query user by number&paramet
 Additionally, `camel-langchain4j-agent` now extracts primitive values (`int`, `long`, `double`, `boolean`,
 `String`) from tool arguments instead of setting raw `JsonNode` objects as headers.
 
-=== camel-lucene
+=== camel-lucene - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1646,7 +1646,7 @@ have been renamed accordingly:
 * `qUERY()` -> `luceneQuery()`
 * `returnLuceneDocs()` -> `luceneReturnLuceneDocs()`
 
-=== camel-mail - potential breaking change
+=== camel-mail - the copyTo, moveTo and delete header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1711,7 +1711,7 @@ camel.component.smtp.useHeaderSubject=true
 camel.component.smtp.useHeaderReplyTo=true
 ----
 
-=== camel-micrometer
+=== camel-micrometer - routeId tag always present on exchange event metrics
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1720,7 +1720,7 @@ When `fromRouteId` is not available (for example, on Exchanges created by `Produ
 This ensures Prometheus-compatible metric export when Route triggered and ProducerTemplate Exchanges are mixed.
 Dashboards or alerts that assumed the `routeId` label was absent must be updated to treat `routeId=""` accordingly.
 
-=== camel-milo - potential breaking change
+=== camel-milo - the await header name renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1748,7 +1748,7 @@ Routes that set the header by its literal string value (for example
 As a consequence, the generated Endpoint DSL header accessor `await()` on
 `MiloClientHeaderNameBuilder` has been renamed to `miloAwait()`.
 
-=== camel-mongodb-gridfs
+=== camel-mongodb-gridfs - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1775,7 +1775,7 @@ have been renamed accordingly:
 * `gridfsObjectid()` -> `gridFsObjectId()`
 * `gridfsFileid()` -> `gridFsFileId()`
 
-=== camel-nats
+=== camel-nats - consumer replies only for InOut
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1794,7 +1794,7 @@ nats:myTopic?exchangePattern=InOut
 
 Routes that do not use NATS request/reply are unaffected.
 
-=== camel-nats
+=== camel-nats - JetStream pull subscription and header filter strategy
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1815,7 +1815,7 @@ aligning the component with the rest of the Camel component catalog (`camel-kafk
 names from NATS messages can supply a custom `headerFilterStrategy` to restore the previous
 behaviour.
 
-=== camel-netty-http / camel-undertow - potential breaking change
+=== camel-netty-http, camel-undertow - muteException defaults to true
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -1842,7 +1842,7 @@ in the other HTTP server components. Routes using `transferException=true` on th
 components must now also set `muteException=false` for the serialized exception to be
 returned in the response.
 
-=== camel-oauth
+=== camel-oauth - refresh_token grant parameter and fail-closed UserProfile verification
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1855,7 +1855,7 @@ longer be accepted when the configured JWK set is missing or empty, since its si
 verified in that case. Deployments with a correctly resolved JWK set are unaffected; this aligns the
 legacy `UserProfile` path with the `JwtTokenValidator` SPI path.
 
-=== camel-openai
+=== camel-openai - chat-completion accepts WrappedFile, Path, byte[] and InputStream bodies
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -1872,7 +1872,7 @@ keep the previous text behavior. XML and JSON files (`application/xml`, `applica
 
 The `sse` `transportType` is deprecated. it is recommended to switch to `streamableHttp`.
 
-=== camel-openstack - potential breaking change
+=== camel-openstack - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2017,7 +2017,7 @@ The generated Endpoint DSL header accessors on each component's
 `openstackOperation()`, `password()` -> `openstackKeystonePassword()`,
 `adminPassword()` -> `openstackNovaAdminPassword()`, etc.).
 
-=== camel-opentelemetry2
+=== camel-opentelemetry2 - OpenTelemetry scope opened and closed within each processor
 
 [.upgrade-impact-info]#Good to know#
 
@@ -2027,7 +2027,7 @@ What it means is that, from now on, the final user or any third party dependency
 
 This is just an informative note, there is not action expected by the final user.
 
-=== camel-opentelemetry2 — Embedded OTLP receiver for OpenTelemetry Java Agent
+=== camel-opentelemetry2 - Embedded OTLP receiver for OpenTelemetry Java Agent
 
 [.upgrade-impact-info]#Good to know#
 
@@ -2049,7 +2049,7 @@ The `camel-opentelemetry2` module now has an additional `provided`-scope depende
 `io.opentelemetry.proto:opentelemetry-proto` for the embedded OTLP receiver. This dependency is not
 pulled transitively into applications using `camel-opentelemetry2` at runtime.
 
-=== camel-pdf - potential breaking change
+=== camel-pdf - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2081,7 +2081,7 @@ As a consequence, the generated Endpoint DSL header accessors on
 * `decryptionMaterial()` -> `pdfDecryptionMaterial()`
 * `filesToMerge()` -> `pdfFilesToMerge()`
 
-=== camel-platform-http, camel-servlet, camel-jetty, camel-netty-http, and camel-undertow
+=== camel-platform-http, camel-servlet, camel-jetty, camel-netty-http, camel-undertow - oauthProfile option for Bearer token validation
 
 [.upgrade-impact-info]#Good to know#
 
@@ -2150,7 +2150,7 @@ to customize validation wrapping. `PlatformHttpSecurityHandler` is the wrapper c
 implementation wraps the Camel route processor, so validation is enforced before route processing but
 after the engine has created the request exchange.
 
-=== camel-platform-http-main
+=== camel-platform-http-main - jwtIssuer and jwtAudience options
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2171,7 +2171,7 @@ misconfiguration started an unprotected server silently. The server still starts
 otherwise unchanged; configure an authentication mechanism or set `authenticationEnabled=false` to remove
 the warning.
 
-=== camel-pqc
+=== camel-pqc - key metadata stored as JSON
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2184,7 +2184,7 @@ is migrated to JSON the next time the metadata is updated.
 Because older versions cannot read the new JSON metadata, downgrading after new key metadata has been
 written is not supported.
 
-=== camel-redis
+=== camel-redis - RedisAggregationRepository uses per-key locks
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2197,7 +2197,7 @@ The `remove()` method now throws `RuntimeCamelException` instead of `RuntimeExce
 rollback occurs. Routes that catch `RuntimeException` explicitly are unaffected, but routes that catch
 `RuntimeCamelException` specifically will now also catch this failure path.
 
-=== camel-salesforce - potential breaking change
+=== camel-salesforce - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2288,7 +2288,7 @@ the `salesforce:` `to`. As defence-in-depth, strip inbound Camel-internal header
 arriving from untrusted producers with `removeHeaders("CamelSalesforce*")` (or the
 broader `removeHeaders("Camel*")`) before the producer.
 
-=== camel-schematron - potential breaking change
+=== camel-schematron - secure processing when compiling rules
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2303,7 +2303,7 @@ If your Schematron rules legitimately reference an external DTD, external entity
 those references will no longer be resolved and rule compilation will fail; inline the referenced content
 instead.
 
-=== camel-shiro - potential breaking change
+=== camel-shiro - the security token, username and password header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2369,7 +2369,7 @@ jmsComponent.setHeaderFilterStrategy(new ShiroFriendlyJmsHeaderFilterStrategy())
 
 A worked example is in `ShiroOverJmsTest` in the `camel-itest` module.
 
-=== camel-sjms / camel-sjms2
+=== camel-sjms, camel-sjms2 - ObjectMessage disabled by default
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2399,7 +2399,7 @@ sjms:queue:foo?objectMessageEnabled=true
 sjms2:queue:foo?objectMessageEnabled=true
 ----
 
-=== camel-solr
+=== camel-solr - SolrField and SolrParam header prefixes renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2432,7 +2432,7 @@ must therefore carry the value in a non-`Camel`-prefixed application header and
 map it to the appropriate `+CamelSolrField.*+` / `+CamelSolrParam.*+` header in the
 route between the transport `from` and the `solr:` `to`.
 
-=== camel-spring-ws - potential breaking change
+=== camel-spring-ws - consumer applies a HeaderFilterStrategy to SOAP headers
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2451,13 +2451,13 @@ Maven repository (`build.shibboleth.net`) that has proven unreliable, causing in
 build failures. If your project depends on OpenSAML for SAML-based WS-Security, you will need to
 add the `org.opensaml` dependencies explicitly.
 
-=== camel-stomp removal
+=== camel-stomp - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 Camel stomp was deprecated with Camel 4.17. The stomp library didn't have any activities in the last 10 years. The component is now removed.
 
-=== camel-telemetry
+=== camel-telemetry - new disableCoreProcessors option and interface changes
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2533,7 +2533,7 @@ This means that if you relied on `traceCustomIdOnly=true` while leaving routes w
 IDs, those routes will now produce zero spans. To restore tracing for a route, assign it an explicit
 `.routeId()`.
 
-=== camel-undertow - potential breaking change
+=== camel-undertow - UndertowHeaderFilterStrategy filters websocket.* headers
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2594,7 +2594,7 @@ Routes that intentionally relied on undertow mapping `websocket.*` wire
 headers in or out can supply a custom `headerFilterStrategy` endpoint option
 to restore the previous behaviour.
 
-=== camel-vertx
+=== camel-vertx - deprecated Vert.x API usage removed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2611,7 +2611,7 @@ Applications that set `clientOptions` programmatically must update the type. End
 The type converters for Netty `ByteBuf` to Vert.x `Buffer`, `JsonObject`, and `JsonArray` have been removed from `camel-vertx-common`. 
 These converters used the `Buffer.buffer(ByteBuf)` API which is deprecated in Vert.x 4.x and removed in Vert.x 5.
 
-=== camel-vertx-websocket
+=== camel-vertx-websocket - consumer filters WebSocket query and path parameters
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2624,7 +2624,7 @@ rest of the Camel component catalog (`camel-coap`, `camel-kafka`, `camel-nats`, 
 `Camel`-prefixed header names from WebSocket query or path parameters can supply a custom
 `headerFilterStrategy` to restore the previous behaviour.
 
-=== camel-web3j - potential breaking change
+=== camel-web3j - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2737,7 +2737,7 @@ A new accessor `web3jOperation()` is also generated for `Web3jConstants.OPERATIO
 (the producer dispatch header). This constant did not appear in the catalog
 previously, so no DSL accessor renaming applies to it.
 
-=== camel-whatsapp
+=== camel-whatsapp - optional webhook signature verification with webhookSecret
 
 [.upgrade-impact-info]#Good to know#
 
@@ -2746,7 +2746,7 @@ callbacks via the new `webhookSecret` endpoint option. When set, event callbacks
 `X-Hub-Signature-256` HMAC-SHA256 signature is missing or invalid are rejected with HTTP 403; when
 the option is not set, behaviour is unchanged.
 
-=== camel-xmpp
+=== camel-xmpp - default XmppHeaderFilterStrategy filters Camel headers
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2757,7 +2757,7 @@ aligning the component with the rest of the Camel component catalog (`camel-kafk
 names from XMPP messages can supply a custom `headerFilterStrategy` to restore the previous
 behaviour.
 
-=== camel-jbang
+=== camel-jbang - camel export generates AGENTS.md
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -2765,7 +2765,7 @@ The project exported by `camel export` now includes additional guidance for AI c
 `readme.md` gained a _For AI coding assistants_ section linking to the Apache Camel website LLM index,
 and a new `AGENTS.md` file is generated at the project root. This applies to all runtimes (Camel Main, Spring Boot and Quarkus).
 
-=== camel-jbang
+=== camel-jbang - camel wrapper name, properties auto-detection, route-dump moved
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -2891,7 +2891,7 @@ Camel version, the plugin GAV, or the effective `--repos`/`--repo` value
 changes. No user action is required; existing plugin entries are populated on
 first use after upgrade.
 
-=== camel-test
+=== camel-test - AvailablePortFinder.Port released after each test
 
 [.upgrade-impact-info]#Good to know#
 
