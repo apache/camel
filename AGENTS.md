@@ -110,6 +110,11 @@ These rules apply to ALL AI agents working on this codebase.
   removed or renamed options, changed header names or values, API/SPI signature changes, removed or deprecated
   components, migrated libraries, renamed documentation pages. It is for migration only, not new features. For
   backported changes, add the entry on `main`.
+- Put a new upgrade guide entry (`===`) in its sorted place in the section, not at the end: first overviews and entries
+  about no single module (libraries, Kamelets) or about a whole module that is deprecated or removed, then the core
+  modules (`camel-api`, `camel-core`, `camel-main`, `camel-support`, ...), then the other modules A-Z by the module that
+  starts the title (`camel-kafka - ...`), then the Camel CLI and tooling (`camel-jbang`, `camel-jbang-mcp`, Maven
+  plugins, `camel-test-infra`). Refer to another entry by its title, never with "above" or "below".
 - All code must pass formatting checks (`mvn formatter:format impsort:sort`) before pushing.
 - All generated files must be regenerated and committed (CI checks for uncommitted changes).
 - Avoid introducing static analysis issues (code smells, maintainability regressions, CWE/OWASP weaknesses) and the

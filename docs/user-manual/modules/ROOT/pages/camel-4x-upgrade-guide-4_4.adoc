@@ -26,6 +26,52 @@ on Spring Boot.
 
 == Upgrading Camel 4.3 to 4.4
 
+=== Camel Spring Boot
+
+==== Ordering of BOM imports
+
+When using Camel on Spring Boot, it's recommended to use BOMs to import Camel and Spring dependencies.
+In Camel 4.4 onwards we changed the order to let Camel be first as shown below:
+
+[source,xml]
+----
+<dependencyManagement>
+    <dependencies>
+        <!-- Camel BOM -->
+        <dependency>
+            <groupId>org.apache.camel.springboot</groupId>
+            <artifactId>camel-spring-boot-bom</artifactId>
+            <version>${camel-version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+        <!-- Spring Boot BOM -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-dependencies</artifactId>
+            <version>${spring-boot-version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+----
+
+In previous versions, then we would have `spring-boot-dependencies` before `camel-spring-boot-bom`. However, to better
+align and ensure Camel starters are using supported dependencies, then it's recommended to let Camel be first.
+
+==== Auto Configuration
+
+The route controller configuration has been moved from general main to its own group.
+All keys started with `camel.springboot.routesController` should be renamed to `camel.routecontroller.`, for example
+`camel.springboot.routeControllerBackOffDelay` should be renamed to `camel.routecontroller.backOffDelay`.
+And the option `camel.springboot.routeControllerSuperviseEnabled` has been renamed to `camel.routecontroller.enabled`.
+
+==== Routes Collector
+
+Camel Spring Boot will not honor the `camel.springboot.includeNonSingletons` option (default false). This means
+that only singleton `RouteBuilder` beans is added by default. Previously then prototype scoped beans would be added as well.
+
 === camel-core
 
 The `org.apache.camel.spi.DataFormat` has changed exception thrown from `IOException` to `Exception`
@@ -149,12 +195,6 @@ All keys started with `camel.main.routesController` should be renamed to `camel.
 `camel.main.routeControllerBackOffDelay` should be renamed to `camel.routecontroller.backOffDelay`.
 And the option `camel.main.routeControllerSuperviseEnabled` has been renamed to `camel.routecontroller.enabled`.
 
-=== camel-kamelet
-
-All Kamelets are now turned off error handling in the route templates. This is done to make using Kamelets
-the same as calling a regular Camel component endpoint. Backwards mode can be enabled by setting `noErrorHandler=false`
-on the `KameletComponent` or as URI parameter `to("kamelet:http-sink?noErrorHandler=false&uri=xxxxx")`.
-
 === camel-azure-cosmosdb
 
 The `useDefaultIdentity` parameter has been removed in favor of the credentialType parameter.
@@ -169,20 +209,20 @@ With the `TOKEN_CREDENTIAL` mode the user could pass a `TokenCredential` instanc
 With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain.
 This is part of the effort explained in CAMEL-18590.
 
-=== camel-azure-servicebus
-
-The credentialType parameter has been introduced with three possible values: `AZURE_IDENTITY`, `CONNECTION_STRING` and `TOKEN_CREDENTIAL`.
-With the `CONNECTION_STRING` mode the user could explicitly set the `connectionString` parameter.
-With the `TOKEN_CREDENTIAL` mode the user could pass a `TokenCredential` instance.
-With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain.
-This is part of the effort explained in CAMEL-18590.
-
 === camel-azure-files
 
 The credentialType parameter has been introduced with three possible values: `AZURE_IDENTITY`, `SHARED_ACCOUNT_KEY` and `AZURE_SAS`.
 With the `SHARED_ACCOUNT_KEY` mode the user could explicitly set the `sharedKey` parameter.
 With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain.
 With the `AZURE_SAS` mode the user could explicitly set the token parameter.
+This is part of the effort explained in CAMEL-18590.
+
+=== camel-azure-servicebus
+
+The credentialType parameter has been introduced with three possible values: `AZURE_IDENTITY`, `CONNECTION_STRING` and `TOKEN_CREDENTIAL`.
+With the `CONNECTION_STRING` mode the user could explicitly set the `connectionString` parameter.
+With the `TOKEN_CREDENTIAL` mode the user could pass a `TokenCredential` instance.
+With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain.
 This is part of the effort explained in CAMEL-18590.
 
 === camel-azure-storage-datalake
@@ -238,6 +278,10 @@ The control channel will now report subscription details for a routing channel i
 Please see the `dynamic-router-eip` module in the `camel-spring-boot-examples` repository for
 useful examples of how you might need to change your code to be compatible with the changes in this version.
 
+=== camel-facebook
+
+The component was removed without deprecation. The library supporting this component has been unmaintained for a long time. We found no indications that the library itself nor the component are working with modern Facebook, along with the absence of community interest, which lead us to decide to remove this component without deprecation.
+
 === camel-hdfs
 
 The component has been removed after deprecation in 4.3.0
@@ -246,80 +290,28 @@ The component has been removed after deprecation in 4.3.0
 
 The header with key `JMSCorrelationIDAsBytes` has changed value from `String` to `byte[]`.
 
-=== camel-jsonata
-
-Replaced the previous JSONata library with a new one that offers complete compatibility with the JSONata reference implementation's features.
-
-=== camel-sql
-
-The JdbcAggregationRepository now provides a deserializationFilter parameter. The default value for it is allowing all java packages and subpackages and all org.apache.camel packages and subpackages. If you plan to use particular classes and you want to expand the filter, you should change the value according to your needs. More details in CAMEL-20303.
-
-=== camel-facebook
-
-The component was removed without deprecation. The library supporting this component has been unmaintained for a long time. We found no indications that the library itself nor the component are working with modern Facebook, along with the absence of community interest, which lead us to decide to remove this component without deprecation.
-
-=== camel-kafka
-
-The component now has support for batch processing.
-
 === camel-json-validator
 
 Removed deprecated `org.apache.camel.component.jsonvalidator.DefaultJsonSchemaLoader`,
 use `org.apache.camel.component.jsonvalidator.DefaultJsonUriSchemaLoader` instead.
 
-=== camel-splunk-hec
+=== camel-jsonata
 
-Removed `token` from the URI's path in favor of setting it through a `token` query parameter. While the `token` was in the URI path, it could potentially be leaked within the logs.
+Replaced the previous JSONata library with a new one that offers complete compatibility with the JSONata reference implementation's features.
+
+=== camel-kafka
+
+The component now has support for batch processing.
+
+=== camel-kamelet
+
+All Kamelets are now turned off error handling in the route templates. This is done to make using Kamelets
+the same as calling a regular Camel component endpoint. Backwards mode can be enabled by setting `noErrorHandler=false`
+on the `KameletComponent` or as URI parameter `to("kamelet:http-sink?noErrorHandler=false&uri=xxxxx")`.
 
 === camel-openapi-java and camel-rest-openapi
 
 Deprecated support for the old Swagger 2.0 spec. Only OpenAPI v3 specs is supported from Camel 4.5 onwards.
-
-=== Camel Spring Boot
-
-==== Ordering of BOM imports
-
-When using Camel on Spring Boot, it's recommended to use BOMs to import Camel and Spring dependencies.
-In Camel 4.4 onwards we changed the order to let Camel be first as shown below:
-
-[source,xml]
-----
-<dependencyManagement>
-    <dependencies>
-        <!-- Camel BOM -->
-        <dependency>
-            <groupId>org.apache.camel.springboot</groupId>
-            <artifactId>camel-spring-boot-bom</artifactId>
-            <version>${camel-version}</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-        <!-- Spring Boot BOM -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-dependencies</artifactId>
-            <version>${spring-boot-version}</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
-----
-
-In previous versions, then we would have `spring-boot-dependencies` before `camel-spring-boot-bom`. However, to better
-align and ensure Camel starters are using supported dependencies, then it's recommended to let Camel be first.
-
-==== Auto Configuration
-
-The route controller configuration has been moved from general main to its own group.
-All keys started with `camel.springboot.routesController` should be renamed to `camel.routecontroller.`, for example
-`camel.springboot.routeControllerBackOffDelay` should be renamed to `camel.routecontroller.backOffDelay`.
-And the option `camel.springboot.routeControllerSuperviseEnabled` has been renamed to `camel.routecontroller.enabled`.
-
-==== Routes Collector
-
-Camel Spring Boot will not honor the `camel.springboot.includeNonSingletons` option (default false). This means
-that only singleton `RouteBuilder` beans is added by default. Previously then prototype scoped beans would be added as well.
 
 === camel-platform-http-vertx
 
@@ -330,3 +322,11 @@ Other properties include `sessionCookieName`, `sessionCookiePath`, `sessionTimeo
 `cookieSameSite` and `storeType`.
 The session `storeType` defaults to the Vert.x `LocalSessionStore` and `cookieSameSite` to `Strict`. The remainder
 of the properties are configured with Vert.x defaults if not set.
+
+=== camel-splunk-hec
+
+Removed `token` from the URI's path in favor of setting it through a `token` query parameter. While the `token` was in the URI path, it could potentially be leaked within the logs.
+
+=== camel-sql
+
+The JdbcAggregationRepository now provides a deserializationFilter parameter. The default value for it is allowing all java packages and subpackages and all org.apache.camel packages and subpackages. If you plan to use particular classes and you want to expand the filter, you should change the value according to your needs. More details in CAMEL-20303.

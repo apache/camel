@@ -262,6 +262,47 @@ Should now be:
   </loadBalance>
 ----
 
+=== camel-aws2-s3
+
+The header `CamelAwsS3BucketName` for setting a bucket to write to, on the producer side, cannot be used anymore: the header `CamelAwsS3OverrideBucketName` must be used 
+instead. This was done to avoid situation in which you're moving a file from a bucket to a different one, and the header coming from the S3 consumer is used as bucket name for S3 Producer.
+You can find more information on CAMEL-21680. 
+
+=== camel-azure-files
+
+The class `org.apache.camel.component.file.azure.FilesHeaders` has been renamed to `org.apache.camel.component.file.azure.FilesConstants`.
+
+=== camel-file
+
+The `camel-file` consumer has been optimized when filtering file names using name matching only,
+to avoid creating an `GenericFile` object that represent the file. This is unnecessary if the file
+is to be excluded due the filtering.
+
+This optimization has changed APIs in the `camel-file` component to let methods that accept
+`GenericFile` as parameter, has been changed to use a `Supplier<GenericFile>` to lazy create the wrapper.
+
+Camel users who have created 3rd party component extending `camel-file` may need to migrate your components.
+
+=== camel-google-pubsub-lite
+
+The component `camel-google-pubsub-lite` has been deprecated following the deprecation of the corresponding service by Google Cloud Platform.
+
+Google recommends migrating your Pub/Sub Lite service to either Google Cloud Managed Service for Apache Kafka or Google Cloud Pub/Sub. Depending on your choice, you should use `camel-kafka` or `camel-google-pubsub component`, respectively.
+
+=== camel-google-storage
+
+The header `CamelGoogleCloudStorageBucketName` for setting a bucket to write to, on the producer side, cannot be used anymore: the header `CamelGoogleCloudStorageOverrideBucketName` must be used 
+instead. This was done to avoid situation in which you're moving a file from a bucket to a different one, and the header coming from the Google Storage consumer is used as bucket name for Google Storage Producer.
+You can find more information on CAMEL-21682. 
+
+=== camel-jgroups
+
+The cluster lock has been removed as it has been removed in JGroups 5.4 onwards, and it was
+not recommended to be used in older JGroups releases. You can use another Camel component such as
+`camel-infinispan` that has cluster locking.
+
+The `camel-jgroups-cluster-service-starter` in Camel Spring Boot has been removed.
+
 === camel-kamelet
 
 The error handling when using kamelets has been refactored to let Kamelets re-use the same error handling
@@ -328,49 +369,9 @@ The option `noErrorHandler` has changed default from `true` to `false`. You shou
 use this option if you want to turn on error handling inside Kamelets all together. However,
 this should only be used in advanced/rare use-cases. This option may in the future be deprecated and removed.
 
-=== camel-azure-files
+=== camel-langchain4j-chat
 
-The class `org.apache.camel.component.file.azure.FilesHeaders` has been renamed to `org.apache.camel.component.file.azure.FilesConstants`.
-
-=== camel-aws2-s3
-
-The header `CamelAwsS3BucketName` for setting a bucket to write to, on the producer side, cannot be used anymore: the header `CamelAwsS3OverrideBucketName` must be used 
-instead. This was done to avoid situation in which you're moving a file from a bucket to a different one, and the header coming from the S3 consumer is used as bucket name for S3 Producer.
-You can find more information on CAMEL-21680. 
-
-=== camel-file
-
-The `camel-file` consumer has been optimized when filtering file names using name matching only,
-to avoid creating an `GenericFile` object that represent the file. This is unnecessary if the file
-is to be excluded due the filtering.
-
-This optimization has changed APIs in the `camel-file` component to let methods that accept
-`GenericFile` as parameter, has been changed to use a `Supplier<GenericFile>` to lazy create the wrapper.
-
-Camel users who have created 3rd party component extending `camel-file` may need to migrate your components.
-
-=== camel-google-storage
-
-The header `CamelGoogleCloudStorageBucketName` for setting a bucket to write to, on the producer side, cannot be used anymore: the header `CamelGoogleCloudStorageOverrideBucketName` must be used 
-instead. This was done to avoid situation in which you're moving a file from a bucket to a different one, and the header coming from the Google Storage consumer is used as bucket name for Google Storage Producer.
-You can find more information on CAMEL-21682. 
-
-=== camel-jgroups
-
-The cluster lock has been removed as it has been removed in JGroups 5.4 onwards, and it was
-not recommended to be used in older JGroups releases. You can use another Camel component such as
-`camel-infinispan` that has cluster locking.
-
-The `camel-jgroups-cluster-service-starter` in Camel Spring Boot has been removed.
-
-=== camel-jbang
-
-The camel-jbang commands for `camel-k` has been removed.
-
-The `camel dependency update` has removed the option `--source` to specify the source file,
-but to refer to the source file directly such as:
-
-`camel dependency update --source=MyRoute.java` to be `camel dependency update MyRoute.java`.
+The function calling feature was removed. Please use the `camel-langchain4j-tools` component for function calling.
 
 === camel-micrometer
 
@@ -387,20 +388,6 @@ The header `CamelMinioBucketName` for setting a bucket to write to, on the produ
 instead. This was done to avoid situation in which you're moving a file from a bucket to a different one, and the header coming from the Minio consumer is used as bucket name for Minio Producer.
 You can find more information on CAMEL-21678. 
 
-=== camel-google-pubsub-lite
-
-The component `camel-google-pubsub-lite` has been deprecated following the deprecation of the corresponding service by Google Cloud Platform.
-
-Google recommends migrating your Pub/Sub Lite service to either Google Cloud Managed Service for Apache Kafka or Google Cloud Pub/Sub. Depending on your choice, you should use `camel-kafka` or `camel-google-pubsub component`, respectively.
-
-=== camel-tracing
-
-We have deprecated the setting of MDC `trace_id` and `span_id` in favour of implementation specific feature. You need to check the specific tracing/telemetry component configuration to learn how to switch from the deprecated configuration to the new one. Most of the time you will need to remove the `camel.main.use-mdc-logging` Camel property (or set it to `false`) and add dependencies and configuration settings to enable the specific component instrumentation.
-
-=== camel-langchain4j-chat
-
-The function calling feature was removed. Please use the `camel-langchain4j-tools` component for function calling.
-
 === camel-smb
 
 The `camel-smb` component has been updated to extend `GenericFile` classes and now supports more consumer and producer options.
@@ -415,11 +402,24 @@ The Solr component exchange headers have been renamed and extended. As a consequ
 
 All the solr headers has been renamed to use `CamelSolr` as prefix, such as `operation` -> `CamelSolrOperation`.
 
-=== camel-test-infra
-
-There are some API breaking changes with `org.apache.camel.test.infra.XXX.services..XXXContainerService`, they do not have anymore a constructor accessible, you need to use `org.apache.camel.test.infra.XXX.services.XXXServiceFactory.createLocalService`
-
 === camel-spring-boot
 
 The `camel-k-starter` has been removed.
+
+=== camel-tracing
+
+We have deprecated the setting of MDC `trace_id` and `span_id` in favour of implementation specific feature. You need to check the specific tracing/telemetry component configuration to learn how to switch from the deprecated configuration to the new one. Most of the time you will need to remove the `camel.main.use-mdc-logging` Camel property (or set it to `false`) and add dependencies and configuration settings to enable the specific component instrumentation.
+
+=== camel-jbang
+
+The camel-jbang commands for `camel-k` has been removed.
+
+The `camel dependency update` has removed the option `--source` to specify the source file,
+but to refer to the source file directly such as:
+
+`camel dependency update --source=MyRoute.java` to be `camel dependency update MyRoute.java`.
+
+=== camel-test-infra
+
+There are some API breaking changes with `org.apache.camel.test.infra.XXX.services..XXXContainerService`, they do not have anymore a constructor accessible, you need to use `org.apache.camel.test.infra.XXX.services.XXXServiceFactory.createLocalService`
 
