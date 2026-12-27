@@ -54,11 +54,6 @@ public class KubernetesExportRequest extends ExportRequest {
     public String[] volumes;
 
     /**
-     * Services that the integration binds to ({@code [[apigroup/]version:]kind:[namespace/]name}).
-     */
-    public String[] connects;
-
-    /**
      * Annotations of the integration ({@code my.company=hello}).
      */
     public String[] annotations;
@@ -89,7 +84,8 @@ public class KubernetesExportRequest extends ExportRequest {
     public String imageGroup;
 
     /**
-     * The image builder used to build the container image (docker, jib, s2i).
+     * The image builder used to build the container image: docker or jib. On OpenShift the image is always built with
+     * docker.
      */
     public String imageBuilder = "jib";
 
@@ -139,7 +135,6 @@ public class KubernetesExportRequest extends ExportRequest {
         this.resources = other.resources;
         this.envVars = other.envVars;
         this.volumes = other.volumes;
-        this.connects = other.connects;
         this.annotations = other.annotations;
         this.labels = other.labels;
         this.traits = other.traits;

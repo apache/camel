@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
@@ -34,13 +35,11 @@ import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.KubernetesHelper;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.MetadataHelper;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.support.SourceMetadata;
-import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.AddonsBuilder;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Camel;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Container;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Environment;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Mount;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Openapi;
-import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.ServiceBinding;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Traits;
 import org.apache.camel.dsl.jbang.run.common.Source;
 import org.apache.camel.util.StringHelper;
@@ -154,21 +153,52 @@ public final class TraitHelper {
             }
         }
 
-        Traits traitModel = KubernetesHelper.json().convertValue(traitConfigMap, Traits.class);
+        return KubernetesHelper.json().convertValue(traitConfigMap, Traits.class);
+    }
 
-        // Handle leftover traits as addons
-        Set<?> knownTraits = KubernetesHelper.json().convertValue(traitModel, Map.class).keySet();
-        if (knownTraits.size() < traitConfigMap.size()) {
-            traitModel.setAddons(new HashMap<>());
-            for (Map.Entry<String, Map<String, Object>> traitConfig : traitConfigMap.entrySet()) {
-                if (!knownTraits.contains(traitConfig.getKey())) {
-                    traitModel.getAddons().put(traitConfig.getKey(),
-                            new AddonsBuilder().withAdditionalProperties(traitConfig.getValue()).build());
-                }
+    /**
+     * The error of the first trait expression that is not an option of a trait, or null when they all are. The traits
+     * that are set as traits ({@code --trait}, the {@code trait.camel.apache.org/} annotations and the
+     * {@code camel.jbang.trait.} properties) must be options that a trait applies: {@link #parseTraits(String[])} skips
+     * the others, as it also reads the application properties, which are not all traits.
+     *
+     * @param  prefix how the traits were set, for the message, such as {@code --trait }
+     * @param  traits the trait expressions ({@code trait.option=value})
+     * @return        the error message, or null
+     */
+    public static String traitsError(String prefix, String[] traits) {
+        if (traits == null) {
+            return null;
+        }
+        for (String expression : traits) {
+            String[] keyValue = expression.split("=", 2);
+            int dot = keyValue[0].indexOf('.');
+            if (keyValue.length < 2 || dot <= 0 || dot == keyValue[0].length() - 1) {
+                return "Invalid trait %s%s: the syntax is <trait>.<option>=<value>".formatted(prefix, expression);
+            }
+            String name = keyValue[0].substring(0, dot);
+            String option = keyValue[0].substring(dot + 1);
+            Optional<TraitOptions.TraitInfo> trait = TraitOptions.traits().stream()
+                    .filter(t -> t.name().equalsIgnoreCase(name))
+                    .findFirst();
+            if (trait.isEmpty()) {
+                return "Unknown trait %s in %s%s (camel kubernetes traits lists the traits)".formatted(name, prefix,
+                        expression);
+            }
+            // as parseTraits reads it: an annotation can be its own key, and the option name is in any case
+            String key = normalizeOption(option.startsWith("annotations.") ? "annotations" : option);
+            boolean known = trait.get().options().stream().anyMatch(o -> normalizeOption(o.name()).equals(key));
+            if (!known) {
+                return "Unknown option %s of the %s trait in %s%s (camel kubernetes traits %s lists its options)"
+                        .formatted(option, trait.get().name(), prefix, expression, trait.get().name());
             }
         }
+        return null;
+    }
 
-        return traitModel;
+    // kebab-case or camelCase in any case, as the trait model reads it (dash to camel case, case-insensitive properties)
+    private static String normalizeOption(String option) {
+        return option.replace("-", "").toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -236,18 +266,6 @@ public final class TraitHelper {
         char quote = value.charAt(0);
         return (quote == '"' || quote == '\'') && value.charAt(value.length() - 1) == quote
                 && value.substring(1, value.length() - 1).indexOf(quote) == -1;
-    }
-
-    public static void configureConnects(Traits traitsSpec, String[] connects) {
-        if (connects == null || connects.length == 0) {
-            return;
-        }
-        ServiceBinding serviceBindingTrait = Optional.ofNullable(traitsSpec.getServiceBinding()).orElseGet(ServiceBinding::new);
-        if (serviceBindingTrait.getServices() == null) {
-            serviceBindingTrait.setServices(new ArrayList<>());
-        }
-        serviceBindingTrait.getServices().addAll(List.of(connects));
-        traitsSpec.setServiceBinding(serviceBindingTrait);
     }
 
     public static void configureEnvVars(Traits traitsSpec, String[] envVars) {

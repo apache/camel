@@ -16,12 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model;
 
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 public final class TraitsBuilder {
-    private Map<String, Addons> addons;
     private CamelBuilder camel;
     private ContainerBuilder container;
     private EnvironmentBuilder environment;
@@ -32,82 +27,12 @@ public final class TraitsBuilder {
     private OpenapiBuilder openapi;
     private RouteBuilder route;
     private ServiceBuilder service;
-    private ServiceBindingBuilder serviceBinding;
 
     private TraitsBuilder() {
     }
 
     public static TraitsBuilder traits() {
         return new TraitsBuilder();
-    }
-
-    public TraitsBuilder addToAddons(String key, Addons value) {
-        if (this.addons == null && key != null && value != null) {
-            this.addons = new LinkedHashMap<>();
-        }
-
-        if (key != null && value != null) {
-            this.addons.put(key, value);
-        }
-
-        return this;
-    }
-
-    public TraitsBuilder addToAddons(Map<String, Addons> map) {
-        if (this.addons == null && map != null) {
-            this.addons = new LinkedHashMap<>();
-        }
-
-        if (map != null) {
-            this.addons.putAll(map);
-        }
-
-        return this;
-    }
-
-    public TraitsBuilder removeFromAddons(String key) {
-        if (this.addons != null) {
-            if (key != null) {
-                this.addons.remove(key);
-            }
-
-        }
-        return this;
-    }
-
-    public TraitsBuilder removeFromAddons(Map<String, Addons> map) {
-        if (this.addons != null) {
-            if (map != null) {
-                Iterator<String> it = map.keySet().iterator();
-
-                while (it.hasNext()) {
-                    Object key = it.next();
-                    if (this.addons != null) {
-                        this.addons.remove(key);
-                    }
-                }
-            }
-
-        }
-        return this;
-    }
-
-    public Map<String, Addons> getAddons() {
-        return this.addons;
-    }
-
-    public <K, V> TraitsBuilder withAddons(Map<String, Addons> addons) {
-        if (addons == null) {
-            this.addons = null;
-        } else {
-            this.addons = new LinkedHashMap<>(addons);
-        }
-
-        return this;
-    }
-
-    public boolean hasAddons() {
-        return this.addons != null;
     }
 
     public TraitsBuilder withCamel(CamelBuilder camel) {
@@ -160,14 +85,8 @@ public final class TraitsBuilder {
         return this;
     }
 
-    public TraitsBuilder withServiceBinding(ServiceBindingBuilder serviceBinding) {
-        this.serviceBinding = serviceBinding;
-        return this;
-    }
-
     public Traits build() {
         Traits traits = new Traits();
-        traits.setAddons(addons);
         if (camel != null) {
             traits.setCamel(camel.build());
         }
@@ -197,9 +116,6 @@ public final class TraitsBuilder {
         }
         if (service != null) {
             traits.setService(service.build());
-        }
-        if (serviceBinding != null) {
-            traits.setServiceBinding(serviceBinding.build());
         }
         return traits;
     }
