@@ -17,6 +17,8 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 ==== Creating beans from script
 
+[.upgrade-impact-breaking]#Breaking#
+
 In route templates (or kamelets), for advanced use cases, you are able to create beans from an inlined script.
 
 The name of the script was defined in `type`, but has been changed to a new `scriptLanguage` attribute.
@@ -79,6 +81,8 @@ YAML::
 
 === camel-api
 
+[.upgrade-impact-breaking]#Breaking#
+
 Added method `newInstance(Class<T> type, Class<?> factoryClass, String factoryMethod)`
 to `org.apache.camel.spi.Injector`.
 
@@ -89,18 +93,26 @@ Added `getDuration` method to `org.apache.camel.StartupStep`.
 
 === camel-core, rest
 
+[.upgrade-impact-info]#Good to know#
+
 A new rest configuration option, `enableNoContentResponse`,
 allows HTTP 204 to be returned with an empty body if a Message contains an empty JSON object or empty XML root object when set to `true`.
 
 === camel-management
 
+[.upgrade-impact-behavior]#Behavior change#
+
 Dumping routes to JMX no longer includes `customId="true"` in the XML nodes.
 
 === YAML DSL
 
+[.upgrade-impact-breaking]#Breaking#
+
 The kebab-case style schema file,  `camel-yaml-dsl.json` has been removed from the distribution in favor of the camelCase style schema file, `camelYamlDsl.json`. While the Camel runtime stays supporting kebab-case style also for the moment, it is recommended to migrate to camelCase style. Any tooling should encourage users to use camelCase style.
 
 === camel-aws2-sns
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `queueUrl` parameter has been replaced by the `queueArn` parameter
 
@@ -119,6 +131,8 @@ from("direct:start")
 ----
 
 === camel-aws2-step-functions
+
+[.upgrade-impact-breaking]#Breaking#
 
 The following Message Headers of `camel-aws2-step-functions` component have been renamed to follow standard camel naming convention.
 
@@ -186,6 +200,8 @@ from("direct:listActivities")
 
 === camel-jetty / camel-servlet / camel-atmosphere-websocket / camel-http-common
 
+[.upgrade-impact-behavior]#Behavior change#
+
 By default, stack traces will not be included in HTTP responses,
 exceptions are muted.
 Stack traces can be included in HTTP responses by disabling `muteException`.
@@ -204,13 +220,19 @@ from("jetty:http://localhost:{{port}}/myapp/myservice?logException=true")
 
 === camel-kafka
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The default value for `sessionTimeoutMs` has been updated to  `45000` ms, while the default value for `consumerRequestTimeoutMs` has been updated to `30000`. More information in CAMEL-19921 issue.
 
 === camel-pdf
 
+[.upgrade-impact-breaking]#Breaking#
+
 The Camel-PDF component has been updated to Apache PDFBox 3.0.0, and the font parameter is now defined through the following enum values: COURIER,COURIER_BOLD,COURIER_OBLIQUE,COURIER_BOLD_OBLIQUE, HELVETICA,HELVETICA_BOLD,HELVETICA_OBLIQUE,HELVETICA_BOLD_OBLIQUE,TIMES_ROMAN,TIMES_BOLD,TIMES_ITALIC,TIMES_BOLD_ITALIC,SYMBOL and ZAPF_DINGBATS
 
 === camel-scheduler
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `scheduler` no longer includes header with the timestamp of when the exchange was fired.
 This means the exchange by default has no headers, and `null` body.
@@ -219,6 +241,8 @@ The option `includeMetadata` can be set to `true` on the endpoint or component l
 these additional metadata headers again.
 
 === camel-timer
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `timer` no longer includes header `firedTime` with the timestamp of when the exchange was fired.
 This means the exchange by default has no headers, and `null` body.
@@ -230,6 +254,8 @@ these additional metadata headers again. The exchange properties of the timer (s
 `CamelTimerCounter`) are also only set with `includeMetadata=true`.
 
 === camel-tracing
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The `Tag` Enum containing constants for tagging spans has been deprecated.
 Instead,
@@ -248,6 +274,8 @@ span.setTag(TagConstants.URL_SCHEME, scheme);
 ----
 
 === camel-jbang
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `pipe` command has been renamed to `script`.
 
