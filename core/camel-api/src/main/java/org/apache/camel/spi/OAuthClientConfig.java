@@ -21,7 +21,7 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Configuration for OAuth 2.0 Client Credentials grant.
+ * Configuration for the OAuth 2.0 Client Credentials grant (the default) or Refresh Token grant.
  * <p>
  * Used by {@link OAuthClientAuthenticationFactory} to create a {@link org.apache.camel.Processor} that acquires a
  * bearer token and sets the {@code Authorization: Bearer <token>} header on the Exchange message.
@@ -30,6 +30,18 @@ import org.jspecify.annotations.Nullable;
  */
 public class OAuthClientConfig {
 
+    /**
+     * The grant that acquires the access token.
+     *
+     * @since 4.25
+     */
+    public enum GrantType {
+        CLIENT_CREDENTIALS,
+        REFRESH_TOKEN
+    }
+
+    private GrantType grantType = GrantType.CLIENT_CREDENTIALS;
+    private @Nullable String refreshToken;
     private @Nullable String clientId;
     private @Nullable String clientSecret;
     private @Nullable String tokenEndpoint;
@@ -37,6 +49,40 @@ public class OAuthClientConfig {
     private boolean cacheTokens = true;
     private long cachedTokensDefaultExpirySeconds = 3600;
     private long cachedTokensExpirationMarginSeconds = 5;
+
+    /**
+     * The grant that acquires the access token. Default is client credentials.
+     *
+     * @since 4.25
+     */
+    public GrantType getGrantType() {
+        return grantType;
+    }
+
+    /**
+     * @since 4.25
+     */
+    public OAuthClientConfig setGrantType(GrantType grantType) {
+        this.grantType = Objects.requireNonNull(grantType, "grantType");
+        return this;
+    }
+
+    /**
+     * The refresh token issued to the client, required by {@link GrantType#REFRESH_TOKEN}.
+     *
+     * @since 4.25
+     */
+    public @Nullable String getRefreshToken() {
+        return refreshToken;
+    }
+
+    /**
+     * @since 4.25
+     */
+    public OAuthClientConfig setRefreshToken(@Nullable String refreshToken) {
+        this.refreshToken = refreshToken;
+        return this;
+    }
 
     public @Nullable String getClientId() {
         return clientId;

@@ -28,26 +28,33 @@ import org.apache.camel.spi.annotations.JdkService;
 
 /**
  * Default implementation of {@link OAuthClientAuthenticationFactory} that resolves OAuth 2.0 bearer tokens using the
- * Client Credentials grant, or the Token Exchange grant (RFC 8693) on behalf of the caller of an exchange.
+ * Client Credentials grant, the Refresh Token grant, or the Token Exchange grant (RFC 8693) on behalf of the caller of
+ * an exchange.
  * <p/>
- * Delegates token acquisition and caching to {@link OAuthClientCredentialsTokenResolver} and
- * {@link OAuthTokenExchangeResolver}.
+ * Delegates token acquisition and caching to {@link OAuthClientCredentialsTokenResolver},
+ * {@link OAuthRefreshTokenResolver} and {@link OAuthTokenExchangeResolver}.
  */
 @JdkService(OAuthClientAuthenticationFactory.FACTORY)
 public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthenticationFactory {
 
     private static final String CLIENT_CREDENTIALS = "client-credentials";
+    private static final String REFRESH_TOKEN = "refresh-token";
     private static final String TOKEN_EXCHANGE = "token-exchange";
     // the names of the grants in RFC 6749 and RFC 8693
     private static final String CLIENT_CREDENTIALS_RFC_NAME = "client_credentials";
+    private static final String REFRESH_TOKEN_RFC_NAME = OAuthRefreshTokenResolver.GRANT_TYPE;
     private static final String TOKEN_EXCHANGE_RFC_NAME = OAuthTokenExchangeResolver.GRANT_TYPE;
 
     private final OAuthClientCredentialsTokenResolver resolver = new OAuthClientCredentialsTokenResolver();
+    private final OAuthRefreshTokenResolver refreshTokenResolver = new OAuthRefreshTokenResolver();
     private final OAuthTokenExchangeResolver tokenExchangeResolver = new OAuthTokenExchangeResolver();
 
     @Override
     public String resolveToken(OAuthClientConfig config) throws Exception {
         validateConfig(config);
+        if (config.getGrantType() == OAuthClientConfig.GrantType.REFRESH_TOKEN) {
+            return refreshTokenResolver.resolveToken(config);
+        }
         return resolver.resolveToken(config);
     }
 
@@ -136,18 +143,22 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
     }
 
     private boolean isTokenExchange(CamelContext context, String prefix) {
+        return TOKEN_EXCHANGE.equals(resolveGrantType(context, prefix));
+    }
+
+    private String resolveGrantType(CamelContext context, String prefix) {
         // a blank value is refused too: it must not select the client's own identity in place of the caller's
         String grantType = resolveOptionalProperty(context, prefix + "grant-type").map(String::trim).orElse(CLIENT_CREDENTIALS);
-        if (TOKEN_EXCHANGE.equals(grantType) || TOKEN_EXCHANGE_RFC_NAME.equals(grantType)) {
-            return true;
-        }
-        if (CLIENT_CREDENTIALS.equals(grantType) || CLIENT_CREDENTIALS_RFC_NAME.equals(grantType)) {
-            return false;
-        }
-        throw new IllegalArgumentException(
-                "Unsupported OAuth property " + prefix + "grant-type=" + grantType + ", expected " + CLIENT_CREDENTIALS
-                                           + ", " + TOKEN_EXCHANGE + ", " + CLIENT_CREDENTIALS_RFC_NAME + " or "
-                                           + TOKEN_EXCHANGE_RFC_NAME);
+        return switch (grantType) {
+            case CLIENT_CREDENTIALS, CLIENT_CREDENTIALS_RFC_NAME -> CLIENT_CREDENTIALS;
+            case REFRESH_TOKEN, REFRESH_TOKEN_RFC_NAME -> REFRESH_TOKEN;
+            case TOKEN_EXCHANGE, TOKEN_EXCHANGE_RFC_NAME -> TOKEN_EXCHANGE;
+            default -> throw new IllegalArgumentException(
+                    "Unsupported OAuth property " + prefix + "grant-type=" + grantType + ", expected " + CLIENT_CREDENTIALS
+                                                          + ", " + REFRESH_TOKEN + ", " + TOKEN_EXCHANGE + ", "
+                                                          + CLIENT_CREDENTIALS_RFC_NAME + ", " + REFRESH_TOKEN_RFC_NAME
+                                                          + " or " + TOKEN_EXCHANGE_RFC_NAME);
+        };
     }
 
     private Optional<String> resolveNonBlankProperty(CamelContext context, String key) {
@@ -161,6 +172,16 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
         config.setClientId(resolveRequiredProperty(context, prefix + "client-id"));
         config.setClientSecret(resolveRequiredProperty(context, prefix + "client-secret"));
         config.setTokenEndpoint(resolveRequiredProperty(context, prefix + "token-endpoint"));
+
+        if (REFRESH_TOKEN.equals(resolveGrantType(context, prefix))) {
+            config.setGrantType(OAuthClientConfig.GrantType.REFRESH_TOKEN);
+            config.setRefreshToken(resolveRequiredProperty(context, prefix + "refresh-token"));
+            // the request carries a long-lived token, so a plain HTTP token endpoint needs the same opt-in as a token
+            // exchange
+            DefaultOAuthTokenValidationFactory.validateHttps(config.getTokenEndpoint(),
+                    "OAuth property " + prefix + "token-endpoint",
+                    resolveOptionalProperty(context, prefix + "allow-insecure-http").map(Boolean::parseBoolean).orElse(false));
+        }
 
         // Optional
         resolveOptionalProperty(context, prefix + "scope")
@@ -214,6 +235,10 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
         }
         if (config.getTokenEndpoint() == null || config.getTokenEndpoint().isBlank()) {
             throw new IllegalArgumentException("OAuth tokenEndpoint is required");
+        }
+        if (config.getGrantType() == OAuthClientConfig.GrantType.REFRESH_TOKEN
+                && (config.getRefreshToken() == null || config.getRefreshToken().isBlank())) {
+            throw new IllegalArgumentException("OAuth refreshToken is required by the refresh token grant");
         }
     }
 }
