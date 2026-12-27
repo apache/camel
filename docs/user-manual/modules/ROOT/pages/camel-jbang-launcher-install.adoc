@@ -62,6 +62,7 @@ paths, `../` traversal, escaping symlinks/reparse points, or more than one top-l
 staged launcher is run once to confirm a Java 21+ runtime can be discovered; if that check fails,
 the previously active installation, if any, is left untouched and the installer exits nonzero.
 
+[summary="install.sh -s -- --version 4.22.2 or install.ps1 -Version; LTS and release line resolved once via lts.properties or 4.22.properties",summary-hash=50d15619]
 == Installing a specific version
 
 On Linux and macOS, pass the argument through to the piped shell with `-s --`. For example, to
@@ -109,6 +110,7 @@ exact release in the same way as an exact `--version`. For a release line, it re
 version outside that line. If the website does not publish the requested alias, or the download or
 verification fails, the installer exits nonzero and leaves the current installation untouched.
 
+[summary="pinned-version file; how camel self-update moves per pin (none, exact, release line, LTS); --version X.Y.Z refused on a selector pin",summary-hash=9b4e0961]
 == Pinning and `camel self-update`
 
 Running the installer with `--version`/`-Version` pins the installation: it records the value you
@@ -158,6 +160,7 @@ one (for example after a `--version LTS` install that resolved to 4.22.2), `came
 with a "pinned to version LTS" message. Re-run the installer with `--version LTS` (or `--version 4.22`)
 to update instead.
 
+[summary="camel self-update --version SNAPSHOT, X.Y.Z-SNAPSHOT or one timestamped build from the snapshot repository; pins, no update notice; not for production",summary-hash=66388a9d]
 == Nightly development builds
 
 Apache publishes a nightly build of the Camel CLI to the Apache snapshot repository, for main and for the
@@ -192,6 +195,7 @@ When `X.Y.Z` is released, `camel self-update` on an `X.Y.Z-SNAPSHOT` pin says so
 the next published snapshot version, or main. Some time after the release, the snapshot repository removes the
 nightly builds of `X.Y.Z-SNAPSHOT`, and `camel self-update` then refuses with the same advice.
 
+[summary="install.sh --version 4.22.3-SNAPSHOT; re-run the installer to update; versions directory per build, three kept; SHA-1 check only; not on Windows",summary-hash=479c3fc4]
 === Nightly builds of a maintenance branch
 
 The installer also installs the nightly builds of a maintenance branch, such as `4.22.3-SNAPSHOT`:
@@ -224,6 +228,7 @@ repository: this catches a broken download, not a tampered one.
 NOTE: Installing nightly builds needs a Camel CLI and installer that support them. The Windows installer
 (`install.ps1`) does not install nightly builds yet.
 
+[summary="Java 21+ found via JAVACMD, JAVA_HOME or PATH; curl or wget, tar, sha256sum, shasum or openssl; PowerShell 5.1 on Windows",summary-hash=24d474a5]
 == Requirements
 
 * A Java 21+ runtime available at install and run time. The launcher locates Java from
@@ -231,6 +236,7 @@ NOTE: Installing nightly builds needs a Camel CLI and installer that support the
 * Linux and macOS: `curl` or `wget`; `tar`; and one of `sha256sum`, `shasum`, or `openssl`.
 * Windows: PowerShell 5.1 or later (`Invoke-WebRequest`, `Expand-Archive`, `Get-FileHash`).
 
+[summary="Per-user, no sudo: camel-cli/versions under XDG_DATA_HOME with a ~/.local/bin/camel symlink; LOCALAPPDATA and camel.cmd shim on Windows",summary-hash=ac23ba37]
 == Where the CLI is installed
 
 Installation is always per-user and never requires elevation or `sudo`:
@@ -252,6 +258,7 @@ This is also the layout the `camel self-update` and `camel doctor` commands belo
 Neither one touches an installation made through Homebrew, Chocolatey, WinGet, Scoop, SDKMAN, or
 JBang, each of which manages its own install location and has its own upgrade command.
 
+[summary="camel self-update --version, --check, --skip-plugins; runs camel plugin update; refused for Homebrew or exact pins; CAMEL_SELF_UPDATE_CHECK",summary-hash=38187159]
 == Upgrading and switching versions
 
 Once installed through `install.sh`/`install.ps1`, run:
@@ -307,6 +314,7 @@ The notice is printed on the error output, so it does not mix with the output of
 background thread and never fails the command; once a day, the CLI waits at most 2 seconds after the command for it to
 finish. Set `CAMEL_SELF_UPDATE_CHECK=false` to disable it entirely.
 
+[summary="The launcher runs integrations with its own Camel version, no camel run --camel-version; a JBang install can, with camel version set",summary-hash=f9d0aa27]
 == Installed CLI version and the Camel version used to run
 
 The version you install is the version of the Camel CLI itself, as shown by `camel version`. The
@@ -323,6 +331,7 @@ IMPORTANT: Use the same Camel version as the Camel CLI. An older Camel version w
 best-effort basis only: not everything works with it, and such problems are not always fixed. For an older Camel
 version, install the Camel CLI of that version.
 
+[summary="camel doctor lists every Camel CLI installation (installer, Homebrew), marks the active one, exits non-zero when more than one",summary-hash=abd6efec]
 == Detecting conflicting installations
 
 If a machine has more than one Camel CLI installation (for example, both `install.sh` and Homebrew),
@@ -344,6 +353,7 @@ shell currently runs; the others are unused but still present.
 `camel doctor` exits non-zero when more than one installation is found, so the check is scriptable
 in CI.
 
+[summary="Delete ~/.local/bin/camel and the camel-cli data directory on Linux and macOS; Remove-Item the Apache Camel folder on Windows",summary-hash=a68f9744]
 == Uninstalling
 
 The installers do not modify shell profiles or the machine `PATH`, so removal is a matter of
@@ -364,6 +374,7 @@ On Windows, remove the install directory and drop its bin directory from your us
 Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Apache Camel"
 ----
 
+[summary="Links: Camel CLI Launcher, Camel CLI Installation Options (pinning, Camel Wrapper, container image, JBang), Getting Started",summary-hash=fcc6acb8]
 == See also
 
 * xref:camel-jbang-launcher.adoc[Camel CLI Launcher] — the distribution the installers install.

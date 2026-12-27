@@ -5,6 +5,7 @@ own, ready to build and run. Use them when you want a Maven project to start fro
 the xref:camel-jbang.adoc[Camel CLI] is quicker, and `camel export` turns the routes into a Maven project later (see
 xref:camel-jbang-projects.adoc[Camel CLI projects]).
 
+[summary="Table of camel-archetype-main, java, component, api-component and dataformat, with required name and scheme; Spring Boot archetype; coordinates",summary-hash=891255f7]
 == The archetypes
 
 [cols="2,4,2",options="header"]
@@ -33,6 +34,7 @@ The Maven coordinates of the archetypes:
 <version>${camel-version}</version>
 ----
 
+[summary="mvn archetype:generate with archetype and project coordinates; generated myapp layout with AGENTS.md; mvn compile camel:run; -Dname -Dscheme",summary-hash=8a452a99]
 == Creating a project
 
 Run `archetype:generate` with the archetype and the coordinates of your new project:
@@ -79,6 +81,7 @@ The archetypes for a component, an API component and a data format also need the
 TIP: Every project has an `AGENTS.md` file, with the build commands and the conventions of the project for AI coding
 agents.
 
+[summary="Add the Apache snapshot repository and plugin repository in an active profile of settings.xml to generate from a SNAPSHOT archetype",summary-hash=afdce37a]
 == Snapshot archetypes
 
 To create a project from an archetype of an unreleased Camel version, such as `4.25.0-SNAPSHOT`, Maven must find the

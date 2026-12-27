@@ -6,6 +6,7 @@ your machine. A local model spends its time differently from a hosted one, and t
 
 See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages.
 
+[summary="Feature list: Ollama auto-detection, OpenAI-compatible servers, smaller core tool set, cost of a question, the Ollama tab",summary-hash=97bb2115]
 == Key Features
 
 * <<_using_ollama_local_no_api_key,*Ollama*>> -- auto-detected at `localhost:11434`, with the models that work well
@@ -14,6 +15,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 * <<_working_with_a_local_ollama_model,*What a question costs*>> -- load, prefill and decode, the prompt cache and the context window
 * <<_ollama_tab,*Ollama tab*>> -- the loaded model, tokens per second, cache hit and context fill, live
 
+[summary="Ollama at localhost:11434 is auto-detected: ollama pull qwen3.6:35b-a3b and camel tui; the MLX build qwen3.6:35b-mlx on Apple Silicon",summary-hash=652586ee]
 == Using Ollama (local, no API key)
 
 Ollama at `localhost:11434` is auto-detected, so pulling a model is all it takes:
@@ -32,6 +34,7 @@ mixture-of-experts model `qwen3.6:35b-a3b` is the fastest) and how the context w
 are described in xref:camel-jbang-ai-providers.adoc#_ollama[AI Providers and Local Models], shared with
 `camel ask` and the other AI commands.
 
+[summary="LLM_API_KEY and LLM_BASE_URL for LM Studio, vLLM, llama.cpp; first model of /v1/models, /model, camel.tui.ai.model; tool calling required",summary-hash=44e0859a]
 == Using an OpenAI-compatible local server
 
 Set `LLM_API_KEY` and `LLM_BASE_URL` to connect to any OpenAI-compatible server
@@ -45,6 +48,7 @@ panel answers from training data instead of inspecting your integration. When a 
 panel shows the HTTP status and the server's error message, for example a model that the server
 does not host.
 
+[summary="Local providers get the core tui_ tools only; /tools full or core, AI Tools setting, camel.tui.ai.tools; 30 minute keep-alive, 32k or 64k context",summary-hash=32942521]
 == Tool set for local models
 
 Every question sends the definitions of the `tui_*` tools the model may call, and a local model
@@ -60,6 +64,7 @@ model loaded for 30 minutes and for a context window of 32k or 64k (see <<_worki
 `OLLAMA_CONTEXT_LENGTH` overrides it), so follow-up questions reuse the cached prompt instead of reloading
 the model.
 
+[summary="Tool groups sql, tracing, resilience, http and chaos loaded from the integration status, e.g. tui_execute_sql and tui_http_request; prompt cache kept",summary-hash=6f9f28c9]
 === Tool groups from the selected integration
 
 On top of the core set, the panel loads the tool groups the selected integration needs, read from the status
@@ -94,6 +99,7 @@ by about 800 tokens; the `chaos` group adds one line.
 The full tool set (`/tools full` and hosted providers) is not affected by the groups. `/tools` and `/context`
 show the loaded groups.
 
+[summary="Load, prefill and decode timings; many requests per question, prompt caching; num_ctx and OLLAMA_CONTEXT_LENGTH; compaction, /context; model choice",summary-hash=2b2871fc]
 == Working with a local Ollama model
 
 A local model is not a slower version of a hosted one; it spends its time differently, and the TUI
@@ -165,6 +171,7 @@ session totals per question.
 `camel infra run ollama` as well, with two differences: the container runs without GPU acceleration,
 and the live runner state and host load on the Ollama tab need the server on the same machine.
 
+[summary="The Ollama tab panels Model, Throughput, Context, Host and Requests; GenAI observability for route LLM calls; runner slot state; r, F5, tui_get_ollama",summary-hash=e92df77d]
 == Ollama tab
 
 The Ollama tab (under More, in the *AI* group) shows how the model served by a local

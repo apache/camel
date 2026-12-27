@@ -13,6 +13,7 @@ Patterns] or xref:routes.adoc[Routes], as listed below:
 ** xref:rest-dsl-openapi.adoc[Rest DSL contract first]: the Rest DSL with an OpenAPI specification (_contract-first_).
 * xref:bean-integration.adoc[Annotation DSL]: Use annotations in Java beans.
 
+[summary="Table comparing Java DSL, YAML DSL, XML DSL and Spring XML: what each is good for and what to keep in mind; DSLs can be mixed",summary-hash=600fb306]
 == Which DSL to choose
 
 All the DSLs build the same routes, with the same EIPs and components: pick the one that suits your team and tools.
@@ -43,6 +44,7 @@ an XML schema for the IDE. Teams used to XML.
 | It needs Spring. For XML routes without Spring XML files, use the XML DSL.
 |===
 
+[summary="Links: CamelContext, Routes, RouteBuilder, LambdaRouteBuilder, Endpoint, Component, DataFormat and Language DSLs, Route Template, Route Reload",summary-hash=617753ee]
 == See Also
 
 * xref:camelcontext.adoc[CamelContext] the main entry for Camel is the `CamelContext`

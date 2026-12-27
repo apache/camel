@@ -11,6 +11,7 @@ camel init hello.yaml
 camel run hello.yaml
 ----
 
+[summary="Installer script install.sh or install.ps1 (Java 21+), --version LTS or an exact version, ~/.local/bin on PATH, camel version, Maven proxy note",summary-hash=62a35203]
 == Install
 
 Install the Camel CLI with the installer script, which needs only Java 21 or later:
@@ -58,10 +59,12 @@ xref:camel-jbang-running.adoc#_maven_configuration[Maven configuration].
 TIP: For version-pinned installs, the Camel Wrapper, container images, or other ways to install,
 see xref:camel-jbang-installation.adoc[Installation Options].
 
+[summary="camel init creates a route file whose extension (.yaml, .java, .xml) selects the DSL; YAML and Java walkthroughs",summary-hash=58200d0f]
 == Create your first route
 
 `camel init` creates a new route file. The file extension selects the DSL: `.yaml`, `.java` or `.xml`.
 
+[summary="camel init hello.yaml and camel run: the generated timer and log route, the startup log output, Ctrl+C, camel init --list templates",summary-hash=f578dd25]
 === YAML
 
 [source,bash]
@@ -105,6 +108,7 @@ Press `Ctrl+C` to stop.
 `camel init --list` lists the templates `camel init` has: the routes of each DSL, Kamelets (source, sink and
 action), and a REST DSL file.
 
+[summary="camel init Hello.java and camel run Hello.java work the same as YAML; XML with camel init hello.xml",summary-hash=c423bf73]
 === Java
 
 [source,bash]
@@ -116,6 +120,7 @@ camel run Hello.java
 Same workflow, same result, in another DSL.
 XML works the same way (`camel init hello.xml`).
 
+[summary="camel run --dev (or camel dev) reloads routes on save for YAML, Java and XML; camel tui for a terminal view",summary-hash=61a9e0ec]
 == Dev mode: edit and reload instantly
 
 Run any route in dev mode to get live reload:
@@ -135,6 +140,7 @@ For the options of dev mode, see xref:camel-jbang-running.adoc#_dev_mode_with_li
 TIP: For a view of your running routes, the messages and the health in the terminal, type `camel tui`. The TUI comes
 with the Camel CLI. See xref:camel-jbang-tui.adoc[Camel TUI].
 
+[summary="camel run --example lists example groups; --example=route, group/name, timer-log, --dev; example folders and their Citrus tests with camel test run",summary-hash=84eb0d82]
 == Try a built-in example
 
 No route yet? The Camel CLI comes with ready-to-run examples:
@@ -192,6 +198,7 @@ An example with a Citrus test has it in that folder too, as `test/<name>.citrus.
 `camel test run test/<name>.citrus.it.yaml` (see xref:camel-jbang-test.adoc[Testing]). The test starts the example
 itself, so stop the example first.
 
+[summary="camel run with several files mixing DSLs, or wildcards like *.yaml and *; application.properties of the current directory is picked up",summary-hash=569635f6]
 == Running multiple files
 
 You can run several files together, even mixing DSLs:
@@ -211,6 +218,7 @@ camel run *
 
 TIP: The CLI picks up the `application.properties` file of the current directory by itself.
 
+[summary="camel catalog component, dataformat, language, kamelet, transformer, other, dev-console, recipe; --filter, --json, --sort, --since-after",summary-hash=c1250b7f]
 == Browse the catalog
 
 `camel catalog` lists what Camel offers. Each kind has a command of its own:
@@ -260,6 +268,7 @@ Other useful options are `--sort` (`name`, `support-level` or `description`), `-
 coordinates, and `--since-after`/`--since-before` to find what came with a Camel version, such as
 `camel catalog component --since-after=4.24`.
 
+[summary="camel doc for components, data formats, EIPs, Kamelets: dataformat: and eip: prefixes, --open-url, --url, --filter, --example YAML samples",summary-hash=b2617779]
 === Documentation in the terminal
 
 `camel doc` shows the reference documentation of a component, data format, language, EIP or Kamelet: its
@@ -309,6 +318,7 @@ For a component whose documentation has no YAML example, `--example` prints a sm
 endpoint syntax. When there is no sample, for example for a Kamelet, the command says so and exits with a non-zero
 exit code.
 
+[summary="Each OpenAPI operation calls direct:operationId; built-in examples openapi-server and openapi-client",summary-hash=18439c31]
 == Contract-first REST with OpenAPI
 
 The Camel CLI supports contract-first REST: each operation of an OpenAPI specification calls the Camel route
@@ -323,6 +333,7 @@ camel run --example=openapi-client
 To serve your own specification, see
 xref:camel-jbang-running.adoc#_contract_first_rest_from_an_openapi_specification[Contract-first REST].
 
+[summary="camel completion script for bash in ~/.bashrc, and for zsh with compinit and bashcompinit in ~/.zshrc",summary-hash=4c2051ff]
 == Enable shell completion
 
 Tab completion of the commands and options makes the CLI easier to discover. `camel completion` prints a
@@ -346,6 +357,7 @@ source <(camel completion)
 
 Open a new terminal to use it.
 
+[summary="camel shell with history, autocompletion and aliases; commands without the camel prefix; ~/.camel-jbang-history and ~/.camel-jbang-aliases",summary-hash=1ec6d9e4]
 == Interactive shell
 
 Launch an interactive shell with command history, autocompletion, and alias support:
@@ -358,6 +370,7 @@ camel shell
 All CLI commands are available inside the shell without the `camel` prefix.
 The shell stores history in `~/.camel-jbang-history` and aliases in `~/.camel-jbang-aliases`.
 
+[summary="camel doctor checks Camel and Java, Maven resolution, Docker or Podman, Ollama, ports 8080/8443/9090, disk space, duplicate installs; exit codes",summary-hash=93285728]
 == Check your environment
 
 Run the doctor to verify that your environment is set up correctly:
@@ -397,6 +410,7 @@ The command returns a non-zero exit code when a required check fails, including 
 more than one Camel CLI installation is found. Missing optional tools, occupied ports, and low temporary disk space do
 not fail the command.
 
+[summary="--help on every command; help colors, NO_COLOR, and AESH_HELP_COLORS keys commands, options, parameters, optionParams, required",summary-hash=8ac4a910]
 == Explore commands
 
 Every command supports `--help`:
@@ -420,6 +434,7 @@ export AESH_HELP_COLORS="options=bright-blue:required=bold,red"
 
 For the full list of commands, see the xref:jbang-commands/camel-jbang-commands.adoc[Command Reference].
 
+[summary="Links to Camel TUI, Running Camel, Dev Services, Development Tools, Debugging, Camel Testing Plugin and Export to Maven pages",summary-hash=4fc6c032]
 == What's next
 
 [cols="1,2"]

@@ -26,6 +26,7 @@ camel plugin add test
 TIP: Run `camel test --help` to see all available subcommands, and see the
 xref:jbang-commands/camel-jbang-test.adoc[camel test] command reference.
 
+[summary="camel test init creates test/orders.citrus.it.yaml; test file name endings for YAML, XML, Java (OrdersIT.java) and Cucumber (.feature)",summary-hash=688294ac]
 == Initialize tests
 
 Create a test file as a starting point:
@@ -41,6 +42,7 @@ The end of the file name says that the file is a test, and in which language:
 `orders.citrus.it.yaml` (YAML), `orders.citrus.it.xml` (XML), `OrdersIT.java` (Java) or `orders.feature` (Cucumber).
 `camel test run` only runs a file whose name ends like that.
 
+[summary="camel test init --example=http-server, log, kafka or sql writes a working test with its route; --force; kafka and sql need Docker",summary-hash=249f2581]
 === Start from an example
 
 `--example` writes a Citrus test that works, with the route it tests, instead of an empty test:
@@ -66,6 +68,7 @@ unless `--force` is given. The `kafka` and `sql` examples need Docker. Each exam
 with `camel test run`. Copy the start of the integration, the port and the address of a container from the example of
 the kind of your route: that is where a new test most often goes wrong.
 
+[summary="camel test validate against the Citrus schema and catalog, exit code 1, --json; camel test doc for actions, endpoints, functions, matchers, examples",summary-hash=9be97c3a]
 == Check tests and look up the test DSL
 
 Check a YAML test against the test schema and catalog of Citrus before it runs. Without a file, every test in the
@@ -108,6 +111,7 @@ When a test has problems, `camel test validate` also names the example of the ki
 These are the pages of the `camel_catalog_doc` tool (`name=citrus-test`), so an AI agent that only has a shell checks
 and writes a test the same way an agent with the MCP server does.
 
+[summary="camel test inspect prints the Citrus modules and test actions a test uses as JSON, e.g. citrus-camel and camel:cli:run",summary-hash=27472f24]
 == Inspect a test
 
 `camel test inspect` tells which Citrus modules a test needs, and which test actions it uses:
@@ -128,6 +132,7 @@ $ camel test inspect test/content-based-router.citrus.it.yaml
 }
 ----
 
+[summary="camel test run with JUnit Jupiter; First failure line; --json result with path, integrations log tail; test-run-progress.jsonl events; camel_test_run",summary-hash=f3bcb7b6]
 == Run tests
 
 Run a test from the project folder. It runs with JUnit Jupiter, and needs no project setup:
@@ -232,11 +237,13 @@ An AI agent runs a test with the `camel_test_run` tool of the xref:camel-jbang-m
 and the AI panel of the TUI. The tool answers with this JSON. It stops the app that the agent runs from the project directory for a test that starts the integration
 itself, and starts it again after the test.
 
+[summary="camel test ps (or ls) lists running tests with pid, name, status and age; --pid and --sort by pid, name or age",summary-hash=96cb9406]
 === Listing running tests
 
 `camel test ps` (or `camel test ls`) lists the tests that are running, with their pid, name, status and age.
 `--pid` lists only the pids, and `--sort` sorts by `pid`, `name` or `age`.
 
+[summary="camel test agent start (port 4567), run and stop; --url, --port, --async, --background, --modules, --dep, --engine",summary-hash=63efd0a9]
 === Run tests on a Citrus agent
 
 A Citrus agent is a server that runs the tests it is sent, in a JVM that is already started, and on the machine
@@ -256,6 +263,7 @@ agent for the result, and with `--background` it returns without waiting for it.
 Citrus modules and Maven dependencies with the agent, and `--engine` selects the test engine (`junit-jupiter` by
 default). Run `camel test agent start --help` for all options.
 
+[summary="camel export adds the test folder to src/test/java and src/test/resources with test-scoped dependencies; ./mvnw verify runs them",summary-hash=c9cb6a88]
 == Project export
 
 When you export a project, the test plugin adds the tests of the `test` folder to it, in `src/test/java` and
@@ -270,6 +278,7 @@ cd my-export
 
 TIP: The export creates a JUnit Jupiter test class in `src/test/java` that you can also run from your IDE.
 
+[summary="Citrus modules auto-detected on export; jbang.properties run.deps for Java tests; # deps: line in a YAML test or --dep for camel test run",summary-hash=4f060c14]
 == Dependency management
 
 Basic Citrus dependencies are included out of the box.
@@ -301,6 +310,7 @@ name: orders-test
 
 TIP: Dependencies from `jbang.properties` and auto-detected dependencies are both added as test-scoped dependencies during project export.
 
+[summary="Typical Citrus test steps: start infrastructure, launch the integration, send messages, verify the outcome; link to Citrus docs",summary-hash=aa1e706c]
 == Writing tests with Citrus
 
 The test plugin uses https://citrusframework.org/[Citrus] as the underlying test framework. A typical test:
@@ -312,6 +322,7 @@ The test plugin uses https://citrusframework.org/[Citrus] as the underlying test
 
 For full details, see the https://citrusframework.org/citrus/reference/html/[Citrus documentation].
 
+[summary="camel: infra: run: and testcontainers: start: actions; CITRUS_CAMEL_INFRA_SERVICE and CITRUS_TESTCONTAINERS variables passed via systemProperties",summary-hash=ed692a40]
 === Using infrastructure services
 
 Start Camel infra services or Testcontainers as part of the test:
@@ -367,6 +378,7 @@ starts one.
 
 See https://citrusframework.org/citrus/reference/html/#camel-infra[Camel infra] and https://citrusframework.org/citrus/reference/html/#testcontainers[Testcontainers] in the Citrus docs.
 
+[summary="camel: cli: run: action with integration file and systemProperties file; ../ paths; CITRUS_CAMEL_CLI_TYPE launcher or jbang",summary-hash=7a135f19]
 === Running the Camel integration
 
 Launch a Camel integration as a separate process with test-specific configuration:
@@ -392,6 +404,7 @@ environment variable `CITRUS_CAMEL_CLI_TYPE` to `launcher` or `jbang`.
 
 See https://citrusframework.org/citrus/reference/html/#apache-camel[Camel CLI support in Citrus].
 
+[summary="YAML send and receive actions with Kafka endpoints, body and citrus_kafka_messageKey header; Camel endpoint URIs with bean references",summary-hash=2dac9c36]
 === Sending and receiving messages
 
 Citrus supports Kafka, HTTP, SOAP, FTP, JMS, and many more transports:

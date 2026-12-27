@@ -7,6 +7,7 @@ For Java beans and dependency injection, see xref:camel-jbang-beans.adoc[Java Be
 
 For debugging, see xref:camel-jbang-debugging.adoc[Debugging]. For data transformation, see xref:camel-jbang-transforming.adoc[Data Transformation].
 
+[summary="camel cmd send through a running integration by name or PID, reusing its from endpoint; --body=file:, --endpoint by route id or component",summary-hash=0ad70664]
 == Sending messages via Camel
 
 The `camel cmd send` command sends a message through a running Camel integration,
@@ -60,6 +61,7 @@ $ camel cmd send mqtt --body=file:payload.json --endpoint=mqtt
 TIP: Run `camel cmd send --help` for all options. For a complete MQTT example, run the built-in example
 `camel run --example=mqtt`, which starts a Mosquitto broker with Docker.
 
+[summary="--reply sends InOut and waits up to --timeout (20s) for the reply; --reply-file saves it as JSON; --json prints the outcome",summary-hash=a1ea89bf]
 === Waiting for a reply
 
 By default `camel cmd send` sends the message and does not wait for an answer (InOnly). With `--reply` it sends it as
@@ -84,6 +86,7 @@ choose what is shown of the reply, such as `--show-headers=false` or `--pretty`,
 xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]. With `--json` the command
 prints the outcome as JSON: the status, the exchange id and, with `--reply`, the reply message.
 
+[summary="--repeat with --interval or a random range; numbered CamelFileName; body file: of a folder, one message per file with .properties headers",summary-hash=6409d857]
 === Sending many messages
 
 `--repeat` sends the message that many times, with `--interval` between two (in millis, or a duration such as
@@ -118,6 +121,7 @@ so `camel get` and the other commands keep working meanwhile. At most 10000 mess
 60 seconds between two. A broker consumer stubbed with `camel run --stub=remote` is fed this way, which is how chaos
 rules can be tried on it (see xref:next@components:others:chaos.adoc[camel-chaos]).
 
+[summary="Omitting the integration name: a temporary Camel instance sends to --uri, such as paho-mqtt5 or a Kamelet sink; choosing among running integrations",summary-hash=836e6d03]
 === Sending without a running integration
 
 To send to a system outside the integrations, such as a broker, omit the integration name: the CLI starts a
@@ -139,6 +143,7 @@ Without a name, a message for an integration goes to the integration that runs: 
 route), or an endpoint that only an integration has (`direct:`, `seda:`, `stub:`, a route id or pattern), such as
 after `camel run --stub=jms`. When several integrations run, give the name or pid of the one to send to.
 
+[summary="--infra sends to a service started with camel infra run, reading connection details from its JSON file in ~/.camel",summary-hash=7c0e75ff]
 === Sending to infrastructure services
 
 Use `--infra` to send to a service started with `camel infra run`.
@@ -152,6 +157,7 @@ $ camel cmd send --body=file:payload.json --infra=nats
 
 TIP: See xref:camel-jbang-dev-services.adoc[Dev Services] for more on infrastructure services.
 
+[summary="--infra with --endpoint such as kafka:myTopic or nats:mySubject; default endpoint from the service type; query parameters not overridden",summary-hash=2ee1546f]
 ==== Custom endpoint
 
 Without `--endpoint`, a default is created from the service type (e.g., `kafka:default`).
@@ -165,6 +171,7 @@ $ camel cmd send --endpoint='nats:mySubject' --body=file:payload.json --infra=na
 
 NOTE: Existing query parameters in the endpoint are not overridden by the service connection details.
 
+[summary="For artemis, ftp and sftp the endpoint gets username and password=RAW(...) added automatically",summary-hash=687279e8]
 ==== Automatic credential handling
 
 For services with authentication (artemis, ftp, sftp), credentials are appended automatically:
@@ -177,11 +184,13 @@ $ camel cmd send --endpoint='jms:myQueue' --body='Hello' --infra=artemis
 
 The endpoint automatically includes `username` and `password=RAW(...)` parameters.
 
+[summary="Several instances of the same service give an error; stop one or give its PID",summary-hash=35dc7755]
 ==== Multiple service instances
 
 If multiple instances of the same service are running, the command reports an error.
 Stop the unwanted instance or specify its PID.
 
+[summary="--poll consumes one message from a Kafka topic, JMS queue or FTP server with a Camel consumer; no body or headers are sent",summary-hash=87c36bf1]
 === Polling messages
 
 Use `--poll` to consume a message from a Kafka topic, JMS queue, FTP server, etc.
@@ -192,6 +201,7 @@ Use `--poll` to consume a message from a Kafka topic, JMS queue, FTP server, etc
 $ camel cmd send --poll --endpoint='activemq:cheese'
 ----
 
+[summary="camel cmd receive from an --endpoint or the first remote producer of an integration; --action start, dump, stop, clear; --tail, --since, --grep",summary-hash=8f0aab5a]
 == Receiving messages via Camel
 
 The `camel cmd receive` command consumes messages from a remote endpoint and dumps them
@@ -249,6 +259,7 @@ are listed in xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What i
 
 TIP: Run `camel cmd receive --help` for all options.
 
+[summary="A Java route file run as a terminal script with the camel script shebang line, stream:in to stream:out with pipes; --logging=true",summary-hash=f9244d21]
 == Scripting from terminal using pipes
 
 Camel route files can run as terminal scripts with pipes and filters.
@@ -296,6 +307,7 @@ WORLD
 
 Enable logging with `--logging=true` (writes to `~/.camel/camel-script.log`).
 
+[summary="stream:in reads single lines as String by default, or the whole stream as byte[] with readLine=false",summary-hash=9a64a9e3]
 === Using stream:in with line vs. raw mode
 
 The xref:components::stream-component.adoc[Stream component] reads from _System in_ in two modes:
@@ -305,6 +317,7 @@ The xref:components::stream-component.adoc[Stream component] reads from _System 
 
 Use `stream:in?readLine=false` for raw mode.
 
+[summary="camel export --runtime=camel-main --gav --directory to a Maven project for IDEA, VS Code or Eclipse code completion",summary-hash=17e61f11]
 == Editing code in an IDE
 
 To work on an integration in IDEA, VS Code or Eclipse, with code completion of the Camel classes, export it to a Maven
@@ -315,6 +328,7 @@ project and open the project in your IDE (see xref:camel-jbang-projects.adoc[Exp
 $ camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --directory=../myproject
 ----
 
+[summary="jbang edit -b with //DEPS comments for IDE project setup, Camel BOM @pom first; camel run modeline deprecated, use camel.jbang.dependencies or --dep",summary-hash=ddda52fe]
 === Using JBang
 
 If you use https://www.jbang.dev/[JBang], `jbang edit` sets up a project with the dependencies of a Java source file
@@ -373,6 +387,7 @@ Open in your IDE:
 $ jbang edit -b foo.java
 ----
 
+[summary="camel edit (edit plugin) with suggestions and diagnostics; camel nano, a built-in nano-like editor, Ctrl+X to exit",summary-hash=59fe25c6]
 === Editing in the terminal
 
 To edit a Camel file in the terminal, with suggestions and diagnostics, use `camel edit` (provided by the `edit` plugin).
@@ -384,6 +399,7 @@ has built in (press Ctrl+X to exit). It needs an interactive terminal:
 $ camel nano application.properties
 ----
 
+[summary="camel dependency update pom.xml adds dependencies for new components in the routes; only adds, scans only src/main",summary-hash=8e3cba58]
 == Updating dependencies
 
 In a Maven project, `camel dependency update` scans the routes for new Camel components and adds the corresponding
@@ -397,6 +413,7 @@ $ camel dependency update pom.xml
 By default the command only adds dependencies: one that the routes no longer need stays in `pom.xml`. Only production
 code in `src/main` is scanned.
 
+[summary="--scan-routes adds missing and removes unused org.apache.camel dependencies, also for //DEPS lines; not with --clean",summary-hash=cd692e93]
 === Keeping the dependencies in step with the routes
 
 With `--scan-routes` the command syncs the Camel dependencies with the routes: it adds the missing ones and removes the
@@ -409,6 +426,7 @@ $ camel dependency update pom.xml --scan-routes
 
 This works for the `//DEPS` lines of a Java source file too. `--scan-routes` and `--clean` cannot be used together.
 
+[summary="camel dependency update foo.java inserts or updates the //DEPS lines of a Java file; --clean regenerates them",summary-hash=a953bd93]
 === JBang //DEPS lines
 
 The same command inserts or updates the JBang `//DEPS` lines of a Java source file, so they match the components you
@@ -421,6 +439,7 @@ $ camel dependency update foo.java
 
 TIP: Use `--clean` to regenerate the dependency list from scratch.
 
+[summary="Two ways to set up a JDBC pool: a DataSource bean in the DSL with the driver JAR, or Spring Boot style spring.datasource with Hikari",summary-hash=3918abd5]
 == Configuring JDBC DataSources
 
 Two approaches for JDBC connection pools:
@@ -428,6 +447,7 @@ Two approaches for JDBC connection pools:
 - *YAML/XML/Java DSL bean* — add the driver JAR and declare the data source as a bean
 - *Spring Boot style* — configure via `spring.datasource.*` in `application.properties` (uses Hikari)
 
+[summary="YAML beans example of a PGSimpleDataSource for PostgreSQL, with the driver added by --dep",summary-hash=a41861e6]
 === YAML DSL bean
 
 Declare a `DataSource` bean (e.g., for PostgreSQL):
@@ -447,6 +467,7 @@ Declare a `DataSource` bean (e.g., for PostgreSQL):
 
 Add the JDBC driver JAR: `--dep=org.postgresql:postgresql:42.7.3`
 
+[summary="spring.datasource.url, username, password, driverClassName; registered as springDataSource or spring.datasource.name; Hikari pool settings",summary-hash=c303eb3c]
 === Spring Boot style data source
 
 NOTE: The `spring.datasource.*` configuration is for prototyping and Spring Boot exports only.
@@ -490,6 +511,7 @@ Enable Hikari debug logging to see the pool configuration:
 logging.level.com.zaxxer.hikari = DEBUG
 ----
 
+[summary="camel validate checks routes, properties and other source files before running; see the Validation page",summary-hash=6648849f]
 == Validating routes
 
 Check routes, properties and other source files for mistakes before running them with `camel validate`.

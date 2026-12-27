@@ -10,6 +10,7 @@ the other changes that the upgrade guides describe by hand. The
 https://github.com/apache/camel-upgrade-recipes/blob/main/release_notes.adoc[release notes] of the recipes list what
 each release covers.
 
+[summary="camel-upgrade-recipes (CamelMigrationRecipe) and camel-spring-boot-upgrade-recipes; LTS recipes such as Camel422LTSMigrationRecipe; not for Quarkus",summary-hash=3128278e]
 == The recipes
 
 The recipes are released as two Maven artifacts with the group ID `org.apache.camel.upgrade`:
@@ -36,6 +37,7 @@ WARNING: The recipes are not meant for Camel Quarkus projects. Upgrade those wit
 TIP: OpenRewrite parses your code, so the project must compile before you run the recipes. Commit your work first, so
 you can review the changes the recipes make.
 
+[summary="camel update list and camel update run with a version and --dry-run; --runtime=spring-boot or quarkus",summary-hash=2a87ae36]
 == Running the recipes with the Camel CLI
 
 The `camel update` commands of the xref:camel-jbang.adoc[Camel CLI] find the recipes and run them with the right
@@ -56,6 +58,7 @@ runs the Quarkus update tooling).
 See xref:camel-jbang-projects.adoc#_automated_updates_openrewrite[Automated updates (OpenRewrite)] for the versions you
 can use (including the patch releases of an LTS line) and all the options.
 
+[summary="rewrite-maven-plugin:run with rewrite.recipeArtifactCoordinates and rewrite.activeRecipes for Main or Spring Boot; LATEST, LTS recipe, dryRun",summary-hash=85361a9a]
 == Running the recipes with Maven
 
 You can also run the recipes with the OpenRewrite Maven plugin directly. To upgrade a Camel Main project to the

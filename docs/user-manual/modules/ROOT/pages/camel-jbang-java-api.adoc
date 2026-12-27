@@ -18,6 +18,7 @@ The module does not need `camel-jbang-core` or aesh, the command line parser of 
 
 NOTE: The API is a preview, and may still change in the next releases.
 
+[summary="Classes ExportRequest/RunRequest, ExportContext/RunContext, ProjectExporter/ProjectRunner, ProjectDependencies, RunningIntegration and their packages",summary-hash=46f1556c]
 == The API at a glance
 
 A run is an export with a run on top, and the classes of the run extend those of the export:
@@ -50,6 +51,7 @@ A run is an export with a run on top, and the classes of the run extend those of
 The classes of the export are in the `org.apache.camel.dsl.jbang.run.export` package, and the classes of the run in `org.apache.camel.dsl.jbang.run`.
 The types they share, such as `RuntimeType`, `MavenResolver` and `Printer`, are in `org.apache.camel.dsl.jbang.run.common`.
 
+[summary="ExportRequest fields and ProjectExporter.export; ExportContext withPrinter, withConfirm, withStartFailureListener, withDependencyResolver",summary-hash=678c960d]
 == Exporting a project
 
 [source,java]
@@ -84,6 +86,7 @@ By default, the export prints to the console (`System.out` and `System.err`), co
 To find the dependencies of the integration, the export boots it silently in the same JVM, the same way as `camel run` does.
 This is done by the `SilentRunDependencyResolver` of the module, which `camel export` uses as well; you can set your own `DependencyResolver` with `ExportContext.withDependencyResolver`.
 
+[summary="ProjectDependencies.resolve returns the Maven dependencies (MavenGav) as camel dependency list, via a temporary export in workDir",summary-hash=171b46c0]
 === The dependencies of an integration
 
 *Since Camel 4.25*
@@ -103,6 +106,7 @@ List<MavenGav> dependencies = result.getDependencies(); // when result.getExitCo
 The integration is exported to a temporary project in the work directory of the request (`request.workDir`), which is deleted once the dependencies are read from its `pom.xml`.
 As with `ProjectExporter`, `prepare` and `resolve(baseDir, request)` do this in two steps.
 
+[summary="KubernetesExportRequest and KubernetesExporter in camel-jbang-plugin-kubernetes: image, clusterType, traits; Quarkus project with JKube",summary-hash=50228668]
 === Exporting for Kubernetes
 
 *Since Camel 4.25*
@@ -125,6 +129,7 @@ int exit = new KubernetesExporter(context).export(request);
 The project is a Quarkus project unless the request has another runtime, and it builds and deploys with the Eclipse JKube Maven plugin, as one that `camel kubernetes export` writes (see xref:camel-jbang-kubernetes.adoc[Camel CLI on Kubernetes]).
 As with `ProjectExporter`, `prepare` and `Prepared.export()` do the export in two steps.
 
+[summary="RunRequest and ProjectRunner.start or run; RunningIntegration handle with pid(), waitFor() and stop()",summary-hash=5974ac0d]
 == Running an integration
 
 [source,java]
@@ -152,6 +157,7 @@ The `RunningIntegration` handle has:
 * `waitFor()`: waits for the integration to end, and returns its exit code, as `camel run` exits with it.
 * `stop()`: stops the integration and the processes it started; with a Maven runtime, it also removes the files of the run.
 
+[summary="Runtimes main, springBoot, quarkus export to a Maven project in its own JVM; pom.xml runs as is; jbang runs in the tool JVM; logFile, keepPreviousLog",summary-hash=47b39d92]
 === How the integration runs
 
 The runtime of the request decides where the integration runs:
@@ -171,6 +177,7 @@ As with `camel run`, a directory as the file to run (`camel run .`) runs the fil
 When a run with the jbang runtime ends, its log can be kept as the log of the previous run of the integration (`~/.camel/<name>-previous.log`), which `camel log <name> --previous` shows, for example to see why an integration failed to start (see xref:camel-jbang-managing.adoc#_the_log_of_the_previous_run[The log of the previous run]).
 `camel run` does this on the command line; set `RunRequest.logFile` (the log file of the run) and `RunRequest.keepPreviousLog` for the same with the API.
 
+[summary="ProjectRunner.configure returns a ConfiguredRun (work dir, properties, files, KameletMain) to inspect before run.start(), jbang runtime only",summary-hash=46861a12]
 === Configure, then start
 
 With the jbang runtime, `ProjectRunner.configure` prepares the run without starting it: the work directory, the application properties, the files to run, and the configured `KameletMain`.
@@ -187,6 +194,7 @@ RunningIntegration integration = run.start();
 
 `camel run` uses this step to decide whether the integration runs in this JVM, or the `camel` command is started again in another one (`--background`, `--camel-version`, `camel debug`).
 
+[summary="RunContext methods withProcessStarter, withJavaHome, withPreparedListener, withReloadFailureListener, withFailureExitCode, withInitialProperties",summary-hash=b0251233]
 === The run context
 
 A `RunContext` has what an `ExportContext` has (the printer, confirmation, plugins, start failure listener), and what only a run needs:
@@ -229,6 +237,7 @@ RunContext context = new RunContext()
 RunningIntegration integration = new ProjectRunner(context).start(request);
 ----
 
+[summary="No logging setup or system properties read; java.home; request.workDir (.camel-jbang) per concurrent run; Maven repositories via MavenResolver",summary-hash=e4b26fb2]
 == What the API leaves to your tool
 
 The export and the run keep to the request and the context, and leave the JVM as it is, so a tool can export and run many times, and several at the same time:

@@ -6,6 +6,7 @@ integration you did not write, and to see where the messages go and where they f
 
 See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages.
 
+[summary="Feature list: three levels, architecture, topology, drill-down, error handling with x, external endpoints, metrics and source, live flow, body types",summary-hash=2b8f0cb0]
 == Key Features
 
 * <<_diagram_levels,*Three levels*>> -- Architecture › Topology › Route, moved through with *v* or a click
@@ -20,6 +21,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
   between the groups of the architecture, and a stuck step is marked
 * <<_body_types,*Body types*>> -- the types of the bodies each step has been reached with, on the arrows into the steps
 
+[summary="The Diagram tab draws routes with box-drawing characters, connected by shared endpoints such as direct, seda and kafka",summary-hash=e8ffb096]
 == Route Topology Diagram
 
 The Diagram tab draws the route topology with box-drawing characters. It shows how routes
@@ -27,6 +29,7 @@ connect to each other through shared endpoints (direct, seda, kafka, etc.).
 
 image::jbang/camel-tui-diagram.png[Diagram topology view]
 
+[summary="Trigger routes on top, arrows to downstream routes; arrow heads for request-reply vs hand-off (4.24+); Info panel with state, throughput, times",summary-hash=dc16c8fd]
 === Topology View
 
 The topology shows all routes as boxes, connected by arrows:
@@ -44,6 +47,7 @@ on the left showing state, uptime, throughput, exchange counts, and processing t
 
 image::jbang/camel-tui-diagram-topology.png[The topology of two routes: checkout calls payment-provider]
 
+[summary="Enter drills into a route's EIP nodes with per-node stats, jumps to linked routes; Esc breadcrumb back, t to topology, x for onException",summary-hash=a3c89cef]
 === Drill-Down into Routes
 
 Press *Enter* on a selected route to drill down into its internal EIP structure. Each processor
@@ -61,6 +65,7 @@ Press *t* to jump straight back to the topology from any depth.
 
 image::jbang/camel-tui-diagram-route.png["The checkout route drilled into, with the level bar on top"]
 
+[summary="Zoom levels detailed, compact, bare, overview with + and -, z for fit; route-diagram --zoom; tui_diagram_zoom; Space, f and F fold blocks or groups; p",summary-hash=677328c2]
 === Zoom and Folding
 
 A large route takes a lot of screen. Press *-* to zoom out and *+* to zoom in, through four levels (the topology zooms
@@ -120,6 +125,7 @@ the rest of the route. The folds are kept for the next start.
 Press *f* to fold all the blocks of the route, the blocks in other blocks too: *Space* on a folded block then shows
 its own steps, with the blocks in it still folded. Press *F* to expand all the blocks again.
 
+[summary="Architecture, Topology, Route levels with v, Enter and Esc; toggles a ai, b business, g group, u utility, m, e, y, d; x error handling (4.23+)",summary-hash=258229ad]
 === Diagram levels
 
 The Diagram tab shows one diagram at three levels, and the line above it says which one you see (zooming with *+* and
@@ -175,6 +181,7 @@ boxes widen, within reason, so a label and its group fit on a line, and the Info
 names its group (✦ when the AI placed it). The footer lists only actions, such as
 *Enter* drill-down, *c* source and *s* summary.
 
+[summary="Routes grouped as route group, AI capability, shared services, utility, error handling, other; boxes, Flow panel, e for systems; camel overview",summary-hash=de54e5f0]
 === Architecture View
 
 A topology of many routes turns into spaghetti. The Architecture level shows the
@@ -235,6 +242,7 @@ few seconds.
 `camel overview` prints the same grouping as the Architecture section of `camel-summary.md` (see
 xref:camel-jbang-ai.adoc#_project_overview[Project overview]).
 
+[summary="e cycles external endpoints off, edges (dashed boxes for brokers, HTTP, databases) and all (routes linked through a shared box)",summary-hash=ec944986]
 === External Endpoints
 
 Press *e* to cycle through three modes for external endpoints:
@@ -243,12 +251,14 @@ Press *e* to cycle through three modes for external endpoints:
 * *edges* -- external systems (kafka brokers, HTTP endpoints, databases) shown as dashed boxes
 * *all* -- routes sharing an external endpoint are connected through an intermediary box
 
+[summary="m toggles message counts on nodes, c shows the route source with highlighting, b or n business vs technical view",summary-hash=fd6c8e49]
 === Metrics and Source Code
 
 * Press *m* to toggle metrics overlay (message counts on each node)
 * Press *c* to view the source code of the selected route, with syntax highlighting
 * Press *b* (or *n*) to switch between the business view (labels) and the technical view (route ids and endpoints)
 
+[summary="w toggles moving dots on arrows by message rate, red on failures, in route, topology and architecture; stuck steps with inflight spinner",summary-hash=c7de4f23]
 === Live Flow
 
 With the metrics on, a route diagram and the topology show where the messages go while the integration runs, so the
@@ -284,6 +294,7 @@ image::jbang/camel-tui-diagram-topology-flow.gif["The topology with the live flo
 
 image::jbang/camel-tui-diagram-architecture-flow.gif["The architecture with the live flow and its external systems: dots in from the file inbox through intake to fulfilment and on to reporting, out to the file archive, and red dots from fulfilment into the error handling"]
 
+[summary="y shows body types per step from message history; mixed kinds marked with a warning; Content-Type formats; Kamelet in data types; BODY TYPES column",summary-hash=371a370b]
 === Body Types
 
 When the integration runs with the message history on, such as with `camel run --dev`, Camel keeps the body types
@@ -335,6 +346,7 @@ step (see xref:camel-jbang-tui-source-editor.adoc#_body_types[Body Types]).
 
 image::jbang/camel-tui-routes-body-types.png["The Routes tab: the orders route has four steps reached with bodies of more than one kind, and its processors list the types of each step"]
 
+[summary="Route checksum in the Info panel, camel cmd route-structure without running; revision after reloads in Routes tab; needs 4.24 and camel-xml-io",summary-hash=b8bb4936]
 === Checksum and Revision
 
 The Info panel of a route in the topology has its checksum: a short hash of the route as written, the same in every
@@ -350,8 +362,10 @@ image::jbang/camel-tui-routes-revision.png["The Routes tab: the orders route is 
 An integration of a Camel version before 4.24, or without camel-xml-io, has neither: `camel run` always has
 camel-xml-io, while a Spring Boot or Quarkus application may not.
 
+[summary="Keys of the Diagram tab and of its source view",summary-hash=e3b0c442]
 == Keyboard Shortcuts
 
+[summary="Table of Diagram tab keys: arrows, Enter, Esc, t, d, g, m, w, y, +/-, z, p, Space, f, F, e, a, b, c, v, u, x, s and the chaos key",summary-hash=741fc1ed]
 === Diagram Tab
 
 [cols="2,5",options="header"]
@@ -389,6 +403,7 @@ in the integration); in the architecture, the routes reached only on error in a 
 | *PgUp* / *PgDn*, *Home* / *End* | Scroll a page, or to the top or end
 |===
 
+[summary="Keys of the source view opened with c: cursor and scroll keys, Space for YAML, Java or XML, Enter selects the step, Esc closes",summary-hash=63823e76]
 === Source View
 
 *c* opens the source of the selected route or step over the diagram:

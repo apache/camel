@@ -28,6 +28,7 @@ camel.component.kafka.saslJaasConfig = {{aws:broker-credentials}}
 Only options whose value is a placeholder are re-applied, as they are the only ones whose resolved value can change
 while the configuration itself stays the same.
 
+[summary="Add DefaultContextReloadStrategy as a service in Java, or camel.main.context-reload-enabled=true in application.properties",summary-hash=05ef8b14]
 == Using context reloading
 
 The context reloading can be configured in Java or with Spring Boot, Quarkus in the following way:
@@ -48,6 +49,7 @@ And with Camel Quarkus / Camel Main / Camel Spring Boot you can configure this i
 camel.main.context-reload-enabled = true
 ----
 
+[summary="context.hasService(ContextReloadStrategy) and onReload: reloads placeholders, re-applies component options, notifies SecretRotationAware, routes",summary-hash=627b96da]
 == Triggering context reloading
 
 Any custom code can trigger context reloading. This is done by ensuring the context reload is enabled (see the note above), and
@@ -66,6 +68,7 @@ The method `onReload` will then reload all the xref:using-propertyplaceholder.ad
 re-apply the component options that were configured with a placeholder, notify all `SecretRotationAware` beans,
 and then afterward reload all existing xref:routes.adoc[routes].
 
+[summary="Components and beans keep old credentials; implement SecretRotationAware onSecretRotation, called before routes restart; advisory, exceptions logged",summary-hash=735c1bdb]
 == Re-authenticating on rotated secrets
 
 Reloading the routes rebuilds the routes and their endpoints, but it does not rebuild the components themselves, nor
@@ -95,6 +98,7 @@ The callback is advisory: it says that a reload was triggered, not which secrets
 quick, as the callback runs inline on the reload. A callback that throws is logged and ignored, so that one component
 cannot prevent the others from being refreshed, nor fail the reload as a whole.
 
+[summary="Link to Route Reload",summary-hash=29b959fe]
 == See Also
 
 See related xref:route-reload.adoc[].

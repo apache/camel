@@ -5,6 +5,7 @@ built-in examples, open a project directory, or connect an existing Spring Boot 
 
 See xref:camel-jbang-tui.adoc[Camel TUI] for the tabs, the keyboard shortcuts and the other pages.
 
+[summary="Start a route with camel run in one terminal and camel tui in another; the TUI finds every running integration without configuration",summary-hash=9530f69d]
 == Option 1: Your Own Route
 
 Start a Camel integration in one terminal:
@@ -23,6 +24,7 @@ camel tui
 
 The TUI finds every running Camel integration on your machine; there is nothing to configure.
 
+[summary="Press F2, Run an example..., filter the example catalog by name and press Enter to launch",summary-hash=de9b5e39]
 == Option 2: Built-in Examples
 
 No route yet? The TUI ships with a catalog of examples that run as they are.
@@ -40,6 +42,7 @@ camel tui
 
 image::jbang/camel-tui-example-browser.png["The Quick start group of the example browser, with the legend of the icons"]
 
+[summary="Run options form: runtime, profile, port, heap, max seconds or messages, dev mode, observe, backlog trace, stub, OTel, JFR, chaos, Citrus Launch",summary-hash=5291d2ab]
 === Run Options
 
 Before launching, a run options form lets you choose how the example runs. *Up*/*Down* move between the rows,
@@ -91,6 +94,7 @@ the tests, or all of them. A test starts the integration itself (its `camel: cli
 test starts is selected as soon as it appears, so you can watch it on the other tabs while the test runs, and the
 outcome of each test is on the xref:camel-jbang-tui-observe.adoc#_tests[Tests] tab (under More > Project).
 
+[summary="Example runs in background and is selected; missing infrastructure started in Docker or Podman unless Stub; Run Dev/Infra Service, Browse Recipes",summary-hash=a7ec9355]
 === Running the Example
 
 The example starts running in the background. The TUI selects it as soon as it appears.
@@ -110,6 +114,7 @@ The actions menu also has *Run Dev/Infra Service...*, which starts an infrastruc
 database in a container, as `camel infra run` does, and *Browse Recipes...*, which shows the integration-pattern
 recipes of the catalog (see xref:camel-jbang-tui.adoc#_pattern_recipe_browser[Pattern Recipe Browser]).
 
+[summary="camel tui with a directory opens it in the Source tab; runtime detected from pom.xml; F10 Run via camel run pom.xml; Stopped state; Open Project...",summary-hash=bd39cc05]
 == Option 3: Open a Project Directory
 
 You can point the TUI directly at a project directory:
@@ -137,6 +142,7 @@ another folder from inside the TUI.
 
 image::jbang/camel-tui-main-quarkus-source.png[A Quarkus project in the Source tab: its Java route and the bean of the line]
 
+[summary="Add camel-cli-connector-starter (Spring Boot) or camel-quarkus-cli-connector so the TUI finds the app; added automatically when run from the TUI",summary-hash=06f2781f]
 == Connecting Existing Spring Boot and Quarkus Applications
 
 The TUI finds the integrations started with `camel run`. To monitor and control

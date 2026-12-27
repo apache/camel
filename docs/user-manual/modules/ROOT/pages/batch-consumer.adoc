@@ -22,6 +22,7 @@ A range of Camel components support batching such as:
 * xref:components::slack-component.adoc[Slack]
 * xref:components::sql-component.adoc[SQL]
 
+[summary="maxMessagesPerPoll caps messages per poll (0 or negative is unlimited); ScheduledBatchPollingConsumer options; healthCheckMaxPollDuration",summary-hash=40615d2a]
 == Options
 
 The `BatchConsumer` supports the following options:
@@ -43,6 +44,7 @@ A poll routes the whole batch it polled before it is done, and the health check 
 that are done. To have the health check report DOWN while a poll hangs (for example on a connection that went silent),
 set the `healthCheckMaxPollDuration` option: see xref:health-check.adoc#_detecting_a_poll_that_hangs[Health Checks].
 
+[summary="Properties set on each exchange of a batch: CamelBatchSize, CamelBatchIndex (starts at 0) and CamelBatchComplete (true for the last)",summary-hash=467bc190]
 == Exchange Properties
 
 The following properties are set on the Exchange for

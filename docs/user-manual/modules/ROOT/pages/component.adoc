@@ -2,6 +2,7 @@
 
 Components are a fundamental building block of Apache Camel and are used to connect routes to a wide variety of external systems and services. Camel comes with a large number of built-in components that provide connectivity to a wide range of technologies and protocols, such as HTTP, JMS, file, and many others. You can also create a custom components if the built-in components do not meet your needs.
 
+[summary="A component is a factory of endpoints; CamelContext.getComponent(name) and getEndpoint(uri); the URI scheme such as pop3 names the component",summary-hash=c2886a30]
 == Components: the basics
 
 A Component is essentially a factory of Endpoint instances. Typically, applications shouldn't need to interact directly with a component. However, there are some circumstances where manipulating the component may be beneficial for the performance, operation, or scalability of the application. In such cases, these applications may use `CamelContext.getComponent(name)` to get the component, or `CamelContext.getEndpoint(uri)` to get an endpoint. For instance, consider the following code:
@@ -16,6 +17,7 @@ For the URI given in the above example, the `CamelContext` object would map the 
 The parameter to `getEndpoint()` is a URI. The URI _scheme_ (that is,
 the part before `:`) specifies the name of a component. Internally, the `CamelContext` object maintains a mapping from the names of components to `Component` objects.
 
+[summary="Component vs endpoint level options, e.g. camel.component.kafka.brokers vs a URI option; Component DSL, application.properties, Java; endpoint wins",summary-hash=83d42f5a]
 == Configuring Component Options
 
 Camel components are configured on two separate levels:
@@ -45,6 +47,7 @@ that are commonly used, then you may often only need to configure a few options 
 
 Configuring components can be done with the xref:component-dsl.adoc[Component DSL], in a configuration file (application.properties|yaml), or directly with Java code.
 
+[summary="Consumer and producer endpoint options as URI path and query parameters or the Endpoint DSL; property placeholders to externalize settings",summary-hash=240dfb0e]
 == Configuring Endpoint Options
 
 Typically, you want to configure endpoints, as endpoints often have many options, which allows you to configure what you need the endpoint to do. These endpoint options are also categorized according to the type of endpoint:
@@ -60,6 +63,7 @@ A good practice when configuring options is to use xref:using-propertyplaceholde
 which allow us to avoid using hardcoded urls, port numbers, sensitive information, and other settings.
 In other words, with placeholders you can externalize the configuration from your code, thus obtaining more flexibility and reuse.
 
+[summary="Camel keeps a map of names to components, filled programmatically through the context or by lazy initialization; matters for custom components",summary-hash=9a4900fc]
 === How Camel maps names to components
 
 Camel maintains a map of names to components. This section explains how Camel populates this map with named `Component` objects.
@@ -74,6 +78,7 @@ There are two ways of populating the map.
 * Programmatically, using the context
 * Via lazy-initialization
 
+[summary="CamelContext.addComponent registers a component under a name, e.g. one MailComponent as pop3, imap and smtp",summary-hash=67c06866]
 === Programmatically
 
 The programmatic way is for application-level code to invoke `CamelContext.addComponent(String componentName, Component component)`.
@@ -88,6 +93,7 @@ myCamelContext.addComponent("imap", mailComponent);
 myCamelContext.addComponent("smtp", mailComponent);
 ----
 
+[summary="A ComponentCustomizer bean (ComponentCustomizer.forType) changes a component when added, in any runtime; DataFormatCustomizer, LanguageCustomizer",summary-hash=b5bb81ae]
 === Customizing a component
 
 A `ComponentCustomizer` bean in the xref:registry.adoc[Registry] changes a component when Camel adds it to the
@@ -114,6 +120,7 @@ context.getRegistry().bind("logCustomizer", ComponentCustomizer.forType(LogCompo
 
 The `DataFormatCustomizer` and `LanguageCustomizer` interfaces do the same for data formats and languages.
 
+[summary="A META-INF/services/org/apache/camel/component/foo file with class=FooComponent lets Camel create the component on first use of its URI scheme",summary-hash=23bdd921]
 === Lazy-initialization
 
 The second (and preferred) way to populate the map of named `Component` objects in the `CamelContext` object is to let the `CamelContext` object perform lazy initialization.
@@ -141,14 +148,17 @@ to learn more about configuring endpoints. For example, how to refer to beans in
 to use raw values for password options, and using xref:using-propertyplaceholder.adoc[property placeholders] etc.
 ====
 
+[summary="Component DSL: a type-safe builder API that creates components and injects them into the CamelContext; link to its page",summary-hash=d18f5807]
 == Component DSL
 
 Component-DSL is a builder API that allows using type-safe construction of Camel Components and injecting them directly to the xref:camelcontext.adoc[Camel Context] instead of initializing through a constructor. See xref:manual::component-dsl.adoc[Component DSL].
 
+[summary="Advanced topic; points to the Writing Components Guide",summary-hash=9246f24c]
 == Writing Components
 
 This is an advanced topic and described in more detail in the xref:writing-components.adoc[Writing Components Guide].
 
+[summary="A custom HeaderFilterStrategy filters unwanted headers from the communication; DefaultHeaderFilterStrategy with a regex pattern or header names",summary-hash=7673f95d]
 === Using HeaderFilterStrategy with components
 
 Some components supports configuring a custom header filter strategy.
@@ -164,6 +174,7 @@ pattern or a set of header names to be filtered out.
 
 
 
+[summary="Link to the list of all Camel components",summary-hash=0573407d]
 == See Also
 
 - List of all Camel xref:components::index.adoc[Components]

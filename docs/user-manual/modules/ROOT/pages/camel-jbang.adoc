@@ -20,6 +20,7 @@ Write a route in YAML, Java, or XML. Run it. Debug it. Trace the messages that f
 Start the infrastructure it needs. Export it to Spring Boot or Quarkus when you are ready.
 All from the terminal.
 
+[summary="Two commands to a running route, components downloaded on the fly; debugger, tracer, export; MCP server and TUI for AI agents; 400+ components",summary-hash=e2fc692b]
 == Why Camel CLI
 
 *From nothing to running in seconds.*
@@ -51,6 +52,7 @@ When the integration is ready, `camel export` generates a Maven project
 for Spring Boot, Quarkus, or Camel Main.
 Your prototype code becomes your production code.
 
+[summary="Install with the install.sh script (or --version LTS, or JBang), then camel init hello.yaml, camel run, and camel run --dev for live reload",summary-hash=d6685d4a]
 == Quick Start
 
 Install the CLI with the installer script (Linux and macOS; see
@@ -89,6 +91,7 @@ camel run hello.yaml --dev
 
 The xref:camel-jbang-getting-started.adoc[Getting Started] page takes it from there.
 
+[summary="Table of the most used commands: camel init, run --dev, run --example, ps, log, get route, cmd send, trace, stop, tui, doc, export",summary-hash=85dcb0e8]
 == Cheat sheet
 
 The commands you use most:
@@ -136,6 +139,7 @@ The commands you use most:
 
 Every command has `--help`, and the xref:jbang-commands/camel-jbang-commands.adoc[Command Reference] lists them all.
 
+[summary="camel catalog recipe lists or searches catalog recipes, --id for one, Markdown or --json; Browse Recipes in the TUI F2 menu",summary-hash=4fc0c18a]
 === Curated pattern recipes
 
 The Camel Catalog includes curated integration-pattern recipes with recommended options, operational pitfalls,
@@ -152,6 +156,7 @@ camel catalog recipe --id=idempotent-consumer --json
 The default output is Markdown. Use `--json` for structured recipe data. In the Camel TUI, open the F2 Actions
 menu and choose *Browse Recipes...* to filter the same catalog and preview a complete recipe.
 
+[summary="Table of tasks to commands and pages: install, run, dev services, validation, debugging, managing, diagnostics, AI tools, export, configuration",summary-hash=31f944be]
 == What can I do with the CLI
 
 [cols="3,3,2",options="header"]
@@ -231,6 +236,7 @@ menu and choose *Browse Recipes...* to filter the same catalog and preview a com
 | xref:jbang-commands/camel-jbang-commands.adoc[Command Reference]
 |===
 
+[summary="Links to the Camel CLI Launcher, Kubernetes plugin, Citrus testing plugin, Verify (preview), Camel TUI and the Camel CLI MCP Server pages",summary-hash=1595a9f3]
 === Plugins and Extensions
 
 [cols="1,3",options="header"]
@@ -256,6 +262,7 @@ menu and choose *Browse Recipes...* to filter the same catalog and preview a com
 | Expose the Camel catalog and tools to AI coding assistants via the Model Context Protocol.
 |===
 
+[summary="Launcher or JBang; camel run caches JARs from Maven; the CLI connector lets ps, get, log, trace, cmd, stop, the TUI and MCP reach integrations",summary-hash=0a50b8b0]
 == How It Works
 
 The Camel CLI is a Java application. It is installed either as the self-contained

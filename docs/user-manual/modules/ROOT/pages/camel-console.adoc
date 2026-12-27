@@ -8,6 +8,7 @@ and returns its information as plain text or JSON. Use it while you develop and 
 WARNING: The developer console is for development and testing. Do not enable it in production: some consoles act on
 the application (send messages, run SQL, write heap dumps), and they show configuration and message data.
 
+[summary="camel-console JAR plus camel.main.devConsoleEnabled=true or context.setDevConsole(true); on in dev profile; camel-management for statistics",summary-hash=9d5051f3]
 == Enabling the console
 
 Add the `camel-console` JAR, and turn the console on:
@@ -30,6 +31,7 @@ as do `mvn camel:dev` and `camel run`.
 Many consoles read their statistics from JMX, such as `route`, `context`, `consumer`, `processor`, `top` and
 `timeline`. Add `camel-management` as well, or these consoles show no routes and no statistics.
 
+[summary="camel.management.devConsoleEnabled serves /q/dev, /q/dev/id and /q/dev/all on port 8080; GET query parameters or POST JSON body; JSON output",summary-hash=a7300794]
 === Over HTTP with Camel Main
 
 With Camel Main, the xref:management-http-server.adoc[embedded HTTP management server] (from
@@ -93,6 +95,7 @@ $ curl -X POST -H "Accept: application/json" -H "Content-Type: application/json"
 The output is plain text, unless the `Accept` header asks for `application/json`. The options and the JSON output of
 every console are in the `api` console (an OpenAPI 3.0 document), and in the xref:camel-catalog.adoc[Camel Catalog].
 
+[summary="camel run --console starts it with the HTTP management server on port 8080; camel get, camel cmd and the TUI read consoles without HTTP",summary-hash=a65f059d]
 === With the Camel CLI
 
 `camel run --console` turns the console on, with the HTTP management server, on port 8080:
@@ -106,6 +109,7 @@ The console is then at `http://localhost:8080/q/dev`. Most `camel get` and `came
 the Camel TUI, read the same consoles from the running integrations, without HTTP. See
 xref:camel-jbang-managing.adoc[Managing integrations].
 
+[summary="camel-console-starter and camel-management-starter; the camel actuator endpoint /actuator/camel, JSON only, no options",summary-hash=9de75977]
 === With Camel Spring Boot
 
 Camel Spring Boot serves the consoles as the `camel` actuator endpoint. Add the starters (JMX management for the route
@@ -135,6 +139,7 @@ management.endpoints.web.exposure.include = info,health,camel
 The actuator endpoint returns JSON only, and takes no options. Camel Spring Boot adds a console of its own,
 `spring-boot-configuration`.
 
+[summary="Set options once with camel.devConsole.id.option, e.g. camel.devConsole.jvm.showClasspath=false; per-call options in the catalog and api console",summary-hash=bedf674f]
 == Configuring a console
 
 Some consoles have options that you set once, with `camel.devConsole.<id>.<option>`. For example, to leave out the
@@ -148,6 +153,7 @@ camel.devConsole.jvm.showClasspath = false
 The options a console takes per call (query parameters or JSON body) are listed in the catalog, and in the `api`
 console.
 
+[summary="Table of every console id with what it shows, its module and whether it acts: route, health, inflight, send, sql-query, heap-dump, kafka",summary-hash=f7c8bb13]
 == The consoles
 
 The consoles in Camel. A console is available when its module is on the classpath: most are in `camel-console`, and a
@@ -252,6 +258,7 @@ application or the JVM, such as sending a message or writing a heap dump; the ot
 
 The `dependency-downloader`, `jbang` and `source-dir` consoles are there when the application runs with the Camel CLI.
 
+[summary="Extend AbstractDevConsole with @DevConsole(name, description, readOnly); doCallText, doCallJson, supportMediaType; Response record with @Metadata",summary-hash=35bfabdd]
 == Writing a custom console
 
 A console is a class that extends `AbstractDevConsole` (from `camel-support`) and has the `@DevConsole` annotation:
@@ -298,6 +305,7 @@ The consoles in Camel also declare a `Response` record, with `@Metadata` on each
 output, and their per-call options as `@Metadata(label = "query")` constants; the catalog and the `api` console are
 generated from them. See `SystemPropertiesDevConsole` and `ThreadDevConsole` in `core/camel-console` for examples.
 
+[summary="camel-component-maven-plugin generates the META-INF/services dev-console file from @DevConsole; build-helper-maven-plugin adds src/generated",summary-hash=ca455192]
 === Maven configuration
 
 Camel discovers a console by the file `META-INF/services/org/apache/camel/dev-console/<id>`, which the

@@ -9,6 +9,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 TIP: Not sure whether you want the AI panel, a coding agent or an MCP server? See
 xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI] for the options side by side.
 
+[summary="Links to the features: same view as you, camel tui --mcp server, coding agents over ACP, navigate and draw, confirmed edits, example workflows",summary-hash=86c15ce4]
 == Key Features
 
 * <<_why_this_matters,*Same view as you*>> -- routes, statistics, traces, errors, logs and sources
@@ -18,6 +19,7 @@ xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI] for the options side
 * <<_editing_source_files_from_an_ai_agent,*Edits you confirm*>> -- or watch them typed in the editor (live mode)
 * <<_example_workflows,*Example workflows*>> -- what to ask an agent
 
+[summary="Over MCP an agent reads topology, stats, traces, errors and logs, controls routes, draws annotations to teach, and self-troubleshoots failures",summary-hash=ce73ddfd]
 == Why This Matters
 
 When an AI agent connects to the TUI via MCP, it gains the same level of visibility that you
@@ -37,6 +39,7 @@ have -- and can act on it. The agent can:
 
 image::jbang/camel-tui-ai-agent-teaching.gif[An agent connected over MCP explains the integration with arrows and notes on the topology and the route statistics]
 
+[summary="camel tui --mcp starts an MCP server on 127.0.0.1:8123 (--mcp-port); footer shows client status; F2 MCP Info and MCP Log",summary-hash=29342456]
 == Enabling MCP
 
 [source,bash]
@@ -52,6 +55,7 @@ with ● while it calls tools and ○ while it is idle (it stays connected while
 request when it uses a tool), or _no client_ when no client has connected yet or the client closed its session.
 Use *F2* -> _MCP Info_ to see server details and _MCP Log_ to view the tool call history.
 
+[summary="MCP resources camel://log/pid (lines up to 5000), camel://status/pid and per section such as routes or healthChecks; tui_get_status tool",summary-hash=e88384e8]
 == Status document resources
 
 Every running integration keeps a full status document in `~/.camel/<pid>-status.json`, written
@@ -74,6 +78,7 @@ F8 AI panel (and as an MCP tool) through `tui_get_status`, which takes a `sectio
 returns that section only; pass `sections` to list what the document contains. Sections such as
 `events` can be large, so ask for the one you need.
 
+[summary="Ctrl+P picks an ACP agent (acp:claude, codex, bob, qwen, opencode, dsh, custom); auto MCP server, permission popups, /agent: commands",summary-hash=f60fee08]
 == Using a coding agent (ACP)
 
 Instead of talking to a model directly, the AI panel can hand the conversation to an external coding agent that
@@ -141,6 +146,7 @@ NOTE: Gemini CLI, Google Antigravity and Pi are not offered as presets. Gemini C
 accounts in June 2026, Antigravity's CLI has no ACP mode yet, and Pi's community adapter does not pass MCP servers
 through. Any ACP agent can still be tried through `acp:custom`.
 
+[summary="claude mcp add --transport http camel-tui http://localhost:8123/mcp or .mcp.json; the TUI writes and removes .mcp.json in its folder",summary-hash=8a01c987]
 == Connecting an AI Agent
 
 To connect Claude Code to the TUI, add the MCP server with `claude mcp add --transport http camel-tui
@@ -161,6 +167,7 @@ http://localhost:8123/mcp`, or add it to your project configuration (`.mcp.json`
 While `camel tui --mcp` runs, the TUI writes this `.mcp.json` in the folder it was started in, unless the folder has
 one already, and removes it when it exits. An agent started in the same folder finds the server without any setup.
 
+[summary="Shared camel_ tools (catalog doc, validate, write file, run, eval) and tui_ tools grouped as observe, navigate, act, edit, annotate, present",summary-hash=df74486f]
 == What AI Agents Can Do
 
 The MCP server exposes two kinds of tools. The `camel_` tools are the Camel authoring set shared with the
@@ -192,6 +199,7 @@ by purpose:
   an agent can also write a `.tape` file using the same commands and play it with `camel tui --record`, see
   xref:camel-jbang-tui-recording.adoc#_scripted_recording[Scripted Recording]
 
+[summary="camel_get_files, camel_write_file with confirm dialog and diff, /write auto; camel_validate_source; camel_eval_expression, camel_eval_dataformat",summary-hash=9ab55abd]
 == Editing source files from an AI agent
 
 The TUI is for prototyping, human and AI together, so an agent (the built-in *F8* panel or an
@@ -254,6 +262,7 @@ unknown options with the closest real names, values that are not among the allow
 parts, consumer options on a producer endpoint and the like, plus the options the URI uses with their
 documentation, so the agent can check an endpoint before it answers or writes it.
 
+[summary="/write live replays changes in the Source tab editor: Enter, Esc, F4, F9, save with Ctrl+S or F5; camel_edit_file; F8 asks about an edit",summary-hash=68611fbd]
 === Watching the AI edit (live mode)
 
 With `/write live` the change is not shown as a diff but replayed in the Source tab's editor: the AI
@@ -287,6 +296,7 @@ revise the change, its next `camel_write_file` of the same file continues in the
 content instead of starting over. If you save or discard without the agent being involved again, it is
 told what became of the edit with your next question.
 
+[summary="Sample prompts: find failing routes and why, show a message flow through the diagram, highlight bottleneck routes with boxes and labels",summary-hash=b5793f47]
 == Example Workflows
 
 * _"What routes are failing and why?"_ -- The agent reads the errors tab, correlates with

@@ -5,6 +5,7 @@ Camel supports configuring two aspects:
 * auto-startup
 * order of starting routes
 
+[summary="camel.main.autoStartup=false globally, autoStartupExcludePattern; start later with getRouteController().startAllRoutes() or startRoute, or JMX",summary-hash=ebb57968]
 == Auto-startup
 
 The `autoStartup` option allows is to configure
@@ -41,6 +42,7 @@ camel.getRouteController().startAllRoutes();
 
 TIP: The routes can also be started via JMX (requires `camel-management` JAR to be on the classpath) by invoking the `startAllRoutes` operation on the CamelContext MBean.
 
+[summary="autoStartup(false) or true on a route in Java, XML and YAML; setAutoStartup on CamelContext; boolean, String or property placeholder values",summary-hash=16809e76]
 === Auto-startup per route level
 
 You can also use the `autoStartup` option to configure if a given route
@@ -155,6 +157,7 @@ from("activemq:queue:special").autoStartup("{{startupRouteProperty}}")
     .to("file://backup");
 ----
 
+[summary="startupOrder sorts routes lowest first; values must be unique or FailedToStartRouteException; 1000 and up auto-assigned, 10000 and up for last",summary-hash=ac66c713]
 == Configuring starting order for routes
 
 You can also configure the order in which routes are started.
@@ -183,6 +186,7 @@ start from 1 and increment by 1.
 You can, for example, use: 100, 200, 205, 89 if you like.
 The only rule of thumb is that the numbers must be unique.
 
+[summary="Startup order helps inter-dependent routes and graceful shutdown; routes stop in reverse order of starting",summary-hash=2f6de160]
 === Why do you want to control the starting order?
 
 It can help in cases where routes are inter-dependent on each other and
@@ -193,6 +197,7 @@ Apache Camel will stop the routes in the *reverse* order that they were started.
 
 Let's try a couple of examples.
 
+[summary="Java, XML and YAML example: seda:foo route with startupOrder 1 starts before the direct:start route with startupOrder 2",summary-hash=b9e8d18f]
 === Startup ordering example
 
 [tabs]
@@ -250,6 +255,7 @@ direct:start route should be started *after* the seda:foo route.
 Because direct:start is considered the input, and we want seda:foo
 route to be up and running beforehand.
 
+[summary="Mix routes with and without startupOrder: the route without one gets auto-assigned 1000 and starts last; Java, XML, YAML",summary-hash=455f29f1]
 === Using startOrder together with non startOrder
 
 You can also mix and match routes with and without `startupOrder` defined.
@@ -327,6 +333,7 @@ Therefore, the route will be started last.
 So you can use this to your advantage to only assign a `startupOrder` on
 the routes which really needs it.
 
+[summary="startupOrder 12345 makes a route start after the auto-assigned ones; Java, XML and YAML example with the resulting start order",summary-hash=19664d82]
 === Configuring routes to start up last
 
 You can use a high number in `startupOrder` to have a specific route startup last as shown below:
@@ -416,6 +423,7 @@ In the example above, the order of route startups should be:
 3. `_seda:bar_`
 4. `_direct:bar_`
 
+[summary="Routes shut down in reverse order of starting; link to Graceful Shutdown",summary-hash=9c84dd80]
 === Shutting down routes
 
 Apache Camel will shut down the routes in the *reverse* order that they were started.
