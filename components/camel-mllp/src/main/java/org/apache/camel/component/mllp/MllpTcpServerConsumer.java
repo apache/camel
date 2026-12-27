@@ -677,65 +677,66 @@ public class MllpTcpServerConsumer extends DefaultConsumer {
             consumerRunnable.getMllpBuffer().setEnvelopedMessage(acknowledgementMessageBytes);
 
             if (acknowledgementMessageBytes != null && acknowledgementMessageBytes.length > 3) {
-                    final byte bM = 77;
-                    final byte bS = 83;
-                    final byte bA = 65;
-                    final byte bE = 69;
-                    final byte bR = 82;
-        
-                    final byte fieldSeparator = acknowledgementMessageBytes[3];
-                    // Acknowledgment is specified in exchange property - determine the acknowledgement type
-                    for (int i = 0; i < acknowledgementMessageBytes.length; ++i) {
-                        if (MllpProtocolConstants.SEGMENT_DELIMITER == acknowledgementMessageBytes[i]) {
-                            if (i + 7 < acknowledgementMessageBytes.length // Make sure we don't run off the end of the message
-                                    && bM == acknowledgementMessageBytes[i + 1] && bS == acknowledgementMessageBytes[i + 2]
-                                    && bA == acknowledgementMessageBytes[i + 3] && fieldSeparator == acknowledgementMessageBytes[i + 4]) {
-                                if (fieldSeparator != acknowledgementMessageBytes[i + 7]) {
-                                    log.warn("MSA-1 is longer than 2-bytes - ignoring trailing bytes");
+                final byte bM = 77;
+                final byte bS = 83;
+                final byte bA = 65;
+                final byte bE = 69;
+                final byte bR = 82;
+
+                final byte fieldSeparator = acknowledgementMessageBytes[3];
+                // Acknowledgment is specified in exchange property - determine the acknowledgement type
+                for (int i = 0; i < acknowledgementMessageBytes.length; ++i) {
+                    if (MllpProtocolConstants.SEGMENT_DELIMITER == acknowledgementMessageBytes[i]) {
+                        if (i + 7 < acknowledgementMessageBytes.length // Make sure we don't run off the end of the message
+                                && bM == acknowledgementMessageBytes[i + 1] && bS == acknowledgementMessageBytes[i + 2]
+                                && bA == acknowledgementMessageBytes[i + 3]
+                                && fieldSeparator == acknowledgementMessageBytes[i + 4]) {
+                            if (fieldSeparator != acknowledgementMessageBytes[i + 7]) {
+                                log.warn("MSA-1 is longer than 2-bytes - ignoring trailing bytes");
+                            }
+                            // Found MSA - pull acknowledgement bytes
+                            byte[] acknowledgmentTypeBytes = new byte[2];
+                            acknowledgmentTypeBytes[0] = acknowledgementMessageBytes[i + 5];
+                            acknowledgmentTypeBytes[1] = acknowledgementMessageBytes[i + 6];
+                            try {
+                                acknowledgementMessageType
+                                        = new String(acknowledgmentTypeBytes, ExchangeHelper.getCharsetName(exchange));
+                            } catch (IOException ioEx) {
+                                throw new RuntimeCamelException("Failed to convert acknowledgement message to string", ioEx);
+                            }
+
+                            // Verify it's a valid acknowledgement code
+                            if (bA != acknowledgmentTypeBytes[0]) {
+                                log.warn("Invalid acknowledgement type [{}] found in message - should be AA, AE or AR",
+                                        acknowledgementMessageType);
+                            }
+                            if (bA == acknowledgmentTypeBytes[0]) {
+                                switch (acknowledgmentTypeBytes[1]) {
+                                    case bA:
+                                    case bR:
+                                    case bE:
+                                        break;
+                                    default:
+                                        log.warn("Invalid acknowledgement type [{}] found in message - should be AA, AE or AR",
+                                                acknowledgementMessageType);
                                 }
-                                // Found MSA - pull acknowledgement bytes
-                                byte[] acknowledgmentTypeBytes = new byte[2];
-                                acknowledgmentTypeBytes[0] = acknowledgementMessageBytes[i + 5];
-                                acknowledgmentTypeBytes[1] = acknowledgementMessageBytes[i + 6];
-                                try {
-                                    acknowledgementMessageType
-                                            = new String(acknowledgmentTypeBytes, ExchangeHelper.getCharsetName(exchange));
-                                } catch (IOException ioEx) {
-                                    throw new RuntimeCamelException("Failed to convert acknowledgement message to string", ioEx);
-                                }
-        
-                                // Verify it's a valid acknowledgement code
-                                if (bA != acknowledgmentTypeBytes[0]) {
-                                    log.warn("Invalid acknowledgement type [{}] found in message - should be AA, AE or AR",
-                                            acknowledgementMessageType);
-                                }
-                                if (bA == acknowledgmentTypeBytes[0]) {
-                                    switch (acknowledgmentTypeBytes[1]) {
-                                        case bA:
-                                        case bR:
-                                        case bE:
-                                            break;
-                                        default:
-                                            log.warn("Invalid acknowledgement type [{}] found in message - should be AA, AE or AR",
-                                                    acknowledgementMessageType);
-                                    }
-                                }
-        
-                                // if the MLLP_ACKNOWLEDGEMENT_TYPE property is set on the exchange, make sure it matches
-                                String acknowledgementTypeProperty
-                                        = exchange.getProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT_TYPE, String.class);
-                                if (null != acknowledgementTypeProperty
-                                        && !acknowledgementTypeProperty.equals(acknowledgementMessageType)) {
-                                    log.warn("Acknowledgement type found in message [{}] does not match {} exchange property "
-                                             + "value [{}] - using value found in message",
-                                            acknowledgementMessageType, MllpConstants.MLLP_ACKNOWLEDGEMENT_TYPE,
-                                            acknowledgementTypeProperty);
-                                }
+                            }
+
+                            // if the MLLP_ACKNOWLEDGEMENT_TYPE property is set on the exchange, make sure it matches
+                            String acknowledgementTypeProperty
+                                    = exchange.getProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT_TYPE, String.class);
+                            if (null != acknowledgementTypeProperty
+                                    && !acknowledgementTypeProperty.equals(acknowledgementMessageType)) {
+                                log.warn("Acknowledgement type found in message [{}] does not match {} exchange property "
+                                         + "value [{}] - using value found in message",
+                                        acknowledgementMessageType, MllpConstants.MLLP_ACKNOWLEDGEMENT_TYPE,
+                                        acknowledgementTypeProperty);
                             }
                         }
                     }
                 }
             }
+        }
 
         Message message = exchange.getMessage();
         if (acknowledgementMessageType != null && !acknowledgementMessageType.isEmpty()) {

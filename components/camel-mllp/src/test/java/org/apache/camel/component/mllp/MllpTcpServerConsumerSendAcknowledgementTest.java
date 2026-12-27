@@ -107,8 +107,7 @@ public class MllpTcpServerConsumerSendAcknowledgementTest {
     void testAcknowledgementTypeReadFromAcknowledgementNotOriginalMessage() {
         // The route-set acknowledgement is AE, while the original message contains MSA|AA:
         // the header must be read from the acknowledgement, not from the original message.
-        byte[] originalMessage =
-                "MSH|^~\\&|JCAPS|CC|ADT|EPIC|20160902123950||ACK^A08|00001|D|2.3\rMSA|AA|00001\r".getBytes();
+        byte[] originalMessage = "MSH|^~\\&|JCAPS|CC|ADT|EPIC|20160902123950||ACK^A08|00001|D|2.3\rMSA|AA|00001\r".getBytes();
         byte[] acknowledgementBytes = "MSH|^~\\&|ACK\rMSA|AE|00001\r".getBytes();
 
         Exchange exchange = new DefaultExchange(context);
