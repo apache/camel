@@ -2735,6 +2735,8 @@ its own store as before.
 
 === camel-http, camel-netty-http, camel-vertx-http - optimized toD keeps percent-encoded characters of the path
 
+[.upgrade-impact-behavior]#Behavior change#
+
 A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes the path of its uri. For
 example, it keeps `/a%2Fb`, which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can
 change in the same way. The optimization is enabled by default: see the section "Using optimized components with toD" of
