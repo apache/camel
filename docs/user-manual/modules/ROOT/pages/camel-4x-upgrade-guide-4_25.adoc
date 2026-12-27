@@ -5996,12 +5996,13 @@ The two exchange properties are new: they show up where all the properties of an
 [.upgrade-impact-breaking]#Breaking#
 
 A `@CamelSpringBootTest` class now fails at setup with an `IllegalStateException` when it has one of the annotations
-`@AutoStartupExclude`, `@EnableRouteCoverage`, `@EnableRouteDiagramDump`, `@EnableRouteDump`, `@MockEndpoints`,
-`@MockEndpointsAndSkip`, `@ShutdownTimeout` or `@StubEndpoints`, and its Spring context has no `SpringCamelContext`.
-Before, these annotations were ignored without a message. This usually happens when the Camel Spring Boot
-auto-configuration did not run: check that `camel-spring-boot-starter` is on the classpath, and use `@SpringBootTest`
-with a `@SpringBootApplication` class, or add `@EnableAutoConfiguration`. A `CamelContext` in a parent of the Spring
-context is not found either. If the test does not need Camel, remove the annotations.
+`@AutoStartupExclude`, `@EnableRouteCoverage`, `@EnableRouteDiagramDump` (camel-test-spring-junit6 only),
+`@EnableRouteDump`, `@MockEndpoints`, `@MockEndpointsAndSkip`, `@ShutdownTimeout` or `@StubEndpoints`, and its Spring
+context has no `SpringCamelContext`. Before, these annotations were ignored without a message. This usually happens when
+the Camel Spring Boot auto-configuration did not run: check that `camel-spring-boot-starter` is on the classpath, and use
+`@SpringBootTest` with a `@SpringBootApplication` class, or add `@EnableAutoConfiguration`. A `CamelContext` in a parent
+of the Spring context, or a lazily initialized one (for example with `spring.main.lazy-initialization=true`), is not
+found either. If the test does not need Camel, remove the annotations.
 
 With `@TestInstance(Lifecycle.PER_CLASS)`, the `CamelContext` is now started before the test methods run, unless
 `@UseAdviceWith` is used. Before, it was never started, and a call to `camelContext.start()` was ignored. A workaround

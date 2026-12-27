@@ -122,8 +122,9 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
                                             + ". The Camel Spring Boot auto-configuration probably did not run: check that"
                                             + " camel-spring-boot-starter is on the classpath, and use @SpringBootTest with a"
                                             + " @SpringBootApplication class or add @EnableAutoConfiguration."
-                                            + " A CamelContext in a parent of the Spring context, or one that is not a"
-                                            + " SpringCamelContext, is not supported by these annotations.");
+                                            + " A CamelContext in a parent of the Spring context, a lazily initialized one"
+                                            + " (such as with spring.main.lazy-initialization=true), or one that is not"
+                                            + " a SpringCamelContext, is not supported by these annotations.");
         }
     }
 

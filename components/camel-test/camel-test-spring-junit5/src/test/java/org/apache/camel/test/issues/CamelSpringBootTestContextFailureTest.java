@@ -16,16 +16,20 @@
  */
 package org.apache.camel.test.issues;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spring.SpringCamelContext;
 import org.apache.camel.test.spring.junit5.CamelSpringBootTest;
 import org.apache.camel.test.spring.junit5.ExcludeRoutes;
 import org.apache.camel.test.spring.junit5.MockEndpoints;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.ContextHierarchy;
@@ -117,6 +121,19 @@ public class CamelSpringBootTestContextFailureTest {
         assertTrue(e.getMessage().contains("No CamelContext found"), e.getMessage());
     }
 
+    @Test
+    public void testLazyCamelContextWithCamelAnnotations() throws Exception {
+        // the bean is not created yet, and its declared type does not tell that it is a SpringCamelContext
+        TestContextManager manager = new TestContextManager(LazyCamelContext.class);
+        manager.beforeTestClass();
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> manager.prepareTestInstance(new LazyCamelContext()));
+
+        assertTrue(e.getMessage().contains("lazily initialized"), e.getMessage());
+        assertFlagsCleared();
+    }
+
     private static void assertFlagsCleared() {
         assertFalse(DefaultCamelContext.isNoStart());
         assertNull(System.getProperty("skipStartingCamelContext"));
@@ -145,6 +162,21 @@ public class CamelSpringBootTestContextFailureTest {
             @ContextConfiguration(classes = EmptyConfiguration.class) })
     @MockEndpoints
     static class CamelContextInParent {
+    }
+
+    @CamelSpringBootTest
+    @ContextConfiguration(classes = LazyConfiguration.class)
+    @MockEndpoints
+    static class LazyCamelContext {
+    }
+
+    @Configuration
+    static class LazyConfiguration {
+        @Bean
+        @Lazy
+        CamelContext camelContext(ApplicationContext applicationContext) {
+            return new SpringCamelContext(applicationContext);
+        }
     }
 
     @Configuration
