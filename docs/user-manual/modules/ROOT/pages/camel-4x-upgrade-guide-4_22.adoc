@@ -449,6 +449,16 @@ has elapsed. A failed attempt counts as an attempt.
 The cached keys are refreshed on a request once they are older than the new option `jwksRefreshInterval`, in seconds
 and `300` by default. There is no background refresh.
 
+=== camel-mllp - acknowledgement type is read from the route-set acknowledgement
+
+When a route sets the acknowledgement itself, through the `CamelMllpAcknowledgement` or
+`CamelMllpAcknowledgementString` exchange property, the `CamelMllpAcknowledgementType` header
+now contains the acknowledgement type (`AA`, `AE` or `AR`) from the `MSA` segment of that
+acknowledgement. Before, the consumer scanned the original HL7 message for an `MSA` segment
+instead, so the header could contain a type from the original message, or be missing when the
+original message had no `MSA` segment, even though the acknowledgement sent to the client was
+correct.
+
 === camel-netty-http - an ambiguous request path is rejected when a security constraint is configured
 
 A `netty-http` consumer configured with a `securityConstraint` now rejects, with HTTP 400, a request whose path
