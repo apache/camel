@@ -17,6 +17,7 @@ This is a fixed constant value (or object) that is only set once during starting
 do not use this if you want dynamic values during routing.
 ====
 
+[summary="The table of options of the Constant language",summary-hash=2817f056]
 == Constant Options
 
 
@@ -25,6 +26,7 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
+[summary="setHeader with a constant string value, theHeader set to the value, in Java, XML and YAML",summary-hash=7b9381a7]
 == Example
 
 The `setHeader` EIP can utilize a constant
@@ -77,6 +79,7 @@ In this case, the message coming from the seda:a
 endpoint will have the header with key `theHeader`
 set its value as `the value` (string type).
 
+[summary="resultType for the value type when given as a String in XML or YAML, such as an int zipCode header, in Java, XML and YAML",summary-hash=dbfda9c2]
 === Specifying type of value
 
 The option `resultType` can be used to specify the type of the value, when the value is given
@@ -128,6 +131,7 @@ YAML::
 ====
 
 
+[summary="resource:scheme:location to load a constant from classpath:, file: or http:, e.g. setBody from resource:file:stock.json",summary-hash=048d06c0]
 == Loading constant from external resource
 
 You can externalize the constant and have Camel load it from a resource
@@ -178,6 +182,7 @@ YAML::
 
 Use `resource:classpath:` for a file on the classpath, such as `resource:classpath:constant.txt`.
 
+[summary="The Constant language is part of camel-core",summary-hash=5824fda2]
 == Dependencies
 
 The Constant language is part of *camel-core*.

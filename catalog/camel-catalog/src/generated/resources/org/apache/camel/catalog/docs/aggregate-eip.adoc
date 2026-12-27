@@ -22,18 +22,21 @@ The aggregator is one of the most complex EIP and has many features and configur
 The logic for combing messages together is _correlated_ in buckets based on a _correlation key_.
 Messages with the same correlation key are aggregated together, using an `AggregationStrategy`.
 
+[summary="The table of options of the Aggregate EIP",summary-hash=a2c40cd3]
 == Aggregate options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties the Aggregate EIP sets",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Outgoing pool: custom executorService, parallelProcessing default pool, else single thread; SynchronousExecutorService and its async limit",summary-hash=65e94b25]
 == Worker pools
 
 The aggregate EIP will always use a worker pool used to process all the outgoing messages from the aggregator.
@@ -50,6 +53,7 @@ that endpoint completes on a thread of its own, and the thread that called the a
 it. To process the parts in batches and wait for each batch, use the `group` option of the Split EIP (see
 xref:split-eip.adoc#_chunking_with_group[Chunking with group]) instead of an aggregator.
 
+[summary="One lock for all correlation keys; optimisticLocking with OptimisticLockingAggregationRepository and optimisticLockRetryPolicy for parallel keys",summary-hash=3f1edcc6]
 == Concurrency
 
 The aggregator adds one incoming message to a group at a time, also when several threads send messages to it, and for
@@ -66,6 +70,7 @@ message again, as configured with `optimisticLockRetryPolicy`.
 The `parallelProcessing` and `executorService` options do not change this: they only apply to sending the completed
 groups (see <<_worker_pools,Worker pools>>).
 
+[summary="Incoming exchange commits on its own, failures not returned to senders, InOut reply is the original message; in-memory groups lost on crash",summary-hash=6050e1f7]
 == What happens to the incoming message
 
 The aggregator adds a copy of each incoming message to its group.
@@ -95,6 +100,7 @@ To keep them, use a persistent repository (see <<_aggregate_with_persistent_repo
 A repository that supports recovery (`RecoverableAggregationRepository`) also sends an aggregated exchange that failed
 again.
 
+[summary="The mandatory AggregationStrategy, return old or new exchange; Java StringAggregationStrategy and ArrayList examples; AggregationStrategies builder",summary-hash=79149fcb]
 == Aggregating
 
 The `AggregationStrategy` is used for aggregating the old, and the new exchanges together into a single exchange;
@@ -158,6 +164,7 @@ class ArrayListAggregationStrategy implements AggregationStrategy {
 TIP: The `org.apache.camel.builder.AggregationStrategies` is a builder that can
 be used for creating commonly used aggregation strategies without having to create a class.
 
+[summary="Several routes send to one direct endpoint; correlate on an orderId header, completionSize(2) and completionTimeout; Java, XML, YAML",summary-hash=436a321d]
 === Aggregating messages from several sources
 
 The aggregator is a step of one route. To combine messages that arrive on different endpoints, such as two JMS topics
@@ -243,6 +250,7 @@ YAML::
 ----
 ====
 
+[summary="GroupedExchangeAggregationStrategy with constant(true) and completionTimeout; result is a List of exchanges in the body; Java, XML, YAML",summary-hash=02ee3b6b]
 === Aggregate by grouping exchanges
 
 In the route below we group all the exchanges together using
@@ -314,6 +322,7 @@ together in a list as shown below:
 List<Exchange> grouped = exchange.getMessage().getBody(List.class);
 ----
 
+[summary="Extend AbstractListAggregationStrategy and implement getValue for a List in the body; or AggregationStrategies.flexible().accumulateInCollection",summary-hash=c325f812]
 === Aggregating into a List
 
 If you want to aggregate some value from the messages `<V>` into a `List<V>`
@@ -353,6 +362,7 @@ AggregationStrategy agg = AggregationStrategies.flexible(Integer.class)
     .pick(body());
 ----
 
+[summary="The timeout method of AggregationStrategy: index and total are -1, timeout value only when fixed; must not throw",summary-hash=ce064f19]
 === Aggregating on timeout
 
 Camel invokes the `timeout` method on `AggregationStrategy` when the timeout occurs.
@@ -361,6 +371,7 @@ total parameters will be -1, and the timeout parameter will be provided
 only if configured as a fixed value. You must *not* throw any exceptions
 from the `timeout` method.
 
+[summary="Pluggable AggregationRepository; persistent ones from Caffeine, CassandraQL, EHCache, Infinispan, JCache, Redis and SQL",summary-hash=a1236e5c]
 === Aggregate with persistent repository
 
 The aggregator provides a pluggable repository which you can implement
@@ -375,6 +386,7 @@ xref:ROOT:jcache-component.adoc[JCache],
 xref:others:redis.adoc[Redis],
 or xref:ROOT:sql-component.adoc[SQL] components.
 
+[summary="Completion conditions: completionTimeout, completionInterval, completionSize, completionPredicate, forceCompletionOnStop, AggregateController",summary-hash=5b0cbe9a]
 == Completion
 
 When aggregation xref:manual::exchange.adoc[Exchange]s at some point, you need to
@@ -473,6 +485,7 @@ YAML::
 ----
 ====
 
+[summary="canPreComplete and preComplete start a new group with the incoming exchange; CamelAggregatedSize, CamelAggregatedCorrelationKey",summary-hash=6c2e5896]
 === Pre-completion mode
 
 There can be use-cases where you want the incoming
@@ -521,6 +534,7 @@ completions
 * any other completions are not used (such as by size, from batch consumer, etc.)
 * _eagerCheckCompletion_ is implied as `true`, but the option has no effect
 
+[summary="The onComplete method of AggregationStrategy, called when the group completes, for last-minute logic; must not throw",summary-hash=c9a26cdd]
 === Completion AggregationStrategy
 
 Camel invokes the `onComplete` on `AggregationStrategy` method when the aggregated `Exchange` is completed. This
@@ -528,6 +542,7 @@ allows you to do any last minute custom logic such as to clean up some
 resources, or additional work on the exchange as it's now completed.
 You must *not* throw any exceptions from the `onCompletion` method.
 
+[summary="Set the Exchange.AGGREGATION_COMPLETE_CURRENT_GROUP property on the returned exchange to complete the group; Java example",summary-hash=a3d54529]
 === Completing the current group decided from the AggregationStrategy
 
 The `AggregationStrategy` supports checking for the exchange property (`Exchange.AGGREGATION_COMPLETE_CURRENT_GROUP`)
@@ -559,6 +574,7 @@ public final class MyCompletionStrategy implements AggregationStrategy {
 }
 ----
 
+[summary="Set Exchange.AGGREGATION_COMPLETE_ALL_GROUPS on the returned exchange to complete all previous groups and start a new one; Java example",summary-hash=9c626d81]
 === Completing all previous group decided from the AggregationStrategy
 
 The `AggregationStrategy` checks an exchange property, from the returned exchange,
@@ -595,6 +611,7 @@ public final class MyCompletionStrategy implements AggregationStrategy {
 }
 ----
 
+[summary="Send a signal message with AGGREGATION_COMPLETE_ALL_GROUPS, or AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE to include the current message",summary-hash=fb8bcba9]
 === Manually force the completion of all aggregated Exchanges immediately
 
 You can manually trigger completion of all current aggregated exchanges
@@ -607,6 +624,7 @@ You can alternatively set the exchange property (or message header)
 `Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE` to `true` to trigger
 completion of all groups after processing the current message.
 
+[summary="aggregateController with DefaultAggregateController; forceCompletionOfGroup and forceCompletionOfAllGroups; JMX; Java, XML, YAML",summary-hash=70ec1a00]
 === Using a controller to force the aggregator to complete
 
 The `org.apache.camel.processor.aggregate.AggregateController` allows
@@ -699,6 +717,7 @@ int groups = controller.forceCompletionOfAllGroups();
 
 There is also JMX API on the aggregator which is available under the processors node in the Camel JMX tree.
 
+[summary="Bean method conventions with paired body, headers and properties parameters; AggregationStrategies.bean, aggregationStrategyMethodName",summary-hash=08b94d64]
 == Aggregating with Beans
 
 To use the `AggregationStrategy` you had to implement the
@@ -954,6 +973,7 @@ public class MyBodyAppender {
 }
 ----
 
+[summary="aggregationStrategyMethodAllowNull and AggregationStrategies.beanAllowNull call the bean on a null body; pollEnrich example; Java, XML, YAML",summary-hash=aec2842b]
 === Aggregating when no data
 
 When using bean as `AggregationStrategy`, then the method is
@@ -1102,6 +1122,7 @@ YAML::
 ----
 ====
 
+[summary="With aggregationStrategyMethodAllowNull the bodies can differ: a bean that adds User names into a List",summary-hash=b2b9c0e4]
 === Aggregating with different body types
 
 When, for example, using `aggregationStrategyMethodAllowNull` as `true`, then the
@@ -1127,6 +1148,7 @@ public final class MyUserAppender {
 Notice that the return type is a `List` which we want to contain the name of the users.
 The first parameter is the `List` of names, and the second parameter is the incoming `com.foo.User` type.
 
+[summary="Prefer the Split EIP strategy; an aggregator after split correlates on a shared header, completes on CamelSplitComplete or completionTimeout",summary-hash=dc270590]
 === Split then aggregate
 
 To split a message, process the parts and combine the results, prefer the `AggregationStrategy` of the
@@ -1244,6 +1266,7 @@ YAML::
 
 If the split is large, see also xref:aggregate-eip.adoc#_aggregating_after_large_split[Aggregating after large split].
 
+[summary="completionSize(1) after a large split can cause StackOverflowException from deep stacks; enable parallelProcessing(true)",summary-hash=1b9fcb53]
 === Aggregating after large split
 
 If you use the xref:split-eip.adoc[Split] EIP before this aggregator then beware that if you

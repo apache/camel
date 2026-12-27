@@ -15,18 +15,21 @@ Groovy or any of the other Languages.
 
 NOTE: The returned value from the script is discarded and not used. If the returned value should be set as the new message body, then use the xref:message-translator.adoc[Message Translator] EIP instead.
 
+[summary="The generated table of options of the Script EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The generated table of exchange properties of the Script EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Calling an inline groovy script from a file route in Java, XML (with CDATA) and YAML (multi-line)",summary-hash=178c0ff4]
 == Using Script EIP
 
 The route below will read the file contents and call a groovy script
@@ -89,10 +92,12 @@ YAML::
 ----
 ====
 
+[summary="The script has access to the current Exchange and can change the message or headers directly",summary-hash=ed6550c8]
 === Scripting Context
 
 The scripting context has access to the current `Exchange` and can essentially change the message or headers directly.
 
+[summary="A simple expression calling a void setter on the body; Script discards the null result where setBody would replace the body",summary-hash=137dd96f]
 === Using Simple
 
 The script can also be a xref:languages:simple-language.adoc[Simple] expression, for example to call a setter on the message body.
@@ -141,6 +146,7 @@ YAML::
 ----
 ====
 
+[summary="Load a groovy script with resource:classpath: or resource:file: instead of inlining it; Java, XML, YAML",summary-hash=0613040b]
 === Using external script files
 
 You can refer to external script files instead of inlining the script.

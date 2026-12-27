@@ -16,18 +16,21 @@ the xref:recipientList-eip.adoc[Recipient List] and xref:split-eip.adoc[Split] E
 For example, the Multicast EIP is capable of aggregating each multicasted message into a single
 _response_ message as the result after the Multicast EIP.
 
+[summary="The table of options of the Multicast EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties this EIP sets or reads",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Multicast from direct:a to three endpoints in Java, XML and YAML; by default single threaded, one output after the other",summary-hash=b14f3775]
 == Using Multicast
 
 The following example shows how to take a request from the `direct:a`
@@ -83,6 +86,7 @@ By default, Multicast EIP runs in single threaded mode, which means
 that the next multicasted message is processed only when the previous is finished.
 This means that `direct:b` must be done before Camel will call `direct:c` and so on.
 
+[summary="Every step in the block (setHeader, setBody, process too) gets its own copy; group steps in a Pipeline or a direct route",summary-hash=5d1bd39b]
 === Each step in the block is one output
 
 Every step inside the Multicast block is one output, and each output gets its own copy of the message.
@@ -94,6 +98,7 @@ To run several steps in sequence for one output, group them in a xref:pipeline-e
 or move them to a route of their own and send to it with `direct`.
 See xref:pipeline-eip.adoc#_when_using_a_pipeline_is_necessary[When using a pipeline is necessary] for an example.
 
+[summary="parallelProcessing=true runs each output in its own thread, in Java, XML, YAML; synchronous option to continue on the caller thread",summary-hash=539a5bf9]
 === Multicasting with parallel processing
 
 You can enable parallel processing with Multicast EIP so each multicasted message
@@ -155,6 +160,7 @@ using last used thread from the parallel thread pool. However, if you want to us
 thread that called the multicast, then make sure to enable the synchronous option as well.
 ====
 
+[summary="end() closes the block to continue routing; without aggregationStrategy the result is the last reply (streaming: last completed)",summary-hash=26e0c13d]
 === Ending a Multicast block
 
 You may want to continue routing the exchange after the Multicast EIP. 
@@ -223,6 +229,7 @@ Without an `aggregationStrategy`, the message after the Multicast is the reply o
 When a later step needs them, set the shared headers before the Multicast, merge the replies with an
 `AggregationStrategy` (see below), or call the endpoints one after the other with `to` instead of a Multicast.
 
+[summary="aggregationStrategy (MyAggregationStrategy, #class:), timeout; useOriginal, UseOriginalAggregationStrategy; inputExchange; CamelMulticastIndex",summary-hash=3bbe485d]
 === Aggregating
 
 The `AggregationStrategy` is used for aggregating all the multicasted exchanges together
@@ -308,6 +315,7 @@ Its exchange properties `CamelFailureRouteId` (`Exchange.FAILURE_ROUTE_ID`) and 
 (`Exchange.FAILURE_ENDPOINT`) tell in which route it failed, and the last endpoint it was sent to.
 The exchange property `CamelMulticastIndex` tells which output it was.
 
+[summary="No first-reply mode; parallelProcessing, streaming and timeout with a FirstReplyAggregationStrategy that keeps the first good reply",summary-hash=321808b7]
 === Using the first reply
 
 The Multicast continues when every output has replied, or when the `timeout` is reached (with parallel processing).
@@ -340,6 +348,7 @@ With `streaming()`, the replies are aggregated in the order they complete, so th
 Without it, they are aggregated in the order of the outputs.
 If all the outputs fail, the Multicast ends with the exception of the first reply that was aggregated.
 
+[summary="By default all outputs run despite an exception; stopOnException=true stops and lets the error handler handle it, in Java, XML, YAML",summary-hash=cf43d7cf]
 === Stop processing in case of exception
 
 The Multicast EIP will by default continue to process
@@ -454,6 +463,7 @@ YAML::
 In the example above, then `MyProcessor` is causing a failure and throws an exception.
 This means the Multicast EIP will stop after this, and not the last route (`direct:baz`).
 
+[summary="Copies are shallow; onPrepare processor for a deep copy of the body; CamelMulticastIndex and CamelToEndpoint are not set at onPrepare",summary-hash=4738150c]
 === Preparing the message by deep copying before multicasting
 
 The multicast EIP will copy the source
@@ -474,6 +484,7 @@ If each output needs its own preparation, make it the first step of a xref:pipel
 for that output. The xref:recipientList-eip.adoc[Recipient List] EIP sets the `CamelToEndpoint`
 exchange property before it calls `onPrepare`, so there `onPrepare` can tell the recipients apart.
 
+[summary="Recipient List and Split EIPs build on Multicast and document features that Multicast shares",summary-hash=1eba84b2]
 == See Also
 
 Because Multicast EIP is a baseline for

@@ -12,12 +12,14 @@ This EIP allows you to use your own xref:loadBalance-eip.adoc[Load Balancer] imp
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="loadBalance with a custom balancer over seda endpoints: new MyLoadBalancer() in Java, customLoadBalancer ref in XML and YAML",summary-hash=9cafb503]
 == Example
 
 An example using Java DSL:
@@ -82,6 +84,7 @@ YAML::
 ----
 ====
 
+[summary="Extend LoadBalancerSupport (async routing engine) or SimpleLoadBalancerSupport (not async); example choosing a processor by body",summary-hash=da0b025d]
 === Implementing a custom Load Balancer
 
 To implement a custom load balancer, you can extend some support classes such as `LoadBalancerSupport` and `SimpleLoadBalancerSupport`.

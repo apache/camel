@@ -13,18 +13,21 @@ The `from` EIP is the input.
 
 NOTE: the Java DSL also provides a `fromF` EIP, which can be used to avoid concatenating route parameters and making the code harder to read.
 
+[summary="The table of options of the From EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the From EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="A route that starts from a file:inbox endpoint and sends to log, in Java, XML and YAML",summary-hash=af4adf62]
 == Example
 
 In the route below, the route starts from

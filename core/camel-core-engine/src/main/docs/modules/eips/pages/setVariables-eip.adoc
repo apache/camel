@@ -8,12 +8,14 @@
 
 The SetVariables EIP is used for setting multiple xref:manual:ROOT:exchange.adoc[Exchange] variables at the same time.
 
+[summary="The table of options of the Set Variables EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Set Variables EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
@@ -21,6 +23,7 @@ include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
 
+[summary="setVariables with several constant or Simple expressions, e.g. random(1,100), in Java, XML (nested setVariable) and YAML (variables list)",summary-hash=a3e17a4f]
 == Using Set Variables
 
 The following example shows how to set multiple variables in a Camel route using Java, XML or YAML. Note that the syntax is slightly different in each case.
@@ -129,6 +132,7 @@ YAML::
 ----
 ====
 
+[summary="Later variables use earlier ones: foo from the body, then bar from variable.foo compared to 10 as Boolean resultType; Java, XML, YAML",summary-hash=5cca6379]
 === Setting a variable from another variable
 
 You can also set several variables where later ones depend on earlier ones.
@@ -187,6 +191,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only: pass a Map of name to Expression to setVariables; LinkedHashMap keeps the order, Map.of when order does not matter",summary-hash=0c1eae63]
 === Using a Map with Java DSL
 
 It's also possible to build a Map and pass it as the single argument to `setVariables().`

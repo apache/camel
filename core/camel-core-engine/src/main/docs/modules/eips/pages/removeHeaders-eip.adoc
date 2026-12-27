@@ -9,18 +9,21 @@
 The Remove Headers EIP allows you to remove one or more headers from the xref:message.adoc[Message],
 based on pattern syntax.
 
+[summary="The table of EIP options",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Pattern matching order: exact name, then wildcard, then regular expression",summary-hash=aec75c6f]
 == Remove Headers by pattern
 
 The Remove Headers EIP supports pattern
@@ -30,6 +33,7 @@ matching by the following rules in the given order:
 * match by wildcard
 * match by regular expression
 
+[summary="removeHeaders with the * pattern removes every header, in Java, XML and YAML",summary-hash=8a713dec]
 == Remove all headers
 
 To remove all headers you can use `*` as the pattern:
@@ -71,6 +75,7 @@ YAML::
 ----
 ====
 
+[summary="removeHeaders with Camel* removes the headers whose names start with Camel, in Java, XML and YAML",summary-hash=eb2ead09]
 == Remove all Camel headers
 
 To remove all headers that start with `Camel` then use `Camel*` as shown:
@@ -111,6 +116,7 @@ YAML::
 ----
 ====
 
+[summary="excludePattern keeps matching headers; one pattern, use regex with a pipe, not a comma; Camel.* vs Camel* in regex",summary-hash=f036aab4]
 == Keeping some headers
 
 The `excludePattern` option keeps the headers it matches, with the same rules as `pattern`.
@@ -160,6 +166,7 @@ YAML::
 NOTE: Inside a regular expression, `Camel*` means `Came` followed by any number of `l`: use `Camel.*` to match the headers
 that start with `Camel`.
 
+[summary="Unwanted headers sent by e.g. Mail; DefaultHeaderFilterStrategy drops Camel headers in most components, else removeHeaders Camel*",summary-hash=581074aa]
 == Leaking Camel headers when sending to an endpoint
 
 When I send a message to a Camel endpoint such as the
@@ -174,6 +181,7 @@ the `DefaultHeaderFilterStrategy` which automatic removes these headers. However
 not do this, such as a custom component, or a Camel component which has not been improved to do that, then you can
 remove all these Camel specific headers using `Camel*` with the `removeHeaders` EIP as shown previously on this page.
 
+[summary="Remove Header, Remove Headers, Remove Property and Remove Properties EIPs for single or multiple headers and exchange properties",summary-hash=aa82f232]
 == See Also
 
 Camel provides the following EIPs for removing headers or exchange properties:

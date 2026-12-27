@@ -22,6 +22,7 @@ See xref:others:main.adoc#_where_properties_are_loaded_from[Where properties are
 locations and how to change them.
 
 
+[summary="pc.setLocation with comma-separated locations; mark a location optional with ;optional=true so a missing file is ignored",summary-hash=cc236352]
 == Defining location of properties files
 
 The properties component needs to know the location(s) where to resolve the properties.
@@ -42,6 +43,7 @@ pc.setLocations(
     "com/mycompany/defaults.properties");
 ----
 
+[summary="Placeholders in a location: sys: for JVM system properties, env: for OS variables (env. not recommended), APP-HOME falls back to APP_HOME",summary-hash=6c6c4d44]
 === Using system and environment variables in locations
 
 The location now supports using placeholders for JVM system properties and OS environments variables.
@@ -79,6 +81,7 @@ You can have multiple placeholders in the same location, such as:
 location=file:{{env:APP_HOME}}/etc/{{prop.name}}.properties
 ----
 
+[summary="Spring XML: a PropertiesComponent bean, or propertyPlaceholder in camelContext with propertiesLocation resolver, path and optional",summary-hash=9c949a26]
 === Defining location of properties files in Spring XML
 
 Spring XML offers two variations to configure.
@@ -121,6 +124,7 @@ For fine-grained configuration of the location, then this can be done as follows
 </camelContext>
 ----
 
+[summary="camel.component.properties options: location, encoding, ignore-missing-location, nested-placeholder, environment-variable-mode, system-properties-mode",summary-hash=f4307c1d]
 == Options
 
 The component supports the following options, which are listed below.

@@ -3,6 +3,7 @@
 
 xref:simple-language.adoc[Back to Simple Language]
 
+[summary="The $init block (since 4.18) declares local variables with $key := statement; semicolons, comments, $foo shorthand, stored as Variables",summary-hash=e4b71e46]
 == Init Blocks
 
 Starting from *Camel 4.18* you can in the top of your Simple expressions declare an _initialization_ block that are used
@@ -158,6 +159,7 @@ Notice how we can refer to the variable (`$level`) in the log statement using th
 TIP: Instead of inlining the simple script in the route, you can externalize this to a source file such as `mymapping.txt`
 and then refer to the file such as `resource:classpath:mymapping.txt` where the file is located in the root classpath (can also be located in sub packages).
 
+[summary="Define functions in an init block with $name ~:= and the ~> chain; body as default input, or one parameter in the call",summary-hash=07c252d8]
 === Init Blocks with custom functions
 
 Inside the init block, it is also possible to define custom functions in the syntax `$name ~:= <statement>;` where you can then use simple language to declare
@@ -190,6 +192,7 @@ simple("Incoming message: ${cleanUp('  Please   clean  this   text for    me ')}
 
 Here the parameter is a fixed `String` but you can also pass in other type of value such as a number, boolean, or even a nested function.
 
+[summary="Reuse a custom function inside another with function(name) or the same call syntax as built-in functions, e.g. cleanUp()",summary-hash=8ce6c780]
 ==== Calling custom functions from custom functions
 
 It is also possible to reuse custom functions from other functions using `${function(name)}`, such shown:
@@ -218,6 +221,7 @@ Notice how `${cleanUp()}` despite being a custom function is using the same synt
  `${trim()}`.
 
 
+[summary="Simple in filter and transform: header test, text concatenation, ${date:now:yyyyMMdd}, ${bean:orderIdGenerator}, bodyAs, header map lookup, nesting",summary-hash=88de386c]
 == EIP Examples
 
 Below we filter based on a header value:
@@ -522,6 +526,7 @@ You can nest functions, such as shown below:
 </setHeader>
 ----
 
+[summary="substring(3), negative values to clip from the end, substring(1,-1) for both ends, empty result past the length, nested input",summary-hash=bec0b2e0]
 == Using Substring Function
 
 You can use the `substring` function to more easily clip the message body.
@@ -551,6 +556,7 @@ Instead of the message body then a simple expression can be nested as input, for
 ----
 
 [#_replacing_double_and_single_quotes]
+[summary="replace function with the XML escapes &quot; and &apos; to swap or remove quotes (&empty;), in Java, XML and YAML",summary-hash=c5060aa0]
 == Replacing double and single quotes
 
 You can use the `replace` function to more easily replace all single or double quotes in the message body,
@@ -617,6 +623,7 @@ Or to remove all double quotes:
 </setBody>
 ----
 
+[summary="Convert the result to a type: simple with Boolean.class in Java, resultType=java.lang.Boolean in XML",summary-hash=5d79570a]
 == Setting the result type
 
 You can now provide a result type to the xref:simple-language.adoc[Simple]
@@ -642,6 +649,7 @@ And in XML DSL
 </setHeader>
 ----
 
+[summary="Escape sequences such as backslash-n for a new line inside simple text in XML DSLs",summary-hash=107712d8]
 == Using new lines or tabs in XML DSLs
 
 It is easier to specify new lines or tabs in
@@ -654,6 +662,7 @@ XML DSLs as you can escape the value now
 </transform>
 ----
 
+[summary="trim attribute (default true) to keep whitespace; Java DSL trims a trailing newline, keep it with an escaped backslash-n or trim(false)",summary-hash=a6d4c171]
 == Leading and trailing whitespace handling
 
 The trim attribute of the expression can be
@@ -682,6 +691,7 @@ Or turn trimming off with `trim(false)`:
 .setBody(expression().simple().expression("${body}\n").trim(false).end())
 ----
 
+[summary="resource:scheme:location to load a Simple script from classpath, file or http, e.g. resource:classpath:mysimple.txt",summary-hash=31bff610]
 == Loading script from external resource
 
 You can externalize the script and have Camel load it from a resource
@@ -695,6 +705,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").simple("resource:classpath:mysimple.txt")
 ----
 
+[summary="pretty=true (since 4.18) pretty-formats XML, JSON and text output, in Java, XML and YAML",summary-hash=80dd0c58]
 == Pretty XML or JSON
 
 From *Camel 4.18* onwards then the Simple language can _pretty format_ the output.
@@ -756,6 +767,7 @@ from("direct:text")
     .to("mock:result");
 ----
 
+[summary="SimpleFunctionRegistry with an Expression (ExpressionAdapter) or a SimpleFunction class; single parameter or ~> chain; @BindToRegistry",summary-hash=c706ccfb]
 == Adding custom functions to Simple language
 
 You can add custom functions to the Simple language by adding to the `org.apache.camel.spi.SimpleFunctionRegistry`.
@@ -970,6 +982,7 @@ TIP: The custom function can then be made discoverable by Camel by dependency in
 If you use standalone Camel you can add `@BindToRegistry("foo-function")` to the class.
 For Spring Boot use `@Component` or `@Service` and Quarkus you can for example use `@ApplicationScoped`.
 
+[summary="A Groovy SimpleFunction file or a YAML Groovy script bean run with camel run; reload in --dev; works after camel export",summary-hash=db7f6694]
 === Custom functions in Groovy with Camel CLI
 
 With the xref:manual::camel-jbang.adoc[Camel CLI] the function does not have to be Java: the same class can be a
@@ -1074,6 +1087,7 @@ alike. The bean lives in Camel's registry, not in the Spring or CDI container, s
 `@Autowired` or `@Inject`; for that, write the class in Java.
 
 
+[summary="camel-simple-validator.js and .html in camel-catalog check Simple syntax in a browser or Node.js; generated from simple.json",summary-hash=70002040]
 == JavaScript Validator
 
 The `camel-catalog` JAR includes a self-contained JavaScript validator for the Simple language.
@@ -1089,6 +1103,7 @@ org/apache/camel/catalog/simple/camel-simple-validator.html
 The `.js` file is auto-generated from `simple.json` during the Maven build, so its list of functions and operators
 always matches the current Camel version.
 
+[summary="validate(input, mode) for expression or predicate, complete(input, pos), getFunctions() and getOperators()",summary-hash=7c62bedc]
 === API
 
 The validator exposes these functions:
@@ -1100,6 +1115,7 @@ The validator exposes these functions:
 * `getFunctions()` — return the list of known Simple function names.
 * `getOperators()` — return the list of known Simple operators with their kind and description.
 
+[summary="require the validator and call validate on a predicate and on a misspelled function, reading valid and diagnostics",summary-hash=4205268d]
 === Usage in Node.js
 
 [source,javascript]
@@ -1115,6 +1131,7 @@ console.log(bad.valid);          // false
 console.log(bad.diagnostics[0].message); // "Unknown function 'bdy', did you mean 'body'?"
 ----
 
+[summary="Extract camel-simple-validator.html from the JAR for an interactive form with instant feedback",summary-hash=63f4c247]
 === Usage in a browser
 
 Extract `camel-simple-validator.html` from the JAR and open it in a browser.

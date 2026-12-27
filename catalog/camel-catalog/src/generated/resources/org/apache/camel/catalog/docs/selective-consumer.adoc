@@ -11,6 +11,7 @@ image::eip/MessageSelectorSolution.gif[image]
 
 Make the consumer a Selective Consumer, one that filteres the messages delivered by its channel so that it only receives the ones that match its criteria.
 
+[summary="Two ways to select messages: a component with a message selector (JMS selector) or the Filter EIP",summary-hash=c3b9af7b]
 == Using Selecting Consumer
 
 In Camel, the Selective Consumer EIP is implemented in two ways:
@@ -18,6 +19,7 @@ In Camel, the Selective Consumer EIP is implemented in two ways:
 - Using xref:components::index.adoc[Components] which supports message selecting.
 - Using the xref:filter-eip.adoc[Filter] EIP as message selecting.
 
+[summary="JMS selector parameter such as selector=color='red' so the broker delivers only matching messages, in Java, XML and YAML",summary-hash=0421a0de]
 === Selective Consumer using Components
 
 The first solution is to provide a Message Selector to the underlying URIs when creating your consumer.
@@ -63,6 +65,7 @@ YAML::
 ----
 ====
 
+[summary="Filter EIP with a simple predicate on header color in front of the consumer bean, from seda:colors, in Java, XML and YAML",summary-hash=25ddde2c]
 === Selective Consumer using Filter EIP
 
 The other approach is to use a xref:filter-eip.adoc[Message Filter] which is applied;

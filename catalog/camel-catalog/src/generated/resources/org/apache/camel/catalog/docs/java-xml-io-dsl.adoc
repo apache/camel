@@ -21,6 +21,7 @@ route files (not classic Spring `<beans>` XML files).
 If you are using Camel XML DSL then it is recommended using `xml-io-dsl` instead of `xml-jaxb-dsl`.
 You can use this in all of Camel's runtime such as Spring Boot, Quarkus, Camel Main.
 
+[summary="A my-route.xml with the xml-io namespace run with camel run; optional xmlns and route as root; bean elements with nested properties",summary-hash=fe05acd6]
 == Example
 
 The following `my-route.xml` source file:
@@ -72,6 +73,7 @@ It is now possible with `xml-io-dsl` to declare some beans to be bound to xref:m
 </camel>
 ----
 
+[summary="Spring beans and blueprint files and Spring beans elements are not supported since 4.25; use Camel bean elements or camel-spring-xml",summary-hash=2ac797e9]
 === Legacy Spring XML and OSGi Blueprint files
 
 Legacy Spring XML `<beans>` files and OSGi `<blueprint>` files are not supported (removed in Camel 4.25), and neither
@@ -82,6 +84,7 @@ Declare the beans with Camel's own `<bean>` elements as shown above, or use xref
 (`camel-spring-xml`) to run Spring XML files with Spring. See the
 xref:manual:ROOT:camel-4x-upgrade-guide-4_25.adoc[Camel 4.25 upgrade guide] for how to migrate.
 
+[summary="constructors with constructor index and value elements, combined with properties (Camel 4.1+); Camel 4.0 arguments in the type attribute",summary-hash=b694327c]
 === Using bean with constructors
 
 When beans must be created with constructor arguments, then this is made easier in Camel 4.1 onwards.
@@ -123,6 +126,7 @@ If you use Camel 4.0, then constructor arguments must be defined in the `type` a
 </bean>
 ----
 
+[summary="factoryMethod with arguments from constructors; the public static factory method must be on the created class itself",summary-hash=bd19c1d5]
 === Creating beans from factory method
 
 A bean can also be created from a factory method (public static) as shown below:
@@ -154,6 +158,7 @@ public class MyBean {
 
 NOTE: The factory method must be `public static` and from the same class as the created class itself.
 
+[summary="builderClass and builderMethod with properties set on the builder; auto-detected builder() or newBuilder() with build(), e.g. OllamaChatModel",summary-hash=a507b00b]
 === Creating beans from builder classes
 
 A bean can also be created from another builder class as shown below:
@@ -194,6 +199,7 @@ method that returns the type):
 Set `builderMethod` when the builder has several methods that return the type, or the method has another name.
 A class that has a public no-arg constructor is created with the constructor as usual, even if it also has a `builder()` method.
 
+[summary="factoryBean (class name or bean id) with a public static factoryMethod and arguments from constructors",summary-hash=5776f0cc]
 === Creating beans from factory bean
 
 A bean can also be created from a factory bean as shown below:
@@ -228,6 +234,7 @@ public class MyHelper {
 
 NOTE: The factory method must be `public static`.
 
+[summary="scriptLanguage such as groovy with an inline script element that creates the bean; constructors and factory options are then ignored",summary-hash=206e605c]
 === Creating beans using script language
 
 For advanced use-cases then Camel allows to inline a script language, such as groovy, java, javascript, etc, to create the bean.
@@ -247,6 +254,7 @@ This gives flexibility to use a bit of programming to create and configure the b
 
 NOTE: When using `script` then constructors and factory bean/method is not in use
 
+[summary="initMethod and destroyMethod attributes naming public void no-argument methods; either one is optional",summary-hash=00fb8f50]
 === Using init and destroy methods on beans
 
 Sometimes beans need to do some initialization and cleanup work before a bean is ready to be used.
@@ -286,6 +294,7 @@ The init and destroy methods are optional, so a bean does not have to have both,
 for example you may only have a destroy methods.
 
 
+[summary="The DSL page of the user manual",summary-hash=2c16a878]
 == See Also
 
 See xref:manual:ROOT:dsl.adoc[DSL]

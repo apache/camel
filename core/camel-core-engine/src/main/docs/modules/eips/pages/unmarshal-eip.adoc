@@ -22,6 +22,7 @@ are used with xref:dataformats:index.adoc[Data Formats].
 - _Unmarshal_: Transforms data in some binary or textual format (such as received over the network)
 into a Java object; or some other representation according to the data format being used.
 
+[summary="Unmarshal JSON files to a Map with Jackson and read body[orderId]; unmarshal and marshal XML with JAXB contextPath, in Java, XML and YAML",summary-hash=44915830]
 == Example
 
 The following example reads JSON files from the inbox/json directory. `unmarshal` turns each file into a Map with
@@ -126,6 +127,7 @@ YAML::
 ----
 ====
 
+[summary="allowNullBody=true skips unmarshalling a null body and leaves the message as is; variableReceive set to null, in Java, XML and YAML",summary-hash=800448df]
 == Allow Null Body
 
 Sometimes, there are situations where `null` can be a normal value for the body of a message but `null` by default is not an accepted value to unmarshal.

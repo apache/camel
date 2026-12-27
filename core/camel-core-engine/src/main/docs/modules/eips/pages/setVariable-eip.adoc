@@ -8,18 +8,21 @@
 
 The SetVariable EIP is used for setting an xref:manual:ROOT:exchange.adoc[Exchange] variable.
 
+[summary="The table of options of the Set Variable EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties set by the Set Variable EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="setVariable myVar to a constant value, shown in Java, XML and YAML",summary-hash=200420d6]
 == Example
 
 The following example shows how to set a variable on the exchange in a Camel route:
@@ -66,6 +69,7 @@ YAML::
 ----
 ====
 
+[summary="setVariable from a header expression (header bar into variable foo), in Java, XML and YAML",summary-hash=d561cff9]
 === Setting a variable from a message header
 
 You can also set a variable with the value from a message header.
@@ -112,6 +116,7 @@ YAML::
 ----
 ====
 
+[summary="setVariable with the message body using a Simple expression, in Java, XML and YAML",summary-hash=ec35a632]
 === Setting variable with the current message body
 
 It is of course also possible to set a variable with a value

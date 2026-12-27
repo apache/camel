@@ -11,12 +11,14 @@ With this EIP, it is possible to implement logic that controls the behavior of t
 based on conditions that are external to the component. For instance, it makes it possible
 to pause the consumer if an external system becomes unavailable.
 
+[summary="The generated table of options of the Pausable EIP",summary-hash=a2c40cd3]
 == EIP options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="pausable with a KafkaConsumerListener and an untilCheck predicate, and combined with a Resilience4j circuitBreaker; Java, XML, YAML",summary-hash=0a5146ee]
 == Example
 
 To use the Pausable EIP, you need an instance of a consumer listener along with a predicate
@@ -120,6 +122,7 @@ YAML::
 ----
 ====
 
+[summary="Links to the Resume Strategies page and the Resumable EIP",summary-hash=61dec4bf]
 == See Also
 
 * xref:resume-strategies.adoc[Resume Strategies]

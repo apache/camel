@@ -12,18 +12,21 @@ image::eip/MessagingAdapterIcon.gif[image]
 
 Use a Throttler that controls the rate of how many or fast messages are flowing to the endpoint.
 
+[summary="The table of options of the Throttle EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Throttle EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="throttle(3) with timePeriodMillis=10000 for 3 messages per 10 seconds; default period 1000 ms, e.g. 50 per second, in Java, XML and YAML",summary-hash=d4d42996]
 == Using Throttle
 
 The below example will throttle messages received on seda:a before being sent to mock:result
@@ -118,6 +121,7 @@ YAML::
 ----
 ====
 
+[summary="The maximum from an expression such as the throttleValue header, converted to Long; an absent header keeps the old value",summary-hash=c37c64b3]
 === Dynamically changing maximum requests per period
 
 The Throttler uses an xref:manual:ROOT:expression.adoc[Expression]
@@ -172,6 +176,7 @@ YAML::
 ----
 ====
 
+[summary="asyncDelayed schedules the delayed message on a scheduler so the caller thread does not block, in Java, XML and YAML",summary-hash=0f4fde65]
 === Asynchronous delaying
 
 You can let the Throttler use non-blocking asynchronous delaying,
@@ -222,6 +227,7 @@ YAML::
 ----
 ====
 
+[summary="rejectExecution=true throws ThrottlerRejectedExecutionException instead of waiting for free space, in Java, XML and YAML",summary-hash=1f0f6e61]
 === Rejecting processing if rate limit hit
 
 When a message is being _throttled_ due the maximum request per limit has been reached, then
@@ -272,6 +278,7 @@ YAML::
 ----
 ====
 
+[summary="correlationExpression such as the region header throttles each group independently; blocking without asyncDelayed, JMS asyncConsumer=true",summary-hash=4a82e2d1]
 === Throttling per group
 
 The Throttler will by default throttle all messages in the same group. However, it is possible to use
@@ -338,6 +345,7 @@ listener and without `asyncConsumer=true`, then holds the messages of every grou
 `asyncDelayed` together with a consumer that does not wait (for JMS, `asyncConsumer=true`, which has no effect on a
 transacted route), or more concurrent consumers.
 
+[summary="throttle(1) with concurrentRequestsMode and correlationExpression customerId; permit held until the exchange completes, Wire Tap not covered",summary-hash=2299cbb8]
 === One message at a time per key
 
 To process at most one message at a time for each key, such as for each customer, use the
@@ -402,6 +410,7 @@ The throttler holds the permit until the exchange completes, also when it fails.
 copy of the exchange, such as with a xref:wireTap-eip.adoc[Wire Tap], is not covered: it can still run after the
 permit is released.
 
+[summary="Total Requests Mode (requests per unit of time) and Concurrent Connections Mode (leaky bucket of concurrent requests)",summary-hash=36ba2462]
 == Throttling Modes
 
 Apache Camel comes with two distinct throttling modes to control and manage the flow of requests in their applications.
@@ -412,12 +421,14 @@ These modes address different aspects of request handling:
 
 *Concurrent Connections Mode*:: Throttles requests by managing concurrent connections using a https://en.wikipedia.org/wiki/Leaky_bucket[leaky bucket algorithm.] This algorithm controls the rate at which requests are processed simultaneously, preventing system overload.
 
+[summary="Total Requests Mode is the default throttling mode",summary-hash=dd8816a1]
 === Default Mode
 
 By default, Camel uses the *Total Requests Mode* as the default throttling mechanism.
 
 This means that, unless specified otherwise, the framework regulates the flow of requests based on the total number of requests per unit of time.
 
+[summary="totalRequestsMode(), concurrentRequestsMode() or mode(TotalRequests or ConcurrentRequests), in Java, XML and YAML",summary-hash=c6ac858c]
 === Choosing Throttling Mode
 
 Users can choose their preferred throttling mode using different approaches:

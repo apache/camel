@@ -19,12 +19,14 @@ for https://en.wikipedia.org/wiki/Retrieval-augmented_generation[retrieval-augme
 This EIP uses the https://docs.langchain4j.dev/tutorials/rag/#document-splitter[LangChain4j document splitter]
 to handle chunking.
 
+[summary="The table of options of the deprecated Tokenizer EIP",summary-hash=a2c40cd3]
 == EIP options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="Splitter DSL methods: tokenizer().byParagraph(), bySentence(), byWord(), byLine() and byCharacter()",summary-hash=70727fd0]
 == Supported Splitters
 
 The following type of splitters is supported:
@@ -35,6 +37,7 @@ The following type of splitters is supported:
 * By line: using the DSL `tokenizer().byLine()`
 * By character: using the DSL `tokenizer().byCharacter()`
 
+[summary="TokenizerType values OPEN_AI, AZURE and QWEN of LangChain4jTokenizerDefinition",summary-hash=ea5e2230]
 == Supported Tokenizers
 
 The following tokenizers are supported:
@@ -43,6 +46,7 @@ The following tokenizers are supported:
 * Azure: using `LangChain4jTokenizerDefinition.TokenizerType.AZURE`
 * Qwen: using `LangChain4jTokenizerDefinition.TokenizerType.QWEN`
 
+[summary="Paragraph tokenizer with maxSegmentSize or maxTokens, maxOverlap and OPEN_AI, then split the String array; Java, XML and YAML",summary-hash=bd2708aa]
 == Example
 
 The tokenization creates a composite message (an array of Strings). This composite message can be split
@@ -104,6 +108,7 @@ YAML::
 ----
 ====
 
+[summary="Since 4.12 sizes count segment size by default; maxTokens with modelName such as gpt-4o-mini counts tokens; Java, XML and YAML",summary-hash=2cbc63db]
 === Tokenize by tokens
 
 Starting with Camel 4.12, the code defaults to using segment sizes for determining the maximum amount of data to tokenize.
@@ -166,6 +171,7 @@ YAML::
 ----
 ====
 
+[summary="Maven dependency camel-langchain4j-chunker (or the deprecated camel-langchain4j-tokenizer), plus the LangChain4j OpenAI, Azure or DashScope module",summary-hash=9ae1a009]
 == Dependencies
 
 Maven users will need to add the following dependency (or the deprecated `camel-langchain4j-tokenizer`, which only
@@ -187,6 +193,7 @@ The application must also provide the specific tokenizer implementation from Lan
 * Azure: `dev.langchain4j:langchain4j-azure-open-ai`
 * Qwen: `dev.langchain4j:langchain4j-community-dashscope`
 
+[summary="Links to the Chunk EIP and Split EIP pages",summary-hash=34561acc]
 == See Also
 
 * xref:chunker-eip.adoc[Chunk EIP]

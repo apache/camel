@@ -3,6 +3,7 @@
 
 xref:simple-language.adoc[Back to Simple Language]
 
+[summary="Predicate syntax: left value in a function, operator, right value as quoted literal, null, constant or function; spaces required; right side converted",summary-hash=02201725]
 == Built-in Operators
 
 The simple language has limited support for operators that are used in predicates to evaluate whether a condition is either _true_ or _false_.
@@ -24,6 +25,7 @@ Camel will automatically type convert the rightValue type to the
 leftValue type, so it is able to e.g., convert a string into a numeric, so
 you can use `>` comparison for numeric values.
 
+[summary="Operators inside or outside the braces mean the same; inside gives a value usable in templates; whitespace keeps Content-Length or dates functions",summary-hash=2599b872]
 === Where the operators go
 
 An operator can be written inside `${ }` or outside it:
@@ -42,6 +44,7 @@ well: `Over three: ${header.n > 3}` gives `Over three: true`.
 An operator is only an operator when whitespace surrounds it, which is what keeps a name such as
 `${header.Content-Length}` and a pattern such as `${date:now:yyyy-MM-dd}` a plain function.
 
+[summary="Table: ==, !=, <, >, =~, !=~, ==~, equalsIgnoreCase, contains, startsWith, in, is, range, regex, negations; digit strings compared as numbers",summary-hash=0c166f0b]
 === Comparison Operators
 
 The following comparison operators are supported:
@@ -95,6 +98,7 @@ zeros carry meaning. Use `equals` for those, as it always compares the two value
 .filter().simple("${header.Account1} equals ${header.Account2}") // false, compared as text
 ----
 
+[summary="Unary ++ and -- attached directly after a function to increment or decrement its number, e.g. header.myNumber++ > 10",summary-hash=06028fe3]
 === Numeric Operators
 
 The following numeric operators can be used:
@@ -128,6 +132,7 @@ simple("${header.myNumber}-- < 10");
 ----
 
 
+[summary="Table: ternary ? :, elvis ?:, chain ~> and null-safe ?~>, := local variable and ~:= custom function in init blocks",summary-hash=adbd44c4]
 === Other Operators
 
 The following other operators can be used:
@@ -143,6 +148,7 @@ The following other operators can be used:
 |`~:=` | Declares a local custom function in the init block, usually as a chain (`$init{ $clean ~:= ${trim()} ~> ${uppercase()}; }init$`), called as `${clean()}`, see xref:simple-advanced.adoc#_init_blocks_with_custom_functions[Init Blocks with custom functions].
 |====
 
+[summary="condition ? trueValue : falseValue inside a single function, conditions with && and ||; not evaluated outside the braces; value types; nesting",summary-hash=4fd8fe4b]
 ==== Ternary Operator
 
 The syntax for the ternary operator is:
@@ -192,6 +198,7 @@ Ternary operators can also be nested to handle multiple conditions:
 simple("${header.score >= 90 ? 'A' : ${header.score >= 80 ? 'B' : 'C'}}");
 ----
 
+[summary="header.username ?: Guest fallback for null, empty, false, 0; inside the braces since 4.24, e.g. a SQL :# parameter; needs spaces on both sides",summary-hash=b70ff549]
 ==== Elvis Operator
 
 For example the following elvis operator will return the username header unless its null or empty, which
@@ -229,6 +236,7 @@ The endpoint URI itself cannot hold it, as a `?` there starts the options of the
 Like the other operators, `?:` is the operator only with a space on both sides: `${header.limit ?:10}`
 reads a header named `limit ?:10`, and in `${header.limit} ?:10` the `?:10` is text after the header.
 
+[summary="~> passes each result as the body to the next function, e.g. substringAfter, trim, uppercase; null-safe ?~> stops on null",summary-hash=a7a4c6b7]
 ==== Chain Operator
 
 The syntax for the chain operator is:
@@ -256,6 +264,7 @@ The _null safe_ variant (`?~>`) can be used to avoid `NullPointerException` if i
 
 However, many of the simple functions have NPE protection built-in, so this variant is only needed in special situations.
 
+[summary="$param stands for the value passed from the previous function in a chain, e.g. replace, split and size with $param instead of the body",summary-hash=543e40c4]
 ==== Using $param as input parameter value
 
 IMPORTANT: The chain operator will by default pass results via the message body. This usually works well with most functions.
@@ -276,6 +285,7 @@ simple("${trim()} ~> ${replace('Hello','Hi',$param)} ~> ${split($param,' ')} ~> 
 ----
 
 
+[summary="&&, || and ! (and, or, not words); && binds tighter than ||; parentheses grouping since 4.25; ! negates a function or group; truth table",summary-hash=c1001e49]
 === Boolean Operators
 
 And the following boolean operators can be used to group expressions:
@@ -355,6 +365,7 @@ already uses: a value that is not null and not `false` is true, and null is fals
 |`!$\{body}` |`false` |a body that is set is true
 |====
 
+[summary="! limits: no space, not before a comparison, not as right side, double negation only inside braces; AND and OR syntax; examples with ==, =~, >, ++",summary-hash=af60c4dd]
 ==== Where it does not work
 
 * *A `!` must be directly in front of the function.* `! $\{body.isEmpty()}` with a space is not the operator.
@@ -404,6 +415,7 @@ simple("${header.bar} > 100")
 simple("${header.bar}++")
 ----
 
+[summary="Left side type wins, flip to force int; null tests; function as right side; contains, regex, in lists, not in, is String, range 100..199; XML filter",summary-hash=66956798]
 === Using Operators with different Java Object types
 
 When you compare with different types such as String and int, then you
@@ -536,6 +548,7 @@ order:
 </route>
 ----
 
+[summary="Combine two predicates with && or ||, e.g. title contains Camel and type == gold",summary-hash=a30c0d44]
 === Combining multiple expression using AND / OR Operator
 
 If you have two expressions you can combine them with the `&&` (and) or `||` (or) operator.
@@ -554,6 +567,7 @@ And of course the `||` is also supported. The sample would be:
 simple("${header.title} contains 'Camel' || ${header.type} == 'gold'")
 -----
 
+[summary="Escape < as &lt; and && as &amp;&amp; in XML routes, or use CDATA; and/or words avoid &amp;; > and || need no escaping",summary-hash=fb599fd6]
 === Writing operators in XML
 
 In XML, `<` and `&` are special characters, so a Simple predicate in an XML route must escape them.

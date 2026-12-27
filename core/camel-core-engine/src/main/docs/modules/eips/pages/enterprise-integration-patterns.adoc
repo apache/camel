@@ -11,6 +11,7 @@ TIP: If you come from an AI, data engineering, or modern distributed systems bac
 see xref:ai-patterns.adoc[AI Patterns] for a mapping of common terms
 like fan-out, scatter-gather, and retry to the corresponding Camel EIPs.
 
+[summary="Links to Message Channel, Message, Pipes and Filters, Message Router, Message Translator and Message Endpoint",summary-hash=d910d41e]
 == Messaging Systems
 
 [width="100%",cols="10%,10%,80%",]
@@ -42,6 +43,7 @@ a|image::eip/MessageEndpointIcon.gif[image]
 connect to a messaging channel to send and receive messages?
 |===
 
+[summary="Links to Point to Point, Publish Subscribe, Dead Letter, Guaranteed Delivery, Channel Adapter, Messaging Bridge, Message Bus, Change Data Capture",summary-hash=2ba838a6]
 == Messaging Channels
 
 [width="100%",cols="10%,10%,80%",]
@@ -83,6 +85,7 @@ a|image::eip/MessagingBridgeIcon.gif[image]
 changes made to a database, and apply those changes to another system.
 |===
 
+[summary="Links to Event Message, Request Reply, Return Address, Correlation Identifier and Message Expiration",summary-hash=f8c89091]
 == Message Construction
 
 [width="100%",cols="10%,10%,80%",]
@@ -109,6 +112,7 @@ a|image::eip/MessageExpirationIcon.gif[image]
 when a message should be considered stale and thus shouldn't be processed?
 |===
 
+[summary="Links to Content-Based Router, Switch, Filter, Dynamic Router, Recipient List, Routing Slip, Process Manager, Multicast, Load Balancer, Sampling",summary-hash=a048e2eb]
 == Message Routing
 
 [width="100%",cols="10%,10%,80%",]
@@ -166,6 +170,7 @@ a|image::eip/WireTap.gif[image]
 in a given period to avoid downstream route does not get overloaded?
 |===
 
+[summary="Links to the failover, round robin, random, weighted, sticky, topic and custom load balancers, each with what it does",summary-hash=f6f2d58f]
 == Load Balancing Strategies
 
 [width="100%",cols="10%,10%,80%",]
@@ -192,6 +197,7 @@ a|image::eip/MessageDispatcherIcon.gif[image]
 |xref:customLoadBalancer-eip.adoc[Custom Load Balancer] |Uses a custom load balancing implementation.
 |===
 
+[summary="Links to Splitter, Aggregator, Resequencer, Composed Message Processor and Scatter-Gather",summary-hash=f9401e48]
 == Splitting and Aggregation
 
 [width="100%",cols="10%,10%,80%",]
@@ -222,6 +228,7 @@ overall message flow when a message needs to be sent to multiple
 recipients, each of which may send a reply?
 |===
 
+[summary="Links to Content Enricher, Enrich, Poll Enrich, Poll, Content Filter, Claim Check, Normalizer, Sort, Script and Validate",summary-hash=1e7c4003]
 == Message Transformation
 
 [width="100%",cols="10%,10%,80%",]
@@ -263,6 +270,7 @@ a|image::eip/MessageSelectorIcon.gif[image]
 |xref:validate-eip.adoc[Validate] |How can I validate a message?
 |===
 
+[summary="Links to setBody, setHeader(s), setProperty, setVariable(s), the remove EIPs, convertBodyTo, convertHeaderTo, transform, marshal, unmarshal",summary-hash=8a45be4f]
 == Message Data Manipulation
 
 [width="100%",cols="10%,10%,80%",]
@@ -322,6 +330,7 @@ a|image::eip/MessageTranslatorIcon.gif[image]
 |xref:unmarshal-eip.adoc[Unmarshal] |Unmarshals the message body from a binary or textual format using a data format.
 |===
 
+[summary="Links to From, To, To D (dynamic uri), Bean and Process, each with what it does",summary-hash=2bbfffd6]
 == Endpoints and Invocation
 
 [width="100%",cols="10%,10%,80%",]
@@ -342,6 +351,7 @@ a|image::eip/MessagingAdapterIcon.gif[image]
 |xref:process-eip.adoc[Process] |Invokes a custom Camel Processor for programmatic message processing.
 |===
 
+[summary="Links to Event Driven, Polling, Competing, Selective, Idempotent and Resumable consumers, Durable Subscriber, Transactional Client, Gateway",summary-hash=c1fb8a2e]
 == Messaging Endpoints
 
 [width="100%",cols="10%,10%,80%",]
@@ -397,6 +407,7 @@ design a service to be invoked both via various messaging technologies
 and via non-messaging techniques?
 |===
 
+[summary="Links to Throttler, Delayer, Loop, Stop and Threads",summary-hash=7093616b]
 == Flow Control
 
 [width="100%",cols="10%,10%,80%",]
@@ -420,6 +431,7 @@ a|image::eip/MessagingAdapterIcon.gif[image]
 of a message from the current thread?
 |===
 
+[summary="Links to Circuit Breaker, On Fallback, Saga, Throw Exception and Rollback",summary-hash=4bad063e]
 == Error Handling and Resilience
 
 [width="100%",cols="10%,10%,80%",]
@@ -441,6 +453,7 @@ a|image::eip/TransactionalClientIcon.gif[image]
 |xref:rollback-eip.adoc[Rollback] |Marks the current exchange for rollback, typically used with transactions.
 |===
 
+[summary="Links to ControlBus, Detour, Wire Tap, Message History, Log and Step",summary-hash=939e969e]
 == System Management
 
 [width="100%",cols="10%,10%,80%",]

@@ -16,12 +16,14 @@ NOTE: The type is a FQN class name (fully qualified), so for example `java.lang.
 However, Camel has shorthand for common Java types, most noticeable `String` can be used instead of `java.lang.String`.
 You can also use `byte[]` for a byte array.
 
+[summary="The table of exchange properties this EIP sets or reads",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Convert a file body to String with convertBodyTo(String.class) or type=String, then log it, in Java, XML and YAML",summary-hash=9eb214c6]
 == Example
 
 A common use-case is for converting the message body to a `String`:
@@ -63,6 +65,7 @@ YAML::
 ----
 ====
 
+[summary="charset option applies to this conversion only; CamelCharsetName or UTF-8 by default; bytes vs text direction; keep binary as byte[]",summary-hash=9c8071ac]
 == Converting with a charset
 
 The `charset` option sets the character encoding for this conversion only.

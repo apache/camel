@@ -16,6 +16,7 @@ image::eip/RecipientList.gif[image]
 
 Define a channel for each recipient. Then use a Recipient List to inspect an incoming message, determine the list of desired recipients, and forward the message to all channels associated with the recipients in the list.
 
+[summary="The table of EIP options; tip on cacheSize for how many unique endpoints are cached",summary-hash=ea1d30aa]
 == Options
 
 // eip options: START
@@ -24,12 +25,14 @@ include::partial$eip-options.adoc[]
 
 TIP: See the `cacheSize` option for more details on _how much cache_ to use depending on how many or few unique endpoints are used.
 
+[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Same message to many endpoints, sequential by default, based on Multicast; without aggregationStrategy the last reply wins; Routing Slip",summary-hash=28325f64]
 == Using Recipient List
 
 The Recipient List EIP allows routing *the same* message to a number of xref:manual::endpoint.adoc[endpoints]
@@ -48,6 +51,7 @@ and the body that the other recipients set are lost, and a recipient does not se
 To pass a header from one endpoint to the next, use the xref:routingSlip-eip.adoc[Routing Slip], which sends one
 message through the endpoints in sequence.
 
+[summary="recipientList with a constant list seda:x,seda:y,seda:z, in Java, XML and YAML",summary-hash=0886983a]
 === Using Static Recipient List
 
 The following example shows how to route a request from an input `queue:a` endpoint
@@ -90,6 +94,7 @@ YAML::
 ----
 ====
 
+[summary="Recipients computed at runtime from an expression, e.g. header foo with comma-separated endpoint URIs; Java, XML, YAML",summary-hash=cfd58d49]
 === Using Dynamic Recipient List
 
 Usually one of the main reasons for using the Recipient List pattern is that the list of recipients is dynamic and
@@ -136,6 +141,7 @@ YAML::
 ----
 ====
 
+[summary="A bean method returning List of endpoint URIs, called with recipientList().method(myRouter, route); Java, XML, YAML",summary-hash=60e38ff0]
 ==== Computing the recipients with a bean method
 
 The recipients can also come from a method of a Java bean, with the xref:languages:bean-language.adoc[Bean] language.
@@ -194,6 +200,7 @@ YAML::
 ----
 ====
 
+[summary="Accepted recipient types: Collection, Iterator, arrays, NodeList, a delimited String; anything else is a single value",summary-hash=d9e9d9b9]
 ==== How is dynamic destinations evaluated
 
 The dynamic list of recipients that are defined in the header must be iterable such as:
@@ -205,6 +212,7 @@ The dynamic list of recipients that are defined in the header must be iterable s
 * a single `String` with values separated by comma (the delimiter configured)
 * any other type will be regarded as a single value
 
+[summary="delimiter option for a String of endpoints, e.g. semicolon; second parameter in Java DSL; values are trimmed",summary-hash=3d1f65b2]
 === Configuring delimiter for dynamic destinations
 
 You can set the `delimiter` option for setting a delimiter to be used if the header value is a single `String` with multiple separated endpoints.
@@ -256,6 +264,7 @@ then Camel will split the `String` using the delimiter, which is a semicolon,
 resulting into three endpoints to send to.
 You can use spaces between the endpoints as Camel will trim the value when it looks up the endpoint to send to.
 
+[summary="parallelProcessing sends to recipients concurrently from a thread pool; synchronous option to continue on the original thread",summary-hash=151cf9d6]
 === Using parallel processing
 
 The Recipient List supports `parallelProcessing` similar to what xref:multicast-eip.adoc[Multicast] and xref:split-eip.adoc[Split] EIPs have as well.
@@ -309,6 +318,7 @@ using last used thread from the parallel thread pool. However, if you want to us
 thread that called the recipient list, then make sure to enable the synchronous option as well.
 ====
 
+[summary="executorService for a custom pool (default 10 threads); continues on failure by default, stopOnException with a whereTo example",summary-hash=eb796414]
 ==== Using custom thread pool
 
 A thread pool is only used for `parallelProcessing`. You supply your own custom thread pool via the `executorService` option (see Camel's Threading Model),
@@ -420,6 +430,7 @@ that means the recipient list sends messages to those three endpoints.
 Now suppose that the `MyProcessor` is causing a failure and throws an exception.
 This means the Recipient List EIP will stop after this, and not the last route (`direct:baz`).
 
+[summary="ignoreInvalidEndpoints skips invalid URIs such as xxx:bar, logged at DEBUG level; Java, XML and YAML",summary-hash=c1a58bcf]
 === Ignore invalid endpoints
 
 The Recipient List supports `ignoreInvalidEndpoints` (like xref:routingSlip-eip.adoc[Routing Slip] EIP).
@@ -467,6 +478,7 @@ Then let us say the `myHeader` contains the following two endpoints `direct:foo,
 The first endpoint is valid and works. However, the second one is invalid and will just be ignored.
 Camel logs at DEBUG level about it, so you can see why the endpoint was invalid.
 
+[summary="Total timeout in millis with parallelProcessing; tasks may keep running; AggregationStrategy timeout method; example uses multicast",summary-hash=e8558c77]
 === Using timeout
 
 If you use `parallelProcessing` then you can configure a total `timeout` value in millis.
@@ -632,6 +644,7 @@ The timeout is total, which means that after X time, Camel will aggregate the me
 The remainder will be canceled. Camel will also only invoke the `timeout` method in the `AggregationStrategy` once, for the first index which caused the timeout.
 ====
 
+[summary="exchangePattern=InOut on a recipient endpoint for JMS request/reply from an InOnly file route; original pattern unchanged",summary-hash=ddc188f4]
 === Using ExchangePattern in recipients
 
 The recipient list will by default use the current Exchange Pattern. Though one can imagine use-cases where one wants to send
@@ -696,6 +709,7 @@ If you want to alter the exchange pattern permanently then use `.setExchangePatt
 See more details at xref:event-message.adoc[Event Message] and xref:requestReply-eip.adoc[Request Reply] EIPs.
 ====
 
+[summary="@RecipientList on a bean method with delimiter, parallelProcessing, stopOnException; call it with the Bean EIP, not recipientList",summary-hash=20aa2b6b]
 == @RecipientList annotation
 
 You can also use xref:manual::bean-integration.adoc[Bean Integration] with the `@RecipientList` annotation on a Java
@@ -727,6 +741,7 @@ WARNING: Do not call a method annotated with `@RecipientList` from the Recipient
 the Recipient List EIP uses the reply as the list of recipients. Use either the annotation with the Bean EIP, or a plain
 method with the Recipient List EIP.
 
+[summary="Points to the Multicast EIP for features that Recipient List shares",summary-hash=01fb73f5]
 == See Also
 
 Because Recipient List EIP is based on the xref:multicast-eip.adoc[Multicast],

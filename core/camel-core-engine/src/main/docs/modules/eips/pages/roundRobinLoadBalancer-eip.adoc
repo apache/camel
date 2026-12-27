@@ -11,18 +11,21 @@ Round Robin mode for the xref:loadBalance-eip.adoc[Load Balancer] EIP.
 The exchanges are selected in a round-robin fashion.
 This is a well known and classic policy, which spreads the load evenly.
 
+[summary="The table of options of the Round Robin Load Balancer EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Round Robin Load Balancer EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="loadBalance with roundRobin over seda:x, seda:y and seda:z; roundRobinLoadBalancer in Java, XML and YAML",summary-hash=cc23dbc2]
 == Example
 
 We want to load balance between three endpoints in round-robin mode.

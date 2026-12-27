@@ -11,18 +11,21 @@ Sticky mode for the xref:loadBalance-eip.adoc[Load Balancer] EIP.
 A stick mode means that a correlation key (calculated as xref:manual::expression.adoc[Expression])
 is used to determine the destination. This allows routing all messages with the same key to the same destination.
 
+[summary="The table of EIP options",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="loadBalance sticky with header myKey as correlationExpression over seda endpoints, in Java, XML and YAML",summary-hash=3c441ca8]
 == Examples
 
 In this case, we are using the header myKey as correlation expression:

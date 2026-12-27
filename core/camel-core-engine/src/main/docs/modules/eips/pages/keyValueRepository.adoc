@@ -23,6 +23,7 @@ Choosing the right backend is typically a matter of:
 * *Operational footprint* — whether extra infrastructure (Redis, Kafka, Cassandra …) is
   acceptable.
 
+[summary="Backends with module, atomic CAS and native TTL: Memory, Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB, Kafka",summary-hash=2a446dba]
 == Available Backends
 
 [cols="2,3,3,1,1",options="header"]
@@ -108,11 +109,13 @@ for safe concurrent use as an Idempotent Repository. Non-atomic backends can sti
 with the Cache EIP and Aggregator when access is serialized or best-effort semantics are
 acceptable.
 
+[summary="Register each backend as a named bean and reference it by name, or let it be auto-discovered when only one bean exists",summary-hash=85003b26]
 == Backend Configuration
 
 Each backend is registered as a named bean in the Camel registry and then referenced from
 a route or EIP by name (or auto-discovered when only one bean is present).
 
+[summary="MemoryKeyValueRepository bean from camel-support in Java and YAML; the Cache EIP auto-creates one per block when no bean is registered",summary-hash=0770c543]
 === MemoryKeyValueRepository
 
 Provided by `camel-support` (always on the classpath). No extra dependencies.
@@ -145,6 +148,7 @@ Because `MemoryKeyValueRepository` has no required properties, registering it by
 is enough. When *no* `KeyValueRepository` bean is registered at all, the Cache EIP
 auto-creates a private `MemoryKeyValueRepository` per block — no explicit bean needed.
 
+[summary="camel-caffeine bean with maximumSize in Java and YAML; no native TTL, use the Cache EIP ttl option",summary-hash=7ff14679]
 === CaffeineKeyValueRepository
 
 [source,xml,role=dependency]
@@ -190,6 +194,7 @@ YAML DSL::
 TTL is not natively managed by Caffeine in this adapter. Use the Cache EIP `ttl` option
 for time-based expiration, which wraps values with an expiry timestamp stored in the entry.
 
+[summary="camel-ehcache bean with required cacheManager and cacheName (default camel-kvr); TTL via ExpiryPolicy on the CacheManager",summary-hash=e016ec43]
 === EhcacheKeyValueRepository
 
 [source,xml,role=dependency]
@@ -261,6 +266,7 @@ YAML DSL::
 Native TTL is configured on the `CacheManager` / `CacheConfiguration`, not on the
 `KeyValueRepository` bean itself.
 
+[summary="camel-jcache plus a JSR-107 provider; configuration (MutableConfiguration with expiry) and cacheName; putIfAbsent atomicity is provider-dependent",summary-hash=b872cae6]
 === JCacheKeyValueRepository
 
 [source,xml,role=dependency]
@@ -326,6 +332,7 @@ YAML DSL::
 Whether `putIfAbsent` is truly atomic depends on the JSR-107 provider. Most production
 providers (Ehcache 3, Hazelcast, Infinispan) implement it atomically.
 
+[summary="camel-hazelcast bean with hazelcastInstance and mapName; TTL on MapConfig; putIfAbsent maps to atomic IMap.putIfAbsent",summary-hash=237792fb]
 === HazelcastKeyValueRepository
 
 [source,xml,role=dependency]
@@ -386,6 +393,7 @@ YAML DSL::
 TTL is configured on the Hazelcast `MapConfig`, not on the `KeyValueRepository`.
 `putIfAbsent` maps to `IMap.putIfAbsent`, which is atomic across the cluster.
 
+[summary="camel-redis bean with endpoint or a RedissonClient (redisson), keyPrefix; native TTL via EXPIRE, putIfAbsent via SET NX, Cache EIP ttl honored",summary-hash=f3b42206]
 === RedisKeyValueRepository
 
 [source,xml,role=dependency]
@@ -465,6 +473,7 @@ Redis provides native TTL via `EXPIRE` / `SET … EX`. `putIfAbsent` maps to `SE
 is atomic. The Cache EIP `ttl` option is respected and propagated to the underlying
 `EXPIRE` call.
 
+[summary="camel-infinispan Hot Rod bean: cacheName, configuration or cacheContainer (RemoteCacheManager); per-entry lifespan, atomic PUTIFABSENT",summary-hash=7434937c]
 === InfinispanRemoteKeyValueRepository
 
 [source,xml,role=dependency]
@@ -529,6 +538,7 @@ YAML DSL::
 Infinispan supports per-entry lifespan and max-idle TTL natively. `putIfAbsent` is
 implemented via the `PUTIFABSENT` Hot Rod operation, which is atomic.
 
+[summary="camel-sql bean: dataSource, tableName, createTableIfNotExists; CAMEL_KEYVALUE schema, BYTEA, VARBINARY(MAX) or LONGBLOB; lazy TTL needs synced clocks",summary-hash=fd6dbc4e]
 === JdbcKeyValueRepository
 
 [source,xml,role=dependency]
@@ -627,6 +637,7 @@ ahead treats the entry as expired, and deletes it, before its TTL has passed.
 `replace` and `delete(key, expected)` match only an entry that has not expired, with the same condition
 as `keys()`: on an entry whose TTL has passed they return `false` and leave the row as it is.
 
+[summary="camel-jpa bean: entityManagerFactory, joinTransaction, sharedEntityManager; putIfAbsent retries on constraint violation, then PersistenceException",summary-hash=0eea754e]
 === JpaKeyValueRepository
 
 [source,xml,role=dependency]
@@ -689,6 +700,7 @@ is read again in a new transaction, which returns the value stored by the other 
 failed inserts the `PersistenceException` is thrown. When `putIfAbsent` runs in a transaction of the
 caller, the failed insert marks that transaction for rollback, so the caller's transaction fails.
 
+[summary="camel-cassandraql bean: session, table (create it yourself), read and write consistency levels; USING TTL, putIfAbsent via IF NOT EXISTS",summary-hash=209b852b]
 === CassandraKeyValueRepository
 
 [source,xml,role=dependency]
@@ -771,6 +783,7 @@ Although this is CAS at the Cassandra level, it is _not_ classified as fully ato
 table above because it is subject to Paxos latency and only provides linearizability within
 a single partition.
 
+[summary="camel-mongodb bean: mongoClient, dbName, collectionName, createTtlIndex; expiresAt TTL index, 16 MB limit, atomic commands, write concern majority",summary-hash=fb5ae123]
 === MongoDbKeyValueRepository
 
 [source,xml,role=dependency]
@@ -838,6 +851,7 @@ minute or two. The size of a document, and so of a value, is limited to 16 MB.
 computed and checked with the clock of each node, so keep their clocks synchronized. To keep the entries when the
 primary of a replica set changes, use the write concern `majority`, which is the default of MongoDB 5.0 and later.
 
+[summary="camel-kafka bean: topic, bootstrapServers, maxCacheSize, pollDurationMs, startupOnly, groupId; replays a compacted topic at startup, not atomic",summary-hash=b18b82d1]
 === KafkaKeyValueRepository
 
 [source,xml,role=dependency]
@@ -904,6 +918,7 @@ TTL is not natively supported — entry retention is governed by topic-level
 `putIfAbsent` is *not* atomic: reads and writes go through the local in-memory replica with
 no distributed locking.
 
+[summary="putIfAbsent mechanism per backend for the Idempotent Consumer; non-atomic JPA and Kafka need at-least-once or a distributed lock",summary-hash=72ad7093]
 == Atomicity Guarantees
 
 The `putIfAbsent(key, value)` method is the critical operation for the
@@ -968,6 +983,7 @@ For non-atomic backends, use the Cache EIP (where idempotency is not required) o
 at-least-once semantics in idempotency-sensitive flows. Alternatively, front a non-atomic
 backend with a distributed lock (e.g. via `camel-hazelcast` `ILock`).
 
+[summary="Native TTL or client-side expiry envelope per backend: ExpiryPolicy, MapConfig, PEXPIRE, lifespan, USING TTL, TTL index, Kafka retention.ms",summary-hash=e4012a6f]
 == TTL Behavior
 
 [cols="2,1,3",options="header"]
@@ -1029,6 +1045,7 @@ the value and skips (evicts on read) entries whose timestamp has passed. This
 means the storage layer may accumulate stale entries that are never explicitly deleted —
 size them accordingly or run periodic cleanup jobs.
 
+[summary="Shared state and distributed CAS per backend across nodes; which backends suit Idempotent Consumer, Aggregator and Cache EIP in a cluster",summary-hash=5fcfdcea]
 == Distributed Deployment
 
 When running multiple Camel instances (e.g. behind a load balancer or in a Kubernetes cluster), the choice of
@@ -1119,11 +1136,13 @@ backend determines whether state is shared and whether CAS operations are safe a
 * **Cache EIP in a cluster** — any backend works. JVM-local backends give each node its own cache (fine for read-through caching); distributed backends share cached values.
 * **Single-node deployment** — any backend works, including Memory and Caffeine.
 
+[summary="Two adapter classes turn a KeyValueRepository into an IdempotentRepository or an AggregationRepository",summary-hash=07f725fc]
 == Using Adapters: Idempotent Consumer and Aggregator
 
 A `KeyValueRepository` can be adapted to the specialized repository interfaces required by
 the Idempotent Consumer and Aggregator EIPs via two adapter classes.
 
+[summary="Wrap a KeyValueRepository (Redis example) as an IdempotentRepository and use it in idempotentConsumer; Java, XML and YAML",summary-hash=1bccea38]
 === KeyValueIdempotentRepository
 
 `KeyValueIdempotentRepository` wraps any `KeyValueRepository` as a
@@ -1191,6 +1210,7 @@ YAML DSL::
 ----
 ====
 
+[summary="Wrap a KeyValueRepository as an AggregationRepository; exchange stored as JSON, allowed body types, recoveryName, explicit route and aggregator ids",summary-hash=99805295]
 === KeyValueAggregationRepository
 
 `KeyValueAggregationRepository` wraps any `KeyValueRepository` as a
@@ -1284,6 +1304,7 @@ they can change when routes are added or reordered between restarts. When severa
 aggregator. Without a name, the completed exchanges of all the aggregators are kept under the same
 prefix, and each aggregator recovers, and sends again on its own route, the exchanges of the others.
 
+[summary="Links to the Cache EIP, Idempotent Consumer EIP and Aggregator EIP pages",summary-hash=466a751e]
 == See Also
 
 * xref:cache-eip.adoc[Cache EIP]

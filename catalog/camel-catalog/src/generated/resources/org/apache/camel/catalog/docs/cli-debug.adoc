@@ -18,6 +18,7 @@ The camel-cli-debug is only for development purposes, it should **not** be used 
 Do not use both `camel-debug` and `camel-cli-debug` JARs in the Camel application classpath. Use only `camel-cli-debug` JAR.
 ====
 
+[summary="Add the camel-cli-debug dependency and Camel detects it at startup, logging Enabling Camel Debugging",summary-hash=2442b263]
 == Auto-detection from classpath
 
 To use this implementation all you need to do is to add the `camel-cli-debug` dependency to the classpath,
@@ -28,6 +29,7 @@ and Camel should auto-detect this on startup and log as follows:
 Detected: camel-cli-debug JAR (Enabling Camel Debugging)
 ----
 
+[summary="Run the app with camel-cli-debug, e.g. mvn spring-boot:run, it waits; attach with camel debug --remote-attach --name and the pid from the log",summary-hash=c6279a1c]
 == Debugging
 
 Add `camel-cli-debug` JAR to the classpath of your application, and then run this application. For example with Spring Boot using `mvn spring-boot:run`.

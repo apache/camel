@@ -12,12 +12,14 @@ image::eip/MessageTranslator.gif[image]
 
 Use a special filter, a xref:message-translator.adoc[Message Translator], between other filters to sort the content of the message.
 
+[summary="The table of options of the Sort EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Sort EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
@@ -25,6 +27,7 @@ include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
 
+[summary="Default Comparator for numbers or the String form, a custom Comparator, or an expression whose result converts to a java.util.List",summary-hash=2bb7cf0e]
 == How sorting works
 
 Sort will by default sort the message body using a default `Comparator` that handles numeric values
@@ -35,6 +38,7 @@ You can also configure a custom `Comparator` to control the sorting.
 An xref:manual::expression.adoc[Expression] can also be used, which performs the sorting, and returns the sorted message body.
 The value returned from the `Expression` must be convertible to `java.util.List` as this is required by the JDK sort operation.
 
+[summary="Sort file lines with tokenize, a comparator bean by name, the class: syntax, or a Comparator object in Java; Java, XML, YAML",summary-hash=755d5f47]
 === Using Sort EIP
 
 Imagine you consume text files and before processing each file, you want to be sure the content is sorted.
