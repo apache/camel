@@ -15,6 +15,8 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === Consumer health checks
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The scheduled consumers have been improved to mark the consumer as _ready_ sooner, when possible. Previously a consumer
 would mark as ready after the first poll was completed. For example, an FTP consumer downloading a big file on the first poll
 could take so long time that the readiness check would timeout and fail during the startup of your Camel application.
@@ -45,6 +47,8 @@ The following components are now marking the consumer as ready sooner:
 
 === camel-console
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The context and route consoles have changed some values in their JSON output data for timestamp for created, completed and failed exchanges.
 
 |===
@@ -58,16 +62,22 @@ The values are also changed from String ago to timestamp in millis.For example, 
 
 === camel-core
 
+[.upgrade-impact-breaking]#Breaking#
+
 Moved class `org.apache.camel.impl.engine.MemoryStateRepository` from camel-base-engine to `org.apache.camel.support.processor.state.MemoryStateRepository` in camel-support.
 
 Moved class `org.apache.camel.impl.engine.FileStateRepository` from camel-base-engine to `org.apache.camel.support.processor.state.FileStateRepository` in camel-support.
 
 === camel-management
 
+[.upgrade-impact-behavior]#Behavior change#
+
 If the `nodeIdPrefix` has been configured on routes, then the MBeans for the processors will now use the prefix
 in their `ObjectName` also.
 
 === camel-yaml-dsl
+
+[.upgrade-impact-breaking]#Breaking#
 
 Using kebab-case in general has been deprecated, and you will see a WARN logs. Please migrate to camelCase.
 
@@ -77,6 +87,8 @@ The `camelYamlDsl.json` Schema file has removed `inheritErrorHandler` option for
 This option is only intended for the Load Balancer EIP. This makes the YAML schema in-line with the XML DSL schema.
 
 === Resequence EIP
+
+[.upgrade-impact-breaking]#Breaking#
 
 The configuration for batch and stream has been renamed from `batch-config` to `batchConfig` and `stream-config` to `streamConfig`.
 
@@ -103,6 +115,8 @@ And now after:
 ----
 
 === Throttle EIP
+
+[.upgrade-impact-breaking]#Breaking#
 
 Throttle now uses the number of concurrent requests as the throttling measure instead of the number of requests
 per period.
@@ -145,13 +159,19 @@ from("seda:c")
 
 === camel-hdfs
 
+[.upgrade-impact-deprecation]#Deprecation#
+
 The HDFS component has been deprecated, and planned to be removed in 4.4 (see CAMEL-20196).
 
 === camel-jetty
 
+[.upgrade-impact-breaking]#Breaking#
+
 Jetty has been upgraded from v11 to v12. End users may need to adjust to changes in Jetty.
 
 === camel-kafka
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The behavior for `breakOnFirstError` was altered as numerous issues were fixed. The behavior related to committing
 the offset is now determined by the `CommitManager` that is configured.
@@ -167,11 +187,15 @@ the behavior described in the documentation.
 
 === camel-kafka
 
+[.upgrade-impact-breaking]#Breaking#
+
 The header name for the `List<RecordMetadata>` metadata has changed from
 `org.apache.kafka.clients.producer.RecordMetadata` to `kafka.RECORD_META`,
 and the header constant from `KAFKA_RECORDMETA` to `KAFKA_RECORD_META`.
 
 === camel-jbang
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel transform` command has been renamed to `camel transform route` as this command is used for transforming
 routes between DSLs such as XML to YAML.

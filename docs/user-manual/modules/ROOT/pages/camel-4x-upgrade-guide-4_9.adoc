@@ -15,11 +15,15 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === Deprecated components
 
+[.upgrade-impact-deprecation]#Deprecation#
+
 The following components were marked as deprecated:
 
 - `camel-etcd3`
 
 === Removed deprecated components
+
+[.upgrade-impact-breaking]#Breaking#
 
 The following experimental DSL has been removed:
 
@@ -33,6 +37,8 @@ The Camel team is only focusing on Java, XML and YAML DSL.
 
 ==== Kotlin DSL
 
+[.upgrade-impact-breaking]#Breaking#
+
 The Kotlin DSL, which was deprecated in Camel 4.7.0, has now been removed. The routes must be migrated to another DSL such as Java, YAML or XML.
 
 The following modules have been removed:
@@ -42,12 +48,16 @@ The following modules have been removed:
 
 === camel-api
 
+[.upgrade-impact-breaking]#Breaking#
+
 Added `setLazyBeanStrategy`/`getLazyBeanStrategy` methods to `org.apache.camel.spi.CamelBeanPostProcessor`.
 
 Renamed `Exchange.ACTIVE_SPAN` to `Exchange.OTEL_ACTIVE_SPAN`.
 Renamed `ExchangePropertyKey.ACTIVE_SPAN` to `ExchangePropertyKey.OTEL_ACTIVE_SPAN`.
 
 === camel-management
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `queueSize` attribute on endpoints which are `ManagedBrowseableEndpoint` is changed from returning a `Long` value
 to an `Integer` value.
@@ -60,9 +70,13 @@ is used for creating multiple routes.
 
 === camel-xml-io
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The XML dumper no longer includes attributes which are using default values.
 
 === camel-aws
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-aws2-s3` when using `headBucket` operation will now store the result
 in a header named `CamelAwsS3BucketExists` whether the bucket exists or not.
@@ -73,6 +87,8 @@ Returning a boolean makes it easier in Camel routes to decide what to do.
 You may also set the option `ignoreBody=true` to not change the message body.
 
 === camel-aws-secrets-manager properties function
+
+[.upgrade-impact-breaking]#Breaking#
 
 The syntax for retrieving a single field of a secret has been changed.
 
@@ -88,6 +104,8 @@ You could find more details on CAMEL-21179 issue
 
 === camel-azure-key-vault properties function
 
+[.upgrade-impact-breaking]#Breaking#
+
 The syntax for retrieving a single field of a secret has been changed.
 
 From this:
@@ -102,12 +120,16 @@ You could find more details on CAMEL-21179 issue
 
 === camel-debezium
 
+[.upgrade-impact-breaking]#Breaking#
+
 To avoid split package that can be a problem in environments like OSGI, each camel-debezium module has its own
 subpackage corresponding to the database type. So for example, all the classes of the module `camel-debezium-postgres`
 have been moved to a dedicated package which is `org.apache.camel.component.debezium.postgres` instead of having
 everything under the root package `org.apache.camel.component.debezium`.
 
 === camel-google-secret-manager properties function
+
+[.upgrade-impact-breaking]#Breaking#
 
 The syntax for retrieving a single field of a secret has been changed.
 
@@ -123,6 +145,8 @@ You could find more details on CAMEL-21179 issue
 
 === camel-hashicorp-vault properties function
 
+[.upgrade-impact-breaking]#Breaking#
+
 The syntax for retrieving a single field of a secret has been changed.
 
 From this:
@@ -137,10 +161,14 @@ You could find more details on CAMEL-21179 issue
 
 === camel-jackson
 
+[.upgrade-impact-breaking]#Breaking#
+
 The option `useWriter` on JSON data format and camel-jackson,
 has been replaced with `combineUnicodeSurrogates` as it is intended for 4-bytes characters such as Japanese.
 
 === camel-jms
+
+[.upgrade-impact-breaking]#Breaking#
 
 The camel-jms component has changed its default `HeaderFilterStrategy` to also remove any `Camel...` headers,
 to act similar to other Camel components. If the old classic behavior is needed then you can configure the `JmsComponent` to use `org.apache.camel.component.jms.ClassicJmsHeaderFilterStrategy`
@@ -150,20 +178,28 @@ Added `int limit` as parameter to the `browse` method in `org.apache.camel.compo
 
 === camel-opentelemetry
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `camel-opentelemetry` component has had significant bug fixes to handle span activation/deactivations
 better when Camel route messages synchronously and asynchronously. This component should also work better
 on Spring Boot.
 
 === camel-pubnub
 
+[.upgrade-impact-breaking]#Breaking#
+
 Upgraded the pubnub client to 10.x, which removed the `cipherKey` option.
 
 === camel-smooks
+
+[.upgrade-impact-breaking]#Breaking#
 
 Upgraded Smooks from version 2.0.0-RC4 to version 2.0.1 which has
 https://www.smooks.org/documentation/#migrating_from_smooks_1_7_to_2_0[API breaking changes] in Smooks.
 
 === camel-test
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `CamelTestSupport` class was modified so that the JUnit 5 extension code that was part of the class itself,
 was moved to a separate class. This is part of the work being done on https://issues.apache.org/jira/browse/CAMEL-20837[CAMEL-20837]
