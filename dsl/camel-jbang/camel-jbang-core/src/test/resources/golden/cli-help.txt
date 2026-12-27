@@ -7510,12 +7510,12 @@ Usage: camel update run [-h] [--camel-artifact=<camel-artifact>]
 
 Options:
       --camel-artifact, --camelArtifact=<camel-artifact>
-                            The Maven artifact coordinates for the Camel upgrade
-                            recipes.
+                            The artifactId of the Camel upgrade recipes (the
+                            groupId is org.apache.camel.upgrade).
                             Default: camel-upgrade-recipes
       --camel-spring-boot-artifact, --camelSpringBootArtifact=<camel-spring-boot-artifact>
-                            The Maven artifact coordinates for the Camel Spring
-                            Boot upgrade recipes.
+                            The artifactId of the Camel Spring Boot upgrade
+                            recipes (the groupId is org.apache.camel.upgrade).
                             Default: camel-spring-boot-upgrade-recipes
       --debug               Enables debug logging if set to true.
                             Default: false

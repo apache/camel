@@ -47,12 +47,13 @@ public class CamelUpdateMixin {
     String openRewriteVersion;
 
     @Option(name = "camel-artifact", aliases = { "camelArtifact" },
-            description = "The Maven artifact coordinates for the Camel upgrade recipes.",
+            description = "The artifactId of the Camel upgrade recipes (the groupId is org.apache.camel.upgrade).",
             defaultValue = "camel-upgrade-recipes")
     String camelArtifactCoordinates;
 
     @Option(name = "camel-spring-boot-artifact", aliases = { "camelSpringBootArtifact" },
-            description = "The Maven artifact coordinates for the Camel Spring Boot upgrade recipes.",
+            description = "The artifactId of the Camel Spring Boot upgrade recipes (the groupId is"
+                          + " org.apache.camel.upgrade).",
             defaultValue = "camel-spring-boot-upgrade-recipes")
     String camelSpringBootArtifactCoordinates;
 
