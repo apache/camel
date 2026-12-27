@@ -6405,6 +6405,15 @@ takes its value from the file. A value of the user configuration (`camel config 
 the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the
 file.
 
+=== Camel CLI - camel kubernetes no longer reads the --property application properties as traits
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel kubernetes run` and `camel kubernetes export` no longer read the application properties of `--property` as
+traits. Before, a property whose name starts with a trait name changed the manifests: `--property container.name=foo`
+renamed the container, for example. Such properties are now only application properties. Set a trait with `--trait`, a
+`trait.camel.apache.org/` annotation, or a `camel.jbang.trait.` property in `application.properties`.
+
 === Camel CLI - camel kubernetes removes --connect, the trait options it never applied, and s2i
 
 [.upgrade-impact-breaking]#Breaking#
