@@ -138,11 +138,13 @@ coil every 100 milliseconds:
             message: "Counter read on trigger: ${body}"
 ----
 
-[summary="Consecutive reading with the same input and output as the consumer; failed reads fail the exchange; autoReconnect at start",summary-hash=43829656]
+[summary="Consecutive reading with the same input and output as the consumer; failed reads fail the exchange; five seconds without a timeout; autoReconnect at start",summary-hash=3afb9963]
 === Polling Consumer
 
 The polling consumer supports consecutive reading. The input and output are the same as for the regular consumer.
 A read that fails, for example because the PLC does not have one of the tags, fails the exchange that it returns.
+Without a timeout, for example in a Poll Enrich EIP that sets none, a read that the PLC does not answer within five
+seconds also fails the exchange. With a timeout, nothing is received when the PLC does not answer in time.
 Without `autoReconnect=true`, a connection that cannot be set up when the polling consumer starts fails its start.
 
 [summary="Write with a Map of tag name to a one-entry Map of address and value; PlcInvalidTagException; autoReconnect; YAML S7 example",summary-hash=624ef04c]

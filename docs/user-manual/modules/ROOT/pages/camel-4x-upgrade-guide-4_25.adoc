@@ -4941,6 +4941,15 @@ consumer without a `trigger`, of the producer and of the polling consumer, as it
 `trigger`. Before, the route started, and the consumer never read the tags and every write failed. Set
 `autoReconnect=true` to start anyway and connect when reading or writing.
 
+=== camel-plc4x - the polling consumer no longer waits forever for the PLC
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `pollEnrich` without a timeout, or `receive()` of the polling consumer, waited forever when the PLC did not answer the
+read. It now waits for five seconds, as the other consumers and the producer do, and the exchange then fails with a
+`TimeoutException`. Set a timeout on `pollEnrich` to wait longer; when that timeout expires, nothing is received, as
+before.
+
 === camel-pqc - default-material accessors and provider resolution
 
 [.upgrade-impact-breaking]#Breaking#

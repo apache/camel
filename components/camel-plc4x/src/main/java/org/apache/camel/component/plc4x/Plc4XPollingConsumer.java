@@ -26,7 +26,6 @@ import org.apache.camel.Exchange;
 import org.apache.camel.support.EventDrivenPollingConsumer;
 import org.apache.plc4x.java.api.exceptions.PlcConnectionException;
 import org.apache.plc4x.java.api.exceptions.PlcRuntimeException;
-import org.apache.plc4x.java.api.messages.PlcReadRequest;
 import org.apache.plc4x.java.api.messages.PlcReadResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -77,22 +76,28 @@ public class Plc4XPollingConsumer extends EventDrivenPollingConsumer {
         Exchange exchange = plc4XEndpoint.createExchange();
         try {
             plc4XEndpoint.reconnectIfNeeded();
-            PlcReadRequest request = plc4XEndpoint.buildPlcReadRequest();
-            CompletableFuture<? extends PlcReadResponse> future
-                    = request.execute().whenComplete((plcReadResponse, throwable) -> {
-                    });
+            CompletableFuture<? extends PlcReadResponse> future = plc4XEndpoint.buildPlcReadRequest().execute();
+            // receive() has no timeout: it waits as long as the other consumers and the producer, not forever
+            long wait = timeout >= 0 ? timeout : Plc4XEndpoint.REQUEST_TIMEOUT_MILLIS;
             PlcReadResponse response;
-            if (timeout >= 0) {
-                response = future.get(timeout, TimeUnit.MILLISECONDS);
-            } else {
-                response = future.get();
+            try {
+                response = future.get(wait, TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                future.cancel(true);
+                if (timeout >= 0) {
+                    // nothing received within the timeout of the caller
+                    LOGGER.debug("No response from the PLC within {} millis", timeout);
+                    return null;
+                }
+                exchange.setException(
+                        new TimeoutException("No response to the read of the tags within " + wait + " millis"));
+                return exchange;
+            } catch (InterruptedException e) {
+                future.cancel(true);
+                throw e;
             }
 
             exchange.getIn().setBody(Plc4XEndpoint.tagValues(response));
-        } catch (TimeoutException e) {
-            // nothing received within the timeout
-            LOGGER.debug("No response from the PLC within {} millis", timeout);
-            return null;
         } catch (ExecutionException e) {
             // the read failed: fail the exchange instead of answering an empty result
             exchange.setException(e.getCause() != null ? e.getCause() : e);
