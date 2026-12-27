@@ -19,6 +19,7 @@ Object model. You can not (yet) write from Object model to flatpack
 format.
 
 
+[summary="flatpack:delim or flatpack:fixed with a pzmap.xml config file, or flatpack:someName for delimited without config; tables of options and headers",summary-hash=98c3a321]
 == URI format
 
 ----
@@ -39,6 +40,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="flatpack:fixed:foo.pzmap.xml, flatpack:delim:bar.pzmap.xml and flatpack:foo endpoints; then body, header and trailer records, data format",summary-hash=a6b7759d]
 == Usage
 
 * `flatpack:fixed:foo.pzmap.xml` creates a fixed-width endpoint using
@@ -48,6 +50,7 @@ the `foo.pzmap.xml` file configuration.
 * `flatpack:foo` creates a delimited endpoint called `foo` with no file
 configuration.
 
+[summary="DataSet body converts to Map (splitRows=true, one DataSetRow each) or List (splitRows=false); producer takes File or Path; a failed row stops it",summary-hash=c225afed]
 === Message Body
 
 The component delivers the data in the IN message as a Flatpack
@@ -78,6 +81,7 @@ to a `Map` fails.
 The producer accepts the same bodies as the file consumer sends, and a `java.io.File` or `java.nio.file.Path` too.
 When the route that consumes the rows fails on a row, the exception fails the producer, and the next rows are not sent.
 
+[summary="Header and trailer records need the lowercase record ids header and trailer; pzmap XML example with RECORD and COLUMN",summary-hash=3922604a]
 === Header and Trailer records
 
 The header and trailer notions in Flatpack are supported. However, you
@@ -109,6 +113,7 @@ trailer. You can omit one or both of them if not needed.
     </RECORD>
 ----
 
+[summary="Sending files to flatpack:foo and consuming the rows in a separate route, in Java, XML and YAML",summary-hash=5249f49b]
 === Using as an Endpoint
 
 A common use case is sending a file to this endpoint for further
@@ -165,6 +170,7 @@ YAML::
 You can also convert the payload of each message created to a `Map` for
 easy Bean Integration
 
+[summary="Data format marshals List of Map rows to an OutputStream and unmarshals to a DataSetList; no header or trailer support on marshal",summary-hash=a151a9c4]
 === Flatpack DataFormat
 
 The xref:flatpack-component.adoc[Flatpack] component ships with the Flatpack data
@@ -183,6 +189,7 @@ Splitter.
 *Notice:* The Flatpack library does currently not support header and
 trailers for the marshal operation.
 
+[summary="Data format options: definition, fixed, ignoreFirstRecord, textQualifier, delimiter, parserFactory, allowShortLines, ignoreExtraColumns",summary-hash=935e9f74]
 ==== Options
 
 The data format has the following options:
@@ -212,6 +219,7 @@ the definition defines, instead of leaving it out.
 than the definition defines, instead of leaving it out.
 |=======================================================================
 
+[summary="FlatpackDataFormat in Java: setDefinition to unmarshal files to a DataSetList, and setFixed, setIgnoreFirstRecord to marshal to a String",summary-hash=22799f53]
 === Using the data format
 
 To use the data format, instantiate an instance and invoke the
@@ -249,6 +257,7 @@ in Java code from e.g., a processor. We marshal the data according to the
 Flatpack format and convert the result as a `String` object and store it
 on a JMS queue.
 
+[summary="flatpack:application-json transformer turns a DataSetRow into a JSON object or a whole DataSet into an array; sets Content-Type; YAML example",summary-hash=e9908103]
 === JSON data type transformer
 
 The `flatpack:application-json` data type transformer converts Flatpack `DataSet` payloads to JSON strings
@@ -278,6 +287,7 @@ YAML::
 ----
 ====
 
+[summary="Maven dependency camel-flatpack for pom.xml",summary-hash=f74fce64]
 === Dependencies
 
 To use Flatpack in your camel routes, you need to add a dependency on

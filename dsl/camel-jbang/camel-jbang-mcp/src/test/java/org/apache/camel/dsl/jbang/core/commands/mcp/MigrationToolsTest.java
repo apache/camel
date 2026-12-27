@@ -16,11 +16,24 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.jar.JarOutputStream;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
 
 import io.quarkiverse.mcp.server.ToolCallException;
+import org.apache.camel.main.download.DownloadException;
+import org.apache.camel.main.download.MavenDependencyDownloader;
+import org.apache.camel.tooling.maven.MavenArtifact;
+import org.apache.camel.tooling.maven.MavenGav;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -29,8 +42,22 @@ class MigrationToolsTest {
 
     private final MigrationTools tools;
 
+    @TempDir
+    Path dir;
+
+    // the Maven repositories of the test: the releases of each artifact of the recipes, and their jars
+    private final Map<String, List<String>> releases = new HashMap<>();
+    private final Map<String, Path> jars = new HashMap<>();
+    private DownloadException releasesFailure;
+    private int releaseLookups;
+
     MigrationToolsTest() {
-        tools = new MigrationTools();
+        tools = new MigrationTools() {
+            @Override
+            MavenDependencyDownloader createDownloader() {
+                return downloader();
+            }
+        };
         tools.migrationData = new MigrationData();
         tools.catalogService = new CatalogService();
     }
@@ -212,5 +239,141 @@ class MigrationToolsTest {
         assertThatThrownBy(() -> tools.camel_migration_guide_search("cxf", 3, "latest", null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("currentVersion");
+    }
+
+    // ---- LTS recipes ----
+
+    @Test
+    void anLtsPatchReleaseUsesTheLtsRecipeOfTheRecipesThatMigrateToIt() throws IOException {
+        releases.put("camel-upgrade-recipes", List.of("4.22.0", "4.23.0", "4.24.0"));
+        recipes("camel-upgrade-recipes", "4.24.0", "4.18.6", "org.apache.camel.upgrade.Camel418LTSMigrationRecipe");
+        recipes("camel-upgrade-recipes", "4.23.0", "4.18.5", "org.apache.camel.upgrade.Camel418LTSMigrationRecipe");
+
+        MigrationTools.MigrationRecipesResult result
+                = tools.camel_migration_recipes("main", "4.18.0", "4.18.6", "17", null, null);
+        assertThat(result.mavenCommands()).singleElement().asString()
+                .contains("rewrite-maven-plugin:dryRun ")
+                .contains("-Drewrite.recipeArtifactCoordinates=org.apache.camel.upgrade:camel-upgrade-recipes:4.24.0 ")
+                .endsWith("-Drewrite.activeRecipes=org.apache.camel.upgrade.Camel418LTSMigrationRecipe");
+        assertThat(result.notes()).anyMatch(n -> n.contains("exactly Camel 4.18.6") && n.contains("camel update run"))
+                .noneMatch(n -> n.contains("set the Camel version afterwards"));
+
+        // an older patch release: the newest recipes release that migrates to exactly it
+        assertThat(tools.camel_migration_recipes("main", "4.18.0", "4.18.5", "17", null, null).mavenCommands())
+                .singleElement().asString()
+                .contains("org.apache.camel.upgrade:camel-upgrade-recipes:4.23.0 ")
+                .endsWith("-Drewrite.activeRecipes=org.apache.camel.upgrade.Camel418LTSMigrationRecipe");
+    }
+
+    @Test
+    void anLtsPatchReleaseUsesTheSpringBootLtsRecipe() throws IOException {
+        releases.put("camel-spring-boot-upgrade-recipes", List.of("4.24.0"));
+        // the versions.properties is in the Camel recipes, the recipe in the Spring Boot ones
+        recipes("camel-upgrade-recipes", "4.24.0", "4.18.6", "org.apache.camel.upgrade.Camel418LTSMigrationRecipe");
+        recipes("camel-spring-boot-upgrade-recipes", "4.24.0", null,
+                "org.apache.camel.upgrade.CamelSpringBoot418LTSMigrationRecipe");
+
+        MigrationTools.MigrationRecipesResult result
+                = tools.camel_migration_recipes("spring-boot", "4.18.0", "4.18.6", "17", false, null);
+        assertThat(result.mavenCommands()).singleElement().asString()
+                .contains("rewrite-maven-plugin:run ")
+                .contains("org.apache.camel.upgrade:camel-spring-boot-upgrade-recipes:4.24.0 ")
+                .endsWith("-Drewrite.activeRecipes=org.apache.camel.upgrade.CamelSpringBoot418LTSMigrationRecipe");
+        assertThat(result.notes()).anyMatch(n -> n.contains("exactly Camel 4.18.6"));
+    }
+
+    @Test
+    void otherTargetsUseTheRecipesOfTheMinorVersion() throws IOException {
+        releases.put("camel-upgrade-recipes", List.of("4.24.0"));
+        recipes("camel-upgrade-recipes", "4.24.0", "4.18.6", "org.apache.camel.upgrade.Camel418LTSMigrationRecipe");
+
+        // not an LTS line, and the .0 of an LTS line, are not looked up
+        for (String target : new String[] { "4.20.1", "4.18.0" }) {
+            MigrationTools.MigrationRecipesResult result
+                    = tools.camel_migration_recipes("main", "4.14.0", target, "17", null, null);
+            assertThat(result.mavenCommands()).singleElement().asString()
+                    .contains("org.apache.camel.upgrade:camel-upgrade-recipes:" + target.substring(0, 5) + "0 ")
+                    .endsWith("-Drewrite.activeRecipes=org.apache.camel.upgrade.CamelMigrationRecipe");
+            assertThat(result.notes()).anyMatch(n -> n.contains("set the Camel version afterwards"));
+        }
+        assertThat(releaseLookups).isZero();
+
+        // a patch release of an LTS line that no LTS recipe migrates to
+        MigrationTools.MigrationRecipesResult result
+                = tools.camel_migration_recipes("main", "4.14.0", "4.18.7", "17", null, null);
+        assertThat(result.mavenCommands()).singleElement().asString()
+                .contains("org.apache.camel.upgrade:camel-upgrade-recipes:4.18.0 ")
+                .endsWith("-Drewrite.activeRecipes=org.apache.camel.upgrade.CamelMigrationRecipe");
+        assertThat(result.notes()).singleElement().asString().contains("set the Camel version afterwards");
+        assertThat(releaseLookups).isOne();
+    }
+
+    @Test
+    void anLtsPatchReleaseThatCannotBeLookedUpGetsTheRecipesOfTheMinorVersion() {
+        releasesFailure = new DownloadException("Cannot resolve versions in https://user:secret@repo.example.com/maven2");
+
+        MigrationTools.MigrationRecipesResult result
+                = tools.camel_migration_recipes("main", "4.14.0", "4.18.6", "17", null, null);
+        assertThat(result.mavenCommands()).singleElement().asString()
+                .contains("org.apache.camel.upgrade:camel-upgrade-recipes:4.18.0 ")
+                .endsWith("-Drewrite.activeRecipes=org.apache.camel.upgrade.CamelMigrationRecipe");
+        assertThat(result.notes()).anyMatch(n -> n.contains("set the Camel version afterwards"))
+                .anyMatch(n -> n.contains("cannot be looked up") && n.contains("camel update list"))
+                .noneMatch(n -> n.contains("secret"));
+    }
+
+    // writes a jar of recipes: the LTS version of 4.18 in its versions.properties (none when null), and a recipe
+    private void recipes(String artifactId, String version, String lts418, String recipe) throws IOException {
+        Path jar = dir.resolve(artifactId + "-" + version + ".jar");
+        try (JarOutputStream out = new JarOutputStream(Files.newOutputStream(jar))) {
+            if (lts418 != null) {
+                out.putNextEntry(new ZipEntry("versions.properties"));
+                out.write(("camel4.18.lts.version=" + lts418 + "\n").getBytes(StandardCharsets.UTF_8));
+                out.closeEntry();
+            }
+            out.putNextEntry(new ZipEntry("META-INF/rewrite/lts.yaml"));
+            out.write(("---\ntype: specs.openrewrite.org/v1beta/recipe\nname: " + recipe + "\n")
+                    .getBytes(StandardCharsets.UTF_8));
+            out.closeEntry();
+        }
+        jars.put(artifactId + ":" + version, jar);
+    }
+
+    // a downloader with the releases and jars of the test, and nothing else
+    private MavenDependencyDownloader downloader() {
+        return new MavenDependencyDownloader() {
+            @Override
+            public MavenArtifact downloadArtifact(String groupId, String artifactId, String version) {
+                Path jar = jars.get(artifactId + ":" + version);
+                return jar != null
+                        ? new MavenArtifact(MavenGav.parseGav(groupId + ":" + artifactId + ":" + version), jar.toFile())
+                        : null;
+            }
+
+            @Override
+            public List<String> resolveAvailableVersions(String groupId, String artifactId, boolean fresh) {
+                releaseLookups++;
+                if (releasesFailure != null) {
+                    throw releasesFailure;
+                }
+                return releases.getOrDefault(artifactId, List.of());
+            }
+
+            @Override
+            protected void doBuild() {
+            }
+
+            @Override
+            protected void doInit() {
+            }
+
+            @Override
+            protected void doStart() {
+            }
+
+            @Override
+            protected void doStop() {
+            }
+        };
     }
 }

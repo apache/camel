@@ -13,7 +13,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading from 4.4.4 to 4.4.5
 
-=== camel-mina
+=== camel-mina - object codec needs objectCodecPattern
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -30,7 +30,7 @@ on Spring Boot.
 
 === Camel Spring Boot
 
-==== Ordering of BOM imports
+==== camel-spring-boot - Camel BOM imported before the Spring Boot BOM
 
 [.upgrade-impact-info]#Good to know#
 
@@ -64,7 +64,7 @@ In Camel 4.4 onwards we changed the order to let Camel be first as shown below:
 In previous versions, then we would have `spring-boot-dependencies` before `camel-spring-boot-bom`. However, to better
 align and ensure Camel starters are using supported dependencies, then it's recommended to let Camel be first.
 
-==== Auto Configuration
+==== camel-spring-boot - route controller options moved to camel.routecontroller
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -73,14 +73,14 @@ All keys started with `camel.springboot.routesController` should be renamed to `
 `camel.springboot.routeControllerBackOffDelay` should be renamed to `camel.routecontroller.backOffDelay`.
 And the option `camel.springboot.routeControllerSuperviseEnabled` has been renamed to `camel.routecontroller.enabled`.
 
-==== Routes Collector
+==== camel-spring-boot - only singleton RouteBuilder beans are added by default
 
 [.upgrade-impact-breaking]#Breaking#
 
 Camel Spring Boot will not honor the `camel.springboot.includeNonSingletons` option (default false). This means
 that only singleton `RouteBuilder` beans is added by default. Previously then prototype scoped beans would be added as well.
 
-=== camel-core
+=== camel-core - API changes, and language options removed from the Java DSL
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -198,7 +198,7 @@ Check the component documentation for details about how to use each mode.
 When using custom MDC keys (need to configure `MDCLoggingKeysPattern`) then these custom keys are cleared at the end of routing.
 Also, custom keys is allowed to be changed during routing, using the `MDC.set(myKey, ...)` Java API.
 
-=== camel-main
+=== camel-main - route controller options moved to camel.routecontroller
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -207,7 +207,7 @@ All keys started with `camel.main.routesController` should be renamed to `camel.
 `camel.main.routeControllerBackOffDelay` should be renamed to `camel.routecontroller.backOffDelay`.
 And the option `camel.main.routeControllerSuperviseEnabled` has been renamed to `camel.routecontroller.enabled`.
 
-=== camel-azure-cosmosdb
+=== camel-azure-cosmosdb - useDefaultIdentity replaced by credentialType
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -215,7 +215,7 @@ The `useDefaultIdentity` parameter has been removed in favor of the credentialTy
 Now user should select between `SHARED_ACCOUNT_KEY` and `AZURE_IDENTITY`.
 This is part of the effort explained in CAMEL-18590.
 
-=== camel-azure-eventhubs
+=== camel-azure-eventhubs - new credentialType option
 
 [.upgrade-impact-info]#Good to know#
 
@@ -225,7 +225,7 @@ With the `TOKEN_CREDENTIAL` mode the user could pass a `TokenCredential` instanc
 With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain.
 This is part of the effort explained in CAMEL-18590.
 
-=== camel-azure-files
+=== camel-azure-files - new credentialType option
 
 [.upgrade-impact-info]#Good to know#
 
@@ -235,7 +235,7 @@ With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Cr
 With the `AZURE_SAS` mode the user could explicitly set the token parameter.
 This is part of the effort explained in CAMEL-18590.
 
-=== camel-azure-servicebus
+=== camel-azure-servicebus - new credentialType option
 
 [.upgrade-impact-info]#Good to know#
 
@@ -245,7 +245,7 @@ With the `TOKEN_CREDENTIAL` mode the user could pass a `TokenCredential` instanc
 With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain.
 This is part of the effort explained in CAMEL-18590.
 
-=== camel-azure-storage-datalake
+=== camel-azure-storage-datalake - useDefaultIdentity replaced by credentialType
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -257,7 +257,7 @@ With the `CLIENT_SECRET` mode the user could explicitly set `clientId`, `clientS
 With the `SERVICE_CLIENT_INSTANCE` the user could explicitly set a `serviceClient` parameter by passing a `DataLakeServiceClient` instance.
 This is part of the effort explained in CAMEL-18590.
 
-=== camel-azure-storage-queue
+=== camel-azure-storage-queue - useDefaultIdentity replaced by credentialType
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -267,7 +267,7 @@ With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Cr
 With the `SHARED_ACCOUNT_KEY` mode the user could explicitly set the `accessKey` parameter.
 This is part of the effort explained in CAMEL-18590.
 
-=== camel-cassandraql
+=== camel-cassandraql - NamedCassandraAggregationRepository has a deserializationFilter
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -276,21 +276,21 @@ The default value for it is allowing all java packages and subpackages and all `
 If you plan to use particular classes, and you want to expand the filter, you should change the value according to your needs.
 More details in CAMEL-20306.
 
-=== camel-coap
+=== camel-coap - Californium 3, CamelCoapUri header removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 Upgraded from `org.eclipse.californium` v2 to v3 which was a painful upgrade. Removed the `"CamelCoapUri` header that would
 allow a producer to create the dynamic client to send to another URL. Use Camel's existing `toD` EIP for that instead.
 
-=== camel-consul
+=== camel-consul - migrated to org.kiwiproject:consul-client
 
 [.upgrade-impact-info]#Good to know#
 
 This component has migrated from `com.orbitz.consul:consul-client` to `org.kiwiproject:consul-client` as the former is no longer maintained,
 and kiwiproject took over.
 
-=== camel-dynamic-router
+=== camel-dynamic-router - control messages use the dynamic-router-control component
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -310,44 +310,44 @@ The control channel will now report subscription details for a routing channel i
 Please see the `dynamic-router-eip` module in the `camel-spring-boot-examples` repository for
 useful examples of how you might need to change your code to be compatible with the changes in this version.
 
-=== camel-facebook
+=== camel-facebook - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 The component was removed without deprecation. The library supporting this component has been unmaintained for a long time. We found no indications that the library itself nor the component are working with modern Facebook, along with the absence of community interest, which lead us to decide to remove this component without deprecation.
 
-=== camel-hdfs
+=== camel-hdfs - removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 The component has been removed after deprecation in 4.3.0
 
-=== camel-jms
+=== camel-jms - JMSCorrelationIDAsBytes header is a byte[]
 
 [.upgrade-impact-breaking]#Breaking#
 
 The header with key `JMSCorrelationIDAsBytes` has changed value from `String` to `byte[]`.
 
-=== camel-json-validator
+=== camel-json-validator - DefaultJsonSchemaLoader removed
 
 [.upgrade-impact-breaking]#Breaking#
 
 Removed deprecated `org.apache.camel.component.jsonvalidator.DefaultJsonSchemaLoader`,
 use `org.apache.camel.component.jsonvalidator.DefaultJsonUriSchemaLoader` instead.
 
-=== camel-jsonata
+=== camel-jsonata - new JSONata library
 
 [.upgrade-impact-behavior]#Behavior change#
 
 Replaced the previous JSONata library with a new one that offers complete compatibility with the JSONata reference implementation's features.
 
-=== camel-kafka
+=== camel-kafka - supports batch processing
 
 [.upgrade-impact-info]#Good to know#
 
 The component now has support for batch processing.
 
-=== camel-kamelet
+=== camel-kamelet - error handling is off in Kamelet route templates
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -355,13 +355,13 @@ All Kamelets are now turned off error handling in the route templates. This is d
 the same as calling a regular Camel component endpoint. Backwards mode can be enabled by setting `noErrorHandler=false`
 on the `KameletComponent` or as URI parameter `to("kamelet:http-sink?noErrorHandler=false&uri=xxxxx")`.
 
-=== camel-openapi-java and camel-rest-openapi
+=== camel-openapi-java, camel-rest-openapi - Swagger 2.0 support deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
 Deprecated support for the old Swagger 2.0 spec. Only OpenAPI v3 specs is supported from Camel 4.5 onwards.
 
-=== camel-platform-http-vertx
+=== camel-platform-http-vertx - Vert.x session handling
 
 [.upgrade-impact-info]#Good to know#
 
@@ -373,13 +373,13 @@ Other properties include `sessionCookieName`, `sessionCookiePath`, `sessionTimeo
 The session `storeType` defaults to the Vert.x `LocalSessionStore` and `cookieSameSite` to `Strict`. The remainder
 of the properties are configured with Vert.x defaults if not set.
 
-=== camel-splunk-hec
+=== camel-splunk-hec - token moved from the URI path to a query parameter
 
 [.upgrade-impact-breaking]#Breaking#
 
 Removed `token` from the URI's path in favor of setting it through a `token` query parameter. While the `token` was in the URI path, it could potentially be leaked within the logs.
 
-=== camel-sql
+=== camel-sql - JdbcAggregationRepository has a deserializationFilter
 
 [.upgrade-impact-breaking]#Breaking#
 

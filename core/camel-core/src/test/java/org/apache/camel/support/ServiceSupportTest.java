@@ -103,6 +103,32 @@ public class ServiceSupportTest extends TestSupport {
     }
 
     @Test
+    public void testShutdownIsShuttingDownWhileItRuns() {
+        ShutdownService service = new ShutdownService();
+        service.start();
+
+        service.shutdown();
+
+        // while doShutdown runs the service is shutting down, not yet shut down
+        assertFalse(service.shutdownWhileShuttingDown);
+        assertTrue(service.isShutdown());
+        // shutdown called again from within doShutdown is ignored as the service is already shutting down
+        assertEquals(1, service.shutdownCalls);
+    }
+
+    private static class ShutdownService extends ServiceSupport {
+        private boolean shutdownWhileShuttingDown;
+        private int shutdownCalls;
+
+        @Override
+        protected void doShutdown() {
+            shutdownCalls++;
+            shutdownWhileShuttingDown = isShutdown();
+            shutdown();
+        }
+    }
+
+    @Test
     public void testExceptionOnStart() {
         ServiceSupportTestExOnStart service = new ServiceSupportTestExOnStart();
         // forced not being stopped at start

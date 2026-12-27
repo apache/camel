@@ -107,13 +107,13 @@ Should be changed to:
 Removed the `tidyMarkup` DataFormat in the DSL as the implementation has been removed in earlier version,
 but we forgot to remove it from the DSL model.
 
-=== camel-mdc
+=== camel-mdc - new component for MDC logging
 
 [.upgrade-impact-info]#Good to know#
 
 We have introduced a new component, `camel-mdc`, whose goal is to simplify the usage of logging MDC (Mapped Diagnostic Context) by allowing the user to configure the Exchange headers and properties to use to trace in MDC logging format.
 
-=== camel-netty / camel-netty-http
+=== camel-netty, camel-netty-http - keyStoreFile and trustStoreFile removed
 
 [.upgrade-impact-breaking]#Breaking#
 

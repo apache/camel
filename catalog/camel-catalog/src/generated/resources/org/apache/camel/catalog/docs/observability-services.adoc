@@ -11,6 +11,7 @@
 
 The Camel Observability Services provide services for observing the state of Camel. Examples are health and metrics services. Each service configuration is opinionated and abstracts away from implementations, such as OpenTelemetry, Prometheus, or Micrometer. Although the services are primarily intended for the cloud, they can be used in any environment.
 
+[summary="The four kinds of observability (health, metrics, tracing, logging) that the service unifies behind standard endpoints",summary-hash=dc2a2830]
 == What is observability?
 
 Modern systems (especially distributed ones like Camel) are complex. When something breaks or slows down, you need visibility into what's happening inside without manually digging into every part. Observability gives you that visibility.
@@ -24,10 +25,13 @@ There are 4 different types of observability:
 
 Camel Observability services unifies all the different types of observability, and provides standardized endpoints for each.
 
+[summary="Installing the dependency on Camel Main, JBang or Spring Boot, and the /observe endpoints it exposes",summary-hash=e3b0c442]
 == Usage
 
+[summary="Dependency setup for Camel Main and Camel JBang (camel-observability-services) and for Spring Boot (the starter)",summary-hash=e3b0c442]
 === Installation
 
+[summary="camel-observability-services brings camel-health, camel-management, camel-micrometer-prometheus, camel-opentelemetry2; no GenAI spans; /observe paths",summary-hash=1d22d235]
 ==== Camel Main / Camel JBang
 
 Add the `camel-observability-services` dependency:
@@ -57,6 +61,7 @@ There's no need to add any further configuration.
 Each component will be configured using each own default setting,
 except the endpoint which will be exposed in `/observe/<service>` by default.
 
+[summary="camel-observability-services-starter: Actuator health, micrometer-registry-prometheus, opentelemetry2-starter; Actuator remapped to the /observe paths",summary-hash=eda2d69d]
 ==== Spring Boot
 
 Add the `camel-observability-services-starter` dependency:
@@ -77,6 +82,7 @@ The starter provides the same observability features but adapted to the Spring B
 
 In Spring Boot, the metrics scrape endpoint is provided by Spring Boot Actuator and the Prometheus registry, not by `camel-micrometer-prometheus` which is designed for Camel Main's embedded management server. The starter's default configuration remaps the Actuator endpoints to the same `/observe/` paths, so the exposed endpoints remain the same.
 
+[summary="/observe/health, /observe/health/live, /observe/health/ready and /observe/metrics on the management port 9876 (since 4.12, before on 8080)",summary-hash=b589ecbc]
 === Endpoints
 
 The presence of this dependency will expose the following endpoints:
@@ -95,12 +101,14 @@ The endpoints are exposed in the management port (default `9876`) in order to av
 
 NOTE: the management port is available since version 4.12.0. In previous version the endpoints were exposed in the regular business port (default `8080`).
 
+[summary="Customize the bundled components in application.properties; Spring Boot overrides work since 4.22, before only via env vars or system properties",summary-hash=b00af6da]
 == Configuration
 
 If you need to customize each of the different components provided within this service, then, you can specify in the `application.properties` each of the configuration as it would be done normally when you provide the individual component.
 
 NOTE: The customization of the configuration is available for the Spring Boot runtime since version 4.22.0: the starter contributes its defaults as the lowest precedence property source, so any user-provided configuration overrides them following the standard Spring Boot precedence rules. In earlier versions the starter packaged its defaults in `classpath:/config/application.properties`, which took precedence over the application's own `application.properties` due to a https://github.com/spring-projects/spring-boot/issues/24688[known limitation], so the defaults could only be overridden via higher precedence sources such as environment variables or system properties.
 
+[summary="Logs exchange, application and JVM memory metrics on shutdown (since 4.19); camel.metrics.logMetricsOnShutdown and logMetricsOnShutdownFilters",summary-hash=16345c60]
 == Default logging metrics on shutdown
 
 NOTE: feature available since version 4.19.0
@@ -109,10 +117,12 @@ The presence of this component will make sure that when the application is shutt
 
 You can even change `camel.metrics.logMetricsOnShutdown` and `camel.metrics.logMetricsOnShutdownFilters` in order to qualify better this behavior, which defaults to `true` and exchanges, application and jvm memory metrics by default.
 
+[summary="The component provides the instrumentation to enable collecting OpenTelemetry metrics",summary-hash=c4f973ab]
 === OpenTelemetry configuration
 
 The presence of this component will provide the required instrumentation to easily enable the collection of OpenTelemetry metrics.
 
+[summary="Run a local otel/opentelemetry-collector-contrib Docker container on port 4318, the default the agent expects, to check traces",summary-hash=fa253716]
 === Testing OpenTelemetry collector
 
 If you need a quick way to verify the configuration of OpenTelemetry traces, you can start a local collector by running a Docker service:
@@ -123,6 +133,7 @@ docker run -p 4318:4318 otel/opentelemetry-collector-contrib:0.113.0
 
 This service will expose the port `4318` to `localhost` which is the default setting expected by the agent. You can change this configuration accordingly.
 
+[summary="Start the application with the OpenTelemetry Java agent to push metrics to a collector; link to the opentelemetry2 Java agent docs",summary-hash=fdb52086]
 ==== OpenTelemetry Agent configuration
 
 To collect the metrics exposed by the application, and, depending on the runtime of choice,
@@ -131,6 +142,7 @@ The Java agent goal is to push those metrics to the OpenTelemetry compatible col
 Follow the instructions
 provided in xref:others:opentelemetry2.adoc#OpenTelemetry-JavaAgent[OpenTelemetry Java Agent configuration].
 
+[summary="camel-management exposes Camel status over JMX, enabled automatically; disable with -Dorg.apache.camel.jmx.disabled=true",summary-hash=8c1344d1]
 === JMX configuration
 
 The presence of this component implies the presence of `camel-management` component. This is in charge to include information about Camel application status in JMX format.
@@ -138,6 +150,7 @@ The presence of this component implies the presence of `camel-management` compon
 NOTE: The presence of this component automatically enables the collection of the JMX metrics. This should be negligible from performance point of view.
 However, you may want to disable that running the application with `-Dorg.apache.camel.jmx.disabled=true` JVM option.
 
+[summary="Check JMX locally with jconsole; remote JMX needs security and suits Kubernetes poorly, prefer a JSR 160 Java agent",summary-hash=42530c4f]
 ==== Testing JMX
 
 An easy way to test the JMX configuration is to run a JMX client such as `jconsole`.
@@ -150,6 +163,7 @@ Also mind that it may not be suitable for cloud development, i.e.,
 Kubernetes, due to possible limitations within the binary protocols used by the JMX technology.
 In this case, it is recommended the usage of a JSR 160 compatible Java agent.
 
+[summary="Expose JMX over HTTP(S) with a JSR 160 compatible Java agent; link to the JMX Java agent docs in the manual",summary-hash=1b9dbde1]
 ==== JMX Agent configuration
 
 When dealing with JMX, you may want

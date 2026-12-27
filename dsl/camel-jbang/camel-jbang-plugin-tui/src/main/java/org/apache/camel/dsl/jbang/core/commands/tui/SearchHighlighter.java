@@ -35,6 +35,10 @@ import static org.apache.camel.dsl.jbang.core.commands.tui.TuiHelper.hintLast;
 
 /**
  * Shared find/highlight search logic used by LogTab and SourceViewer.
+ * <p>
+ * In view mode {@code /} opens the find input and {@code h} the highlight input, and {@code n}/{@code N} step through
+ * the matches of the find term. While editing, the find term set in view mode stays active and Ctrl+N/Ctrl+Shift+N step
+ * through its matches.
  */
 class SearchHighlighter {
 
@@ -322,14 +326,9 @@ class SearchHighlighter {
         searchInputState = new TextInputState("");
     }
 
-    void openFindInput() {
-        findInputActive = true;
-        highlightInputActive = false;
-        searchInputState = new TextInputState(findTerm != null ? findTerm : "");
-    }
-
     /**
-     * Find navigation while editing plain text (Ctrl+F opens find, Ctrl+N/Ctrl+Shift+N step matches).
+     * Find navigation while editing plain text: Ctrl+N/Ctrl+Shift+N step through the matches of the find term set with
+     * {@code /} in view mode. Ctrl+F is not find: it is the global file browser.
      * <p>
      * Unlike view mode, plain {@code n}/{@code N} are not consumed so users can type freely while a find term is
      * active.

@@ -35,58 +35,73 @@ import org.apache.camel.spi.Metadata;
 public class CamelJMXAgentDefinition extends IdentifiedType {
 
     @XmlAttribute
-    @Metadata(defaultValue = "false", javaType = "java.lang.Boolean")
+    @Metadata(description = "Disable JMX", defaultValue = "false", javaType = "java.lang.Boolean")
     private String disabled;
     @XmlAttribute
-    @Metadata(defaultValue = "false", javaType = "java.lang.Boolean")
+    @Metadata(description = "Only register processor if a custom id was defined for it.", defaultValue = "false",
+              javaType = "java.lang.Boolean")
     private String onlyRegisterProcessorWithCustomId;
     @XmlAttribute
-    @Metadata(defaultValue = "org.apache.camel")
+    @Metadata(description = "MBean server default domain name", defaultValue = "org.apache.camel")
     private String mbeanServerDefaultDomain;
     @XmlAttribute
-    @Metadata(defaultValue = "org.apache.camel")
+    @Metadata(description = "MBean object domain name", defaultValue = "org.apache.camel")
     private String mbeanObjectDomainName;
     @XmlAttribute
-    @Metadata(defaultValue = "true", javaType = "java.lang.Boolean")
+    @Metadata(description = "A flag that indicates whether the platform mbean server should be used", defaultValue = "true",
+              javaType = "java.lang.Boolean")
     private String usePlatformMBeanServer;
     @XmlAttribute
-    @Metadata(defaultValue = "false", javaType = "java.lang.Boolean")
+    @Metadata(description = "A flag that indicates whether to register mbeans always", defaultValue = "false",
+              javaType = "java.lang.Boolean")
     private String registerAlways;
     @XmlAttribute
-    @Metadata(defaultValue = "true", javaType = "java.lang.Boolean")
+    @Metadata(description = "A flag that indicates whether to register mbeans when starting new routes", defaultValue = "true",
+              javaType = "java.lang.Boolean")
     private String registerNewRoutes;
     @XmlAttribute
-    @Metadata(defaultValue = "Default", enums = "ContextOnly,RoutesOnly,Default")
+    @Metadata(description = "Level of granularity for performance statistics enabled: Extended, Default, RoutesOnly or Off",
+              defaultValue = "Default",
+              enums = "Extended,Default,RoutesOnly,Off")
     private String statisticsLevel;
     @XmlAttribute
-    @Metadata(defaultValue = "Default", enums = "ContextOnly,RoutesOnly,Default")
+    @Metadata(description = "Sets the mbeans registration level: ContextOnly, RoutesOnly or Default", defaultValue = "Default",
+              enums = "ContextOnly,RoutesOnly,Default")
     private String mbeansLevel;
     @XmlAttribute
-    @Metadata(defaultValue = "false", javaType = "java.lang.Boolean")
+    @Metadata(description = "A flag that indicates whether Load statistics is enabled", defaultValue = "false",
+              javaType = "java.lang.Boolean")
     private String loadStatisticsEnabled;
     @XmlAttribute
-    @Metadata(defaultValue = "true", javaType = "java.lang.Boolean")
+    @Metadata(description = "A flag that indicates whether endpoint runtime statistics is enabled (the usage of each "
+                            + "incoming and outgoing endpoint). This is always enabled when the statistics level is "
+                            + "Extended.",
+              defaultValue = "false", javaType = "java.lang.Boolean")
     private String endpointRuntimeStatisticsEnabled;
     @XmlAttribute
-    @Metadata(defaultValue = "false", javaType = "java.lang.Boolean")
+    @Metadata(description = "A flag that indicates whether to include hostname in JMX MBean names.", defaultValue = "false",
+              javaType = "java.lang.Boolean")
     private String includeHostName;
     @XmlAttribute
-    @Metadata(defaultValue = "false", javaType = "java.lang.Boolean")
+    @Metadata(description = "A flag that indicates whether to use hostname or IP Address in the service url.",
+              defaultValue = "false", javaType = "java.lang.Boolean",
+              deprecationNote = "Not used: Camel does not create a JMX connector of its own, so this option has no effect.")
+    @Deprecated(since = "4.25")
     private String useHostIPAddress;
     @XmlAttribute
-    @Metadata(defaultValue = "true", javaType = "java.lang.Boolean")
+    @Metadata(description = "A flag that indicates whether to remove detected sensitive information (such as passwords) "
+                            + "from MBean names and attributes.",
+              defaultValue = "true", javaType = "java.lang.Boolean")
     private String mask;
     @XmlAttribute
-    @Metadata(defaultValue = "false", javaType = "java.lang.Boolean")
+    @Metadata(description = "Sets whether updating routes via JMX is allowed (is default disabled).", defaultValue = "false",
+              javaType = "java.lang.Boolean")
     private String updateRouteEnabled;
 
     public String getDisabled() {
         return disabled;
     }
 
-    /**
-     * Disable JMI (default false)
-     */
     public void setDisabled(String disabled) {
         this.disabled = disabled;
     }
@@ -95,9 +110,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return onlyRegisterProcessorWithCustomId;
     }
 
-    /**
-     * Only register processor if a custom id was defined for it.
-     */
     public void setOnlyRegisterProcessorWithCustomId(String onlyRegisterProcessorWithCustomId) {
         this.onlyRegisterProcessorWithCustomId = onlyRegisterProcessorWithCustomId;
     }
@@ -106,9 +118,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return mbeanServerDefaultDomain;
     }
 
-    /**
-     * MBean server default domain name (default org.apache.camel)
-     */
     public void setMbeanServerDefaultDomain(String mbeanServerDefaultDomain) {
         this.mbeanServerDefaultDomain = mbeanServerDefaultDomain;
     }
@@ -117,9 +126,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return mbeanObjectDomainName;
     }
 
-    /**
-     * MBean object domain name (default org.apache.camel)
-     */
     public void setMbeanObjectDomainName(String mbeanObjectDomainName) {
         this.mbeanObjectDomainName = mbeanObjectDomainName;
     }
@@ -128,9 +134,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return usePlatformMBeanServer;
     }
 
-    /**
-     * A flag that indicates whether the platform mbean server should be used
-     */
     public void setUsePlatformMBeanServer(String usePlatformMBeanServer) {
         this.usePlatformMBeanServer = usePlatformMBeanServer;
     }
@@ -139,9 +142,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return statisticsLevel;
     }
 
-    /**
-     * Level of granularity for performance statistics enabled
-     */
     public void setStatisticsLevel(String statisticsLevel) {
         this.statisticsLevel = statisticsLevel;
     }
@@ -150,11 +150,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return mbeansLevel;
     }
 
-    /**
-     * Sets the mbeans registration level.
-     *
-     * The default value is Default.
-     */
     public void setMbeansLevel(String mbeansLevel) {
         this.mbeansLevel = mbeansLevel;
     }
@@ -163,9 +158,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return registerAlways;
     }
 
-    /**
-     * A flag that indicates whether to register mbeans always
-     */
     public void setRegisterAlways(String registerAlways) {
         this.registerAlways = registerAlways;
     }
@@ -174,9 +166,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return registerNewRoutes;
     }
 
-    /**
-     * A flag that indicates whether to register mbeans when starting new routes
-     */
     public void setRegisterNewRoutes(String registerNewRoutes) {
         this.registerNewRoutes = registerNewRoutes;
     }
@@ -185,9 +174,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return loadStatisticsEnabled;
     }
 
-    /**
-     * A flag that indicates whether Load statistics is enabled
-     */
     public void setLoadStatisticsEnabled(String loadStatisticsEnabled) {
         this.loadStatisticsEnabled = loadStatisticsEnabled;
     }
@@ -196,9 +182,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return endpointRuntimeStatisticsEnabled;
     }
 
-    /**
-     * A flag that indicates whether endpoint runtime statistics is enabled
-     */
     public void setEndpointRuntimeStatisticsEnabled(String endpointRuntimeStatisticsEnabled) {
         this.endpointRuntimeStatisticsEnabled = endpointRuntimeStatisticsEnabled;
     }
@@ -207,9 +190,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return includeHostName;
     }
 
-    /**
-     * A flag that indicates whether to include hostname in JMX MBean names.
-     */
     public void setIncludeHostName(String includeHostName) {
         this.includeHostName = includeHostName;
     }
@@ -218,21 +198,21 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return mask;
     }
 
-    /**
-     * A flag that indicates whether to remove detected sensitive information (such as passwords) from MBean names and
-     * attributes.
-     */
     public void setMask(String mask) {
         this.mask = mask;
     }
 
+    @Deprecated(since = "4.25")
     public String getUseHostIPAddress() {
         return useHostIPAddress;
     }
 
     /**
      * A flag that indicates whether to use hostname or IP Address in the service url.
+     *
+     * @deprecated not used: Camel does not create a JMX connector of its own, so this option has no effect.
      */
+    @Deprecated(since = "4.25")
     public void setUseHostIPAddress(String useHostIPAddress) {
         this.useHostIPAddress = useHostIPAddress;
     }
@@ -241,9 +221,6 @@ public class CamelJMXAgentDefinition extends IdentifiedType {
         return updateRouteEnabled;
     }
 
-    /**
-     * Sets whether updating routes via JMX is allowed (is default disabled).
-     */
     public void setUpdateRouteEnabled(String updateRouteEnabled) {
         this.updateRouteEnabled = updateRouteEnabled;
     }

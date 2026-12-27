@@ -24,6 +24,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The 12 producer operations: add, put, poll, peek, offer, removevalue, remainingCapacity, removeAll, removeIf, drainTo, take, retainAll",summary-hash=1f66d9e3]
 == Queue producer – to(“hazelcast-queue:foo”)
 
 The queue producer provides 12 operations:
@@ -41,6 +42,7 @@ The queue producer provides 12 operations:
 * take
 * retainAll
 
+[summary="add with the CamelHazelcastOperationType header set to add, in Java, XML and YAML",summary-hash=cfac97de]
 === Example for *add*:
 
 [tabs]
@@ -83,6 +85,7 @@ YAML::
 ----
 ====
 
+[summary="put with the CamelHazelcastOperationType header set to put, in Java, XML and YAML",summary-hash=058e1da1]
 === Example for *put*:
 
 [tabs]
@@ -125,6 +128,7 @@ YAML::
 ----
 ====
 
+[summary="poll with the CamelHazelcastOperationType header set to poll, in Java, XML and YAML",summary-hash=9ce583dd]
 === Example for *poll*:
 
 [tabs]
@@ -167,6 +171,7 @@ YAML::
 ----
 ====
 
+[summary="peek with the CamelHazelcastOperationType header set to peek, in Java, XML and YAML",summary-hash=44aa828a]
 === Example for *peek*:
 
 [tabs]
@@ -209,6 +214,7 @@ YAML::
 ----
 ====
 
+[summary="offer with the CamelHazelcastOperationType header set to offer, in Java, XML and YAML",summary-hash=1e3cffbb]
 === Example for *offer*:
 
 [tabs]
@@ -251,6 +257,7 @@ YAML::
 ----
 ====
 
+[summary="removeValue with the CamelHazelcastOperationType header set to removeValue, in Java, XML and YAML",summary-hash=1e6ab39f]
 === Example for *removevalue*:
 
 [tabs]
@@ -293,6 +300,7 @@ YAML::
 ----
 ====
 
+[summary="remainingCapacity with the CamelHazelcastOperationType header set to remainingCapacity, in Java, XML and YAML",summary-hash=fc04f015]
 === Example for *remaining capacity*:
 
 [tabs]
@@ -335,6 +343,7 @@ YAML::
 ----
 ====
 
+[summary="removeAll with the CamelHazelcastOperationType header set to removeAll, in Java, XML and YAML",summary-hash=26c492f2]
 === Example for *remove all*:
 
 [tabs]
@@ -377,6 +386,7 @@ YAML::
 ----
 ====
 
+[summary="removeIf in Java, XML and YAML; the body is a java.util.function.Predicate, result true when removed; not atomic",summary-hash=be584dfe]
 === Example for *remove if*:
 
 [tabs]
@@ -423,6 +433,7 @@ The message body is the `java.util.function.Predicate` that selects the items to
 is `true` when an item was removed. A Hazelcast queue cannot remove through its iterator, so the producer tests the
 items the queue holds and then removes the matching ones in one call: the operation is not atomic.
 
+[summary="drainTo in Java, XML and YAML; the CamelHazelcastDrainToCollection header is required, the body is the number of items moved",summary-hash=caaa94fb]
 === Example for *drain to*:
 
 [tabs]
@@ -468,6 +479,7 @@ YAML::
 The *CamelHazelcastDrainToCollection* header must hold the `Collection` the items are moved into: without it the
 producer fails. After the call the body is the number of items moved.
 
+[summary="take with the CamelHazelcastOperationType header set to take, in Java, XML and YAML",summary-hash=5d551ec4]
 === Example for *take*:
 
 [tabs]
@@ -510,6 +522,7 @@ YAML::
 ----
 ====
 
+[summary="retainAll with the CamelHazelcastOperationType header set to retainAll, in Java, XML and YAML",summary-hash=f344948c]
 === Example for *retain all*:
 
 [tabs]
@@ -552,6 +565,7 @@ YAML::
 ----
 ====
 
+[summary="queueConsumerMode=Poll returns the head of the queue or null; Listen mode with CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=a34d7f97]
 == Queue consumer – from(“hazelcast-queue:foo”)
 
 The queue consumer provides two different modes:

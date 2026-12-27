@@ -96,7 +96,7 @@ public class CamelSendAction extends ActionBaseCommand {
     String[] property;
 
     @Option(name = "endpoint", aliases = { "uri" },
-            description = "Endpoint where to send the message (can be uri, pattern, or refer to a route id)")
+            description = "Endpoint where to send the message (can be uri, pattern, or refer to a route id). A route of the Rest DSL is called with an HTTP request to the HTTP server of the integration")
     String endpoint;
 
     @Option(name = "poll", hasValue = false,

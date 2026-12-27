@@ -16,7 +16,11 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -686,13 +690,13 @@ class TuiToolRegistry {
 
         boolean save = Boolean.TRUE.equals(args.get("save"));
         if (save) {
-            String timestamp = java.time.LocalDateTime.now()
-                    .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+            String timestamp = LocalDateTime.now()
+                    .format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
             String filename = "camel-tui-tape-" + timestamp + ".tape";
             try {
-                java.nio.file.Files.writeString(java.nio.file.Path.of(filename), tape);
+                Files.writeString(Path.of(filename), tape);
                 result.put("file", filename);
-            } catch (java.io.IOException e) {
+            } catch (IOException e) {
                 result.put("saveError", e.getMessage());
             }
         }
@@ -1836,7 +1840,7 @@ class TuiToolRegistry {
                 }
                 ex.put("category", ExampleHelper.getCategory(entry));
                 ex.put("tags", toJsonArray(
-                        entry.get("tags") instanceof java.util.Collection<?> c
+                        entry.get("tags") instanceof Collection<?> c
                                 ? c.stream().map(Object::toString).toList()
                                 : List.of()));
                 JsonObject teaches = new JsonObject();

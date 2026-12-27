@@ -2413,6 +2413,13 @@ public abstract class BaseMainSupport extends BaseService {
         if (ObjectHelper.isNotEmpty(obj)) {
             autoConfiguredProperties.put(loc, "camel.opentelemetry2.enabled", obj.toString());
         }
+        // the deprecated options are not options of the tracer, so they are left out (setting them would fail)
+        for (Object key : List.copyOf(otel2Properties.keySet())) {
+            if ("instrumentationName".equalsIgnoreCase(key.toString()) || "encoding".equalsIgnoreCase(key.toString())) {
+                LOG.warn("Property camel.opentelemetry2.{} is deprecated and not used: it is ignored", key);
+                otel2Properties.remove(key);
+            }
+        }
         boolean enabled = obj != null ? CamelContextHelper.parseBoolean(camelContext, obj.toString()) : true;
         if (enabled) {
             CamelTracingService otel = resolveOtel2Service(camelContext);

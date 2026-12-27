@@ -19,7 +19,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 [summary="F2 Screen... Take Screenshot saves camel-tui-screenshot as .svg, .txt and .ans; Screenshot tape command; tui_action screenshot",summary-hash=01a3c400]
 == Screenshots
 
-Open the *F2* actions menu and choose *Screen...* > *Take Screenshot*. The screen is saved in the current directory in
+Open the `F2` actions menu and choose _Screen..._ > _Take Screenshot_. The screen is saved in the current directory in
 three formats, named `camel-tui-screenshot-<timestamp>`:
 
 [cols="1,4",options="header"]
@@ -43,7 +43,7 @@ command, and an AI agent with the `tui_action` tool (`screenshot`).
 [summary="F2 Screen menu: Caption, Show Keystrokes, Themes; AI agents present with tui_show_caption, tui_locate, tui_draw_shape, tui_navigate",summary-hash=ec7fb6fb]
 == Presenting
 
-The *Screen...* menu of the *F2* actions menu has what helps when you show the TUI to others, in a meeting or a screen
+The _Screen..._ menu of the `F2` actions menu has what helps when you show the TUI to others, in a meeting or a screen
 share:
 
 * *Caption...* -- shows a message in the middle of the screen with a typewriter animation, to say what comes next
@@ -57,16 +57,16 @@ xref:camel-jbang-tui-ai-agents.adoc[Camel TUI and AI Agents].
 [summary="Start and Stop Tape Recording to camel-tui-tape-<timestamp>.tape with keys and mouse; --record-size; tui_tape_start; confirm dialogs skipped",summary-hash=f84101f9]
 == Live Recording
 
-Open the *F2* actions menu and choose *Screen...* > *Start Tape Recording* to start recording your session as a
-`.tape` file, and *Stop Tape Recording* to stop. The tape is saved in the current directory as
+Open the `F2` actions menu and choose _Screen..._ > _Start Tape Recording_ to start recording your session as a
+`.tape` file, and _Stop Tape Recording_ to stop. The tape is saved in the current directory as
 `camel-tui-tape-<timestamp>.tape`. It captures your keystrokes with their timing: a script that can be played back with
-`--record` (see below), edited, and turned into an animated GIF. *Tape Recording Guide* in the same menu sums up how.
+`--record` (see below), edited, and turned into an animated GIF. _Tape Recording Guide_ in the same menu sums up how.
 
 The mouse is recorded too, as the <<_mouse_commands,mouse commands>>: a click is a `Click`
 (or `RightClick`, `MiddleClick`), a press that moves before its release is a `Drag`, such as
 dragging the border of a panel, and the wheel is a `ScrollUp` or `ScrollDown` with a count.
 Moving the mouse without a button held only hovers, and is not recorded. A click on a key hint
-in the footer, such as *F2*, is recorded as the key, which plays the same at any screen size.
+in the footer, such as `F2`, is recorded as the key, which plays the same at any screen size.
 The positions of the other clicks are cells of the screen, so a comment at the top of the tape
 says the size of the terminal they were recorded in: play the tape with that `--record-size`.
 
@@ -136,7 +136,7 @@ key name or a single character: `Ctrl+t`, `Shift+F8`, `Shift+Tab`.
 
 | `Type "text"`
 | Types the text, one character at a time, 50ms apart. `Type@100ms "text"` types slower.
-A `\n` in the text presses *Enter*, and `\t` presses *Tab*. A single letter
+A `\n` in the text presses `Enter`, and `\t` presses `Tab`. A single letter
 key such as `q` is typed with `Type "q"`.
 
 | `Sleep <duration>`
@@ -149,7 +149,7 @@ lines separated by new lines, instead of each line. Use a `Wait` after a key tha
 slow, rather than guessing a `Sleep`.
 
 | `Screenshot`
-| Saves a screenshot of the screen, as the *F2* actions menu does.
+| Saves a screenshot of the screen, as the `F2` actions menu does.
 
 | `Source other.tape`
 | Plays the commands of another tape, relative to this one. Useful for a common opening.
@@ -169,13 +169,13 @@ the screen at the same time.
 
 | `Tab "name"`
 | Switches to the tab, such as `Tab "Log"` or `Tab "Diagram"`, without pressing its number key.
-`Tab` alone, or with a count such as `Tab 2`, presses the *Tab* key.
+`Tab` alone, or with a count such as `Tab 2`, presses the `Tab` key.
 
 | `Integration "name"`
 | Selects the integration by its name or PID.
 
 | `Action "name"`
-| Runs an entry of the *F2* actions menu by its name, such as `show-keystrokes`, `reset-stats`
+| Runs an entry of the `F2` actions menu by its name, such as `show-keystrokes`, `reset-stats`
 or `next-theme`, or by its menu label.
 
 | `Theme "name"`

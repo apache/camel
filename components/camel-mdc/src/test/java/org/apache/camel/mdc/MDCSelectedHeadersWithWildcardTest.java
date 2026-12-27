@@ -34,7 +34,7 @@ public class MDCSelectedHeadersWithWildcardTest extends ExchangeTestSupport {
     @Override
     protected CamelContext createCamelContext() throws Exception {
         MDCService mdcSvc = new MDCService();
-        mdcSvc.setCustomHeaders("head*_filter");
+        mdcSvc.setCustomHeaders("head*_filter,*_ID,orderId,start*end,ab*ba");
         CamelContext context = super.createCamelContext();
         CamelContextAware.trySetCamelContext(mdcSvc, context);
         mdcSvc.init(context);
@@ -56,6 +56,20 @@ public class MDCSelectedHeadersWithWildcardTest extends ExchangeTestSupport {
             assertEquals("Header1", MDC.get("head1_filter"));
             assertEquals("Header2", MDC.get("head2_filter"));
             assertNull(MDC.get("head3_noFilter")); // note: intentionally not included
+
+            // a pattern matches the whole name, not a part of it
+            assertNull(MDC.get("xhead1_filter"));
+            assertNull(MDC.get("head1_filterx"));
+            assertEquals("MyId", MDC.get("MY_ID"));
+            assertNull(MDC.get("MY_ID_X"));
+            assertEquals("OrderId", MDC.get("orderId"));
+            assertNull(MDC.get("orderIdX"));
+            assertEquals("StartMiddleEnd", MDC.get("start_middle_end"));
+            assertEquals("StartEnd", MDC.get("startend"));
+            assertNull(MDC.get("xstart_end"));
+            assertNull(MDC.get("start_endx"));
+            assertEquals("AbBa", MDC.get("ab_ba"));
+            assertNull(MDC.get("aba")); // the first and last part cannot overlap
         });
 
         // Trigger the route
@@ -76,6 +90,18 @@ public class MDCSelectedHeadersWithWildcardTest extends ExchangeTestSupport {
                         .setHeader("head1_filter", constant("Header1"))
                         .setHeader("head2_filter", constant("Header2"))
                         .setHeader("head3_noFilter", constant("Header3"))
+                        .setHeader("xhead1_filter", constant("XHeader1"))
+                        .setHeader("head1_filterx", constant("Header1X"))
+                        .setHeader("MY_ID", constant("MyId"))
+                        .setHeader("MY_ID_X", constant("MyIdX"))
+                        .setHeader("orderId", constant("OrderId"))
+                        .setHeader("orderIdX", constant("OrderIdX"))
+                        .setHeader("start_middle_end", constant("StartMiddleEnd"))
+                        .setHeader("startend", constant("StartEnd"))
+                        .setHeader("xstart_end", constant("XStartEnd"))
+                        .setHeader("start_endx", constant("StartEndX"))
+                        .setHeader("ab_ba", constant("AbBa"))
+                        .setHeader("aba", constant("Aba"))
                         .to("mock:assertMdc")
                         .to("log:info");
             }

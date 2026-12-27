@@ -19,8 +19,8 @@ camel update run [options]
 [cols="2,5,1,2",options="header"]
 |===
 | Option | Description | Default | Type
-| `--camel-artifact,--camelArtifact` | The Maven artifact coordinates for the Camel upgrade recipes. | camel-upgrade-recipes | String
-| `--camel-spring-boot-artifact,--camelSpringBootArtifact` | The Maven artifact coordinates for the Camel Spring Boot upgrade recipes. | camel-spring-boot-upgrade-recipes | String
+| `--camel-artifact,--camelArtifact` | The artifactId of the Camel upgrade recipes (the groupId is org.apache.camel.upgrade). | camel-upgrade-recipes | String
+| `--camel-spring-boot-artifact,--camelSpringBootArtifact` | The artifactId of the Camel Spring Boot upgrade recipes (the groupId is org.apache.camel.upgrade). | camel-spring-boot-upgrade-recipes | String
 | `--debug` | Enables debug logging if set to true. | false | boolean
 | `--download` | Whether to allow automatic downloading JAR dependencies (over the internet) | true | boolean
 | `--dry-run,--dryRun` | If set to true, performs a dry run of the update process without making any changes. | false | boolean

@@ -22,6 +22,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Athena.  More information is available at
 https://aws.amazon.com/athena/[AWS Athena].
 
+[summary="The aws2-athena://label URI; tables of options and headers; amazonAthenaClient in the registry or accessKey and secretKey required",summary-hash=5ecf2e0e]
 == URI Format
 
 ----
@@ -43,8 +44,10 @@ You have to provide the amazonAthenaClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/athena/[AWS Athena] service.
 
+[summary="Where startQueryExecution takes its SQL: CamelAwsAthenaQueryString header, queryString option, or the body with useMessageBodyForSql",summary-hash=e3b0c442]
 == Usage
 
+[summary="SQL from the CamelAwsAthenaQueryString header, then queryString; body only with useMessageBodyForSql=true; IllegalArgumentException; Java, XML, YAML",summary-hash=11cfefe7]
 === Where the SQL comes from
 
 The `startQueryExecution` operation, which is the default operation, runs the SQL of the `CamelAwsAthenaQueryString`
@@ -106,8 +109,10 @@ YAML::
 
 The examples below set the SQL in the message body, so they set `useMessageBodyForSql=true`.
 
+[summary="Examples: running queries, credentials providers, operations, custom AthenaClient, header overrides, waiting and retrying",summary-hash=e3b0c442]
 == Examples
 
+[summary="Run a query with waitTimeout, then getQueryResults as StreamList split and logged, or as S3Pointer; Java, XML and YAML",summary-hash=fd3c0051]
 === Producer Examples
 
 For example, to run a simple query, wait up to 60 seconds for completion, and log the results:
@@ -234,6 +239,7 @@ YAML::
 ----
 ====
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -253,6 +259,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="The producer operations: getQueryExecution, getQueryResults, listQueryExecutions, startQueryExecution",summary-hash=4c5b4c6d]
 === Athena Producer operations
 
 The Camel-AWS Athena component provides the following operation on the producer side:
@@ -262,6 +269,7 @@ The Camel-AWS Athena component provides the following operation on the producer 
  - listQueryExecutions
  - startQueryExecution
 
+[summary="Your own AthenaClient instance for firewalls or custom settings, referenced with amazonAthenaClient=#client; Java, XML, YAML",summary-hash=e40c8565]
 === Advanced AmazonAthena configuration
 
 If your Camel Application is running behind a firewall or if you need to
@@ -307,6 +315,7 @@ YAML::
 ----
 ====
 
+[summary="Headers such as CamelAwsAthenaOutputLocation override options; result headers OutputLocation and NextToken are not reused as input",summary-hash=dae2c13f]
 === Overriding query parameters with message headers
 
 Message headers listed in "Message headers evaluated by the Athena producer" override the corresponding
@@ -373,6 +382,7 @@ is not taken as the input of a later operation in the same route:
 
 A header that the route sets itself is always used.
 
+[summary="Each operation: getQueryExecution by id, getQueryResults as StreamList, SelectList or S3Pointer, listQueryExecutions, startQueryExecution with retry",summary-hash=d073387f]
 === Athena Producer Operation examples
 
 - getQueryExecution: this operation returns information about a query given its query execution ID
@@ -911,6 +921,7 @@ or "resource limit exhaustion" will sometimes succeed if retried).  While waitin
 for the query to complete, the query status would first be checked after an
 initial delay of 10 seconds, and subsequently every 1 second until the query completes.
 
+[summary="startQueryExecution with waitTimeout, maxAttempts and retry=retryable then getQueryResults; or a loopDoWhile polling getQueryExecution",summary-hash=f0ca3f06]
 === Putting it all together
 
 [tabs]
@@ -1053,6 +1064,7 @@ YAML::
 Caution: the preceding example would block indefinitely, however, if the query did not complete with a
 status of SUCCEEDED.
 
+[summary="Maven dependency camel-aws2-athena for pom.xml",summary-hash=4d404ec1]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

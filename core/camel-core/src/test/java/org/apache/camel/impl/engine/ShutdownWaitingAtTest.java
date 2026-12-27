@@ -19,6 +19,7 @@ package org.apache.camel.impl.engine;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -40,6 +41,7 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -137,22 +139,63 @@ public class ShutdownWaitingAtTest extends ContextTestSupport {
     }
 
     @Test
-    public void theVerboseListingLeavesThePlaceOut() throws Exception {
-        Queue<String> messages = new ConcurrentLinkedQueue<>();
+    public void theVerboseListingIsLoggedWhenTheTimeoutOccurs() throws Exception {
+        List<String> messages = new CopyOnWriteArrayList<>();
         ConsumingAppender.newAppender(SHUTDOWN_LOGGER, "ShutdownWaitingAtTest", Level.INFO,
                 event -> messages.add(event.getMessage().getFormattedMessage()));
         context.getInflightRepository().setInflightBrowseEnabled(true);
         context.getShutdownStrategy().setTimeout(2);
         context.getShutdownStrategy().setTimeUnit(TimeUnit.SECONDS);
-        // the default: the inflight exchanges are listed in full, so the one-line place is not added
+        // the default: the inflight exchanges are listed in full at INFO level when the timeout occurs
 
         template.sendBody("seda:start", "A");
         awaitAt("shipment");
         context.getRouteController().stopRoute("picked-lines");
 
-        assertTrue(messages.stream().anyMatch(m -> m.startsWith("Waiting as there are still 1 inflight")),
+        // while waiting, the line says where the exchanges are, and they are not listed
+        assertTrue(messages.stream().anyMatch(m -> m.startsWith("Waiting as there are still 1 inflight")
+                && m.contains(". Waiting at: picked-lines/shipment (")), messages.toString());
+        int timeout = indexOf(messages, "Timeout occurred during graceful shutdown");
+        int listing = indexOf(messages, "There are 1 inflight exchanges");
+        assertTrue(timeout >= 0, messages.toString());
+        // listed once, after the timeout
+        assertTrue(listing > timeout, messages.toString());
+        assertEquals(1, messages.stream().filter(m -> m.startsWith("There are 1 inflight exchanges")).count(),
                 messages.toString());
-        assertTrue(messages.stream().noneMatch(m -> m.contains("Waiting at:")), messages.toString());
+    }
+
+    @Test
+    public void anExchangeInTwoRoutesCountsOnce() throws Exception {
+        Queue<String> messages = new ConcurrentLinkedQueue<>();
+        ConsumingAppender.newAppender(SHUTDOWN_LOGGER, "ShutdownWaitingAtTest", Level.INFO,
+                event -> messages.add(event.getMessage().getFormattedMessage()));
+        context.getShutdownStrategy().setLogInflightExchangesOnTimeout(false);
+
+        // created by the caller route, now waiting in the sub route: inflight in both routes
+        template.sendBody("seda:caller", "A");
+        await().atMost(5, TimeUnit.SECONDS).until(() -> context.getInflightRepository().size("sub") == 1);
+
+        List<RouteStartupOrder> routes = context.getCamelContextExtension().getRouteStartupOrder().stream()
+                .filter(order -> "caller".equals(order.getRoute().getId()) || "sub".equals(order.getRoute().getId()))
+                .toList();
+        context.getShutdownStrategy().shutdown(context, routes, 1, TimeUnit.SECONDS);
+
+        // one exchange, listed in each of its routes (other tests may log to the same logger meanwhile, so only
+        // the lines of these routes are checked)
+        List<String> lines = messages.stream()
+                .filter(m -> m.startsWith("Waiting as there are still") && m.contains("caller = 1") && m.contains("sub = 1"))
+                .toList();
+        assertFalse(lines.isEmpty(), messages.toString());
+        assertTrue(lines.stream().allMatch(m -> m.startsWith("Waiting as there are still 1 inflight")), lines.toString());
+    }
+
+    private static int indexOf(List<String> messages, String prefix) {
+        for (int i = 0; i < messages.size(); i++) {
+            if (messages.get(i).startsWith(prefix)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     @Test

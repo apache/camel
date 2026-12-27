@@ -18,6 +18,9 @@ package org.apache.camel.dsl.jbang.core.commands.mcp;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -27,6 +30,9 @@ import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
+import org.apache.camel.dsl.jbang.core.commands.update.RecipesReleases;
+import org.apache.camel.main.download.DownloadException;
+import org.apache.camel.main.download.MavenDependencyDownloader;
 import org.apache.camel.tooling.model.ReleaseModel;
 
 /**
@@ -47,6 +53,8 @@ public class MigrationTools {
     private static final String CAMEL_SPRING_BOOT_MIGRATION_RECIPE
             = "org.apache.camel.upgrade.CamelSpringBootMigrationRecipe";
     private static final int SNIPPET_LINES = 30;
+    // a patch release, such as 4.18.6: the LTS recipes update to a patch release of an LTS line
+    private static final Pattern PATCH_RELEASE = Pattern.compile("(\\d+)\\.(\\d+)\\.(\\d+)");
 
     @Inject
     MigrationData migrationData;
@@ -58,11 +66,14 @@ public class MigrationTools {
      * Check the Java version and get the Maven commands to run the OpenRewrite migration recipes.
      */
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
+    // for a patch release of an LTS line, it looks up the LTS recipes in the Maven repositories
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = true),
           description = "Get Maven commands to run Camel OpenRewrite migration recipes for upgrading between versions. "
                         + "Returns the exact Maven commands to execute on the project: camel-upgrade-recipes for "
                         + "Camel Main, camel-spring-boot-upgrade-recipes for Spring Boot, and the quarkus-maven-plugin "
                         + "update goal for Quarkus. "
+                        + "For a patch release of an LTS line (e.g. 4.18.6), the LTS recipe that updates to exactly "
+                        + "that release, as camel update run does, when the recipes have one. "
                         + "With javaVersion, also tells whether the target version runs on it (compatible, "
                         + "javaCompatibility; both absent when not checked, see warnings). "
                         + "Returns the relevant migration guide URLs. "
@@ -133,21 +144,28 @@ public class MigrationTools {
         } else {
             boolean springBoot = "spring-boot".equals(resolvedRuntime);
             String artifact = springBoot ? CAMEL_SPRING_BOOT_UPGRADE_RECIPES_ARTIFACT : CAMEL_UPGRADE_RECIPES_ARTIFACT;
-            String recipe = springBoot ? CAMEL_SPRING_BOOT_MIGRATION_RECIPE : CAMEL_MIGRATION_RECIPE;
-            String recipesVersion = recipesVersion(targetVersion);
-
-            // the recipes README runs the plugin without a version (with -U), so Maven resolves its latest release
-            String command = String.format(
-                    "mvn -U --no-transfer-progress org.openrewrite.maven:rewrite-maven-plugin:%s "
-                                           + "-Drewrite.recipeArtifactCoordinates=org.apache.camel.upgrade:%s:%s "
-                                           + "-Drewrite.activeRecipes=%s",
-                    runMode, artifact, recipesVersion, recipe);
-            mavenCommands.add(command);
-            notes.add("The recipes are released once per Camel minor version (" + artifact + ":<major>.<minor>.0), "
-                      + "and " + recipe + " of version " + recipesVersion + " migrates the project to Camel "
-                      + recipesVersion + ". For a patch release, set the Camel version afterwards. If "
-                      + recipesVersion + " is not published (there is no recipes release for every minor version), "
-                      + "use the next published one, which migrates to its own version, or LATEST for the newest.");
+            String target = targetVersion.trim();
+            // a patch release of an LTS line: the LTS recipe that updates to exactly it, as camel update run finds it
+            LtsRecipeLookup lts = isLtsPatchRelease(target) ? lookupLtsRecipe(target, springBoot) : null;
+            if (lts != null && lts.target() != null) {
+                RecipesReleases.LtsTarget t = lts.target();
+                mavenCommands.add(recipesCommand(runMode, artifact, t.recipesVersion(), t.recipe()));
+                notes.add("Camel " + target + " is a patch release of an LTS line: " + t.recipe() + " of " + artifact
+                          + ":" + t.recipesVersion() + " migrates the project to exactly Camel " + target
+                          + ", as 'camel update run " + target + "' does.");
+            } else {
+                String recipe = springBoot ? CAMEL_SPRING_BOOT_MIGRATION_RECIPE : CAMEL_MIGRATION_RECIPE;
+                String recipesVersion = recipesVersion(targetVersion);
+                mavenCommands.add(recipesCommand(runMode, artifact, recipesVersion, recipe));
+                notes.add("The recipes are released once per Camel minor version (" + artifact + ":<major>.<minor>.0), "
+                          + "and " + recipe + " of version " + recipesVersion + " migrates the project to Camel "
+                          + recipesVersion + ". For a patch release, set the Camel version afterwards. If "
+                          + recipesVersion + " is not published (there is no recipes release for every minor version), "
+                          + "use the next published one, which migrates to its own version, or LATEST for the newest.");
+                if (lts != null && lts.problem() != null) {
+                    notes.add(lts.problem());
+                }
+            }
         }
 
         // Java version check, from the JDK versions of the target release
@@ -269,6 +287,91 @@ public class MigrationTools {
     }
 
     // Helpers
+
+    /**
+     * The Maven command that runs the recipes. The recipes README runs the plugin without a version (with -U), so Maven
+     * resolves its latest release.
+     */
+    private static String recipesCommand(String runMode, String artifact, String recipesVersion, String recipe) {
+        return String.format(
+                "mvn -U --no-transfer-progress org.openrewrite.maven:rewrite-maven-plugin:%s "
+                             + "-Drewrite.recipeArtifactCoordinates=org.apache.camel.upgrade:%s:%s "
+                             + "-Drewrite.activeRecipes=%s",
+                runMode, artifact, recipesVersion, recipe);
+    }
+
+    /**
+     * Whether the version is a patch release (not the .0) of a line that the catalog has as LTS: only then the LTS
+     * recipes are looked up, which downloads from the Maven repositories.
+     */
+    private boolean isLtsPatchRelease(String version) {
+        Matcher m = PATCH_RELEASE.matcher(version);
+        if (!m.matches() || Integer.parseInt(m.group(3)) == 0) {
+            return false;
+        }
+        ReleaseModel release = CamelReleases.forVersion(catalogService.getDefaultCatalog(), version);
+        return release != null && "lts".equalsIgnoreCase(release.getKind());
+    }
+
+    /**
+     * The LTS recipe that updates to exactly this patch release of an LTS line, looked up as camel update run does: in
+     * the versions.properties of the releases of the Camel upgrade recipes, from the Maven repositories.
+     *
+     * @param  camelVersion the patch release, such as 4.18.6
+     * @param  springBoot   whether the recipe is for Spring Boot
+     * @return              the recipe, or why it is not known when it cannot be looked up
+     */
+    private LtsRecipeLookup lookupLtsRecipe(String camelVersion, boolean springBoot) {
+        String unknown = "so whether an LTS recipe migrates to exactly Camel " + camelVersion + " is not known: "
+                         + "'camel update run " + camelVersion + "' uses it when there is one, and 'camel update list' "
+                         + "lists the LTS releases the recipes migrate to.";
+        MavenDependencyDownloader downloader = createDownloader();
+        try {
+            downloader.start();
+            // the Camel recipes have the versions.properties, also for Spring Boot; the releases are listed from the
+            // repositories each time, as camel update run does, as a new release may update to the version
+            RecipesReleases releases = new RecipesReleases(
+                    downloader, CAMEL_UPGRADE_RECIPES_ARTIFACT,
+                    springBoot ? CAMEL_SPRING_BOOT_UPGRADE_RECIPES_ARTIFACT : CAMEL_UPGRADE_RECIPES_ARTIFACT,
+                    springBoot, true);
+            Optional<RecipesReleases.LtsTarget> target = releases.find(camelVersion);
+            if (target.isPresent()) {
+                return new LtsRecipeLookup(target.get(), null);
+            }
+            if (!releases.unreadable().isEmpty()) {
+                return new LtsRecipeLookup(null, "Some releases of the Camel upgrade recipes cannot be read, " + unknown);
+            }
+            return new LtsRecipeLookup(null, null);
+        } catch (DownloadException e) {
+            // not the message of the exception, which lists the repository URLs: they can have credentials
+            List<String> unreachable = RecipesReleases.unreachableRepositories(e);
+            return new LtsRecipeLookup(
+                    null, "The releases of the Camel upgrade recipes cannot be looked up"
+                          + (unreachable.isEmpty()
+                                  ? "" : " (these Maven repositories cannot be reached: " + String.join(", ", unreachable)
+                                         + ")")
+                          + ", " + unknown);
+        } catch (RuntimeException e) {
+            return new LtsRecipeLookup(null, "The releases of the Camel upgrade recipes cannot be looked up, " + unknown);
+        } finally {
+            downloader.stop();
+        }
+    }
+
+    /**
+     * The downloader of the releases of the recipes and of their jars, with the default Maven repositories, as camel
+     * update run has it without --repos.
+     */
+    MavenDependencyDownloader createDownloader() {
+        return new MavenDependencyDownloader();
+    }
+
+    /**
+     * @param target  the LTS recipe that updates to the version, or null when there is none or it is not known
+     * @param problem why it is not known, or null
+     */
+    private record LtsRecipeLookup(RecipesReleases.LtsTarget target, String problem) {
+    }
 
     /** The migration guides of the jump between the two major versions. */
     private List<String> guideUrls(int currentMajor, int targetMajor) {

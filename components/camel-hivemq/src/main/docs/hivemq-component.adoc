@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The hivemq:topic URI with the MQTT topic name; the tables of component options, endpoint options and headers",summary-hash=7e84b25c]
 == URI format
 
 ----
@@ -43,8 +44,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Payload handling: binary byte[] payloads by default and type conversion to and from String",summary-hash=e3b0c442]
 == Usage
 
+[summary="Payloads are byte[]; type conversion to String; producer accepts text, bytes, streams, files; Map or POJO fails with InvalidPayloadException",summary-hash=17395192]
 === Default payload type
 
 By default, the Camel HiveMQ component operates on binary payloads
@@ -80,6 +83,7 @@ The producer sends what converts to a byte array: text, bytes, a stream or a fil
 a body is sent as an empty payload. A body that does not convert to a byte array, such as a `Map`, a POJO
 or a number, fails the exchange with an `InvalidPayloadException`: marshal it first, for example to JSON.
 
+[summary="Consume from and send to hivemq:some/topic on a local broker; Java, XML, YAML",summary-hash=76721d9b]
 == Examples
 
 For example, the following snippet reads messages from an MQTT broker
@@ -153,6 +157,7 @@ YAML::
 ----
 ====
 
+[summary="The host and port options to reach a remote MQTT broker; Java, XML, YAML",summary-hash=2212f043]
 === Connecting to a remote broker
 
 The `host` and `port` options can be used to connect to a remote MQTT broker:
@@ -193,6 +198,7 @@ YAML::
 ----
 ====
 
+[summary="MQTT simple authentication with the username and password options; password is marked secret",summary-hash=e0808412]
 === Authentication
 
 The HiveMQ component supports username and password authentication.
@@ -212,6 +218,7 @@ from("hivemq:some/topic"
 The `password` option is treated as a secret and is marked as such in
 the generated component metadata.
 
+[summary="ssl=true uses the HiveMQ client default SSL config and the JVM trust store; sslContextParameters not supported yet",summary-hash=7aa7bc3e]
 === TLS
 
 TLS can be enabled using the `ssl` option. When enabled, the HiveMQ client
@@ -227,6 +234,7 @@ from("hivemq:some/topic"
     .to("mock:test");
 ----
 
+[summary="MQTT 5 by default, mqttVersion=MQTT_3_1_1; persistent sessions with cleanStart=false, clientId and sessionExpiryInterval (MQTT 5 only)",summary-hash=151d22ee]
 === MQTT protocol version
 
 By default, the HiveMQ component connects using MQTT 5. Set `mqttVersion=MQTT_3_1_1`
@@ -263,6 +271,7 @@ from("hivemq:some/topic"
 The `sessionExpiryInterval` option only applies to MQTT 5: MQTT 3.1.1 has no session expiry
 interval, so it is ignored there (with a WARN log when it is set).
 
+[summary="clientId per connection must be unique; empty id lets the broker assign one, rejected on MQTT 3.1.1 with cleanStart=false",summary-hash=249123fb]
 === Client identifier
 
 A custom MQTT client identifier can be configured using the `clientId` option:
@@ -285,17 +294,20 @@ connection. Using the same `clientId` on a producer and a consumer (including
 the same endpoint URI used as both `from` and `to`) typically causes the
 broker to disconnect one of the clients.
 
+[summary="Messages are acknowledged automatically on receipt, not tied to route success or failure; no manual acknowledgement",summary-hash=76d046ba]
 === Acknowledgement
 
 Incoming MQTT messages are acknowledged automatically by the HiveMQ client
 when they are received. Acknowledgement is **not** tied to Camel route
 success or failure. Manual acknowledgement is not supported.
 
+[summary="The consumer routes one message at a time in arrival order; concurrentConsumers above 1 routes in parallel and loses order",summary-hash=3e68708a]
 === Message order
 
 The consumer routes the messages one at a time, in the order they arrive. Set `concurrentConsumers` to a value above 1
 to route up to that many messages in parallel, which gives up that order.
 
+[summary="Not implemented: will messages, MQTT 5 publish properties, subscription options, manual ack, WebSocket, connection listeners, sslContextParameters",summary-hash=16333eba]
 === Current limitations
 
 The following MQTT 5 / client features are **not** implemented and may be
