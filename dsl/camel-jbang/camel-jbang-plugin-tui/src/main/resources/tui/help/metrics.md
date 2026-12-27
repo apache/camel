@@ -55,16 +55,21 @@ detecting slow event listeners or interceptors.
 
 ## Table Mode
 
-Press `t` to switch to a table showing every individual meter:
+Press `d` to switch to a table showing every individual meter:
 
 - **TYPE** — Meter type:
   - `counter` — Cumulative count that only goes up (e.g., total exchanges)
   - `gauge` — Current value that goes up and down (e.g., memory used)
   - `timer` — Tracks both count and duration (e.g., processing time)
+  - `long-task` — Long task timer: tasks in progress and how long they have been running
   - `dist` — Distribution summary with percentiles
 - **NAME** — Metric name following Micrometer conventions (e.g., `camel.exchanges.total`, `jvm.memory.used`)
 - **VALUE** — Current metric value with appropriate formatting
 - **TAGS** — Key-value dimensions that identify the metric (e.g., `routeId=myRoute`, `area=heap`). Tags let you filter and group metrics in monitoring dashboards
+
+Press `f` to cycle the type filter: `all`, `counter`, `gauge`, `timer`,
+`longTaskTimer` and `distribution`. The table title shows the filter
+when it is not `all`.
 
 ## Raw Mode
 
@@ -88,7 +93,11 @@ exact format Prometheus scrapes, useful for:
 ## Keys
 
 - `d` — toggle table mode
-- `r` — toggle raw Prometheus mode
+- `f` — cycle the type filter (in table mode): all, counter, gauge, timer, longTaskTimer, distribution
+- `r` — open raw Prometheus mode (when the integration serves its metrics over HTTP)
+- `Esc` — close raw mode, or go back from table mode to the dashboard
 - `Up/Down` — navigate (in table or raw mode)
+- `PgUp/PgDn`, `Home/End` — page, or go to the top or the end (in table or raw mode)
+- `F5` — reload the metrics (in raw mode)
 - `s` — cycle sort column (in table mode)
-- `S` — reverse sort order
+- `S` — reverse sort order (in table mode)

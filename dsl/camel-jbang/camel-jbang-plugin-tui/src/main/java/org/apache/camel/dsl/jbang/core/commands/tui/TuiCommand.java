@@ -33,13 +33,14 @@ public class TuiCommand extends CamelCommand {
 
     private ClassLoader classLoader;
 
-    @Argument(description = "Name or pid of running Camel integration")
+    @Argument(description = "Name or pid of a running Camel integration, or the directory of a project to open"
+                            + " (it need not be running)")
     String name;
 
     @Option(name = "mcp", hasValue = false, description = "Enable embedded MCP server for AI agent access to the TUI")
     boolean mcp;
 
-    @Option(name = "mcp-port", description = "MCP server port (default: ${DEFAULT-VALUE})", defaultValue = "8123")
+    @Option(name = "mcp-port", description = "MCP server port", defaultValue = "8123")
     int mcpPort = 8123;
 
     @Option(name = "web", hasValue = false,
@@ -47,37 +48,40 @@ public class TuiCommand extends CamelCommand {
                           + " terminal it serves browsers only")
     boolean web;
 
-    @Option(name = "web-port", description = "Web terminal server port (default: ${DEFAULT-VALUE})", defaultValue = "8090")
+    @Option(name = "web-port", description = "Web terminal server port", defaultValue = "8090")
     int webPort = 8090;
 
-    @Option(name = "refresh", description = "Refresh interval in milliseconds (default: ${DEFAULT-VALUE})",
+    @Option(name = "refresh", description = "Refresh interval in milliseconds",
             defaultValue = "100")
     long refreshInterval = 100;
 
-    @Option(name = "record", optionalValue = true,
+    @Option(name = "record", argument = "file",
             description = "Play a .tape file in the TUI and record it to an Asciinema .cast file")
     String record;
 
     @Option(name = "record-size",
-            description = "Size of the recorded terminal for --record, as <cols>x<rows> (default: ${DEFAULT-VALUE})",
+            description = "Size of the recorded terminal for --record, as <cols>x<rows>",
             defaultValue = "200x50")
     String recordSize = "200x50";
 
-    @Option(name = "record-fps", description = "Frames per second captured by --record (default: ${DEFAULT-VALUE})",
+    @Option(name = "record-fps", description = "Frames per second captured by --record",
             defaultValue = "10")
     int recordFps = 10;
 
     @Option(name = "record-duration",
-            description = "Maximum duration in milliseconds captured by --record (default: ${DEFAULT-VALUE})",
+            description = "Maximum duration in milliseconds captured by --record",
             defaultValue = "120000")
     int recordDuration = 120000;
 
-    @Option(name = "theme", description = "Color theme: dark or light (overrides persisted preference for this session)",
+    @Option(name = "theme",
+            description = "Color theme by name, such as dark, light or dracula (Tab completes the names; F2 > Screen >"
+                          + " Themes lists them all); overrides the persisted preference for this session",
             completer = ThemeModeCompletionCandidates.class)
     String theme;
 
-    @Option(name = "panel-theme", description = "Color theme of the shell (F6) and AI (F8) panels, or 'same' for the main theme"
-                                                + " (overrides the Panel Theme setting for this session)",
+    @Option(name = "panel-theme",
+            description = "Color theme of the shell (F6) and AI (F8) panels, by name as for --theme, or 'same'"
+                          + " for the main theme (overrides the Panel Theme setting for this session)",
             completer = ThemeModeCompletionCandidates.class)
     String panelTheme;
 
