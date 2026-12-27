@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ----
 
+[summary="slack:#channel to send to a channel and slack:@userID for a direct message; the tables of options and headers",summary-hash=1ddb4c22]
 == URI format
 
 To send a message to a channel.
@@ -50,6 +51,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer needs an incoming webhook or Slack app token; body sent as text, Message body with blocks and attachments, Map sent as toString",summary-hash=f969a693]
 == Usage
 
 To send a message contained in the message body, a pre-established
@@ -60,6 +62,7 @@ The producer sends the message body as the text of the message: bytes, a stream 
 `com.slack.api.model.Message` body is sent with its blocks and attachments. Marshal a Map or another object to text
 first, as it is otherwise sent as its `toString()`. The message body is unchanged after the call.
 
+[summary="SlackComponent as a Spring bean with the webhookUrl or the app token property",summary-hash=5b80abee]
 === Configuring in Spring XML
 
 The SlackComponent with XML must be configured as a Spring bean that contains the incoming webhook url or the app token for the integration as a
@@ -75,6 +78,7 @@ parameter.
 
 NOTE: for Java, you can configure this using Java code.
 
+[summary="token instead of webhookUrl; Block Kit Message or SlackMessage bodies; channel, username, iconUrl, iconEmoji; webhook JSON keys; chat:write scopes",summary-hash=e3632538]
 === Producer
 
 You can now use a token to send a message instead of WebhookUrl
@@ -159,6 +163,7 @@ For User tokens, you'll need the following permissions:
 - channels:history
 - chat:write
 
+[summary="Polls channel history as Message; maxResults paging, rate limit WARN, naturalOrder, conversationType (IM by user ID), history and read scopes",summary-hash=c70bb5e1]
 === Consumer
 
 You can also use a consumer for messages in a channel

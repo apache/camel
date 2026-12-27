@@ -13,6 +13,7 @@
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="dataFormatTypes lists the resource classes annotated with @Type and @Id; mainFormatType for the primary data on unmarshal; YAML example",summary-hash=b480f50d]
 == Usage
 
 The `dataFormatTypes` are the resource classes, separated by commas.
@@ -42,6 +43,7 @@ On unmarshal, `mainFormatType` is the class of the primary data of the document:
             uri: mock:unmarshal
 ----
 
+[summary="A data array unmarshals to a List of mainFormatType objects; a Collection or array body marshals to a collection document",summary-hash=721a6e8a]
 === Collection documents
 
 A JSON:API document whose primary data is an array, such as the answer to `GET /books`, is a collection document.
@@ -51,6 +53,7 @@ A JSON:API document whose primary data is an array, such as the answer to `GET /
 * On marshal, a `java.util.Collection` or an array of resource objects is written as a collection document, whose
   `data` is an array. Any other body is written as one resource object.
 
+[summary="Maven dependency camel-jsonapi, same version as Camel core",summary-hash=81771f20]
 == Dependencies
 
 To use JsonAPI in your Camel routes, you need to add the dependency

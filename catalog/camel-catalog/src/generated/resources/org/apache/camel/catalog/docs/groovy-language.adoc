@@ -21,14 +21,17 @@ Filter] EIP.
 groovy("someGroovyExpression")
 ----
 
+[summary="Table of the Groovy language options",summary-hash=2817f056]
 == Groovy Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Groovy context variables, script results, GString, JSON parsing, custom GroovyShell, external scripts and the camel-groovy dependency",summary-hash=e3b0c442]
 == Usage
 
+[summary="Keys in the Groovy context Map: body, header(s), variable(s), exchangeProperty, exchange, camelContext, exception, message, attachments, log",summary-hash=64f949a0]
 === Groovy Context
 
 Camel will provide exchange information in the Groovy context (just
@@ -68,6 +71,7 @@ NOTE: `exchangeProperty` holds all the exchange properties, also those Camel set
 `exchange.getProperty('CamelSlipEndpoint')` reads it as well.
 
 
+[summary="A multiple statement script returns null; set the result variable to give Camel the script return value",summary-hash=66640063]
 === How to get the result from multiple statements script
 
 As the Groovy script engine evaluate method just return a `Null` if it runs a
@@ -84,12 +88,14 @@ bar = "baz"
 result = body * 2 + 1
 ----
 
+[summary="A GString returned by a script (double-quoted text with placeholders) is given as a String, so JMS sends it as text",summary-hash=f4c9bef6]
 === Text with placeholders (GString)
 
 In Groovy, a double-quoted string with placeholders, such as `+"Hello ${body}"+` or `"Hello $name"`, is a GString,
 not a `java.lang.String`. When a script returns a GString, Camel gives it as a `String`. So the body, header or
 variable is text: it is equal to a `String`, and components such as JMS send it as text.
 
+[summary="JsonSlurper parseText on the body; Camel adds parseText for byte[] and InputStream bodies (JMS, Kafka, HTTP); Java, XML, YAML",summary-hash=ffc4735b]
 === Parsing JSON in a script
 
 `new groovy.json.JsonSlurper().parseText(body)` parses a JSON message body into a `Map` or a `List`. In Groovy,
@@ -141,6 +147,7 @@ YAML::
 
 To parse the body before the script instead, use `unmarshal` with a JSON data format.
 
+[summary="Custom GroovyShell via the GroovyShellFactory SPI in the registry, e.g. static imports with ImportCustomizer and CompilerConfiguration",summary-hash=5901a1e2]
 === Customizing Groovy Shell
 
 For very special use-cases you may need to use a custom `GroovyShell` instance in your
@@ -167,6 +174,7 @@ public class CustomGroovyShellFactory implements GroovyShellFactory {
 Camel will then use your custom GroovyShell instance (containing your
 custom static imports), instead of the default one.
 
+[summary="Load the script with resource:classpath:, resource:file: or resource:http: syntax",summary-hash=d7543273]
 === Loading script from external resource
 
 You can externalize the script and have Camel load it from a resource
@@ -180,6 +188,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").groovy("resource:classpath:mygroovy.groovy")
 ----
 
+[summary="Maven dependency on camel-groovy",summary-hash=4fbc110e]
 === Dependencies
 
 To use scripting languages in your camel routes, you need to add a
@@ -198,6 +207,7 @@ the download page for the latest versions).
 </dependency>
 ----
 
+[summary="Groovy predicate in the message filter checking if any line item is over 100, in Java, XML and YAML",summary-hash=d3d9a417]
 == Examples
 
 In the example below, we use a groovy script as predicate in the message filter,
@@ -245,6 +255,7 @@ YAML::
 ----
 ====
 
+[summary="Preview: groovy sources in src/main/resources/camel-groovy pre-compiled at startup; groovyScriptPattern, GroovyScriptClassLoader, @BindToRegistry",summary-hash=9ee5e5d5]
 == Pre compiling shared groovy scripts
 
 *Preview* support level.

@@ -50,6 +50,7 @@ YAML::
 ----
 ====
 
+[summary="The table of data format options of jackson2, such as unmarshalType, useList, prettyPrint, include and enableFeatures",summary-hash=6a8a9705]
 == Jackson Options
 
 
@@ -57,8 +58,10 @@ YAML::
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Unmarshalling to POJOs and lists, the unmarshal type header, modules, features, custom ObjectMapper and type conversion",summary-hash=e3b0c442]
 == Usage
 
+[summary="Without unmarshalType a JSON object becomes a LinkedHashMap and an array an ArrayList of maps; unmarshalType in Java, XML, YAML",summary-hash=61667a2e]
 === Unmarshalling to a POJO
 
 Without an unmarshal type, the data format unmarshals a JSON object to a `LinkedHashMap`, and a JSON array to an
@@ -102,6 +105,7 @@ YAML::
 ----
 ====
 
+[summary="useList=true with unmarshalType to read a JSON array into a List of POJOs; Java-only MyOrder[].class for an array",summary-hash=539dda18]
 === Unmarshalling a JSON array to a List
 
 With `unmarshalType` alone, the JSON must be an object: Jackson cannot read a JSON array into a single `MyOrder`.
@@ -156,6 +160,7 @@ from("file:inbox")
     .to("bean:orderService");
 ----
 
+[summary="allowUnmarshallType=true lets the CamelJacksonUnmarshalType header pick the class; security note; allowJmsType uses JMSType",summary-hash=47106b10]
 === Unmarshal type from a header
 
 With `allowUnmarshallType=true`, the `CamelJacksonUnmarshalType` header picks the class to unmarshal to. The header
@@ -214,12 +219,14 @@ YAML::
 
 For JMS, `allowJmsType=true` uses the `JMSType` header the same way, when `CamelJacksonUnmarshalType` is not set.
 
+[summary="moduleClassNames registers Jackson modules by class name, comma separated; moduleRefs for module beans from the registry",summary-hash=6367c6fa]
 === Custom modules
 
 Use `moduleClassNames` to register Jackson modules by their class name. Separate several class names with a comma.
 Camel creates each module with its default constructor. To configure a module first, create it as a bean in the
 registry, and refer to it with `moduleRefs`.
 
+[summary="LocalDate and Instant need jackson-datatype-jsr310 and JavaTimeModule; disable WRITE_DATES_AS_TIMESTAMPS for ISO-8601 text",summary-hash=98463a83]
 ==== Java date and time types
 
 Jackson 2 does not handle `java.time` types such as `LocalDate` and `Instant` out of the box. Marshalling such a
@@ -273,6 +280,7 @@ YAML::
 ----
 ====
 
+[summary="enableFeatures and disableFeatures with SerializationFeature, DeserializationFeature, MapperFeature names; FAIL_ON_UNKNOWN_PROPERTIES",summary-hash=02cf4bc3]
 === Enabling or disabling features
 
 Use `enableFeatures` and `disableFeatures` to turn Jackson features on or off. The values are names of the enums
@@ -325,6 +333,7 @@ YAML::
 ----
 ====
 
+[summary="4-byte characters such as Japanese are written as escaped surrogate pairs; combineUnicodeSurrogates=true avoids it",summary-hash=d5c2e2fc]
 === 2 and 4 bytes characters
 
 Jackson by default outputs 4-byte characters (in languages such as Japanese) as surrogate pair, escaped. This is
@@ -332,6 +341,7 @@ compliant with Json specification. This can however frustrate users, because it 
 names and texts with Unicode escapes. To avoid this, users commonly use 4-bytes would need to turn on `combineUnicodeSurrogates=true`
 in the Camel dataformat.
 
+[summary="A JSON file, InputStream, byte[] or a String holding a JSON object or array is written unchanged by marshal; other Strings become JSON strings",summary-hash=f4245632]
 === A body that is already JSON
 
 A body that already is the JSON text is written as it is, not serialized as a Java object: a file from a consumer
@@ -341,6 +351,7 @@ JSON with a template or a Simple expression, sends that JSON unchanged. Any othe
 string, and POJOs, maps and lists are marshalled as usual. The Jackson, Gson, Jsonb and Fastjson JSON data formats
 do the same.
 
+[summary="objectMapper=#myMapper; autoDiscoverObjectMapper uses the only ObjectMapper in the registry (XmlMapper counts); mapper options not applied",summary-hash=0bd35386]
 === Using custom ObjectMapper
 
 You can configure `JacksonDataFormat` to use a custom `ObjectMapper` in case you need more control of the mapping configuration.
@@ -358,6 +369,7 @@ Camel uses an `ObjectMapper` from the registry as it is: the options of the data
 as `include`, `prettyPrint`, `enableFeatures`, `disableFeatures`, `moduleClassNames`, `timezone` and `namingStrategy`,
 are not applied to it.
 
+[summary="camel-jackson as a type converter to and from JsonNode; uses the single registry ObjectMapper, not the data format options",summary-hash=ba88ee68]
 === Using Jackson for automatic type conversion
 
 The `camel-jackson` module allows integrating Jackson as a xref:manual::type-converter.adoc[Type Converter].
@@ -369,6 +381,7 @@ The type converter does not use the options of the data format. Its `JsonNode` c
 below, use the `ObjectMapper` in the registry when there is exactly one (subclasses such as `XmlMapper` count too),
 without `autoDiscoverObjectMapper`. Otherwise, the type converter creates its own `ObjectMapper`.
 
+[summary="Global options CamelJacksonEnableTypeConverter and CamelJacksonTypeConverterToPojo in Java or camel.main.globalOptions; JAXB annotations",summary-hash=a3e8e574]
 ==== Enabling more type converters and support for POJOs
 
 To enable POJO conversion support for `camel-jackson` then this must be enabled,
@@ -396,6 +409,7 @@ The `camel-jackson` type converter integrates with xref:dataformats:jaxb-datafor
 which means you can annotate POJO class with `JAXB` annotations that Jackson can use.
 You can also use Jackson's own annotations in your POJO classes.
 
+[summary="Maven dependency camel-jackson, same version as Camel core",summary-hash=cd90405e]
 == Dependencies
 
 To use Jackson in your Camel routes, you need to add the dependency

@@ -4,6 +4,7 @@
 xref:ROOT:salesforce-component.adoc[Back to Salesforce Component]
 
 [[PubSubAPI]]
+[summary="gRPC Pub/Sub API with Avro payloads; trusted Avro classes (com.sforce.eventbus, pubSubPojoClass), SERIALIZABLE_CLASSES, SERIALIZABLE_PACKAGES",summary-hash=55359900]
 == Pub/Sub API
 
 The Pub/Sub API allows you to publish and subscribe to platform events, including real-time event
@@ -22,6 +23,7 @@ The trust applies to the whole JVM, so to every Avro reader and writer in it, an
 Camel adds it to the validator already installed with `ClassSecurityValidator.setGlobal`, so these
 classes are trusted on top of a stricter custom validator too.
 
+[summary="The salesforce:pubSubPublish URI with a topic name, e.g. /event/MyCustomPlatformEvent__e",summary-hash=a26ff323]
 == Publishing Events
 
 The URI format for publishing events is:
@@ -35,6 +37,7 @@ For example:
 ----
 
 [[pubSubPublish]]
+[summary="pubSubPublish: List body of GenericRecord, SpecificRecord, POJO, JSON String, Avro byte[] or ProducerEvent; ordered List of PublishResult",summary-hash=6a1608ea]
 == Publish an Event
 
 `pubSubPublish`
@@ -69,6 +72,7 @@ Type: `List<org.apache.camel.component.salesforce.api.dto.pubsub.PublishResult>`
 
 The order of the items in the returned `List` correlates to the order of the items in the input `List`.
 
+[summary="salesforce:pubSubSubscribe URI; replayPreset LATEST, EARLIEST, CUSTOM, pubSubReplayId, pubSubBatchSize, pubSubDeserializeType, pubSubPojoClass",summary-hash=2e4cce82]
 == Subscribing
 The URI format for subscribing to a Pub/Sub topic is:
 ----
@@ -102,6 +106,7 @@ Headers: `CamelSalesforcePubSubReplayId`
 
 
 [[StreamingAPI]]
+[summary="Push-based Streaming API subscriptions for PushTopic, generic, platform and Change Data Capture events",summary-hash=20fb97ea]
 == Streaming API
 
 The Streaming API enables streaming of events using push technology and provides a subscription
@@ -109,6 +114,7 @@ mechanism for receiving events in near real time. The Streaming API subscription
 multiple types of events, including PushTopic events, generic events, platform events, and Change
 Data Capture events.
 
+[summary="salesforce:subscribe URI to create or subscribe to a PushTopic; sObjectName, sObjectQuery, updateTopic, notifyForFields, notifyForOperation*, replayId",summary-hash=a4d04718]
 == Push Topics
 
 The URI format for consuming Push Topics is:
@@ -211,6 +217,7 @@ YAML::
 
 |===
 
+[summary="consumerWorkerPoolEnabled=true processes received events in a thread pool; avoids Salesforce blocking on PUSH_TOPIC (CAMEL-22332)",summary-hash=37116670]
 == Parallel processing received events
 
 You can turn on `consumerWorkerPoolEnabled=true` on the salesforce endpoint to let Camel use a thread-pool to process
@@ -224,6 +231,7 @@ can help with this. See more in https://issues.apache.org/jira/browse/CAMEL-2233
 
 Type: Class passed via `sObjectName` parameter
 
+[summary="Emit with createSObject; consume with the salesforce:subscribe:event/ URI; rawPayload for PlatformEvent or Bayeux Message, replayId options",summary-hash=4da018d9]
 == Platform Events
 
 To emit a platform event use the xref:others:salesforce-rest-api.adoc#createSObject[createSObject] operation, passing an instance of a platform event, e.g. `Order_Event__e`.
@@ -281,6 +289,7 @@ YAML::
 
 Type: `PlatformEvent` or `org.cometd.bayeux.Message`
 
+[summary="CDC via salesforce:subscribe:data/ChangeEvents or object ChangeEvent URIs; rawPayload, replayId options, CamelSalesforceChangeType header",summary-hash=eb040a48]
 == Change Data Capture Events
 
 Change Data Capture (CDC) allows you to receive near-real-time changes of Salesforce records, and synchronize corresponding records in an external data store. Change Data Capture publishes change events, which represent changes to Salesforce records. Changes include the creation of a new record, updates to an existing record, deletion of a record, and undeletion of a record.

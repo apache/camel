@@ -24,6 +24,7 @@ signed up to use Amazon DynamoDB. More information is available at
 https://aws.amazon.com/dynamodb[Amazon DynamoDB].
 
 
+[summary="aws2-ddb://tableName; the CamelAwsDdbTableName header overrides the table; options and headers tables; amazonDDBClient or accessKey/secretKey required",summary-hash=bf766f77]
 == URI Format
 
 ----
@@ -50,8 +51,10 @@ You have to provide the amazonDDBClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/dynamodb[Amazon's DynamoDB].
 
+[summary="Credentials providers, a custom DynamoDbClient, the producer operations, result headers reused as input, the JSON data type transformer",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credential kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -71,6 +74,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Build your own DynamoDbClient (region, StaticCredentialsProvider) in Java, bind it in the registry and refer to it with amazonDDBClient=#client",summary-hash=4e92a5ab]
 === Advanced AmazonDynamoDB configuration
 
 If you need more control over the `AmazonDynamoDB` instance
@@ -94,6 +98,7 @@ from("direct:start")
 The `#client` refers to a `DynamoDbClient` in the
 Registry.
 
+[summary="Operations: BatchGetItems, BatchWriteItems, BatchExecuteStatement, Delete/Get/Put/UpdateItem, Query, Scan, TransactGet/WriteItems, UpdateTable",summary-hash=e1ca312c]
 === Supported producer operations
 
 - BatchGetItems
@@ -112,6 +117,7 @@ Registry.
 - UpdateItem
 - UpdateTable
 
+[summary="DescribeTable sets CamelAwsDdbReadCapacity/WriteCapacity read by a later UpdateTable; ExecuteStatement paging with CamelAwsDdbNextToken; YAML example",summary-hash=c453e981]
 === Result headers that are also inputs
 
 The operations put their results in headers and keep the body. A few of these headers are also read as input by a
@@ -151,6 +157,7 @@ the table it is configured with.
               writeCapacity: 10
 ----
 
+[summary="aws2-ddb:application-json turns a JSON body into PutItem, UpdateItem, DeleteItem headers; key and item properties; JSON to S, N, BOOL, M, NS, SS types",summary-hash=5cea7a6a]
 === JSON data type transformer
 
 The `aws2-ddb:application-json` data type transformer turns a JSON body into the headers of PutItem, UpdateItem and
@@ -188,6 +195,7 @@ marshal it to JSON first, such as with `marshal().json()`. The JSON values becom
               operation: DeleteItem
 ----
 
+[summary="Maven dependency org.apache.camel:camel-aws2-ddb for pom.xml",summary-hash=97c53579]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -205,8 +213,10 @@ Maven users will need to add the following dependency to their pom.xml.
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
 
+[summary="Producer examples of the DynamoDB operations in YAML and Java",summary-hash=e3b0c442]
 == Examples
 
+[summary="DescribeTable in YAML; Java with AttributeValue maps for PutItem, UpdateItem, GetItem, DeleteItem, PartiQL ExecuteStatement, Transact and Batch writes",summary-hash=b9407403]
 === Producer Examples
 
 In YAML, an operation that needs no AWS SDK objects is set with the `operation` option, such as DescribeTable.

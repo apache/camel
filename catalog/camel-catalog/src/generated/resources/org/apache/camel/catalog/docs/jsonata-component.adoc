@@ -30,6 +30,7 @@ their `pom.xml` for this component:
 ----
  
 
+[summary="jsonata:specName names the JSONata expression on the classpath or as a URL such as file:; the tables of options and headers",summary-hash=caf41a4b]
 == URI format
 
 ----
@@ -47,8 +48,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="How the body is read and the result returned (inputType, outputType), and loading the expression from an http URL",summary-hash=e3b0c442]
 == Usage
 
+[summary="Default inputType=Jackson parses JSON text, bytes, streams and files or converts Map and JsonNode; JsonString; outputType=JsonString",summary-hash=b0dc3ca2]
 === Input and output types
 
 With the default `inputType`, `Jackson`, the body can be:
@@ -68,6 +71,7 @@ With `inputType=JsonString`, the body is always parsed as JSON.
 The output is a Jackson 3 `JsonNode` (`tools.jackson.databind.JsonNode`) by default; set `outputType=JsonString` to get a
 JSON `String`.
 
+[summary="Load the expression from an http or https URL; endpoint options such as inputType stay local, other query parameters go to the server",summary-hash=67c3b55a]
 === Remote expressions
 
 The expression can be loaded from an `http` or `https` URL. The options of the endpoint, such as `inputType`,
@@ -75,8 +79,10 @@ The expression can be loaded from an `http` or `https` URL. The options of the e
 server. For example, `jsonata:https://example.com/transform.jsonata?version=2&outputType=JsonString` requests
 `https://example.com/transform.jsonata?version=2`.
 
+[summary="Examples of a classpath or file expression, and of custom functions bound with frameBinding",summary-hash=e3b0c442]
 == Examples
 
+[summary="jsonata with a classpath and a file:// expression, contentCache=true, inputType and outputType JsonString; Java, XML, YAML",summary-hash=19ecc2fd]
 === Basic
 
 For example, you could use something like:
@@ -162,6 +168,7 @@ YAML::
 ----
 ====
 
+[summary="frameBinding=#customBindings with a custom JsonataFrameBinding that binds functions, e.g. env for environment variables",summary-hash=a483ee27]
 === Frame bindings
 
 It is possible to configure custom functions that can be called from Jsonata. For example you might want to be able to

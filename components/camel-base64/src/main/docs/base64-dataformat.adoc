@@ -11,6 +11,7 @@
 
 The Base64 data format is used for base64 encoding and decoding.
 
+[summary="Data format options table; Spring XML base64 tags with lineSeparator and lineLength, used by id via marshal custom ref in Java, XML, YAML",summary-hash=89b1f0c0]
 == Options
 
 // dataformat options: START
@@ -78,6 +79,7 @@ Most of the time, you won't need to declare the data format if you use
 the default options. In that case, you can declare the data format
 inline as shown below.
 
+[summary="marshal().base64() encoding a file content before sending it to a JMS queue, in Java, XML and YAML",summary-hash=15d7f83a]
 == Marshal
 
 In this example, we marshal the file content to a base64 object.
@@ -121,6 +123,7 @@ YAML::
 ----
 ====
 
+[summary="unmarshal().base64() decoding a JMS payload to bytes in a stream cache before a processor, in Java, XML and YAML",summary-hash=2f18ae82]
 == Unmarshal
 
 In this example, we unmarshal the payload from the JMS queue to the decoded
@@ -165,6 +168,7 @@ YAML::
 ----
 ====
 
+[summary="The base64 property placeholder function: base64:my.key, base64:decode:value, optional base64:?key; decoded password in an ftp URI",summary-hash=c54530dd]
 == Decoding a property value
 
 camel-base64 also adds the `base64` xref:manual::property-placeholder-functions.adoc[property placeholder function],
@@ -223,6 +227,7 @@ The property can come from any source of the properties component, such as a
 xref:manual::using-propertyplaceholder.adoc#_using_third_party_property_sources[third party property source]
 that reads the properties from a database table.
 
+[summary="Maven dependency on camel-base64, same version as Camel core",summary-hash=ca3216dd]
 == Dependencies
 
 To use Base64 in your Camel routes, you need to add a dependency on

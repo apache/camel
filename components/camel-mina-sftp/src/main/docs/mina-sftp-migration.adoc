@@ -16,6 +16,7 @@ from("mina-sftp://user@host/path?password=secret").to("file:local");
 
 All standard configuration options remain the same for supported features.
 
+[summary="No HTTP, SOCKS4 or SOCKS5 proxy and no GSSAPI/Kerberos in mina-sftp; stay on the JSch sftp component for those",summary-hash=2f25704a]
 == Features Not Supported
 
 The following JSch features are *not* supported by mina-sftp:
@@ -25,6 +26,7 @@ The following JSch features are *not* supported by mina-sftp:
 
 If you require these features, continue using the JSch-based `sftp` component. Configuring an unsupported feature throws a clear error message.
 
+[summary="mina-sftp vs JSch sftp table: license, built-in compression, ciphers, key exchange, host keys, known hosts ports, serverAliveCountMax=0, logging",summary-hash=d7c21dfd]
 == Behavioral Differences
 
 [cols="2,3,3"]
@@ -76,6 +78,7 @@ If you require these features, continue using the JSch-based `sftp` component. C
 | Requires `loggingLevel` parameter to bridge
 |===
 
+[summary="Strict OpenSSH matching: a plain hostname entry matches port 22 only; use [hostname]:2222 entries for other ports",summary-hash=01a3801c]
 === Known Hosts Port Matching
 
 The mina-sftp component follows **strict OpenSSH semantics**: `hostname` matches port 22 only, while `[hostname]:port` matches non-standard ports.
@@ -86,6 +89,7 @@ If your known_hosts contains `myserver.example.com ssh-rsa AAAA...`:
 
 For non-standard ports, use: `[myserver.example.com]:2222 ssh-rsa AAAA...`
 
+[summary="Steps: sftp:// to mina-sftp://, stay on sftp for proxy or GSSAPI, [hostname]:port entries, serverAliveCountMax, zlib JAR, deprecated params",summary-hash=50f32570]
 == Migration Checklist
 
 . **URI Scheme**: Change `sftp://` to `mina-sftp://`
@@ -99,6 +103,7 @@ For non-standard ports, use: `[myserver.example.com]:2222 ssh-rsa AAAA...`
 . **Test Authentication**: Verify public key and password work correctly
 . **Test Host Key Verification**: Verify known_hosts entries match
 
+[summary="existDirCheckUsingLs, jschLoggingLevel and serverMessageLoggingLevel are ignored with a warning; remove them from the URI",summary-hash=f28ada04]
 == Deprecated JSch Parameters
 
 These JSch parameters are accepted for backward compatibility but ignored with a deprecation warning:
@@ -129,6 +134,7 @@ from("sftp://user@host/path?existDirCheckUsingLs=false&jschLoggingLevel=WARN")
 from("mina-sftp://user@host/path")
 ----
 
+[summary="MINA SSHD logs via SLF4J: log4j and logback examples and loggers org.apache.sshd, client, client.auth, sftp, client.keyverifier",summary-hash=8021abf5]
 == Logging Configuration
 
 Apache MINA SSHD uses SLF4J natively — no logging parameters needed in the URI. Configure your logging framework directly:

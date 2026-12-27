@@ -37,6 +37,7 @@ for this component.
 </dependency>
 ----
 
+[summary="kafka-share:topic with a comma-separated topic list and the required groupId share group name; the options and headers tables",summary-hash=9f47fd6e]
 == URI format
 
 ----
@@ -51,8 +52,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Share consumer details: TLS, broker setup, share.auto.offset.reset, acknowledgements, delivery count, consumersCount, semantics, health",summary-hash=e3b0c442]
 == Usage
 
+[summary="sslContextParameters with CamelSslEngineFactory overrides Kafka ssl.* options and ssl. additionalProperties; sslEndpointAlgorithm still applies",summary-hash=4e06c4e0]
 === TLS with sslContextParameters
 
 When `sslContextParameters` is configured, Camel creates Kafka TLS engines with its `CamelSslEngineFactory` and the `SSLContext` created from those parameters. The complete Camel JSSE configuration is applied, including key and trust managers, cipher suites, enabled protocols, named groups, signature schemes and Camel's post-quantum named-group preference when available.
@@ -61,6 +64,7 @@ In this mode, `sslContextParameters` is authoritative. All Kafka-specific SSL en
 
 Without `sslContextParameters`, Camel keeps using Kafka's default SSL engine factory and the Kafka `ssl.*` endpoint options and additional properties as before.
 
+[summary="share.version feature level 1 (kafka-features.sh), single-broker share.coordinator.state.topic settings; delivery count limit, record lock duration",summary-hash=2638d03e]
 === Broker requirements
 
 Share groups need the `share.version` feature of the cluster at level 1. It is enabled by default on a cluster
@@ -73,6 +77,7 @@ The broker setting `group.share.delivery.count.limit` (default 5) limits how man
 `group.share.record.lock.duration.ms` (default 30 seconds) limits how long a consumer can hold a record before the
 broker makes it available to another consumer.
 
+[summary="shareAutoOffsetReset sets share.auto.offset.reset (earliest, latest, by_duration) via the Admin client; ALTER_CONFIGS ACL, kafka-configs.sh",summary-hash=0143c1ab]
 === Where a new share group starts
 
 A new share group starts with the records produced after it is created. To consume the records already in the topic,
@@ -107,6 +112,7 @@ authorized or the brokers cannot be reached within `consumerRequestTimeoutMs`. W
 configuration once with `kafka-configs.sh`:
 `kafka-configs.sh --bootstrap-server <broker> --entity-type groups --entity-name order-workers --alter --add-config share.auto.offset.reset=earliest`.
 
+[summary="ACCEPT, RELEASE, REJECT from the exchange outcome or the CamelKafkaShareAcknowledge header; onFailure option; commitMode SYNC or ASYNC",summary-hash=5db48b42]
 === Acknowledgements
 
 Each record is acknowledged after its exchange is processed, from the outcome of the exchange:
@@ -141,6 +147,7 @@ committed, the broker delivers the records again.
 The `CamelKafkaShareAcknowledge` header starts with `Camel`, so a header with this name in a Kafka record is removed
 by the header filter strategy: only the route can set it.
 
+[summary="CamelKafkaShareDeliveryCount header to REJECT and send a record to a DLQ after repeated failures; noErrorHandler; Java and YAML",summary-hash=c359723a]
 === Delivery count and poison records
 
 The `CamelKafkaShareDeliveryCount` header holds how many times the record has been delivered, this delivery included.
@@ -193,6 +200,7 @@ YAML::
 ----
 ====
 
+[summary="consumersCount threads each with own share consumer; consumers beyond the partition count still receive records; Java and YAML",summary-hash=16a7d819]
 === Consumers count
 
 Each consumer (`consumersCount`) runs on its own thread with its own share consumer, as the Kafka client is not thread
@@ -227,6 +235,7 @@ YAML::
 ----
 ====
 
+[summary="At-least-once: redelivery on lock expiry, JVM stop before acknowledgement, commit failure, partial side effects; Idempotent Consumer",summary-hash=55727e21]
 === Delivery semantics
 
 Delivery is at-least-once. A record is processed again when:
@@ -238,6 +247,7 @@ Delivery is at-least-once. A record is processed again when:
 
 Use the xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] where duplicates matter.
 
+[summary="Kafka options that do not apply (seekTo, autoOffsetReset, allowManualCommit, batching...); no pause; client properties that fail startup",summary-hash=787cf9f9]
 === Differences from the Kafka component
 
 The options of the Kafka component that are about offsets, consumer group membership and ordering do not apply to a
@@ -251,6 +261,7 @@ The client properties that a share consumer rejects (`auto.offset.reset`, `enabl
 `heartbeat.interval.ms`, `group.protocol` and `group.remote.assignor`) make the consumer fail to start, with an error
 naming them, when they are set as `additionalProperties`.
 
+[summary="Readiness when all share consumers subscribe; down with bootstrap.servers, group.id details; pollOnError and deserializer java.lang.Error",summary-hash=bf8a7b19]
 === Health check
 
 The consumer is ready when all its share consumers are created and subscribed. When a share consumer cannot be created,

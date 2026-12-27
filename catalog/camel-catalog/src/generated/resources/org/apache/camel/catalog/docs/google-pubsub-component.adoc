@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="google-pubsub://project-id:destinationName, where the destination is a topic or a subscription; the tables of options and headers",summary-hash=470d779b]
 == URI Format
 
 The Google Pubsub Component uses the following URI format:
@@ -48,8 +49,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer and consumer details: body conversion, ordering, acks, concurrency, dead letter topics, message body, authentication, manual ack",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body to byte[] conversion order and the serializer; grouped exchanges; ATTRIBUTES header; messageOrderingEnabled with ORDERING_KEY; MESSAGE_ID",summary-hash=c7cc6476]
 === Producer Endpoints
 
 Producer endpoints can accept and deliver to PubSub individual and grouped
@@ -81,6 +84,7 @@ For more information, see https://cloud.google.com/pubsub/docs/ordering[Ordering
 Once exchange has been delivered to PubSub the PubSub Message ID will be assigned to
 the header `GooglePubsubConstants.MESSAGE_ID`.
 
+[summary="ACK on completion, NACK on failure, handled exceptions are ACKed; ACK_ID; retry every 5 seconds and health check; lost ACKs need idempotency",summary-hash=1792dfe6]
 === Consumer Endpoints
 Google PubSub will redeliver the message if it has not been acknowledged within the time period set
 as a configuration option on the subscription.
@@ -113,6 +117,7 @@ background. When such a call fails, for example with `DEADLINE_EXCEEDED`, the li
 failure does not reach the route or its error handler. A message whose ACK is lost is delivered again, so make the
 route idempotent, for example with the xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] EIP.
 
+[summary="concurrentConsumers with 5 threads each, unordered; maxAckExtensionPeriod; synchronousPull with maxMessagesPerPoll does not extend the deadline",summary-hash=3bf7eb4b]
 ==== Concurrency and ack deadline
 
 By default, the consumer starts `concurrentConsumers` subscribers (default 1), each with its own streaming pull.
@@ -127,6 +132,7 @@ The synchronous pull does not extend the ack deadline of the messages.
 A message that still waits in the batch when the ack deadline of the subscription expires is delivered again.
 Keep `maxMessagesPerPoll` times the processing time of one message below the ack deadline of the subscription.
 
+[summary="DELIVERY_ATTEMPT header, only with a dead-letter policy on the subscription; custom retry logic in Java; forwarding to the dead-letter topic",summary-hash=abfecc98]
 === Delivery Attempts and Dead Letter Queues
 
 When a subscription has a https://cloud.google.com/pubsub/docs/dead-letter-topics[dead-letter policy] configured,
@@ -156,6 +162,7 @@ from("google-pubsub:{{project.name}}:{{subscription.name}}")
 With a dead-letter policy, after the configured maximum delivery attempts are exceeded,
 the message will automatically be forwarded to the dead-letter topic by Google PubSub.
 
+[summary="maxDeliveryAttempts nacks messages at or over the limit; auto-fetched from the dead-letter policy, 0 disables; Java, XML and YAML",summary-hash=43479b00]
 ==== Automatic Max Delivery Attempts Enforcement
 
 The component can enforce the subscription's `maxDeliveryAttempts` setting at the consumer level.
@@ -207,11 +214,13 @@ YAML::
 ----
 ====
 
+[summary="The consumer returns the message content as byte[]; the route converts or unmarshals it",summary-hash=5bbfdbd2]
 === Message Body
 
 The consumer endpoint returns the content of the message as `byte[]`. Exactly as the underlying system sends it.
 It is up for the route to convert/unmarshall the contents.
 
+[summary="Application Default Credentials by default; authenticate=false; serviceAccountKey as classpath:, file:, http:, base64: or ref: resource",summary-hash=b1e2c10d]
 === Authentication Configuration
 
 By default, this component acquires credentials using `GoogleCredentials.getApplicationDefault()`.
@@ -233,6 +242,7 @@ For example, with the key file base64 encoded in the environment variable `GCP_K
 camel.component.google-pubsub.service-account-key=base64:{{env:GCP_KEY_B64}}
 ----
 
+[summary="Set the component endpoint option to the emulator host and port with authenticate=false; pubsubEndpoint differs; create topics yourself",summary-hash=d5eee177]
 ==== Using the Pub/Sub emulator
 
 To use the https://cloud.google.com/pubsub/docs/emulator[Pub/Sub emulator], set the `endpoint` option to the host and port of the emulator, and `authenticate` to `false`.
@@ -259,6 +269,7 @@ The `pubsubEndpoint` endpoint option is something else: it sets a regional Pub/S
 The component does not create topics or subscriptions.
 Create them in the emulator before the routes start, for example with the Pub/Sub admin client of the Google Cloud Java client.
 
+[summary="Leave serviceAccountKey unset so ADC uses the workload identity on GKE, Compute Engine and Cloud Run; Workload Identity Federation not exposed",summary-hash=ed6e1720]
 ==== Workload Identity on GKE and other Google-managed environments
 
 Because the default is Application Default Credentials, a workload that already carries a Google
@@ -282,6 +293,7 @@ Actions), or service account impersonation, is not exposed as an endpoint option
 components.
 
 
+[summary="ackMode=NONE and the GooglePubsubAcknowledge header for ack or nack; synchronousPull uses ACK_ID; acking an aggregated List of exchanges",summary-hash=329f80a8]
 === Manual Acknowledgement
 
 By default, the PubSub consumer will acknowledge messages once the exchange has been processed, or negative-acknowledge them if the exchange has failed.

@@ -30,6 +30,7 @@ their `pom.xml` for this component:
 ------------------------------------------------------------
 
 
+[summary="jolt:resourceUri with a classpath spec or a full remote URL such as file://; the tables of options and headers",summary-hash=14d2fa43]
 == URI format
 
 --------------------------
@@ -47,8 +48,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Which body types the Hydrated and JsonString inputType accept, and the outputType of the transform result",summary-hash=e3b0c442]
 == Usage
 
+[summary="inputType=Hydrated accepts JSON text, bytes, InputStream, File, Jackson JsonNode, Map or List; inputType=JsonString; outputType=JsonString",summary-hash=209b54e9]
 === Input and output types
 
 With the default `inputType`, `Hydrated`, the body can be:
@@ -68,6 +71,7 @@ With `inputType=JsonString`, the body is always parsed as JSON, and a Jackson `J
 
 The output is hydrated JSON (a `Map` or a `List`) by default; set `outputType=JsonString` to get a JSON `String`.
 
+[summary="jolt with inputType and outputType JsonString, a file spec with contentCache, and CamelJoltResourceUri with allowTemplateFromHeader; Java, XML, YAML",summary-hash=2b5a34f4]
 == Examples
 
 For example, you could use something like

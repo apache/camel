@@ -16,6 +16,7 @@ The MINA SFTP component provides access to remote file systems over the SFTP pro
 
 This component is designed as a near drop-in replacement for the JSch-based `sftp` component, requiring only a URI scheme change from `sftp://` to `mina-sftp://`. Most configuration options remain the same for supported features.
 
+[summary="mina-sftp://[username@]host[:port]/directoryName, a relative path; the tables of options and headers",summary-hash=ac900ed5]
 == URI format
 
 ----
@@ -36,6 +37,7 @@ include::partial$component-endpoint-headers.adoc[]
 // endpoint options: START
 // endpoint options: END
 
+[summary="Links to Authentication (password, keys, certificates), SSH Security (host keys, ciphers, key exchange) and Migration from JSch",summary-hash=54339875]
 == Sub-Pages
 
 For detailed documentation on specific topics, see:
@@ -44,10 +46,12 @@ For detailed documentation on specific topics, see:
 * xref:others:mina-sftp-security.adoc[SSH Security] - Host key verification, ciphers, key exchange protocols, and algorithm recommendations
 * xref:others:mina-sftp-migration.adoc[Migration from JSch] - Migration guide, behavioral differences, deprecated parameters, and logging
 
+[summary="How the username is found when the URI has none, the same order as the JSch sftp component and standard SSH clients",summary-hash=161571ac]
 == Username Resolution
 
 When no username is specified in the URI, the mina-sftp component follows the same username resolution order as the JSch-based camel-sftp component, matching standard SSH client behavior.
 
+[summary="Username from the URI first, then the User directive in ~/.ssh/config, then the OS user.name system property",summary-hash=51715d1d]
 === Resolution Priority Order
 
 [cols="1,2,3"]
@@ -67,6 +71,7 @@ When no username is specified in the URI, the mina-sftp component follows the sa
 | `System.getProperty("user.name")` - current operating system user
 |===
 
+[summary="Matching Host entries of ~/.ssh/config, including wildcards like *.internal.example.com and Host *, give the User",summary-hash=31ad7be6]
 === SSH Config Resolution
 
 The component reads the user's `~/.ssh/config` file (if it exists) and applies matching `Host` entries. For example:
@@ -89,12 +94,14 @@ With this configuration:
 * `mina-sftp://app.internal.example.com/path` uses username `admin`
 * `mina-sftp://other.example.com/path` uses username `defaultuser`
 
+[summary="user.name is used only when ~/.ssh/config exists without a User for the host; no config file fails with No username specified",summary-hash=914c0419]
 === OS Username Fallback
 
 If the SSH config file exists but does not contain a `User` directive for the target host, the component falls back to the operating system username (`System.getProperty("user.name")`).
 
 IMPORTANT: The OS username fallback only occurs when the SSH config file exists. If no `~/.ssh/config` file exists at all, the connection will fail with "No username specified when the session was created".
 
+[summary="Put the username in the URI for production, such as mina-sftp://deployuser@host/path; Java, XML and YAML examples",summary-hash=5f30152f]
 === Explicit Username Recommended
 
 For production deployments, always specify the username explicitly in the URI to ensure predictable behavior across different environments:
@@ -157,6 +164,7 @@ YAML::
 ----
 ====
 
+[summary="Same username lookup as camel-sftp: URI, then ~/.ssh/config, then OS username when the config has no User directive",summary-hash=7e0fad50]
 === Compatibility with camel-sftp
 
 This username resolution behavior is identical to the JSch-based camel-sftp component, ensuring seamless migration. Both components:
@@ -165,8 +173,10 @@ This username resolution behavior is identical to the JSch-based camel-sftp comp
 * Fall back to `~/.ssh/config` if no username in URI
 * Fall back to OS username if SSH config exists but has no `User` directive
 
+[summary="Route examples in Java, XML and YAML: upload, download with delete, poll and move, antInclude filter, localWorkDirectory",summary-hash=e3b0c442]
 == Examples
 
+[summary="Upload files from file:inbox to an SFTP directory with password login; Java, XML and YAML",summary-hash=5e7db110]
 === Upload Files
 
 [tabs]
@@ -204,6 +214,7 @@ YAML::
 ----
 ====
 
+[summary="Download files with delete=true to file:outbox; Java, XML and YAML",summary-hash=79252717]
 === Download Files
 
 [tabs]
@@ -242,6 +253,7 @@ YAML::
 ----
 ====
 
+[summary="Consume files and move them to .done after processing with move=.done; Java, XML and YAML",summary-hash=8f3473be]
 === Poll and Move
 
 [tabs]
@@ -280,6 +292,7 @@ YAML::
 ----
 ====
 
+[summary="Consume only CSV files with antInclude=*.csv; Java, XML and YAML",summary-hash=0c445e8b]
 === Filter by Extension
 
 [tabs]
@@ -318,6 +331,7 @@ YAML::
 ----
 ====
 
+[summary="localWorkDirectory streams downloads to a local .inprogress file, not memory; the file producer renames it; convertBodyTo(byte[].class)",summary-hash=216ac6e5]
 === Using Local Work Directory
 
 Camel supports consuming from remote SFTP servers and downloading the
@@ -390,6 +404,7 @@ from("mina-sftp://user@sftp.example.com/download?password=secret&localWorkDirect
     .to("file:archive");
 ----
 
+[summary="Only readLock none, rename and changed; other values fail with IllegalArgumentException ReadLock invalid; not checked with exclusiveReadLockStrategy",summary-hash=8e3a92a0]
 == Read locks
 
 The mina-sftp consumer supports the read locks `none`, `rename` and `changed`.
@@ -400,6 +415,7 @@ consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentExc
 The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
 is set, as it does not apply then.
 
+[summary="One lstat request per check for fileExist, tempFileName, doneFileName, readLock=changed, so fastExistsCheck has no effect; listing fallback",summary-hash=61152f66]
 == Checking whether a file exists
 
 The `mina-sftp` component checks whether a remote file exists with a single `lstat` request, whatever the number of
@@ -416,8 +432,10 @@ support it on the path, the component lists the directory instead and compares t
 answer that listing either, or the connection fails, the check fails with an error, rather than answering that the
 file is missing.
 
+[summary="Reconnect settings and the error messages for connection, authentication, configuration, host key and unsupported features",summary-hash=e3b0c442]
 == Error Handling
 
+[summary="maximumReconnectAttempts and reconnectDelay on the consumer; Java, XML and YAML",summary-hash=fbf4b406]
 === Connection Retry
 
 [tabs]
@@ -457,14 +475,17 @@ YAML::
 ----
 ====
 
+[summary="The messages the component gives for common failures, grouped by connection, authentication, configuration, host key and unsupported features",summary-hash=c1bef616]
 === Error Messages
 
 The component provides clear error messages for common failure scenarios:
 
+[summary="Messages for an unreachable host (Cannot connect to host and port) and a connection timeout",summary-hash=4199ede3]
 ==== Connection Errors
 * **Host unreachable**: `Cannot connect to \{host\}:\{port\}`
 * **Connection timeout**: `Connection timed out after \{timeout\}ms`
 
+[summary="Login rejected throws GenericFileOperationFailedException without retry; transient failures retried per maximumReconnectAttempts; timeout",summary-hash=147fb59a]
 ==== Authentication Errors
 * **Login rejected** (wrong credentials): `Login rejected by \{host\}:\{port\}: No more authentication methods available`
 +
@@ -473,22 +494,26 @@ immediately, without retrying. Transient connection failures (server unreachable
 to `maximumReconnectAttempts` times.
 * **Authentication timeout**: `Authentication timed out after \{timeout\}ms`
 
+[summary="Messages for an invalid chmod octal value, unknown cipher, key exchange protocol or host key algorithm, listing the available ones",summary-hash=7fdae014]
 ==== Configuration Errors
 * **Invalid chmod**: `Invalid chmod value: '999'. Must be a valid octal number (e.g., 644, 755)`
 * **Invalid cipher**: `Unknown or unsupported cipher: xxx. Available ciphers: [aes128-ctr, aes256-ctr, ...]`
 * **Invalid key exchange**: `Unknown or unsupported key exchange protocol: xxx. Available protocols: [curve25519-sha256, ...]`
 * **Invalid host key algorithm**: `Unknown or unsupported server host key algorithm: xxx. Available algorithms: [ssh-ed25519, ...]`
 
+[summary="Messages for a host not in known_hosts, a changed host key, and an expired host certificate",summary-hash=3c0aad6b]
 ==== Host Key Verification Errors
 * **Unknown host**: `Host key verification failed: server 'hostname:port' is not in the known_hosts file`
 * **Key mismatch**: `Host key verification failed: the host key for 'hostname:port' has changed!`
 * **Expired certificate**: `Host certificate has expired. Valid until <date>, current time: <date>`
 
+[summary="Proxy is not supported in mina-sftp, use the sftp component; messages list the available options",summary-hash=2b2dd5cd]
 ==== Unsupported Features
 * **Proxy**: `Proxy not supported in mina-sftp, use sftp component`
 
 The error messages include available options where applicable, making it easier to correct configuration issues.
 
+[summary="compression=1 to 10 enables zlib@openssh.com, zlib, then none; built in to MINA SSHD, no extra JAR; 0 disables (default)",summary-hash=f2fdc00a]
 == Compression
 
 The mina-sftp component supports SSH data compression to reduce bandwidth usage for large file transfers over slow or metered connections.
@@ -513,10 +538,12 @@ NOTE: Unlike the JSch-based `sftp` component which requires manually adding a zl
 
 By default (`compression=0`), compression is disabled to minimize CPU overhead.
 
+[summary="SSH heartbeat to keep idle connections open and detect unresponsive servers",summary-hash=97ddb229]
 == Connection Keep-Alive
 
 The component supports SSH keep-alive (heartbeat) functionality to prevent connections from being dropped during long idle periods and to detect unresponsive servers.
 
+[summary="serverAliveInterval in ms (0 disables, default) and serverAliveCountMax (default 1) unanswered messages before disconnect",summary-hash=91bc1560]
 === Configuration Options
 
 [cols="1,1,1,3"]
@@ -534,6 +561,7 @@ The component supports SSH keep-alive (heartbeat) functionality to prevent conne
 | Maximum number of consecutive unanswered keep-alive messages before the connection is terminated.
 |===
 
+[summary="Example: serverAliveInterval=30000 with serverAliveCountMax=3 for about 90 s detection time (Java)",summary-hash=112a2612]
 === Preventing Connection Drops
 
 [source,java]
@@ -543,6 +571,7 @@ from("mina-sftp://user@host/path?password=secret&serverAliveInterval=30000&serve
     .to("file:local");
 ----
 
+[summary="serverAliveCountMax 0 or negative means fire-and-forget heartbeats in mina-sftp but no keep-alive in JSch sftp; use positive values",summary-hash=c7b87002]
 === Behavioral Difference: serverAliveCountMax with Zero or Negative Values
 
 IMPORTANT: There is a behavioral difference between `mina-sftp` and `sftp` components when `serverAliveCountMax` is set to `0` or a negative value.
@@ -566,6 +595,7 @@ IMPORTANT: There is a behavioral difference between `mina-sftp` and `sftp` compo
 
 Always use positive values for `serverAliveCountMax` for consistent behavior when migrating.
 
+[summary="bindAddress chooses the local network interface on multi-homed hosts; OS routing decides when unset",summary-hash=89cb4cc5]
 == Local Interface Binding
 
 In multi-homed environments (servers with multiple network interfaces), specify which local network interface the SFTP connection should use:
@@ -576,6 +606,7 @@ from("mina-sftp://user@host/path?password=secret&bindAddress=192.168.1.100")
     .to("file:local");
 ----
 
+[summary="bindAddress as IPv4, IPv4:port, IPv6, [IPv6]:port or hostname; port binding is not available in the JSch sftp component",summary-hash=86fd823a]
 === Bind Address Formats
 
 [cols="2,2,2"]
@@ -607,6 +638,7 @@ NOTE: Port specification is a mina-sftp enhancement not available in the JSch-ba
 
 When `bindAddress` is not specified, the operating system's routing table determines which local interface is used.
 
+[summary="readBufferSize and writeBufferSize: 0 or at least 256, capped at 129536 (SSHD-1069); deprecated bulkRequests",summary-hash=4f14a7b1]
 == SFTP Buffer Size Configuration
 
 Configure buffer sizes for SFTP read and write operations to optimize file transfer performance:
@@ -635,6 +667,7 @@ IMPORTANT: The maximum effective buffer size is `129536` bytes (~126.5 KB). Valu
 
 The deprecated `bulkRequests` parameter is still accepted for backward compatibility but new configurations should use `readBufferSize` and `writeBufferSize` directly.
 
+[summary="The component sets TCP_NODELAY, off by default in MINA SSHD, to speed up listing and delete requests; benchmark; sshd tcp-nodelay property ignored",summary-hash=8b627f1c]
 == TCP_NODELAY
 
 The component sets `TCP_NODELAY` on its connections, as the JSch-based `sftp` component does.
@@ -652,6 +685,7 @@ In a benchmark against an OpenSSH server on the same host, with `maxMessagesPerP
 The `org.apache.sshd.config.tcp-nodelay` system property of Apache MINA SSHD does not apply to the connections of
 this component.
 
+[summary="chmod and chmodDirectory octal values such as 644 and 755 for uploads and created directories; validated at startup; POSIX servers only",summary-hash=14b2ea16]
 == File and Directory Permissions (chmod)
 
 Set POSIX file permissions on uploaded files and created directories:
@@ -686,6 +720,7 @@ Values are validated at endpoint startup. Invalid values cause a clear error mes
 
 IMPORTANT: The `chmod` and `chmodDirectory` options only work on POSIX-compatible SFTP servers. Windows SFTP servers may ignore these settings.
 
+[summary="chmodDirectory on each created directory can silently clear the setgid bit (2770) when the user is not in the owning group; fix via group membership",summary-hash=25d4d76b]
 === Directory permissions and the setgid bit
 
 With `chmodDirectory`, Camel sends a `chmod` request for each directory it creates, also for the intermediate
@@ -698,6 +733,7 @@ below it gets the primary group of the user instead, so it keeps the bit and the
 To keep the setgid bit on all the directories, add the user of the SFTP connection to the group that owns the
 directory, or make that group the primary group of the user.
 
+[summary="Consumer follows links inside the starting directory (jailStartingDirectory); links outside, dangling or with a backslash skipped; chroot",summary-hash=e64db0be]
 == Symbolic Links
 
 The consumer follows symbolic links to their target files, within the starting directory unless `jailStartingDirectory=false` (see below). The producer writes to symlink targets.
@@ -723,12 +759,14 @@ ln -s ../actual-data/file.txt data/link.txt
 ln -s /home/user/actual-data/file.txt data/link.txt
 ----
 
+[summary="Internal locking around the non thread-safe MINA SSHD session; routes can share an endpoint, each endpoint has its own connection",summary-hash=4b9cfc1a]
 == Thread Safety
 
 The mina-sftp component handles thread safety internally. The underlying MINA SSHD session and SFTP client are not thread-safe, so the component uses internal locking to ensure safe concurrent access.
 
 Multiple Camel routes can safely share the same SFTP endpoint. Each endpoint maintains its own connection. For high-throughput scenarios, consider using multiple endpoints.
 
+[summary="filenameEncoding for legacy servers, default UTF-8; GBK, GB2312, Shift-JIS, EUC-JP, ISO-8859-1, Windows-1252",summary-hash=3b21665e]
 == Filename Encoding
 
 By default, MINA SSHD uses UTF-8 encoding for filenames. For legacy servers using different regional encodings, configure the `filenameEncoding` option:

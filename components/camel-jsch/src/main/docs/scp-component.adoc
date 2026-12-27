@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="scp://host[:port]/destination; the file name from the path or the CamelFileName header; the tables of options and headers",summary-hash=bb3ac775]
 == URI format
 
 ----
@@ -48,6 +49,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Copy files to /upload (YAML); the remote directory must exist; names with line feed or NUL refused; strictHostKeyChecking; keyboard-interactive",summary-hash=5d25a726]
 == Usage
 
 The SCP component copies the message body to a file on the remote host.
@@ -88,6 +90,7 @@ authentication methods. With `keyboard-interactive`, it answers with the passwor
 that is not echoed and contains `password:` (in any case), as a PAM setup does, and cancels any other question.
 
 
+[summary="Log in with a CA-signed user key: certFile or certBytes (deprecated certUri) with privateKeyFile; Java and YAML examples",summary-hash=9f068745]
 == OpenSSH Certificate Authentication
 
 Camel supports OpenSSH certificate-based authentication for SCP connections, where a user's public key is signed by a Certificate Authority (CA). This is configured using the `certFile` or `certBytes` parameters (or the deprecated `certUri`) alongside the private key:
@@ -122,6 +125,7 @@ YAML::
 
 See the xref:sftp-component.adoc[SFTP component] documentation for more details on certificate authentication options.
 
+[summary="Producer only; the file size is sent first: File, byte[] and stream cache sized directly, other bodies stream cached; size mismatch fails",summary-hash=732ccef1]
 == Limitations
 
 Currently, camel-jsch only supports a

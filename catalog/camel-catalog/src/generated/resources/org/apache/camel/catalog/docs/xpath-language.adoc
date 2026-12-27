@@ -17,16 +17,19 @@ For example, you could use XPath to create a
 predicate in a xref:eips:filter-eip.adoc[Message Filter]
 or as an expression for a xref:eips:recipientList-eip.adoc[Recipient List].
 
+[summary="The table of the XPath language options, included from the catalog",summary-hash=2817f056]
 == XPath Language options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="The Namespaces helper class; sharing prefixes with a registry bean or giving several namespaces in one string",summary-hash=a54dcf42]
 == Namespaces
 
 You can use namespaces with XPath expressions using the `Namespaces` helper class.
 
+[summary="namespacesRef to a Namespaces bean with namespaces[prefix] properties, for XML and YAML DSL; inline namespaces win",summary-hash=fad5c81f]
 === Sharing namespaces via a registry bean
 
 When the same prefix to URI mappings are needed by several expressions, you can register a
@@ -107,6 +110,7 @@ If an expression declares namespaces inline as well, then the inline namespaces 
 The `namespacesRef` option is also available on the xref:xquery-language.adoc[XQuery] and
 xref:xtokenize-language.adoc[XML Tokenize] languages.
 
+[summary="namespaceMappings as prefix=uri pairs separated by commas or new lines, from a property placeholder; precedence rules",summary-hash=e3591a56]
 === Several namespaces in one string
 
 The `namespaceMappings` option takes the namespaces inline, as one string of `prefix=uri` mappings separated by commas
@@ -159,6 +163,7 @@ string, and referred to with `namespacesRef`:
         0: "{{namespaces}}"
 ----
 
+[summary="XPath variable namespaces: in, out (deprecated), functions, env, system, exchange property; resolved with or without a namespace",summary-hash=e934e577]
 == Variables
 
 Variables in XPath are defined in different namespaces.
@@ -181,6 +186,7 @@ Camel will resolve variables according to either:
 * namespace given
 * no namespace given
 
+[summary="With a namespace, Camel resolves a header by the local part first; the local part body returns the message body",summary-hash=2b21ab08]
 === Namespace given
 
 If the namespace is given, then Camel is instructed exactly what to
@@ -188,6 +194,7 @@ return. However, when resolving Camel will try to
 resolve a header with the given local part first, and return it. If the
 local part has the value *body,* then the body is returned instead.
 
+[summary="Without a namespace, lookup order: variable() builder, message header, exchange property, exchange variable",summary-hash=bf42d0bd]
 === No namespace given
 
 If there is no namespace given, then Camel resolves only based on the
@@ -198,6 +205,7 @@ local part. Camel will try to resolve a variable in the following steps:
 * from `exchange.properties` if there is a property with the given key
 * from `exchange.variables` if there is a variable with the given key
 
+[summary="Choice with an XPath combining $Foo and $Bar variables, a $Baz header and the body, converted to Document; Java, XML, YAML",summary-hash=3265300a]
 ==== Example of using variables, header and body in XPath expression
 You can combine headers, properties, body and variables in an XPath expression as shown in the example below:
 
@@ -301,6 +309,7 @@ YAML::
 ----
 ====
 
+[summary="Camel XPath functions in:body, in:header, function:properties, function:simple; not supported with a NodeSet result in Split",summary-hash=f23598f7]
 == Functions
 
 Camel adds the following XPath functions that can be used to access the
@@ -322,6 +331,7 @@ when the return type is a `NodeSet`, such as when using with a xref:eips:split-e
 
 Here's an example showing some of these functions in use.
 
+[summary="Filter with a namespace prefix foo declared via Namespaces in Java or on camelContext in Spring XML; Java, XML, YAML",summary-hash=c0bc3c6c]
 === Functions example
 
 If you prefer to configure your routes in your Spring
@@ -384,6 +394,7 @@ YAML::
 Notice how we can reuse the namespace prefixes, *foo* in this case, in
 the XPath expression for easier namespace-based XPath expressions.
 
+[summary="Comments are dropped when parsing; set CamelDocumentBuilderFactory to a hardened DocumentBuilderFactory that keeps them",summary-hash=aaee8ebf]
 == XML comments
 
 Camel parses the message into a `Document` without its comments, so an expression such as `//comment()` matches
@@ -411,6 +422,7 @@ from("direct:start")
 
 You can also set the body to a `Document` that you parsed yourself.
 
+[summary="A stream body can be read once; use Stream Caching or convert to String before XPath in a filter or choice; Java, XML, YAML",summary-hash=7f5b9210]
 == Stream-based message bodies
 
 If the message body is stream based, which means the input it receives
@@ -517,6 +529,7 @@ YAML::
 ----
 ====
 
+[summary="xpath with String.class or resultType; @XPath resultType; a String result gives only the first node, use NodeList or Split",summary-hash=71c587b1]
 == Setting a result type
 
 The XPath expression will return a result type using
@@ -564,6 +577,7 @@ To get all the matches:
 * Use the xref:eips:split-eip.adoc[Split] EIP with the expression, to process one node at a time.
 * With `saxon=true`, join the values in the expression: `string-join(/order/item, ',')`.
 
+[summary="Each split part is its own document: relative paths like @sku find nothing; start at the root with /*/@sku; Java, XML, YAML",summary-hash=1bacb489]
 == XPath inside a Split
 
 When the xref:eips:split-eip.adoc[Split] EIP splits with XPath, each part is evaluated as its own document, with the
@@ -657,6 +671,7 @@ YAML::
 
 The first part gives the variables `sku=CAMEL-MUG` and `available=42`.
 
+[summary="source option with header:, variable: or property: prefix to evaluate XPath on a header, variable or property",summary-hash=f61f54f7]
 == Using XPath on Headers
 
 Some users may have XML stored in a header. To apply an XPath to a
@@ -677,6 +692,7 @@ And in Java DSL you specify the source with the fluent expression builder as sho
 expression().xpath("/invoice/@orderType = 'premium'").source("header:invoiceDetails").end()
 ----
 
+[summary="XPath predicate in a Message Filter matching person name James; Java, XML and YAML",summary-hash=b3d17974]
 == Example
 
 
@@ -725,6 +741,7 @@ YAML::
 ----
 ====
 
+[summary="Declare namespace prefixes: Namespaces builder in Java, xmlns on routes or beans in XML, namespace list on the YAML expression",summary-hash=396ae19a]
 == Using namespaces
 
 An XPath expression that uses a namespace prefix needs the namespace declared. In Java DSL use
@@ -831,6 +848,7 @@ in the line with `xmlns:foo="http://example.com/person"`:
 
 This namespace uses `foo` as prefix, so the `<xpath>` expression uses `foo:` to use this namespace.
 
+[summary="Unprefixed names match no default namespace; bind a prefix to its URI, or use local-name() or the Saxon *: wildcard",summary-hash=ca89d3cf]
 === Default namespaces
 
 A default namespace is declared without a prefix, as in `<order xmlns="http://acme.com/order">`.
@@ -901,6 +919,7 @@ Other ways to match elements in a default namespace:
 * With `saxon=true` (XPath 2.0 and later), use the namespace wildcard: `/*:order/*:item`.
 See <<_using_saxon,Using Saxon>>.
 
+[summary="@XPath on a bean method parameter to bind a value extracted from the message; SOAP and XML namespaces available",summary-hash=2a93bfff]
 == Using @XPath Annotation for Bean Integration
 
 You can use xref:manual::bean-integration.adoc[Bean Integration] to invoke a
@@ -922,6 +941,7 @@ public class Foo {
 }
 ----
 
+[summary="XPathBuilder.matches and evaluate with a CamelContext and a String or Document; reuse the builder, parse the payload once",summary-hash=43c75463]
 == Using XPathBuilder without an Exchange
 
 You can now use the `org.apache.camel.language.xpath.XPathBuilder` without the
@@ -982,6 +1002,7 @@ public void handle(CamelContext context, String xml) {
 }
 ----
 
+[summary="saxon=true with camel-saxon for XPath 2.0+, camel.language.xpath.saxon property, factoryRef to an XPathFactory bean, objectModel",summary-hash=766d2a07]
 == Using Saxon
 
 To use https://www.saxonica.com/[Saxon] as the XPath engine, for example for XPath 2.0 and later functions such as
@@ -1063,6 +1084,7 @@ Or set the Saxon object model with `objectModel`:
 
 When `saxon` is `true`, the `factoryRef` and `objectModel` options are not used.
 
+[summary="JVM system property javax.xml.xpath.XPathFactory with an object model URI selects the default factory, e.g. Xalan",summary-hash=51d17e7a]
 === Setting the default XPathFactory with a system property
 
 The expressions that set neither `saxon`, `factoryRef` nor `objectModel` use a default `XPathFactory`, which Camel
@@ -1077,6 +1099,7 @@ For example, to use another JAXP XPath implementation for DOM documents, such as
 -Djavax.xml.xpath.XPathFactory:http://java.sun.com/jaxp/xpath/dom=org.apache.xpath.jaxp.XPathFactoryImpl
 ----
 
+[summary="Why namespace mismatches make XPath look broken; two debugging aids: logging namespace contexts and auditing message namespaces",summary-hash=b6def15d]
 == Namespace auditing to aid debugging
 
 Many XPath-related issues that users frequently face are
@@ -1096,6 +1119,7 @@ Therefore, the utmost we can do is assist you in debugging such issues
 by adding two new features to the XPath Expression Language and are thus
 accessible from both predicates and expressions.
 
+[summary="TRACE logging on the XPathBuilder logger or logNamespaces at INFO prints the namespace context tree of an expression",summary-hash=9ac5629f]
 === Logging the Namespace Context of your XPath expression/predicate
 
 Every time a new XPath expression is created in the internal pool, Camel
@@ -1118,6 +1142,7 @@ logger such as `org.apache.camel` or the root logger
 *  Enable the `logNamespaces` option as indicated in the following section,
 in which case the logging will occur on the INFO level
 
+[summary="logNamespaces dumps all namespaces found in each message at INFO, DEFAULT for unprefixed ones; Java and XML DSL",summary-hash=9d10e4df]
 === Auditing namespaces
 
 Camel is able to discover and dump all namespaces present on every
@@ -1171,6 +1196,7 @@ the following:
 xmlns:b=[http://apache.org/camelA, http://apache.org/camelB]}
 ----
 
+[summary="Load the XPath expression from a resource with resource:classpath:, file: or http:",summary-hash=4c4a3ce5]
 == Loading script from external resource
 
 You can externalize the script and have Apache Camel load it from a resource
@@ -1185,6 +1211,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").xpath("resource:classpath:myxpath.txt", String.class)
 ----
 
+[summary="A simple template with the xpath function of simple to build smaller XML or plain text from the body; Java, XML, YAML",summary-hash=e248ad9a]
 == Transforming an XML message
 
 For basic XML transformation where you have a fixed structure, you can represent with a combination of using
@@ -1315,6 +1342,7 @@ YAML::
 ----
 ====
 
+[summary="Maven dependency camel-xpath for the XPath language",summary-hash=aeb7fdea]
 == Dependencies
 
 To use XPath in your camel routes, you need to add the dependency on
