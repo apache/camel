@@ -232,27 +232,25 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
                 = new OpenAfterRegistration(originalOut == null ? inputStream : new StopOnEndOfInput(System.in));
         transport = new StdioServerTransportProvider(mapper, input, originalOut == null ? outputStream : originalOut);
         try {
+            // the queued tools, resources and prompts are given to the builder: adding them to the built server would
+            // notify the client that the lists changed, before the client initialized, which MCP does not allow (the
+            // client gets the lists when it asks for them after the initialization)
             server = McpServer.sync(transport)
                     .serverInfo(info.serverName(), info.version())
                     .capabilities(
                             McpSchema.ServerCapabilities.builder().tools(true).resources(false, true).prompts(true).build())
                     .immediateExecution(true)
+                    // the name of a tool is not checked when it is added to the built server either: a name that the
+                    // strict check refuses must not keep the server from starting
+                    .strictToolNameValidation(false)
+                    .tools(pendingTools)
+                    .resources(pendingResources)
+                    .resourceTemplates(pendingResourceTemplates)
+                    .prompts(pendingPrompts)
                     .build();
-            for (McpServerFeatures.SyncToolSpecification spec : pendingTools) {
-                addTool(spec);
-            }
             pendingTools.clear();
-            for (McpServerFeatures.SyncResourceSpecification spec : pendingResources) {
-                addResource(spec);
-            }
             pendingResources.clear();
-            for (McpServerFeatures.SyncResourceTemplateSpecification spec : pendingResourceTemplates) {
-                addResourceTemplate(spec);
-            }
             pendingResourceTemplates.clear();
-            for (McpServerFeatures.SyncPromptSpecification spec : pendingPrompts) {
-                addPrompt(spec);
-            }
             pendingPrompts.clear();
         } finally {
             input.open();
@@ -373,6 +371,8 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
         McpServerFeatures.SyncToolSpecification spec = buildToolSpecification(tool);
         synchronized (registrationLock) {
             if (server == null) {
+                // replaces a queued tool of the same name, as the server does, since its builder refuses duplicates
+                removePendingTool(tool.name());
                 pendingTools.add(spec);
                 LOG.debug("MCP tool queued until stdio server starts: {}", tool.name());
                 return;
