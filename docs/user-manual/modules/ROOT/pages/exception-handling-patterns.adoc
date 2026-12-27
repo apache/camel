@@ -3,6 +3,7 @@
 
 xref:exception-clause.adoc[Back to Exception Clause]
 
+[summary="onException with handled(true) and a custom Processor; no redelivery; read the cause from the Exchange.EXCEPTION_CAUGHT property",summary-hash=577d260c]
 == Using a Processor as a Failure Handler
 
 We want to handle certain exceptions in a specific way, so we add
@@ -52,6 +53,7 @@ This is where Camel stores any caught exception during processing. So
 you can fetch this property and check what the exception message and do
 what you want.
 
+[summary="handled(true): original route stops, the onException block builds the response; handled as Boolean, Predicate or Expression; Java, XML, YAML",summary-hash=5b052e81]
 == Marking Exceptions as Handled
 
 See also the section <<Handle and Continue Exceptions>> below.
@@ -125,6 +127,7 @@ YAML::
 ----
 ====
 
+[summary="Java example: onException(OrderFailedException) handled with an OrderService bean returning Order ERROR and orderid=failed",summary-hash=82bd8e92]
 === Example Using Handled in Java DSL
 
 In this route below we want to do special handling of
@@ -226,6 +229,7 @@ fabricated in the *`orderFailed`* method in our *`OrderService`*. So the
 caller receives an Exchange with the payload *`Order ERROR`* and a
 *`orderid=failed`* in a header.
 
+[summary="The OrderFailedException example in YAML: beans, deadLetterChannel errorHandler, onException with handled and bean steps",summary-hash=d327c160]
 === Using Handled with YAML DSL
 
 And the same example in YAML DSL
@@ -264,6 +268,7 @@ And the same example in YAML DSL
             uri: mock:result
 ----
 
+[summary="exchange.getException() is null inside onException; get the cause from the Exchange.EXCEPTION_CAUGHT property instead",summary-hash=3a43dc82]
 == Why is the exception null when I use onException ?
 
 If you use `onException` to handle exceptions, and want to get the caused
@@ -302,6 +307,7 @@ instead:
 .end()
 ----
 
+[summary="handled(true) with transform: a constant Sorry, exceptionMessage(), or a Simple message with the exception message",summary-hash=4b7541c1]
 == Handling and Sending a Fixed Response Back to the Client
 
 In the route above we handled the exception but routed it to a different
@@ -355,6 +361,7 @@ onException(MyFunctionalException.class)
   .transform().simple("Error reported: ${exception.message} - cannot process this message.");
 ----
 
+[summary="continued(true) handles the exception and resumes the original route, like try-catch around each step; Java, XML, YAML",summary-hash=0b687d84]
 == Handle and Continue Exceptions
 
 The option `continued` allows you to
@@ -406,6 +413,7 @@ makes it easier in Camel as you otherwise had to use
 xref:try-catch-finally.adoc[Try Catch Finally] style for this kind of
 use case.
 
+[summary="Route where throwException IllegalArgumentException is ignored with continued(true) and routing goes on to mock:result; Java, XML, YAML",summary-hash=81bceb30]
 === Example Using continued
 
 In this route below we want to do special handling of
@@ -469,6 +477,7 @@ YAML::
 ====
 
 
+[summary="handled breaks out of the original route after the onException route; continued runs the onException route then resumes the original",summary-hash=cab72df7]
 === What is the Difference Between Handled and Continued?
 
 If handled is true, then the thrown exception will be _handled_ and
@@ -484,6 +493,7 @@ you have a route configured in the *`onException`* it will route that
 route first, before it will continue routing in the original route.
 
 
+[summary="useOriginalMessage sends the original JMS input (body and headers) to a failed queue for manual retry; Java, XML, YAML",summary-hash=bb6dd74c]
 == Using the original message with onException
 
 The option *`useOriginalMessage`* is used for routing the original input
@@ -615,6 +625,7 @@ original input. If we want to manually retry we can move the JMS message
 from the failed to the input queue, with no problem as the message is
 the same as the original we received.
 
+[summary="Original message is bound by the unit of work: direct and seda share it, JMS or HTTP start a new one, splitter shareUnitOfWork; body object is shared",summary-hash=fc3503b2]
 === Boundary of original message
 
 The original input means the input message that are bounded by the current unit of work. An unit of work typically spans one route, or multiple routes if they are connected 
@@ -630,6 +641,7 @@ NOTE: The original message is a copy of the message, but its body is the same ob
 body object in place, for example by calling a setter on a POJO or adding to a `List`, then the original body has
 the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
 
+[summary="useOriginalBody keeps the original body but the current headers, such as an added application header; Java, XML, YAML",summary-hash=6d9b5183]
 === Using the original body with onException
 
 The `useOriginalBody` is similar to `useOriginalMessage` as documented above.

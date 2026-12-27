@@ -11,6 +11,7 @@ looks for a `Transformer` which transforms from the current message type to the 
 type and apply. Once transform succeed or message is already in expected type, then the message
 data type is updated.
 
+[summary="The scheme:name data type format: schemes like java, xml, json or a component such as aws2-s3; java:class name; a scheme alone acts as wildcard",summary-hash=d02cdc9b]
 == Data type format
 
 [source,text]
@@ -23,6 +24,7 @@ The scheme could also represent a Camel component scheme such as `http` or `aws2
 When using the `java` scheme the data type name may be the qualified class name (e.g. `java:org.apache.camel.Foo`)
 If you only specify *scheme* then it hits all the data types which has that scheme like a wildcard.
 
+[summary="Table of transformer kinds: Data Format, Endpoint, Custom (subclass of org.apache.camel.spi.Transformer) and Loading transformers",summary-hash=32d227fd]
 == Supported Transformers
 
 [width="100%",cols="25%,75%",options="header",]
@@ -34,6 +36,7 @@ If you only specify *scheme* then it hits all the data types which has that sche
 | Loading Transformer | Loads multiple transformer implementations (e.g. via annotation classpath scan). Also preloads known default Camel transformer implementations.
 |===
 
+[summary="scheme, name, fromType and toType options; inputType example in Java, XML and YAML; resolving order: exact, wildcard, scheme:name, lazy load",summary-hash=d36f9405]
 === Common Options
 
 All transformers have following common options to specify which data type is supported by the transformer. `name` or both of `fromType` and `toType` must be specified.
@@ -103,6 +106,7 @@ then named transformers matching `scheme` only.
 
 If not already preloaded by the configuration the Transformer resolving mechanism also performs lazy loading of transformer implementations using the factory finder resource path lookup.
 
+[summary="The type and ref options of the dataFormatTransformer; Bindy CSV example in Java, XML and YAML",summary-hash=e46ef174]
 === DataFormat Transformer Options
 
 [width="100%",cols="25%,75%",options="header",]
@@ -153,6 +157,7 @@ YAML::
 ----
 ====
 
+[summary="The ref and uri options of the endpointTransformer, with withUri examples from xml to json in Java, XML and YAML",summary-hash=99b3a72b]
 == Endpoint Transformer Options
 
 [width="100%",cols="25%,75%",options="header",]
@@ -198,6 +203,7 @@ YAML::
 ----
 ====
 
+[summary="The ref and className options of the customTransformer, a subclass of Transformer; withJava examples in Java, XML and YAML",summary-hash=f9c10b79]
 == Custom Transformer Options
 
 Note that Transformer must be a subclass of `org.apache.camel.spi.Transformer`
@@ -244,6 +250,7 @@ YAML::
 ----
 ====
 
+[summary="loadTransformer defaults (text-plain, application-octet-stream, application-x-unchanged) and packageScan for @DataTypeTransformer classes; examples",summary-hash=b9119c42]
 == Load Transformer Options
 
 Users are able to preload known default transformers. Also users may load transformers via classpath scan.
@@ -332,6 +339,7 @@ public class UppercaseDataTypeTransformer extends Transformer {
 }
 ----
 
+[summary="An endpointTransformer with xslt:transform.xsl from xml:ABCOrder to xml:XYZOrder, applied between routes declaring inputType; Java, XML and YAML",summary-hash=623fc5c4]
 == Example
 
 For example to declare the Endpoint Transformer which uses
@@ -428,6 +436,7 @@ YAML::
 ----
 ====
 
+[summary="Link to the related Validator page",summary-hash=762e58f6]
 == See Also
 
 The xref:validator.adoc[Validator] is a related functionality.

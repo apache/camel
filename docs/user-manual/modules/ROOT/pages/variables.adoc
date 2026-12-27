@@ -8,6 +8,7 @@ or shared per route, per named group, or per `CamelContext`.
 IMPORTANT: You can also use _exchange properties_ as variables, but the exchange properties are also used internally by Camel,
 and some EIPs and components. The _variables_ are exclusively for end users.
 
+[summary="VariableRepository kinds: exchange (default, private), route, group and global; BrowsableVariableRepository for the CLI, JMX and dev console",summary-hash=7b9feb45]
 == Variable Repository
 
 The variables are stored in one or more `org.apache.camel.spi.VariableRepository`. By default, there are the following repositories
@@ -24,6 +25,7 @@ TIP: There is also `org.apache.camel.spi.BrowsableVariableRepository` which is a
 has APIs to browse the current variables. Camel uses this with Camel CLI, and JMX to be able to see the current variables
 from management tooling, CLI, and the developer console.
 
+[summary="Plug in a custom VariableRepository, e.g. database-backed, with a unique id or replacing global, route or group; the reserved ids",summary-hash=c33e2f0f]
 === Custom variable repositories
 
 You can implement custom `org.apache.camel.spi.VariableRepository` and plugin to be used out of the box with Apache Camel.
@@ -33,6 +35,7 @@ Each repository must have its own unique id. However, it's also possible to repl
 
 IMPORTANT: The id `exchange`, `header`, `global`, `route`, and `group` are reserved by Camel internally and should not be used as id for custom repositories.
 
+[summary="exchange.setVariable and getVariable with a type; global:, route:routeId: and group:name: prefixes; context.getVariable reads the global repository",summary-hash=4f075ca0]
 == Getting and setting variables from Java API
 
 To get a local variable from the current exchange, you can do this via Java API:
@@ -112,6 +115,7 @@ String str = exchange.getVariable("group:teamA:myKey", String.class);
 Group variables are shared across all routes that use the same group name,
 which makes them useful for sharing state between a subset of related routes.
 
+[summary="setVariable, removeVariable and convertVariableTo EIPs and Simple access; route: prefix with implied route id; route variable kept between polls",summary-hash=1040bd0c]
 == Setting and getting variables from DSL
 
 It is also possible to use variables in Camel xref:routes.adoc[routes] using the:
@@ -305,6 +309,7 @@ YAML::
 ====
 
 
+[summary="camel.variable.* properties for global, route. and group. startup variables; resource:file: values, type conversion, #bean:, #class:, #valueAs",summary-hash=f842233e]
 == Configuring initial variables on startup
 
 When Camel is starting then it's possible to configure initial variables for `global`, `route`, and `group` repositories only.
@@ -375,6 +380,7 @@ Or if the value must be of a special type, you can specify this via `#valueAs` a
 camel.variable.amount = #valueAs(float):1.23
 ----
 
+[summary="from, to, toD, enrich, poll, pollEnrich, wireTap, marshal and unmarshal can use variables to gather data instead of headers or Claim Check",summary-hash=79b697b7]
 == Using Variables with EIPs
 
 The following commonly used EIPs for sending and receiving, and transforming messages, have
@@ -394,6 +400,7 @@ The intention is to make it more convenient and easy to _gather data_ from other
 existing data by using techniques such as storing the data temporary using headers, exchange properties,
 or with the xref:components:eips:claimCheck-eip.adoc[Claim Check] EIP.
 
+[summary="variableSend and variableReceive per EIP; body only; received headers stored as header:var.name variables, also in global, route, group scope",summary-hash=58b4f665]
 === Important concept when using variables and EIPs
 
 It is **important** to understand that the variables focus the use of the message **body** only.
@@ -451,6 +458,7 @@ and group variables. A custom variable repository that cannot be browsed keeps t
 Note that the header variables are matched by name prefix, so receiving into `a` also removes the header variables of a variable named `a.b`
 (`header:a.b.x` is both the header `b.x` of `a` and the header `x` of `a.b`).
 
+[summary="to with variableReceive=myVar (toV in Java) leaves the Message unchanged; body in myVar, headers in header:myVar.level; Java, XML, YAML",summary-hash=d5611ff7]
 === Example using Variable Receive
 
 When the EIP is using *VariableReceive*, then the `Message` on the `Exchange` is not in use, but the body and headers will be from the variable.
@@ -576,6 +584,7 @@ IMPORTANT: Notice the headers are stored with the syntax `header:variable.key`. 
 and the header key is `level`, which gives: `header:myVar.level`.
 
 
+[summary="from with variableReceive (fromV in Java) stores the incoming body in a variable, leaving the Message body null; Java, XML and YAML",summary-hash=756fdbb1]
 === Using variable to store incoming message body
 
 You can configure the `from` to store the message body into a variable, instead of the `Message`. This makes it easy to have quick access

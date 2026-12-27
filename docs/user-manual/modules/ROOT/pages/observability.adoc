@@ -34,6 +34,7 @@ image::observability-overview.svg["A Camel integration sends traces with camel-o
 | Kubernetes probes, load balancers and monitoring call `/observe/health`
 |===
 
+[summary="One dependency for health, Prometheus metrics and OpenTelemetry tracing: preset properties, port 9876, /observe endpoints, Java agent, --observe",summary-hash=85060fd4]
 == The quick way: camel-observability-services
 
 The xref:components:others:observability-services.adoc[camel-observability-services] module turns on health checks,
@@ -92,6 +93,7 @@ the application with `-javaagent:opentelemetry-javaagent.jar`; the agent sends t
 With the Camel CLI, `camel run --observe` turns on the same health, metrics and tracing, and keeps the spans in memory
 so you can see them in the Camel TUI with no collector. See xref:jbang-commands/camel-jbang-run.adoc[camel run].
 
+[summary="camel-opentelemetry2, camel-micrometer-observability, deprecated telemetry-dev and older modules; traceProcessors, excludePatterns, includePatterns",summary-hash=e5e5436c]
 == Tracing
 
 A trace follows one message through the routes: one span for the route, one for each call to an endpoint, and
@@ -137,6 +139,7 @@ TIP: Distributed tracing is for production. To see the messages pass through the
 xref:tracer.adoc[Tracer] and the xref:backlog-tracer.adoc[Backlog Tracer] log or keep each message at each step, with
 its body and headers, and `camel trace` of the Camel CLI shows them.
 
+[summary="camel-micrometer metrics like camel.exchanges.total, micrometer-prometheus at /observe/metrics, camel-opentelemetry-metrics; camel.metrics options",summary-hash=4d1d9fa9]
 == Metrics
 
 Metrics count and time what the routes do, so you can draw dashboards and raise alerts.
@@ -169,6 +172,7 @@ NOTE: The same statistics (exchanges, failures, processing times of each route a
 xref:jmx.adoc[JMX] when `camel-management` is on the classpath, and the Camel CLI shows them with `camel get` and
 `camel top`, with no metrics library.
 
+[summary="camel-mdc puts route, exchange, trace and span ids in the MDC: camel.mdc.enabled, traceHeadersInclusion, customExchangeHeaders; log pattern keys",summary-hash=ef86bf0d]
 == Logs
 
 The logs tell what happened to one message. To find all the lines of one message, or of one trace, put its ids in the
@@ -186,6 +190,7 @@ Then add the keys to the log pattern, for example `%X{camel.routeId} %X{camel.ex
 Log4j 2 or Logback. With the trace id in each line, a log aggregator such as Grafana Loki can link the lines to the
 trace. See xref:mdc.adoc[MDC Logging] for the keys and how to add your own values.
 
+[summary="camel-health checks context, routes, consumers and HealthCheck beans; /observe/health, live and ready with camel.management.healthCheckEnabled",summary-hash=7a7752dd]
 == Health checks
 
 A health check tells whether Camel and its routes are up, so Kubernetes can restart a broken pod (liveness) or stop
@@ -196,6 +201,7 @@ xref:management-http-server.adoc[management HTTP server] serves them at `/observ
 
 See xref:health-check.adoc[Health Checks] for the checks, their options and how to write your own.
 
+[summary="Table of tools: JMX, management HTTP server, developer console, Event Notifier, inflight exchanges, startup diagnostics, Camel CLI get, top, trace",summary-hash=435951d7]
 == Management and troubleshooting
 
 Beside the data for a backend, Camel has tools to look inside one integration and to change it while it runs:
@@ -228,6 +234,7 @@ Beside the data for a backend, Camel has tools to look inside one integration an
 | `camel get`, `camel top`, `camel trace` and `camel cmd` for the integrations that run on your machine.
 |===
 
+[summary="camel-ai-observability records spans and metrics with model name and token usage for LangChain4j, OpenAI, Spring AI; camel.aiObservability options",summary-hash=0947198f]
 == GenAI observability
 
 The AI components (LangChain4j, OpenAI, Spring AI) can record a span and metrics for each call to a model, with the
@@ -236,6 +243,7 @@ xref:next@components:others:ai-observability.adoc[camel-ai-observability] with a
 `camel-opentelemetry2` or `camel-micrometer`; it is not part of `camel-observability-services`. The
 `camel.aiObservability.*` options in xref:components:others:main.adoc[Camel Main] choose how much is recorded.
 
+[summary="Table matching needs to modules: observability-services, opentelemetry2, micrometer-prometheus, opentelemetry-metrics, mdc, health, ai-observability",summary-hash=d6701f1d]
 == Which module to choose
 
 [cols="2,3",options="header"]

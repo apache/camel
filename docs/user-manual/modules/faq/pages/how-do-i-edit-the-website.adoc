@@ -7,6 +7,7 @@ There are two ways to edit the website:
 
 NOTE: All contributions are licensed under the http://www.apache.org/licenses/LICENSE-2.0[Apache Software License version 2.0]
 
+[summary="Steps with Edit this Page and Propose file change for quick fixes; not for copied or generated content, change its source instead",summary-hash=07f5859a]
 == Directly on the GitHub website
 
 The website pages can be edited on the GitHub website. It's a very quick process and ideal for fixing typos or updating information.
@@ -25,6 +26,7 @@ Do not use this process for such content.
 Also, much of the documentation is generated from other sources, including the java code and various configuration files.
 For such documentation, you will need to locate the original source and propose a change to it.
 
+[summary="Antora and Hugo config in the camel-website repo, docs in camel, camel-spring-boot and camel-quarkus; see Improving the documentation",summary-hash=61433810]
 == In local repositories
 
 To edit files locally, it's important to understand how the website is generated and where the files are located. The configuration for the Antora and Hugo site generators is located in its https://github.com/apache/camel-website[own repository].

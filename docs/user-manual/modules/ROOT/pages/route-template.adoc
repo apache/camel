@@ -8,6 +8,7 @@ _Route template_ + _input parameters_ => _route_
 
 From a route template, you can create one or more routes.
 
+[summary="routeTemplate with templateParameter and default values, used as placeholders in the route; examples in Java, XML and YAML",summary-hash=388e8adb]
 == Defining route templates in the DSL
 
 Route templates are to be defined in the DSL (just like routes) as shown in the following:
@@ -82,6 +83,7 @@ YAML::
 In the examples above, there was one route template, but you can define as many as you want.
 Each template must have a unique id. 
 
+[summary="Mandatory and optional (default value) parameters used as property placeholders; they take precedence over application properties",summary-hash=7f3b4527]
 === Template parameters
 
 The template parameters are used for defining the parameters
@@ -105,6 +107,7 @@ creating routes from the template.
 
 Template parameters take precedence over regular property placeholders.
 
+[summary="A question mark makes a template parameter optional, so a null value leaves the option unset, e.g. JMS replyTo; Java, XML, YAML",summary-hash=b4f3f304]
 === Special Property Placeholders
 
 Template property placeholders are placed between two curly braces:
@@ -178,6 +181,7 @@ Notice how we use `?` in the replyTo option below:
 
 IMPORTANT: In case no replyToQueue property is provided when creating the template the option replyTo is just ignored.
 
+[summary="A whole optional endpoint URI skips the step for to, toD, wireTap, enrich, pollEnrich, poll; templateOptionalParameter; ! negates a boolean",summary-hash=b78958e7]
 ==== Optional endpoint URIs
 
 The `{{?}}` syntax can also be used for the entire endpoint URI.
@@ -299,6 +303,7 @@ YAML::
 ----
 ====
 
+[summary="TemplatedRouteBuilder, templatedRoute in Java, XML and YAML with parameter values; add returns the route id; routeId",summary-hash=30e1412d]
 == Creating a route from a route template
 
 You can create routes from route templates from standard Java code, and from all the Camel DSLs.
@@ -446,6 +451,7 @@ YAML::
 ----
 ====
 
+[summary="The simple fluent builder such as isEqualTo is not supported in templates; use a String literal Simple predicate instead",summary-hash=5c5ccb82]
 === Using template parameters with Java DSL Simple builder
 
 When using Java DSL and xref:components:languages:simple-language.adoc[Simple] language, then beware that you should
@@ -512,6 +518,7 @@ public class MyRouteTemplates extends RouteBuilder {
 <1> This is supported and the simple expression as a String literal can be used as-is in all the Camel DSL.
 
 
+[summary="Node IDs get a per-route prefix to avoid duplicate id detected errors; set prefixId on templatedRoute in Java, XML, YAML",summary-hash=837cf05d]
 === Using hardcoded node IDs in route templates
 
 Route templates can contain hardcoded node IDs.
@@ -645,6 +652,7 @@ Then we can create a 2nd route with a different `prefixId`:
 ----
 ====
 
+[summary="Link to Route Template Bean Binding; beans bound at creation override a templateBean; reusing a RouteTemplateContext shares beans",summary-hash=ed30fdff]
 == Binding Beans to Route Templates
 
 Route templates support binding locally-scoped beans that are private to each route created from the template.
@@ -658,6 +666,7 @@ template bean, for example with a mock in a test. The template beans are bound t
 when the same `RouteTemplateContext` is reused for several `addRouteFromTemplate` calls, the routes after the first
 share the template beans created for the first route; use a new `RouteTemplateContext` per route to get new ones.
 
+[summary="Java DSL only: configure callback with RouteTemplateContext runs custom code when a route is created from the template",summary-hash=83f9a26a]
 == Configuring route templates when creating route (advanced)
 
 There may be some special situations where you want to be able to do some custom configuration/code when
@@ -680,10 +689,12 @@ routeTemplate("myTemplate")
     .to("kafka:{{myTopic}}");
 ----
 
+[summary="dumpRouteTemplatesAsXml operation on the ManagedCamelContextMBean",summary-hash=1710b63e]
 == JMX management
 
 The route templates can be dumped as XML from the `ManagedCamelContextMBean` MBean via the `dumpRouteTemplatesAsXml` operation.
 
+[summary="camel-main application.properties: camel.route-template[routeId].template-id and parameter keys create routes",summary-hash=911e3972]
 == Creating routes from a properties file
 
 When using `camel-main` you can specify the parameters for route templates in `application.properties` file.
@@ -748,6 +759,7 @@ camel.route-template[barRoute].input=bar
 camel.route-template[barRoute].result=cheese
 ----
 
+[summary="RouteTemplateParameterSource SPI in the registry supplies template parameters at startup, e.g. from a database",summary-hash=01e1529d]
 == Creating routes from custom sources of template parameters
 
 The SPI interface `org.apache.camel.spi.RouteTemplateParameterSource` can be used to implement custom sources that
@@ -759,6 +771,7 @@ This allows externalizing these parameters and as well to easily add more routes
 
 To let Camel discover custom sources, then register the source into the Camel registry.
 
+[summary="Links to the standalone, Spring Boot and Spring Boot XML DSL route template examples",summary-hash=ec8b6944]
 == See Also
 
 See these examples:

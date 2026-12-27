@@ -20,6 +20,7 @@ interface], reuse one of the other builders or try the
 https://www.javadoc.io/doc/org.apache.camel/camel-support/current/org/apache/camel/support/builder/ExpressionBuilder.html[ExpressionBuilder
 class].
 
+[summary="The org.apache.camel.Expression interface and its evaluate(exchange, type) method; one API for functions, data mapping and templating",summary-hash=6ff9e2c2]
 == Expression API
 
 The API for a Camel Expression is defined in the
@@ -41,6 +42,7 @@ public interface Expression {
 
 An `Expression` is evaluated to an Object value, so the same API is used for functions, data mapping and templating.
 
+[summary="Java DSL lambdas in setBody, setHeader, transform, split: body(type, fn), message(fn), exchange(fn), suppliers; beans in XML and YAML",summary-hash=e3a8a4fc]
 == Java functions as expressions
 
 In the Java DSL, an EIP that takes an expression, such as `setBody()`, `setHeader(name)`, `transform()` or `split()`,
@@ -66,6 +68,7 @@ a supplier of the value.
 These are Java only. In XML and YAML, call a method of a bean instead, and bind its parameters with the method
 option (see xref:bean-binding.adoc#_parameter_binding_using_method_option[Parameter binding using method option]).
 
+[summary="Prefix the expression text with resource:classpath: or resource:file: to load it from a file at route creation; Groovy example",summary-hash=8de3941b]
 == Loading the expression from a resource
 
 An expression can be kept in a file instead of in the route. Prefix the expression text with `resource:` and a scheme,
@@ -81,6 +84,7 @@ from("direct:start")
 The languages that support this mention it on their page, see for example
 xref:components:languages:groovy-language.adoc[Groovy].
 
+[summary="resolveResource=true loads the resource whose name the expression returns; Java, XML, YAML examples; classpath only, no scheme or ..",summary-hash=0e2d31fd]
 == Loading a resource from the result
 
 The `resolveResource` option (default `false`) works the other way around: the expression decides at runtime which

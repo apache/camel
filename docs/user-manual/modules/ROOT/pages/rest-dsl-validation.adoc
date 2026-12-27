@@ -3,6 +3,7 @@
 
 xref:rest-dsl.adoc[Back to Rest DSL]
 
+[summary="Set Exchange.HTTP_RESPONSE_CODE (300+), the body and Content-Type to skip outType binding; UserErrorService bean; Java, XML, YAML",summary-hash=abaab361]
 == Defining a custom error message as-is
 
 If you want to define custom error messages to be sent back to the
@@ -118,6 +119,7 @@ the HTTP error code to 400. This is important, as that tells rest-dsl
 that this is a custom error message, and the message should not use the
 output pojo binding (e.g., would otherwise bind to `_CountryPojo_`).
 
+[summary="onException JsonParseException, handled, response code 400 and a text body; StreamReadException with camel-jackson3; Java, XML, YAML",summary-hash=b6c72fab]
 === Catching JsonParseException and returning a custom error message
 
 You can return a custom message as-is (see previous section).
@@ -194,6 +196,7 @@ YAML::
 ----
 ====
 
+[summary="param defaultValue for query and header parameters, set as a header when the request lacks it; Java, XML and YAML examples",summary-hash=71e82db9]
 == Query/Header Parameter default Values
 
 You can specify default values for parameters in the rest-dsl, such as
@@ -324,6 +327,7 @@ YAML::
 ----
 ====
 
+[summary="clientRequestValidation (415, 406, 400 checks), required body param, serverRequestValidation, camel-openapi-validator, clientResponseValidation",summary-hash=54a0a493]
 == Client Request and Response Validation
 
 It is possible to enable validation of the incoming client request.

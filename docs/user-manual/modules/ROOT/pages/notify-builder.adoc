@@ -9,6 +9,7 @@ endpoint to it, for example when a third-party API sends the messages into the r
 
 NOTE: `NotifyBuilder` is meant for tests, and is only available in Java.
 
+[summary="NotifyBuilder whenDone(1).create() and matches(10, TimeUnit.SECONDS) to wait for a message routed from a JMS queue; create before sending",summary-hash=48eb4008]
 == Basic example
 
 Suppose we have a simple route:
@@ -41,6 +42,7 @@ This notifier matches when any exchange is done.
 
 TIP: Build the notifier, including `create()`, before you send the messages, so it sees all of them.
 
+[summary="Outcomes done, completed and failed (whenDone, whenCompleted, whenFailed), received; when methods match at least, whenExactly for exact",summary-hash=3b5ccf11]
 == Done, completed and failed
 
 `NotifyBuilder` tells three outcomes of an exchange apart, and the names of its methods use them:
@@ -58,11 +60,13 @@ _Received_ (`whenReceived`) comes earlier: a route has received the exchange, an
 TIP: The `when...(number)` methods match _at least_ that number, so more messages still match.
 Use the `whenExactly...` methods when the number must be exact.
 
+[summary="Tables of all public NotifyBuilder methods: which exchanges count, conditions, and combining, creating and matching",summary-hash=9d0785b2]
 == NotifyBuilder API
 
 Chain the methods to build an expression, and call `create()` at the end.
 The tables list all the public methods of the builder.
 
+[summary="from, fromRoute, fromCurrentRoute, filter and wereSentTo select exchanges; endpoint and route patterns as in Intercept: exact, wildcard, regex",summary-hash=f4bc9ae0]
 === Which exchanges count
 
 [cols="2m,5",options="header"]
@@ -81,6 +85,7 @@ as with `direct`. The route id can be a pattern.
 The patterns are matched as in xref:components:eips:intercept.adoc[Intercept]: an exact match first, then a wildcard
 (`jms:*`), then a regular expression.
 
+[summary="whenReceived, whenDone, whenExactlyDone, whenDoneByIndex, whenAnyDoneMatches, whenBodiesReceived, whenExactBodiesDone, whenReceivedSatisfied(mock)",summary-hash=46e7daa9]
 === Conditions
 
 [cols="2m,5",options="header"]
@@ -108,6 +113,7 @@ The patterns are matched as in xref:components:eips:intercept.adoc[Intercept]: a
 |whenDoneNotSatisfied(mock) |The mock endpoint is not satisfied by the done exchanges.
 |===
 
+[summary="and, or, not; waitTime; create; matches, matches(timeout, timeUnit), matchesWaitTime; reset and destroy",summary-hash=a6da3ea1]
 === Combining, creating and matching
 
 [cols="2m,5",options="header"]
@@ -129,6 +135,7 @@ matches, and `false` on a timeout.
 
 TIP: A test can have several `NotifyBuilder` instances, one per condition to wait for.
 
+[summary="Java examples: from(direct:foo).whenDone(5), whenDoneByIndex(0), filter by body, jms:* wildcard, fromRoute pattern, and(), whenBodiesReceived",summary-hash=e7231ed8]
 == Examples
 
 Match when the `direct:foo` endpoint has done 5 messages:
@@ -216,6 +223,7 @@ NotifyBuilder notify = new NotifyBuilder(context)
     .create();
 ----
 
+[summary="whenReceivedSatisfied(mock) with a mock that is not in the route, such as expectedBodiesReceivedInAnyOrder",summary-hash=71f1de0f]
 === Using a mock endpoint for fine-grained expectations
 
 A xref:components::mock-component.adoc[Mock] endpoint has many assertions. Combine it with `NotifyBuilder` to use
@@ -237,6 +245,7 @@ The mock sets the expectation (three messages, in any order), and the builder sa
 `direct:foo` endpoint. The builder hands the matching exchanges to the mock, as if the mock were at the end of the
 route. Prefer the mock for fine-grained expectations: you may know its assertions already.
 
+[summary="wereSentTo(mock:bar) alone, with whenDone(3), chained for several endpoints, and with whenFailed for another endpoint",summary-hash=14ae4445]
 === Using wereSentTo
 
 Match when a message was sent to `mock:bar`:

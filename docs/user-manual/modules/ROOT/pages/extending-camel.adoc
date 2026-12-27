@@ -9,6 +9,7 @@ This page is for advanced users: library and platform authors, and authors of te
 application usually needs none of them: route configuration, xref:exception-clause.adoc[error handling] and the
 xref:components:eips:intercept.adoc[Intercept] EIP cover most needs inside the routes.
 
+[summary="Table of extension points and how each is registered: ContextServicePlugin, OnCamelContext callbacks, SendHook, StepHook, SimpleFunction",summary-hash=d7c78bd6]
 == Overview
 
 [cols="2,3,3",options="header"]
@@ -71,6 +72,7 @@ xref:components:eips:intercept.adoc[Intercept] EIP cover most needs inside the r
 | A single bean in the registry
 |===
 
+[summary="Set up a library in every CamelContext via META-INF/services and ServiceLoader; load, onReload and unload; exceptions logged at WARN, undefined order",summary-hash=eb6de2eb]
 == ContextServicePlugin
 
 A `ContextServicePlugin` sets up a library in every CamelContext of the JVM, with no code in the application: adding
@@ -111,6 +113,7 @@ calls them:
 An exception that a plugin throws is logged at WARN level and ignored, so the other plugins still load. The order in
 which the plugins are called is the order in which the `ServiceLoader` finds them, which is not defined.
 
+[summary="OnCamelContextInitializing to OnCamelContextStopped beans, a warm-up example, lambdas via LifecycleStrategySupport; LifecycleStrategy",summary-hash=de62e7f4]
 == Lifecycle callbacks
 
 To run code at one phase of the CamelContext lifecycle, bind a bean that implements one or more of the
@@ -156,6 +159,7 @@ For more events (components, endpoints, routes, services and thread pools added 
 `LifecycleStrategy`, by extending `org.apache.camel.support.LifecycleStrategySupport`, and add it with
 `camelContext.addLifecycleStrategy(...)`. See xref:lifecycle.adoc[Camel Lifecycle].
 
+[summary="Hook around sends of to, toD, enrich and ProducerTemplate: beforeSend returns PROCEED, a delay, SKIP or SEND_TWICE; afterSend, Ordered",summary-hash=d5d3a422]
 == SendHook
 
 A `SendHook` runs around each send to the producer of an endpoint: the `to`, `toD`, `wireTap`, `enrich`,
@@ -209,6 +213,7 @@ Several hooks can be installed: they run in their `Ordered` order (lower first),
 reverse order. A hook is called by many threads at the same time and must be thread-safe. Remove a hook with
 `removeSendHook(...)`.
 
+[summary="Delay or fail a route step by node id, before each redelivery; Ordered hooks, delays add up, used by camel-chaos; StepListener to observe steps",summary-hash=098fb5dc]
 == StepHook
 
 A `StepHook` is asked before every step of every route (each node with its id, such as `to1`, `log2` or an id you set
@@ -233,6 +238,7 @@ To observe the steps without changing them, use a `StepListener`, which sees eac
 its return, what it throws and each call of its callback. It is meant for tools that check the asynchronous routing
 contracts. Add it before the routes are created: a route created without a listener installed does not call it.
 
+[summary="wrapProcessorInInterceptors wraps each step with a DelegateAsyncProcessor; add before routes are created; prefer StepHook or StepListener",summary-hash=56e5a58d]
 == InterceptStrategy
 
 An `InterceptStrategy` wraps the processor of each step when the route is created, by returning a processor that calls
@@ -269,6 +275,7 @@ a `StepListener` observes the calls, and an `EventNotifier` or `RoutePolicy` see
 features of Camel itself (message history, tracing, debugging, JMX statistics) are advices of the internal processor
 of each step, which is internal to Camel and not an extension point for applications.
 
+[summary="Implement SimpleFunction with getName and apply, bind it as a bean, call it from Simple; must not clash with getCoreFunctionNames",summary-hash=7a4ddf65]
 == Custom Simple functions
 
 A `SimpleFunction` adds a function to the Simple language, used like a built-in one:
@@ -301,6 +308,7 @@ The name must not clash with a built-in function (`PluginHelper.getSimpleFunctio
 xref:components:languages:simple-advanced.adoc#_adding_custom_functions_to_simple_language[Adding custom functions to
 Simple language] for functions built from expressions and in Groovy.
 
+[summary="schedulePeriodTask runs short tasks on a shared once-a-second timer; CamelContextAware, ServiceSupport; scheduledTask for long-running ones",summary-hash=02518ad2]
 == PeriodTaskScheduler
 
 The `PeriodTaskScheduler` runs small tasks in the background on a timer that Camel shares, with no thread pool of
@@ -335,6 +343,7 @@ and stopped with the CamelContext. The timer ticks once a second, so the period 
 runs on the timer thread: keep it short. For a task that runs all the time, use `scheduledTask(...)`, which runs it
 once on a thread of its own.
 
+[summary="A single registry bean told before a route template or Kamelet resource is loaded, as the Camel CLI does to download dependencies",summary-hash=a0e5bb12]
 == RouteTemplateLoaderListener
 
 A `RouteTemplateLoaderListener` is called with each resource that Camel loads route templates from, before it loads
@@ -349,6 +358,7 @@ context.getRegistry().bind("templateListener", listener);
 
 An exception it throws is logged at WARN level and ignored.
 
+[summary="Links to Camel Lifecycle, Event Notifier, RoutePolicy, Writing Components and Inflight Exchanges",summary-hash=8ea3cba6]
 == See also
 
 * xref:lifecycle.adoc[Camel Lifecycle]
