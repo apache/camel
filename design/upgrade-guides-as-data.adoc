@@ -221,7 +221,7 @@ is about 2 MB too, and about 600 KB as stored (compressed) in the JAR.
 | string, optional
 | What happens to an application that upgrades and changes nothing, from the impact marker of the entry (see
   <<Impact>>): `breaking`, `behavior` (behavior change), `deprecation` or `info` (good to know). Missing when the entry
-  has no marker (the guides before 4.14).
+  has no marker (the guides before 4.10).
 
 | `breaking`
 | boolean
@@ -316,7 +316,7 @@ alternative, the raw AsciiDoc, is in <<Open questions>>.
 
 === Impact
 
-An entry of the guides of Camel 4.14 and later starts with its impact, as the first paragraph under the heading, an
+An entry of the guides of Camel 4.10 and later starts with its impact, as the first paragraph under the heading, an
 AsciiDoc text span with a role:
 
 [source,asciidoc]
@@ -349,7 +349,7 @@ An entry with several changes takes the highest. The marker is text, not part of
 headings do not change, and a reader of the page, of a Markdown copy or of `text` sees the word. The role lets the
 website show it as a badge. The meanings are on the page `camel-4x-upgrade-guide.adoc` for readers.
 
-`breaking` is kept, for the guides before 4.14 that have no marker, and as the field tools read today.
+`breaking` is kept, for the guides before 4.10 that have no marker, and as the field tools read today.
 
 === Migration rules
 
@@ -549,7 +549,7 @@ the parser, so the website and the JSON say the same. The goal checks:
 * A heading that starts with a component and goes on with no ` - ` before the summary (`=== camel-stomp removal`).
 * An entry of a patch section that matches no minor entry (87 today), or several (27 today), see <<Backports>>.
 * An `upgrade-guide-change` comment that names no entry.
-* In a guide of 4.14 or later: an entry with no impact marker (of its own, or of its group, see <<Impact>>), or with
+* In a guide of 4.10 or later: an entry with no impact marker (of its own, or of its group, see <<Impact>>), or with
   an unknown one, and an entry whose heading or group says it is a breaking change while its marker is not
   `Breaking`.
 * Two entries with the same title in one section (5 today), which share an anchor on the website only by luck of
