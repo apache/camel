@@ -6581,6 +6581,18 @@ and `detectedDependencies`: get them from `camel_dependency_check`.
 `camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and
 `detect_config_drift`.
 
+=== camel-maven-plugin - camel:run compiles the project, and the property of durationMaxMessages is camel.durationMaxMessages
+
+[.upgrade-impact-breaking]#Breaking#
+
+`camel:run`, `camel:dev` and `camel:debug` now run the build up to the `process-classes` phase first, as
+`spring-boot:run` does, so the project is compiled before it runs (the tests are not run). `mvn compile camel:run` still
+works, and `mvn camel:run` is enough now.
+
+The command line property of the `durationMaxMessages` option is renamed from `camel.duration.maxMessages` to
+`camel.durationMaxMessages`, like `camel.duration` and `camel.durationIdle`. `-Dcamel.duration.maxMessages` is no
+longer read: use `-Dcamel.durationMaxMessages`. The `<durationMaxMessages>` element in the `pom.xml` is unchanged.
+
 === camel-test-citrus - missing binary validation module now fails instead of silently falling back
 
 [.upgrade-impact-behavior]#Behavior change#
