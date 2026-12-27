@@ -16,10 +16,12 @@
  */
 package org.apache.camel.component.plc4x;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeoutException;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -40,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doThrow;
@@ -171,6 +174,35 @@ class Plc4XFailureTest {
         // receiveNoWait and receive(timeout) return null when nothing is received in time
         assertNull(new Plc4XPollingConsumer(endpoint).receiveNoWait());
         assertNull(new Plc4XPollingConsumer(endpoint).receive(10));
+    }
+
+    @Test
+    void testPollingConsumerCancelsTheReadThatIsNotAnsweredInTime() throws Exception {
+        CompletableFuture<PlcReadResponse> read = new CompletableFuture<>();
+        PlcReadRequest request = mock(PlcReadRequest.class);
+        when(request.execute()).thenAnswer(invocation -> read);
+        when(endpoint.buildPlcReadRequest()).thenReturn(request);
+
+        assertNull(new Plc4XPollingConsumer(endpoint).receive(10));
+
+        assertTrue(read.isCancelled());
+    }
+
+    @Test
+    void testPollingConsumerReceiveFailsWithoutResponse() throws Exception {
+        CompletableFuture<PlcReadResponse> read = new CompletableFuture<>();
+        PlcReadRequest request = mock(PlcReadRequest.class);
+        when(request.execute()).thenAnswer(invocation -> read);
+        when(endpoint.buildPlcReadRequest()).thenReturn(request);
+
+        // receive() has no timeout of its own: it waits as long as the other reads and writes, not forever
+        Exchange exchange
+                = assertTimeoutPreemptively(Duration.ofSeconds(30), () -> new Plc4XPollingConsumer(endpoint).receive());
+
+        assertNotNull(exchange);
+        TimeoutException e = assertInstanceOf(TimeoutException.class, exchange.getException());
+        assertEquals("No response to the read of the tags within 5000 millis", e.getMessage());
+        assertTrue(read.isCancelled());
     }
 
     @Test
