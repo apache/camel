@@ -126,24 +126,25 @@ still in the route slow at the "delay1" node (line 8 of `slow.camel.yaml`). The 
 long at the current node (eg delay1) and duration is total time in
 mills.
 
-The exchanges are listed while Camel waits for them, and again when the timeout happens. The listing needs browsing
-of the inflight repository (`camel.main.inflightRepositoryBrowseEnabled = true`); without it, Camel logs only the
-number of inflight exchanges per route.
+While Camel waits, it logs one line every second with the number of inflight exchanges per route, and where they
+are. The exchanges are listed when the timeout happens (and at DEBUG level of
+`org.apache.camel.impl.engine.DefaultShutdownStrategy` while Camel waits). Where they are, and the listing, need
+browsing of the inflight repository (`camel.main.inflightRepositoryBrowseEnabled = true`); without it, Camel logs only
+the number of inflight exchanges per route.
 
 [source,log]
 ---------------------------------
-INFO DefaultShutdownStrategy : Waiting as there are still 1 inflight and pending exchanges to complete, timeout in 2 seconds. Inflights per route: [slow = 1]
-INFO DefaultShutdownStrategy : There are 1 inflight exchanges:
-	InflightExchange: [exchangeId=54D185096414D47-0000000000000000, fromRouteId=slow, atRouteId=slow, nodeId=delay1, nodeSource=slow.camel.yaml:8, elapsed=2016, duration=2020]
+INFO DefaultShutdownStrategy : Waiting as there are still 1 inflight and pending exchanges to complete, timeout in 2 seconds. Inflights per route: [slow = 1]. Waiting at: slow/delay1 (slow.camel.yaml:8)
 WARN DefaultShutdownStrategy : Timeout occurred during graceful shutdown. Forcing the routes to be shutdown now. Notice: some resources may still be running as graceful shutdown did not complete successfully.
 INFO DefaultShutdownStrategy : There are 1 inflight exchanges:
 	InflightExchange: [exchangeId=54D185096414D47-0000000000000000, fromRouteId=slow, atRouteId=slow, nodeId=delay1, nodeSource=slow.camel.yaml:8, elapsed=4020, duration=4024]
 ---------------------------------
 
-The `dev` profile (the default with the Camel CLI) turns this listing off, and turns inflight browsing on: then the
-waiting line itself says where the exchanges are, such as `Waiting at: slow/delay1 (slow.camel.yaml:8)`, as in the
-log at the top of this page. When the listing is off, it is logged at DEBUG level of
-`org.apache.camel.impl.engine.DefaultShutdownStrategy`.
+An exchange that is in more than one route (one route calls another) counts once in the total, and in each of its
+routes in the list per route.
+
+The `dev` profile (the default with the Camel CLI) turns the listing at the timeout off, and turns inflight browsing
+on. When the listing is off, it is logged at DEBUG level.
 
 If you do not want to see these logs, you can turn this off by setting
 the option `shutdownLogInflightExchangesOnTimeout` to false.
