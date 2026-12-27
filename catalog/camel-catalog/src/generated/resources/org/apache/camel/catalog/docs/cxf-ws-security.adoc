@@ -1,0 +1,98 @@
+= CXF - WS-Security
+:tabs-sync-option:
+
+xref:ROOT:cxf-component.adoc[Back to CXF Component]
+
+== WS-Security UsernameToken
+
+The `wsSecurity` options set up a WS-Security UsernameToken without Java code. The producer sends a UsernameToken in
+the SOAP header of its requests, and the consumer rejects a request without a valid UsernameToken with a SOAP fault.
+With SOAP 1.1, the code of that fault is `SecurityError`, whatever the reason: no token, an unknown user, a wrong
+password, or another password type than `wsSecurityPasswordType`. The fault does not tell the client which check
+failed.
+
+The options need the `org.apache.cxf:cxf-rt-ws-security` dependency of the CXF version that Camel uses, which
+`camel-cxf-soap` does not bring by itself. The Camel CLI adds it: `camel run` downloads it when a cxf endpoint sets
+`wsSecurityUsername`, `wsSecurityPassword`, `wsSecurityCallbackHandler` or `wsSecurityCredentials`, and `camel export`
+adds it to the project (on Quarkus as `io.quarkiverse.cxf:quarkus-cxf-rt-ws-security`).
+
+A WSDL with a WS-SecurityPolicy (a `wsp:Policy` with `sp:` assertions) also needs `cxf-rt-ws-security`, even when no
+`wsSecurity` option is set: this dependency is what handles the `sp:` assertions. Without it, CXF logs
+`No assertion builder for type ... registered`, and the call fails with
+`None of the policy alternatives can be satisfied`. A policy with a `TransportBinding` and an `HttpsToken` also needs
+an `https` address: over `http` the policy fails with `Not an HTTPs connection`.
+
+NOTE: The `username` and `password` options are for HTTP Basic authentication, not for WS-Security.
+
+[cols="1,2,2",options="header"]
+|===
+| Option | Producer | Consumer
+| `wsSecurityUsername` | The user name to send. | The one user that is accepted.
+| `wsSecurityPassword` | The password to send. | The password of that user.
+| `wsSecurityPasswordType` | `Text` (default) sends a PasswordText, `Digest` a PasswordDigest. Not used when the WSDL has a WS-SecurityPolicy. | The password type that is required. Not used when the WSDL has a WS-SecurityPolicy.
+| `wsSecurityCredentials` | Not used. | A `java.util.Map` bean of user name to password, to accept more than one user. The map is copied when the consumer starts: use `wsSecurityCallbackHandler` for users that change at runtime.
+| `wsSecurityCallbackHandler` | A `CallbackHandler` bean that sets the password, instead of `wsSecurityPassword`. | A `CallbackHandler` bean that looks up the password of any user, for example from a vault.
+|===
+
+When the WSDL of the service has a WS-SecurityPolicy, the policy decides how the UsernameToken is sent and checked,
+including the password type, and the options give the user name, the password and the callback handler to the policy.
+When the WSDL has no WS-SecurityPolicy, or there is no WSDL, the endpoint adds the CXF `WSS4JOutInterceptor` (producer)
+or `WSS4JInInterceptor` (consumer) for the UsernameToken.
+
+The consumer sets the authenticated user in the `CamelAuthentication` header, as a `javax.security.auth.Subject`.
+
+The options are not supported with `dataFormat=RAW`, as CXF does not process the SOAP envelope in this mode.
+
+WARNING: A UsernameToken with a plain text password must only be sent over HTTPS. `Digest` is no replacement for
+HTTPS: it uses SHA-1, and the consumer needs the plain password to check it.
+
+A consumer that accepts two users with a PasswordDigest:
+
+[source,yaml]
+----
+- beans:
+    - name: users
+      type: java.util.HashMap
+      properties:
+        alice: "{{alice.password}}"
+        bob: "{{bob.password}}"
+- route:
+    from:
+      uri: cxf://https://0.0.0.0:8443/orders
+      parameters:
+        wsdlURL: classpath:orders.wsdl
+        dataFormat: PAYLOAD
+        wsSecurityCredentials: "#bean:users"
+        wsSecurityPasswordType: Digest
+      steps:
+        - log: "Order request from ${header.CamelAuthentication}"
+----
+
+The endpoint has no option for the certificate of this `https` address. In a standalone application, the TLS of port 8443
+comes from the CXF HTTP engine, and the route does not start without it. In Camel JBang, on Spring Boot and on Quarkus,
+use a path as the address instead, such as `cxf:/orders`: the TLS is then that of the embedded HTTP server. See
+xref:others:cxf-http.adoc#_configuring_https_for_the_consumer[Configuring HTTPS for the consumer].
+
+A producer that calls this service:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:getOrder
+      steps:
+        - to:
+            uri: cxf://https://orders.example.com/orders
+            parameters:
+              wsdlURL: classpath:orders.wsdl
+              dataFormat: PAYLOAD
+              defaultOperationName: getOrder
+              wsSecurityUsername: alice
+              wsSecurityPassword: "{{alice.password}}"
+              wsSecurityPasswordType: Digest
+----
+
+Other WS-Security features, such as a Timestamp, a signature or encryption, are set up with the CXF properties in
+`+properties.*+`, or with CXF interceptors or a `cxfConfigurer` in Java code. A value of `+properties.*+` that is a
+`+#bean:name+` reference is resolved from the registry, for example
+`+properties.security.callback-handler=#bean:myCallbackHandler+`. A plain `+#name+` is not resolved.

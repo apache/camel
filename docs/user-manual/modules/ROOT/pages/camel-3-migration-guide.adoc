@@ -361,10 +361,10 @@ To use this API, you can get it via the `getMessage` method on `Exchange`:
 The fault API has been removed from `org.apache.camel.Message` as it was only used for SOAP-WS fault message. The `camel-cxf` and `camel-spring-ws` components for SOAP-WS has been modified to support fault messages from their components. The option `handleFault` has also been removed, and there is no option to turn on in its place.
 
 Code that called `setFault(true)` in a route of a `camel-cxf` consumer now sets a `SoapFault` as the message body, see
-xref:components::cxf-component.adoc#_how_to_throw_a_soap_fault_from_camel[How to throw a SOAP Fault from Camel].
+xref:next@components:others:cxf-soap-headers-faults.adoc#_how_to_throw_a_soap_fault_from_camel[How to throw a SOAP Fault from Camel].
 Code that called `isFault()` after a `camel-cxf` or `camel-spring-ws` producer handles an exception instead: the producer
 fails the exchange when the service answers with a SOAP fault, so use `doTry` / `doCatch` or `onException`. See
-xref:next@components::cxf-component.adoc#_soap_faults_returned_to_the_producer[SOAP faults returned to the producer] and
+xref:next@components:others:cxf-soap-headers-faults.adoc#_soap_faults_returned_to_the_producer[SOAP faults returned to the producer] and
 xref:next@components::spring-ws-component.adoc#_handling_soap_faults[Handling SOAP faults].
 
 === getOut on Exchange
