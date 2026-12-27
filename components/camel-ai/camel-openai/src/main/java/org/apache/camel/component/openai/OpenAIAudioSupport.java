@@ -19,12 +19,19 @@ package org.apache.camel.component.openai;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 import com.openai.core.MultipartField;
+import com.openai.core.ObjectMappers;
+import com.openai.core.http.HttpResponseFor;
+import com.openai.errors.OpenAIInvalidDataException;
+import com.openai.models.audio.transcriptions.TranscriptionCreateResponse;
+import com.openai.models.audio.translations.Translation;
+import com.openai.models.audio.translations.TranslationCreateResponse;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.WrappedFile;
@@ -144,5 +151,42 @@ final class OpenAIAudioSupport {
             return ObjectHelper.isNotEmpty(headerValue) ? headerValue : defaultValue;
         }
         return defaultValue;
+    }
+
+    /**
+     * Reads the reply of a transcription. For {@code verbose_json} the SDK always reads the reply as a verbose
+     * transcription, which then fails on a reply without duration or language, as OpenAI-compatible servers may send.
+     * Here the type of the response depends on the fields that the reply has, as with openai-java 4.49.0.
+     */
+    static TranscriptionCreateResponse readTranscription(
+            HttpResponseFor<TranscriptionCreateResponse> reply, String responseFormat) {
+        if (!"verbose_json".equals(responseFormat)) {
+            return reply.parse();
+        }
+        try {
+            return ObjectMappers.jsonMapper().readValue(reply.body(), TranscriptionCreateResponse.class);
+        } catch (Exception e) {
+            throw new OpenAIInvalidDataException("Error reading response", e);
+        }
+    }
+
+    /**
+     * Reads the reply of a translation. For {@code text}, {@code srt} and {@code vtt} the SDK keeps the reply as text,
+     * also when a server answers with JSON anyway, so here such a JSON reply is parsed, as with openai-java 4.49.0.
+     */
+    static TranslationCreateResponse readTranslation(
+            HttpResponseFor<TranslationCreateResponse> reply, String responseFormat) {
+        if (!"text".equals(responseFormat) && !"srt".equals(responseFormat) && !"vtt".equals(responseFormat)) {
+            return reply.parse();
+        }
+        try {
+            String text = new String(reply.body().readAllBytes(), StandardCharsets.UTF_8);
+            if (text.stripLeading().startsWith("{")) {
+                return ObjectMappers.jsonMapper().readValue(text, TranslationCreateResponse.class);
+            }
+            return TranslationCreateResponse.ofTranslation(Translation.builder().text(text).build());
+        } catch (Exception e) {
+            throw new OpenAIInvalidDataException("Error reading response", e);
+        }
     }
 }

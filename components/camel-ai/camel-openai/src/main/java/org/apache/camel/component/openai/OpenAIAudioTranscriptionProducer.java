@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.openai.core.ObjectMappers;
+import com.openai.core.http.HttpResponseFor;
 import com.openai.models.audio.AudioResponseFormat;
 import com.openai.models.audio.transcriptions.TranscriptionCreateParams;
 import com.openai.models.audio.transcriptions.TranscriptionCreateResponse;
@@ -68,8 +69,10 @@ public class OpenAIAudioTranscriptionProducer extends DefaultProducer {
         TranscriptionCreateParams params = buildParams(in, config, model);
         GenAiObservation observation = OpenAIGenAiProducerSupport.start(exchange, GenAiOperationName.TRANSCRIPTION, model);
         TranscriptionCreateResponse response;
-        try {
-            response = getEndpoint().getClient().audio().transcriptions().create(params);
+        String responseFormat = params.responseFormat().map(AudioResponseFormat::asString).orElse(null);
+        try (HttpResponseFor<TranscriptionCreateResponse> reply
+                = getEndpoint().getClient().audio().transcriptions().withRawResponse().create(params)) {
+            response = OpenAIAudioSupport.readTranscription(reply, responseFormat);
             OpenAIGenAiProducerSupport.recordSuccess(observation, GenAiUsage.of((Long) null, null, null, model));
         } catch (Exception e) {
             OpenAIGenAiProducerSupport.recordFailure(exchange, observation, e);

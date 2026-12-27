@@ -4482,6 +4482,19 @@ converted (to a `Boolean`), and a number loaded from a resource stayed a `String
 A trailing line break or spaces around the number, or around `true` and `false`, do not matter: a resource with
 `123` and a line break becomes the `Integer` 123. Any other text from a resource is kept as is, line breaks included.
 
+=== camel-openai - audio replies are read as with Camel 4.22
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `audio-transcription` and `audio-translation` operations read the replies of the server as Camel 4.22 did. This
+changes the following, compared to Camel 4.23 and 4.24:
+
+* With `audioResponseFormat=verbose_json`, an `audio-transcription` reply without `duration` or `language`, which an
+  OpenAI-compatible server may send, no longer fails with `OpenAIInvalidDataException`. The body is the text of the
+  reply, and the `CamelOpenAIAudioDuration` and `CamelOpenAIAudioDetectedLanguage` headers are not set.
+* With `audioResponseFormat` set to `text`, `srt` or `vtt`, an `audio-translation` reply in JSON is parsed. The body is
+  now its `text`, instead of the whole JSON, and the duration and language headers are set when the reply has them.
+
 === camel-openai - audioKnownSpeakerReferences is split only before each data URL
 
 [.upgrade-impact-behavior]#Behavior change#
