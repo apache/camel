@@ -383,13 +383,22 @@ Updating pom.xml with 1 dependency added
 ----
 
 By default it only adds dependencies. With `--scan-routes`, it syncs the Camel dependencies (`org.apache.camel*`) with
-the routes: it adds the missing ones, and removes those that no route uses anymore. Other dependencies are kept. Give
-the route files with the `pom.xml`, so the scan reads the routes and not the dependencies of the `pom.xml`:
+the routes: it adds the missing ones, and removes those that no route uses anymore. Other dependencies are kept, and so
+are the core dependencies of the runtime and the Camel dependencies of another scope than `compile` (such as
+`camel-test-junit6`). With only the `pom.xml` given, the routes are the source files of the project (`src/main/java`
+and `src/main/resources`):
+
+[source,bash]
+----
+$ camel dependency update pom.xml --scan-routes
+Updating pom.xml with 1 dependency removed
+----
+
+Give route files with the `pom.xml` to scan only those:
 
 [source,bash]
 ----
 $ camel dependency update pom.xml src/main/resources/camel/*.yaml --scan-routes
-Updating pom.xml with 1 dependency removed
 ----
 
 `camel dependency runtime` tells the runtime and the Camel version of a Maven project, such as one you did not export
