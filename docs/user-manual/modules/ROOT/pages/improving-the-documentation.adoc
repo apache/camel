@@ -344,7 +344,7 @@ An xref within the same module can leave out the module segment, although it doe
 Do not add the component name either: the link then goes to the `latest` version (the newest version that is not a
 prerelease, so not `next`), not to the current version.
 
-[summary="The manual is unversioned: link with xref:manual::page.adoc and no version segment",summary-hash=fab13f74]
+[summary="The manual is unversioned: links to its pages use the manual module and no version segment",summary-hash=fab13f74]
 === Links to the user manual
 
 The user manual (`manual`) is
