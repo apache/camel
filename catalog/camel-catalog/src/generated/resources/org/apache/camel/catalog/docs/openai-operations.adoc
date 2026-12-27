@@ -3,10 +3,12 @@
 
 xref:ROOT:openai-component.adoc[Back to OpenAI Component]
 
+[summary="The embeddings operation turns text into vectors for semantic search, similarity and RAG: batches, input types, vector stores, headers",summary-hash=4ca11d42]
 == Embeddings Operation
 
 The `embeddings` operation generates vector embeddings from text, which can be used for semantic search, similarity comparison, and RAG (Retrieval-Augmented Generation) applications.
 
+[summary="Java and YAML example with embeddingModel; body is List<Float> for one text or List<List<Float>> for a batch; metadata in headers",summary-hash=bd03b79c]
 === Basic Embedding
 
 [tabs]
@@ -42,6 +44,7 @@ The response body is the embedding vector data:
 
 Additional metadata (model, token usage, vector size, count) is exposed via headers (see `OpenAIConstants`).
 
+[summary="A List<String> body embeds several texts in one request; vectors paired by index; IllegalStateException on missing, empty or non-finite vectors",summary-hash=ac682dcc]
 === Batch Embedding
 
 You can embed multiple texts in a single request by passing a `List<String>`:
@@ -61,6 +64,7 @@ empty vector or a coordinate that is `null` or not finite, fails the exchange wi
 than pairing a vector with the wrong text. A vector without its `index` fails earlier, with the
 `OpenAIInvalidDataException` of the OpenAI SDK.
 
+[summary="maxEmbeddingInputsPerRequest splits a large List into requests; OpenAI limits of 2,048 texts and 300,000 tokens; summed headers, failures",summary-hash=e48e90b8]
 ==== Embedding a large List in several requests
 
 A `List` body is sent in one request, whatever its size. OpenAI limits a request to 2,048 texts and to 300,000 tokens
@@ -127,6 +131,7 @@ endpoint.
 With GenAI observability, each request is an observation of its own, with the tokens of that request. The `batch`
 operation, which sends its requests through the Batch API, does not use this option.
 
+[summary="Embedded body types: String, File (UTF-8 or CamelCharsetName), byte[], InputStream, URL content; Map or POJO fails; only a List is a batch",summary-hash=6ebf2808]
 === Input Text
 
 The text to embed is read from the message body, and from each element of a `java.util.List` body:
@@ -158,10 +163,12 @@ only as its `toString()` unless a type converter gives it another text, so it fa
 `List` fails with an `IllegalArgumentException` that names its index. A `null` body and an empty `List` fail with an
 `IllegalArgumentException` too.
 
+[summary="A single input returns a raw List<Float> vector that chains straight into vector database components",summary-hash=b666cb41]
 === Direct Vector Database Integration
 
 For single-input requests, the component returns a raw `List<Float>` embedding vector, enabling direct chaining to vector database components.
 
+[summary="YAML routes indexing with CamelPgVectorAction UPSERT and searching with SIMILARITY_SEARCH and CamelPgVectorQueryTopK; camel-sql with ::vector",summary-hash=7f8f194d]
 ==== PostgreSQL + pgvector (Recommended)
 
 Using the xref:ROOT:pgvector-component.adoc[PGVector] component:
@@ -229,10 +236,12 @@ steps:
       uri: sql:INSERT INTO documents (content, embedding) VALUES (:#text, :#embedding::vector)
 ----
 
+[summary="Names camel-qdrant, camel-weaviate, camel-milvus and camel-pinecone as alternatives for specialized vector workloads",summary-hash=85f0b1f1]
 ==== Alternative: Dedicated Vector Databases
 
 For specialized vector workloads, you can also use `camel-qdrant`, `camel-weaviate`, `camel-milvus`, or `camel-pinecone`:
 
+[summary="CamelOpenAIReferenceEmbedding gives cosine similarity in CamelOpenAISimilarityScore; SimilarityUtils cosineSimilarity, euclideanDistance",summary-hash=546c61ef]
 === Similarity Calculation
 
 The component can automatically calculate cosine similarity when a reference embedding is provided:
@@ -261,6 +270,7 @@ double distance = SimilarityUtils.euclideanDistance(embedding1, embedding2);
 List<Float> normalized = SimilarityUtils.normalize(embedding);
 ----
 
+[summary="Table of CamelOpenAIEmbeddingResponseModel, EmbeddingCount, EmbeddingVectorSize, token and OriginalText headers; storeFullResponse properties",summary-hash=a0672bff]
 === Embeddings Output Headers
 
 The following headers are set after an embeddings request:
@@ -282,6 +292,7 @@ Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpen
 or the `List` of the responses in the `CamelOpenAIEmbeddingsResponses` property when `maxEmbeddingInputsPerRequest`
 sends the texts in several requests. With `storeFullResponse=true`, each removes the other, left by an earlier call.
 
+[summary="The moderation operation checks text or an image against usage policies, keeps the body, sets the verdict as headers; not a trust boundary",summary-hash=0f614d67]
 == Moderation Operation
 
 The `moderation` operation checks text, or an image, against the OpenAI usage policies. It is the canonical pre-filter for untrusted
@@ -295,6 +306,7 @@ defined by the provider, so it is not a substitute for authentication, authoriza
 against prompt injection. The operation only reports a verdict — a flagged body keeps flowing unless the route stops
 or replaces it, as in the example below.
 
+[summary="Java and YAML: moderationModel=omni-moderation-latest, then choice on CamelOpenAIModerationFlagged before chat-completion",summary-hash=0e0802b5]
 === Guarding a Route
 
 [tabs]
@@ -340,6 +352,7 @@ YAML::
 ----
 ====
 
+[summary="Image body detected by MIME type or CamelOpenAIMediaType, caption in CamelOpenAIModerationText; one image per request, image categories only",summary-hash=b1296649]
 === Moderating an Image
 
 An image body is sent to the multi-modal input of the moderation API instead of being converted to text. The body is
@@ -416,6 +429,7 @@ Things to keep in mind when moderating images:
 * Put only the content to check in the request. The text and the image are scored together, and unrelated text, such
   as a prompt meant for a later `chat-completion` call, lowers the scores of the content that matters.
 
+[summary="CamelOpenAIModerationResults has one map per input to split on; List bodies in one call; CamelOpenAIModerationCategoryScores for a single input",summary-hash=f28d7a1d]
 === Verdicts per Input
 
 `CamelOpenAIModerationResults` always holds one verdict per moderated input, in the order of the inputs. Each entry is
@@ -456,6 +470,7 @@ from("direct:moderate")
 
 Those two headers are not set for a list body, where `CamelOpenAIModerationResults` carries the verdicts.
 
+[summary="CamelExchangeException on a result count mismatch; IllegalArgumentException for a missing body, empty list, null elements or image files in a list",summary-hash=40f6f770]
 === Failure Modes
 
 The operation is meant to gate untrusted content, so it fails the exchange rather than letting a message through
@@ -466,6 +481,7 @@ without a verdict:
 * a missing body, an empty list, a list containing `null` elements, or a list containing an image file raises an
   `IllegalArgumentException`.
 
+[summary="Table of CamelOpenAIModerationFlagged, Results, Categories, CategoryScores and ResponseModel; category names; optional illicit categories",summary-hash=e13e6719]
 === Moderation Output Headers
 
 The following headers are set after a moderation request:
@@ -488,10 +504,12 @@ NOTE: The `illicit` and `illicit/violent` categories are optional in the API mod
 xref:others:openai-providers.adoc[OpenAI-compatible provider] may not, in which case they are absent from the
 category map. The score map always contains every category.
 
+[summary="The audio-transcription operation turns audio files into text with speech-to-text models such as Whisper and GPT-4o Transcribe",summary-hash=fc04d3c5]
 == Audio Transcription Operation
 
 The `audio-transcription` operation transcribes audio files to text using OpenAI's speech-to-text models (Whisper, GPT-4o Transcribe).
 
+[summary="Java and YAML example of openai:audio-transcription with audioModel=whisper-1, logging the transcribed body",summary-hash=98629a9f]
 === Basic Audio Transcription
 
 [tabs]
@@ -522,6 +540,7 @@ YAML::
 ----
 ====
 
+[summary="Transcription body types File, Path, InputStream and byte[]; audio formats flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm",summary-hash=90318450]
 === Input Handling
 
 The audio transcription operation accepts the following types in the message body:
@@ -533,6 +552,7 @@ The audio transcription operation accepts the following types in the message bod
 
 Supported audio formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm.
 
+[summary="Table of audioModel, audioLanguage, audioPrompt, audioResponseFormat (json, text, srt, verbose_json, vtt), audioTemperature, timestamp granularities",summary-hash=a92a0bc5]
 === Audio Transcription Parameters
 
 [cols="1,1,1,3"]
@@ -547,6 +567,7 @@ Supported audio formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm.
 | `audioTimestampGranularities` | String | | Comma-separated: `word`, `segment`, or `word,segment`. Only with `verbose_json`.
 |===
 
+[summary="CamelOpenAIAudioDuration and CamelOpenAIAudioDetectedLanguage (verbose_json only); storeFullResponse keeps the SDK response",summary-hash=bb2bded5]
 === Audio Transcription Output Headers
 
 [cols="1,1,3"]
@@ -559,6 +580,7 @@ Supported audio formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm.
 
 Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpenAIAudioTranscriptionResponse` exchange property.
 
+[summary="Table of OpenAI transcription models: whisper-1, gpt-4o-transcribe and gpt-4o-mini-transcribe",summary-hash=181352f8]
 === Audio Models by Provider
 
 [cols="1,2,3"]
@@ -570,6 +592,7 @@ Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpen
 | OpenAI | `gpt-4o-mini-transcribe` | Lighter-weight GPT-4o variant
 |===
 
+[summary="OpenAI-compatible servers with /v1/audio/transcriptions, tested with MLX Audio; baseUrl examples in Java, XML and YAML; model as a path",summary-hash=8e5d0cc9]
 === Local Audio Transcription Servers
 
 The audio transcription operation works with any OpenAI-compatible server that implements the `POST /v1/audio/transcriptions` endpoint. It has been tested with:
@@ -620,10 +643,12 @@ YAML::
 Some local servers require the model parameter to be a path (e.g., `./models/granite-speech-4.1-2b-8bit`). Refer to your server's documentation for the expected model identifier format.
 ====
 
+[summary="The audio-translation operation transcribes audio in any language into English text via /v1/audio/translations",summary-hash=4ceb2888]
 == Audio Translation Operation
 
 The `audio-translation` operation transcribes audio in any supported language and translates it into English text using OpenAI's `POST /v1/audio/translations` endpoint. It mirrors the transcription operation and accepts the same body types.
 
+[summary="Java, XML and YAML example translating voicemail files with openai:audio-translation and audioModel=whisper-1",summary-hash=6ac05e34]
 === Basic Audio Translation
 
 [tabs]
@@ -665,6 +690,7 @@ YAML::
 ----
 ====
 
+[summary="Translation accepts the same body types as transcription: File, Path, InputStream and byte[]",summary-hash=4991444a]
 === Input Handling
 
 The audio translation operation accepts the same message body types as transcription:
@@ -674,6 +700,7 @@ The audio translation operation accepts the same message body types as transcrip
 * `java.io.InputStream` - Audio data stream
 * `byte[]` - Raw audio bytes
 
+[summary="Table of audioModel, audioPrompt (in English), audioResponseFormat and audioTemperature; no audioLanguage as output is always English",summary-hash=c2675a0a]
 === Audio Translation Parameters
 
 [cols="1,1,1,3"]
@@ -688,6 +715,7 @@ The audio translation operation accepts the same message body types as transcrip
 
 NOTE: The translation operation always outputs English text, so it does not accept an `audioLanguage` parameter.
 
+[summary="CamelOpenAIAudioDuration and CamelOpenAIAudioDetectedLanguage (verbose_json only); storeFullResponse keeps the SDK response",summary-hash=92e7fae9]
 === Audio Translation Output Headers
 
 [cols="1,1,3"]
@@ -700,10 +728,12 @@ NOTE: The translation operation always outputs English text, so it does not acce
 
 Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpenAIAudioTranslationResponse` exchange property.
 
+[summary="The audio-speech operation turns the body text into audio as byte[] via /v1/audio/speech, with Content-Type set from the format",summary-hash=cf9c1a25]
 == Audio Speech (Text-to-Speech) Operation
 
 The `audio-speech` operation synthesizes spoken audio from text using OpenAI's `POST /v1/audio/speech` endpoint. The message body is the input text, and the produced body is the generated audio as a `byte[]`. The `Content-Type` header is set based on the selected response format, so the result chains naturally into `file:`, object storage, or messaging endpoints.
 
+[summary="Java, XML and YAML example with speechModel=gpt-4o-mini-tts, speechVoice=alloy and speechResponseFormat=mp3 written to a file",summary-hash=c26990ff]
 === Basic Text-to-Speech
 
 [tabs]
@@ -747,6 +777,7 @@ YAML::
 ----
 ====
 
+[summary="Java route: chat-completion answer turned into an mp3 by audio-speech and stored in aws2-s3",summary-hash=acb1d226]
 === Chaining Chat Completion into Speech
 
 Turn an LLM answer into an mp3 and drop it on object storage:
@@ -759,6 +790,7 @@ from("direct:speak")
     .to("aws2-s3://announcements?keyName=answer-${exchangeId}.mp3");
 ----
 
+[summary="Table of speechModel, speechVoice (alloy, echo, nova...), speechResponseFormat (mp3, opus, aac, flac, wav, pcm), speechSpeed, speechInstructions",summary-hash=1f7186d7]
 === Audio Speech Parameters
 
 [cols="1,1,1,3"]
@@ -772,6 +804,7 @@ from("direct:speak")
 | `speechInstructions` | String | | Optional instructions to control the voice. Does not work with `tts-1` or `tts-1-hd`.
 |===
 
+[summary="Body is the audio as byte[], fully buffered in memory; Content-Type from the HTTP response or derived from speechResponseFormat",summary-hash=3f915531]
 === Audio Speech Output
 
 The message body is the generated audio as a `byte[]`. The `Content-Type` header is taken from the HTTP response when present, otherwise derived from `speechResponseFormat` (e.g., `audio/mpeg` for `mp3`, `audio/wav` for `wav`).
@@ -781,10 +814,12 @@ The message body is the generated audio as a `byte[]`. The `Content-Type` header
 The generated audio is fully buffered into a `byte[]` in memory. This is fine for typical short text-to-speech responses, but be mindful of heap usage when synthesizing very large inputs (e.g., book-length narration).
 ====
 
+[summary="The image-generation operation creates images from a prompt via /v1/images/generations; body becomes byte[] with a Content-Type",summary-hash=d7857541]
 == Image Generation and Edit Operations
 
 The `image-generation` operation creates images from a text prompt using OpenAI's `POST /v1/images/generations` endpoint. The message body is the prompt, and the produced body is the generated image as a `byte[]` together with a `Content-Type` header, so the result chains straight into `file:`, object storage, or messaging endpoints.
 
+[summary="Java, XML and YAML example with imageModel=gpt-image-1 and imageSize; imagePrompt option or CamelOpenAIImagePrompt header override the body",summary-hash=48c8d3ca]
 === Basic Image Generation
 
 [tabs]
@@ -830,6 +865,7 @@ YAML::
 
 The prompt can also come from the `imagePrompt` endpoint option or the `CamelOpenAIImagePrompt` header, which take precedence over the message body. That is useful when the body is already carrying something else, or when the prompt is a fixed part of the route.
 
+[summary="Table of imageModel, imageSize, imageQuality, imageCount, imageBackground, imageOutputFormat and more; leave imageResponseFormat unset against OpenAI",summary-hash=dbfafd7c]
 === Image Generation Parameters
 
 [cols="1,1,3"]
@@ -854,6 +890,7 @@ The prompt can also come from the `imagePrompt` endpoint option or the `CamelOpe
 Leave `imageResponseFormat` unset against OpenAI. The GPT image models always return base64 and reject the parameter, and as of August 2026 the OpenAI images endpoint rejects it for every model with `Unknown parameter: 'response_format'` — the DALL-E models that used to accept it are no longer offered. The option is only sent when you set it explicitly, so routes are unaffected by default; it remains available for OpenAI-compatible providers that still implement the older images API, where `url` is often the default.
 ====
 
+[summary="image-edit via /v1/images/edits: image body or List of up to 16, prompt from CamelOpenAIImagePrompt, mask in CamelOpenAIImageMask, imageInputFidelity",summary-hash=aa397ddd]
 === Image Edit
 
 The `image-edit` operation edits an existing image using OpenAI's `POST /v1/images/edits` endpoint. The message body carries the image, so the prompt must come from the `imagePrompt` endpoint option or the `CamelOpenAIImagePrompt` header.
@@ -887,6 +924,7 @@ The image-edit operation accepts the same parameters as image-generation, except
 | `imageInputFidelity` | String | `high` or `low`, controlling how closely the edit preserves the style and features of the input image. Supported by `gpt-image-1` and `gpt-image-1.5`.
 |===
 
+[summary="Upload content type order: CamelOpenAIMediaType, storage headers, Content-Type, file extension, else image/png; file name via CamelFileNameOnly",summary-hash=8a2b9acc]
 === Image Input Handling
 
 The API validates the upload on the content type of the multipart part and accepts only `image/png`, `image/jpeg` and `image/webp`. That content type is resolved in this order:
@@ -901,6 +939,7 @@ The multipart file name is kept consistent with that content type: the `CamelFil
 
 That means an image arriving from `file:` or from an object storage component needs no extra configuration. A `byte[]` body of a JPEG or WebP image needs either `CamelFileNameOnly`, `Content-Type` or the `CamelOpenAIMediaType` header, or it will be uploaded as PNG.
 
+[summary="One image as the body, several as a List; base64 decoded to byte[]; CamelOpenAIImageResultCount, RevisedPrompt and token headers; storeFullResponse",summary-hash=e6699b95]
 === Image Output
 
 A single image becomes the message body directly, and several images become a `List`, so the common case does not force routes to unwrap a one-element list. Images returned as base64 are decoded into `byte[]`, and images returned as URLs stay as `String`.

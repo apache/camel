@@ -26,6 +26,7 @@ both `camel-semantic` and `camel-micrometer` transitively, using the same versio
 adding the dependency does not automatically register a collector. Prometheus is not a runtime dependency
 of this module: supply the registry implementation used by your application.
 
+[summary="MicrometerSemanticMetrics event notifier with a MeterRegistry and score bounds; camel.semantic.* meters and tags; series limits; MeterFilter buckets",summary-hash=ab3d5ae9]
 == Register the collector
 
 Register one listener before starting the context, passing the application's existing `MeterRegistry`:
@@ -114,6 +115,7 @@ Choose stable expert/definition names and result labels. Bounds limit retained s
 means that a distribution may cover only part of the evaluated population. Collection error counts do not prove
 that every event was delivered: the shared AI notification contract remains synchronous and best effort.
 
+[summary="SemanticMonitoringEvent gauge snapshots exported as camel.semantic.expert.value; allowed units and dimensions; NaN on invalid value; 100 identities",summary-hash=0ed8fec9]
 == Expert-published scalar gauges
 
 The same listener accepts `SemanticMonitoringEvent` snapshots with `kind=gauge`, a single finite numeric
@@ -131,6 +133,7 @@ Only published snapshots are consumed: the listener does not call `SemanticMetri
 while an assessment completes. Unsupported kinds, units, shapes or dimensions increment `unsupported_measurement`;
 aggregated counts are not guessed to be deltas, and snapshot means are never converted to latency observations.
 
+[summary="PromQL examples for evaluation rates, failures, answers, p95 duration and collection loss; counter resets on restart; scrape interval; exemplars",summary-hash=06eafa5e]
 == Prometheus queries and lifecycle
 
 Expose the supplied registry through the runtime's normal metrics endpoint. Prometheus scrapes that endpoint and

@@ -3,10 +3,12 @@
 
 xref:ROOT:langchain4j-agent-component.adoc[Back to LangChain4j Agent Component]
 
+[summary="Send images, PDFs, audio, video and text files to vision and document-capable models; explicit AiAgentBody or automatic file conversion",summary-hash=9fcc8ab3]
 == Multimodal Content Support
 
 The LangChain4j Agent component supports multimodal content, allowing you to send images, PDFs, audio, video, and text files to AI models that support vision and document understanding capabilities.
 
+[summary="Java example: build an Image from base64 bytes, wrap it in ImageContent and send AiAgentBody withUserMessage and withContent",summary-hash=063e20f7]
 === Sending Multimodal Content via AiAgentBody
 
 You can explicitly create an `AiAgentBody` with multimodal content:
@@ -31,10 +33,12 @@ AiAgentBody<ImageContent> body = new AiAgentBody<ImageContent>()
 String response = template.requestBody("direct:chat", body, String.class);
 ----
 
+[summary="Files from file, FTP, S3 and other components are converted to multimodal content automatically; supported types and examples follow",summary-hash=e43537fd]
 === Automatic File Conversion from Camel Components
 
 The agent component automatically converts files from various Camel components to multimodal content. This enables seamless integration with file-based sources.
 
+[summary="WrappedFile, byte[], InputStream, File and Path inputs and MIME detection; MIME types sent as image, audio, video, PDF or text; user message header",summary-hash=9bc069ec]
 ==== Supported Input Types
 
 [cols="1,2,2"]
@@ -69,6 +73,7 @@ Any other MIME type fails.
 The text of the `CamelLangChain4jAgentUserMessage` header is sent before the content in the same user message.
 Without that header (or when it is blank), the user message holds only the content.
 
+[summary="Java, XML and YAML routes reading PNG files with the file component and asking a vision agent to describe them",summary-hash=ebd9e1c4]
 ==== Example: Processing Images from File Component
 
 [tabs]
@@ -122,6 +127,7 @@ YAML::
 ----
 ====
 
+[summary="Java, XML and YAML routes from aws2-s3 with includeBody=true; MIME header priority CamelLangChain4jAgentMediaType, CamelAwsS3ContentType, Content-Type",summary-hash=89796339]
 ==== Example: Processing Files from AWS S3
 
 [tabs]
@@ -185,6 +191,7 @@ When using `byte[]` or `InputStream` inputs, a MIME type header is required sinc
 4. `CamelFileContentType` header (from file components)
 ====
 
+[summary="Java, XML and YAML routes setting the CamelLangChain4jAgentMediaType header to application/pdf to force the content type",summary-hash=684ebba5]
 ==== Example: Overriding MIME Type
 
 [tabs]
@@ -240,6 +247,7 @@ YAML::
 ----
 ====
 
+[summary="Java bean setup of an OpenAI gpt-4o ChatModel, AgentConfiguration and AgentWithoutMemory, plus a Java, XML and YAML image description route",summary-hash=c86e87d1]
 === Complete Multimodal Route Example
 
 Here's a complete example showing how to process images from a file system and send them to an AI agent for analysis:

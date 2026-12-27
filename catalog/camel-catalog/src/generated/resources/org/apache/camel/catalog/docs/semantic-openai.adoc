@@ -24,6 +24,7 @@ It has no routing endpoint of its own. It depends on `camel-semantic` and `camel
 </dependency>
 ----
 
+[summary="OpenAIDecisionsSemanticAdapter bean over an openai:decisions endpoint; endpointUri, explicit Decisions model, maxImageBytes; YAML example",summary-hash=b12d552e]
 == Register an expert
 
 The adapter uses an `openai:decisions` endpoint's managed client, credentials, base URL,
@@ -85,6 +86,7 @@ loading local files or submitting image input. There is no separate CLI or TUI s
 A batch uses the smallest declared image limit among its experts when normalizing a shared body.
 Base64 encoding uses additional memory; provider input limits still apply.
 
+[summary="Text, images and ordered mixes; base64 data URLs for PNG, JPEG, GIF, WebP; Content-Type for body images; $semanticInput envelope, detail",summary-hash=51bdd651]
 == Input
 
 Supported modalities are text, images and ordered combinations of text and images.
@@ -136,6 +138,7 @@ TypeSafe AI accepts text and its structured application state, while Wolf Defend
 Neither silently converts images into text. In a batch, all experts validate input before any
 expert starts inference.
 
+[summary="boolean, choice and score result types; instructions and criteria; threshold, uncertainty, uncertaintyPolicy; CamelSemanticResult(s)",summary-hash=1ff06ae8]
 == Result contract
 
 [cols="1,1,3"]
@@ -167,6 +170,7 @@ Detailed probability, distribution and optional confidence are available through
 fields remain absent. Named `refs:` batches use one Decisions request per expert instance and
 retain declaration order. A failed or refused answer prevents publishing partial batch results.
 
+[summary="OpenAIDecisionRefusalException, OpenAIDecisionResponseException, OpenAIDecisionServiceException; use onException; never mapped to false",summary-hash=f6d676e5]
 == Failures
 
 Refusal raises `OpenAIDecisionRefusalException`. Invalid or inconsistent provider output raises
@@ -175,6 +179,7 @@ Refusal raises `OpenAIDecisionRefusalException`. Invalid or inconsistent provide
 with the route's normal `onException` policy. Unsupported input and invalid declarations fail
 validation; infrastructure failure is never mapped to false or a score.
 
+[summary="inputType audit classification, image capture limits, camel semantic eval --body=image: and --input=image:, TUI previews, --output=audit.json",summary-hash=a5fd3a9c]
 == Audit, CLI and TUI
 
 Audit records classify input as text, image, text plus images, structured or unsupported even
@@ -207,6 +212,7 @@ case/bulk exports still require `--include-input` to request captured input. Exi
 never overwritten. Audit drafts retain captured images for an explicit Run without putting
 base64 into the editor. Omitted/redacted images cannot be reconstructed by the playground.
 
+[summary="OpenAIDecisionsExternalServiceIT, disabled by default; run with -Dopenai.live.tests=true and openai.live.baseUrl, apiKey, decisions.model properties",summary-hash=6edad9a6]
 == Opt-in API smoke tests
 
 `camel-openai` includes `OpenAIDecisionsExternalServiceIT` for native text batches and mixed

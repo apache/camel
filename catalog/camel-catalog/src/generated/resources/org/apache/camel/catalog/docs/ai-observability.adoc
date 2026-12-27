@@ -57,6 +57,7 @@ Metrics recorded (when Micrometer is available):
 * `gen_ai.client.operation` — operation duration timer
 * `gen_ai.client.token.usage` — token usage counter (tags: `gen_ai.token.type=input|output`)
 
+[summary="camel.aiObservability.level basic, detailed (invoke_agent and execute_tool spans, request parameters) or full (message content); contentMaxLength; PII",summary-hash=841c2cc8]
 == Observability levels
 
 By default the AI producers record a small, stable set of data. The `camel.aiObservability.level` option records more,
@@ -100,6 +101,7 @@ that is still in development, and may change with them.
 An agent that is not built on `AbstractAgent` (a custom `Agent` implementation) cannot be observed call by call: at
 `detailed` its run is recorded as one `generate_content` model call, as at `basic`.
 
+[summary="Camel skips its own spans for calls Spring AI, quarkus-langchain4j or the openai-java agent instrumentation trace; deferToFramework=false",summary-hash=da86e7af]
 == Calls already traced by the AI framework
 
 Some AI frameworks trace their own model calls: Spring AI does when its models are built with an `ObservationRegistry`
@@ -124,6 +126,7 @@ only the Camel spans.
 
 Set `camel.aiObservability.deferToFramework=false` to record these calls with Camel as well.
 
+[summary="A non-NOOP ObservationRegistry records gen_ai.client.operation Observations; camel.ai.agent, camel.ai.tool; handlers needed; cardinality of keys",summary-hash=5bbdf244]
 == Micrometer Observation
 
 When a non-NOOP `io.micrometer.observation.ObservationRegistry` is in the Camel registry
@@ -159,6 +162,7 @@ Low-cardinality keys: `gen_ai.operation.name`, `gen_ai.system`, `gen_ai.request.
 high-cardinality key values, as in Spring AI: they reach the trace but never the metric tags. The data added by the
 `detailed` and `full` levels is also recorded as high-cardinality key values.
 
+[summary="Langfuse example with camel-opentelemetry2 and OTEL_EXPORTER_OTLP_* variables; disableCoreProcessors; Spring Boot and Quarkus sampling; baggage",summary-hash=1b8ae3b4]
 == Sending AI traces to an OTLP backend
 
 Any backend that accepts OTLP and understands the OpenTelemetry GenAI semantic conventions can show these spans as
@@ -197,6 +201,7 @@ messages.
 * Session and user ids set as OpenTelemetry baggage (for example through `CamelBaggage_` exchange properties) are sent
 to every downstream service that propagates baggage, including the LLM provider when its HTTP client is instrumented.
 
+[summary="genai dev console with model call totals, agent runs and tool calls; limit, content and id options; camel get genai; /q/dev/genai JSON example",summary-hash=efd88857]
 == GenAI dev console
 
 The `genai` dev console shows the GenAI calls of the running application, without a tracer or a metrics backend:
@@ -273,6 +278,7 @@ An agent run in the JSON answer, shortened:
 The steps are a flat list: `parentId` is the call a step was made in, such as the tool call for a model call made by
 the route of a tool.
 
+[summary="camel tui AI panel usage view (Ctrl+U) combines camel ask token usage with route GenAI usage from gen_ai spans",summary-hash=e80808dc]
 == Camel TUI integration
 
 When monitoring a running integration with `camel tui` and observability enabled, the AI panel usage view

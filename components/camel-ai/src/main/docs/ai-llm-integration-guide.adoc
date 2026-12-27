@@ -6,10 +6,12 @@ This guide helps you choose the right Camel AI component and apply common LLM in
 
 TIP: For a catalog of all AI components, start at xref:ai-summary.adoc[AI Components]. For coding-agent context about Camel itself, see link:/llms.txt[llms.txt].
 
+[summary="Picking among the Camel AI components to avoid provider lock-in: a decision matrix and an OpenAI vs LangChain4j Chat comparison",summary-hash=3c698435]
 == Choosing an AI component
 
 Camel ships several AI components. Each documents itself well in isolation, but picking the wrong one early leads to provider lock-in or missing features you need later.
 
+[summary="Use case to component table: OpenAI, LangChain4j Chat, LangChain4j Agent, Spring AI Chat, embeddings with PGVector or Milvus, and why",summary-hash=7f9eb6c4]
 === Decision matrix
 
 [cols="2,3,3",options="header"]
@@ -37,6 +39,7 @@ Camel ships several AI components. Each documents itself well in isolation, but 
 | Generate embeddings, then store/query via xref:pgvector-component.adoc[PGVector], xref:milvus-component.adoc[Milvus], etc.
 |===
 
+[summary="When to choose OpenAI (MCP, Responses API, memory, URI options) vs LangChain4j Chat (switch providers, RAG with EIPs, prompt templates)",summary-hash=fb6c45d4]
 === OpenAI vs LangChain4j Chat — quick comparison
 
 *Choose xref:openai-component.adoc[OpenAI] when:*
@@ -53,10 +56,12 @@ Camel ships several AI components. Each documents itself well in isolation, but 
 
 Both components can call the same underlying models. The difference is abstraction level and which advanced features (MCP, agent guardrails, Spring Boot starters) you need around the chat call.
 
+[summary="Ask OpenAI or LangChain4j Chat for JSON matching a schema instead of hand-rolled parsing: jsonSchema, outputClass, tips",summary-hash=f8926da5]
 == Structured output (recommended for extraction)
 
 For tasks like resume parsing, invoice extraction, or classification, **do not hand-roll JSON parsing** in a follow-up processor unless you have a specific reason. The OpenAI and LangChain4j Chat components can request structured JSON responses matching a schema.
 
+[summary="jsonSchema option or CamelOpenAIJsonSchema header with a resource:classpath schema; response is a JSON string, unmarshal with Jackson; YAML",summary-hash=b5c79f3c]
 === JSON Schema (works in Java, XML, and YAML routes)
 
 [source,yaml]
@@ -85,6 +90,7 @@ The `jsonSchema` option (or `CamelOpenAIJsonSchema` header) tells the model to e
 
 See xref:openai-component.adoc#_structured_output_with_json_schema[Structured Output with JSON Schema] for header-based and inline schema examples.
 
+[summary="langchain4j-chat jsonSchema option with inline JSON or a resource, or a Java responseFormat bean; no validation of the returned body",summary-hash=811d113a]
 === LangChain4j Chat (provider-agnostic)
 
 For routes that use different LangChain4j providers, configure the `jsonSchema` endpoint option with inline JSON or a resource. The same option is available to YAML and XML routes; the Java `responseFormat` bean remains available for programmatic configuration. See xref:langchain4j-chat-component.adoc#_structured_output[LangChain4j Chat — Structured output].
@@ -104,6 +110,7 @@ For routes that use different LangChain4j providers, configure the `jsonSchema` 
 
 The model response remains a JSON `String`. Provider support for structured output and individual JSON Schema features varies; Camel does not validate the returned body against the schema.
 
+[summary="outputClass derives the schema from a POJO on openai:chat-completion, then unmarshal with Jackson",summary-hash=55610d8e]
 === Java classes (Java DSL only)
 
 When running Java routes, `outputClass` derives the schema from a POJO:
@@ -116,6 +123,7 @@ from("direct:extract-person")
     .unmarshal().json(JsonLibrary.Jackson, Person.class);
 ----
 
+[summary="Low temperature 0.0-0.2, focused schemas, split large documents, JSON Validator, LangChain4j Agent output guardrails",summary-hash=22fc8aa6]
 === Tips for reliable structured extraction
 
 * Set a **low temperature** (0.0–0.2) — see <<generation-parameters>>
@@ -124,8 +132,10 @@ from("direct:extract-person")
 * For LangChain4j agents, see xref:langchain4j-agent-component.adoc[LangChain4j Agent] — structured output guardrails avoid prompt-engineering response formats
 
 [[generation-parameters]]
+[summary="Sampling settings for OpenAI (temperature, topP, additionalBodyProperty) and for LangChain4j Chat on the ChatModel bean",summary-hash=e3b0c442]
 == Generation parameters (temperature and more)
 
+[summary="temperature and topP options, CamelOpenAITemperature and CamelOpenAITopP headers per exchange; additionalBodyProperty.seed for other params",summary-hash=9c6978a1]
 === Chat temperature on OpenAI
 
 The OpenAI component exposes `temperature` (0.0–2.0) and `topP` as endpoint options. You can also set them per exchange via headers:
@@ -166,14 +176,17 @@ For provider-specific parameters not exposed as first-class options, use `additi
 
 NOTE: Prefer first-class URI options when available — they are clearer and validated by the component. Use `additionalBodyProperty` for vendor-specific knobs without a dedicated option (for example `seed` for reproducible sampling).
 
+[summary="Temperature for LangChain4j Chat is set on the ChatModel bean, by Spring Boot properties or the programmatic builder",summary-hash=f35bf8b7]
 === LangChain4j Chat
 
 Configure temperature on the `ChatModel` bean (Spring Boot properties or programmatic builder). See xref:langchain4j-chat-component.adoc#_using_a_specific_chat_model[LangChain4j Chat — Using a specific Chat Model].
 
+[summary="Prompts that change per message with expression languages: the body as prompt, or a CamelOpenAIUserMessage header built with Simple",summary-hash=9d88088a]
 == Dynamic prompts per exchange
 
 Prompts can change on every message using Camel's expression languages — no static `userMessage` URI option required.
 
+[summary="The message body is the user prompt for openai:chat-completion when no header overrides it; YAML example",summary-hash=fde0b329]
 === Body as prompt
 
 The message body is the user prompt when no header overrides it:
@@ -192,6 +205,7 @@ The message body is the user prompt when no header overrides it:
 
 Send `"Summarize this CV: ..."` as the exchange body.
 
+[summary="CamelOpenAIUserMessage header built with Simple from headers and the body, so the body carries the document; YAML example",summary-hash=e145c099]
 === Header override with Simple
 
 Use `CamelOpenAIUserMessage` to build prompts from exchange data:
@@ -217,10 +231,12 @@ Use `CamelOpenAIUserMessage` to build prompts from exchange data:
 This pattern works well when the body carries a document (file, JSON, text) and the header carries instructions.
 
 [[prompt-templates]]
+[summary="Keeping prompts maintainable: external prompt files, property placeholders, LangChain4j template variables, organization tips",summary-hash=0e7a18ba]
 == Prompt templates and management at scale
 
 Inline prompt strings in every route become hard to maintain. Common patterns:
 
+[summary="Prompt as a Simple template file loaded with resource:classpath into CamelOpenAIUserMessage, evaluated per exchange; file consumer YAML",summary-hash=b412c39a]
 === External prompt files
 
 Keep a prompt in its own file as a Simple template, and load it with the `resource:` prefix: the template is read
@@ -256,6 +272,7 @@ The route reads the resumes from a folder and sends each one with the prompt:
 
 See xref:openai-component.adoc#_basic_chat_completion_with_string_input[OpenAI — file-based prompts].
 
+[summary="Reusable prompt fragments in application.properties or Kubernetes ConfigMaps, referenced with property placeholders",summary-hash=bdcaa02a]
 === Property placeholders
 
 Store reusable prompt fragments in `application.properties` or Kubernetes ConfigMaps:
@@ -268,20 +285,24 @@ resume.user.template=Extract structured data from this resume:\n\n{{body}}
 
 Reference with Camel property placeholders in URI options or pass:c[`{{property.name}}`] in YAML routes.
 
+[summary="CHAT_SINGLE_MESSAGE_WITH_PROMPT with double-brace variable placeholders in LangChain4j Chat",summary-hash=6c52fd7c]
 === LangChain4j template variables
 
 For LangChain4j Chat, use `CHAT_SINGLE_MESSAGE_WITH_PROMPT` with pass:c[`{{variable}}`] placeholders — see xref:langchain4j-chat-component.adoc#_send_a_prompt_with_variables[Send a prompt with variables].
 
+[summary="One schema and prompt file per task, version prompts in Git, CamelOpenAISystemMessage or AiAgentBody.systemMessage for system text",summary-hash=d67a2f8c]
 === Organization tips
 
 * One schema file + one prompt file per extraction task
 * Version prompts alongside routes (Git) or in external config for non-developer edits
 * Keep system instructions in `CamelOpenAISystemMessage` (OpenAI) or `AiAgentBody.systemMessage` (LangChain4j Agent) separate from user content
 
+[summary="streaming=true returns an Iterator of ChatCompletionChunk, processed with split and streaming(); in-route, SSE, when to bypass Camel",summary-hash=7443c6b8]
 == Streaming responses
 
 With `streaming=true`, the OpenAI component returns an `Iterator<ChatCompletionChunk>` in the message body. Process it with Camel streaming EIPs (`split` + `streaming()`).
 
+[summary="split with streaming over the chunks to log them, YAML example; conversation memory is not updated for streaming responses",summary-hash=8c9115b5]
 === In-route streaming (log, transform, aggregate)
 
 [source,yaml]
@@ -307,6 +328,7 @@ With `streaming=true`, the OpenAI component returns an `Iterator<ChatCompletionC
 
 IMPORTANT: Conversation memory is **not** updated for streaming responses. Use non-streaming mode when you need multi-turn history on the same exchange.
 
+[summary="platform-http with text/event-stream, split chunks and emit data frames of text deltas; camel-platform-http-vertx, useStreaming=true",summary-hash=14b83b7b]
 === Streaming to a browser (SSE)
 
 For web clients, combine OpenAI streaming with xref:platform-http-component.adoc[Platform HTTP] and Server-Sent Events. Add `camel-platform-http-vertx` (or another platform-http implementation) to the classpath.
@@ -331,6 +353,7 @@ from("platform-http:/chat/stream?httpMethodRestrict=POST")
 
 Enable `useStreaming=true` on the platform-http endpoint when passing large streamed bodies (supported on Vert.x).
 
+[summary="Table: stream through Camel for orchestration and one path for batch and chat; a dedicated async handler for low latency or raw proxying",summary-hash=8843365d]
 === When to stream through Camel vs. bypass it
 
 [cols="2,3",options="header"]
@@ -347,6 +370,7 @@ Enable `useStreaming=true` on the platform-http endpoint when passing large stre
 | High-concurrency fan-out where Camel adds little value between HTTP and the LLM SDK
 |===
 
+[summary="SDK exceptions per component (com.openai.errors, RetriableException, NonRetriableException) with onException; SDK retries multiply, maxRetries=0",summary-hash=25ac87ed]
 == Error handling and retries
 
 None of the AI components wrap what the underlying SDK throws. Whatever the model client raises lands on the exchange unchanged, so `onException` can separate a rate limit worth retrying from a validation error that will fail identically on every attempt. Which types you match depends on the component.
@@ -386,6 +410,7 @@ onException(NonRetriableException.class)
 
 WARNING: These SDKs retry internally before Camel sees the failure, twice by default, and Camel redelivery multiplies with that layer instead of replacing it. Three SDK attempts under `maximumRedeliveries(3)` means twelve requests to a provider that is already rate limiting you. Either turn the SDK layer off (`maxRetries=0` on the OpenAI component, `maxRetries(0)` on a LangChain4j model builder) so the retry is visible to the Camel error handler, or leave it on and skip Camel redelivery for transient errors.
 
+[summary="CamelAiErrorCategory (RATE_LIMIT, SERVER_ERROR, VALIDATION, AUTH, UNKNOWN) and CamelAiRetryAfterMillis set on failure; onException example",summary-hash=50cedb90]
 === Structured error exchange properties
 
 All LangChain4j-based producers (`langchain4j-chat`, `langchain4j-agent`, `langchain4j-embeddings`), the OpenAI component, and Spring AI chat set two exchange properties on failure **before** the underlying exception propagates. Classification is independent of GenAI observability — it works when observability is disabled or `camel-ai-observability` is not on the classpath.
@@ -416,6 +441,7 @@ For OpenAI-specific detail see xref:openai-component.adoc#_structured_error_exch
 
 For the per-component detail see xref:openai-component.adoc#_targeting_sdk_exceptions_with_onexception[OpenAI error handling] and xref:langchain4j-chat-component.adoc#_error_handling[LangChain4j Chat error handling].
 
+[summary="YAML resume pipeline: CamelOpenAIUserMessage prompt, openai:chat-completion with jsonSchema and low temperature, json-validator, store",summary-hash=4df9f836]
 == End-to-end example: document extraction pipeline
 
 A typical resume-processing pipeline (the use case from community feedback):
@@ -452,6 +478,7 @@ A typical resume-processing pipeline (the use case from community feedback):
             uri: direct:store-candidate
 ----
 
+[summary="Links to OpenAI, LangChain4j Chat, LangChain4j Agent, OpenAI-Compatible Providers (Ollama, vLLM) and MCP Tool Calling pages",summary-hash=9fbb5e3c]
 == Related documentation
 
 * xref:openai-component.adoc[OpenAI Component] — chat, MCP, embeddings, audio, structured output

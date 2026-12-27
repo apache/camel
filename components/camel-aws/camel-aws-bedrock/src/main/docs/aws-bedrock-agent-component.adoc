@@ -25,6 +25,7 @@ signed up to use Amazon Bedrock. More information is available at
 https://aws.amazon.com/bedrock/[Amazon Bedrock].
 
 
+[summary="aws-bedrock-agent://label with query options; the tables of options and headers; bedrockAgentClient or accessKey and secretKey required",summary-hash=6a361cb8]
 == URI Format
 
 -------------------------
@@ -49,8 +50,10 @@ You have to provide the bedrockAgentClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/bedrock/[Amazon Bedrock] service.
 
+[summary="Credentials providers, the producer operations for ingestion jobs, the polling consumer and a YAML example",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order (system properties, env vars, STS, ECS, EC2); useProfileCredentialsProvider, profileCredentialsName",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -70,6 +73,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="startIngestionJob, listIngestionJobs (MaxResults, NextToken paging), getIngestionJob; id headers override options; pojoRequest=true",summary-hash=9be69621]
 === Bedrock Agent Producer operations
 
 The producer supports the following operations, set with the `operation` option or the `CamelAwsBedrockAgentOperation` header:
@@ -93,6 +97,7 @@ a header overrides them for one message, for example to get the ingestion job th
 With `pojoRequest=true`, the body is the request of the AWS SDK instead (`StartIngestionJobRequest`,
 `ListIngestionJobsRequest` or `GetIngestionJobRequest`), and the ids are taken from it.
 
+[summary="Polls one ingestion job (knowledgeBaseId, dataSourceId, ingestionJobId required) each poll delay; IngestionJob body, status headers",summary-hash=84ae1ac2]
 === Bedrock Agent Consumer
 
 The consumer polls the ingestion job `ingestionJobId` of the data source `dataSourceId` of the knowledge base
@@ -101,6 +106,7 @@ as the body and the `CamelAwsBedrockAgentIngestionJobStatus` and `CamelAwsBedroc
 as the getIngestionJob operation does. It does so on every poll, also when the job did not change since the previous poll,
 so filter on the status to act once the job is done, and set the poll `delay` to how often the job should be checked.
 
+[summary="YAML route running startIngestionJob with knowledgeBaseId, dataSourceId, region, accessKey and secretKey to sync a data source",summary-hash=2beb8218]
 === Example
 
 The following route starts an ingestion job, which syncs a data source into a knowledge base:
@@ -124,6 +130,7 @@ The following route starts an ingestion job, which syncs a data source into a kn
             message: "${body}"
 ----
 
+[summary="Maven dependency camel-aws-bedrock for pom.xml",summary-hash=52f1cb66]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

@@ -28,6 +28,7 @@ Maven users will need to add the following dependency to their `pom.xml`:
 </dependency>
 ----
 
+[summary="The spring-ai-chat URI with a chatId naming the endpoint; the tables of options and headers",summary-hash=b51307ea]
 == URI format
 
 ----
@@ -42,8 +43,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Using the component: ChatModel, chat operations, RAG, memory, tools, multimodal, SafeGuard, structured output, MCP, observability",summary-hash=e3b0c442]
 == Usage
 
+[summary="A Spring AI ChatModel bean; the component builds the ChatClient with memory, VectorStore RAG, SafeGuard, custom advisors, system messages",summary-hash=95f3a403]
 === Configuring the ChatModel
 
 The component requires a Spring AI `ChatModel` to be configured. The component automatically creates a `ChatClient` internally and handles all the advanced features for you, including:
@@ -56,6 +59,7 @@ The component requires a Spring AI `ChatModel` to be configured. The component a
 
 Simply provide a `ChatModel` bean in your configuration, and the component will take care of the rest.
 
+[summary="chatOperation CHAT_SINGLE_MESSAGE, CHAT_SINGLE_MESSAGE_WITH_PROMPT and CHAT_MULTIPLE_MESSAGES",summary-hash=5ceeefa6]
 === Chat Operations
 
 The component supports three types of chat operations:
@@ -64,6 +68,7 @@ The component supports three types of chat operations:
 2. **CHAT_SINGLE_MESSAGE_WITH_PROMPT**: Use templates with variable substitution
 3. **CHAT_MULTIPLE_MESSAGES**: Support conversation history with multiple messages
 
+[summary="A text body sent to chatModel=#chatModel in Java, XML and YAML; ProducerTemplate requestBody returning the answer",summary-hash=3d71c242]
 ==== Simple Chat (Single Message)
 
 [tabs]
@@ -107,6 +112,7 @@ YAML::
 String response = template.requestBody("direct:chat", "What is the capital of Italy?", String.class);
 ----
 
+[summary="CHAT_SINGLE_MESSAGE_WITH_PROMPT with a template in the PROMPT_TEMPLATE header and a Map body of variables (Java)",summary-hash=c256534e]
 ==== Chat with Prompt Templates
 
 Use the `CHAT_SINGLE_MESSAGE_WITH_PROMPT` operation to leverage Spring AI's template engine:
@@ -133,6 +139,7 @@ String response = template.requestBodyAndHeader(
 );
 ----
 
+[summary="CHAT_MULTIPLE_MESSAGES with a List of SystemMessage, UserMessage, AssistantMessage or Strings; other elements fail",summary-hash=12e4c9b3]
 ==== Conversation History (Multiple Messages)
 
 Maintain conversation context by sending multiple messages:
@@ -158,10 +165,12 @@ String response = template.requestBody("direct:chat", conversation, String.class
 The list can also hold plain `String` elements: each one is sent as a `UserMessage`. Any other element fails the
 exchange with an `IllegalArgumentException`.
 
+[summary="Augmenting prompts with context: automatic VectorStore retrieval, Content Enricher aggregation, AUGMENTED_DATA header",summary-hash=d3cfe414]
 === Retrieval Augmented Generation (RAG)
 
 RAG allows you to augment prompts with relevant context from your data sources, enabling the LLM to answer questions based on your specific information.
 
+[summary="vectorStore=#vectorStore with topK: the question queries the VectorStore and the prompt is augmented with similar documents",summary-hash=1c69b3b6]
 ==== Automatic RAG with VectorStore
 
 Configure a VectorStore for automatic context retrieval:
@@ -189,6 +198,7 @@ The component will automatically:
 3. Augment the prompt with the retrieved context
 4. Send the enriched prompt to the LLM
 
+[summary="SpringAiRagAggregatorStrategy with the enrich EIP to add retrieved context to the prompt (Java)",summary-hash=3c047198]
 ==== RAG with Content Enricher Pattern
 
 Use the `SpringAiRagAggregatorStrategy` with Camel's Content Enricher EIP:
@@ -208,6 +218,7 @@ from("direct:retrieve-context")
     .setBody(simple("Retrieved context based on question ${body}"));
 ----
 
+[summary="AUGMENTED_DATA header with a List of Spring AI Document objects as context for the question (Java)",summary-hash=e96abeb2]
 ==== RAG with Headers
 
 Directly provide augmented data via the `AUGMENTED_DATA` header:
@@ -232,8 +243,10 @@ String response = template.requestBodyAndHeader(
 );
 ----
 
+[summary="Setting response parameters such as temperature and maxTokens; see the endpoint configuration subsection",summary-hash=e3b0c442]
 === Controlling Response Parameters
 
+[summary="temperature=0.8 and maxTokens=500 as endpoint options in Java, XML and YAML",summary-hash=7f9f9f48]
 ==== Via Endpoint Configuration
 
 [tabs]
@@ -273,6 +286,7 @@ YAML::
 ----
 ====
 
+[summary="systemMessage endpoint option as the default system prompt for every request (Java)",summary-hash=1a69a543]
 === Adding System Messages
 
 System messages provide instructions or context to the LLM. You can configure them via endpoint parameters for default behavior:
@@ -288,6 +302,7 @@ String response = template.requestBody("direct:chat",
     "What should I cook tonight?", String.class);
 ----
 
+[summary="CamelSpringAiInputTokenCount, OutputTokenCount, TotalTokenCount, ChatFinishReason, FinishReasonCategory TRUNCATED or FILTERED, ChatReasoning",summary-hash=6495a6a5]
 === Response Headers and Metadata
 
 The component automatically tracks token usage and response metadata, providing them via headers. You can access these headers in your Camel routes:
@@ -348,10 +363,12 @@ Bedrock models, the thoughts of Gemini models, or the `reasoning_content` of Dee
 part with only a summary gives its summary, and a redacted part is left out. The header is not set, and is removed if an
 earlier call set it, when the reply has no reasoning.
 
+[summary="Attaching metadata such as message ids, priority or context to user and system messages",summary-hash=66eedb5b]
 === Message Metadata
 
 The component supports attaching metadata to both user and system messages. This is useful for tracking message identifiers, conversation context, priority levels, or other application-specific data.
 
+[summary="userMetadata.key nested endpoint options such as userMetadata.messageId and userId in Java, XML and YAML",summary-hash=42b67c44]
 ==== User Message Metadata
 
 You can attach metadata to user messages via headers or endpoint configuration:
@@ -398,6 +415,7 @@ YAML::
 ----
 ====
 
+[summary="systemMetadata.key nested endpoint options such as systemMetadata.version and promptVersion in Java, XML and YAML",summary-hash=06d54f54]
 ==== System Message Metadata
 
 Similarly, you can attach metadata to system messages:
@@ -444,6 +462,7 @@ YAML::
 ----
 ====
 
+[summary="sessionService, chatMemory (deprecated), chatMemoryVectorStore precedence; memory only with the CamelSpringAiChatConversationId header",summary-hash=c8eae200]
 === Conversation Memory
 
 The component provides automatic conversation memory management via Spring AI's ChatClient and its memory advisors. Three memory strategies are supported:
@@ -458,6 +477,7 @@ NOTE: Memory is only activated when the `CamelSpringAiChatConversationId` header
 
 IMPORTANT: The conversation id decides whose history is read and appended to, and a session is created for any id on first use, without an access check. Derive it from an authenticated identity, such as the user of the request, and not from a raw field of the request that a caller can choose.
 
+[summary="Spring AI SessionService, sessionMessageWindow default 20, session-jdbc starter, deleteExpiredSessions, compaction via advisors option",summary-hash=ecbe23de]
 ==== Session Memory (SessionService)
 
 Spring AI 2.1 replaces `ChatMemory` with session memory. A session keeps the conversation as a log of events, and the prompt is built from it. Configure a Spring AI `SessionService` with the `sessionService` option. The `CamelSpringAiChatConversationId` header is the session id. A session is created on first use.
@@ -522,6 +542,7 @@ The component looks for a memory advisor in the `advisors` option only, not in t
 
 See the https://docs.spring.io/spring-ai/reference/2.1/api/session.html[Spring AI Session Memory] documentation.
 
+[summary="Deprecated chatMemory option with MessageWindowChatMemory and maxMessages; use sessionService, conversations are not migrated",summary-hash=b5b92841]
 ==== Message-based Memory (ChatMemory, deprecated)
 
 Spring AI 2.1 deprecates `ChatMemory`, `MessageWindowChatMemory` and `MessageChatMemoryAdvisor` for removal in Spring AI 3.0. The `chatMemory` option is deprecated, and works until then. Use `sessionService` instead. The conversations stored in a `ChatMemory` are not moved to a session: a session starts empty.
@@ -551,6 +572,7 @@ template.requestBodyAndHeader("direct:chat", "What's my name?",
     SpringAiChatConstants.CONVERSATION_ID, "user-123", String.class); // Will remember: "Alice"
 ----
 
+[summary="chatMemoryVectorStore for semantic search over history, isolated per conversation id via metadata filter expressions",summary-hash=66ecf69e]
 ==== Vector-based Semantic Memory (ChatMemoryVectorStore)
 
 For long-term memory with semantic retrieval capabilities, configure a `VectorStore` for chat memory. This strategy uses vector embeddings to enable semantic search over conversation history, making it ideal for retrieving contextually relevant information rather than just recent messages.
@@ -595,6 +617,7 @@ template.requestBodyAndHeader("direct:vector-memory",
 
 NOTE: The component automatically configures conversation isolation using metadata filters, ensuring each conversation ID maintains separate memory context. However, conversation isolation via metadata filtering requires a VectorStore implementation that supports filter expressions.
 
+[summary="tags option discovers ai-tool routes as LLM tools; tool parameters tags, description, name, inputType; Java, XML, YAML; best practices",summary-hash=bcf26c8a]
 === Function Calling / Tool Integration
 
 The component integrates with the xref:ai-tool-component.adoc[AI Tool Component] to enable LLMs to call Camel routes as functions/tools. This extends the LLM's capabilities with custom logic, external APIs, database queries, and more.
@@ -757,6 +780,7 @@ YAML::
 4. **Parameter Validation**: Validate input parameters in tool processors
 5. **Response Format**: Return clear, concise text responses from tools
 
+[summary="byte[], File, Path, InputStream, WrappedFile bodies with userMessage; MIME detection order; supported formats; maxFileSize default 1MB",summary-hash=7066fd3e]
 === Multimodal Support (Images, Audio, and Documents)
 
 The component supports multimodal input for models that support vision, audio, and document capabilities.
@@ -917,6 +941,7 @@ YAML::
 
 Files exceeding the configured limit will be rejected with an `IllegalArgumentException`.
 
+[summary="safeguardSensitiveWords and safeguardFailureResponse block prompts with sensitive words before calling the model; Java, XML, YAML",summary-hash=a75120c5]
 === SafeGuard - Content Filtering
 
 The component provides content filtering capabilities through Spring AI's SafeGuard advisor. SafeGuard checks the prompt for sensitive words before the model is called, and when it finds one, it does not call the model and returns a customizable failure message instead.
@@ -975,6 +1000,7 @@ YAML::
 
 NOTE: SafeGuard checks the text of the messages of the prompt, not the response of the LLM. If any configured sensitive word is found in the prompt, the model is not called and the failure message is the response. The check is case-insensitive and also matches inside other words.
 
+[summary="outputFormat BEAN with outputClass, MAP or LIST, by converter bean, options or OUTPUT_FORMAT header; format instructions; best practices",summary-hash=f80098b8]
 === Structured Output Conversion
 
 The component supports structured output conversion, allowing you to convert LLM responses into typed Java objects, Maps, or Lists. This feature is based on https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html[Spring AI's Structured Output Converter].
@@ -1015,6 +1041,7 @@ template.requestBodyAndHeader("direct:chat", "List programming languages",
 3. Validate output (LLMs may occasionally produce unexpected formats)
 4. Use lower temperatures (0.1-0.3) for consistent structured output
 
+[summary="A prebuilt ChatClient with default advisors and system prompt via chatClient=#chatClient instead of chatModel",summary-hash=c0d878d8]
 ==== Advanced: Using ChatClient Directly
 
 For maximum control, you can provide a pre-configured `ChatClient` instead of a `ChatModel`:
@@ -1033,10 +1060,12 @@ from("direct:chat")
 
 NOTE: Most users should use `ChatModel` and let the component handle `ChatClient` creation automatically. Only use this approach if you have specific requirements that cannot be met with standard configuration options.
 
+[summary="Spring AI @Tool beans as tools, with and without Spring Boot, and selecting tools by name",summary-hash=03fb52db]
 === Spring @Tool Bean Discovery
 
 In addition to Camel route tools (via `tags`), you can use Spring AI `@Tool`-annotated beans directly.
 
+[summary="@Tool bean exposed as a ToolCallbackProvider, resolved by toolNames; Spring AI 2.0 removed SpringBeanToolCallbackResolver",summary-hash=7637cc07]
 ==== Camel Spring Boot (Recommended)
 
 When using Camel Spring Boot, Spring AI's auto-configuration contributes a `ToolCallbackResolver` built from the
@@ -1073,6 +1102,7 @@ from("direct:chat")
 NOTE: Spring AI 2.0 removed `SpringBeanToolCallbackResolver`, so a bare `@Bean Function<...>` is no longer resolvable
 by bean name. Expose tools as `ToolCallback` or `ToolCallbackProvider` beans instead.
 
+[summary="MethodToolCallbackProvider callbacks bound in the registry and passed with toolCallbacks=#myTools",summary-hash=37a34601]
 ==== Without Spring Boot
 
 Outside Spring Boot (e.g., in plain Camel or tests), there is no auto-configured `ToolCallbackResolver`.
@@ -1090,6 +1120,7 @@ from("direct:chat")
     .to("spring-ai-chat:chat?chatModel=#chatModel&toolCallbacks=#myTools");
 ----
 
+[summary="toolNames option or TOOL_NAMES header; resolution order ToolCallbackResolver, tags and toolCallbacks, registry; IllegalArgumentException",summary-hash=9b5d11bd]
 ==== Tool Selection by Name
 
 Select specific tools by name using the `toolNames` parameter, instead of (or in addition to) tag-based discovery.
@@ -1112,6 +1143,7 @@ discovered via `tags` and configured via `toolCallbacks`, and finally against a 
 under that name. A name that resolves nowhere fails the exchange with an `IllegalArgumentException` listing the
 available tools. You can combine `toolNames` with `tags` — both tool sources are additive.
 
+[summary="toolSearch=true hides searchable route and MCP tools behind tool_search_tool; toolSearchStrategy=VECTOR, toolSearchMaxResults, session retention",summary-hash=27859b68]
 === Tool search
 
 `toolSearch=true` omits route tools marked `searchable=true`, and remote MCP tools that already passed the server filters, from the initial model request. A route tool with `searchable=false` stays directly visible, as do `toolCallbacks`. The model finds hidden tools through one synthetic `tool_search_tool`. Route and MCP tools are ranked together, and a match is executed by its original callback. Names discovered for a `CamelSpringAiChatConversationId` stay available on later turns of that conversation. Without that header, discovery lasts for the current request only.
@@ -1135,6 +1167,7 @@ Camel has to build the `ChatClient` from `chatModel`. A prebuilt `chatClient` ca
               toolSearchMaxResults: 5
 ----
 
+[summary="toolContext.key endpoint options or TOOL_CONTEXT header passed to @Tool and MCP tools as ToolContext; not to ai-tool routes",summary-hash=67fda743]
 === Tool Context
 
 Pass contextual data (user ID, session info, tenant ID, etc.) to tools during execution.
@@ -1168,6 +1201,7 @@ template.request("direct:chat", e -> {
 NOTE: Tool context works with Spring AI `@Tool` methods and MCP tools.
 Camel route tools (defined via `ai-tool` consumer) do not receive the `ToolContext`.
 
+[summary="structuredOutputValidation and structuredOutputValidationMaxAttempts re-prompt on JSON Schema errors; doTry fallback; needs outputClass",summary-hash=f9525a85]
 === Structured Output Validation
 
 Enable automatic validation of structured output with retry on failure.
@@ -1285,6 +1319,7 @@ YAML::
 The advisor requires `outputClass` or `entityClass` to be set so it can generate a JSON Schema
 for validation. A warning is logged if neither is configured.
 
+[summary="mcpServer.name.property options with transportType streamableHttp (url), stdio (command, args) or deprecated sse",summary-hash=70525814]
 === MCP Client (Model Context Protocol)
 
 The component supports connecting to MCP servers, enabling the LLM to use tools provided by
@@ -1301,6 +1336,7 @@ property selects how the component connects to the server:
 * `sse` (deprecated): the HTTP+SSE transport, for servers that do not support Streamable HTTP yet.
   Requires `url`.
 
+[summary="mcpServer.api.transportType=streamableHttp with url of the MCP endpoint, /mcp when no path; Java, XML and YAML",summary-hash=fd3907e7]
 ==== Streamable HTTP Transport
 
 [tabs]
@@ -1347,6 +1383,7 @@ The `url` is the URL of the MCP endpoint of the server, path included, for examp
 `http://mcp-server:8080/mcp` or `https://example.com/api/mcp`. When the URL has no path, such as
 `http://mcp-server:8080`, the component uses `/mcp`.
 
+[summary="transportType=stdio with command=npx and args to start a local MCP server such as server-filesystem; Java, XML and YAML",summary-hash=2ef09134]
 ==== Stdio Transport
 
 [tabs]
@@ -1391,6 +1428,7 @@ YAML::
 ----
 ====
 
+[summary="transportType=sse with url, /sse when no path; how the message endpoint path is resolved; prefer streamableHttp",summary-hash=10c62765]
 ==== SSE Transport (Deprecated)
 
 NOTE: The HTTP+SSE transport is deprecated: the MCP specification 2025-03-26 replaced it by Streamable HTTP.
@@ -1443,6 +1481,7 @@ stream, resolved against the scheme, host and port of the URL. An absolute path,
 quarkus-mcp-server send, works; a path-relative one such as `message?sessionId=...` from a server on `/custom/sse` goes
 to `/message`, while some other clients resolve it against the SSE URL (`/custom/message`).
 
+[summary="Several mcpServer names on one endpoint, such as a stdio and a streamableHttp server; Java, XML and YAML",summary-hash=9cd7b7ff]
 ==== Multiple MCP Servers
 
 [tabs]
@@ -1490,6 +1529,7 @@ YAML::
 ----
 ====
 
+[summary="mcpServer.api.oauthProfile with camel-oauth and camel.oauth.profile properties; MCP SDK version conflict with camel-openai",summary-hash=91cca688]
 ==== OAuth Authentication for MCP Servers
 
 For MCP servers requiring authentication, configure an OAuth profile per server. The component sends
@@ -1550,6 +1590,7 @@ IMPORTANT: The Spring AI chat component uses the MCP SDK version managed by the 
 Using this component's MCP support alongside `camel-openai` MCP support in the same application
 may cause version conflicts. Choose one approach per application.
 
+[summary="Spring AI Micrometer observability of ChatModel and ChatClient enabled by spring-boot-starter-actuator in Spring Boot",summary-hash=1331d887]
 === Observability
 
 When using Camel Spring Boot with `spring-boot-starter-actuator`, Spring AI's built-in
@@ -1574,6 +1615,7 @@ is on the classpath.
 Refer to the https://docs.spring.io/spring-ai/reference/observability/index.html[Spring AI Observability documentation]
 for details on available metrics, tracing, and prompt/completion logging configuration.
 
+[summary="camel-ai-observability spans with gen_ai attributes, camel.aiObservability.enabled; set chatModel next to chatClient",summary-hash=e8e6e1ef]
 ==== Camel GenAI observability
 
 When `camel-ai-observability` and a tracing backend (for example `camel-opentelemetry2`) are on the classpath, the
@@ -1591,6 +1633,7 @@ from("direct:start")
     .to("spring-ai-chat:chat?chatClient=#chatClient&chatModel=#chatModel");
 ----
 
+[summary="SimpleLoggerAdvisor logs requests and responses with logging.level.org.springframework.ai.chat.client.advisor=DEBUG",summary-hash=f840975c]
 === Request/Response Logging
 
 The component automatically adds Spring AI's `SimpleLoggerAdvisor` to log requests and responses for debugging. Enable it by setting the logger `org.springframework.ai.chat.client.advisor` to DEBUG level:
@@ -1600,6 +1643,7 @@ The component automatically adds Spring AI's `SimpleLoggerAdvisor` to log reques
 logging.level.org.springframework.ai.chat.client.advisor=DEBUG
 ----
 
+[summary="CamelAiErrorCategory SERVER_ERROR or VALIDATION from Spring AI exceptions, onException example; CamelAiRetryAfterMillis not set",summary-hash=89d04736]
 === Structured error exchange properties
 
 When a Spring AI chat call fails, Camel sets structured metadata on the exchange **before** the Spring AI exception propagates. This works even when GenAI observability is disabled.
@@ -1630,6 +1674,7 @@ onException(Exception.class)
 
 See xref:ai-llm-integration-guide.adoc#_structured_error_exchange_properties[AI LLM integration guide] for a cross-component overview.
 
+[summary="Links to the Spring AI documentation, Spring AI function calling, AI Tool, Spring AI Embeddings, VectorStore and Image components",summary-hash=3b2c0eb3]
 == See Also
 
 * https://docs.spring.io/spring-ai/reference/[Spring AI Documentation]

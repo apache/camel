@@ -3,6 +3,7 @@
 
 xref:ROOT:docling-component.adoc[Back to Docling Component]
 
+[summary="Converting PDF files to Markdown with useDoclingServe=true, doclingServeUrl and contentInBody, in Java and YAML",summary-hash=07d8375e]
 == Basic usage with docling-serve
 
 [tabs]
@@ -40,6 +41,7 @@ YAML::
 ----
 ====
 
+[summary="A document URL set as the body and converted with CONVERT_TO_MARKDOWN through docling-serve, in Java and YAML",summary-hash=dc7d4ad5]
 == Converting documents from URLs using docling-serve
 
 When using docling-serve API mode, you can also process documents from URLs:
@@ -80,6 +82,7 @@ YAML::
 ----
 ====
 
+[summary="Converting PDF and DOCX files from a directory to HTML with CONVERT_TO_HTML, named by file name, in Java and YAML",summary-hash=ff8c6908]
 == Batch processing with docling-serve
 
 [tabs]
@@ -116,10 +119,12 @@ YAML::
 ----
 ====
 
+[summary="Authentication for secured docling-serve instances: bearer token, API key, tokens from properties, OAuth",summary-hash=2c7f9cf1]
 == Authentication with docling-serve
 
 The component supports multiple authentication mechanisms for secured docling-serve instances.
 
+[summary="authenticationScheme=BEARER with authenticationToken on a docling-serve endpoint, in Java and YAML",summary-hash=16e42439]
 === Bearer Token Authentication
 
 [tabs]
@@ -161,6 +166,7 @@ YAML::
 ----
 ====
 
+[summary="authenticationScheme=API_KEY with authenticationToken; always sent in the X-Api-Key header, apiKeyHeader deprecated with no effect",summary-hash=dca4d47a]
 === API Key Authentication
 
 [tabs]
@@ -205,6 +211,7 @@ YAML::
 The API key is always sent in the `X-Api-Key` header, which is the header the docling-serve client uses.
 The `apiKeyHeader` option therefore has no effect and is deprecated.
 
+[summary="doclingServeUrl and authenticationToken as property placeholders defined in application.properties, in Java and YAML",summary-hash=c91b7a32]
 === Using Authentication Token from Properties
 
 For better security, store authentication tokens in properties or environment variables:
@@ -255,6 +262,7 @@ docling.serve.url=http://localhost:5001
 docling.serve.token=your-bearer-token-here
 ----
 
+[summary="oauthProfile with camel-oauth client credentials, token resolved per request; camel.oauth properties; errors on first exchange; Java, XML, YAML",summary-hash=842aa97a]
 === OAuth Authentication
 
 When the docling-serve instance is protected by an OAuth identity provider, set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is resolved from the camel-oauth cache on every outbound request so that short-lived tokens are refreshed automatically without restarting the route. No `authenticationScheme` or `authenticationToken` configuration is needed. This requires `camel-oauth` on the classpath.

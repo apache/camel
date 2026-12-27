@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The ai-tool URI names the tool by toolName, the name the LLM uses to invoke it; the tables of options and headers",summary-hash=d94fc368]
 == URI format
 
 ----
@@ -45,8 +46,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Defining tools: parameters, argSchema, outputSchema, MCP annotation hints, argumentsAsBody, schema validation, call ids, tags",summary-hash=e3b0c442]
 == Usage
 
+[summary="A weather tool with tags, description and parameter.city with its description, in Java, XML and YAML",summary-hash=a59c029b]
 === Basic Tool Definition
 
 [tabs]
@@ -88,6 +91,7 @@ YAML::
 ----
 ====
 
+[summary="parameter.NAME types (string, integer, number, boolean), required and enum; unknown types logged at WARN; component parameters merged with endpoint",summary-hash=ffad6ec8]
 === Tool with Multiple Parameters
 
 [tabs]
@@ -151,6 +155,7 @@ The type of a parameter is `string`, `integer` (also `int` and `long`), `number`
 
 Parameters set on the component, in its `configuration`, are parameters of every tool. The `+parameter.*+` options of an endpoint are added to them, and an option of the endpoint, such as `parameter.locale.required=true`, replaces the same option of the component for this tool only. The `+outputParameter.*+` options work in the same way.
 
+[summary="argSchema JSON Schema for nested objects and arrays, classpath references; top-level properties as headers; additionalProperties false by default",summary-hash=1650606f]
 === Complex Parameters with argSchema
 
 Use `argSchema` when the flat `+parameter.*+` syntax is not expressive enough for nested objects, arrays, or other advanced JSON Schema constructs. `argSchema` is mutually exclusive with `+parameter.*+`.
@@ -204,6 +209,7 @@ Top-level schema properties are exposed as exchange headers. Nested values are p
 
 The root schema must be a JSON Schema object with a top-level `properties` map. When the schema does not set `additionalProperties`, Camel adds `additionalProperties: false` to the schema it lists and validates. This is the same as for the schema generated from `+parameter.*+`. A client that validates the input, such as the MCP server, then refuses a call with an undeclared (for example misspelled) argument. Camel no longer drops that argument with a warning. A schema that sets `additionalProperties` itself is kept as written. Camel always allowlists top-level property names when invoking the tool route, even if the schema sets `additionalProperties: true`. Nested fields are not flattened into headers; only top-level properties become exchange headers (Map/List/primitive values).
 
+[summary="outputSchema or outputParameter.NAME with type, description, required and enum; JSON route body returned as MCP structuredContent",summary-hash=d6b99d49]
 === Structured Tool Output (outputSchema)
 
 MCP tools can declare an `outputSchema` and return `structuredContent` (typed JSON) so clients parse tool results reliably instead of re-interpreting free text. Use `+outputParameter.*+` for flat field definitions or `outputSchema` for raw JSON Schema (mirroring the input-side `+parameter.*+` / `argSchema` pattern). The two options are mutually exclusive.
@@ -250,6 +256,7 @@ Flat `+outputParameter.*+` options use the same sub-option syntax as input `+par
 
 `outputSchema` supports Camel resource references such as `classpath:schemas/weather-result.json`.
 
+[summary="Advisory MCP ToolAnnotations: title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint and returnDirect; not enforced by Camel",summary-hash=a1ed180a]
 === MCP Tool Annotation Hints
 
 When exposing `ai-tool` routes through the MCP Server component, you can declare optional behavioral hints aligned with the MCP specification (`ToolAnnotations`). MCP clients may use these hints for per-tool policy (for example auto-approving read-only tools or requiring confirmation before destructive ones).
@@ -295,6 +302,7 @@ Supported options: `title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`,
 
 The `title` option maps to the MCP tool's top-level `title` field (not `ToolAnnotations.title`).
 
+[summary="argumentsAsBody=true puts the tool-call arguments as a JSON string body; allowlist filtering, reserved camel names excluded, required checks",summary-hash=aeb65ac7]
 === Tool Arguments in the Body
 
 By default, tool arguments are exposed as individual headers and the message body is left unchanged.
@@ -336,6 +344,7 @@ an invocation before the tool route runs. Required arguments are checked after r
 so a required argument with a reserved name rejects the call even if the model supplied it.
 Rename such arguments to use names outside the reserved namespace.
 
+[summary="schemaValidationEnabled (default true): input and output validated per call with JSON paths, meta-schema check at startup, Draft 2020-12 default",summary-hash=40c6bb5e]
 === JSON Schema Validation
 
 When `schemaValidationEnabled` is true (the default), Camel validates every tool call against the declared input schema
@@ -354,6 +363,7 @@ Set `schemaValidationEnabled=false` on the component or endpoint to skip the sta
 as well as per-call argument/result validation. JSON parsing and typed enum conversion still apply. When used with
 an MCP server, the MCP server can refuse to publish an invalid tool while its Camel route continues running.
 
+[summary="CamelAiToolCallId and CamelAiToolConversationId headers, which of LangChain4j Agent, OpenAI, Spring AI Chat and MCP supply them",summary-hash=0fceca28]
 === Invocation Identifiers
 
 Tool routes receive `CamelAiToolCallId` and `CamelAiToolConversationId` when the calling adapter can supply them.
@@ -370,6 +380,7 @@ These headers are populated independently of `argumentsAsBody`. An unavailable i
 For example, use `${header.CamelAiToolCallId}` to correlate route processing with a particular tool invocation.
 Several calls in the same conversation can share `CamelAiToolConversationId` while having different call IDs.
 
+[summary="Tags group tools so AI producers select subsets; weather and lookupUser tools with tags in Java, XML and YAML",summary-hash=b42039bd]
 === Tag-Based Discovery
 
 Tags group tools so that AI producers can select relevant subsets.
@@ -438,6 +449,7 @@ YAML::
 ----
 ====
 
+[summary="Tool calls run on a copy of the calling exchange: properties and variables carried, clean message, own unit of work and exchange id",summary-hash=16194fc1]
 == The calling exchange
 
 Each tool invocation runs on a copy of the *calling exchange* — the exchange that drives the agent (the
@@ -462,6 +474,7 @@ All route-tool runtimes build the tool exchange the same way, so an authorizatio
 behaves identically whether the agent loop is driven by `camel-langchain4j-agent`, `camel-openai` or
 `camel-spring-ai-chat`.
 
+[summary="authorizationPolicy bean on component or endpoint guards calls before the route; CamelAuthorizationException refusal; identity from properties only",summary-hash=7981ecce]
 == Authorizing tool calls
 
 A tool call is a security boundary: an AI model decides, from its own output, which `ai-tool` route to invoke. Set
@@ -542,6 +555,7 @@ Which runtimes carry the caller identity:
   on the caller's name or on a claim, still needs a policy (or route guard) that inspects
   `CamelAiToolSecurityPrincipalName`/`CamelAiToolSecurityPrincipalRoles` or the raw `CamelMcpSecurityPrincipal`.
 
+[summary="allowedRoles and allRolesRequired checked against the CamelAiToolSecurityPrincipalRoles property, set over MCP or by the calling route; defaults",summary-hash=ed2f225d]
 === Authorizing by role
 
 Set `allowedRoles` on a tool to name the roles its caller needs, as a comma-separated list. The check needs no Java
@@ -615,6 +629,7 @@ check: a value that names no role, such as an empty one, refuses every call. The
 its start names the tool. Only an option that is not set takes the component's value; that includes an optional
 placeholder (`{{?name}}`) whose property is absent.
 
+[summary="AiToolConfiguration bean as the configuration option: precedence of component, endpoint and bean values for authorizationPolicy and allowedRoles",summary-hash=7bac69d2]
 === With a configuration bean
 
 The options can also come from an `AiToolConfiguration` bean, given as the `configuration` option of the component or
@@ -635,6 +650,7 @@ camel.component.ai-tool.configuration = #toolDefaults
 camel.component.ai-tool.authorization-policy = #myAuthorizationPolicy
 ----
 
+[summary="Denials logged at WARN and published as AiToolAuthorizationDeniedEvent (AiEvent.ToolCallDeniedEvent); EventNotifier counter example; MCP _meta mark",summary-hash=7a01ea6d]
 === Observing denials
 
 Because the guard runs in front of the route, a denied call is caught before the route's unit of work and so fires no
@@ -668,6 +684,7 @@ never affects the refusal returned to the model.
 On Camel Main and Camel JBang, a client of the xref:others:mcp-server.adoc[MCP server] can tell a refused call from a
 tool error as well: the result of the call carries a mark in its `_meta` field, see the Security section of that page.
 
+[summary="searchable=true hides the tool from the initial model request until tool search finds it; not authorization, default false",summary-hash=8b5b4e4a]
 === Tool search visibility
 
 `searchable` controls whether a route tool is sent to the model immediately or only after a producer with tool search enabled finds it. The default is `false`, so the tool stays directly visible. `searchable=true` omits the tool from the initial model request and makes it eligible for search together with remote MCP tools.
@@ -690,6 +707,7 @@ Searchability is a visibility policy. It does not authorize the call. The `allow
             uri: bean:invoiceService
 ----
 
+[summary="Links to LangChain4j Agent and Spring AI Chat, which discover tools via tags, and the MCP Server that exposes ai-tool routes",summary-hash=561ffa4a]
 == See Also
 
 * xref:langchain4j-agent-component.adoc[LangChain4j Agent Component] — discovers ai-tool tools via the `tags` option
