@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="langchain4j-chat:chatId, where chatId uniquely identifies the endpoint; the tables of component and endpoint options and headers",summary-hash=05bebb57]
 == URI format
 
 ----
@@ -47,8 +48,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer usage: model by provider, body as message, chat model beans, structured output, prompt templates, chat history, RAG",summary-hash=e3b0c442]
 == Usage
 
+[summary="provider (ollama, openai, anthropic, azure-openai, mistral, gemini, bedrock...), customProvider, modelName, baseUrl, apiKey, model.* options",summary-hash=f7dd1d1e]
 === Configuring the model by provider
 
 The chat model can be declared by its provider and the options every provider has, without a bean of the
@@ -93,6 +96,7 @@ and `timeout`, set under the name the provider's builder uses for them (`apiKey`
 Endpoints with the same provider options share one model instance. The provider is ignored when a model bean is
 configured (`chatModel`).
 
+[summary="Body is the user message and the String answer replaces it; variableSend and variableReceive keep the body; Java, XML and YAML examples",summary-hash=3f123edb]
 === The body is the message, and the answer replaces it
 
 The component sends the body of the message to the model as the user message, and the answer of the model, a
@@ -152,10 +156,12 @@ The review is a `Map` here (such as after `unmarshal` of JSON), and the model is
 <<_configuring_the_model_by_provider,Configuring the model by provider>>. Without `variableSend`, the body itself is the prompt; without
 `variableReceive`, the answer replaces the body, and `${body[id]}` reads the answer of the model.
 
+[summary="Plugging a LangChain4j chat model for a specific LLM into the component, with OpenAI as the worked example",summary-hash=03c075b1]
 === Using a specific Chat Model
 
 The Camel LangChain4j chat component provides an abstraction for interacting with various types of Large Language Models (LLMs) supported by https://github.com/langchain4j/langchain4j[LangChain4j].
 
+[summary="OpenAI ChatModel via langchain4j-open-ai-spring-boot-starter properties, or built manually and bound in the registry; chatModel=#bean; starters",summary-hash=23db4caf]
 ==== Integrating with specific LLM
 
 To integrate with a specific LLM, users should follow the steps described below, which explain
@@ -316,6 +322,7 @@ YAML::
 To switch to another Large Language Model and its corresponding dependency, replace the `langchain4j-open-ai` dependency with the appropriate dependency for the desired model. Update the initialization parameters accordingly in the code snippet provided above.
 ====
 
+[summary="jsonSchema option, inline JSON or resource:classpath, provider-agnostic; not combinable with responseFormat; answer stays a String, not validated",summary-hash=abfe0e5d]
 === Structured output
 
 The component supports provider-agnostic structured JSON output. Use the `jsonSchema` endpoint option when the schema is part of the route configuration. It accepts inline JSON or a resource reference such as `resource:classpath:person-schema.json`, so it can be configured directly in Java, YAML, and XML routes.
@@ -351,6 +358,7 @@ The referenced `person-schema.json` resource can contain a standard JSON Schema 
 
 The schema can also be supplied as inline JSON. Camel resolves property placeholders and loads resource references when the producer starts. The `jsonSchema` option cannot be combined with `responseFormat`. Camel converts supported schema keywords to LangChain4j's typed JSON Schema elements; support for structured output and individual schema features depends on the selected model provider. The model response remains a `String`; Camel does not validate the response against the schema.
 
+[summary="Build a LangChain4j ResponseFormat with JsonSchema in Java, bind it and reference it with responseFormat=#bean; applied per request",summary-hash=7d2123b1]
 ==== Advanced: configure a LangChain4j ResponseFormat bean in Java
 
 For Java routes, or when a response format needs to be built programmatically, configure a LangChain4j `ResponseFormat` bean and reference it with `responseFormat=#personResponseFormat`:
@@ -376,6 +384,7 @@ from("direct:person")
 
 The `responseFormat` endpoint option accepts a LangChain4j `ResponseFormat` object, not raw JSON text. It is applied to each request and does not mutate the shared `ChatModel`; model-level default request parameters are preserved. Use a provider/model that supports the requested format.
 
+[summary="CHAT_SINGLE_MESSAGE_WITH_PROMPT: template in the CamelLangChain4jChatPromptTemplate header, Map body of variables; {{name}} clash in YAML and XML",summary-hash=249dc0c6]
 === Send a prompt with variables
 
 To send a prompt with variables, use the Operation type `LangChain4jChatOperations.CHAT_SINGLE_MESSAGE_WITH_PROMPT`.
@@ -408,6 +417,7 @@ String response = template.requestBodyAndHeader("direct:chat", variables,
                 LangChain4jChatHeaders.PROMPT_TEMPLATE, promptTemplate, String.class);
 ----
 
+[summary="CHAT_MULTIPLE_MESSAGES operation with a List of ChatMessage (SystemMessage and others) as body to continue a conversation; Java example",summary-hash=f6934f5e]
 === Chat with history
 
 You can send a new prompt along with the chat message history by passing all messages in a list of type `dev.langchain4j.data.message.ChatMessage`.
@@ -432,12 +442,14 @@ messages.add(new SystemMessage("You are asked to provide recommendations for a r
 String response = template.requestBody("direct:chat", messages, String.class);
 ----
 
+[summary="Enrich chat requests with data retrieved from any Camel endpoint, for all chat operations: via an enricher strategy or a header",summary-hash=d685bfb5]
 === Retrieval Augmented Generation (RAG)
 
 Use the RAG feature to enrich exchanges with data retrieved from any type of Camel endpoint. The feature is compatible with all LangChain4 Chat operations and is ideal for orchestrating the RAG workflow, utilizing the extensive library of components and Enterprise Integration Patterns (EIPs) available in Apache Camel.
 
 There are two ways for utilizing the RAG feature:
 
+[summary="LangChain4jRagAggregatorStrategy with enrich from a route returning a List of strings; enrich from several sources; Java examples",summary-hash=b3598c59]
 ==== Using RAG with Content Enricher and LangChain4jRagAggregatorStrategy
 Enrich the exchange by retrieving a list of strings using any Camel producer. The `LangChain4jRagAggregatorStrategy` is specifically designed to augment data within LangChain4j chat producers.
 
@@ -477,6 +489,7 @@ from("direct:test")
      .to("langchain4j-chat:test1?chatOperation=CHAT_SINGLE_MESSAGE");
 ----
 
+[summary="A List of dev.langchain4j.rag.content.Content in the CamelLangChain4jChatAugmentedData header, for static or predefined data; Java example",summary-hash=0336205a]
 ==== Using RAG with headers
 
 Directly add augmented data into the header. This method is particularly efficient for straightforward use cases where the augmented data is predefined or static.
@@ -495,6 +508,7 @@ List<Content> contents = List.of(augmentedContent);
 String response = template.requestBodyAndHeader("direct:chat", messages, LangChain4jChatHeaders.AUGMENTED_DATA, contents, String.class);
 ----
 
+[summary="LangChain4j exceptions reach the exchange unwrapped: RetriableException (RateLimitException, TimeoutException) vs NonRetriableException; onException",summary-hash=534425d9]
 == Error Handling
 
 The component does not wrap what the chat model throws. LangChain4j maps provider HTTP errors onto its own hierarchy in `dev.langchain4j.exception`, and that exception reaches the exchange unchanged, so `onException` can match it by type.
@@ -536,6 +550,7 @@ from("direct:chat")
     .to("langchain4j-chat:my-chat");
 ----
 
+[summary="CamelAiErrorCategory exchange property from the LangChain4j exception, CamelAiRetryAfterMillis not set; mapping depends on the model class",summary-hash=b3d8cbd7]
 === Structured error exchange properties
 
 When a LangChain4j chat call fails, Camel sets structured metadata on the exchange **before** the model exception propagates. This works even when GenAI observability is disabled.
@@ -567,6 +582,7 @@ The same properties are set by xref:langchain4j-agent-component.adoc[LangChain4j
 
 IMPORTANT: The mapping is performed by the LangChain4j model implementation, not by Camel. `OpenAiChatModel` and `OllamaChatModel` route their calls through LangChain4j's exception mapper, but a model that does not will propagate the raw exception of its own HTTP client instead. Verify what your provider throws before relying on the type.
 
+[summary="Builder maxRetries (default 2) multiplies with Camel maximumRedeliveries; configure one layer, maxRetries(0) to retry from onException",summary-hash=e2d0f7f4]
 === Model retries vs Camel redelivery
 
 Most LangChain4j builders expose `maxRetries`, defaulting to `2`, which means one call already makes up to three attempts before any exception reaches Camel. Adding `maximumRedeliveries(3)` on top of that multiplies out to twelve attempts against a provider that is already rate limiting you.

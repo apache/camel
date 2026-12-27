@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="spring-rabbitmq:exchangeName; the exchange producers send to and consumer queues bind to; tables of options and headers",summary-hash=a924da00]
 == URI format
 
 ----
@@ -48,8 +49,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Connection factory, TLS, dead brokers, auto declare, message mapping, request/reply, dynamic destinations, acknowledgement and retries",summary-hash=e3b0c442]
 == Usage
 
+[summary="CachingConnectionFactory bean; a single ConnectionFactory in the registry is used; connectionFactory per endpoint for several brokers",summary-hash=a2505832]
 === Using a connection factory
 
 To connect to RabbitMQ, you need to set up a `ConnectionFactory` (same as with JMS) with the login details such as:
@@ -108,6 +111,7 @@ such as `spring-rabbitmq:orders?connectionFactory=#brokerA` and `spring-rabbitmq
 The connection factory of the endpoint wins over the one of the component. With more than one `ConnectionFactory` in
 the registry, the component does not pick one.
 
+[summary="No TLS options: spring.rabbitmq.ssl.* on Spring Boot, or useSslProtocol(sslContext) and enableHostnameVerification; amqps trusts all",summary-hash=6dbb6b21]
 === Using TLS
 
 The component has no TLS options: TLS is set on the `ConnectionFactory` it uses.
@@ -136,6 +140,7 @@ CachingConnectionFactory connectionFactory = new CachingConnectionFactory(rabbit
 WARNING: An `amqps://` URI on its own, or `useSslProtocol()` without an `SSLContext`, makes the RabbitMQ client trust
 every server certificate. Use it only for tests.
 
+[summary="Publisher confirms with confirm=auto and confirmTimeout; heartbeat, channelRpcTimeout; duplicates up to prefetchCount; shutdownTimeout on stop",summary-hash=40df6751]
 === Noticing a dead or silent broker
 
 How soon a route notices a broker that stopped answering without closing the connection (the host is gone, or a
@@ -195,6 +200,7 @@ xref:manual::graceful-shutdown.adoc[graceful shutdown]. When that time elapses, 
 endpoint and its queues, and returns: the listener container goes on stopping in the background, and is destroyed once
 the cancel returns. When the route is resumed or started again, the consumer creates a new listener container.
 
+[summary="Use default as the exchange name for the RabbitMQ default (empty) exchange, with routingKey; Java, XML, YAML",summary-hash=c6133167]
 === Default Exchange Name
 
 To use default exchange name (which would be an empty exchange name in RabbitMQ) then you should use `default` as name
@@ -231,6 +237,7 @@ YAML::
 ----
 ====
 
+[summary="autoDeclare, autoDeclareProducer, PRECONDITION_FAILED, skipDeclareQueue, generated exclusive queues, quorum/stream, arg.queue. and arg.binding. args",summary-hash=3805645c]
 === Auto declare exchanges, queues and bindings
 
 Before you can send or receive messages from RabbitMQ, then exchanges, queues and bindings must be setup first.
@@ -313,6 +320,7 @@ See details in the RabbitMQ documentation.
 You can also configure any additional `x-` arguments, such as the message time to live, via `x-message-ttl`, and many others.
 See details in the RabbitMQ documentation.
 
+[summary="Body converted to byte[], no Java serialization; HeaderFilterStrategy; CamelSpringRabbitmqContentType, remove it when the body type changes",summary-hash=be7f9462]
 === Mapping from Camel to RabbitMQ
 
 The message body is mapped from Camel Message body to a `byte[]` which is the type that RabbitMQ uses for message body.
@@ -377,6 +385,7 @@ YAML::
 ----
 ====
 
+[summary="Direct reply-to with InOut, replyTimeout, disableReplyTo; reply content type from the request; Message body as reply; no mandatory flag",summary-hash=452da406]
 === Request / Reply
 
 Request and reply messaging is supported using https://www.rabbitmq.com/direct-reply-to.html[RabbitMQ direct reply-to].
@@ -425,6 +434,7 @@ The producer sends the message to the exchange with the routing key, and RabbitM
 bindings. RabbitMQ drops a message that no binding matches: the producer does not set the `mandatory` flag, so it is
 not told about it.
 
+[summary="CamelSpringRabbitmqExchangeOverrideName and CamelSpringRabbitmqRoutingOverrideKey headers override the endpoint exchange; removed after send",summary-hash=763bb4ed]
 === Reuse endpoint and send to different destinations computed at runtime
 
 If you need to send messages to a lot of different RabbitMQ exchanges, it
@@ -510,6 +520,7 @@ message to avoid the accidental loops
 in the routes (in scenarios when the message will be forwarded to
 another RabbitMQ endpoint).
 
+[summary="Dynamic exchange names with toD and simple, e.g. spring-rabbitmq:order-${header.orderType}; Java, XML, YAML",summary-hash=7055ae7f]
 === Using toD
 
 If you need to send messages to a lot of different exchanges, it
@@ -552,6 +563,7 @@ YAML::
 ----
 ====
 
+[summary="acknowledgeMode=AUTO, maximumRetryAttempts, retryDelay, rejectAndDontRequeue, deadLetterExchange, deadLetterQueue, asyncConsumer, prefetchCount",summary-hash=66a64c2d]
 === Acknowledgement, retries and dead lettering
 
 With the default `acknowledgeMode=AUTO`, the listener container acknowledges a message when the route has processed
@@ -616,6 +628,7 @@ The `prefetchCount` option (250 by default) is how many unacknowledged messages 
 time. Lower it when the route is slow, so that the messages are spread over the other consumers, and fewer messages
 are delivered again after a reconnect.
 
+[summary="pollEnrich or ConsumerTemplate.receive gets one message from a single queue, acknowledged on receipt; no retry or dead letter",summary-hash=e0939d0d]
 === Polling consumer
 
 The polling consumer, used by `pollEnrich` or `ConsumerTemplate.receive`, receives one message per call, from the single
@@ -631,6 +644,7 @@ from("timer:poll?period=5000")
     .to("log:order");
 ----
 
+[summary="acknowledgeMode=MANUAL; get the Channel exchange property and DELIVERY_TAG header, call channel.basicAck (Java)",summary-hash=529e0ad0]
 === Manual Acknowledgement
 
 If we need to manually acknowledge a message for some use case, we can
