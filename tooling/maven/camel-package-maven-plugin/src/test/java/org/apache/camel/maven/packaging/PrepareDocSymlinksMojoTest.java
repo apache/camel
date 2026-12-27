@@ -42,7 +42,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * — empty diff means no regression):
  *
  * <pre>{@code
- * find docs/components docs/main core/camel-core-engine/src/main/docs/modules/eips \
+ * find docs/components core/camel-core-engine/src/main/docs/modules/eips \
  *     \( -type l -o -name nav.adoc \) -print0 \
  *   | LC_ALL=C sort -z \
  *   | while IFS= read -r -d '' f; do
