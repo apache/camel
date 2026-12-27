@@ -221,6 +221,22 @@ the connection factory, as shown in _Connecting to a broker_ above.
 For ActiveMQ Classic, the xref:activemq-component.adoc[ActiveMQ] component creates the connection factory, and pools it
 with pooled-jms by default (its `usePooledConnection` option).
 
+[WARNING]
+====
+*Mapping to Spring JMS*
+
+Many of these properties map to properties on Spring JMS, which Camel
+uses for sending and receiving messages. So you can get more information
+about these properties by consulting the relevant Spring documentation.
+====
+
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
+
 == Examples
 
 JMS is used in many examples for other components as well. But we

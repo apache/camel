@@ -372,19 +372,3 @@ NOTE: You can always configure a custom `HeaderFilterStrategy` to remove all `Ca
 
 The new default strategy from Camel 4.9 onwards behaves similar to other components, where `Camel...`
 headers are removed, and only allowing explicit end user headers.
-
-[WARNING]
-====
-*Mapping to Spring JMS*
-
-Many of these properties map to properties on Spring JMS, which Camel
-uses for sending and receiving messages. So you can get more information
-about these properties by consulting the relevant Spring documentation.
-====
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
