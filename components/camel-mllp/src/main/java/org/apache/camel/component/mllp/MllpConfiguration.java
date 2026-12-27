@@ -138,8 +138,8 @@ public class MllpConfiguration implements Cloneable {
                             + " as a hint. A value of 0 or less keeps the default of the operating system.")
     Integer sendBufferSize = 8192;
 
-    @UriParam(defaultValue = "true",
-              description = "Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange"
+    @UriParam(label = "consumer", defaultValue = "true",
+              label = "consumer", description = "Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange"
                             + " completes, AE when it fails, or the type set in the CamelMllpAcknowledgementType exchange"
                             + " property. An acknowledgement that the route sets in the CamelMllpAcknowledgement or"
                             + " CamelMllpAcknowledgementString exchange property is sent instead. The"
@@ -147,7 +147,7 @@ public class MllpConfiguration implements Cloneable {
     boolean autoAck = true;
 
     @UriParam(defaultValue = "true",
-              description = "Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the"
+              label = "consumer", description = "Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the"
                             + " received message, such as CamelMllpMessageType from MSH-9.")
     boolean hl7Headers = true;
 
@@ -159,7 +159,7 @@ public class MllpConfiguration implements Cloneable {
     boolean requireEndOfData = true;
 
     @UriParam(defaultValue = "true",
-              description = "Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of"
+              label = "consumer", description = "Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of"
                             + " the message, or in charsetName when the message has no MSH-18 or MSH-18 names a charset that"
                             + " is not supported. When disabled, the body is the byte array as received, and the"
                             + " CamelCharsetName exchange property holds that charset.")
