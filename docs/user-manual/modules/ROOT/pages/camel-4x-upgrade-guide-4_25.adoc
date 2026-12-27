@@ -118,6 +118,17 @@ includes entries protected with an empty password; set `keyPassword` to an
 empty string in that case. An explicitly configured `keyPassword` continues
 to take precedence.
 
+=== camel-api - the useHostIPAddress JMX option is deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
+
+The `useHostIPAddress` option of JMX has no effect: it chose the host name or IP address in the service url of the
+JMX connector that Camel no longer creates of its own. It is now deprecated in all the places where it can be set:
+`getUseHostIPAddress` and `setUseHostIPAddress` of `org.apache.camel.spi.ManagementAgent`, the
+`JmxSystemPropertyKeys.USE_HOST_IP_ADDRESS` constant (the `org.apache.camel.jmx.useHostIPAddress` JVM system property)
+and the `useHostIPAddress` attribute of `<jmxAgent>` in Spring XML. Setting it still works as before, and does nothing.
+Remove it from your configuration.
+
 === camel-console - fixes to the output of several dev consoles
 
 [.upgrade-impact-behavior]#Behavior change#
