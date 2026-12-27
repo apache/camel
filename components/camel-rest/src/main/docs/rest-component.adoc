@@ -72,7 +72,7 @@ Use the Rest DSL to build a REST service.
 `to("rest:...")` is the REST client.
 It has a binding of its own, see <<_rest_producer_binding,Rest producer binding>>.
 
-[summary="Path only, path parameters like {me} mapped to headers, base path plus uriTemplates; Java, XML, YAML",summary-hash=173d1a4e]
+[summary="Path only, path parameters in braces mapped to headers, base path plus uriTemplates; Java, XML, YAML",summary-hash=173d1a4e]
 === Path and uriTemplate syntax
 
 The path and uriTemplate option is defined using a REST syntax where you
@@ -219,7 +219,7 @@ YAML::
 [summary="Examples of the REST producer: calling services, query parameters, host, producerComponent and JSON/XML binding",summary-hash=e3b0c442]
 == Examples
 
-[summary="Calling hello/{me} with a header or variable; host option, restConfiguration, producerComponent, queryParameters, {name?}",summary-hash=0b5c3631]
+[summary="Calling a hello path with its me parameter from a header or variable; host option, restConfiguration, producerComponent, queryParameters",summary-hash=0b5c3631]
 === Rest producer examples
 
 You can use the REST component to call REST services like any other Camel component.

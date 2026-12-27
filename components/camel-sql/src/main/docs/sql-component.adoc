@@ -705,7 +705,7 @@ YAML::
 
 In XML, bind a `GroupedBodyAggregationStrategy` bean with the name `groupedBodies`.
 
-[summary=":#${body} and :#${exchangeProperty.min} Simple expression parameters in a producer query; Java, XML, YAML",summary-hash=67ed55fc]
+[summary="Simple expression parameters such as :#${exchangeProperty.min} and the body in a producer query; Java, XML, YAML",summary-hash=67ed55fc]
 === Using expression parameters in producers
 
 In the given route below, we want to get all the projects from the
