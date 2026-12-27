@@ -147,7 +147,8 @@ public class MllpConfiguration implements Cloneable {
     boolean autoAck = true;
 
     @UriParam(defaultValue = "true",
-              label = "consumer", description = "Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the"
+              label = "consumer",
+              description = "Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the"
                             + " received message, such as CamelMllpMessageType from MSH-9.")
     boolean hl7Headers = true;
 
@@ -159,7 +160,8 @@ public class MllpConfiguration implements Cloneable {
     boolean requireEndOfData = true;
 
     @UriParam(defaultValue = "true",
-              label = "consumer", description = "Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of"
+              label = "consumer",
+              description = "Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of"
                             + " the message, or in charsetName when the message has no MSH-18 or MSH-18 names a charset that"
                             + " is not supported. When disabled, the body is the byte array as received, and the"
                             + " CamelCharsetName exchange property holds that charset.")

@@ -608,7 +608,8 @@ public class MllpTcpServerConsumer extends DefaultConsumer {
             if (!autoAck) {
                 if (getConfiguration().getExchangePattern() == ExchangePattern.InOut) {
                     final Object acknowledgementBytesProperty = exchange.getProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT);
-                    final Object acknowledgementStringProperty = exchange.getProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT_STRING);
+                    final Object acknowledgementStringProperty
+                            = exchange.getProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT_STRING);
                     final String exceptionMessage
                             = (acknowledgementBytesProperty == null && acknowledgementStringProperty == null)
                                     ? "Automatic Acknowledgement is disabled and the "

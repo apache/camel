@@ -867,11 +867,10 @@ public class Hl7UtilTest {
         hl7Bytes[hl7Bytes.length - 1] = 'X';
 
         String message = Hl7Util.generateInvalidPayloadExceptionMessage(hl7Bytes, hl7Bytes.length);
-                
 
         assertEquals("The HL7 payload terminating byte [0x58] is incorrect - expected [0xd] {ASCII [<CR>]}",
                 message);
-        
+
     }
 
     @Test
