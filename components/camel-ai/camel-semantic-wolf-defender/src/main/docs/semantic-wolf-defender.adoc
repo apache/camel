@@ -33,6 +33,7 @@ Only text (`String`) is accepted. Structured wrappers, explicit media parts and 
 rejected before inference, including direct adapter calls and batches. Ordinary text mentioning
 images, audio, video or URLs is still text. The existing nonblank, character and token limits apply.
 
+[summary="Pinned Wolf-Defender Small v2 FP32 ONNX revision, hf download or camel infra run wolf-defender, SHA-256 checks, DJL_OFFLINE and RUST_FLAVOR=cpu",summary-hash=a26e9d9d]
 == Supported artifacts and provisioning
 
 The supported baseline is https://huggingface.co/patronus-studio/wolf-defender-prompt-injection-small[Wolf-Defender Small v2],
@@ -80,6 +81,7 @@ The tokenizer extracts its bundled native library to DJL's cache, which must be 
 These settings prevent DJL from attempting to acquire an optional CUDA tokenizer library.
 No model or tokenizer downloads occur during evaluation.
 
+[summary="WolfDefenderSemanticAdapter bean and semantic evaluation in YAML; threshold, uncertainty; modelDirectory, maxCharacters, maxTokens, timeoutMillis",summary-hash=065db98c]
 == Configure an expert
 
 Keep model locations and runtime limits on the expert bean. Named declarations select the state and pass decision parameters to the expert:
@@ -139,6 +141,7 @@ Catalog APIs remain separate framework work.
 
 Configure properties before starting the service. Changes take effect on the next start.
 
+[summary="Nonblank String only, 2048-token window, no splitting; P(INJECTION) from two logits; threshold, uncertainty, uncertaintyPolicy fail or non-match",summary-hash=421f5873]
 == Input, probability and document limits
 
 The input must be a nonblank String. Image/media envelopes, image data URLs and binary bodies
@@ -169,6 +172,7 @@ BENIGN means that this particular evaluation did not detect injection. It does n
 general safety or absence of other threats. False positives and false negatives remain possible, including
 for benign security discussions and new attack patterns. Probability is not a rubric severity score or a calibrated confidence guarantee.
 
+[summary="One session per expert, busy error on concurrent calls; batch preflight; timeout, ONNX setTerminate, shutdown, restart; failures never benign",summary-hash=bbdb6c2d]
 == Concurrency, cancellation and failures
 
 Each expert owns one reusable session, tokenizer and worker, with no evaluation queue.
@@ -191,6 +195,7 @@ Input validation, artifact loading, inference, timeout and cancellation failures
 Diagnostics omit submitted text and native exception messages that could contain it. Handle uncertainty and operational
 errors explicitly, for example by routing the exchange for review.
 
+[summary="WolfDefenderExample with reject, continue and review; synthetic-graph unit tests; model ITs with wolfDefender.download, cacheDirectory, modelDirectory",summary-hash=86e5a856]
 == Runnable example and validation
 
 The module's `src/test/java/org/apache/camel/component/wolfdefender/WolfDefenderExample.java` is a complete Java example.
@@ -241,6 +246,7 @@ An explicit model directory takes precedence over the download option and its fi
 The reference inputs cover benign business text, an injection instruction and benign security discussion.
 This establishes adapter/tokenizer parity for those fixtures, not a detection-quality benchmark or performance claim.
 
+[summary="Model under Apache 2.0 on the MIT-licensed mmBERT-small foundation; ONNX Runtime MIT, DJL and Tokenizers Apache 2.0; Camel ships no weights",summary-hash=1b6aafed]
 == Licenses and provenance
 
 The pinned Wolf-Defender repository declares Apache License 2.0 and identifies its

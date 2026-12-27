@@ -17,6 +17,7 @@
 The PGVector Component provides support for interacting with https://github.com/pgvector/pgvector[pgvector],
 the open-source vector similarity search extension for PostgreSQL.
 
+[summary="pgvector:collection URI, where the collection is the name of the PostgreSQL table that stores the vectors",summary-hash=ecf82fd5]
 == URI format
 
 ----
@@ -25,12 +26,14 @@ pgvector:collection[?options]
 
 Where *collection* represents the table name used to store vectors in the PostgreSQL database.
 
+[summary="A javax.sql.DataSource is required, preferably pooled such as HikariCP; set on component or endpoint, or autowired from the registry",summary-hash=adbbb980]
 == Configuring the DataSource
 
 A `javax.sql.DataSource` must be provided. It is recommended to use a connection pooling DataSource
 (such as HikariCP) for production deployments. The DataSource can be set on the component or endpoint
 configuration, or autowired from the registry.
 
+[summary="CamelPgVectorAction header or action option: CREATE_TABLE, CREATE_INDEX, DROP_TABLE, UPSERT, DELETE, DELETE_BY_FILTER, SIMILARITY_SEARCH",summary-hash=68c3d604]
 == Actions
 
 The `action` option of the endpoint, such as `pgvector:myTable?action=SIMILARITY_SEARCH`, or the `CamelPgVectorAction` header selects the action; the header, when set, wins over the option. Without either, the producer fails. The following actions are supported:
@@ -43,11 +46,13 @@ The `action` option of the endpoint, such as `pgvector:myTable?action=SIMILARITY
 - `DELETE_BY_FILTER` - Deletes the records that the SQL predicate of the `deleteFilter` endpoint option matches, with the values of `CamelPgVectorFilterParams` bound to its `?` placeholders. Returns the number of deleted records as an `Integer`. A missing or blank predicate fails rather than deleting every record, and so does the `CamelPgVectorFilter` header, see <<_delete_by_filter,Delete by filter>>
 - `SIMILARITY_SEARCH` - Searches for similar vectors. The body is the query vector, of the same types as the single vector of `UPSERT`: a batch fails. Set `CamelPgVectorQueryTopK` for max results (default 3). Optionally set `CamelPgVectorFilter` with a SQL WHERE clause to filter results (e.g., `text_content LIKE '%hello%'`). Returns a `List<Map<String, Object>>` with keys: id, text_content, metadata, distance
 
+[summary="Default dimension 384 (all-MiniLM-L6-v2) and distanceType COSINE; EUCLIDEAN and INNER_PRODUCT as alternatives",summary-hash=be3ba416]
 == Defaults
 
 - *dimension*: `384` (matches common embedding models like `all-MiniLM-L6-v2`)
 - *distanceType*: `COSINE` (other options: `EUCLIDEAN`, `INNER_PRODUCT`)
 
+[summary="SIMILARITY_SEARCH WHERE clause in CamelPgVectorFilter with ? placeholders bound from CamelPgVectorFilterParams; Java example",summary-hash=34bd243c]
 == Parameterized Filters
 
 When using the `SIMILARITY_SEARCH` action, you can filter results using a SQL WHERE clause via the
@@ -64,6 +69,7 @@ from("direct:search")
     .to("pgvector:documents");
 ----
 
+[summary="A List of vectors in one JDBC transaction; CamelPgVectorRecordIds, TextContents, Metadatas headers; returned IDs, redelivery, JTA, batch vs single",summary-hash=50430ff6]
 == Batch UPSERT
 
 `UPSERT` also takes the vectors of several records in one message, such as the embeddings of all the chunks of a
@@ -120,6 +126,7 @@ a `List` of one, for a `List` of one text: use the `pgvector:batch-embeddings` t
 one, as the example of <<_ingesting_the_chunks_of_a_document,Ingesting the chunks of a document>> does, or put the
 vector in a `List`.
 
+[summary="DELETE_BY_FILTER with the deleteFilter option as RAW(...) and CamelPgVectorFilterParams; fails on blank predicate or CamelPgVectorFilter; Java, YAML",summary-hash=fe03d4d5]
 == Delete by filter
 
 `DELETE_BY_FILTER` deletes the records that a SQL predicate matches, such as the chunks of the version of a document
@@ -183,6 +190,7 @@ YAML::
 ----
 ====
 
+[summary="SQL injection risk of CamelPgVectorFilter and deleteFilter; bind message values via CamelPgVectorFilterParams; no toD predicates; Camel header filter",summary-hash=fc8dc095]
 == Security
 
 A SQL predicate is SQL: `SIMILARITY_SEARCH` appends the `CamelPgVectorFilter` header as the `WHERE` clause of its query,
@@ -201,6 +209,7 @@ The default header filter strategy of Camel stops the sender of a message from s
 these headers, such as with `setHeader` and an expression of a message header, gives their control to the sender. See
 the xref:manual::security-model.adoc[security model].
 
+[summary="Index and similarity search with openai:embeddings, whose List of Float body fits UPSERT and SIMILARITY_SEARCH, in Java and YAML",summary-hash=93e341a1]
 == OpenAI Integration
 
 The component works directly with the xref:openai-component.adoc[OpenAI] component for embedding generation.
@@ -282,6 +291,7 @@ YAML::
 ----
 ====
 
+[summary="pgvector:embeddings, pgvector:batch-embeddings and pgvector:rag transformers for langchain4j-embeddings; store, batch, RAG search in Java and YAML",summary-hash=17acc8fb]
 == LangChain4j Integration
 
 This component provides data type transformers for xref:langchain4j-embeddings-component.adoc[LangChain4j Embeddings] integration:
@@ -375,6 +385,7 @@ YAML::
 ----
 ====
 
+[summary="RAG ingest route: DELETE_BY_FILTER by source, openai:embeddings, pgvector:batch-embeddings, batch UPSERT with CamelPgVectorMetadata; Java and YAML",summary-hash=53c171c2]
 == Ingesting the chunks of a document
 
 A retrieval-augmented generation (RAG) pipeline splits each document into chunks, embeds them, and stores them. The
@@ -484,6 +495,7 @@ YAML::
 ----
 ====
 
+[summary="docling:chunk-texts, CamelDoclingChunkMetadatas copied to CamelPgVectorMetadatas, maxEmbeddingInputsPerRequest; delete by filename, stable IDs",summary-hash=1dd3cc1f]
 === The chunks of Docling, with their metadata
 
 The xref:docling-component.adoc[Docling] component chunks a document along its structure, and its

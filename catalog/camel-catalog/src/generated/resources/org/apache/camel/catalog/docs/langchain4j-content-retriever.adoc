@@ -26,6 +26,7 @@ for this component:
 </dependency>
 ----
 
+[summary="new CamelContentRetriever with source name and endpoint URI; setTimeout, setOnError, setMaxResults; RetrievalAugmentor wiring; addService",summary-hash=8c770f0f]
 == Usage
 
 Create one retriever per content source, register it with the `CamelContext` and wire it into a LangChain4j
@@ -55,6 +56,7 @@ change once it has started. A retriever that is only `start()`ed but not registe
 with the context: call `stop()` yourself. Registering a retriever that is already started is allowed, as long as it
 was created with the same `CamelContext`.
 
+[summary="InOut exchange with the query as body; CamelLangChain4jRetrieverUserMessage, MemoryId and Params properties; caller identity only from Params",summary-hash=3d84a2b4]
 == What the Route Receives
 
 The retriever sends an InOut exchange to the endpoint: the query text is the message body, and the query metadata
@@ -81,6 +83,7 @@ body — it is never an identity.
 
 The properties are `Camel`-prefixed, so a `HeaderFilterStrategy` removes them should a route copy them to headers.
 
+[summary="How the response body maps to Content: String, TextSegment, EmbeddingMatch, Map, other; splitting, maxResults, maxChars; langchain4j.metadata. headers",summary-hash=fc8124ae]
 == What the Route Returns
 
 The response body becomes the content list, one `Content` per element:
@@ -110,6 +113,7 @@ The body is converted after the route has completed. A body that the route close
 
 Response headers prefixed with `langchain4j.metadata.` are copied to the segment metadata with the prefix stripped.
 
+[summary="camel_retrieval_source, camel_retrieval_document_id via documentIdKey, and camel_ingest_* keys from LangChain4j Ingest; not forgeable by headers",summary-hash=1f9c209f]
 === Metadata Keys
 
 The retriever writes `camel_retrieval_*` keys, and reads the `camel_ingest_*` keys that
@@ -135,6 +139,7 @@ them. Only the keys listed in the content injector's `metadataKeysToInclude` rea
 A media hit from a store written by ingest is a placeholder segment whose text is the document id: turn it into text
 in the route (a caption, a transcript) or drop it, rather than returning it as content.
 
+[summary="Options timeout, onError (FAIL, EMPTY), maxResults, maxChars, concurrency, queueCapacity, documentIdKey; timeout and stop behaviour of running calls",summary-hash=174e717f]
 == Failure and Cost Control
 
 Retrieval runs over a bounded executor owned by the retriever, and `retrieve()` blocks the caller until the route
@@ -175,6 +180,7 @@ When the retriever stops, a call still queued follows `onError` without reaching
 interrupted. A route that does not react to the interrupt keeps running, and its caller keeps waiting until the
 `timeout` elapses.
 
+[summary="getRetrievalCount and getFailureCount by RetrievalFailure reason (REJECTED, STOPPED, TIMEOUT, ROUTE_FAILURE, CONVERSION); JMX MBean, registerAlways",summary-hash=ebbb393c]
 === Monitoring
 
 `OnError.EMPTY` hides a failing source from the AI interaction, so the retriever counts its calls:
@@ -187,6 +193,7 @@ the MBean of a service added while the context starts; for a retriever added lat
 management agent (`context.getManagementStrategy().getManagementAgent().setRegisterAlways(true)`, or the
 `org.apache.camel.jmx.registerAlways` system property).
 
+[summary="Table comparing ingest and retriever on default failure, best effort, no content and size limits; OnError.EMPTY vs ingest outcome EMPTY",summary-hash=4ea29cb9]
 === Compared with LangChain4j Ingest
 
 Both halves fail loudly by default, but they answer different callers:
@@ -206,6 +213,7 @@ reason is only in the counters and the log, as LangChain4j's `ContentRetriever` 
 `OnError.EMPTY` and the ingest outcome `EMPTY` are not the same thing: the first is a failure turned into no content,
 the second a blank document.
 
+[summary="LanguageModelQueryRouter picking orders or articles retrievers from their descriptions; caller thread vs augmentor executor fan-out",summary-hash=a70baecc]
 == Routing Between Sources
 
 A `LanguageModelQueryRouter` picks the sources relevant to the query from their descriptions:
@@ -234,6 +242,7 @@ With a single query routed to a single source, LangChain4j calls the retriever o
 sources or an `ExpandingQueryTransformer` producing several queries, retrieval fans out to the augmentor's
 executor. The retriever works the same either way.
 
+[summary="Scope queries by identity in CamelLangChain4jRetrieverParams; read-only credentials; escape queries in SQL, LDAP or REST; untrusted metadata headers",summary-hash=9a42970b]
 == Security Considerations
 
 - Routes receive identity only through the `CamelLangChain4jRetrieverParams` property. Pass the caller's identity as an AI

@@ -34,6 +34,7 @@ for this component:
 </dependency>
 ----
 
+[summary="ai-guardrail URI with a name, type=input or output, tags, order, implicitSuccess, timeout, or a configuration bean; the tables of options and headers",summary-hash=badf7a88]
 == URI format
 
 ----
@@ -47,6 +48,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The checked text is the body; CamelAiGuardrail* properties; CamelAiGuardrailOutcome success, rewrite, failure, fatal, retry, reprompt; Java, YAML",summary-hash=2515731d]
 == Usage
 
 A guardrail route gets the text to check as the body: the user text (`input`) or the answer of the model (`output`).
@@ -115,6 +117,7 @@ YAML::
 ----
 ====
 
+[summary="Cases rejected as fatal: no or unknown outcome, timeout, route exception, rollback, saturated or stopped route, missing tag; graceful stop; DEBUG logs",summary-hash=6b2bad08]
 === Fail closed
 
 These reject the text (fatal):
@@ -143,6 +146,7 @@ fatal names the guardrail, never the exception text, and the component never log
 adapters log the cause of a fatal at `DEBUG`, and an exception text may quote the checked text: keep `DEBUG` off for
 `org.apache.camel.component.langchain4j.core.guardrails` where that matters.
 
+[summary="Output routes asking for retry or reprompt with CamelAiGuardrailReprompt; LangChain4j chain rules, maxRetries, OutputGuardrailException",summary-hash=7afcc7b9]
 === Retry and reprompt
 
 An `output` route can ask the AI framework to call the model again, as the LangChain4j `retry` and `reprompt`
@@ -188,6 +192,7 @@ Each attempt runs the guardrail routes again, so keep them idempotent. A call ta
 call plus the timeouts of the routes. The reprompt text is sent to the model: never put secrets in it. A route error
 or a timeout is fatal, never a retry.
 
+[summary="AiGuardrailConfiguration bean as the configuration option of the component or endpoint; which value wins between bean, endpoint and component",summary-hash=3e9dd08f]
 === With a configuration bean
 
 The options can also come from an `AiGuardrailConfiguration` bean, given as the `configuration` option of the
@@ -206,6 +211,7 @@ from("ai-guardrail:no-ssn?configuration=#supportInputGuardrail&order=10")
     .to("direct:check-ssn");
 ----
 
+[summary="AiGuardrailEvent with outcome and reason (NO_OUTCOME, TIMEOUT, REJECTED, ...) for an EventNotifier; consumer counters in JMX and resetCounters()",summary-hash=acdcb925]
 === Monitoring
 
 A `failure`, `fatal`, `retry` or `reprompt` result fires an `org.apache.camel.component.ai.guardrail.AiGuardrailEvent`,
@@ -223,6 +229,7 @@ The consumer of each guardrail route counts its calls since it was created or la
 The JMX operation `resetCounters()` zeroes all of them. The reset is not atomic across the counters under load, like
 other Camel JMX counters.
 
+[summary="CamelRouteInputGuardrail and CamelRouteOutputGuardrail on AiServices; InputGuardrailException, OutputGuardrailException; non-text messages fail closed",summary-hash=eb816384]
 === Using the guardrails with LangChain4j
 
 `CamelRouteInputGuardrail` and `CamelRouteOutputGuardrail` of `camel-langchain4j-core` run the routes of their tags.
@@ -244,6 +251,7 @@ The routes check text only, and fail closed otherwise (fatal): a user message th
 text and an image, such as a multimodal prompt of the `langchain4j-agent` component), and an answer of the model
 without text (only tool calls).
 
+[summary="guardrailTags option of langchain4j-agent attaches the routes of the tags; route pickup at the next call; missing tag fails startup",summary-hash=3e7f54f7]
 === Attaching the guardrails to a LangChain4j agent
 
 The `guardrailTags` option of the xref:langchain4j-agent-component.adoc[LangChain4j Agent] component attaches the
@@ -260,6 +268,7 @@ the answer with the tags that have an `output` route. A route of a type that a t
 call. A tag with no route at all fails the startup when the agent starts with the context; the calls of an agent route
 added later fail until the tag has a route.
 
+[summary="Mistakes that let text pass: throwExceptionOnFailure=false, unconditional success, doCatch or continued defaults, masking route ordered first",summary-hash=180d282e]
 === Pitfalls
 
 The component cannot detect these, and the text passes:

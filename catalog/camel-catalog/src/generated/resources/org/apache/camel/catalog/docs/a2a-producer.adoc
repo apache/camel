@@ -3,10 +3,12 @@
 
 xref:ROOT:a2a-component.adoc[Back to A2A Component]
 
+[summary="The a2a producer discovers the agent card, picks the protocol binding, acquires credentials and wraps or unwraps messages",summary-hash=b06ea452]
 == Producer — Calling a Remote Agent
 
 The producer calls a remote A2A agent. It automatically discovers the agent card, selects the protocol binding, acquires credentials, and wraps/unwraps messages.
 
+[summary="Calling a2a:http://host in YAML and Java; card fetch from /.well-known/agent-card.json, SendMessage wrapping, PAYLOAD text or POJO Task",summary-hash=8d2c40d8]
 === Basic Call
 
 [tabs]
@@ -47,8 +49,10 @@ The producer:
 3. Sends the request using the card's declared protocol binding
 4. Returns the response as the exchange body — by default (`dataFormat=PAYLOAD`) as extracted text; with `dataFormat=POJO` as the full `Task` or `Message` Java object
 
+[summary="Credentials for remote agents: TLS and client certificates, OIDC client credentials (oauthProfile), apiKey and bearerToken",summary-hash=e3b0c442]
 === Authenticated Calls
 
+[summary="sslContextParameters for private CAs and mutual TLS, use-global-ssl-context-parameters; HEAD check of the HTTPS origin, host pinning with key managers",summary-hash=78268aae]
 ==== TLS and client certificates
 
 The producer uses the same TLS configuration for HTTPS agent card discovery and operation requests.
@@ -78,6 +82,7 @@ Both producers and consumers use the selected configuration when downloading an 
 configures inbound consumer TLS.
 The endpoint bean takes precedence. With neither setting, the HTTP clients use the JVM default SSL context.
 
+[summary="oauthProfile acquires, caches and refreshes a client-credentials token for oauth2, openIdConnect and bearer schemes; no bearerToken fallback",summary-hash=b5c55aac]
 ==== OIDC (Client Credentials)
 
 [source,yaml]
@@ -95,6 +100,7 @@ When the token cannot be acquired, the producer does not send the `bearerToken` 
 satisfied, and when no alternative security requirement of the card can be satisfied, the call fails with an error that
 names the cause.
 
+[summary="YAML example of the apiKey and apiKeyHeader (X-API-Key) endpoint parameters",summary-hash=b60ce8ae]
 ==== API Key
 
 [source,yaml]
@@ -107,6 +113,7 @@ steps:
         apiKeyHeader: X-API-Key
 ----
 
+[summary="Static bearerToken endpoint parameter, sent only when oauthProfile is not set",summary-hash=9238d8c9]
 ==== Bearer Token
 
 [source,yaml]
@@ -120,6 +127,7 @@ steps:
 
 The producer sends the static `bearerToken` only when `oauthProfile` is not set.
 
+[summary="YAML example of protocolBinding: JSONRPC on the producer endpoint",summary-hash=fdafedfe]
 === JSON-RPC Producer
 
 [source,yaml]
@@ -131,10 +139,12 @@ steps:
         protocolBinding: JSONRPC
 ----
 
+[summary="Two streaming modes chosen by dataFormat: lazy SseEventIterator (PAYLOAD/POJO), raw InputStream (RAW); task subscription",summary-hash=38e1eb56]
 === Producer Streaming
 
 The producer supports two streaming modes, controlled by the `dataFormat` parameter.
 
+[summary="MESSAGE_STREAM returns a Closeable SseEventIterator of StreamResponse for the streaming Split EIP (YAML, Java); convertBodyTo List to buffer",summary-hash=23debff0]
 ==== Default (PAYLOAD/POJO): Lazy Iterator
 
 The exchange body is a `SseEventIterator` (implements `Iterator<StreamResponse>` + `Closeable`) that parses SSE events lazily from the remote agent's response stream. Each call to `next()` blocks until the next event arrives. Use with the Split EIP for event-by-event processing:
@@ -201,6 +211,7 @@ steps:
       type: java.util.List
 ----
 
+[summary="dataFormat=RAW returns the raw SSE InputStream untouched, to proxy the stream to a browser with text/event-stream (YAML, Java)",summary-hash=6143f572]
 ==== Raw Passthrough (RAW mode)
 
 With `dataFormat=RAW`, the exchange body is the raw `InputStream` from the remote agent's SSE response. No parsing or buffering — bytes flow through untouched. Ideal for proxying SSE streams to a browser:
@@ -233,6 +244,7 @@ from("platform-http:/stream")
 ----
 ====
 
+[summary="TASK_SUBSCRIBE with CamelA2ATaskId and a streaming split; asyncTimeout (default 5 minutes, 0 for none); SSE heartbeats filtered",summary-hash=914ececd]
 ==== Subscribe to Task Updates
 
 Subscribe to ongoing task updates from a remote agent:
@@ -264,6 +276,7 @@ steps:
 
 Streaming requests use `asyncTimeout` (default 5 minutes, `0` for no timeout) instead of the standard 60-second request timeout. SSE heartbeat comments from the remote agent are automatically filtered during parsing.
 
+[summary="YAML: submit a task, keep CamelA2ATaskId in a variable, then poll it with the TASK_GET operation and oauthProfile",summary-hash=c14e28bc]
 === Async Task Lifecycle (returnImmediately + GetTask Polling)
 
 [source,yaml]
@@ -302,6 +315,7 @@ Streaming requests use `asyncTimeout` (default 5 minutes, `0` for no timeout) in
       oauthProfile: assistant
 ----
 
+[summary="TASK_LIST paging with CamelA2AListPageSize, CamelA2AListNextPageToken and CamelA2AListPageToken in a doWhile loop (YAML)",summary-hash=118fe80c]
 === Listing Tasks Page by Page
 
 `TASK_LIST` sets the `CamelA2AListNextPageToken` header to the `nextPageToken` of the response, and removes it on the
@@ -349,6 +363,7 @@ last page. Send it as `CamelA2AListPageToken` to read the next page:
 Remove the `CamelA2AListPageToken` header after the loop, before another `TASK_LIST`, and keep the same filter headers
 while paging.
 
+[summary="PUSH_CONFIG_CREATE with a TaskPushNotificationConfig bean webhook; PUSH_CONFIG_LIST, GET, DELETE with CamelA2APushConfigId; taskId:configId",summary-hash=e0e004bf]
 === Push Notification Registration
 
 [source,yaml]
@@ -458,6 +473,7 @@ When called from an A2A consumer route, producer controls and results are separa
 consumer's `CamelA2ARequest*` metadata and `CamelA2AReply*` controls. See
 xref:a2a-consumer.adoc[the consumer guide] for nested agent calls and POJO identity handling.
 
+[summary="Calling several agents concurrently with multicast parallelProcessing and an aggregationStrategy; removeHeaders to avoid leaking CamelA2ATaskId",summary-hash=1fc69ed6]
 === Parallel Multicast
 
 Call multiple agents concurrently using Camel's `multicast` EIP:
@@ -501,6 +517,7 @@ Call multiple agents concurrently using Camel's `multicast` EIP:
 Use `removeHeaders: "*"` before each producer call in a multicast branch to prevent leaking headers (like `CamelA2ATaskId`) from one branch to another.
 ====
 
+[summary="host, port and basePath override the card URL; priority rules with credentials and agentCardSource; no forwarding of inbound Authorization or Cookie",summary-hash=cd2c0f39]
 === Address Override
 
 Override the remote agent's URL from the card using `host`/`port`/`basePath` config:
@@ -516,6 +533,7 @@ Priority without producer credentials: `host` config > card's `supportedInterfac
 
 NOTE: The producer does not forward arbitrary inbound `Authorization` or `Cookie` headers. Only credentials resolved from the A2A endpoint configuration are sent. An `Authorization`, `Cookie` or card-named `apiKey` header already on the message cannot satisfy a scheme. The call fails when none of the alternative security requirements of the card can be satisfied; every scheme of the selected requirement needs a credential. Configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint as appropriate. A custom `A2ASecuritySchemeHandler` contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header). When a requirement has several `apiKey` schemes in a cookie, their cookies are sent together in one `Cookie` header.
 
+[summary="followRedirects=true (off by default) for operation requests only; card discovery never follows redirects; non-2xx responses fail",summary-hash=56556b6b]
 === Redirect Handling
 
 By default, the producer does not follow HTTP redirects to prevent credential leakage on cross-origin redirects. Enable only when the remote agent is known to issue redirects:
@@ -533,6 +551,7 @@ With `followRedirects=true`, an HTTPS redirect target can also request the confi
 
 Producer operation responses must be 2xx. Redirect and other non-2xx responses fail before response deserialization, so a 3xx response cannot be accidentally parsed as an A2A payload.
 
+[summary="Fixed 60 s for non-streaming; asyncTimeout, streamingReadTimeout, maxPayloadSize (6 MiB per SSE event) and connectTimeout defaults",summary-hash=af14fe79]
 === Request Timeouts
 
 The producer uses different timeouts depending on the operation:
@@ -543,6 +562,7 @@ The producer uses different timeouts depending on the operation:
 * *Streaming event size*: each decoded SSE event is limited by `maxPayloadSize` (default 6 MiB). Oversized events fail the producer stream instead of accumulating unbounded memory.
 * *TCP connection*: `connectTimeout` (default 30,000 ms / 30 seconds).
 
+[summary="The producer always sends A2A-Version: 1.0 on every operation request; not configurable",summary-hash=6b6522d7]
 === A2A-Version Header
 
 The producer sends an `A2A-Version: 1.0` header on every outgoing operation request, per the A2A v1.0 specification. This is automatic and not configurable.

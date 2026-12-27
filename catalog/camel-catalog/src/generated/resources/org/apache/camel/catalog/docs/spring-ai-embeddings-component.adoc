@@ -28,6 +28,7 @@ Embeddings are numerical vector representations of text that capture semantic re
 This is a low-level component for direct embedding computation. For most use cases, you can use the `camel-spring-ai-chat` component with appropriate configuration for RAG scenarios, or the `camel-spring-ai-vector-store` component which can handle embeddings automatically without requiring this component directly.
 ====
 
+[summary="The spring-ai-embeddings:embeddingId URI, where embeddingId names the endpoint; the tables of options and headers",summary-hash=b5e50a21]
 == URI format
 
 ----
@@ -43,6 +44,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Body is a String or List of String; bytes, streams, files and convertible values read as text; Map or POJO fails with InvalidPayloadException",summary-hash=3fe2046e]
 == Usage
 
 The component accepts two types of input:
@@ -63,6 +65,7 @@ element in a List, fails the exchange with an `IllegalArgumentException`.
 
 The embedding vectors are returned in the message body, with additional metadata available in headers.
 
+[summary="A String body gives a float[] vector and CamelSpringAiEmbedding, EmbeddingIndex, EmbeddingInputText, EmbeddingMetadata headers; Java, XML, YAML",summary-hash=c2c03689]
 === Single Text Example
 
 [tabs]
@@ -111,6 +114,7 @@ When processing a single String, the component returns:
 ** `CamelSpringAiEmbeddingInputText` - The original input text
 ** `CamelSpringAiEmbeddingMetadata` - Response metadata
 
+[summary="A List of String gives a List of float[] and CamelSpringAiEmbeddings, EmbeddingInputTexts headers; empty List skips the model; Java, XML, YAML",summary-hash=8c0a2c27]
 === Batch Processing Example
 
 [tabs]

@@ -3,6 +3,7 @@
 
 xref:ROOT:ibm-watsonx-ai-component.adoc[Back to IBM watsonx.ai Component]
 
+[summary="Placeholders for the regional endpoint URLs used by the examples: baseUrl, wxUrl for utility tools, cosUrl for extraction and classification",summary-hash=8c79bb0d]
 == Examples
 
 The examples read the endpoint URLs of your region from property placeholders, so they run in any region:
@@ -28,6 +29,7 @@ The examples read the endpoint URLs of your region from property placeholders, s
 The model IDs are those available in IBM Cloud at the time of writing. The models of a region can be listed with
 the `listModels` operation, as the available models change over time.
 
+[summary="operation=chat with a plain string body as the user message, apiKey, baseUrl, projectId and modelId, in Java, XML and YAML",summary-hash=a5a622b7]
 === Simple Chat
 
 Chat with a simple string message (automatically converted to a user message):
@@ -81,6 +83,7 @@ YAML::
 ----
 ====
 
+[summary="CamelIBMWatsonxAiSystemMessage header to control the assistant, with operation=chat, in Java, XML and YAML",summary-hash=f6989f17]
 === Chat with System Message
 
 Use a system message to control the assistant's behavior:
@@ -142,6 +145,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only chatStreaming with a Consumer of String in the CamelIBMWatsonxAiStreamConsumer header and CamelIBMWatsonxAiMessages",summary-hash=b6432edf]
 === Streaming Chat
 
 Stream chat responses with a callback consumer:
@@ -170,6 +174,7 @@ from("direct:streamChat")
   .log("Full response: ${body}");
 ----
 
+[summary="streamEndpoint sends each chatStreaming chunk to an endpoint with CamelCorrelationId, in YAML; seda vs direct failures; tools, headers, timeout",summary-hash=0ab635a9]
 === Streaming Chat to an Endpoint
 
 In YAML and XML routes, where no `Consumer` header can be built, the `streamEndpoint` option sends each chunk of
@@ -203,6 +208,7 @@ tool calls of the answer, its reasoning and its token counts. The exchange fails
 as the stream reports one, and when the stream does not end within the `timeout` of the endpoint (60 seconds by default)
 and 30 seconds more, in which case the stream is stopped.
 
+[summary="Table of chat options and override headers: responseFormat, jsonSchema, guidedChoice, seed, toolChoice, reasoningEffort, moderationHap; YAML example",summary-hash=6dee49fa]
 === Chat Options: Structured Output, Guided Decoding, Reasoning and Guardrails
 
 The chat options are plain endpoint options, and several have a header that overrides them for one message:
@@ -279,6 +285,7 @@ decides. A refusal of the model is in the `CamelIBMWatsonxAiRefusal` header.
             message: "The capital is ${body[capital]}"
 ----
 
+[summary="Java route streaming chatStreaming tokens to vertx-websocket clients by connection key, with a final DONE marker; needs camel-vertx-websocket",summary-hash=5c84e25d]
 === Streaming Chat with WebSocket
 
 Stream chat responses to WebSocket clients in real-time, similar to ChatGPT's streaming UI.
@@ -334,6 +341,7 @@ This pattern enables building real-time chat applications where:
 
 NOTE: Requires the `camel-vertx-websocket` dependency. See the xref:ROOT:vertx-websocket-component.adoc[Vert.x WebSocket component documentation] for more details.
 
+[summary="Tool calling loop in Java and YAML: CamelIBMWatsonxAiTools, ToolRegistry, WikipediaTool, processToolCalls, CamelIBMWatsonxAiHasToolCalls; toolChoice",summary-hash=9f0dde6b]
 === Chat with Tool Calling
 
 Enable the LLM to call external tools (like Wikipedia search) and incorporate results into the conversation.
@@ -461,6 +469,7 @@ tool) or the name of a tool, which the model must call.
 NOTE: The utility tools (`runTool`, `listTools` and the tools of the `ToolService`) require the `wxUrl` option, the
 watsonx platform URL of your region (`{{ibm.watsonx.wx-url}}`), which differs from the ML `baseUrl`.
 
+[summary="Java-only operation=embedding of a List of texts with granite-embedding-278m-multilingual; the body is a list of float vectors",summary-hash=54c9f494]
 === Text Embeddings
 
 Generate embeddings for semantic search and similarity:
@@ -485,6 +494,7 @@ from("direct:embed")
   });
 ----
 
+[summary="Embedding one text and reading the CamelIBMWatsonxAiEmbeddings header, in Java, XML and YAML",summary-hash=47b733cd]
 === Single Text Embedding
 
 Generate embedding for a single text input:
@@ -538,6 +548,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only: embedding a text and upserting it as a Qdrant PointStruct with QdrantAction.UPSERT; needs camel-qdrant",summary-hash=1b3b03e1]
 === Embedding with Vector Database (Qdrant)
 
 Generate an embedding and store it in a Qdrant vector database for semantic search:
@@ -578,6 +589,7 @@ from("direct:embedAndStore")
 
 NOTE: This example requires the `camel-qdrant` dependency. See the xref:ROOT:qdrant-component.adoc[Qdrant component documentation] for more details.
 
+[summary="Java-only operation=rerank of a List of documents against the CamelIBMWatsonxAiRerankQuery header",summary-hash=3d384bb8]
 === Rerank Documents
 
 Rerank documents by relevance to a query:
@@ -609,6 +621,7 @@ from("direct:rerank")
   });
 ----
 
+[summary="Java-only rerank returning only the best documents with the CamelIBMWatsonxAiRerankTopN header",summary-hash=f9168560]
 === Rerank with Top N
 
 Return only the top N most relevant documents:
@@ -634,6 +647,7 @@ from("direct:rerankTopN")
   .log("Top 3 results: ${body}");
 ----
 
+[summary="operation=tokenize with CamelIBMWatsonxAiTokenCount and CamelIBMWatsonxAiTokens headers, in Java, XML and YAML",summary-hash=3533b8e3]
 === Tokenization
 
 Count tokens in text (useful for context window management):
@@ -691,6 +705,7 @@ YAML::
 ----
 ====
 
+[summary="operation=detect with detectPii=true; CamelIBMWatsonxAiDetected, DetectionCount and DetectionResults headers, in Java, XML and YAML",summary-hash=558735c3]
 === Content Detection (PII/HAP)
 
 Detect personally identifiable information (PII) and harmful/abusive/profane (HAP) content:
@@ -769,6 +784,7 @@ YAML::
 ----
 ====
 
+[summary="detectContext and detectGenerated with governanceInstanceId and the DetectionPrompt and DetectionContext headers; detectors=faithfulness; YAML",summary-hash=14cdfc8f]
 === Context and Answer Relevance (RAG guardrails)
 
 `detectContext` grades the documents a RAG route retrieved against the question of the body, and `detectGenerated` the
@@ -798,6 +814,7 @@ answer of the body against its prompt. Both need a watsonx.governance instance i
 For `detectContext`, the `CamelIBMWatsonxAiDetectionContext` header gives the documents (a `List` of texts or URLs), and
 `detectors=faithfulness` grades the body as an answer instead of a question.
 
+[summary="operation=detect with detectHap=true and detectionThreshold=0.5, in Java, XML and YAML",summary-hash=8decddf4]
 === Content Detection with HAP Threshold
 
 Detect harmful content with a custom threshold:
@@ -873,6 +890,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only Pii and Hap detectors in the CamelIBMWatsonxAiDetectors header; Granite Guardian No answers and CamelIBMWatsonxAiDetected",summary-hash=47baeca4]
 === Content Detection with Custom Detectors
 
 Provide custom detectors via header:
@@ -902,6 +920,7 @@ The `CamelIBMWatsonxAiDetected` header is `true` when a detector found something
 low threshold also returns its answer `No` (a risk below 0.5) as a detection: such an answer is in the body and counted in
 `CamelIBMWatsonxAiDetectionCount`, but does not set `CamelIBMWatsonxAiDetected`.
 
+[summary="operation=textExtraction with cosUrl, documentConnectionId, documentBucket, resultConnectionId, resultBucket; the extraction ID; Java, XML, YAML",summary-hash=33223e81]
 === Text Extraction from Cloud Object Storage
 
 Extract text from documents stored in IBM Cloud Object Storage:
@@ -965,6 +984,7 @@ YAML::
 ----
 ====
 
+[summary="operation=textExtractionFetch with the CamelIBMWatsonxAiExtractionId header to poll the status, in Java, XML and YAML",summary-hash=e8268d68]
 === Fetch Text Extraction Results
 
 Poll for extraction completion and get results:
@@ -1023,6 +1043,7 @@ YAML::
 ----
 ====
 
+[summary="textExtractionUploadAndFetch uploads a File, GenericFile, InputStream or bytes to COS and returns the extracted text; Java, XML and YAML",summary-hash=257958ca]
 === Upload and Extract Local Files (Synchronous)
 
 Upload a local file and get extracted text synchronously using `textExtractionUploadAndFetch`:
@@ -1088,6 +1109,7 @@ This operation:
 4. Polls until completion
 5. Returns the extracted text as the message body (also available in `CamelIBMWatsonxAiExtractedText` header)
 
+[summary="Java snippets feeding textExtractionUploadAndFetch from file, sftp, aws2-s3 and azure-storage-blob consumers",summary-hash=0d6077f3]
 === Text Extraction with File Components
 
 The text extraction operations integrate seamlessly with Camel file components:
@@ -1116,12 +1138,14 @@ from("azure-storage-blob://mycontainer?prefix=documents/")
   .log("Extracted text from blob");
 ----
 
+[summary="Classification operations need Cloud Object Storage; the COS connection must use HMAC credentials, not only IAM Service Credentials",summary-hash=2e6ff047]
 === Document Classification
 
 Text classification operations allow you to classify documents using IBM watsonx.ai's document processing capabilities. These operations require Cloud Object Storage (COS) configuration.
 
 IMPORTANT: The COS connection in your watsonx.ai project must be configured with HMAC credentials (access_key_id and secret_access_key), not just IAM Service Credentials. See xref:ROOT:ibm-watsonx-ai-component.adoc#cos-connection-setup[COS Connection Setup] for details.
 
+[summary="operation=textClassification on a COS object path; CamelIBMWatsonxAiClassificationId header, in Java, XML and YAML",summary-hash=c584d27f]
 ==== Classify Documents from Cloud Object Storage
 
 Classify documents already stored in Cloud Object Storage:
@@ -1177,6 +1201,7 @@ YAML::
 ----
 ====
 
+[summary="textClassificationUploadAndFetch uploads a local file and returns CamelIBMWatsonxAiClassificationResult, in Java, XML and YAML",summary-hash=96632ce4]
 ==== Upload and Classify Local Files (Synchronous)
 
 Upload a local file and get classification results synchronously using `textClassificationUploadAndFetch`:
@@ -1240,6 +1265,7 @@ This operation:
 4. Polls until completion
 5. Returns the classification result
 
+[summary="Java route with textClassificationUpload then a loopDoWhile polling textClassificationFetch on CamelIBMWatsonxAiClassificationStatus",summary-hash=dc7de6ea]
 ==== Upload and Classify (Asynchronous with Polling)
 
 For more control, use the async flow with `textClassificationUpload` and `textClassificationFetch` in a single route with polling loop:
@@ -1279,6 +1305,7 @@ from("direct:startClassification")
   .end();
 ----
 
+[summary="Java snippets feeding textClassificationUploadAndFetch from file, sftp, aws2-s3 and azure-storage-blob consumers",summary-hash=6c90f693]
 ==== Classification with File Components
 
 The classification operations integrate seamlessly with Camel file components:
@@ -1307,6 +1334,7 @@ from("azure-storage-blob://mycontainer?prefix=documents/")
   .log("Classified blob: ${header.CamelIBMWatsonxAiClassificationResult}");
 ----
 
+[summary="operation=textClassificationDeleteRequest with the job ID as body; CamelIBMWatsonxAiDeleteSuccess header, in Java, XML and YAML",summary-hash=268db942]
 ==== Delete Classification Request
 
 Clean up a classification job:
@@ -1362,6 +1390,7 @@ YAML::
 ----
 ====
 
+[summary="Classification input types: PDF, DOC, DOCX, PPT, PPTX, XLSX, BMP, GIF, JPG, PNG, TIFF, HTML, Markdown; links to the IBM API references",summary-hash=47a444af]
 ==== Supported File Types
 
 Text classification supports the following input file types:
@@ -1375,6 +1404,7 @@ For complete details on supported file formats, see:
 * https://cloud.ibm.com/apidocs/watsonx-ai#text-extraction[Text Extraction API Reference]
 * https://cloud.ibm.com/apidocs/watsonx-ai#text-classification[Text Classification API Reference]
 
+[summary="mistral-small-3-1-24b-instruct-2503, llama-4-maverick-17b-128e-instruct-fp8 and mistral-medium-2505; link to the IBM list",summary-hash=96426e6d]
 ==== Supported Foundation Models for Classification
 
 * `mistral-small-3-1-24b-instruct-2503` (certified for key-value pair classification)
@@ -1383,6 +1413,7 @@ For complete details on supported file formats, see:
 
 For the latest list of supported models, see the https://cloud.ibm.com/apidocs/watsonx-ai#text-classification[IBM watsonx.ai Text Classification documentation].
 
+[summary="textGeneration with the input in the CamelIBMWatsonxAiInput header instead of the body, in Java, XML and YAML",summary-hash=c059db04]
 === Using Input Header
 
 Provide input via header instead of body:
@@ -1437,6 +1468,7 @@ YAML::
 ----
 ====
 
+[summary="CamelIBMWatsonxAiInputTokenCount, OutputTokenCount and StopReason headers after textGeneration, in Java, XML and YAML",summary-hash=54073d4d]
 === Accessing Response Metadata
 
 Access token counts and stop reason from response headers:
@@ -1502,6 +1534,7 @@ YAML::
 ----
 ====
 
+[summary="operation=forecast with InputSchema and ForecastData headers in Java, or Maps from JSON in YAML; predictionLength; deploymentForecast future data",summary-hash=04b63304]
 === Time Series Forecasting
 
 Generate time series forecasts:
@@ -1576,6 +1609,7 @@ NOTE: A time series model needs at least as many data points as its context leng
 `ibm/granite-ttm-1536-96-r2`. The IBM Granite TTM models are deprecated in IBM Cloud: check which time series models
 your region offers with the `listModels` operation.
 
+[summary="operation=listModels in Java, XML and YAML; CamelIBMWatsonxAiFoundationModelFilter syntax and the TechPreview header",summary-hash=38d60df3]
 === List Available Models
 
 Explore the model catalog:
@@ -1626,6 +1660,7 @@ watsonx.ai: for example `function_text_chat` lists the chat models, `function_re
 models that do not also embed, and `modelid_ibm/granite-4-h-small` one model. The
 `CamelIBMWatsonxAiFoundationModelTechPreview` header set to `true` adds the tech preview models.
 
+[summary="operation=listTasks to discover the available tasks, in Java, XML and YAML",summary-hash=cdabc68a]
 === List Supported Tasks
 
 Discover available tasks:
@@ -1671,6 +1706,7 @@ YAML::
 ----
 ====
 
+[summary="operation=deploymentChat with a deploymentId instead of projectId and modelId, in Java, XML and YAML",summary-hash=f6f7ea62]
 === Deployment Chat
 
 Chat using a deployed model:
@@ -1723,6 +1759,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only runTool with wxUrl, the CamelIBMWatsonxAiToolName header such as Wikipedia, a Map input and CamelIBMWatsonxAiToolConfig",summary-hash=0c087fc7]
 === Run Utility Tool
 
 Use watsonx.ai utility tools (experimental):
@@ -1745,6 +1782,7 @@ from("direct:runTool")
   .log("Tool result: ${body}");
 ----
 
+[summary="operation=listTools with wxUrl to discover utility tools, in Java, XML and YAML",summary-hash=7cf7cf40]
 === List Available Tools
 
 Discover available utility tools:

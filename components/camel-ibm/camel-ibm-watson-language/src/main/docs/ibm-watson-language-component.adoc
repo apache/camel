@@ -22,6 +22,7 @@ Prerequisites
 
 You must have a valid IBM Cloud account and have provisioned a Watson Natural Language Understanding service instance.
 
+[summary="The ibm-watson-language:label URI with a logical endpoint name; tables of options and headers; apiKey required, serviceUrl optional",summary-hash=ad04ccca]
 == URI Format
 
 ------------------------------
@@ -46,12 +47,15 @@ Required IBM Watson Language component options
 
 You must provide the `apiKey` for authentication and optionally the `serviceUrl` for your Watson service instance.
 
+[summary="Watson Natural Language Understanding, IAM authentication with apiKey, the analyzeText and analyzeUrl operations, analysis feature flags",summary-hash=e3b0c442]
 == Usage
 
+[summary="The component analyzes text with Watson NLU for sentiment, entities, keywords, concepts, categories and emotions",summary-hash=6cb68522]
 === IBM Watson Natural Language Understanding
 
 This component integrates with IBM Watson Natural Language Understanding service to analyze text and extract metadata like sentiment, entities, keywords, concepts, categories, and emotions.
 
+[summary="IBM Cloud IAM authentication: apiKey, and serviceUrl of the service instance (defaults to the public endpoint)",summary-hash=160cc843]
 === Authentication
 
 IBM Watson services use IBM Cloud IAM (Identity and Access Management) for authentication.
@@ -62,11 +66,13 @@ You need to provide:
 
 You can find your service credentials in the IBM Cloud console.
 
+[summary="The operations: analyzeText for text in the body or a header, analyzeUrl for the content of a URL",summary-hash=53e58111]
 === Operations
 
 1. `analyzeText` - Analyze text content provided in the message body or header
 2. `analyzeUrl` - Analyze content from a URL
 
+[summary="Feature flags: analyzeSentiment, analyzeEntities, analyzeKeywords (default true), analyzeEmotion, analyzeConcepts, analyzeCategories",summary-hash=1f394965]
 === Analysis Features
 
 You can enable/disable various analysis features:
@@ -78,8 +84,10 @@ You can enable/disable various analysis features:
 - `analyzeConcepts` - Identify high-level concepts (default: false)
 - `analyzeCategories` - Classify content into categories (default: false)
 
+[summary="Java and YAML examples: sentiment, entities and keywords, combined analysis, URL analysis, features by header, regional serviceUrl",summary-hash=e3b0c442]
 == Examples
 
+[summary="analyzeText with analyzeSentiment; AnalysisResults body and CamelIBMWatsonLanguageSentimentLabel and SentimentScore headers; Java and YAML",summary-hash=f6ac3f13]
 === Sentiment Analysis Example
 
 Analyze sentiment of text:
@@ -127,6 +135,7 @@ YAML::
 The full `AnalysisResults` object is returned in the body, containing all requested analyses (sentiment, entities, keywords, etc.).
 Common values like sentiment score and label are also available as headers for convenience.
 
+[summary="analyzeText with analyzeEntities and analyzeKeywords, reading entities and keyword relevance from AnalysisResults; Java and YAML",summary-hash=3f2436f7]
 === Extract Entities and Keywords
 
 Analyze text to extract entities and keywords:
@@ -172,6 +181,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="analyzeText with sentiment, entities, keywords and analyzeEmotion enabled together, reading each result; Java and YAML",summary-hash=11200780]
 === Comprehensive Analysis
 
 Analyze text with multiple features enabled:
@@ -217,6 +227,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="analyzeUrl with the page URL in the CamelIBMWatsonLanguageUrl header, reading language and sentiment; Java and YAML",summary-hash=1c288026]
 === Analyze URL
 
 Analyze content from a webpage:
@@ -258,6 +269,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="Enabling features per message with CamelIBMWatsonLanguageAnalyzeSentiment, AnalyzeEmotion and AnalyzeKeywords headers; Java and YAML",summary-hash=85d790d2]
 === Dynamic Feature Selection
 
 Use headers to dynamically enable/disable analysis features:
@@ -302,6 +314,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="serviceUrl for a regional Watson endpoint such as us-south; Java and YAML",summary-hash=7b9e9d81]
 === Custom Service URL
 
 If your Watson service is in a specific region, specify the service URL:
@@ -332,6 +345,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
+[summary="The camel-ibm-watson-language Maven dependency for pom.xml",summary-hash=0f208e9a]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.

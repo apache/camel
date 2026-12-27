@@ -30,8 +30,10 @@ for this component:
 </dependency>
 ----
 
+[summary="Chunking PDF files into segments for LangChain4j Ingest, the LangChain4j parser and estimator dependencies, migrating from the tokenizer",summary-hash=e3b0c442]
 == Usage
 
+[summary="Route reading PDFs with a recursive chunker (maxSegmentSize, maxOverlap, apache-pdfbox parser, textSegments) into langchain4j-ingest; Java, XML, YAML",summary-hash=92b62e53]
 === From files to segments
 
 A route that reads the PDF files of a folder and stores their segments with the
@@ -90,6 +92,7 @@ XML::
 The same route reads the objects of an AWS S3 bucket with `from("aws2-s3:manuals")`, using the `CamelAwsS3Key` header
 as the document id, or the files of an FTP, SFTP or SMB server.
 
+[summary="Maven modules per parser (apache-pdfbox, apache-poi, apache-tika) and tokenCountEstimator; langchain4j-bom; Tika 3 vs camel-tika 4 conflict",summary-hash=c196fc30]
 === LangChain4j dependencies
 
 The chunker depends on the core `dev.langchain4j:langchain4j` module only. The application adds the module of the
@@ -144,6 +147,7 @@ The Apache POI parser and the Apache Tika parser change JVM-wide settings of Apa
 `ApachePoiDocumentParser` and parse documents from untrusted sources in a separate process.
 ====
 
+[summary="The deprecated Tokenizer EIP moved here under the same class names, so routes keep working; link to migrating to the Chunk EIP",summary-hash=3ad2b571]
 === Migrating from camel-langchain4j-tokenizer
 
 The xref:others:langchain4j-tokenizer.adoc[LangChain4j Tokenizer] module and the xref:eips:tokenizer-eip.adoc[Tokenizer

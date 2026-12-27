@@ -16,6 +16,7 @@
 
 The Qdrant Component provides support for interacting with the https://qdrant.tech[Qdrant Vector Database].
 
+[summary="qdrant:collection names a set of points; action option or CamelQdrantAction header (header wins) selects the action; the tables of options and headers",summary-hash=c0e6b138]
 == URI format
 
 ----
@@ -34,14 +35,17 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Java and YAML examples of collection and point actions; in YAML a Groovy expression builds Qdrant client objects such as VectorParams or PointStruct",summary-hash=aad1be13]
 == Examples
 
 In YAML, a Groovy expression builds the request objects of the Qdrant client, such as `VectorParams` or `PointStruct`.
 
+[summary="Examples of the collection actions: CREATE_COLLECTION, DELETE_COLLECTION and COLLECTION_INFO on myCollection",summary-hash=63ed40ba]
 === Collection Examples
 
 In the route below, we use the Qdrant component to create a collection named _myCollection_ with the given parameters:
 
+[summary="Java and YAML: CREATE_COLLECTION with a VectorParams body of size 2 and Cosine distance (Groovy in YAML)",summary-hash=2806c5c3]
 ==== Create Collection
 
 [tabs]
@@ -87,6 +91,7 @@ YAML::
 ----
 ====
 
+[summary="Java and YAML: CamelQdrantAction set to DELETE_COLLECTION to drop myCollection",summary-hash=c660a6fa]
 ==== Delete Collection
 
 In the route below, we use the Qdrant component to delete a collection named _myCollection_:
@@ -122,6 +127,7 @@ YAML::
 ====
 
 
+[summary="Java and YAML: COLLECTION_INFO returns Collections.CollectionInfo, or QdrantActionException with StatusRuntimeException NOT_FOUND",summary-hash=3a0f3ee4]
 ==== Collection Info
 
 In the route below, we use the qdrant component to get information about the collection named `myCollection`:
@@ -164,8 +170,10 @@ If there is not, the exchange will contain an exception of type `QdrantActionExc
 `StatusRuntimeException statusRuntimeException` and status `Status.NOT_FOUND`.
 
 
+[summary="Examples of the point actions: UPSERT of a PointStruct, RETRIEVE by id and DELETE by a filter condition",summary-hash=e3b0c442]
 === Points Examples
 
+[summary="Java and YAML: UPSERT a PointStruct with an id, vectors from VectorsFactory and a payload map built with ValueFactory",summary-hash=7c7e4205]
 ==== Upsert
 
 In the route below we use the qdrant component to perform insert + updates (upsert) on points in the collection named _myCollection_:
@@ -220,6 +228,7 @@ YAML::
 ====
 
 
+[summary="Java and YAML: RETRIEVE a single point by id with a PointIdFactory.id body",summary-hash=29681160]
 ==== Retrieve
 
 In the route below, we use the Qdrant component to retrieve information of a single point by id from the collection named _myCollection_:
@@ -261,6 +270,7 @@ YAML::
 ====
 
 
+[summary="Java and YAML: DELETE points matching a ConditionFactory.matchKeyword filter as the body",summary-hash=93a0d069]
 ==== Delete
 
 In the route below, we use the qdrant component to delete points from the collection named `myCollection` according to a criteria:

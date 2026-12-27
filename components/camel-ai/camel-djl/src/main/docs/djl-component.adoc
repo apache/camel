@@ -29,6 +29,7 @@ To use the DJL component, Maven users will need to add the following dependency 
 </dependency>
 ----
 
+[summary="The djl:application URI, where application is the DJL Application of the model; the tables of options and headers",summary-hash=dc5df668]
 == URI format
 
 ----
@@ -37,6 +38,7 @@ djl:application
 
 Where `application` represents the https://javadoc.io/doc/ai.djl/api/latest/ai/djl/Application.html[application] in the context of DJL, the common functional signature for a group of deep learning models.
 
+[summary="Table of applications (cv/image_classification, nlp/question_answer, audio, timeseries/forecasting, ...) with their input and output body types",summary-hash=1000d54b]
 === Supported applications
 
 Currently, the component supports the following applications.
@@ -191,8 +193,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Model zoo tables of pre-trained models per application, and adding the PyTorch, TensorFlow or MXNet engine dependency",summary-hash=e3b0c442]
 == Usage
 
+[summary="Pre-trained models per application from the basic, PyTorch, TensorFlow and MXNet zoos; apps without a table have none there",summary-hash=a39e6799]
 === Model Zoo
 
 The following tables contain supported models in the model zoos per application.
@@ -202,6 +206,7 @@ models found for them from the basic, PyTorch, TensorFlow or MXNet DJL model
 zoos. You may still find more models for an application from other model zoos
 such as Hugging Face, ONNX, etc.
 
+[summary="cv/image_classification models and artifactId: MLP, ResNet, SENet, MobileNet, VGGNet, DenseNet, etc. with dataset and layers options",summary-hash=2b61f110]
 ==== CV - Image Classification
 
 Application: `cv/image_classification`
@@ -285,6 +290,7 @@ Application: `cv/image_classification`
 
 |===
 
+[summary="cv/object_detection models: SSD (zoo, PyTorch, TensorFlow, MXNet), YOLO v3 on voc or coco, YOLOv5 and YOLOv8 artifact IDs",summary-hash=12c33095]
 ==== CV - Object Detection
 
 Application: `cv/object_detection`
@@ -318,6 +324,7 @@ Application: `cv/object_detection`
 
 |===
 
+[summary="cv/semantic_segmentation model: DeepLabV3 ai.djl.pytorch:deeplabv3 with resnet50 backbone on coco",summary-hash=1a843dfb]
 ==== CV - Semantic Segmentation
 
 Application: `cv/semantic_segmentation`
@@ -330,6 +337,7 @@ Application: `cv/semantic_segmentation`
 
 |===
 
+[summary="cv/instance_segmentation model: Mask R-CNN ai.djl.mxnet:mask_rcnn with resnet18 or resnet101 backbone on coco",summary-hash=9802567e]
 ==== CV - Instance Segmentation
 
 Application: `cv/instance_segmentation`
@@ -344,6 +352,7 @@ Application: `cv/instance_segmentation`
 
 |===
 
+[summary="cv/pose_estimation model: Simple Pose ai.djl.mxnet:simple_pose with resnet18 to resnet152 backbones",summary-hash=09418cab]
 ==== CV - Pose Estimation
 
 Application: `cv/pose_estimation`
@@ -361,6 +370,7 @@ Application: `cv/pose_estimation`
 
 |===
 
+[summary="cv/action_recognition model: ai.djl.mxnet:action_recognition with vgg16 or inceptionv3 backbone on ucf101",summary-hash=340ed6d9]
 ==== CV - Action Recognition
 
 Application: `cv/action_recognition`
@@ -375,6 +385,7 @@ Application: `cv/action_recognition`
 
 |===
 
+[summary="cv/image_generation models: CycleGAN (cezanne, monet, ukiyoe, vangogh artists) and BigGAN deep artifact IDs",summary-hash=663b4583]
 ==== CV - Image Generation
 
 Application: `cv/image_generation`
@@ -395,6 +406,7 @@ Application: `cv/image_generation`
 
 |===
 
+[summary="nlp/question_answer models: BertQA for PyTorch (bert or distilbert on SQuAD) and MXNet",summary-hash=9e654f4f]
 ==== NLP - Question Answer
 
 Application: `nlp/question_answer`
@@ -413,6 +425,7 @@ Application: `nlp/question_answer`
 
 |===
 
+[summary="nlp/sentiment_analysis model: DistilBERT ai.djl.pytorch:distilbert on the sst dataset",summary-hash=df6d8078]
 ==== NLP - Sentiment Analysis
 
 Application: `nlp/sentiment_analysis`
@@ -425,6 +438,7 @@ Application: `nlp/sentiment_analysis`
 
 |===
 
+[summary="timeseries/forecasting models: DeepAR for PyTorch and MXNet on m5forecast or airpassengers",summary-hash=3d2542c4]
 ==== Time Series - Forecasting
 
 Application: `timeseries/forecasting`
@@ -441,12 +455,14 @@ Application: `timeseries/forecasting`
 |===
 
 
+[summary="DJL is framework-agnostic with automatic CPU/GPU choice; pick the PyTorch, TensorFlow or MXNet engine dependency",summary-hash=f8f8c871]
 === DJL Engine implementation
 
 Because DJL is deep learning framework-agnostic, you don't have to make a choice between frameworks when creating your projects.
 You can switch frameworks at any point.
 To ensure the best performance, DJL also provides automatic CPU/GPU choice based on hardware configuration.
 
+[summary="The ai.djl.pytorch:pytorch-engine runtime dependency; native libraries downloaded to the DJL cache folder on first run",summary-hash=06147489]
 ==== PyTorch engine
 
 You can pull the PyTorch engine from the central Maven repository by including the following dependency:
@@ -466,6 +482,7 @@ It will automatically determine the appropriate jars for your system based on th
 
 More information about https://docs.djl.ai/engines/pytorch/index.html[PyTorch engine installation]
 
+[summary="The ai.djl.tensorflow:tensorflow-engine runtime dependency; native libraries downloaded to the DJL cache folder on first run",summary-hash=f3b95149]
 ==== TensorFlow engine
 
 You can pull the TensorFlow engine from the central Maven repository by including the following dependency:
@@ -485,6 +502,7 @@ It will automatically determine the appropriate jars for your system based on th
 
 More information about https://docs.djl.ai/engines/tensorflow/index.html[TensorFlow engine installation]
 
+[summary="The ai.djl.mxnet:mxnet-engine runtime dependency; native libraries downloaded to the DJL cache folder on first run",summary-hash=65a78041]
 ==== MXNet engine
 
 You can pull the MXNet engine from the central Maven repository by including the following dependency:
@@ -505,6 +523,7 @@ It will automatically determine the appropriate jars for your system based on th
 More information about https://docs.djl.ai/engines/mxnet/index.html[MXNet engine installation]
 
 
+[summary="MNIST image classification with artifactId in Java, XML and YAML; a custom Model and translator bound in the registry (model, translator)",summary-hash=e1100df2]
 == Examples
 
 .MNIST image classification from file
