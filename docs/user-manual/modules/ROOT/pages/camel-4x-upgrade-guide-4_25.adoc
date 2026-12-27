@@ -6165,6 +6165,22 @@ A consumer with `pubsub=true` now routes a chat message (of type normal or chat,
 once, and only when it comes from the participant. Before, a message of type normal was routed twice, and from every
 sender.
 
+=== camel-xsd-json - unmarshal closes the InputStream converted from the body
+
+[.upgrade-impact-behavior]#Behavior change#
+
+For a body such as a `File`, the `xsdJson` data format asks the type converter for an `InputStream`. It closed its
+`XMLStreamReader`, but not this stream. For a `File` body, the file could stay open, at least until a garbage
+collection.
+
+The data format now closes the stream, also after a failed unmarshal or when closing the `XMLStreamReader` fails,
+unless the stream is the body itself. A body that is itself an `InputStream` (or a `Reader`) belongs to the caller,
+and nothing changes for it.
+
+Some bodies can hold the stream that the type converter returns, such as a `StreamSource` when stream caching is off. A
+later read of such a body can now fail, as the stream is closed. Before, it could return only what the data format had
+not read.
+
 === camel-zookeeper - an unknown create mode fails
 
 [.upgrade-impact-behavior]#Behavior change#
