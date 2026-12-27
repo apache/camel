@@ -38,8 +38,10 @@ for this component:
 WARNING: When using Spring Boot, the component does not work with the Hibernate ORM and Jakarta Persistence
 versions managed by Spring Boot. See <<hibernate-spring-boot,Using with Spring Boot>>.
 
+[summary="The hibernate URI names the entity class; the tables of options and headers",summary-hash=e3b0c442]
 == URI format
 
+[summary="entityClassName is the fully qualified entity class name; the tables of component and endpoint options and headers",summary-hash=f0a2a04e]
 === hibernate:entityClassName
 
 Where `entityClassName` is the fully qualified name of the target entity class.
@@ -50,12 +52,15 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="SessionFactory setup, producer operations, polling consumer with consumeDelete and skipLocked, and streaming results",summary-hash=e3b0c442]
 == Usage
 
+[summary="The component reuses an existing Hibernate SessionFactory or creates one at startup",summary-hash=2f1c7dd1]
 === SessionFactory configuration
 
 The component can use an existing Hibernate `SessionFactory` or create one during startup.
 
+[summary="setSessionFactory on HibernateComponent, or one found in the Camel registry; an external SessionFactory is not closed on stop",summary-hash=d21a62ed]
 ==== Using an existing SessionFactory
 
 An existing `SessionFactory` can be configured directly on the component:
@@ -72,6 +77,7 @@ The component does not own an externally supplied `SessionFactory` and therefore
 
 If no `SessionFactory` is explicitly configured, the component attempts to reuse a `SessionFactory` available in the Camel registry.
 
+[summary="dataSource and entityClasses build a SessionFactory; schemaAction none, validate, update, create, create-drop, drop; no package scanning",summary-hash=6fb9fc48]
 ==== Bootstrapping a SessionFactory
 
 The component can bootstrap a `SessionFactory` using a `DataSource` and explicit entity classes:
@@ -109,6 +115,7 @@ Hibernate determines the database dialect automatically; the component does not 
 Entity package scanning is not currently provided. Use `entityClasses` to explicitly register the entity classes used by the `SessionFactory`. `entityClasses` is currently a Java/Spring component configuration property, not a URI option; YAML routes should use a `SessionFactory` that has already been configured with its entity classes unless the component is configured separately.
 ====
 
+[summary="hibernateProperties map, such as hibernate.show_sql, passed to Hibernate at SessionFactory bootstrap",summary-hash=486af212]
 ==== Hibernate properties
 
 Additional Hibernate configuration properties can be supplied through `hibernateProperties`.
@@ -123,6 +130,7 @@ component.setHibernateProperties(Map.of(
 
 The supplied properties are passed directly to Hibernate during `SessionFactory` bootstrap.
 
+[summary="A producer runs exactly one operation: selectionQuery, mutationQuery, naturalIdParameters or statelessOperation, validated at startup",summary-hash=47715a45]
 === Producer operations
 
 When acting as a producer, the endpoint performs exactly one configured operation.
@@ -136,6 +144,7 @@ The supported operations are:
 
 The endpoint validates this configuration during startup.
 
+[summary="selectionQuery runs HQL with SelectionQuery; parameters from the CamelHibernateParameters header; the result in the body",summary-hash=e52b432e]
 ==== Selection query
 
 Use `selectionQuery` to execute an HQL selection query using Hibernate's `SelectionQuery` API.
@@ -157,6 +166,7 @@ exchange.getMessage().setHeader(
 
 The query result is placed in the message body.
 
+[summary="mutationQuery runs HQL update or delete with MutationQuery; CamelHibernateParameters header; the update count in the body",summary-hash=090f25ab]
 ==== Mutation query
 
 Use `mutationQuery` to execute an HQL mutation query using Hibernate's `MutationQuery` API.
@@ -180,6 +190,7 @@ exchange.getMessage().setHeader(
 
 The mutation update count is placed in the message body.
 
+[summary="naturalId. URI parameters (naturalIdParameters) with Simple values look up by natural id; String only, use a Java map for Long",summary-hash=d53bdbc7]
 ==== Natural-id lookup
 
 Hibernate entities that define a natural identifier can be looked up using `naturalId.` URI parameters
@@ -201,6 +212,7 @@ from("direct:findByEmail")
 
 The lookup uses Hibernate's native natural-id functionality rather than constructing an HQL query.
 
+[summary="readOnly=true makes the Session and SelectionQuery read-only for entities not meant to be modified",summary-hash=0e1b09a1]
 ==== Read-only queries
 
 Set `readOnly=true` for a selection query when the returned entities are not intended to be modified.
@@ -213,6 +225,7 @@ from("direct:readEntities")
 
 The component configures both the Hibernate `Session` and the `SelectionQuery` as read-only.
 
+[summary="filters option and filter. URI prefix enable Hibernate filters on the Session; String values; filter mismatch with a consumer session",summary-hash=3e9d864d]
 ==== Hibernate filters
 
 Hibernate filters can be configured through the `filters` endpoint option.
@@ -245,6 +258,7 @@ When a producer reuses a `Session` supplied by a Hibernate consumer, its filter 
 
 When the producer's filters differ from the consumer's session, the producer opens a separate `Session`. If the consumer holds a pessimistic lock, such as when `skipLocked=true`, the producer's separate session may block waiting for a lock held by the consumer. Configure compatible filters when the producer needs to operate on rows locked by the consumer so that the consumer session can be reused.
 
+[summary="tenantIdentifier set in the route opens the Session for a tenant, not taken from a message header",summary-hash=81e6526c]
 ==== Multi-tenancy
 
 A tenant identifier can be supplied through `tenantIdentifier`.
@@ -259,6 +273,7 @@ The tenant identifier is used when creating the Hibernate `Session`.
 
 The tenant is configured by the route rather than being taken from an untrusted message header.
 
+[summary="statelessOperation=insert inserts the entity in the body with a StatelessSession",summary-hash=59509b27]
 ==== Stateless insert
 
 Use `statelessOperation=insert` to insert the entity contained in the message body using Hibernate's native `StatelessSession`.
@@ -269,6 +284,7 @@ from("direct:insertEntity")
     .to("hibernate:com.example.MyEntity?statelessOperation=insert");
 ----
 
+[summary="statelessOperation=upsert upserts the body entity with a StatelessSession; insert and upsert are the stateless operations",summary-hash=8d0bbe14]
 ==== Stateless upsert
 
 Use `statelessOperation=upsert` to perform a stateless upsert using Hibernate's native `StatelessSession`.
@@ -281,6 +297,7 @@ from("direct:upsertEntity")
 
 The supported stateless operations are `insert` and `upsert`.
 
+[summary="Polls selectionQuery, one entity per exchange; consumeDelete; producer reuses the consumer Session; rollback of the poll on failure",summary-hash=bd85b935]
 === Consumer operations
 
 When acting as a consumer, the endpoint periodically executes its configured `selectionQuery`.
@@ -316,6 +333,7 @@ from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&maximumResults
     .to("direct:processEntity");
 ----
 
+[summary="maximumResults limits the entities retrieved per poll",summary-hash=c547da19]
 ==== Maximum results
 
 Use `maximumResults` to limit the number of entities retrieved during a poll.
@@ -326,6 +344,7 @@ from("hibernate:com.example.MyEntity?selectionQuery=from MyEntity&maximumResults
     .to("direct:processEntity");
 ----
 
+[summary="skipLocked=true uses a pessimistic write lock with SKIP_LOCKED so consumers skip locked rows; dialect support; copied exchanges",summary-hash=8f2894dd]
 ==== Competing consumers with SKIP LOCKED
 
 Set `skipLocked=true` to configure the selection query with a pessimistic write lock and Hibernate's `SKIP_LOCKED` timeout.
@@ -344,6 +363,7 @@ When processing uses a copied exchange that cannot reuse the consumer's `Session
 processing may use a separate session and therefore does not share the consumer's live
 transaction or session-level locks.
 
+[summary="streaming=true returns a Java Stream backed by a live Session; close it in the exchange; not allowed in transacted exchanges",summary-hash=35e64b08]
 === Streaming query results
 
 Set `streaming=true` on a selection query to return the results as a Java `Stream`.
@@ -371,6 +391,7 @@ The returned stream must be closed after consumption so that the Hibernate sessi
 Streaming is not supported inside a transacted Camel exchange because the stream can
 outlive the route transaction while the Hibernate `Session` and transaction remain open.
 
+[summary="Named parameters from the CamelHibernateParameters header map are bound to the query; the query cannot be replaced by a header",summary-hash=c04f1fda]
 == Query parameters
 
 Query parameters are supplied through the `CamelHibernateParameters` message header.
@@ -392,6 +413,7 @@ The parameters are bound to the configured Hibernate query.
 
 The component does not support replacing the configured query through a message header. Query text remains part of the route configuration.
 
+[summary="Native Hibernate transactions per operation; JTA-backed SessionFactory needed for transacted exchanges; detached entities and lazy loading",summary-hash=b213c61a]
 == Transactions
 
 The component uses native Hibernate transactions through `Session` and `StatelessSession`.
@@ -408,8 +430,10 @@ Streaming is not supported inside a transacted Camel exchange because the return
 
 The component does not use `camel-jpa`, Jakarta Persistence, Spring `PlatformTransactionManager`, or a JPA transaction strategy.
 
+[summary="Java, XML and YAML examples of the producer operations, consumers, streaming and SessionFactory setup",summary-hash=e3b0c442]
 == Examples
 
+[summary="selectionQuery with a named status parameter in Java, XML and YAML",summary-hash=60245a60]
 === Selection query
 
 [%tabs]
@@ -447,6 +471,7 @@ YAML::
 ----
 ====
 
+[summary="mutationQuery updating status by id in Java, XML and YAML",summary-hash=83257b18]
 === Mutation query
 
 [%tabs]
@@ -484,6 +509,7 @@ YAML::
 ----
 ====
 
+[summary="statelessOperation=insert in Java, XML and YAML",summary-hash=0bb89ddf]
 === Stateless insert
 
 [%tabs]
@@ -521,6 +547,7 @@ YAML::
 ----
 ====
 
+[summary="statelessOperation=upsert in Java, XML and YAML",summary-hash=8103c559]
 === Stateless upsert
 
 [%tabs]
@@ -558,6 +585,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer with selectionQuery, maximumResults, initialDelay and delay in Java, XML and YAML",summary-hash=c1b4c002]
 === Polling consumer
 
 [%tabs]
@@ -598,6 +626,7 @@ YAML::
 ----
 ====
 
+[summary="Consumer with skipLocked=true and maximumResults in Java, XML and YAML",summary-hash=7279aa38]
 === Competing consumers with SKIP LOCKED
 
 [%tabs]
@@ -637,6 +666,7 @@ YAML::
 ----
 ====
 
+[summary="streaming=true selection query with the Stream consumed in a processor; Java, XML and YAML",summary-hash=1ea64644]
 === Streaming
 
 [%tabs]
@@ -683,6 +713,7 @@ YAML::
 ----
 ====
 
+[summary="HibernateComponent with an existing sessionFactory in Java, as an XML bean, and a YAML route",summary-hash=b766794e]
 === Native Hibernate SessionFactory configuration
 
 [%tabs]
@@ -723,6 +754,7 @@ YAML::
 ----
 ====
 
+[summary="HibernateComponent with dataSource, entityClasses and schemaAction in Java and as an XML bean; YAML route",summary-hash=fb57145b]
 === Bootstrapping a SessionFactory
 
 [%tabs]
@@ -771,6 +803,7 @@ YAML::
 ====
 
 [[hibernate-spring-boot]]
+[summary="Needs Hibernate ORM 8 and Jakarta Persistence 4.0, not the Spring Boot managed versions; version override; no spring-boot-starter-data-jpa",summary-hash=15ea0320]
 == Using with Spring Boot
 
 [WARNING]
@@ -809,6 +842,7 @@ Without the Spring Boot JPA and Hibernate auto-configuration, no `SessionFactory
 Configure the component to bootstrap one from a `DataSource` and entity classes, or provide your own Hibernate ORM 8
 `SessionFactory` bean, as described in the SessionFactory configuration section above.
 
+[summary="Not supported: packagesToScan, dynamic-map entities, query replacement by header, transaction-manager and JTA integration, transacted streaming",summary-hash=2737ba56]
 == Limitations and deferred features
 
 The following features are intentionally not part of the current implementation:

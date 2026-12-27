@@ -14,6 +14,7 @@
 
 The JCache component enables you to perform caching operations using JSR107/JCache as cache implementation.
 
+[summary="The jcache URI names the cache; the tables of options and headers",summary-hash=985c16d4]
 == URI Format
 
 ----
@@ -27,8 +28,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer cache operations, consuming cache events, and JCachePolicy route caching with its cache lookup, key and XML setup",summary-hash=e3b0c442]
 == Usage
 
+[summary="action option or CamelJCacheAction header: PUT, PUTALL, GET, GETALL, REMOVE, REPLACE, CLEAR, INVOKE; CamelJCacheKey; Java, XML, YAML",summary-hash=c91b8303]
 === Producer operations
 
 The producer performs one cache operation per message: the `action` option sets the default, and the
@@ -140,6 +143,7 @@ YAML::
 ----
 ====
 
+[summary="CamelJCacheEventType CREATED, UPDATED, REMOVED, EXPIRED; oldValueRequired and CamelJCacheOldValue; filteredEvents; Java, XML, YAML",summary-hash=b6686e23]
 === Consuming cache events
 
 The consumer receives the events of the cache: the `CamelJCacheEventType` header is `CREATED`, `UPDATED`,
@@ -180,6 +184,7 @@ YAML::
 ----
 ====
 
+[summary="JCachePolicy caches the route result keyed by the message body, and skips the route on a cache hit; setKeyExpression, setCache",summary-hash=18d76136]
 === JCache Policy
 
 The JCachePolicy is an interceptor around a route that caches the "result of the route" (the message body) after the route is completed.
@@ -202,6 +207,7 @@ based on the other parameters set.
 Similar caching solution is available, for example, in Spring using the @Cacheable annotation.
 
 
+[summary="Table of the policy fields: cache, cacheManager, cacheName, cacheConfiguration, keyExpression, enabled, with defaults",summary-hash=1cc882ab]
 === JCachePolicy Fields
 
 [width="100%",cols="2,5,3,2",options="header"]
@@ -215,8 +221,10 @@ Similar caching solution is available, for example, in Spring using the @Cacheab
 | *enabled* | If the policy is not enabled, no wrapper processor is added to the route. It has impact only during startup, not during runtime. For example, it can be used to disable caching from properties. | true | boolean
 |===
 
+[summary="How the policy picks its cache: a set cache, a set cacheManager, or a CacheManager found in the registry or Caching API",summary-hash=e3b0c442]
 === How to determine cache to use?
 
+[summary="setCache with a Cache created via MutableConfiguration, expiry policy and the Caching API; Java only",summary-hash=58ac076b]
 === Set cache
 
 The cache used by the policy can be set directly. This means you have to configure the cache yourself and get a JCache Cache object,
@@ -241,6 +249,7 @@ from("direct:get-orders")
     .bean(OrderService.class,"findOrderById(${body})");
 ----
 
+[summary="setCacheManager and setCacheName; the cache is looked up or created with cacheConfiguration; Java only",summary-hash=60933cec]
 === Set cacheManager
 
 If the `cache` is not set, the policy will try to look up or create the cache automatically.
@@ -261,6 +270,7 @@ jcachePolicy.setCacheManager(cacheManager);
 jcachePolicy.setCacheName("items")
 ----
 
+[summary="Without cache or cacheManager, a CacheManager from the Camel registry or Caching.getCachingProvider(); cache named after the routeId",summary-hash=698415c9]
 === Find cacheManager
 
 If `cacheManager` (and the `cache`) is not set, the policy will try to find a JCache CacheManager object:
@@ -278,6 +288,7 @@ from("direct:get-orders").routeId("getorders")
     .bean(OrderService.class,"findOrderById(${body})");
 ----
 
+[summary="policy() and end() wrap only a route segment in the cache; Java only",summary-hash=01109993]
 === Partially wrapped route
 
 In the examples above, the whole route was executed or skipped.
@@ -297,6 +308,7 @@ from("direct:get-orders")
 
 The `.log()` at the beginning and at the end of the route is always called, but the section inside `.policy()` and `.end()` is executed based on the cache.
 
+[summary="keyExpression, such as header orderId, replaces the body as cache key; evaluated once at the start of the route; Java only",summary-hash=1447f2a5]
 === KeyExpression
 
 By default, the policy uses the received Exchange body as the _key_, so the default expression is like `simple("$\{body\}")`.
@@ -326,14 +338,17 @@ from("direct:get-orders")
     .bean(OrderService.class,"findOrderById(${header.orderId})");
 ----
 
+[summary="An expression decides per exchange whether to look up the cache or bypass it and run the route",summary-hash=5cf7e59e]
 === BypassExpression
 
 The `JCachePolicy` can be configured with an `Expression` that can per `Exchange` determine whether
 to look up the value from the cache or bypass. If the expression is evaluated to `false` then the route
 is executed as normal, and the returned value is inserted into the cache for future lookup.
 
+[summary="Using JCachePolicy from XML: policy ref in a route, a JCachePolicy bean in Spring XML, a Hazelcast cache configuration",summary-hash=e3b0c442]
 === Camel XML DSL examples
 
+[summary="policy ref to a registered JCachePolicy, whole route and partially wrapped; Java, XML, YAML",summary-hash=d6ee5bda]
 === Use JCachePolicy in an XML route
 
 In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in CamelContext or simply in Spring).
@@ -446,6 +461,7 @@ YAML::
 ====
 
 
+[summary="A JCachePolicy Spring XML bean with cacheName and a SimpleExpression keyExpression",summary-hash=5778e48d]
 === Define CachePolicy in Spring
 
 It's more convenient to create a JCachePolicy in Java, especially within a RouteBuilder using the Camel DSL expressions,
@@ -463,6 +479,7 @@ but see this example to define it in a Spring XML:
 </bean>
 ----
 
+[summary="A hazelcast.xml cache configuration with key and value types and an expiry policy",summary-hash=98f22076]
 === Create Cache from XML
 
 It's not strictly speaking related to Camel XML DSL, but JCache providers usually have a way to configure the cache in an XML file.
@@ -485,6 +502,7 @@ For example with Hazelcast, you can add a `hazelcast.xml` to classpath to config
 </hazelcast>
 ----
 
+[summary="Closed cache skips caching; null key does nothing; handled exceptions store the body; keyExpression errors fail the route",summary-hash=49e8a8ee]
 === Special scenarios and error handling
 
 If the Cache used by the policy is closed (can be done dynamically), the whole caching functionality is skipped,

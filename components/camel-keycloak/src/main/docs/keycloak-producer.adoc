@@ -12,6 +12,7 @@ token is in the `CamelKeycloakAccessToken` header, it does not take credentials 
 the permissions of the message sender. A route whose messages come from an untrusted source should authorize the
 incoming request before the `keycloak` endpoint, for example on the consumer that feeds it.
 
+[summary="The four authentication methods of the producer: access token, refresh token, username/password and client credentials",summary-hash=36b79619]
 == Configuration
 
 The Keycloak component supports four authentication methods:
@@ -21,6 +22,7 @@ The Keycloak component supports four authentication methods:
 3. **Username/Password** - Resource Owner Password Credentials flow
 4. **Client Credentials** - Service-to-service authentication
 
+[summary="Java KeycloakConfiguration with serverUrl, realm and a pre-obtained accessToken from an external system",summary-hash=96343fe1]
 === Access Token Authentication
 
 Use this when you have a pre-obtained access token from an external authentication system:
@@ -41,6 +43,7 @@ keycloak.setConfiguration(config);
 ----
 ====
 
+[summary="refreshToken for long-running sessions with automatic access token refresh; clientId required, clientSecret only for confidential clients",summary-hash=937259a6]
 === Refresh Token Authentication
 
 Use this for long-running sessions that need to maintain authentication without storing credentials. The refresh token will be used to automatically obtain new access tokens when needed:
@@ -66,6 +69,7 @@ keycloak.setConfiguration(config);
 
 NOTE: Refresh token authentication requires a `clientId`. The `clientSecret` is optional and should be provided only if your client is configured as confidential in Keycloak.
 
+[summary="Admin user login (password flow): KeycloakConfiguration with serverUrl, realm, username and password in Java",summary-hash=12428a27]
 === Username/Password Authentication
 
 Use this for admin user authentication:
@@ -87,6 +91,7 @@ keycloak.setConfiguration(config);
 ----
 ====
 
+[summary="Service-to-service login with clientId and clientSecret; from Keycloak 26.8.2 assign the kc-admin-api client scope or get 401 Unauthorized",summary-hash=ecb33456]
 === Client Credentials Authentication
 
 Use this for service-to-service authentication:
@@ -114,6 +119,7 @@ authentication uses, but not to your own clients. Assign `kc-admin-api` (as a de
 used for client credentials, otherwise the operations fail with `401 Unauthorized`. A pre-obtained access token
 (`accessToken`) must be issued with that scope too.
 
+[summary="All operation names by area: realms, users, attributes, credentials, roles, groups, clients, sessions, tokens, scopes, IdPs, authz, organizations",summary-hash=ad494418]
 == Supported Operations
 
 The component supports the following operations:
@@ -136,6 +142,7 @@ The component supports the following operations:
 * **Authorization Services**: `createResource`, `getResource`, `updateResource`, `listResources`, `deleteResource`, `createResourcePolicy`, `getResourcePolicy`, `updateResourcePolicy`, `listResourcePolicies`, `deleteResourcePolicy`, `createResourcePermission`, `getResourcePermission`, `updateResourcePermission`, `listResourcePermissions`, `deleteResourcePermission`, `evaluatePermission`
 * **Organization Management** (Keycloak 26+): `createOrganization`, `getOrganization`, `updateOrganization`, `listOrganizations`, `searchOrganizations`, `deleteOrganization`, `addOrganizationMember`, `removeOrganizationMember`, `listOrganizationMembers`, `linkOrganizationIdentityProvider`, `unlinkOrganizationIdentityProvider`, `listOrganizationIdentityProviders`
 
+[summary="Set the operation in the keycloak:admin URI and pass parameters as message headers with sendBodyAndHeaders",summary-hash=e7e10491]
 == Usage Pattern
 
 All producer operations follow the same pattern: set the operation name in the URI and pass parameters via message headers.
@@ -145,6 +152,7 @@ All producer operations follow the same pattern: set the operation name in the U
 template.sendBodyAndHeaders("keycloak:admin?operation=<operationName>", null, headers);
 ----
 
+[summary="CamelKeycloakOperation is ignored unless allowOperationHeader=true; removeHeaders CamelKeycloak* for untrusted message sources",summary-hash=e6b5cd1e]
 === Choosing the operation with a header
 
 The endpoint runs its `operation`. The `CamelKeycloakOperation` header is ignored unless the endpoint sets
@@ -156,6 +164,7 @@ messages come from a trusted source. The option can also be set on the component
 When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers,
 remove these headers with `removeHeaders("CamelKeycloak*")` before the `keycloak` endpoint.
 
+[summary="pojoRequest=true takes a representation body such as UserRepresentation; Map or JSON text converted; InvalidPayloadException; bulk lists",summary-hash=ebd0a1ac]
 === Representation bodies
 
 With `pojoRequest=true`, the create and update operations take the Keycloak representation as the body, such as a
@@ -166,6 +175,7 @@ with an `InvalidPayloadException`.
 The elements of the `List` of `bulkCreateUsers` and `bulkUpdateUsers` are converted the same way; an element that
 does not convert fails the exchange before any user is created or updated.
 
+[summary="Create and delete operations return the closed JAX-RS Response (status, Location header); non-2xx fails with WebApplicationException",summary-hash=50d2d92c]
 === Results of create and delete operations
 
 `createUser`, `deleteUser`, `createGroup`, `createClient`, `createClientScope`, `createIdentityProvider`,
@@ -179,6 +189,7 @@ fails with a `jakarta.ws.rs.WebApplicationException`, whose `getResponse()` give
 `deleteOrganization`, `removeOrganizationMember` and `unlinkOrganizationIdentityProvider`. The bulk operations
 record such a status as a failed item.
 
+[summary="Java examples: createUser with username, email and names headers, resetUserPassword, listUsers and deleteUser",summary-hash=d2a56a5e]
 == User Operations
 
 [tabs]
@@ -219,6 +230,7 @@ template.sendBodyAndHeaders("keycloak:admin?operation=deleteUser", null, deleteH
 ----
 ====
 
+[summary="createRole, getRole, assignRoleToUser and deleteRole with CamelKeycloakRoleName headers, in Java and YAML",summary-hash=d6fe4830]
 == Role Operations
 
 [tabs]
@@ -314,10 +326,12 @@ YAML::
 ----
 ====
 
+[summary="Tables of operations with their required and optional headers, grouped by area",summary-hash=c899f2dc]
 == Operations Reference
 
 All operations below follow the same usage pattern shown above. Set the operation name in the endpoint URI and pass the required headers.
 
+[summary="createRealm, getRealm, updateRealm and deleteRealm with the CamelKeycloakRealmName header",summary-hash=8614db47]
 === Realm Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -330,6 +344,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `deleteRealm` | `CamelKeycloakRealmName` | Delete a realm
 |===
 
+[summary="createClient, getClient, updateClient, listClients, deleteClient with CamelKeycloakClientId; optional CamelKeycloakClientSecretRequired",summary-hash=54b22cb7]
 === Client Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -343,6 +358,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `deleteClient` | `CamelKeycloakRealmName`, `CamelKeycloakClientId` | Delete a client
 |===
 
+[summary="Group CRUD and addUserToGroup, removeUserFromGroup, listUserGroups with CamelKeycloakGroupName, CamelKeycloakGroupId, CamelKeycloakUserId",summary-hash=10210331]
 === Group Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -359,6 +375,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `listUserGroups` | `CamelKeycloakRealmName`, `CamelKeycloakUserId` | List groups a user belongs to
 |===
 
+[summary="resetUserPassword with CamelKeycloakUserId and CamelKeycloakUserPassword; optional CamelKeycloakPasswordTemporary",summary-hash=20dcd90f]
 === Password Management Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -368,6 +385,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `resetUserPassword` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakUserPassword` | Reset user password. Optional: `CamelKeycloakPasswordTemporary`
 |===
 
+[summary="searchUsers with CamelKeycloakSearchQuery, CamelKeycloakFirstResult and CamelKeycloakMaxResults; getUserRoles by CamelKeycloakUserId",summary-hash=013d6599]
 === User Search Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -378,6 +396,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `getUserRoles` | `CamelKeycloakRealmName`, `CamelKeycloakUserId` | Get roles assigned to a user
 |===
 
+[summary="Client role CRUD and assignClientRoleToUser, removeClientRoleFromUser with CamelKeycloakClientUuid and CamelKeycloakRoleName",summary-hash=1c30f29f]
 === Client Role Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -393,6 +412,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `removeClientRoleFromUser` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakClientUuid`, `CamelKeycloakRoleName` | Remove client role from user
 |===
 
+[summary="listUserSessions, logoutUser for a CamelKeycloakUserId, and logoutAllUsers of a realm",summary-hash=7d5ff646]
 === Session Management Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -404,6 +424,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `logoutAllUsers` | `CamelKeycloakRealmName` | Invalidate all sessions in a realm
 |===
 
+[summary="revokeAccessToken, revokeRefreshToken, introspectToken with CamelKeycloakToken; pushNotBefore invalidates earlier tokens",summary-hash=bbef45e8]
 === Token Management Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -416,6 +437,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `pushNotBefore` | `CamelKeycloakRealmName` | Invalidate all tokens issued before now
 |===
 
+[summary="Client scope CRUD: createClientScope by CamelKeycloakClientScopeName, others by CamelKeycloakClientScopeId",summary-hash=cef107f5]
 === Client Scope Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -429,6 +451,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `deleteClientScope` | `CamelKeycloakRealmName`, `CamelKeycloakClientScopeId` | Delete a client scope
 |===
 
+[summary="Identity provider CRUD: createIdentityProvider with an IdentityProviderRepresentation body, others by CamelKeycloakIdpAlias",summary-hash=e1c98d64]
 === Identity Provider Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -442,6 +465,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `deleteIdentityProvider` | `CamelKeycloakRealmName`, `CamelKeycloakIdpAlias` | Delete an identity provider
 |===
 
+[summary="Organization CRUD, searchOrganizations, members and identity provider links with CamelKeycloakOrganizationId and related headers",summary-hash=1ba677af]
 === Organization Operations (Keycloak 26+)
 
 [cols="30%,40%,30%",options="header"]
@@ -462,6 +486,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `listOrganizationIdentityProviders` | `CamelKeycloakRealmName`, `CamelKeycloakOrganizationId` | List linked identity providers
 |===
 
+[summary="setUserAttribute, getUserAttributes and deleteUserAttribute with CamelKeycloakAttributeName and CamelKeycloakAttributeValue",summary-hash=5843ec3a]
 === User Attribute Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -473,6 +498,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `deleteUserAttribute` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakAttributeName` | Delete a custom attribute
 |===
 
+[summary="getUserCredentials, deleteUserCredential, sendVerifyEmail, sendPasswordResetEmail, required actions and executeActionsEmail headers",summary-hash=71f7cef3]
 === User Credential and Action Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -488,6 +514,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `executeActionsEmail` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakActions` | Execute multiple actions via email. Optional: `CamelKeycloakRedirectUri`, `CamelKeycloakLifespan`. `CamelKeycloakClientId` is required when a redirect URI is provided
 |===
 
+[summary="getClientSecret and regenerateClientSecret (rotate) by CamelKeycloakClientUuid",summary-hash=e471abfe]
 === Client Secret Management
 
 [cols="30%,40%,30%",options="header"]
@@ -498,6 +525,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `regenerateClientSecret` | `CamelKeycloakRealmName`, `CamelKeycloakClientUuid` | Rotate the client secret
 |===
 
+[summary="CRUD for authorization resources, policies and permissions by CamelKeycloakClientUuid with representation bodies and pojoRequest=true",summary-hash=77f23394]
 === Authorization Services Operations
 
 NOTE: These operations require a client with authorization services enabled in Keycloak.
@@ -523,12 +551,14 @@ NOTE: These operations require a client with authorization services enabled in K
 | `deleteResourcePermission` | `CamelKeycloakRealmName`, `CamelKeycloakClientUuid` | Delete a permission
 |===
 
+[summary="evaluatePermission uses the AuthzClient to request permissions and an RPT; Authorization Services must be enabled on the client",summary-hash=5462eb1c]
 == Permission Evaluation
 
 The `evaluatePermission` operation allows you to evaluate authorization permissions for a user or service account using Keycloak's Authorization Services. This operation uses the Keycloak Authorization Client (AuthzClient) to request permissions and obtain a Requesting Party Token (RPT) with granted permissions.
 
 NOTE: This operation requires Authorization Services to be enabled on the client in Keycloak.
 
+[summary="evaluatePermission needs serverUrl, realm, clientId with authorization services, and clientSecret",summary-hash=1d5c36a2]
 === Configuration Requirements
 
 * `serverUrl` - Keycloak server URL
@@ -536,6 +566,7 @@ NOTE: This operation requires Authorization Services to be enabled on the client
 * `clientId` - Client ID with authorization services enabled
 * `clientSecret` - Client secret (required for AuthzClient)
 
+[summary="RPT mode (default) returns a Requesting Party Token; permissions-only mode returns only the list of permissions",summary-hash=a86dd722]
 === Modes of Operation
 
 The operation supports two modes:
@@ -543,6 +574,7 @@ The operation supports two modes:
 1. **RPT Mode** (default): Returns a Requesting Party Token (RPT) containing the granted permissions
 2. **Permissions-Only Mode**: Returns only the list of permissions without obtaining an RPT token
 
+[summary="keycloak:authz evaluatePermission with CamelKeycloakAccessToken, CamelKeycloakPermissionsOnly, resource names and scopes, in Java and YAML",summary-hash=a274df0f]
 === Usage Examples
 
 [tabs]
@@ -608,6 +640,7 @@ YAML::
 ----
 ====
 
+[summary="IllegalArgumentException for missing serverUrl, realm, clientId or clientSecret; AuthorizationDeniedException when access is denied",summary-hash=29f4bed2]
 === Error Handling
 
 The operation throws exceptions in the following cases:
@@ -615,6 +648,7 @@ The operation throws exceptions in the following cases:
 * `IllegalArgumentException` - When required configuration is missing (serverUrl, realm, clientId, clientSecret)
 * `AuthorizationDeniedException` - When the user doesn't have permission to access the requested resources
 
+[summary="Keycloak console steps: enable Authorization on the client, create resources, scopes, policies and permissions",summary-hash=dad27bee]
 === Keycloak Setup for Authorization Services
 
 To use the `evaluatePermission` operation, you must configure Authorization Services in Keycloak:
@@ -625,10 +659,12 @@ To use the `evaluatePermission` operation, you must configure Authorization Serv
 4. **Create Policies**: Go to **Authorization** -> **Policies** -> Create policies (role-based, user-based, time-based, etc.)
 5. **Create Permissions**: Go to **Authorization** -> **Permissions** -> Link resources, scopes, and policies together
 
+[summary="Bulk operations do many operations in one request to reduce network overhead",summary-hash=a8cd4322]
 == Bulk Operations
 
 Bulk operations allow you to perform multiple operations in a single request, improving efficiency and reducing network overhead.
 
+[summary="bulkCreateUsers with a List of UserRepresentation and CamelKeycloakContinueOnError; total, success and failed result, Java and YAML",summary-hash=f0a6f806]
 === Bulk Create Users
 
 [tabs]
@@ -687,6 +723,7 @@ YAML::
 ----
 ====
 
+[summary="Table of bulkCreateUsers, bulkDeleteUsers, bulkUpdateUsers, bulkAssignRolesToUser and bulkAssignRoleToUsers with their headers",summary-hash=ac52ef53]
 === Other Bulk Operations
 
 [cols="30%,40%,30%",options="header"]
@@ -700,6 +737,7 @@ YAML::
 | `bulkAssignRoleToUsers` | `CamelKeycloakRealmName`, `CamelKeycloakRoleName`, `CamelKeycloakUserIds` or `CamelKeycloakUsernames` | Assign one role to multiple users
 |===
 
+[summary="JSON result of bulk operations: total, success, failed, notFound counts and per-item results with status, statusCode and error",summary-hash=3b816786]
 === Bulk Operations Response Format
 
 All bulk operations return a consistent response format:
@@ -732,6 +770,7 @@ All bulk operations return a consistent response format:
 }
 ----
 
+[summary="continueOnError, checking results, batch sizes of 100-500, no transactions, notFound for unmatched usernames vs missing roles",summary-hash=084a2b11]
 === Best Practices for Bulk Operations
 
 1. **Use Continue on Error**: Always set `continueOnError=true` for bulk operations to get complete feedback on all items
@@ -740,6 +779,7 @@ All bulk operations return a consistent response format:
 4. **Transactions**: Note that Keycloak operations are not transactional - some items may succeed while others fail
 5. **Not-found behaviour**: When `continueOnError=false`, unmatched usernames do not stop the batch — they are always recorded as `notFound`. Role lookups (`bulkAssignRolesToUser`) follow the standard `continueOnError` behaviour: a missing role stops the batch only when `continueOnError=false`; otherwise it counts as `failed`.
 
+[summary="Route that creates a realm, role, client and user, sets a password and assigns a role, in Java and YAML; application.properties config",summary-hash=3eadd4d4]
 == Complete Producer Example
 
 [tabs]
