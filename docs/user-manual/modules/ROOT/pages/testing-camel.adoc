@@ -1,4 +1,5 @@
 = Testing Camel
+:page-aliases: camel-core:contributing:testing-camel.adoc
 
 == Basic testing
 
@@ -59,7 +60,7 @@ Every change needs tests. Writing them involves three things:
 === Writing testable code
 
 Camel has many features that make testing easier.
-The xref:manual::testing.adoc[Testing] page in the User Manual provides detailed information and examples for writing Camel tests.
+The xref:testing.adoc[Testing] page in the User Manual provides detailed information and examples for writing Camel tests.
 
 [NOTE]
 ====
@@ -111,7 +112,7 @@ In many cases, it is necessary to evaluate the specific needs and requirements o
 For instance, assumptions about whether it's OK or not to reuse resources, whether data ordering matters, and a lot more have to be evaluated per-component.
 ====
 
-Camel has a growing library of reusable services for the xref:manual::test-infra.adoc[test infrastructure].
+Camel has a growing library of reusable services for the xref:test-infra.adoc[test infrastructure].
 
 These components are located in the test-infra module and provide support for simulating message brokers, cloud environments, databases, and much more.
 
@@ -125,7 +126,7 @@ static NatsService service = NatsServiceFactory.createService();
 
 Then use the methods of the service, for example to get its address. They vary from service to service.
 
-To write a new test-infra service, see xref:manual::test-infra.adoc[Test Infra].
+To write a new test-infra service, see xref:test-infra.adoc[Test Infra].
 
 For timing bugs of a consumer (commit, acknowledge, reconnect), see the deterministic simulation tests of
 xref:next@components:others:test-dst.adoc[camel-test-dst]. To check that a processor or a component keeps the

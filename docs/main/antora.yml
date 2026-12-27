@@ -18,6 +18,3 @@
 name: camel-core
 title: Camel Core
 version: ~
-nav:
-- modules/ROOT/nav.adoc
-- modules/getting-started/nav.adoc

@@ -1,4 +1,5 @@
 = Contributing expectations
+:page-aliases: camel-core:contributing:expectations.adoc
 
 Thank you for your interest in contributing to Apache Camel.
 

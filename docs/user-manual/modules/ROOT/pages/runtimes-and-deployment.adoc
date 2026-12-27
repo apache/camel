@@ -1,0 +1,84 @@
+= Runtimes and Deployment
+:description: Where a Camel application runs: Camel Main, Spring Boot or Quarkus, how to choose, and how to package it as a JAR or container image and deploy it to Kubernetes.
+
+A Camel application is a normal Java application. Pick a runtime for it, build it with Maven or Gradle, and deploy it the
+way you deploy your other Java applications. Camel needs no server of its own.
+
+[summary="Table comparing Spring Boot, Quarkus and Camel Main; the Camel CLI is a development tool, not a production runtime",summary-hash=6cf8aa4e]
+== Which runtime to choose
+
+The routes are the same on every runtime, and so are most of the `camel.*` options. What differs is what surrounds them.
+
+[cols="1,3,3",options="header"]
+|===
+| Runtime | Choose it when | Documentation
+
+| Spring Boot
+| Your team already uses Spring Boot, or you want its ecosystem: Actuator, Spring Security, Spring Data
+| link:/camel-spring-boot/latest/[Camel Spring Boot]
+
+| Quarkus
+| You want a fast start and a small memory footprint, or a native executable
+| link:/camel-quarkus/latest/[Camel Quarkus]
+
+| Camel Main
+| You want Camel alone, with few dependencies and no application framework
+| xref:components:others:main.adoc[Camel Main]
+|===
+
+The xref:camel-jbang.adoc[Camel CLI] is a development tool, not a runtime for production. Use it to write and run the
+routes, and then export them to a project for one of the runtimes above.
+
+[summary="camel export --runtime=spring-boot, quarkus or camel-main to a Maven project with the Maven Wrapper and a readme",summary-hash=f2216fc0]
+== From a route to a project
+
+`camel export` turns route files into a Maven project, for the runtime you choose:
+
+[source,bash]
+----
+camel export --runtime=spring-boot --gav=com.foo:acme:1.0-SNAPSHOT
+camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT
+camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT
+----
+
+The project builds with the Maven Wrapper that comes with it (`./mvnw package`), and its `readme.md` tells how to run it
+and build a container image. See xref:camel-jbang-projects.adoc[Export to Maven], or start from a
+xref:camel-maven-archetypes.adoc[Maven archetype].
+
+[summary="A container image like any Java application, no operator; camel kubernetes run and export",summary-hash=f30ee584]
+== Kubernetes
+
+Camel runs on Kubernetes like any other Java application: as a container image, with your own manifests, Helm charts or
+GitOps pipeline. It needs no operator.
+
+To let the Camel CLI build the image and write the manifests, use `camel kubernetes run` and `camel kubernetes export`,
+see xref:camel-jbang-kubernetes.adoc[Kubernetes].
+
+[summary="Checklist: prod profile, secrets in a vault, health checks, observability, graceful shutdown, error handling, clustering",summary-hash=75ca9217]
+== Before you go to production
+
+[cols="2,3",options="header"]
+|===
+| Check | See
+
+| The production profile is on, so an insecure configuration stops the startup
+| xref:profiles.adoc[Profiles] and xref:security-policy.adoc[Security Policy Enforcement]
+
+| Secrets come from a vault, not from a file in the image
+| xref:security.adoc#_configuration_security_using_vaults[Configuration security using vaults]
+
+| The platform can ask if the application is alive and ready
+| xref:health-check.adoc[Health Checks]
+
+| Metrics, traces and logs reach your monitoring
+| xref:observability.adoc[Observability]
+
+| Messages in flight are finished when the application stops
+| xref:graceful-shutdown.adoc[Graceful Shutdown]
+
+| Failed messages are retried or kept, not lost
+| xref:error-handler.adoc[Error Handling]
+
+| With several instances, a route that must run only once does so
+| xref:performance-and-clustering.adoc[Performance and Clustering]
+|===

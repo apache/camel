@@ -510,11 +510,11 @@ component should document so that users notice a silent backend.
 NOTE: Tests of Camel run in parallel on busy CI machines. Do not use `Thread.sleep()`, fixed ports or shared
 directories. Wait with `MockEndpoint.assertIsSatisfied(context)` or with Awaitility and an explicit `atMost`.
 
-[summary="Checklist to contribute a component: module, module list, MojoHelper getComponentPath, parent pom, doc page, generated files, catalog, DSLs, BOM, docs",summary-hash=0f0e9a1f]
+[summary="Checklist to contribute a component: module, module list, MojoHelper getComponentPath, parent pom, doc page, generated files, catalog, DSLs, BOM, docs",summary-hash=b2680898]
 == Adding a component to Camel
 
 A component that you contribute to the Camel repository needs more than its classes. Read the
-xref:camel-core:contributing:index.adoc[contributing guide] first, and open a JIRA ticket for the new component.
+xref:contributing.adoc[contributing guide] first, and open a JIRA ticket for the new component.
 
 [cols="2,3,1",options="header"]
 |===
