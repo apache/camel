@@ -3,6 +3,7 @@
 
 xref:simple-language.adoc[Back to Simple Language]
 
+[summary="OGNL dot notation in Simple invokes methods, not fields; camel-bean required; body.substring OGNL vs the built-in substring function",summary-hash=d659103c]
 == OGNL Expression Support
 
 The xref:simple-language.adoc[Simple] and xref:simple-language.adoc[Bean] languages support a _OGNL like_ notation for invoking methods (using reflection) in a fluent builder like style.
@@ -46,6 +47,7 @@ Java methods on the object. For fluent, function-based transformations you can a
 with the xref:simple-advanced.adoc[chain operator] `~>`.
 ====
 
+[summary="Table of functions taking OGNL: body, bodyAs, header.key, exchangeProperty.key, variable.key, exception, exchange, messageAs, attachment",summary-hash=f11aa143]
 === Built-in Functions supporting OGNL
 
 The following functions support _OGNL syntax_:
@@ -67,6 +69,7 @@ The following functions support _OGNL syntax_:
 |`variable.key` | `Object` | The value from the variable with the given key
 |====
 
+[summary="body.address.street getter shorthand vs real method names like getAddress(), and the null safe operator ?.",summary-hash=05233bc6]
 === Basic OGNL examples
 
 Suppose the Message body contains a POJO which has a `getAddress()`
@@ -99,6 +102,7 @@ the body does NOT have an address:
 simple("${body?.address?.street}")
 ----
 
+[summary="A void setter such as body.setStatus returns null: not for Set Body or Transform; use the Script EIP; Java, XML, YAML",summary-hash=210d296c]
 === Calling a method for its side effect
 
 You can call a method that changes the body, such as a setter: `${body.setStatus('done')}`.
@@ -149,6 +153,7 @@ YAML::
 ----
 ====
 
+[summary="Map and List indexing, quoted keys, nested functions as index, Map keys with a dot, last and last-1, size, array length, operators",summary-hash=9f1e63fa]
 === Advanced OGNL examples
 
 It is also possible to index in `Map` or `List` types, so you can do:

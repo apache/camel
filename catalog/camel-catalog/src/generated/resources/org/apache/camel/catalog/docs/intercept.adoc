@@ -3,6 +3,7 @@
 The intercept feature in Camel supports intercepting
 xref:manual::exchange.adoc[Exchange]'s' while they are being routed.
 
+[summary="intercept for every step, interceptFrom for the from step, interceptSendToEndpoint before a send; only the latter is dynamic",summary-hash=f62e75bc]
 == Kinds of interceptors
 
 Camel supports three kinds of interceptors:
@@ -23,6 +24,7 @@ messages from this endpoint, then the `interceptFrom` is not triggered.
 The same applies to a `@Consume` method, which is not a route
 (see xref:manual::pojo-consuming.adoc[POJO Consuming]).
 
+[summary="Global interceptors apply per RouteBuilder, YAML file or camelContext only; none in XML DSL; route configuration without id to intercept every route",summary-hash=fd507f75]
 === Interceptor scopes
 
 All the interceptors can be configured on global, or with
@@ -84,6 +86,7 @@ YAML::
 ----
 ====
 
+[summary="onWhen predicate, stop, skip and afterUri with interceptSendToEndpoint, URI pattern matching, Exchange.INTERCEPTED_ENDPOINT property",summary-hash=bc904725]
 === Common features of the interceptors
 
 All these interceptors support the following features:
@@ -99,6 +102,7 @@ URI pattern matching by exact uri, wildcard and regular expression. See further 
 * The intercepted endpoint uri is stored as exchange property with the key
 `Exchange.INTERCEPTED_ENDPOINT`.
 
+[summary="Exchange properties CamelInterceptedParentEndpointUri, CamelInterceptedRouteId and CamelInterceptedNodeId; read with exchangeProperty, not headers",summary-hash=61d8e6e6]
 === Interceptors metadata
 
 When using Apache Camel interceptors, the framework automatically populates exchange properties with contextual information about where the interception occurred:
@@ -111,6 +115,7 @@ These are exchange properties, not headers: read them with `exchangeProperty(...
 `${exchangeProperty.CamelInterceptedRouteId}` in xref:languages:simple-language.adoc[Simple].
 
 [[Intercept-Intercept]]
+[summary="Global intercept to log:hello runs before each step of the route, here twice; Java, XML and YAML",summary-hash=fffd2406]
 == Using `intercept`
 
 The `Intercept` is intercepting the xref:manual::exchange.adoc[Exchange]
@@ -177,6 +182,7 @@ before
 
 So in this example we intercept the `Exchange` twice.
 
+[summary="Main path steps including nested ones in choice or split; not onException, onCompletion, other interceptors, nor doTry, doCatch, doFinally themselves",summary-hash=5f0a64b2]
 === Which steps are intercepted
 
 The `intercept` is for the main route path: the steps of the routes, including the steps nested inside other EIPs
@@ -190,6 +196,7 @@ These steps are not intercepted:
 * the steps of an `intercept`, so when there are several `intercept`, each of them runs once before each step
 * the `doTry`, `doCatch` and `doFinally` themselves (the steps inside them are intercepted)
 
+[summary="Order before each step: route configuration intercepts in reverse declaration order, then global intercepts in declaration order",summary-hash=77915c90]
 === Several intercepts
 
 When there are several `intercept`, they run before each step in this order:
@@ -199,6 +206,7 @@ order they are declared in (the last one declared runs first);
 * then the global `intercept`, in the order they are declared in (in a `RouteBuilder`, or as top-level entries in XML
 and YAML).
 
+[summary="intercept with onWhen, only when the body contains Hello; Java, XML and YAML",summary-hash=d1045bf7]
 === Controlling when to intercept using a predicate
 
 If you only want to intercept "sometimes", then you can use a xref:manual::predicate.adoc[predicate].
@@ -261,6 +269,7 @@ YAML::
 ----
 ====
 
+[summary="choice on CamelInterceptedRouteId inside intercept; onWhen on CamelInterceptedNodeId startsWith bean to intercept only some steps; Java, XML, YAML",summary-hash=a9d7419b]
 === Controlling when to intercept using contextual information
 
 [tabs]
@@ -357,6 +366,7 @@ YAML::
 ----
 ====
 
+[summary="intercept with onWhen, log and stop to end routing when the body contains Hello; Java, XML and YAML",summary-hash=52692160]
 === Stop routing after being intercepted
 
 It is also possible to stop routing after being intercepted.
@@ -423,6 +433,7 @@ YAML::
 ====
 
 [[Intercept-InterceptFrom]]
+[summary="interceptFrom to log all incoming messages, or only jms* endpoints by wildcard; Java, XML, YAML; runs before the transaction in transacted routes",summary-hash=2e64dfb0]
 == Using `interceptFrom`
 
 The `interceptFrom` is for intercepting any incoming
@@ -560,6 +571,7 @@ In a transacted route, `interceptFrom` runs before the transaction starts, so ou
 See xref:transactional-client.adoc#_transaction_boundaries[Transaction boundaries].
 
 [[Intercept-InterceptSendToEndpoint]]
+[summary="interceptSendToEndpoint kafka* before sending; also intercepts onException sends; afterUri to process the response, skipped when onWhen fails",summary-hash=b3c1e408]
 == Using `interceptSendToEndpoint`
 
 You can also intercept when Apache Camel is sending a message to an xref:message-endpoint.adoc[endpoint].
@@ -698,6 +710,7 @@ YAML::
 ----
 ====
 
+[summary="skipSendToOriginalEndpoint to detour kafka messages to mock:kafka instead; Java, XML and YAML",summary-hash=df1da4ff]
 === Skip sending to original endpoint
 
 Sometimes you want to *intercept and skip* sending messages to a specific endpoint.
@@ -760,6 +773,7 @@ YAML::
 ----
 ====
 
+[summary="skipSendToOriginalEndpoint with onWhen on header biztype == TEST to log and not send test messages to kafka; Java, XML, YAML",summary-hash=48f0fdb9]
 === Conditional skipping sending to endpoint
 
 You can combine both a xref:manual::predicate.adoc[predicate] and skip sending to the original endpoint.
@@ -827,6 +841,7 @@ YAML::
 ----
 ====
 
+[summary="Each route uses its own interceptSendToEndpoint; first registered used for ProducerTemplate sends; route interceptors run before mockEndpoints ones",summary-hash=e7baa572]
 === Several routes and interceptors on the same endpoint
 
 An `interceptSendToEndpoint` in a `RouteBuilder` (or a route configuration) applies to each of its routes, and each route
@@ -839,6 +854,7 @@ When several interceptors apply to the same endpoint, they run in a fixed order:
 that is sending, and then the interceptor of the endpoint itself, such as when mocking endpoints with
 `mockEndpoints`.
 
+[summary="interceptFrom and interceptSendToEndpoint match endpoints by exact URI, then wildcard, then regular expression",summary-hash=c0c29f29]
 == Intercepting endpoints using pattern matching
 
 The `interceptFrom` and `interceptSendToEndpoint` support endpoint pattern
@@ -848,6 +864,7 @@ matching by the following rules in the given order:
 * match by wildcard
 * match by regular expression
 
+[summary="interceptSendToEndpoint jms:queue:cheese matches only that exact URI; Java, XML and YAML",summary-hash=3ebab2f7]
 === Intercepting when matching by exact URI
 
 This matches only a specific endpoint with exactly the same URI.
@@ -886,6 +903,7 @@ YAML::
 ----
 ====
 
+[summary="Pattern ending with * matches URIs starting with it: file:* for all file endpoints, file:order/inbox/* for a folder; Java, XML, YAML",summary-hash=de60527f]
 === Intercepting when matching endpoints by wildcard
 
 Match by wildcard allows you to match a range of endpoints or all of a
@@ -962,6 +980,7 @@ YAML::
 ----
 ====
 
+[summary="Regex pattern such as jms:queue:(gold|silver) in interceptFrom; Java, XML and YAML",summary-hash=fe299462]
 === Intercepting when matching endpoints by regular expression
 
 Match by regular expression is just like match by wildcard but using

@@ -13,12 +13,14 @@ This is useful when consuming large data sources where you want to avoid reproce
 data that has already been consumed. The resume strategy points the consumer to the exact
 offset to resume operations.
 
+[summary="The table of EIP options",summary-hash=a2c40cd3]
 == EIP options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="resumable with a KafkaResumeStrategyConfigurationBuilder in Java; resumeStrategy bean reference in XML and YAML (SingleNodeKafkaResumeStrategy)",summary-hash=d940044d]
 == Example
 
 [tabs]
@@ -68,6 +70,7 @@ NOTE: The configuration builder is only available in the Java DSL.
 In XML and YAML, the `resumeStrategy` option refers to a resume strategy bean by its name.
 In this example, `kafkaResumeStrategy` is a `SingleNodeKafkaResumeStrategy` bean set up with the same configuration.
 
+[summary="intermittent=true to avoid updating the offset for every exchange, with a custom resumeStrategy; Java, XML and YAML",summary-hash=e58f84cc]
 === Intermittent Mode
 
 Enable intermittent mode to avoid updating the offset for every exchange:
@@ -113,6 +116,7 @@ YAML::
 ----
 ====
 
+[summary="Links to Resume Strategies and the Pausable EIP",summary-hash=13365df1]
 == See Also
 
 * xref:resume-strategies.adoc[Resume Strategies]

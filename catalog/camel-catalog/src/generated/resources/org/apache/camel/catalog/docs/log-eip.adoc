@@ -15,18 +15,21 @@ Camel provides many ways to log the fact that you are processing a message. Here
 * You can also use a xref:manual::processor.adoc[Processor] or xref:manual::bean-binding.adoc[Bean] and log from Java code.
 * You can use this log EIP.
 
+[summary="The table of options of the Log EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Log EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Log EIP logs human messages with Simple; the log component logs message content; logging a formatted exchange with logExchange",summary-hash=f4c67045]
 == Difference between Log EIP and Log component
 
 This log EIP is much lighter and meant for logging human logs such as `Starting to do ...` etc.
@@ -77,6 +80,7 @@ YAML::
 ----
 ====
 
+[summary="log with a Simple message such as Processing and the exchange id, in Java, XML and YAML",summary-hash=03a5b025]
 == Example
 
 You can use the log EIP which allows you to use xref:languages:simple-language.adoc[Simple] language to construct a dynamic message which gets logged.
@@ -125,6 +129,7 @@ YAML::
 This will be evaluated using the xref:languages:simple-language.adoc[Simple]
 to construct the `String` containing the message to be logged.
 
+[summary="Stream caching to log a streamed body; loggingLevel, logName, an slf4j Logger instance, and logging the file name with file:name",summary-hash=574dca6f]
 === Logging message body with streaming
 
 If the message body is stream based, then logging the message body may cause the message body to be empty afterward. For streamed messages, you can use xref:manual::stream-caching.adoc[Stream caching] to allow logging the message body and be able to read the message body afterward again.
@@ -262,6 +267,7 @@ YAML::
 ----
 ====
 
+[summary="Referencing an existing slf4j Logger with the logger option; Java instance, XML and YAML bean from LoggerFactory.getLogger",summary-hash=840589aa]
 == Using custom logger
 
 It is possible to reference an existing logger instance. For example:
@@ -319,6 +325,7 @@ YAML::
 ----
 ====
 
+[summary="INFO level with the route id as logger name, not under org.apache.camel; set logName; sourceLocationEnabled uses file:line names",summary-hash=2ab3e18e]
 === Configuring logging name
 
 The log message will be logged at `INFO` level using the route id as the logger name (or source name:line if source location is enabled, see TIP below).
@@ -375,6 +382,7 @@ TIP: If you enable `sourceLocationEnabled=true` on `CamelContext` then Camel wil
 instead of the route id. This is for example what `camel-jbang` do, to make it easy to see where in the source code the log is located.
 
 
+[summary="Without a configured logger, a single org.slf4j.Logger instance in the Registry is used, else a new logger is created",summary-hash=4e5af1b5]
 ==== Using custom logger from the Registry
 
 If the Log EIP has not been configured with a specific logger to use,
@@ -385,6 +393,7 @@ If such an instance exists, then this logger is used
 if not the behavior defaults to creating a new instance of logger.
 
 
+[summary="Global log name instead of the route id: Exchange.LOG_EIP_NAME, globalOption CamelLogEipName, camel.main.globalOptions",summary-hash=f32ee553]
 === Configuring logging name globally
 
 You can configure a global log name that is used instead of the route id,
@@ -424,6 +433,7 @@ camel.main.globalOptions[CamelLogEipName] = com.foo.myapp
 ----
 ====
 
+[summary="logMask=true on CamelContext, camel.main.logMask or per route with logMask(); also affects the Log component",summary-hash=ccefcbb5]
 == Masking sensitive information like password
 
 You can enable security masking for logging by setting `logMask` flag to `true`.
@@ -504,6 +514,7 @@ YAML::
 ====
 
 
+[summary="DefaultMaskingFormatter, a custom MaskingFormatter bound as CamelCustomLogMask, SensitiveUtils keywords, userinfo and PEM masking, addKeyword",summary-hash=e4399a18]
 === Using custom masking formatter
 
 `org.apache.camel.support.processor.DefaultMaskingFormatter` is used for the masking by default.

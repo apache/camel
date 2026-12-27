@@ -16,12 +16,14 @@ NOTE: The type is a FQN class name (fully qualified), so for example `java.lang.
 However, Camel has shorthand for common Java types, most noticeable `String` can be used instead of `java.lang.String`.
 You can also use `byte[]` for a byte array.
 
+[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="convertHeaderTo converting the foo header to String in Java, XML and YAML",summary-hash=33d784ee]
 == Example
 
 For example, to convert the foo header to `String`:
@@ -64,6 +66,7 @@ YAML::
 ----
 ====
 
+[summary="toName stores the converted value in another header, such as bar, instead of replacing the existing header",summary-hash=c5b2b823]
 === Convert to another header
 
 By default, the converted value is replaced in the existing header. However, you can tell Camel to store the result into another header,
@@ -109,6 +112,7 @@ YAML::
 ====
 
 
+[summary="Simple expression as the header name, e.g. ${header.region} selecting the emea, na or pacific header to convert",summary-hash=a5e3f1d1]
 === Dynamic header name
 
 The ConvertHeaderTo supports using xref:components:languages:simple-language.adoc[Simple] language for dynamic header name.

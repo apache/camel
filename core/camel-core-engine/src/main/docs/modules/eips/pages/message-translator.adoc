@@ -17,10 +17,12 @@ The Message Translator can be done in different ways in Camel:
 * Messages can also be transformed using xref:manual::data-format.adoc[Data Format]
   to marshal and unmarshal messages in different encodings.
 
+[summary="Examples of each translation approach: Transform EIP, bean, processor, templating components and data formats",summary-hash=ae4d215a]
 == Example
 
 Each of the approaches above is documented in the following examples:
 
+[summary="Prepending Hello to the body with a Simple expression in transform (setBody in the Java example), in Java, XML and YAML",summary-hash=e7cc1022]
 === Message Translator with Transform EIP
 
 You can use a xref:transform-eip.adoc[Transform] which uses an
@@ -72,6 +74,7 @@ YAML::
 ----
 ====
 
+[summary="Calling method doTransform on the bean myTransformerBean between two activemq queues, in Java, XML and YAML",summary-hash=5b193c80]
 === Message Translator with Bean
 
 You can transform a message using Camel's
@@ -121,6 +124,7 @@ YAML::
 
 ====
 
+[summary="Transforming with a custom Processor, process with an instance or ref myTransformerProcessor, in Java, XML and YAML",summary-hash=f234a294]
 === Message Translator with Processor
 
 You can also use a xref:manual::processor.adoc[Processor] to do
@@ -167,6 +171,7 @@ YAML::
 ----
 ====
 
+[summary="Transforming with a template such as Velocity or XQuery, e.g. velocity:com/acme/MyResponse.vm, in Java, XML and YAML",summary-hash=67eb38b5]
 === Message Translator using Templating Components
 
 You can also consume a message from one destination, transform it with something like
@@ -216,6 +221,7 @@ YAML::
 ----
 ====
 
+[summary="Points to the Marshal EIP for translating with data formats",summary-hash=60656e86]
 === Message Translator using Data Format
 
 See xref:marshal-eip.adoc[Marshal] EIP for more details and examples.

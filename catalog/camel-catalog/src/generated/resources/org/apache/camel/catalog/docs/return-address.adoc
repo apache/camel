@@ -16,6 +16,7 @@ Camel supports Return Address by messaging xref:ROOT:index.adoc[Components]
 that provides this functionality such as the xref:ROOT:jms-component.adoc[JMS]
 component via the `JMSReplyTo` header.
 
+[summary="InOut to a JMS queue sets JMSReplyTo to a temporary queue; replyTo=myReplyQueue for a named reply queue; Java, XML, YAML",summary-hash=492f03a8]
 == Example
 
 In the example below we send a message to the JMS cheese queue using `InOut` mode, this means
@@ -93,6 +94,7 @@ YAML::
 ----
 ====
 
+[summary="Points to the related Request Reply EIP",summary-hash=9fc4515e]
 == See Also
 
 See the related xref:requestReply-eip.adoc[Request Reply] EIP.

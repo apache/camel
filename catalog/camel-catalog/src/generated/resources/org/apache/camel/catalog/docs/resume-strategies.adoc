@@ -33,6 +33,7 @@ The resume strategies comes in three parts:
 * A set of core infrastructure that allows integrations to implement different types of strategies
 * Basic strategies implementations that can be extended to implement the specific resume strategies required by the integrations
 
+[summary="resumable() with configuration, e.g. a KafkaResumeStrategyConfigurationBuilder with topic, producer properties and resume cache; or resumeStrategy",summary-hash=16e461b9]
 == The DSL method
 
 The route needs to use the `resumable()` method followed by passing a strategy configuration using `configuration`.
@@ -57,6 +58,7 @@ from("some:component")
     .process(this::process);
 ----
 
+[summary="Bind the resume strategy and resume cache as beans and refer to them with resumable resumeStrategy, or #class:; Java, XML, YAML; Resumables, Offsets",summary-hash=edef2674]
 === Configuring via beans
 
 This instance can be bound in the Context registry as follows:
@@ -173,6 +175,7 @@ In some circumstances, such as when dealing with File I/O, it may be necessary t
 * `org.apache.camel.support.Resumables` - resumables handling support
 * `org.apache.camel.support.Offsets` - offset handling support
 
+[summary="intermittent=true so missing offsets do not cause an exception, when not updating the offset per exchange; Java, XML and YAML",summary-hash=ca70374a]
 === Intermittent Mode
 
 In some cases, it may be necessary to avoid updating the offset for every exchange.
@@ -219,6 +222,7 @@ YAML::
 ----
 ====
 
+[summary="SingleNodeKafkaResumeStrategy and MultiNodeKafkaResumeStrategy from camel-kafka, storing offsets in Kafka for single node or clustered integrations",summary-hash=bac5d9ed]
 == Builtin Resume Strategies
 
 Camel comes with a few builtin strategies that can be used to store, retrieve and update the offsets. The following strategies are available:
@@ -226,6 +230,7 @@ Camel comes with a few builtin strategies that can be used to store, retrieve an
 * `SingleNodeKafkaResumeStrategy`: a resume strategy from the `camel-kafka` component that uses Kafka as the store for the offsets and is suitable for single node integrations.
 * `MultiNodeKafkaResumeStrategy`: a resume strategy from the `camel-kafka` component that uses Kafka as the store for the offsets and is suitable for multi node integrations (i.e.: integrations running on clusters using the xref:components::master-component.adoc[camel-master] component.
 
+[summary="Build a KafkaResumeStrategyConfiguration with KafkaResumeStrategyConfigurationBuilder: bootstrap servers and topic",summary-hash=2bb9f9c7]
 === Configuring the Strategies
 
 Some of the builtin strategies may need additional configuration. This can be done using the configuration builders
@@ -241,16 +246,19 @@ available for each strategy. For instance, to configure either one of the Kafka 
             .build();
 ----
 
+[summary="Implement the ResumeStrategy interface; SingleNodeKafkaResumeStrategy as reference",summary-hash=6044cd76]
 === Implementing New Builtin Resume Strategies
 
 New builtin resume strategies can be created by implementing the `ResumeStrategy` interface. Check the code for `SingleNodeKafkaResumeStrategy` for implementation details.
 
+[summary="Sample local resume cache based on Caffeine: org.apache.camel.component.caffeine.resume.CaffeineCache",summary-hash=489d4d2e]
 == Local Cache Support
 
 A sample local cache implemented using https://github.com/ben-manes/caffeine[Caffeine].
 
 * `org.apache.camel.component.caffeine.resume.CaffeineCache`
 
+[summary="File consumer with convertBodyTo Reader versus InputStream: skip counts characters on a Reader but bytes on an InputStream; Java, XML, YAML",summary-hash=126ccf48]
 == Known Limitations
 
 When using the converters with the file component, beware of the differences in the behavior from `Reader` and `InputStream`:
@@ -350,6 +358,7 @@ YAML::
 *Reason*: the `skip` method in the Reader will skip characters, whereas the same method on the InputStream will skip bytes.
 
 
+[summary="pausable with a ConsumerListener and untilCheck predicate to pause a consumer (camel-kafka, KafkaConsumerListener); with a circuitBreaker",summary-hash=5a9c184e]
 == Pausable Consumers API
 
 The Pausable consumers API is a subset of the resume API that provides pause and resume features for supported components.

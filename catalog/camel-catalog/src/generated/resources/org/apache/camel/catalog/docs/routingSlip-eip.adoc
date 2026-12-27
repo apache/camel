@@ -16,6 +16,7 @@ image::eip/RoutingTableSimple.gif[image]
 
 Attach a Routing Slip to each message, specifying the sequence of processing steps. Wrap each component with a special message router that reads the Routing Slip and routes the message to the next component in the list.
 
+[summary="The table of options of the Routing Slip EIP; cacheSize for how many unique endpoints to cache",summary-hash=ea1d30aa]
 == Options
 
 // eip options: START
@@ -24,12 +25,14 @@ include::partial$eip-options.adoc[]
 
 TIP: See the `cacheSize` option for more details on _how much cache_ to use depending on how many or few unique endpoints are used.
 
+[summary="The table of exchange properties of the Routing Slip EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="routingSlip with the whereTo header as a comma-separated list of uris, run as a pipeline; Exchange.SLIP_ENDPOINT; computed once, else Dynamic Router",summary-hash=a46d46d6]
 == Using Routing Slip
 
 The Routing Slip EIP allows to route a message through a series of xref:manual::endpoint.adoc[endpoints] (the slip).
@@ -87,6 +90,7 @@ current endpoint as it advanced though the slip. This allows you to _know_ how f
 The Routing Slip will compute the slip *beforehand*, which means the slip is only computed once.
 If you need to compute the slip _on-the-fly_, then use the xref:dynamicRouter-eip.adoc[Dynamic Router] EIP instead.
 
+[summary="The expression may return a String, Collection, Iterator, Iterable or array; uriDelimiter splits a String, comma by default",summary-hash=1e373472]
 === How is the slip computed
 
 The Routing Slip uses an xref:manual::expression.adoc[Expression] to compute the value for the slip.
@@ -100,6 +104,7 @@ The result of the expression can be one of:
 If the value is a `String` then the `uriDelimiter` is used to split the string into multiple uris.
 The default delimiter is comma, but can be re-configured.
 
+[summary="A failing step stops the slip; redelivery of the route error handler retries only that step; in doTry the exception goes to doCatch",summary-hash=0d95aede]
 === When a step fails
 
 When a step fails with an exception, the Routing Slip stops.
@@ -115,6 +120,7 @@ so a failing step is not redelivered and the exception goes to the `doCatch`.
 
 A step that is a route of its own, such as `direct:foo`, can also have its own error handling.
 
+[summary="ignoreInvalidEndpoints skips invalid uris such as xxx:bar, logged at DEBUG; Java, XML, YAML",summary-hash=169d8cc6]
 === Ignore Invalid Endpoints
 
 The Routing Slip supports `ignoreInvalidEndpoints` (like xref:recipientList-eip.adoc[Recipient List] EIP).

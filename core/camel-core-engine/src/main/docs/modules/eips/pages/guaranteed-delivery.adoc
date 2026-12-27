@@ -18,6 +18,7 @@ xref:ROOT:jdbc-component.adoc[JDBC], or xref:ROOT:mybatis-component.adoc[MyBatis
 
 image::eip/GuaranteedMessagingSolution.gif[image]
 
+[summary="Sending to a JMS queue: a message is not delivered until the recipient has persisted it locally; Java, XML, YAML",summary-hash=799ed145]
 == Example
 
 The following example demonstrates illustrates the use

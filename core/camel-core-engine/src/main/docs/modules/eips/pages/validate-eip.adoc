@@ -15,18 +15,21 @@ This is useful for ensuring that messages are valid before attempting to process
 
 When a message is *not* valid then a `PredicateValidationException` is thrown.
 
+[summary="The generated table of options of the Validate EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The generated table of exchange properties of the Validate EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="validate the body with a regex and a header with isGreaterThan or simple; Java, XML, YAML; PredicateValidationException when invalid",summary-hash=1860efa4]
 == Using Validate EIP
 
 The route below will read the file contents and validate the message body against a regular expression.

@@ -139,17 +139,20 @@ YAML::
 
 When calling a Kamelet, you may refer to the name (template id) of the Kamelet in the EIP as shown below:
 
+[summary="The table of options of the Kamelet EIP",summary-hash=a2c40cd3]
 == Options
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Kamelet EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="kamelet with name foo and nested steps in Java, XML and YAML; at startup Camel looks up the route template by id and creates a route from it",summary-hash=fcd3e647]
 == Using Kamelet EIP
 
 [tabs]
@@ -198,6 +201,7 @@ Camel will then, when starting:
 * Lookup the xref:manual::route-template.adoc[Route Template] with the given id (in the example above its foo) from the `CamelContext`
 * Create a new route based on the xref:manual::route-template.adoc[Route Template]
 
+[summary="The Kamelet EIP is in the camel-kamelet JAR; the Maven dependency to add",summary-hash=33ec480b]
 == Dependency
 
 The implementation of the Kamelet EIP is located in the `camel-kamelet` JAR, so you should add the following dependency:
@@ -212,6 +216,7 @@ The implementation of the Kamelet EIP is located in the `camel-kamelet` JAR, so 
 </dependency>
 ----
 
+[summary="Link to the camel-example-kamelet example in camel-examples",summary-hash=cecbbd40]
 == See Also
 
 See the example https://github.com/apache/camel-examples/tree/main/kamelet[camel-example-kamelet].

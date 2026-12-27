@@ -22,12 +22,14 @@ The Camel implementation of this EIP pattern stores the message content temporar
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Claim Check EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="The operation option: Get, GetAndRemove and Set use a key; Push and Pop use a stack and no key",summary-hash=8e603730]
 == Claim Check Operation
 
 When using this EIP, you must specify the operation to use which can be of the following:
@@ -44,6 +46,7 @@ These operations will then store and retrieve the data using this key. You can u
 The `Push` and `Pop` operations do *not* use a key but stores the data in a stack structure.
 
 
+[summary="Get, GetAndRemove and Pop merge data back with an AggregationStrategy; filter syntax body, attachments, headers, header:pattern",summary-hash=7d67aba6]
 == Merging data using get or pop operation
 
 The `Get`, `GetAndRemove` and `Pop` operations will claim data back from the claim check repository.
@@ -64,6 +67,7 @@ The pattern rule supports wildcards and regular expressions:
 
 You can specify multiple rules separated by comma.
 
+[summary="filter values such as body,header:foo*, body, attachments, headers and header:foo; empty or wildcard merges everything",summary-hash=0a642858]
 === Basic filter examples
 
 For example, to include the message body and all headers starting with _foo_:
@@ -105,6 +109,7 @@ If the filter rule is specified as empty or as wildcard, then everything is merg
 
 Notice that when merging back data, any data in the Message that is not overwritten is preserved.
 
+[summary="filter prefixes + include, - exclude, -- remove: -body, -header:foo, --headers:bar*; no include and exclude header:pattern together",summary-hash=c1326053]
 === Filtering with include and exclude patterns
 
 The syntax also supports the following prefixes which can be used to specify include, exclude, or remove patterns:
@@ -136,6 +141,7 @@ You can also remove headers when merging data back. For example, to remove all h
 
 Note you cannot have both include (`+`) and exclude (`-`) `header:pattern` at the same time.
 
+[summary="Push and Pop, Set and Get with key foo, and Pop with filter header:(foo|bar), in Java, XML and YAML; GetAndRemove to get data once",summary-hash=23379e52]
 == Example
 
 The following example shows the `Push` and `Pop` operations in action:
@@ -354,6 +360,7 @@ YAML::
 ----
 ====
 
+[summary="Dynamic claim check keys with simple language, a key from the header myKey, with Set and Get in Java, XML and YAML",summary-hash=9f40d92f]
 == Dynamic keys
 
 The claim check keys are static, but you can use the `simple` language syntax to define dynamic keys.

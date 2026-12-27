@@ -14,6 +14,7 @@
 A `main` class that is opinionated to boostrap and run Camel standalone with Kamelets (or plain YAML routes)
 for development and demo purposes.
 
+[summary="KameletMain preset properties: kamelet location classpath:kamelets, rest platform-http and vertx-http, jmxUpdateRouteEnabled",summary-hash=31244677]
 == Initial configuration
 
 The `KameletMain` is pre-configured with the following properties:

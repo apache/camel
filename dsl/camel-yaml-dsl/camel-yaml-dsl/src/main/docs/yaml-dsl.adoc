@@ -13,6 +13,7 @@
 
 The YAML DSL provides the capability to define your Camel routes, route templates & REST DSL configuration in YAML.
 
+[summary="route with from and steps; output aware steps, expression aware steps with explicit, implicit or full expression; marshal data formats",summary-hash=c0f9107e]
 == Defining a route
 
 A route is collection of elements defined as follows:
@@ -106,6 +107,7 @@ marshal:
 In case you want to use the data-format's default settings, you need to place an empty block as data format parameters, like `json: {}`
 ====
 
+[summary="YamlDeserializerResolver SPI: META-INF/services file, custom step deserializer, discovery and ordering, fail-fast, no schema, trust",summary-hash=acc1b6e1]
 === Extending YAML route steps
 
 Optional Camel modules can contribute YAML route step deserializers without changing `camel-yaml-dsl`.
@@ -259,6 +261,7 @@ This SPI is not a sandbox for processing untrusted YAML documents.
 Resolver implementations should not fetch external resources, load classes named by route fields, or evaluate route
 fields as expressions while parsing YAML.
 
+[summary="camelYamlDsl-model.json on the classpath: nodes map with root, steps, expression, EIP, language and data format nodes for editors",summary-hash=e9eb30ff]
 === YAML DSL Model for Tooling
 
 The `camelYamlDsl-model.json` file is a generated data structure that describes the complete YAML DSL
@@ -289,6 +292,7 @@ pointing to a child node for nested structures.
 NOTE: Component endpoint parameters are not included in this file — those are available
 as individual JSON files in the `camel-catalog` module (e.g., `components/kafka.json`).
 
+[summary="Endpoints as a full Camel URI with query options, or as a uri with a parameters map",summary-hash=27fc4342]
 == Defining endpoints
 
 To define an endpoint with the YAML dsl you have two options:
@@ -320,6 +324,7 @@ To define an endpoint with the YAML dsl you have two options:
               authorizationToken: "XXX"
 ----
 
+[summary="Since Camel 4.24 a parameters value with an ampersand is wrapped in RAW; plus handling, bean references, placeholders need RAW",summary-hash=bc7d3830]
 === Values with an & in parameters
 
 *Available as of Camel 4.24*
@@ -347,6 +352,7 @@ NOTE: Camel sees the `&` only when it is written in the YAML as the value of an 
 placeholder, or is in a value of a map option (see below), write the value in RAW yourself, such as
 `+RAW({{filter}})+`.
 
+[summary="Since Camel 4.15 Map options inline in parameters, such as plc4x tags; quoted keys; uri must be only the component name",summary-hash=f40bd16c]
 === Map values for parameters
 
 *Available as of Camel 4.15*
@@ -375,6 +381,7 @@ Because the keys use underscore, then they are quoted.
 
 IMPORTANT: To use map values for parameters, then the `uri` must only refer to the name of the component, ie `plc4x` and not `plc4x:foo`
 
+[summary="camelCase option names; map option prefixes such as properties. of CXF or scheduler. pass the rest of the key as written",summary-hash=d0ff0177]
 === Option names and map keys
 
 Write an option under `parameters` in camelCase, as the documentation of the component lists it, such as
@@ -400,6 +407,7 @@ are passed on as they are written as well.
 
 Here CXF gets the properties `ws-security.username` and `security.callback-handler` as they are written.
 
+[summary="beans with name, type and properties bound to the registry, called from a bean step; map or dotted properties style; root only",summary-hash=efcc5448]
 == Defining beans
 
 In addition to the general support for creating beans provided by xref:others:main.adoc#_specifying_custom_beans[Camel Main], the YAML DSL provides a convenient syntax to define and configure them:
@@ -464,6 +472,7 @@ The properties of the bean can be defined using either a map or properties style
 The `beans` elements can only be used as the root element
 ====
 
+[summary="Index based constructors arguments since Camel 4.1; #bean:name or #name references to other beans; missing bean fails",summary-hash=c05939d5]
 === Creating bean using constructors
 
 When beans must be created with constructor arguments, then this is made easier in Camel 4.1 onwards.
@@ -500,6 +509,7 @@ is text when there is no bean of that name (such as a color `#ff0000`).
 
 TIP: You can use both constructors and properties.
 
+[summary="factoryMethod with arguments from constructors; the method must be public static in the same class",summary-hash=eb51800a]
 === Creating beans from factory method
 
 A bean can also be created from a factory method (public static) as shown below:
@@ -532,6 +542,7 @@ public class MyBean {
 
 NOTE: The factory method must be `public static` and from the same class as the created class itself.
 
+[summary="factoryBean as a class or an existing bean id, with factoryMethod and constructors arguments; instance method on a bean",summary-hash=03391e78]
 === Creating beans from factory bean
 
 A bean can also be created from a factory bean as shown below:
@@ -568,6 +579,7 @@ public class MyHelper {
 NOTE: The factory method must be `public static`, unless `factoryBean` refers to an existing bean by its id: then the
 factory method can also be a (public) method of that bean instance.
 
+[summary="builderClass and builderMethod: properties set on a public no-arg builder, the bean created by invoking builderMethod",summary-hash=0dfaedd1]
 === Creating beans from builder classes
 
 A bean can also be created from another builder class as shown below:
@@ -590,6 +602,7 @@ The builder class is then used to create the actual bean by using fluent builder
 So the properties will be set on the builder class, and the bean is created by invoking the `builderMethod`
 at the end. The invocation of this method is done via Java reflection.
 
+[summary="Types without a no-arg constructor built via builder() or newBuilder() and build(), e.g. LangChain4j OllamaChatModel; errors",summary-hash=619b4c62]
 ==== Classes with a builder() method
 
 Many libraries create their objects through a builder only: the class has no public constructor but a
@@ -637,6 +650,7 @@ its constructors (for `constructors`), its static factory methods (for `factoryM
 `camel validate` (and the `camel_validate_source` tool of the Camel CLI MCP server) report the same for the classes
 they can load, before the integration runs.
 
+[summary="scriptLanguage and script (groovy) to create a bean; property placeholders in the script, scriptPropertyPlaceholders=false",summary-hash=02983527]
 === Creating beans using script language
 
 For advanced use-cases then Camel allows to inline a script language, such as groovy, java, javascript, etc, to create the bean.
@@ -691,6 +705,7 @@ Instead, you can invoke the APIs on `CamelContext` such as:
       return bean
 ----
 
+[summary="initMethod and destroyMethod: public void no-arg methods on the bean that Camel calls; both optional",summary-hash=8be498b6]
 === Using init and destroy methods on beans
 
 Sometimes beans need to do some initialization and cleanup work before a bean is ready to be used.
@@ -730,6 +745,7 @@ You then have to declare those methods in YAML DSL as follows:
 The init and destroy methods are optional, so a bean does not have to have both,
 for example you may only have destroy methods.
 
+[summary="Language options inline in YAML: jsonpath with suppressExceptions in a choice, for JSON payloads that lack a field",summary-hash=d8ae3775]
 == Configuring options on languages
 
 Some xref:components:languages:index.adoc[Languages] have additional configurations
@@ -784,10 +800,12 @@ In the route above, the following message
 Would have failed the JSonPath expression `person.middlename` because the JSon payload
 does not have a `middlename` field. To remedy this we have suppressed the exception.
 
+[summary="The two JSON Schema variants for YAML DSL validation: classic and canonical, with IDE, normalize, warning and validation",summary-hash=b9c43971]
 == Schema Variants
 
 The YAML DSL provides two JSON Schema variants for validation:
 
+[summary="Default schema with string shorthands like log and implicit expressions; its oneOf, anyOf and not constructs trouble tooling",summary-hash=02ccd936]
 === Classic Schema (`camelYamlDsl.json`)
 
 The default schema supports several convenient shorthands to make YAML routes more concise:
@@ -803,6 +821,7 @@ While these shorthands make hand-written YAML more concise, they also increase t
 JSON Schema with `oneOf`, `anyOf`, and `not` constructs. This can cause problems for tooling such as
 IDE auto-completion, schema-based code generators, and AI assistants that struggle with these patterns.
 
+[summary="Canonical schema rules: no string shorthands, explicit expression wrapper, no oneOf or anyOf, routes under route; about 25% smaller",summary-hash=42f4d93e]
 === Canonical Schema (`camelYamlDsl-canonical.json`)
 
 The canonical schema removes all implicit patterns:
@@ -814,6 +833,7 @@ The canonical schema removes all implicit patterns:
 
 This results in a schema that is approximately 25% smaller and significantly easier for tooling to process.
 
+[summary="log as a plain string in classic form vs log with a message property in canonical form",summary-hash=623ca263]
 ==== Example: log shorthand
 
 [tabs]
@@ -834,6 +854,7 @@ log:
 ----
 ====
 
+[summary="setBody with an implicit simple expression in classic form vs the expression wrapper in canonical form",summary-hash=ea9a2642]
 ==== Example: setBody with expression
 
 [tabs]
@@ -857,6 +878,7 @@ setBody:
 ----
 ====
 
+[summary="setHeader Content-Type with an inline constant in classic form vs expression with constant in canonical form",summary-hash=e72b37e9]
 ==== Example: setHeader with constant
 
 [tabs]
@@ -882,6 +904,7 @@ setHeader:
 ----
 ====
 
+[summary="choice with a simple when and otherwise setting setProperty myProp, in classic and canonical form",summary-hash=4b5fd9f4]
 ==== Example: choice with when
 
 [tabs]
@@ -929,6 +952,7 @@ choice:
 ----
 ====
 
+[summary="A timer route with setBody and log in classic and canonical form; both accepted by the runtime, canonical a strict subset",summary-hash=47bee384]
 ==== Example: complete route
 
 [tabs]
@@ -971,6 +995,7 @@ the classic schema and work with the Camel runtime.
 The canonical schema is intended for use by tooling (IDEs, code generators, AI assistants) that benefits from
 a simpler, more predictable schema structure. The classic schema remains the default for human-authored YAML.
 
+[summary="Classic schema in the JSON Schema Store for camel.yaml files; canonical schema URL or the camelYamlDsl-canonical.json in the JAR",summary-hash=4077f806]
 === Using the schemas with IDEs
 
 The classic schema is registered in the https://www.schemastore.org/[JSON Schema Store] and is automatically
@@ -984,6 +1009,7 @@ https://raw.githubusercontent.com/apache/camel/main/dsl/camel-yaml-dsl/camel-yam
 
 Or reference the schema locally from the `camel-yaml-dsl` JAR at `/schema/camelYamlDsl-canonical.json`.
 
+[summary="camel validate normalize rewrites YAML routes into canonical form, printing to the console or writing with --output",summary-hash=5ba57f77]
 === Normalizing YAML routes
 
 To convert existing YAML routes from the classic (shorthand) form to the canonical (explicit) form,
@@ -1003,6 +1029,7 @@ or directory using the `--output` option:
 camel validate normalize --output normalized/ myroute.yaml
 ----
 
+[summary="WARN once per file on compact notation or a top-level from; Kamelet catalog exempt; camel.main.yamlDslCompactNotationWarn=false",summary-hash=e6ea94b5]
 === Compact notation warning
 
 Camel logs a WARN message when YAML routes use compact (shorthand) notation instead of
@@ -1030,6 +1057,7 @@ To disable this warning, set the following property in `application.properties`:
 camel.main.yamlDslCompactNotationWarn = false
 ----
 
+[summary="camel validate yaml --canonical reports each compact notation use with the canonical form; YamlValidator(true) in Java",summary-hash=ed67efb6]
 === Validating with the canonical schema
 
 To validate YAML routes against the canonical schema:
@@ -1058,6 +1086,7 @@ YamlValidator validator = new YamlValidator();
 YamlValidator canonicalValidator = new YamlValidator(true);
 ----
 
+[summary="Links to the main-yaml examples in Camel Examples and the YAML Kamelets in Camel Kamelets",summary-hash=7298dc99]
 == External examples
 
 You can find a set of examples using `main-yaml` in https://github.com/apache/camel-examples[Camel Examples]

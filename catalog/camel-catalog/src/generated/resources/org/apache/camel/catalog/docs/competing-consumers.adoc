@@ -17,6 +17,7 @@ For components that do not allow concurrent consumers, then Camel allows routing
 to a thread-pool which can then further process the message concurrently,
 which then simulates a _quasi like_ competing consumers.
 
+[summary="concurrentConsumers on the JMS endpoint, e.g. jms:MyQueue?concurrentConsumers=5, in Java, XML and YAML",summary-hash=5dc56d90]
 == Competing Consumers with JMS
 
 To enable Competing Consumers, you need to set the `concurrentConsumers` property on the JMS endpoint.
@@ -58,6 +59,7 @@ YAML::
 ----
 ====
 
+[summary="Simulate competing consumers with threads(10) / poolSize after a single file consumer; the async thread does the file move on completion",summary-hash=87ef63cd]
 == Competing Consumers with Thread Pool
 
 You can simulate competing consumers by using a thread pool which then continue processing the messages concurrently.
