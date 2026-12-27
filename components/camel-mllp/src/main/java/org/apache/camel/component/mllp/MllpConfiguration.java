@@ -41,7 +41,7 @@ public class MllpConfiguration implements Cloneable {
                             + " and ignoring them.")
     boolean bridgeErrorHandler = true;
 
-    @UriParam(label = "consumer,advanced", defaultValue = "InOut",
+    @UriParam(label = "advanced", defaultValue = "InOut",
               description = "The exchange pattern of the endpoint. The consumer always creates InOut exchanges: with"
                             + " autoAck disabled, InOnly sends no acknowledgement when the route sets none, while InOut"
                             + " reports a missing acknowledgement as an error. With InOnly, the producer sends the message"
@@ -111,12 +111,12 @@ public class MllpConfiguration implements Cloneable {
                             + " connection.")
     int readTimeout = 5000;
 
-    @UriParam(label = "advanced,producer", defaultValue = "true",
+    @UriParam(label = "advanced", defaultValue = "true",
               description = "Whether to enable the SO_KEEPALIVE socket option on the TCP connections of the producer and"
                             + " of the consumer.")
     Boolean keepAlive = true;
 
-    @UriParam(label = "advanced,producer", defaultValue = "true",
+    @UriParam(label = "advanced", defaultValue = "true",
               description = "Whether to enable the TCP_NODELAY socket option (which disables Nagle's algorithm) on the"
                             + " TCP connections of the producer and of the consumer.")
     Boolean tcpNoDelay = true;
