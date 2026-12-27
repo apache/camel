@@ -374,6 +374,11 @@ JBang (see the xref:main.adoc[camel-main] options) or on
   list gets HTTP 403. Scheme and host are compared ignoring case, and a default
   port may be left out. `+*+` is not supported. When not set, only loopback
   origins are allowed. See <<_origins_and_binding>>. | loopback origins | engine
+| `camel.server.mcp-allowed-hosts` | Comma-separated list of the `Host` header
+  values accepted by the MCP endpoint, such as `mcp.example.com` or
+  `+localhost:*+` (`+:*+` matches any port), against DNS rebinding. A request whose
+  `Host` header is missing or not in the list gets HTTP 421. When not set, the
+  `Host` header is not checked. See <<_origins_and_binding>>. | | engine
 | `camel.server.mcp-oauth-profile` | Name of the `camel-oauth` profile used to validate bearer tokens. Requires `camel-oauth` on the classpath. Supported by the Camel Main / JBang Vert.x HTTP engine. |  | engine
 | `camel.server.mcp-required-scopes` | Comma-separated OAuth scopes required to access the MCP HTTP endpoint. Requires `camel.server.mcp-oauth-profile`. |  | engine
 | `camel.server.mcp-advertised-scopes` | Comma-separated OAuth scopes advertised to clients in `scopes_supported` of the RFC 9728 metadata and in the `scope` of the `WWW-Authenticate` challenges, when the authorization server expects other scope values in the authorization request than it puts in the access token. Tokens are still checked against `camel.server.mcp-required-scopes`. Requires `camel.server.mcp-oauth-profile`. See <<_advertised_scopes>>. | the required scopes | engine

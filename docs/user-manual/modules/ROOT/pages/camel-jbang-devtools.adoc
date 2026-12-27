@@ -61,6 +61,26 @@ $ camel cmd send mqtt --body=file:payload.json --endpoint=mqtt
 TIP: Run `camel cmd send --help` for all options. For a complete MQTT example, run the built-in example
 `camel run --example=mqtt`, which starts a Mosquitto broker with Docker.
 
+=== Sending to a REST route
+
+A route of the Rest DSL consumes from a `rest:` endpoint, which is not something to send to. When `--endpoint` picks
+such a route, by its id or otherwise, the message is sent as an HTTP request to the HTTP server of the integration
+that serves the route (its host and port, with the context path of the rest configuration), with the HTTP method of
+the route. The request goes through the REST layer, as a request of an external client does: the binding, the client
+request validation, and so on. The body is sent as it is, and the `Content-Type` is the one the route consumes, unless
+a `Content-Type` header is given. A path parameter, such as `\{id}` in `/users/\{id}`, takes its value from the header
+of that name:
+
+[source,bash]
+----
+$ camel cmd send shop --endpoint=getUser --header=id=123 --reply
+$ camel cmd send shop --endpoint=addUser --body=file:user.json --reply
+----
+
+The send fails, naming the parameter, when a path parameter has no value, and it fails when the host and port of the
+HTTP server are not known: then send to the HTTP URL of the service instead, such as
+`--endpoint=http://localhost:8080/api/users/123`.
+
 [summary="--reply sends InOut and waits up to --timeout (20s) for the reply; --reply-file saves it as JSON; --json prints the outcome",summary-hash=a1ea89bf]
 === Waiting for a reply
 
@@ -423,6 +443,12 @@ Camel dependencies (`org.apache.camel`) that no route uses. Other dependencies a
 ----
 $ camel dependency update pom.xml --scan-routes
 ----
+
+With only the `pom.xml` given, the routes are the source files of the Maven project (`src/main/java` and
+`src/main/resources`). Give route files with the `pom.xml` to scan only those. The core dependencies of the runtime
+(such as `camel-main` or `camel-spring-boot-starter`), the dependencies of another scope than `compile` (such as
+`camel-test-junit6` in `test` scope) and the entries of `<dependencyManagement>` are never removed. A new dependency is
+added after the last Camel dependency of `compile` scope.
 
 This works for the `//DEPS` lines of a Java source file too. `--scan-routes` and `--clean` cannot be used together.
 

@@ -39,6 +39,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 </dependency>
 ------------------------------------------------------------
 
+[summary="The mtconnect:agentUrl URI (http or https, host, port, base path); device option by name or uuid; tables of options and headers",summary-hash=585c7eca]
 == URI format
 
 ----
@@ -55,8 +56,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Consumer streaming and polling, outages, message bodies, assets; producer requests; TLS and gzip compression",summary-hash=e3b0c442]
 == Usage
 
+[summary="Probe, current, then the streaming sample request; 1.x and 2.x namespaces; table of events: instance change, OUT_OF_RANGE, errors, reconnectDelay",summary-hash=aee4e24c]
 === Consumer
 
 The consumer runs the MTConnect HTTP binding against the agent, by default on one thread per endpoint
@@ -86,6 +89,7 @@ namespaces read the same way. External entities and DTDs are disabled. The strea
 | An HTTP error status without an MTConnect error document, or a body that is not an MTConnect document | an outage with reason `ERROR` naming the status or the parser message, then the same step again after `reconnectDelay`
 |===
 
+[summary="streaming=false scheduled poll for proxies cutting long responses; readTimeout, delay, greedy=true; no automatic fallback to polling",summary-hash=9ea7d064]
 ==== Polling instead of streaming
 
 With `streaming=false` the consumer is a scheduled poll consumer around the same protocol, for agents
@@ -100,6 +104,7 @@ that answers the streaming request with one document instead of a stream is repo
 with reason `ERROR` and the text `The agent answered the sample request without streaming; read it
 with streaming=false`.
 
+[summary="One Bad message per data item with reason UNREACHABLE or ERROR and CamelMTConnectError; recovery resumes from the cursor; quality filter",summary-hash=5de67d1e]
 ==== Outages
 
 The first failure after a healthy period sends one message per known data item with a null body,
@@ -125,6 +130,7 @@ from("mtconnect:http://agent:5000?device=Mill-1")
 Stopping the route does not wait for an agent that sends nothing: the request in flight is cancelled
 and the stream closed, so a stop during an outage returns at once.
 
+[summary="Body per observation: BigDecimal or List for samples, text for events, Map for data sets and tables, condition text; null when UNAVAILABLE",summary-hash=d0b9a6c6]
 ==== Message body
 
 [width="100%",cols="30%,70%",options="header"]
@@ -141,6 +147,7 @@ The metadata of the observation and of its data item from the probe are the `Cam
 listed above. The data set and table `count` and the time series `sampleCount` attributes have no
 header: they equal the size of the body.
 
+[summary="assets=true sends asset messages after current and on AssetChanged or AssetRemoved; CamelMTConnectAssetRemoved; body is the asset XML as a String",summary-hash=f68fbe61]
 ==== Assets
 
 With `assets=true` the consumer also sends asset messages; `AssetChanged` and `AssetRemoved` arrive
@@ -161,6 +168,7 @@ The body is the asset element as a standalone XML document (`String`) with the n
 declarations of the agent's document root, so vendor extensions survive. Routes read it with
 `xpath`, `xslt` or a data format; there is no typed asset model.
 
+[summary="Operations probe, current, sample, assets via operation or CamelMTConnectOperation; observation maps; paging with CamelMTConnectNextSequence; errors",summary-hash=3bbc59ff]
 === Producer
 
 A `to` endpoint sends one request per exchange and sets the answer as the body. The request is the
@@ -196,6 +204,7 @@ which the agent answers with `OUT_OF_RANGE`.
 
 The producer has no outage state and sends no `Bad` messages; the route's error handling applies.
 
+[summary="https with sslContextParameters or useGlobalSslContextParameters; untrusted certificate is an outage; gzip for single-document answers",summary-hash=ebc38e0e]
 === TLS and compression
 
 An `https` agent is read with the SSL context of the endpoint's `sslContextParameters` or, when the
@@ -207,6 +216,7 @@ handshake exception as the cause.
 Requests whose answer is one document send `Accept-Encoding: gzip` and decode a compressed answer.
 The streaming sample request asks for no encoding, because the stream is read part by part.
 
+[summary="Streaming with a Good-quality filter (Java, YAML); polling with assets=true and assetType; probe and sample range producer; https with a truststore",summary-hash=96bdf49f]
 == Examples
 
 Receive every observation of one device and keep the good values:
@@ -287,6 +297,7 @@ from("mtconnect:https://agent:5443?device=Mill-1&sslContextParameters=#agentTls"
     .to("log:observations");
 ----
 
+[summary="Producer holds answers in memory bounded by count; polling consumer never throws to pollStrategy; JSON and MQTT bindings not supported",summary-hash=b68c206b]
 == Notes
 
 * The producer holds the whole answer in memory; `count`, at most the agent's buffer size, bounds

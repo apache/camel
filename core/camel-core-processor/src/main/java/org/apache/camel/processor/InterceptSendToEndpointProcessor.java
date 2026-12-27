@@ -48,6 +48,10 @@ public class InterceptSendToEndpointProcessor extends DefaultAsyncProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(InterceptSendToEndpointProcessor.class);
 
+    // the interceptors whose own steps (before or after) are running on the exchange: a send from those steps does not
+    // go through them again, or interceptSendToEndpoint("*").to("mock:x") would intercept its own send to mock:x forever
+    private static final String ACTIVE_INTERCEPTORS = "CamelInterceptSendToEndpointActive";
+
     private final InterceptSendToEndpoint endpoint;
     private final Endpoint delegate;
     private final AsyncProducer producer;
@@ -79,9 +83,13 @@ public class InterceptSendToEndpointProcessor extends DefaultAsyncProducer {
             LOG.debug("Sending to endpoint: {} is intercepted and detoured to: {} for exchange: {}", getEndpoint(),
                     endpoint.getBefore(), exchange);
         }
+        List<Interceptor> all = chain(exchange);
+        List<Interceptor> chain = withoutActive(exchange, all);
+        if (chain.isEmpty() && !all.isEmpty()) {
+            // a send from the steps of the interceptors themselves: it keeps the endpoint they intercepted
+            return producer.process(exchange, callback);
+        }
         exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ENDPOINT, delegate.getEndpointUri());
-
-        List<Interceptor> chain = chain(exchange);
         if (chain.isEmpty()) {
             // no interceptor (anymore) so send to the endpoint
             return producer.process(exchange, callback);
@@ -106,6 +114,58 @@ public class InterceptSendToEndpointProcessor extends DefaultAsyncProducer {
         answer.addAll(routes);
         answer.add(this.interceptor);
         return answer;
+    }
+
+    /**
+     * The chain without the interceptors whose own steps are making this send.
+     */
+    @SuppressWarnings("unchecked")
+    private static List<Interceptor> withoutActive(Exchange exchange, List<Interceptor> chain) {
+        List<Interceptor> active = exchange.getProperty(ACTIVE_INTERCEPTORS, List.class);
+        if (active == null || active.isEmpty() || chain.isEmpty()) {
+            return chain;
+        }
+        List<Interceptor> answer = new ArrayList<>(chain.size());
+        for (Interceptor i : chain) {
+            if (!containsSame(active, i)) {
+                answer.add(i);
+            }
+        }
+        return answer;
+    }
+
+    private static boolean containsSame(List<Interceptor> list, Interceptor interceptor) {
+        for (Interceptor i : list) {
+            if (i == interceptor) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Marks the interceptor as running its own steps on the exchange, and returns the marks before, to restore when the
+     * steps are done. The list is never changed in place: a copy of the exchange made by the steps (a multicast, a wire
+     * tap) keeps the marks it was made with.
+     */
+    @SuppressWarnings("unchecked")
+    private static List<Interceptor> markActive(Exchange exchange, Interceptor interceptor) {
+        List<Interceptor> before = exchange.getProperty(ACTIVE_INTERCEPTORS, List.class);
+        List<Interceptor> answer = new ArrayList<>(before != null ? before.size() + 1 : 1);
+        if (before != null) {
+            answer.addAll(before);
+        }
+        answer.add(interceptor);
+        exchange.setProperty(ACTIVE_INTERCEPTORS, List.copyOf(answer));
+        return before;
+    }
+
+    private static void restoreActive(Exchange exchange, List<Interceptor> before) {
+        if (before == null) {
+            exchange.removeProperty(ACTIVE_INTERCEPTORS);
+        } else {
+            exchange.setProperty(ACTIVE_INTERCEPTORS, before);
+        }
     }
 
     private List<Interceptor> routeInterceptors(Exchange exchange) {
@@ -156,7 +216,9 @@ public class InterceptSendToEndpointProcessor extends DefaultAsyncProducer {
         AsyncProcessor before = AsyncProcessorConverterHelper.convert(current.before());
         // what the rest of the chain returned: read only when the before was done on this thread, before it returned
         boolean[] rest = { true };
+        List<Interceptor> marks = markActive(exchange, current);
         boolean sync = before.process(exchange, doneSync -> {
+            restoreActive(exchange, marks);
             rest[0] = afterBefore(exchange, chain, index, current, callback, doneSync);
         });
         // the value the callback is called with: false when the before or the rest of the chain went asynchronous
@@ -202,7 +264,11 @@ public class InterceptSendToEndpointProcessor extends DefaultAsyncProducer {
         if (current.after() != null && matched) {
             AsyncProcessor after = AsyncProcessorConverterHelper.convert(current.after());
             next = doneSync2 -> {
-                afterSync[0] = after.process(exchange, doneSync3 -> ac1.done(doneSync2 && doneSync3));
+                List<Interceptor> marks = markActive(exchange, current);
+                afterSync[0] = after.process(exchange, doneSync3 -> {
+                    restoreActive(exchange, marks);
+                    ac1.done(doneSync2 && doneSync3);
+                });
             };
         }
 

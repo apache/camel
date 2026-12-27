@@ -17,6 +17,7 @@
 package org.apache.camel.spring;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.ManagementStatisticsLevel;
 import org.apache.camel.spi.ManagementAgent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
@@ -24,6 +25,7 @@ import org.springframework.context.support.AbstractXmlApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -38,6 +40,17 @@ public class JMXAgentPropertiesTest extends DefaultJMXAgentTest {
     }
 
     @Test
+    public void testStatisticsLevel() {
+        ManagementAgent agent = context.getManagementStrategy().getManagementAgent();
+        assertEquals(ManagementStatisticsLevel.RoutesOnly, agent.getStatisticsLevel());
+
+        // endpoint runtime statistics is off by default, unless the statistics level is Extended
+        assertNull(agent.getEndpointRuntimeStatisticsEnabled());
+        assertNull(context.getRuntimeEndpointRegistry(), "Endpoint runtime statistics should be off by default");
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
     public void testEnableUseHostIPAddress() throws Exception {
         CamelContext ctx = createCamelContext();
         ManagementAgent agent = ctx.getManagementStrategy().getManagementAgent();

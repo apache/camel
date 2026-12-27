@@ -20,10 +20,13 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import com.networknt.schema.Error;
 import org.apache.maven.model.Resource;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
@@ -128,5 +131,37 @@ class ValidateMojoTest {
 
         assertEquals(1, yamlFiles.size());
         assertTrue(yamlFiles.iterator().next().getName().endsWith("my-route.camel.yaml"));
+    }
+
+    @Test
+    void errorCountsCountsTheErrorsNotTheFiles() throws Exception {
+        // one file with two errors (two routes without steps), one file without errors
+        Path bad = tempDir.resolve("bad.yaml");
+        Files.writeString(bad, """
+                - route:
+                    from:
+                      uri: timer:a
+                - route:
+                    from:
+                      uri: timer:b
+                """);
+        Path good = tempDir.resolve("good.yaml");
+        Files.writeString(good, """
+                - route:
+                    from:
+                      uri: timer:c
+                      steps:
+                        - log: hello
+                """);
+
+        YamlValidator validator = new YamlValidator();
+        validator.init();
+        Map<File, List<Error>> reports = new LinkedHashMap<>();
+        reports.put(bad.toFile(), validator.validate(bad.toFile()));
+        reports.put(good.toFile(), validator.validate(good.toFile()));
+
+        assertEquals(2, reports.get(bad.toFile()).size());
+        assertTrue(reports.get(good.toFile()).isEmpty());
+        assertEquals(2, ValidateMojo.errorCounts(reports));
     }
 }

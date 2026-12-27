@@ -32,8 +32,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Using the cql endpoint: connection URIs, message body and headers, streaming results, the JSON transformer, idempotent and aggregation repositories",summary-hash=e3b0c442]
 == Usage
 
+[summary="URI forms: single or multiple hosts, custom port, keyspace, cql:bean:sessionRef for an existing Session; own Cluster for SSL and pooling",summary-hash=1844ee55]
 === Endpoint Connection Syntax
 
 The endpoint can initiate the Cassandra connection or use an existing
@@ -53,8 +55,10 @@ To fine-tune the Cassandra connection (SSL options, pooling options,
 load balancing policy, retry policy, reconnection policy...), create
 your own Cluster instance and give it to the Camel endpoint.
 
+[summary="Message details: binding the body to CQL markers, the CamelCqlQuery header, results per resultSetConversionStrategy, streaming rows",summary-hash=e3b0c442]
 === Messages
 
+[summary="Body binds the CQL markers: a Map by name, Object[] or Collection by position, null for none; CamelCqlQuery header, SimpleStatement",summary-hash=30760de1]
 ==== Incoming Message
 
 The message body holds the values of the bind markers of the CQL statement:
@@ -78,6 +82,7 @@ Headers:
 either as a plain String or built using the `QueryBuilder`.
 A `SimpleStatement` carries its own values: the message body is not bound to it.
 
+[summary="Result per resultSetConversionStrategy: List<Row> for ALL or LIMIT_n, a single Row or null for ONE, anything from a custom strategy",summary-hash=1bb1f3e5]
 ==== Outgoing Message
 
 The Camel Cassandra endpoint produces one or many a Cassandra Row
@@ -89,6 +94,7 @@ objects depending on the `resultSetConversionStrategy`:
 * Anything else, if `resultSetConversionStrategy` is a custom
 implementation of the `ResultSetConversionStrategy`
 
+[summary="A custom ResultSetConversionStrategy that returns the ResultSet, split with streaming; driver page-size of 5000 rows; Java example",summary-hash=3d2d63e4]
 ==== Streaming a large result
 
 The default `ALL` strategy reads all the rows into a `List`. To process a large result one row at a time, return
@@ -108,6 +114,7 @@ from("timer:export?repeatCount=1")
         .to("direct:row");
 ----
 
+[summary="cassandraql:application-json turns a Row, List or ResultSet into JSON; mapping of UDTs, maps, blobs, dates; Content-Type; YAML example",summary-hash=a3682f65]
 === JSON data type transformer
 
 The `cassandraql:application-json` data type transformer converts Cassandra query results to JSON strings.
@@ -157,6 +164,7 @@ or remove the header when the body passes through.
             message: "JSON result: ${body}"
 ----
 
+[summary="Cassandra as store for idempotent and aggregation EIPs; queue anti-patterns, LeveledCompaction and a small GC grace advised",summary-hash=e26bdbf9]
 === Repositories
 
 Cassandra can be used to store message keys or messages for the
@@ -168,6 +176,7 @@ anti-patterns queues and queue like datasets]. It's advised to use
 LeveledCompaction and a small GC grace setting for these tables to allow
 tombstoned rows to be removed quickly.
 
+[summary="NamedCassandraIdempotentRepository and CassandraIdempotentRepository: CAMEL_IDEMPOTENT table, lightweight transactions, table, ttl, consistency levels",summary-hash=af43dc54]
 ==== Idempotent repository
 
 The `NamedCassandraIdempotentRepository` stores messages keys in a
@@ -210,6 +219,7 @@ Alternatively, the `CassandraIdempotentRepository` does not have a
 `LOCAL_QUORUM`…
 |=======================================================================
 
+[summary="NamedCassandraAggregationRepository and CassandraAggregationRepository: CAMEL_AGGREGATION table, options, ttl, consistency, deserializationFilter",summary-hash=5250dd3d]
 ==== Aggregation repository
 
 The `NamedCassandraAggregationRepository` stores exchanges by
@@ -259,6 +269,7 @@ While deserializing, it's important to notice that the `unmarshallExchange` meth
 and org.apache.camel packages and subpackages. The remaining classes will be blacklisted. So you'll need to change the filter in case of need.
 This could be accomplished by changing the deserializationFilter field in the repository.
 
+[summary="Insert with a list body for ? markers or a Map body for named markers, select with resultSetConversionStrategy=ONE; Java and YAML",summary-hash=080b0300]
 == Examples
 
 To insert something on a table, you can use the following code:

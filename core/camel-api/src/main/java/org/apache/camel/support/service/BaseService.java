@@ -263,7 +263,7 @@ public abstract class BaseService {
                 return;
             }
             stop();
-            status = SHUTDOWN;
+            status = SHUTTING_DOWN;
             logger().trace("Shutting down service: {}", this);
             try (AutoCloseable ignored = doLifecycleChange()) {
                 doShutdown();

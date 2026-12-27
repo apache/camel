@@ -17,8 +17,6 @@
 
 package org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model;
 
-import java.util.Map;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
@@ -28,15 +26,9 @@ import com.fasterxml.jackson.annotation.Nulls;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({
-        "camel", "container", "cronjob", "environment", "ingress", "knative", "knative-service", "mount", "openapi", "pod",
-        "route",
-        "service", "service-binding", "jolokia", "prometheus" })
+        "camel", "container", "cronjob", "environment", "ingress", "knative", "knative-service", "mount", "openapi", "route",
+        "service", "jolokia", "prometheus" })
 public class Traits {
-
-    @JsonProperty("addons")
-    @JsonPropertyDescription("The extension point with addon traits")
-    @JsonSetter(nulls = Nulls.SKIP)
-    private Map<String, Addons> addons;
 
     @JsonProperty("camel")
     @JsonPropertyDescription("The configuration of Camel trait")
@@ -93,11 +85,6 @@ public class Traits {
     @JsonSetter(nulls = Nulls.SKIP)
     private Service service;
 
-    @JsonProperty("service-binding")
-    @JsonPropertyDescription("The configuration of Service Binding trait")
-    @JsonSetter(nulls = Nulls.SKIP)
-    private ServiceBinding serviceBinding;
-
     @JsonProperty("jolokia")
     @JsonPropertyDescription("The configuration of Jolokia trait")
     @JsonSetter(nulls = Nulls.SKIP)
@@ -107,14 +94,6 @@ public class Traits {
     @JsonPropertyDescription("The configuration of Prometheus trait")
     @JsonSetter(nulls = Nulls.SKIP)
     private Prometheus prometheus;
-
-    public Map<String, Addons> getAddons() {
-        return this.addons;
-    }
-
-    public void setAddons(Map<String, Addons> addons) {
-        this.addons = addons;
-    }
 
     public Camel getCamel() {
         return camel;
@@ -218,13 +197,5 @@ public class Traits {
 
     public void setService(Service service) {
         this.service = service;
-    }
-
-    public ServiceBinding getServiceBinding() {
-        return serviceBinding;
-    }
-
-    public void setServiceBinding(ServiceBinding serviceBinding) {
-        this.serviceBinding = serviceBinding;
     }
 }

@@ -23,14 +23,10 @@ public final class RouteBuilder {
     private Boolean enabled;
     private String host;
     private String tlsCACertificate;
-    private String tlsCACertificateSecret;
     private String tlsCertificate;
-    private String tlsCertificateSecret;
     private String tlsDestinationCACertificate;
-    private String tlsDestinationCACertificateSecret;
     private Route.TlsInsecureEdgeTerminationPolicy tlsInsecureEdgeTerminationPolicy;
     private String tlsKey;
-    private String tlsKeySecret;
     private Route.TlsTermination tlsTermination;
 
     private RouteBuilder() {
@@ -60,28 +56,13 @@ public final class RouteBuilder {
         return this;
     }
 
-    public RouteBuilder withTlsCACertificateSecret(String tlsCACertificateSecret) {
-        this.tlsCACertificateSecret = tlsCACertificateSecret;
-        return this;
-    }
-
     public RouteBuilder withTlsCertificate(String tlsCertificate) {
         this.tlsCertificate = tlsCertificate;
         return this;
     }
 
-    public RouteBuilder withTlsCertificateSecret(String tlsCertificateSecret) {
-        this.tlsCertificateSecret = tlsCertificateSecret;
-        return this;
-    }
-
     public RouteBuilder withTlsDestinationCACertificate(String tlsDestinationCACertificate) {
         this.tlsDestinationCACertificate = tlsDestinationCACertificate;
-        return this;
-    }
-
-    public RouteBuilder withTlsDestinationCACertificateSecret(String tlsDestinationCACertificateSecret) {
-        this.tlsDestinationCACertificateSecret = tlsDestinationCACertificateSecret;
         return this;
     }
 
@@ -96,11 +77,6 @@ public final class RouteBuilder {
         return this;
     }
 
-    public RouteBuilder withTlsKeySecret(String tlsKeySecret) {
-        this.tlsKeySecret = tlsKeySecret;
-        return this;
-    }
-
     public RouteBuilder withTlsTermination(Route.TlsTermination tlsTermination) {
         this.tlsTermination = tlsTermination;
         return this;
@@ -112,14 +88,10 @@ public final class RouteBuilder {
         route.setEnabled(enabled);
         route.setHost(host);
         route.setTlsCACertificate(tlsCACertificate);
-        route.setTlsCACertificateSecret(tlsCACertificateSecret);
         route.setTlsCertificate(tlsCertificate);
-        route.setTlsCertificateSecret(tlsCertificateSecret);
         route.setTlsDestinationCACertificate(tlsDestinationCACertificate);
-        route.setTlsDestinationCACertificateSecret(tlsDestinationCACertificateSecret);
         route.setTlsInsecureEdgeTerminationPolicy(tlsInsecureEdgeTerminationPolicy);
         route.setTlsKey(tlsKey);
-        route.setTlsKeySecret(tlsKeySecret);
         route.setTlsTermination(tlsTermination);
         return route;
     }

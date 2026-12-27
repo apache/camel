@@ -38,6 +38,7 @@ for this component:
 </dependency>
 ----
 
+[summary="mina:tcp, mina:udp and mina:vm URIs; codec option, textline or object serialization defaults, 30 second producer timeout, transferExchange",summary-hash=b91d41d5]
 == URI format
 
 ----
@@ -73,8 +74,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Custom codecs, the consumer reply, IoSession headers, Mina filters, and SSL/TLS",summary-hash=e3b0c442]
 == Usage
 
+[summary="Register your own codec in the registry and reference its bean ID with the codec option; HL7 as an example",summary-hash=0213dd03]
 === Using a custom codec
 
 See the Mina how to write your own codec. To use your custom codec with
@@ -83,6 +86,7 @@ Registry; for example, by creating a bean in the
 Spring XML file. Then use the `codec` option to specify the bean ID of
 your codec. See xref:dataformats:hl7-dataformat.adoc[HL7] that has a custom codec.
 
+[summary="sync=true reply, textline String conversion, objectCodecPattern for byte[] replies, StreamCorruptedException, noReplyLogLevel, disconnectOnNoReply",summary-hash=37abcc6b]
 === The reply of the consumer
 
 With `sync=true` (the default) the consumer writes the body the route ends with back to the client. With
@@ -96,6 +100,7 @@ and a `String`. This applies to the reply as well: a producer that should receiv
 When the route ends with no body, the consumer writes nothing, logs it at `noReplyLogLevel` and closes the session, so
 the client does not wait for a reply. Set `disconnectOnNoReply=false` to keep the session open.
 
+[summary="Headers CamelMinaIoSession, CamelMinaLocalAddress and CamelMinaRemoteAddress",summary-hash=8a874278]
 === Get the IoSession for message
 
 You can get the IoSession from the message header with this key
@@ -103,6 +108,7 @@ You can get the IoSession from the message header with this key
 with the key `CamelMinaLocalAddress` and remote host address
 with the key `CamelMinaRemoteAddress`.
 
+[summary="filters option with IoFilter such as SslFilter; position in the chain relative to codec and logger on consumer, producer, clientMode",summary-hash=9e426db3]
 === Configuring Mina filters
 
 Filters permit you to use some Mina Filters, such as `SslFilter`. You
@@ -113,6 +119,7 @@ to the end of the filter chain; that is, after `codec` and `logger`. On the
 producer, and on a consumer with `clientMode=true`, they are added after
 `logger` and before `codec`, so they see the encoded data.
 
+[summary="sslContextParameters, useGlobalSslContextParameters, hostname check and hostnameVerification=false; failed handshakes show as producer timeouts",summary-hash=d4c2befd]
 === Using SSL/TLS
 
 Set `sslContextParameters` on the endpoint, or `useGlobalSslContextParameters` on the component, to use SSL/TLS with
@@ -129,8 +136,10 @@ shows up as a timeout of the producer (after `writeTimeout`, or `timeout` while 
 SSL error. The handshake error is logged at `ERROR` level by `org.apache.mina.filter.ssl.SslHandler`: when a producer
 times out after you enable SSL, check that log and the subject alternative names of the certificate.
 
+[summary="TCP textline examples: one-way sync=false, request-reply sync=true, and a server calling a bean",summary-hash=e3b0c442]
 == Examples
 
+[summary="Java-only: a one-way textline TCP consumer to a mock endpoint, tested with a ProducerTemplate and MockEndpoint",summary-hash=7227ecc4]
 === Example with sync=false
 
 In this sample, Camel exposes a service that listens for TCP connections
@@ -156,6 +165,7 @@ template.sendBody("mina:tcp://localhost:" + port1 + "?textline=true&sync=false",
 MockEndpoint.assertIsSatisfied(context);
 ----
 
+[summary="textline TCP consumer with sync=true that replies Bye plus the body, in Java, XML, YAML; tested with requestBody",summary-hash=6d032118]
 === Example with sync=true
 
 In the next sample, we have a more common use case where we expose a TCP
@@ -213,6 +223,7 @@ String response = (String)template.requestBody("mina:tcp://localhost:" + port2 +
 assertEquals("Bye World", response);
 ----
 
+[summary="TCP server on port 5555 with textline that calls the myTCPOrderHandler bean for the reply; Java, XML, YAML and the handler method",summary-hash=fdc4d497]
 === Example with Spring DSL
 
 Spring DSL can also be used for xref:mina-component.adoc[MINA].
@@ -267,6 +278,7 @@ could be implemented as follows:
    }
 ----
 
+[summary="Header CamelMinaCloseSessionWhenComplete=true closes the session after the reply is written; Java, XML, YAML",summary-hash=e0048b0c]
 == Closing Session When Complete
 
 When acting as a server, you sometimes want to close the session when,

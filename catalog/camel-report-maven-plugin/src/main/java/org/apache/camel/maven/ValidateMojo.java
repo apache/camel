@@ -33,6 +33,7 @@ import org.apache.camel.catalog.ConfigurationPropertiesValidationResult;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.catalog.EndpointValidationResult;
 import org.apache.camel.catalog.LanguageValidationResult;
+import org.apache.camel.catalog.VersionManager;
 import org.apache.camel.catalog.common.FileUtil;
 import org.apache.camel.catalog.maven.MavenVersionManager;
 import org.apache.camel.parser.XmlRouteParser;
@@ -193,7 +194,7 @@ public class ValidateMojo extends AbstractMojo {
     /**
      * Whether to validate direct/seda/disruptor endpoints sending to non-existing consumers.
      */
-    @Parameter(property = "camel.internalContextPairCheck", alias = "camel.directOrSedaPairCheck", defaultValue = "true")
+    @Parameter(property = "camel.internalContextPairCheck", defaultValue = "true")
     private boolean internalContextPairCheck;
 
     /**
@@ -243,9 +244,11 @@ public class ValidateMojo extends AbstractMojo {
         CamelCatalog catalog = new DefaultCamelCatalog();
         // add activemq as a known component
         catalog.addComponent("activemq", "org.apache.activemq.camel.component.ActiveMQComponent");
+        // the version of the catalog bundled with this plugin: read it before the MavenVersionManager is set, as that
+        // one only knows a version once it has downloaded one
+        String bundledVersion = catalog.getCatalogVersion();
         // enable loading other catalog versions dynamically
-        catalog.setVersionManager(
-                new MavenVersionManager(repositorySystem, repositorySystemSession, session.getSettings()));
+        catalog.setVersionManager(createVersionManager());
         // use custom class loading
         catalog.getJSonSchemaResolver().setClassLoader(ValidateMojo.class.getClassLoader());
         // enable caching
@@ -256,23 +259,29 @@ public class ValidateMojo extends AbstractMojo {
             getLog().info("Detected Camel version used in project: " + detectedVersion);
         }
 
-        downloadCamelCatalogVersion(catalog);
+        downloadCamelCatalogVersion(catalog, bundledVersion);
 
         if (catalog.getLoadedVersion() != null) {
             getLog().info("Validating using downloaded Camel version: " + catalog.getLoadedVersion());
         } else {
-            getLog().info("Validating using Camel version: " + catalog.getCatalogVersion());
+            getLog().info("Validating using Camel version: " + bundledVersion);
         }
 
         doExecuteRoutes(catalog);
         doExecuteConfigurationFiles(catalog);
     }
 
-    private void downloadCamelCatalogVersion(CamelCatalog catalog) {
+    /**
+     * Creates the {@link VersionManager} that downloads the Camel catalog of the version the project uses.
+     */
+    protected VersionManager createVersionManager() {
+        return new MavenVersionManager(repositorySystem, repositorySystemSession, session.getSettings());
+    }
+
+    private void downloadCamelCatalogVersion(CamelCatalog catalog, String bundledVersion) {
         if (downloadVersion) {
-            String catalogVersion = catalog.getCatalogVersion();
             String version = findCamelVersion(project);
-            if (version != null && !version.equals(catalogVersion)) {
+            if (version != null && !version.equals(bundledVersion)) {
                 // the project uses a different Camel version so attempt to load it
                 getLog().info("Downloading Camel version: " + version);
                 boolean loaded = catalog.loadVersion(version);

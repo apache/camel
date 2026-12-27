@@ -81,15 +81,6 @@
       
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <version>${maven-compiler-plugin-version}</version>
-        <configuration>
-          <release>21</release>
-        </configuration>
-      </plugin>
-      
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-resources-plugin</artifactId>
         <version>${maven-resources-plugin-version}</version>
         <configuration>
@@ -107,6 +98,26 @@
             <id>generate</id>
             <goals>
               <goal>generate</goal>
+            </goals>
+            <phase>process-classes</phase>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${maven-compiler-plugin-version}</version>
+        <configuration>
+          <release>21</release>
+        </configuration>
+        <executions>
+          <!-- compile the sources that camel-component-maven-plugin generates in process-classes,
+               this plugin must be declared after camel-component-maven-plugin to run after it -->
+          <execution>
+            <id>recompile</id>
+            <goals>
+              <goal>compile</goal>
             </goals>
             <phase>process-classes</phase>
           </execution>

@@ -1696,7 +1696,9 @@ Options:
                             applicable when NOT using an existing running Camel)
       --endpoint, --uri=<endpoint>
                             Endpoint where to send the message (can be uri,
-                            pattern, or refer to a route id)
+                            pattern, or refer to a route id). A route of the
+                            Rest DSL is called with an HTTP request to the HTTP
+                            server of the integration
       --poll                Poll instead of sending a message. This can be used
                             to receive latest message from a Kafka topic or JMS
                             queue.
@@ -3495,7 +3497,9 @@ Options:
       --scan-routes         Sync dependencies from route definitions. Only
                             manages org.apache.camel dependencies, preserving
                             non-Camel dependencies. Removes unused Camel
-                            dependencies.
+                            dependencies. When only the pom.xml is given, the
+                            source files of the Maven project (src/main/java and
+                            src/main/resources) are scanned.
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
@@ -7510,12 +7514,12 @@ Usage: camel update run [-h] [--camel-artifact=<camel-artifact>]
 
 Options:
       --camel-artifact, --camelArtifact=<camel-artifact>
-                            The Maven artifact coordinates for the Camel upgrade
-                            recipes.
+                            The artifactId of the Camel upgrade recipes (the
+                            groupId is org.apache.camel.upgrade).
                             Default: camel-upgrade-recipes
       --camel-spring-boot-artifact, --camelSpringBootArtifact=<camel-spring-boot-artifact>
-                            The Maven artifact coordinates for the Camel Spring
-                            Boot upgrade recipes.
+                            The artifactId of the Camel Spring Boot upgrade
+                            recipes (the groupId is org.apache.camel.upgrade).
                             Default: camel-spring-boot-upgrade-recipes
       --debug               Enables debug logging if set to true.
                             Default: false

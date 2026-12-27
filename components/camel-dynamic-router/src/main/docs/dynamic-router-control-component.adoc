@@ -18,6 +18,7 @@ participants can specify their own routing rules and alter the dynamic rule base
 real-time. Participants can choose between using URI query parameters, and sending a control message as the exchange
 message body.
 
+[summary="dynamic-router-control:controlAction with options; the tables of options and headers",summary-hash=67ef2e63]
 == URI format
 
 ----
@@ -30,6 +31,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="predicateBean, predicate and expressionLanguage on the URI or in the message; allowPredicateFromMessage=true, off by default; endpoint fallbacks",summary-hash=c7cd429c]
 == Supplying the subscription predicate
 
 A subscription needs a predicate that decides which exchanges the participant receives. There are three ways to supply
@@ -61,6 +63,7 @@ on the endpoint, when control messages arrive from outside the application.
 Subscription parameters that the control message does not carry fall back to the values configured on the control
 endpoint, so a participant can send only the parameters that identify it and let the endpoint supply the rest.
 
+[summary="subscribe and update return the subscription ID, unsubscribe true; IllegalArgumentException cases; list and statistics return empty list",summary-hash=815f24bd]
 == Results and failures
 
 A successful `subscribe` or `update` sets the subscription ID as the message body, and a successful `unsubscribe` sets
@@ -74,11 +77,13 @@ channel and the subscription ID:
 
 A `list` or `statistics` of a channel without subscriptions returns an empty list (`[]`).
 
+[summary="Subscribe with query parameters on the control endpoint URI or by sending a DynamicRouterControlMessage",summary-hash=045b1196]
 == Subscribing
 
 Subscribing can be achieved by using query parameters in the control endpoint URI, or by sending a
 `DynamicRouterControlMessage` to the control endpoint URI.
 
+[summary="subscribe with subscribeChannel, subscriptionId, destinationUri, priority, predicate in Java, XML, YAML; ProducerTemplate with toD and headers",summary-hash=d39f6c8d]
 === URI examples
 
 .Example URI `RouteBuilder` Subscription
@@ -160,6 +165,7 @@ dynamic URI, we have to send subscription parameters from a `ProducerTemplate` i
 endpoint uses headers "under the hood", because the URI params are converted to headers, so we can set the headers
 deliberately.
 
+[summary="Java builder for a subscribe DynamicRouterControlMessage sent with allowPredicateFromMessage=true",summary-hash=21176612]
 === DynamicRouterControlMessage example
 
 ._Java-only: DynamicRouterControlMessage builder API_
@@ -178,12 +184,14 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
 producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
 ----
 
+[summary="Unsubscribe with URI query parameters or a DynamicRouterControlMessage, using one or two parameters",summary-hash=f1ad4ee8]
 == Unsubscribing
 
 Like subscribing, unsubscribing can also  be achieved by using query parameters in the control endpoint URI, or by
 sending a `DynamicRouterControlMessage` to the control endpoint URI.  The difference is that unsubscribing can be
 achieved by using either one or two parameters.
 
+[summary="unsubscribe with subscribeChannel and subscriptionId in Java, XML, YAML; ProducerTemplate with toD and headers",summary-hash=caca9a29]
 === URI examples
 
 .Example URI `RouteBuilder` Unsubscribe
@@ -246,6 +254,7 @@ template.sendBodyAndHeaders("direct:unsubscribe", "",
 Above, because the control URI is dynamic, we have to send it from a `ProducerTemplate` in a different way.  The
 dynamic-aware endpoint uses headers, rather than URI params, so we set the headers deliberately.
 
+[summary="Java builder for an unsubscribe DynamicRouterControlMessage with subscribeChannel and subscriptionId",summary-hash=2f534020]
 === DynamicRouterControlMessage example
 
 ._Java-only: DynamicRouterControlMessage builder API_
@@ -260,6 +269,7 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
 producerTemplate.sendBody("dynamic-router-control:unsubscribe", controlMessage);
 ----
 
+[summary="First-match or recipientMode=allMatch predicate evaluation, default filter and warnDroppedMessage, channels, unique subscription IDs",summary-hash=8bb74355]
 == The Dynamic Rule Base
 
 To determine if an exchange is suitable for any of the participants, all predicates for the participants that are
@@ -289,6 +299,7 @@ following:
 Predicate msgType = header("messageType").isEqualTo("payment");
 ----
 
+[summary="subscribeWithPredicateExpression, subscribeWithPredicateBean, subscribeWithPredicateInstance, removeSubscription, getSubscriptionsMap, statistics",summary-hash=ce85819f]
 == JMX Control and Monitoring Operations
 
 The Dynamic Router Control component supports some JMX operations that allow you to control and monitor the component.

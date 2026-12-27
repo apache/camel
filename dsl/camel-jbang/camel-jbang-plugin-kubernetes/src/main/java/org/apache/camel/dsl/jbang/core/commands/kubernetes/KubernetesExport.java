@@ -48,10 +48,6 @@ public class KubernetesExport extends Export {
                 description = "Mount a volume into the integration container, for instance \"--volume pvcname:/container/path\".")
     protected String[] volumes;
 
-    @OptionList(name = "connect", valueSeparator = OptionList.NO_SEPARATOR,
-                description = "A Service that the integration should bind to, specified as [[apigroup/]version:]kind:[namespace/]name.")
-    protected String[] connects;
-
     @OptionList(name = "annotation", valueSeparator = OptionList.NO_SEPARATOR,
                 description = "Add an annotation to the integration. Use name values pairs like \"--annotation my.company=hello\".")
     protected String[] annotations;
@@ -75,7 +71,9 @@ public class KubernetesExport extends Export {
     protected String imageGroup;
 
     @Option(name = "image-builder",
-            description = "The image builder used to build the container image (e.g. docker, jib, s2i).", defaultValue = "jib")
+            description = "The image builder used to build the container image: docker or jib."
+                          + " On OpenShift the image is always built with docker.",
+            defaultValue = "jib")
     protected String imageBuilder = "jib";
 
     @Option(name = "image-push", hasValue = false,
@@ -135,7 +133,6 @@ public class KubernetesExport extends Export {
         request.resources = resources;
         request.envVars = envVars;
         request.volumes = volumes;
-        request.connects = connects;
         request.annotations = annotations;
         request.labels = labels;
         request.traits = traits;

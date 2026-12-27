@@ -49,7 +49,8 @@ import org.apache.maven.artifact.versioning.ComparableVersion;
 /**
  * The releases of the Camel upgrade recipes in the Maven repositories, and the patch releases of the LTS lines that
  * their LTS recipes update to. Shared by camel update run, which looks up the recipes of a version that is not a
- * release of the recipes, and camel update list, which lists them.
+ * release of the recipes, and camel update list, which lists them. The camel_migration_recipes tool of the Camel MCP
+ * server looks up the LTS recipe of a patch release of an LTS line the same way.
  * <p>
  * The {@code versions.properties} at the root of the jar of the Camel recipes ({@code camel-upgrade-recipes}) has the
  * version each LTS recipe updates to, such as {@code camel4.18.lts.version=4.18.6} for
@@ -57,7 +58,7 @@ import org.apache.maven.artifact.versioning.ComparableVersion;
  * recipes). A patch release of an LTS line is updated to with the LTS recipe of the newest release of the recipes that
  * updates to exactly this version.
  */
-final class RecipesReleases {
+public final class RecipesReleases {
 
     private static final String GROUP_ID = CamelUpdate.RECIPES_GROUP_ID;
 
@@ -80,7 +81,7 @@ final class RecipesReleases {
      * @param recipesVersion the release of the recipes with the recipe, such as 4.24.0
      * @param recipe         the name of the recipe, such as org.apache.camel.upgrade.Camel418LTSMigrationRecipe
      */
-    record LtsTarget(String camelVersion, String recipesVersion, String recipe) {
+    public record LtsTarget(String camelVersion, String recipesVersion, String recipe) {
     }
 
     private final MavenDependencyDownloader downloader;
@@ -109,8 +110,8 @@ final class RecipesReleases {
      * @param springBoot        whether the runtime is Spring Boot
      * @param fresh             whether to look up the releases in the remote repositories again
      */
-    RecipesReleases(MavenDependencyDownloader downloader, String camelArtifactId, String runtimeArtifactId,
-                    boolean springBoot, boolean fresh) {
+    public RecipesReleases(MavenDependencyDownloader downloader, String camelArtifactId, String runtimeArtifactId,
+                           boolean springBoot, boolean fresh) {
         this.downloader = downloader;
         this.camelArtifactId = camelArtifactId;
         this.runtimeArtifactId = runtimeArtifactId;
@@ -124,7 +125,7 @@ final class RecipesReleases {
      * @throws DownloadException when none of the repositories can be read (such as offline, without the list of the
      *                           releases in the local repository)
      */
-    List<String> releases() {
+    public List<String> releases() {
         if (releases == null) {
             List<String> versions;
             try {
@@ -148,7 +149,7 @@ final class RecipesReleases {
      * The LTS recipe of the newest release of the recipes that updates to exactly this version, and whose jar for the
      * runtime has it.
      */
-    Optional<LtsTarget> find(String camelVersion) {
+    public Optional<LtsTarget> find(String camelVersion) {
         Matcher m = LTS_LINE.matcher(camelVersion);
         if (!m.matches()) {
             return Optional.empty();
@@ -194,14 +195,14 @@ final class RecipesReleases {
      * The releases of the recipes that cannot be read, such as a jar that cannot be downloaded: what their LTS recipes
      * update to is not known.
      */
-    Set<String> unreadable() {
+    public Set<String> unreadable() {
         return unreadable;
     }
 
     /**
      * The LTS versions that a release of the recipes updates to, but without a recipe for the runtime.
      */
-    Set<String> notes() {
+    public Set<String> notes() {
         return notes;
     }
 
@@ -297,7 +298,7 @@ final class RecipesReleases {
      * The repositories that a failed download could not reach, by their scheme, host and port only: the user, password
      * and path of their URLs can have credentials.
      */
-    static List<String> unreachableRepositories(Throwable failure) {
+    public static List<String> unreachableRepositories(Throwable failure) {
         for (Throwable t = failure; t != null; t = t.getCause()) {
             if (t instanceof MavenResolutionException mre && mre.getRepositories() != null) {
                 List<String> answer = new ArrayList<>();

@@ -21,7 +21,7 @@ camel cmd send [options]
 | Option | Description | Default | Type
 | `--body` | Message body to send (prefix with file: to refer to loading message body from file) |  | String
 | `--download` | Whether to allow automatic downloading JAR dependencies (over the internet) | true | boolean
-| `--endpoint,--uri` | Endpoint where to send the message (can be uri, pattern, or refer to a route id) |  | String
+| `--endpoint,--uri` | Endpoint where to send the message (can be uri, pattern, or refer to a route id). A route of the Rest DSL is called with an HTTP request to the HTTP server of the integration |  | String
 | `--fresh` | Make sure we use fresh (i.e. non-cached) resources | false | boolean
 | `--header` | Message header (key=value) |  | List
 | `--infra` | Send to infrastructure service (e.g., nats, kafka) |  | String

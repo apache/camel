@@ -20,7 +20,6 @@ import java.util.List;
 
 public final class OpenapiBuilder {
     private List<String> configmaps;
-    private Boolean enabled;
 
     private OpenapiBuilder() {
     }
@@ -34,15 +33,9 @@ public final class OpenapiBuilder {
         return this;
     }
 
-    public OpenapiBuilder withEnabled(Boolean enabled) {
-        this.enabled = enabled;
-        return this;
-    }
-
     public Openapi build() {
         Openapi openapi = new Openapi();
         openapi.setConfigmaps(configmaps);
-        openapi.setEnabled(enabled);
         return openapi;
     }
 }

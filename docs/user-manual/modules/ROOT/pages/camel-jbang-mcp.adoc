@@ -1127,7 +1127,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   where the route finds the WSDL at runtime (default `classpath:service.wsdl`).
 |===
 
-[summary="camel_migration_recipes (OpenRewrite, Quarkus update, javaVersion check), camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=89c3512b]
+[summary="camel_migration_recipes (OpenRewrite, LTS recipe of an LTS patch release, Quarkus update, javaVersion check), camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=b4e20228]
 === Migration
 
 [cols="1,3",options="header"]
@@ -1139,8 +1139,12 @@ followed but listed as a warning, and the samples of the elements in a schema th
   `CamelMigrationRecipe` of `camel-upgrade-recipes` for Camel Main, the `CamelSpringBootMigrationRecipe` of
   `camel-spring-boot-upgrade-recipes` for Spring Boot, and the `update` goal of the `quarkus-maven-plugin` for
   Quarkus, at the Quarkus platform version given as `quarkusPlatformVersion` (the one `camel_version_list` reports
-  for the target Camel version), else at the latest recommended platform. The project must compile successfully
-  before running the recipes, as OpenRewrite requires a compilable project to parse and transform the code.
+  for the target Camel version), else at the latest recommended platform. For a patch release of an LTS line (such
+  as 4.18.6), it gives the LTS recipe (such as `Camel418LTSMigrationRecipe`) of the recipes release that updates to
+  exactly this release, looked up in the Maven repositories as `camel update run` does. For any other target, or when
+  the lookup fails (see `notes`), it gives the recipe of the minor version, and the Camel version is set afterwards.
+  The project must compile successfully before running the recipes, as OpenRewrite requires a compilable project to
+  parse and transform the code.
   With `javaVersion`, it also checks the target release against it, from the JDK versions each release supports in
   the catalog (as `camel_version_list` reports them): see `compatible` and `javaCompatibility`. Both are absent when
   not checked (no readable `javaVersion`, or no release data), and `warnings` says why. The answer has the relevant
