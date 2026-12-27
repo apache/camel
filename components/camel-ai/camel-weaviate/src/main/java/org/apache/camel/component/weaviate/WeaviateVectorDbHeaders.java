@@ -85,12 +85,14 @@ public class WeaviateVectorDbHeaders {
     /**
      * Whether UPDATE_BY_ID merges the properties of the CamelWeaviateProperties header into the object (true, a PATCH
      * request), or replaces all properties of the object with them (false, a PUT request), which removes the properties
-     * that are not in the header. The vector of the object is replaced in both cases.
+     * that are not in the header. A merge without a vector in the body keeps the vector of the object; a replace
+     * requires the vector and the CamelWeaviateProperties header.
      */
     @Metadata(description = "Whether UPDATE_BY_ID merges the properties of the CamelWeaviateProperties header into the"
                             + " object (true, a PATCH request), or replaces all properties of the object with them"
-                            + " (false, a PUT request), which removes the properties that are not in the header. The"
-                            + " vector of the object is replaced in both cases.",
+                            + " (false, a PUT request), which removes the properties that are not in the header. A merge"
+                            + " without a vector in the body keeps the vector of the object; a replace requires the vector"
+                            + " and the CamelWeaviateProperties header.",
               javaType = "Boolean", defaultValue = "true")
     public static final String UPDATE_WITH_MERGE = "CamelWeaviateUpdateWithMerge";
 

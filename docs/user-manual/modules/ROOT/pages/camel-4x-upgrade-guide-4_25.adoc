@@ -6064,6 +6064,26 @@ connections per host. The `vertx-http` producer now provides endpoint options to
 These options are applied even when `webClientOptions` is configured. For example, set `maxPoolSize=100` on the
 endpoint URI to allow up to 100 HTTP/1.x connections per host.
 
+=== camel-weaviate - https uses port 443, scheme and IPv6 in the host, UPDATE_BY_ID without a vector
+
+[.upgrade-impact-breaking]#Breaking#
+
+With `scheme=https`, the HTTP (REST) port is now 443 when the `host` option has no port, and the gRPC port is 443 when
+the `grpcPort` option is not set. Before, they were 8080 and 50051, as with `http`. The `grpcPort` option no longer has
+a default value: without it, the gRPC port is 50051 with `http`, as before. To keep connecting to 8080 and 50051 with
+TLS, set them in the `host` and `grpcPort` options.
+
+The `host` option now accepts a scheme, such as `https://localhost:8443`, which wins over the `scheme` option, and an
+IPv6 address, such as `[::1]:8080` or `::1`. Before, both failed.
+
+`UPDATE_BY_ID` that merges (the default of the `CamelWeaviateUpdateWithMerge` header) now accepts a message without a
+body: it updates only the properties of the `CamelWeaviateProperties` header and keeps the vector of the object. A
+replace (`CamelWeaviateUpdateWithMerge=false`) now fails without the `CamelWeaviateProperties` header. Before, it sent
+no properties, which removed all properties of the object. To remove them, set the header to an empty `Map`.
+
+The `weaviate:embeddings` data type transformer no longer sets the `CamelWeaviateProperties` header for `QUERY`, which
+the `QUERY` action does not read.
+
 === camel-weaviate - the client option is autowired
 
 [.upgrade-impact-behavior]#Behavior change#

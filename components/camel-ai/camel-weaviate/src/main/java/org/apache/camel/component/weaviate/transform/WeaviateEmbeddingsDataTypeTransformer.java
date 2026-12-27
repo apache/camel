@@ -73,9 +73,7 @@ public class WeaviateEmbeddingsDataTypeTransformer extends Transformer {
             case UPDATE_BY_ID ->
                 updateEmbeddingOperation(message, embedding, textFieldName, text, collectionName, keyValue,
                         keyName);
-            case QUERY ->
-                queryEmbeddingOperation(message, embedding, textFieldName, text, collectionName, keyValue,
-                        keyName);
+            case QUERY -> queryEmbeddingOperation(message, embedding);
             default ->
                 throw new IllegalStateException("The only operations supported are create, updatebyid and query");
         }
@@ -116,15 +114,8 @@ public class WeaviateEmbeddingsDataTypeTransformer extends Transformer {
         }
     }
 
-    private static void queryEmbeddingOperation(
-            Message message, Embedding embedding, String textFieldName, TextSegment text,
-            String collectionName, Object keyValue, String keyName) {
+    // QUERY does not read the CamelWeaviateProperties header, so the key is not stored there
+    private static void queryEmbeddingOperation(Message message, Embedding embedding) {
         message.setBody(embedding.vectorAsList(), List.class);
-
-        if (ObjectHelper.isNotEmpty(keyValue) && ObjectHelper.isNotEmpty(keyName)) {
-            HashMap<String, Object> maps = new HashMap<String, Object>();
-            maps.put(keyName, keyValue);
-            message.setHeader(WeaviateVectorDbHeaders.PROPERTIES, maps);
-        }
     }
 }
