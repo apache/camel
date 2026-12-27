@@ -282,7 +282,7 @@ stopped and started again, or when a route definition is removed and added again
 
 [.upgrade-impact-behavior]#Behavior change#
 
-The xref:components:eips:intercept.adoc#_using_interceptsendtoendpoint[interceptSendToEndpoint] now also intercepts
+The xref:components:eips:intercept.adoc#Intercept-InterceptSendToEndpoint[interceptSendToEndpoint] now also intercepts
 when the steps of an `onException` send to the endpoint, as it does for the other sends to the endpoint. Before, a send
 from `onException` in the same route went to the endpoint without the interceptor, also with
 `skipSendToOriginalEndpoint`. A route that uses `interceptSendToEndpoint` on an endpoint that its `onException` sends
