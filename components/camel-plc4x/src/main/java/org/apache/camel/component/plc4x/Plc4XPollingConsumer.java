@@ -92,6 +92,9 @@ public class Plc4XPollingConsumer extends EventDrivenPollingConsumer {
                 exchange.setException(
                         new TimeoutException("No response to the read of the tags within " + wait + " millis"));
                 return exchange;
+            } catch (InterruptedException e) {
+                future.cancel(true);
+                throw e;
             }
 
             exchange.getIn().setBody(Plc4XEndpoint.tagValues(response));

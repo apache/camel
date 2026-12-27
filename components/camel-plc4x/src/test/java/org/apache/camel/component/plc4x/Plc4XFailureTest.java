@@ -189,6 +189,29 @@ class Plc4XFailureTest {
     }
 
     @Test
+    void testPollingConsumerCancelsTheReadWhenInterrupted() throws Exception {
+        CompletableFuture<PlcReadResponse> read = new CompletableFuture<>();
+        PlcReadRequest request = mock(PlcReadRequest.class);
+        when(request.execute()).thenAnswer(invocation -> read);
+        when(endpoint.buildPlcReadRequest()).thenReturn(request);
+
+        Exchange exchange;
+        boolean interrupted;
+        Thread.currentThread().interrupt();
+        try {
+            exchange = new Plc4XPollingConsumer(endpoint).receive(1000);
+        } finally {
+            // clears the flag, so that it does not reach the next test
+            interrupted = Thread.interrupted();
+        }
+
+        assertNotNull(exchange);
+        assertInstanceOf(InterruptedException.class, exchange.getException());
+        assertTrue(interrupted);
+        assertTrue(read.isCancelled());
+    }
+
+    @Test
     void testPollingConsumerReceiveFailsWithoutResponse() throws Exception {
         CompletableFuture<PlcReadResponse> read = new CompletableFuture<>();
         PlcReadRequest request = mock(PlcReadRequest.class);
