@@ -322,11 +322,10 @@ public interface ThymeleafEndpointBuilderFactory {
             return this;
         }
         /**
-         * The character encoding, such as UTF-8, that the template resolver
-         * reads the template resource with. When not set, the JVM default
-         * charset is used. Used by the CLASS_LOADER, FILE, URL and WEB_APP
-         * resolvers; a template that Camel loads itself (resource URI with a
-         * scheme) is always read with the JVM default charset.
+         * The character encoding, such as UTF-8, that is used to read the
+         * template resource. When not set, the JVM default charset is used.
+         * Used by the CLASS_LOADER, FILE, URL and WEB_APP resolvers, and when
+         * Camel loads a template itself (resource URI with a scheme).
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
