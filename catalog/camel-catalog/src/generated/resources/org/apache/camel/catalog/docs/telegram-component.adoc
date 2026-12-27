@@ -43,6 +43,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The telegram:type URI, e.g. telegram:bots with authorizationToken; the tables of options and headers",summary-hash=ea661b68]
 == URI format
 
 ----
@@ -57,11 +58,13 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer, consumer and reactive chatbot mode; JSON transformer, finding the chat ID, custom keyboards, webhook mode",summary-hash=18d338fb]
 == Usage
 
 The Telegram component supports both consumer and producer endpoints.
 It can also be used in *reactive chatbot mode* (to consume, then produce messages).
 
+[summary="Body types OutgoingTextMessage, photo, edit, invoice, Star payments, byte[] with CamelTelegramMediaType; MessageResult body; ok false fails",summary-hash=05c85028]
 === Producer
 
 The following is a basic example of how to send a message to a Telegram chat through the
@@ -150,6 +153,7 @@ After the call the message body is the `MessageResult` of the call, with the mes
 An answer of Telegram with `"ok": false` fails the exchange with the error code and the description of the answer.
 
 
+[summary="Bot messages as IncomingMessage, String, IncomingCallbackQuery, IncomingInlineQuery or payment updates; CamelTelegramChatId, CamelTelegramCommand",summary-hash=1a18c00a]
 === Consumer
 
 The following is a basic example of how to receive all messages that telegram users are sending to the configured Bot.
@@ -222,6 +226,7 @@ Supported types for incoming messages are
 
 An update of another kind, such as an edited message, gives a message with no body.
 
+[summary="telegram:application-json transformDataType: Telegram model objects to JSON via Jackson, sets Content-Type; String and byte[] pass through",summary-hash=becaf835]
 === JSON data type transformer
 
 The `telegram:application-json` data type transformer converts Telegram payloads to JSON strings. It accepts:
@@ -252,6 +257,7 @@ The transformer sets the `Content-Type` header to `application/json` when it con
 ----
 
 
+[summary="Consume, bean, produce chatbot in Java, XML, YAML; returned strings go back to the chat by CamelTelegramChatId, null sends no reply",summary-hash=528a44cb]
 === Reactive Chat-Bot Example
 
 The reactive chatbot mode is a simple way of using the Camel component to build a simple
@@ -323,6 +329,7 @@ public class ChatBotLogic {
 Every non-null string returned by the `chatBotProcess` method is automatically routed to the
 chat that originated the request (as the `CamelTelegramChatId` header is used to route the message).
 
+[summary="Log incoming messages with showHeaders to find CamelTelegramChatId, then push messages with the chatId option from a timer route",summary-hash=ed53b012]
 === Getting the Chat ID
 
 If you want to push messages to a specific Telegram chat when an event occurs, you need to
@@ -417,6 +424,7 @@ YAML::
 
 Note that the corresponding URI parameter is simply `chatId`.
 
+[summary="ReplyKeyboardMarkup with InlineKeyboardButton rows and oneTimeKeyboard on OutgoingTextMessage; removeKeyboard to hide it (Java)",summary-hash=b8d26e3a]
 === Customizing keyboard
 
 You can customize the user keyboard instead of asking him to write an option.
@@ -478,6 +486,7 @@ from("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHer
 ----
 
 
+[summary="webhook:telegram URI with camel-webhook and netty-http; webhook-external-url; webhookSecretToken, X-Telegram-Bot-Api-Secret-Token 403, webhookPath",summary-hash=9742bf47]
 === Webhook Mode
 
 The Telegram component supports usage in the *webhook mode* using the *camel-webhook* component.

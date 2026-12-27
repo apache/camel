@@ -3,6 +3,7 @@
 
 xref:ROOT:kafka-component.adoc[Back to Kafka Component]
 
+[summary="transacted=true or transactionalId on the producer; commit or abort at end of routing, ProducerFencedException, camel-jta caveats, unique IDs",summary-hash=7f5d7c66]
 == Kafka Transaction
 
 You need to add `transactionalId=<tx-id>` or `transacted=true` to enable Kafka transactions with the producer.
@@ -57,6 +58,7 @@ generated endpoint/route ID alone does not meet that requirement.
 
 If both `transacted=true` and `transactionalId` are present, the latter takes precedence.
 
+[summary="exactlyOnce=true on source and destination, sendOffsetsToTransaction, read_committed; restrictions on batching, split, wireTap, seda; failure handlers",summary-hash=0e976b37]
 == Kafka exactly-once (read-process-write)
 
 The Kafka component can atomically commit records produced by a route and the source consumer offsets. This is an

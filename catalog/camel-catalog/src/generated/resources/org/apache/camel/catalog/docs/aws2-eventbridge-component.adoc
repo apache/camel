@@ -28,6 +28,7 @@ https://aws.amazon.com/eventbridge/[Amazon Eventbridge].
 To create a rule that triggers on an action by an AWS service that does not emit events, you can base the rule on API calls made by that service. The API calls are recorded by AWS CloudTrail, so you'll need to have CloudTrail enabled. For more information, check https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html[Services Supported by CloudTrail Event History].
 ====
 
+[summary="aws2-eventbridge://eventbusNameOrArn, the name or ARN of the event bus such as default; the options and headers tables",summary-hash=de518ac9]
 == URI Format
 
 ----
@@ -47,8 +48,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Credentials providers, the producer operations on rules, targets and events with examples, and how to update a rule",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credential kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -68,6 +71,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="putRule (eventPatternFile or CamelAwsEventbridgeEventPattern), put/removeTargets, enable, disable, list rules, putEvent JSON detail; Java, XML, YAML",summary-hash=877c0e81]
 === AWS2-Eventbridge Producer operations
 
 Camel-AWS2-Eventbridge component provides the following operation on the producer side:
@@ -600,11 +604,13 @@ the exception gives the error code and message of the rejected event, and the `C
 A message without a body fails with an `InvalidPayloadException`.
 The `CamelAwsEventbridgeResourcesArn` header is optional: without it the event has no resources.
 
+[summary="No update operation in the SDK: run the putRule operation again to update a rule",summary-hash=416fa9cd]
 === Updating the rule
 
 To update a rule, you'll need to perform the putRule operation again.
 There is no explicit update rule operation in the Java SDK.
 
+[summary="Since 4.19 the consumer reads the events of a rule by wiring an SQS queue as its target and polling that queue",summary-hash=0e76fc2e]
 == Consuming Events from EventBridge
 
 Since Camel 4.19, the component supports consuming events from EventBridge rules using an SQS-backed polling pattern.
@@ -613,6 +619,7 @@ AWS EventBridge is an event router, not a message queue — it does not provide 
 The consumer works by wiring an SQS queue as a target of the specified EventBridge rule and then polling that queue for events.
 This is the standard AWS pattern for programmatically consuming EventBridge events.
 
+[summary="Queue creation, policy limited to the rule ARN, target wiring, polling, deletion; SQS client region and credentials, sqsUriEndpointOverride",summary-hash=11c07955]
 === How It Works
 
 1. On startup the consumer creates an SQS queue (unless you provide one via `queueUrl`).
@@ -651,6 +658,7 @@ shutdown. With `deleteQueueOnShutdown=false`, the consumer creates a durable que
 `deleteQueueOnShutdown=false` share one queue (they compete for the events instead of each getting a copy). Delete the
 queue yourself when the route is no longer used.
 
+[summary="ruleName, queueUrl, autoCreateQueue, deleteQueueOnShutdown, maxMessagesPerPoll, waitTimeSeconds, visibilityTimeout, sqsUriEndpointOverride",summary-hash=a23eb8b7]
 === Consumer Configuration Options
 
 [width="100%",cols="2,1,1,4",options="header"]
@@ -702,6 +710,7 @@ name derived from the event bus and the rule name, the next start reuses it, and
 
 Standard `ScheduledPollConsumer` options (`delay`, `initialDelay`, `greedy`, etc.) are also available.
 
+[summary="Consumer with ruleName=my-rule and delay=5000 that auto-creates and wires its SQS queue, in Java, XML and YAML",summary-hash=9728a660]
 === Consumer Example — Auto-Created Queue
 
 [tabs]
@@ -746,6 +755,7 @@ YAML::
 
 The consumer auto-creates an SQS queue, wires it to the `my-rule` EventBridge rule, and polls every 5 seconds.
 
+[summary="Consumer with autoCreateQueue=false and queueUrl for a queue and policy you manage, in Java, XML and YAML",summary-hash=00cb9125]
 === Consumer Example — User-Provided Queue
 
 [tabs]
@@ -791,6 +801,7 @@ YAML::
 
 Use this when you manage the SQS queue and its policy yourself.
 
+[summary="One route creates the rule with putRule and eventPatternFile, another consumes its events, in Java, XML and YAML",summary-hash=8dc60d3e]
 === Consumer Example — Combined Producer and Consumer
 
 [tabs]
@@ -864,6 +875,7 @@ YAML::
 ----
 ====
 
+[summary="IAM permissions of the consumer: events:PutTargets, RemoveTargets, DescribeRule; sqs:CreateQueue, DeleteQueue, ReceiveMessage, DeleteMessage and more",summary-hash=0f13eac0]
 === IAM Permissions
 
 The consumer's IAM principal needs the following permissions:
@@ -873,6 +885,7 @@ The consumer's IAM principal needs the following permissions:
 - `sqs:CreateQueue`, `sqs:DeleteQueue`, `sqs:SetQueueAttributes` (if auto-creating)
 - `sqs:GetQueueAttributes`, `sqs:ReceiveMessage`, `sqs:DeleteMessage` on the SQS queue
 
+[summary="Maven dependency org.apache.camel:camel-aws2-eventbridge for pom.xml",summary-hash=180095d0]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

@@ -17,6 +17,7 @@ The XSLT Saxon component allows you to process a message using an
 http://www.w3.org/TR/xslt[XSLT] template using Saxon. This can be ideal when using
 Templating to generate responses for requests.
 
+[summary="xslt-saxon:templateName on the classpath, file: or http: URLs, with example URIs; the tables of options and headers",summary-hash=eae8d90b]
 == URI format
 
 ----
@@ -48,8 +49,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Endpoints, XSLT parameters, xsl:include, Saxon extension functions, secure processing, dynamic stylesheets, ErrorListener, JSON bodies",summary-hash=e3b0c442]
 == Usage
 
+[summary="xslt-saxon transforming a JMS message for InOut replies (JMSReplyTo), or InOnly to another queue, in Java, XML and YAML",summary-hash=e215b45c]
 === Using XSLT endpoints
 
 The following format is an example of using an XSLT template to formulate a response for a message for InOut
@@ -129,6 +132,7 @@ YAML::
 ----
 ====
 
+[summary="Headers and variables become XSLT parameters, declared with xsl:param; external URIs in document() and unparsed-text() denied by default",summary-hash=785d5625]
 === Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -245,6 +249,7 @@ allows them: a comma-separated protocol list (such as `file` or `http,https`), o
 affected by this restriction.
 ====
 
+[summary="The xslt-saxon route from a JMS queue to another queue, inside a Spring camelContext, also in Java and YAML",summary-hash=ef26e7c0]
 === Spring XML versions
 
 To use the above examples in Spring XML, you would use something like the following code:
@@ -288,6 +293,7 @@ YAML::
 ----
 ====
 
+[summary="Camel URIResolver loads xsl:include hrefs relative to the endpoint; classpath: or file: prefix, default classpath:, ../ paths",summary-hash=32fea413]
 === Using `xsl:include`
 
 Camel provides its own implementation of `URIResolver`. This allows
@@ -316,12 +322,14 @@ In the following example, the XSL file will be resolved under `org/apache/camel/
 ----
 
 
+[summary="The endpoint prefix is the default for includes; file: and classpath: can be mixed in one stylesheet",summary-hash=5e0b34ee]
 === Using `xsl:include` and default prefix
 
 Camel will use the prefix from the endpoint configuration as the default prefix.
 
 You can explicitly specify `file:` or `classpath:` loading. The two loading types can be mixed in an XSLT script, if necessary.
 
+[summary="saxonExtensionFunctions=#function1,#function2 referring to registry beans, in Java and Spring XML",summary-hash=2ef69d11]
 === Using Saxon extension functions
 
 Since Saxon 9.2, writing extension functions has been supplemented by a
@@ -356,6 +364,7 @@ With Spring XML:
 </camelContext>
 ----
 
+[summary="secureProcessing=true disables xsl:result-document, Java calls, system-property and environment-variable; saxonConfigurationProperties to allow them",summary-hash=643dd8fc]
 === Secure processing
 
 The `secureProcessing` option is `true` by default.
@@ -387,6 +396,7 @@ A custom `saxonConfiguration` does not relax secure processing: the `secureProce
 Saxon uses that configuration by reference, so endpoints that share one must use the same `secureProcessing` value.
 
 
+[summary="CamelXsltResourceUri or CamelXsltStylesheet header with allowTemplateFromHeader=true; toD; contentCache=false with a dummy template",summary-hash=2da3bde6]
 === Dynamic stylesheets
 
 To provide a dynamic stylesheet at runtime, you can either:
@@ -451,6 +461,7 @@ TIP: You can set `contentCache=false` and refer to a non-existing template, such
 as this will tell Camel to not load `dummy.xsl` on startup but to load the stylesheet on demand. And because you
 provide the stylesheet via headers, then it is fully dynamic.
 
+[summary="Exchange properties XSLT_ERROR, XSLT_FATAL_ERROR and XSLT_WARNING; xsl:message terminate=yes stored as a warning",summary-hash=8141b7c2]
 === Accessing warnings, errors and fatalErrors from XSLT ErrorListener
 
 Any warning/error or fatalError is stored on
@@ -483,6 +494,7 @@ an empty dob field. And to include a custom error message using
 The exception is stored on the Exchange as a warning with the
 key `Exchange.XSLT_WARNING.`
 
+[summary="useJsonBody=true transforms a JSON body into the XSLT 3.0 XML representation of JSON (map, string, number, array elements)",summary-hash=76f24b2b]
 === Consume JSON body
 
 By default, the input body is assumed as XML. You can set `useJsonBody=true` to consume JSON data from Camel Message body.

@@ -40,12 +40,15 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Authentication, custom clients, message body and headers, consumer settlement and concurrency, and the producer operations",summary-hash=e3b0c442]
 == Usage
 
+[summary="The component implements both a consumer and a producer",summary-hash=4fffd942]
 === Consumer and Producer
 
 This component implements the Consumer and Producer.
 
+[summary="credentialType CONNECTION_STRING (wrap in RAW() to avoid InvalidSignature), TOKEN_CREDENTIAL with fullyQualifiedNamespace, AZURE_IDENTITY",summary-hash=106d8c94]
 === Authentication Information
 
 There are three different Credential Types: `AZURE_IDENTITY`, `TOKEN_CREDENTIAL` and `CONNECTION_STRING`.
@@ -134,6 +137,7 @@ YAML::
 - This will use `com.azure.identity.DefaultAzureCredentialBuilder().build();` instance. This will follow the Default Azure Credential Chain.
 See the documentation https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication[here about Azure-AD authentication].
 
+[summary="Your own ServiceBusSenderClient or ServiceBusProcessorClient, autowired from the registry; a custom processor client bypasses the route",summary-hash=b1274a93]
 === Custom Client Instance
 
 It is possible to provide a custom client instance on either the consumer or producer endpoints.
@@ -141,6 +145,7 @@ It is possible to provide a custom client instance on either the consumer or pro
 A custom `ServiceBusProcessorClient` hands its messages to the `processMessage` callback it was built with, not to the route: the consumer only starts and stops it.
 When clients are bound to the Camel registry, they will be autowired into the Service Bus component.
 
+[summary="Producer body String, byte[], BinaryData or lists of them for batches; consumer body BinaryData; which headers are sent as application properties",summary-hash=253231ec]
 === Message Body
 In the producer, this component accepts a message body of `String`, `byte[]` and `BinaryData` types. Or `List<String>`, `List<byte[]>` and `List<BinaryData>` to send batch messages.
 
@@ -149,6 +154,7 @@ In the consumer, the returned message body will be of type `com.azure.core.util.
 The producer sends the message headers as application properties of the Service Bus message, but only headers with a value of type `String`, `Boolean`, `Byte`, `Short`, `Integer`, `Long`, `Float`, `Double`, `Character`, `Date` or `UUID`.
 Headers of other types, and headers whose names start with `Camel` or `camel`, are not sent.
 
+[summary="serviceBusReceiveMode PEEK_LOCK or RECEIVE_AND_DELETE, enableDeadLettering, maxAutoLockRenewDuration, maxConcurrentCalls/Sessions, prefetchCount",summary-hash=b9998641]
 === Consumer: settlement and concurrency
 
 How the consumer settles a message depends on `serviceBusReceiveMode`:
@@ -167,6 +173,7 @@ Set it higher to process messages in parallel.
 With `sessionEnabled=true`, the consumer processes up to `maxConcurrentSessions` sessions at the same time, each with up to `maxConcurrentCalls` messages.
 `prefetchCount` (default 0, no prefetch) fetches messages ahead of the ones in progress; in `PEEK_LOCK` mode their lock already runs while they wait.
 
+[summary="Table of the producer operations: sendMessages (batched) and scheduleMessages (enqueued at the scheduled time)",summary-hash=1fe31146]
 === Azure ServiceBus Producer operations
 [width="100%",cols="10%,90%",options="header",]
 |===
@@ -175,6 +182,7 @@ With `sessionEnabled=true`, the consumer processes up to `maxConcurrentSessions`
 |`scheduleMessages`  | Sends a scheduled message to the Azure Service Bus queue or topic. A scheduled message is enqueued and made available to receivers only at the scheduled time.
 |===
 
+[summary="sendMessages batches with sessionId, scheduleMessages with SCHEDULED_ENQUEUE_TIME or scheduledEnqueueTime (ISO-8601), receive with sessionEnabled",summary-hash=025e6d94]
 == Examples
 
 - `sendMessages`
@@ -325,6 +333,7 @@ YAML::
 ----
 ====
 
+[summary="sessionIdleTimeout keeps a session open while an async route is still processing, at the cost of a maxConcurrentSessions slot",summary-hash=5f9aacef]
 === Session idle timeout for async routes
 
 When `sessionEnabled=true` and routes process messages asynchronously (the `processMessage` callback returns before the

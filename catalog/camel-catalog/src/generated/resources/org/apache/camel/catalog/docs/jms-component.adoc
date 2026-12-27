@@ -60,6 +60,7 @@ number of options to configure for performance, and clustered
 environments.
 ====
 
+[summary="connectionFactory bean with a pooled-jms pool for Artemis (properties, Java, Spring XML); autowiring, connectionFactory must be specified, IBM MQ",summary-hash=5fb2d8f1]
 == Connecting to a broker
 
 The JMS component needs a `ConnectionFactory` from the client library of the broker. Create it as a bean, and set it
@@ -136,6 +137,7 @@ Other brokers work the same way, with the `ConnectionFactory` of their client li
 `transportType` set to `1` for a client connection). For ActiveMQ Classic, the xref:activemq-component.adoc[ActiveMQ]
 component sets up the connection factory from a `brokerURL`.
 
+[summary="No TLS options in the component: TLS on the ConnectionFactory, e.g. Artemis sslEnabled and trustStorePath URL, IBM MQ setSSLCipherSuite",summary-hash=02bb3d17]
 === Connecting with TLS
 
 The JMS component has no TLS options of its own: TLS is set on the `ConnectionFactory` of the client library. For
@@ -144,6 +146,7 @@ example, for ActiveMQ Artemis add `sslEnabled=true` and the trust store to the b
 cipher suite with `setSSLCipherSuite(...)` on the `MQConnectionFactory`, and a trust store of your own with
 `setSSLSocketFactory(...)`.
 
+[summary="Vault reload of username and password on endpoint (keep RAW) or component; UserCredentialsConnectionFactoryAdapter, pooled-jms, cached factories",summary-hash=0e29561b]
 === Rotated credentials
 
 When a vault detects that a secret changed and Camel reloads the context, the JMS component uses the new value of the
@@ -178,6 +181,7 @@ connection factory that supports credentials per connection, such as pooled-jms.
 `SingleConnectionFactory`, or with the credentials on the connection factory, the connection factory must be created
 again by the application, or the application restarted.
 
+[summary="jms:[queue:|topic:]destinationName; queue by default, topic: prefix required for topics, query options",summary-hash=3df8204e]
 == URI format
 
 ----
@@ -209,8 +213,10 @@ jms:topic:Stocks.Prices
 You append query options to the URI by using the following format,
 `?option=value&option=value&...`
 
+[summary="Connection pooling with JmsTemplate and ActiveMQ, plus the component options, endpoint options and headers tables",summary-hash=e3b0c442]
 == Notes
 
+[summary="Without a pool JmsTemplate opens a connection per message; the ActiveMQ component pools with pooled-jms (usePooledConnection)",summary-hash=48a078eb]
 === Using ActiveMQ
 
 The JMS component reuses Spring's `JmsTemplate` for sending messages. Without a connection pool, `JmsTemplate` opens
@@ -237,11 +243,13 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Sample routes: receiving, request-reply, routing, sending, annotations, JMS as dead letter queue",summary-hash=7f403e5e]
 == Examples
 
 JMS is used in many examples for other components as well. But we
 provide a few samples below to get started.
 
+[summary="Route from jms:queue:foo to a bean, in Java, XML and YAML",summary-hash=57f7235c]
 === Receiving from JMS
 
 In the following sample, we configure a route that receives JMS messages
@@ -280,6 +288,7 @@ YAML::
 ----
 ====
 
+[summary="InOut send with a temporary reply queue and JMSReplyTo set by Camel; variableReceive keeps the body; Java, XML, YAML; InOut pattern scope",summary-hash=1c4118e0]
 === Sending a request and waiting for the reply
 
 To send a request and wait for its reply, the caller sends with the `InOut` exchange pattern, and the service is a
@@ -366,6 +375,7 @@ use `to(ExchangePattern.InOut, "jms:...")`, which applies to that send only.
 
 The reply queue can also be shared or exclusive: see xref:others:jms-request-reply.adoc#_request_reply_over_jms[Request-reply over JMS].
 
+[summary="Filter EIP on a JMS topic with a bean method to route big spenders to a queue, in Java, XML and YAML",summary-hash=32232883]
 === Routing JMS messages
 
 You can use any of the EIP patterns so the route can be
@@ -414,6 +424,7 @@ YAML::
 ----
 ====
 
+[summary="File to JMS topic with convertBodyTo String to send a TextMessage instead of a BytesMessage, in Java, XML and YAML",summary-hash=fff3d35b]
 === Sending to JMS
 
 In the sample below, we poll a file folder and send the file content to a
@@ -457,16 +468,19 @@ YAML::
 ----
 ====
 
+[summary="Links to POJO Consuming and POJO Producing for annotation-based JMS use",summary-hash=12a389e0]
 === Using Annotations
 
 Camel also has annotations, so you can use xref:manual::pojo-consuming.adoc[POJO Consuming] and xref:manual::pojo-producing.adoc[POJO Producing].
 
+[summary="JMS appears in examples of other components and EIPs across the documentation",summary-hash=b77fbeec]
 === Other Examples
 
 JMS appears in many of the examples for other components and EIP
 patterns, as well in this Camel documentation. So feel free to browse
 the documentation. 
 
+[summary="transferExchange=true stores the whole Exchange as an ObjectMessage (DefaultExchangeHolder) to read Exchange.EXCEPTION_CAUGHT later",summary-hash=47e6749f]
 === Using JMS as a Dead Letter Queue storing Exchange
 
 Normally, when using xref:jms-component.adoc[JMS] as the transport, it only
@@ -534,6 +548,7 @@ Exception cause = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.clas
 String problem = cause.getMessage();
 ----
 
+[summary="deadLetterChannel to seda, then transform(exceptionMessage()) before sending to a JMS dead queue; Java DSL only",summary-hash=82c0a322]
 === Using JMS as a Dead Letter Channel storing error only
 
 You can use JMS to store the cause error message or to store a custom
@@ -557,6 +572,7 @@ You can, however, use any Expression to send
 whatever you like. For example, you can invoke a method on a Bean or use
 a custom processor.
 
+[summary="Links to the Request-Reply, Message Mapping and Consumers and Transactions pages, plus QoS, dynamic destinations, browsing, providers",summary-hash=88c1414d]
 == Usage
 
 These topics have their own pages:
@@ -565,6 +581,7 @@ These topics have their own pages:
 * xref:others:jms-message-mapping.adoc[Message Mapping] - How JMS messages map to Camel messages and back: body types, headers, a custom MessageConverter
 * xref:others:jms-consumer.adoc[Consumers and Transactions] - Durable subscriptions, concurrent consumers and prefetch, acknowledgement modes, transactions, connection errors
 
+[summary="preserveMessageQos with JMSPriority, JMSDeliveryMode, JMSExpiration headers; explicitQosEnabled with priority, deliveryMode, timeToLive",summary-hash=eda65954]
 === Quality of service
 
 By default, the JMS provider sets the priority, the delivery mode and the expiration of the messages that the producer
@@ -633,6 +650,7 @@ of the JMS message (`PERSISTENT` and the default priority of the JMS provider), 
 `deliveryPersistent` or `priority` options of the endpoint, and the `deliveryDelay` option is not applied. This is
 tracked in https://issues.apache.org/jira/browse/CAMEL-27885[CAMEL-27885].
 
+[summary="CamelJmsDestination and CamelJmsDestinationName headers override the endpoint destination; priority and removal of these headers",summary-hash=859d8210]
 === Reuse endpoint and send to different destinations computed at runtime
 
 If you need to send messages to a lot of different JMS destinations, it
@@ -718,6 +736,7 @@ them to the created JMS message to avoid the accidental loops
 in the routes (in scenarios when the message will be forwarded to
 another JMS endpoint).
 
+[summary="Queues browsable via QueueBrowser without consuming; browseLimit, selector, BrowsableEndpoint in Java, camel cmd browse; topics not browsable",summary-hash=bac3b1ac]
 === Browsing a queue
 
 A `jms` endpoint of a queue is a browsable endpoint: it reads the messages of the queue with a JMS `QueueBrowser`,
@@ -740,6 +759,7 @@ The Camel CLI browses the queues of the `jms` endpoints of a running integration
 The xref:browse-component.adoc[Browse] component is not for JMS queues: it keeps the exchanges that were sent to a
 `browse:` endpoint in memory.
 
+[summary="Several named JmsComponent instances each with its own connection factory (properties, Spring XML), e.g. artemis: scheme",summary-hash=dd46b313]
 === Configuring different JMS providers
 
 You can configure as many JMS component instances as you wish, each with its own connection factory, and give each a
@@ -770,6 +790,7 @@ Once you have a named JMS component, you can refer to destinations of that compo
 example `artemis:[queue:|topic:]destinationName`. Camel looks up the component by that name in the registry. You can
 do the same for other JMS providers, such as IBM MQ or TIBCO EMS.
 
+[summary="Look up the ConnectionFactory with jee:jndi-lookup in Spring XML, e.g. for WebLogic",summary-hash=fc32e31e]
 ==== Using JNDI to find the ConnectionFactory
 
 If you are using a J2EE container, you might need to look up JNDI to
@@ -791,6 +812,7 @@ http://static.springsource.org/spring/docs/3.0.x/spring-framework-reference/html
 jee schema] in the Spring reference documentation for more details about
 JNDI lookup.
 
+[summary="Send fails to the error handler, no store and forward; maximumRedeliveries, asyncDelayedRedelivery, failover: transport",summary-hash=f6c6ea92]
 === Sending while the broker cannot be reached
 
 When the producer cannot reach the broker, the send fails with the exception of the JMS client, and the error handler
@@ -805,6 +827,7 @@ which blocks a send until it is connected again.
 A message that must not be lost when the application stops should come from a transacted or acknowledged source,
 so that it is not taken from there before it is sent.
 
+[summary="IBM WebSphere MQ targetClient set in CamelJmsDestinationName such as queue:///MY_QUEUE?targetClient=1; Java, XML, YAML",summary-hash=df1596cb]
 === Setting JMS provider options on the destination
 
 Some JMS providers, like IBM's WebSphere MQ, need options to be set on

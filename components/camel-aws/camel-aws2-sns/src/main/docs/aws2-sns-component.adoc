@@ -25,6 +25,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon SNS. More information is available at
 https://aws.amazon.com/sns[Amazon SNS].
 
+[summary="aws2-sns://topicNameOrArn; a missing topic is created only with autoCreateTopic=true",summary-hash=cd0c1891]
 == URI Format
 
 ----
@@ -37,6 +38,7 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
 
+[summary="The component, endpoint options and headers tables; amazonSNSClient in the registry or accessKey and secretKey are required",summary-hash=e3f4602d]
 == URI Options
 
 // component options: START
@@ -52,6 +54,7 @@ You have to provide the amazonSNSClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/sns[Amazon's SNS].
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credential kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -71,8 +74,10 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Custom SnsClient, subscribing an SQS queue to a topic, topic auto-creation, FIFO topics and their strategies, subject length limit",summary-hash=e3b0c442]
 == Usage
 
+[summary="Refer to your own SnsClient from the registry with amazonSNSClient=#client, in Java, XML and YAML",summary-hash=6bba27d7]
 === Advanced AmazonSNS configuration
 
 If you need more control over the `SnsClient` instance configuration you
@@ -116,6 +121,7 @@ YAML::
 The `#client` refers to a `AmazonSNS` in the
 Registry.
 
+[summary="subscribeSNStoSQS=true with the queueArn of an existing queue, then consume the topic messages with aws2-sqs; Java, XML, YAML",summary-hash=1e1c5d51]
 === Create a subscription between an AWS SNS Topic and an AWS SQS Queue
 
 You can create a subscription of an SQS Queue to an SNS Topic in this way:
@@ -200,11 +206,13 @@ YAML::
 ----
 ====
 
+[summary="autoCreateTopic defaults to false; then a topic given by name that does not exist makes the endpoint fail to start",summary-hash=1791d84b]
 === Topic Auto-creation
 
 With the option `autoCreateTopic` users are able to avoid the auto-creation of an SNS Topic in case it doesn't exist. The default for this option is `false`.
 If set to false, and the topic is given by name and does not exist, the endpoint fails to start with an error that names the topic.
 
+[summary="FIFO topics: the access policy JSON of the SQS FIFO queue must allow sns.amazonaws.com SQS:SendMessage with an aws:SourceArn condition",summary-hash=70302245]
 === SNS FIFO
 
 SNS FIFO are supported. While creating the SQS queue, you will subscribe to the SNS topic there is an important point to remember, you'll need to make possible for the SNS Topic to send the message to the SQS Queue.
@@ -249,6 +257,7 @@ In the access Policy of the `QueueSub.fifo` you should submit something like thi
 
 This is a critical step to make the subscription work correctly.
 
+[summary="FIFO producer needs messageGroupIdStrategy (unless batchEnabled); message deduplication id strategy unless content-based deduplication is on",summary-hash=a2ca7ef0]
 === SNS Fifo Topic Message group ID Strategy and message Deduplication ID Strategy
 
 When sending something to the FIFO topic, you'll need to always set up a message group ID strategy.
@@ -256,14 +265,17 @@ Without the option `messageGroupIdStrategy`, the producer of a FIFO topic fails 
 
 If the content-based message deduplication has been enabled on the SNS Fifo topic, where won't be the need of setting a message deduplication id strategy, otherwise you'll have to set it.
 
+[summary="SNS subjects are at most 100 characters; longer subjects, such as from CloudEvents, are truncated automatically",summary-hash=1fc69a4a]
 === Message Subject Length Limitation
 
 AWS SNS has a maximum subject length of 100 characters. If you send a message with a subject longer than 100 characters (for example, when using CloudEvents with long subjects), the subject will be automatically truncated to 100 characters.
 
 This behavior ensures compatibility with AWS SNS constraints while allowing seamless integration with systems like CloudEvents that do not impose such restrictions.
 
+[summary="Producer examples: send to a topic and send a batch",summary-hash=e3b0c442]
 == Examples
 
+[summary="Send to a topic with subject and autoCreateTopic in Java, XML, YAML; batchEnabled=true with a list of PublishBatchRequestEntry in Java",summary-hash=a991b657]
 === Producer Examples
 
 Sending to a topic
@@ -321,6 +333,7 @@ from("direct:start")
   .to("aws2-sns://camel-topic?subject=The+subject+message&autoCreateTopic=true&batchEnabled=true");
 ----
 
+[summary="Maven dependency org.apache.camel:camel-aws2-sns for pom.xml",summary-hash=9433b84b]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

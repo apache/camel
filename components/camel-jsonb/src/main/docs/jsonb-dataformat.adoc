@@ -49,6 +49,7 @@ YAML::
 ----
 ====
 
+[summary="The table of data format options of the JSON-B data format",summary-hash=6a8a9705]
 == JSON-B Options
 
 
@@ -57,6 +58,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
+[summary="A JSON file, InputStream, byte[] or a String holding a JSON object or array is written unchanged by marshal; other Strings become JSON strings",summary-hash=f4245632]
 == A body that is already JSON
 
 A body that already is the JSON text is written as it is, not serialized as a Java object: a file from a consumer
@@ -66,6 +68,7 @@ JSON with a template or a Simple expression, sends that JSON unchanged. Any othe
 string, and POJOs, maps and lists are marshalled as usual. The Jackson, Gson, Jsonb and Fastjson JSON data formats
 do the same.
 
+[summary="Maven dependency camel-jsonb plus a JSON-B implementation such as Johnzon johnzon-jsonb",summary-hash=a1f50c9e]
 == Dependencies
 
 To use JSON-B in your Camel routes, you need to add the dependency

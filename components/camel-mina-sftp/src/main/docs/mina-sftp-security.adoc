@@ -5,10 +5,12 @@ xref:ROOT:mina-sftp-component.adoc[Back to MINA SFTP Component]
 
 This page covers SSH security configuration for the MINA SFTP component, including host key verification, cipher selection, key exchange protocols, and algorithm security recommendations.
 
+[summary="Host key checks against MITM: strict checking, known hosts sources, auto-create, disabling, CA certificates, custom verifier, errors",summary-hash=0bcbfc01]
 == Host Key Verification
 
 The MINA SFTP component supports comprehensive host key verification to protect against Man-in-the-Middle (MITM) attacks.
 
+[summary="strictHostKeyChecking=yes requires the server host key to match an entry in the known hosts source (Java example)",summary-hash=d5991cc8]
 === Strict Host Key Checking
 
 When `strictHostKeyChecking=yes`, the server's host key must match an entry in the known hosts source:
@@ -19,6 +21,7 @@ from("mina-sftp://user@host/path?password=secret&strictHostKeyChecking=yes")
     .to("file:local");
 ----
 
+[summary="knownHosts byte array, then knownHostsUri (classpath or file), then knownHostsFile, then useUserKnownHostsFile with ~/.ssh/known_hosts",summary-hash=b824e7d7]
 === Known Hosts Sources (Priority Order)
 
 The component checks for known hosts in this priority order:
@@ -39,6 +42,7 @@ from("mina-sftp://user@host/path?password=secret&strictHostKeyChecking=yes&known
     .to("file:local");
 ----
 
+[summary="autoCreateKnownHostsFile=true with knownHostsFile for trust-on-first-use; weakens security, development only",summary-hash=fcad214f]
 === Auto-Create Known Hosts File (Development Only)
 
 For development environments, enable automatic trust-on-first-use:
@@ -51,6 +55,7 @@ from("mina-sftp://user@host/path?password=secret&autoCreateKnownHostsFile=true&k
 
 CAUTION: Auto-create weakens security by automatically trusting new hosts. Only use for development.
 
+[summary="strictHostKeyChecking=no with useUserKnownHostsFile=false skips host key checks; insecure, testing only",summary-hash=11c32bb4]
 === Disable Host Key Checking (Testing Only)
 
 [source,java]
@@ -61,6 +66,7 @@ from("mina-sftp://user@localhost/test?password=secret&strictHostKeyChecking=no&u
 
 CAUTION: Disabling host key checking is insecure. Only use for testing.
 
+[summary="@cert-authority entries in known_hosts for OpenSSH host certificates; certificate checks take precedence with no fallback to plain entries",summary-hash=3a98bc9f]
 === Certificate-Based Host Verification
 
 For enterprise environments using OpenSSH host certificates, use `@cert-authority` entries in your known_hosts file:
@@ -80,6 +86,7 @@ When both `@cert-authority` entries and regular host key entries are present:
 * If certificate verification fails, the connection is rejected (does NOT fall back to regular entries)
 * If the server presents a plain public key, regular known hosts verification is used
 
+[summary="Bind a ServerKeyVerifier in the registry and set serverKeyVerifier=#myVerifier; when set, all other host key options are ignored",summary-hash=a94850b4]
 === Custom ServerKeyVerifier
 
 For advanced use cases, provide a custom `ServerKeyVerifier` for enterprise key management integration:
@@ -100,6 +107,7 @@ from("mina-sftp://user@host/path?password=secret&serverKeyVerifier=#myVerifier")
 
 When a custom verifier is provided, it is used **exclusively** — all other host key options are ignored.
 
+[summary="Messages for an unknown host, a changed host key, an untrusted CA, an expired certificate and a hostname not in the certificate principals",summary-hash=3b3bbf10]
 === Host Key Verification Error Messages
 
 * **Unknown host**: `Host key verification failed: server 'hostname:port' is not in the known_hosts file.`
@@ -108,6 +116,7 @@ When a custom verifier is provided, it is used **exclusively** — all other hos
 * **Expired certificate**: `Host certificate has expired.`
 * **Principal mismatch**: `Hostname '<hostname>' is not listed in certificate principals.`
 
+[summary="ciphers option lists the SSH ciphers in order of preference; the first one the server also supports is used",summary-hash=a118c937]
 == Cipher Configuration
 
 Specify which SSH cipher algorithms to use with the `ciphers` option:
@@ -120,6 +129,7 @@ from("mina-sftp://user@host/path?password=secret&ciphers=aes256-gcm@openssh.com,
 
 Ciphers are offered to the server in the order specified. The first mutually supported cipher is used.
 
+[summary="AES CTR and GCM, chacha20-poly1305@openssh.com recommended; legacy CBC, 3des-cbc and blowfish-cbc; names validated before connecting",summary-hash=74f8413a]
 === Available Ciphers
 
 [cols="2,1,1,3"]
@@ -184,6 +194,7 @@ Ciphers are offered to the server in the order specified. The first mutually sup
 
 NOTE: Unlike JSch, Apache MINA SSHD supports modern algorithms like ChaCha20-Poly1305 and AES-GCM. Invalid cipher names are validated before connecting.
 
+[summary="keyExchangeProtocols option to set the key exchange algorithms, such as curve25519-sha256,ecdh-sha2-nistp256",summary-hash=1a3cb0dd]
 == Key Exchange Protocol Configuration
 
 Specify key exchange algorithms with the `keyExchangeProtocols` option:
@@ -194,6 +205,7 @@ from("mina-sftp://user@host/path?password=secret&keyExchangeProtocols=curve25519
     .to("file:local");
 ----
 
+[summary="Hybrid ML-KEM and sntrup761x25519 proposed by default via Bouncy Castle; keyExchangeProtocols replaces the list; BC as SSHD provider, FIPS switch",summary-hash=839adb26]
 === Post-Quantum Key Exchange
 
 The hybrid post-quantum key exchanges are proposed to any server that offers them, with no configuration, so a
@@ -222,6 +234,7 @@ cryptography, not only of the key exchange: key factories, key pair generation, 
 come from Bouncy Castle rather than from the JDK providers, which matters on a JVM configured for FIPS. The
 registration is switched off with the `-Dorg.apache.sshd.security.provider.BC.enabled=false` system property.
 
+[summary="Table of mlkem768x25519, sntrup761x25519, curve25519, curve448, ecdh-sha2-nistp*, diffie-hellman group14/16/18; SHA-1 variants deprecated",summary-hash=c473418f]
 === Available Key Exchange Protocols
 
 [cols="2,3,1"]
@@ -301,6 +314,7 @@ registration is switched off with the `-Dorg.apache.sshd.security.provider.BC.en
 | Deprecated
 |===
 
+[summary="serverHostKeys option to restrict the accepted server host key algorithms, such as ssh-ed25519,rsa-sha2-512",summary-hash=ff5073ab]
 == Server Host Key Configuration
 
 Specify accepted server host key algorithms with `serverHostKeys`:
@@ -311,6 +325,7 @@ from("mina-sftp://user@host/path?password=secret&serverHostKeys=ssh-ed25519,rsa-
     .to("file:local");
 ----
 
+[summary="ssh-ed25519, rsa-sha2-512/256 and ecdsa-sha2-nistp* recommended, ssh-rsa and ssh-dss deprecated; OpenSSH cert-v01 variants",summary-hash=01d517cc]
 === Available Server Host Key Algorithms
 
 [cols="2,3,1"]
@@ -352,8 +367,10 @@ from("mina-sftp://user@host/path?password=secret&serverHostKeys=ssh-ed25519,rsa-
 
 OpenSSH certificate variants are also supported (e.g., `ssh-ed25519-cert-v01@openssh.com`, `rsa-sha2-256-cert-v01@openssh.com`).
 
+[summary="A recommended secure algorithm configuration, the algorithms to avoid, and FIPS and PCI-DSS considerations",summary-hash=e3b0c442]
 == Algorithm Security Recommendations
 
+[summary="Example endpoint pinning keyExchangeProtocols, serverHostKeys and ciphers to modern algorithms such as mlkem768x25519 and aes256-gcm",summary-hash=02e2bb11]
 === Recommended Secure Configuration
 
 [source,java]
@@ -365,6 +382,7 @@ from("mina-sftp://user@host/path?password=secret"
     .to("file:local");
 ----
 
+[summary="diffie-hellman-group1-sha1 and group14-sha1, ssh-rsa (SHA-1 signatures) and ssh-dss, with the reasons",summary-hash=3c039a47]
 === Algorithms to Avoid
 
 [cols="1,2"]
@@ -384,6 +402,7 @@ from("mina-sftp://user@host/path?password=secret"
 | DSA is deprecated
 |===
 
+[summary="For FIPS and PCI-DSS: NIST curves P-256/384/521, RSA with SHA-256/512, AES CTR or GCM; avoid Curve25519 and Ed25519",summary-hash=d2f46e75]
 === Compliance Considerations
 
 For FIPS/PCI-DSS compliance:
