@@ -23,6 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon S3. More information is available at
 https://aws.amazon.com/s3[Amazon S3].
 
+[summary="The aws2-s3://bucketNameOrArn URI; options, headers; requires amazonS3Client in the registry or accessKey and secretKey",summary-hash=996f1f1c]
 == URI Format
 
 ----
@@ -49,8 +50,10 @@ You have to provide the amazonS3Client in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/s3[Amazon's S3].
 
+[summary="Batch consumer, the list of producer operations, multipart upload, and the aws2-s3:application-json transformer",summary-hash=e3b0c442]
 == Usage
 
+[summary="Batch consumer lists then gets each object; includeBody, ignoreBody HEAD; CamelBatchSize with skipped objects; use completionTimeout",summary-hash=8c99a368]
 === Batch Consumer
 
 This component implements the Batch Consumer.
@@ -73,6 +76,7 @@ bucket (such as several pods of the same application), use `completionTimeout` i
 (not both): a timeout longer than the time between two exchanges of a poll, and shorter than the `delay` of the consumer
 minus the `completionTimeoutCheckerInterval` (1 second by default), completes one group per poll.
 
+[summary="Producer operations copyObject, getObject, listObjects, createDownloadLink and more; default upload; multiPartUpload with partSize, streams",summary-hash=8b28c073]
 === S3 Producer operations
 
 Camel-AWS2-S3 component provides the following operation on the producer side:
@@ -119,6 +123,7 @@ larger stream fails, and its multipart upload is aborted. A `partSize` of 2 GiB 
 part: the stream is then copied first to find its length, as without `multiPartUpload`. See
 xref:manual::large-payloads.adoc[Large payloads].
 
+[summary="aws2-s3:application-json turns SDK responses and S3Object lists into JSON with AWS member names; pass-through bodies; YAML example",summary-hash=9133a57e]
 === JSON data type transformer
 
 The `aws2-s3:application-json` data type transformer converts AWS S3 response payloads to JSON strings. It accepts:
@@ -162,6 +167,7 @@ the body to a `List<S3Object>`.
             message: "JSON result: ${body}"
 ----
 
+[summary="Reading hello.txt from a bucket with accessKey, secretKey and prefix into a file; Java, XML, YAML",summary-hash=194cb72b]
 == Examples
 
 For example, to read file `hello.txt` from bucket `helloBucket`, use the following snippet:
@@ -203,6 +209,7 @@ YAML::
 ----
 ====
 
+[summary="Your own S3Client instance referenced with amazonS3Client=#client, e.g. behind a firewall; Java, XML, YAML",summary-hash=ed56a2f9]
 === Advanced AmazonS3 configuration
 
 If your Camel Application is running behind a firewall or if you need to
@@ -246,6 +253,7 @@ YAML::
 ----
 ====
 
+[summary="Encrypt uploads with AWS KMS using useAwsKMS and awsKMSKeyId, key from CamelAwsS3Key; Java, XML, YAML",summary-hash=d786a416]
 === Use KMS with the S3 component
 
 To use AWS KMS to encrypt/decrypt data by using AWS infrastructure, you can use the options introduced in 2.21.x like in the following example
@@ -301,6 +309,7 @@ TIP: The Java example uses the string value `"CamelAwsS3Key"` directly. You can 
 In this way, you'll ask S3 to use the KMS key 3f0637ad-296a-3dfe-a796-e60654fb128c, to encrypt the file test.txt.
 When you ask to download this file, the decryption will be done directly before the download.
 
+[summary="useDefaultCredentialsProvider and its lookup order; useProfileCredentialsProvider with profileCredentialsName; only one at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -320,11 +329,13 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="autoCreateBucket, default false; operations on a missing bucket then fail",summary-hash=29f3982e]
 === Bucket Auto-creation
 
 With the option `autoCreateBucket` users are able to avoid the auto-creation of an S3 Bucket in case it doesn't exist. The default for this option is `false`.
 If set to false, any operation on a not-existent bucket in AWS won't be successful and an error will be returned.
 
+[summary="Producer ignores CamelAwsS3BucketName, uses CamelAwsS3OverrideBucketName and CamelAwsS3Key; or moveAfterRead with destinationBucket, copyObject",summary-hash=661d8193]
 === Moving stuff between a bucket and another bucket
 
 Some users like to consume stuff from a bucket and move the content in a different one without using the copyObject feature of this component.
@@ -336,6 +347,7 @@ To move objects without such a route, use the `moveAfterRead` and `destinationBu
 xref:others:aws2-s3-consumer-examples.adoc[Consumer Examples]), or the `copyObject` operation of the producer (see
 xref:others:aws2-s3-producer-operations.adoc#copyObject[Producer Operations]).
 
+[summary="SSE-C with useCustomerKey, customerKeyId, customerKeyMD5, customerAlgorithm; new buckets block SSE-C by default (403 AccessDenied)",summary-hash=7cd082cf]
 === Using the customer key as encryption
 
 We introduced also the customer key support (an alternative of using KMS). The following code shows an example.
@@ -362,6 +374,7 @@ from("direct:putObject")
     .to(awsEndpoint);
 ----
 
+[summary="pojoRequest=true sends an AWS SDK request such as ListObjectsV2Request as the body; Java only",summary-hash=4a085097]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -378,6 +391,7 @@ from("direct:aws2-s3")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="Build an S3Client and AWS2S3Configuration, set it on AWS2S3Component and add it to the CamelContext; Java only",summary-hash=b7a94063]
 === Create S3 client and add component to registry
 
 Sometimes you would want to perform some advanced configuration using AWS2S3Configuration, which also allows to set the S3 client.
@@ -417,6 +431,7 @@ camelContext.addComponent("aws2-s3", s3Component);
 
 Now your component will be used for all the operations implemented in camel routes.
 
+[summary="Dell ECS needs forcePathStyle=true, overrideEndpoint=true and uriEndpointOverride with the ECS endpoint",summary-hash=d1fe800a]
 === Note about using this component for storing and retrieving objects from/to Dell ECS (Elastic Cloud Solutions)
 
 For storing and retrieving objects from/to Dell ECS, both of the `forcePathStyle` and `overrideEndpoint` options need to be set to `true` and using the `uriEndpointOverride` you need to provide your own ECS endpoint.
@@ -441,6 +456,7 @@ configuration.setUriEndpointOverride("http://ecs1.emc.com:9020");
 
 For more details see https://www.dell.com/support/manuals/en-us/ecs-appliance-/ecs_pub_data_access_guide_3_3_to_3_6/using-the-java-amazon-sdk?guid=guid-149be134-6938-4cd7-9503-cf3ca9d23261&lang=en-us[their documentation].
 
+[summary="Links to the Producer Operations, Streaming Upload and Consumer Examples pages",summary-hash=c7bf2b1f]
 == Sub-Pages
 
 For more details on specific features, see:
@@ -449,6 +465,7 @@ For more details on specific features, see:
 * xref:others:aws2-s3-streaming.adoc[Streaming Upload] - Streaming upload mode, naming strategies, and timestamp grouping
 * xref:others:aws2-s3-consumer-examples.adoc[Consumer Examples] - Consumer patterns including prefix filtering, polling strategies, and done files
 
+[summary="The camel-aws2-s3 Maven dependency for pom.xml",summary-hash=e02a92db]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

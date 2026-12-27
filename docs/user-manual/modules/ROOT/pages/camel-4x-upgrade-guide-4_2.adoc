@@ -15,17 +15,25 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === camel-api
 
+[.upgrade-impact-breaking]#Breaking#
+
 Added `boolean` parameter to `matchProcess` method on `org.apache.camel.spi.Condition`.
 
 === camel-base-engine
+
+[.upgrade-impact-breaking]#Breaking#
 
 The class `org.apache.camel.impl.DebuggerBacklogDebugger` has been refactored to an interface `org.apache.camel.spi.BacklogDebugger` and a default implementation `org.apache.camel.impl.debugger.DefaultBacklogDebugger`.
 
 === camel-main
 
+[.upgrade-impact-breaking]#Breaking#
+
 The option `camel.main.debugger` has been renamed to `camel.debug.enabled`.
 
 === camel-management-api
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `org.apache.camel.api.management.mbean.ManagedBacklogDebuggerMBean.dumpTracedMessagesAsXml(String, boolean)` has been deprecated.
 The second parameter is ignored with default implementation.
@@ -33,45 +41,9 @@ The second parameter is ignored with default implementation.
 To continue to have access to exchange properties, call `setIncludeExchangeProperties(true)` before messages
 are sent to have access to exchange properties.
 
-=== camel-file
-
-The `readLock=changed` with using `readLockMinAge` has been restored to same behaviour as 3.x.
-
-For example, using `readLockMinAge=5s` would pick up files that are older than 5 seconds from startup time.
-If you have many existing files on startup that are old, then Camel will now again be fast,
-and pick up these files immediately.
-
-=== camel-kafka
-
-The consumer will now pre-validate `hostname:port` and DNS resolution on startup, and fail-fast
-in case of mis-configuration or invalid hostname.
-
-This can be disabled by setting `preValidateHostAndPort=false`, which will postpone validation
-to consumer is started, and will instead re-connect endlessly (5 sec delay by default) until success.
-
-=== camel-observation / camel-opentelemetry
-
-The `excludePatterns` option has changed from `Set<String>` to be `String` where multiple patterns are separated by comma.
-This is more configuration and tooling friendly and used by other components.
-
-=== camel-saga, camel-lra
-
-The `org.apache.camel.service.lra.LRAClient` can now access `Exchange` to retrieve further context information. Therefore, there are following changes in interface methods
-- `org.apache.camel.saga.CamelSagaService.compensate()` changed to `org.apache.camel.saga.CamelSagaService.compensate(Exchange exchange)`
-- `org.apache.camel.saga.CamelSagaService.complete()` changed to `org.apache.camel.saga.CamelSagaService.complete(Exchange exchange)`
-- `org.apache.camel.saga.CamelSagaCoordinator.newSaga` is now `org.apache.camel.saga.CamelSagaCoordinator.newSaga(Exchange exchange)`
-to support the transport of `Exchange`.
-
-As a result of interface changes, also the known implementation classes and usages have been adopted.
-
-=== camel-ignite
-
-The Apache Ignite project (v2.15) is not yet Java 21 compatible and therefore `camel-ignite` is not
-expected to function correctly if using Java 21.
-
-A new release of Apache Ignite is expected that will start to support Java 21.
-
 === camel-dynamic-router EIP component (non-core)
+
+[.upgrade-impact-info]#Good to know#
 
 The Dynamic Router EIP component has been refactored to use the Multicast Processor for sending messages to recipients,
 and this brought some additional configuration options:
@@ -84,9 +56,66 @@ are identical to that of the Multicast Processor.
 When upgrading to this version, you should still be able to use this component with the configuration from previous
 versions.  The new options allow more specific configuration if you need it.
 
+=== camel-file
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `readLock=changed` with using `readLockMinAge` has been restored to same behaviour as 3.x.
+
+For example, using `readLockMinAge=5s` would pick up files that are older than 5 seconds from startup time.
+If you have many existing files on startup that are old, then Camel will now again be fast,
+and pick up these files immediately.
+
+=== camel-ignite
+
+[.upgrade-impact-info]#Good to know#
+
+The Apache Ignite project (v2.15) is not yet Java 21 compatible and therefore `camel-ignite` is not
+expected to function correctly if using Java 21.
+
+A new release of Apache Ignite is expected that will start to support Java 21.
+
+=== camel-kafka
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The consumer will now pre-validate `hostname:port` and DNS resolution on startup, and fail-fast
+in case of mis-configuration or invalid hostname.
+
+This can be disabled by setting `preValidateHostAndPort=false`, which will postpone validation
+to consumer is started, and will instead re-connect endlessly (5 sec delay by default) until success.
+
+=== camel-observation / camel-opentelemetry
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `excludePatterns` option has changed from `Set<String>` to be `String` where multiple patterns are separated by comma.
+This is more configuration and tooling friendly and used by other components.
+
+=== camel-opentelemetry-starter
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `excludePatterns` option has changed from `Set<String>` to be `String` where multiple patterns are separated by comma.
+This is more configuration and tooling friendly and used by other components.
+
+=== camel-saga, camel-lra
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `org.apache.camel.service.lra.LRAClient` can now access `Exchange` to retrieve further context information. Therefore, there are following changes in interface methods
+- `org.apache.camel.saga.CamelSagaService.compensate()` changed to `org.apache.camel.saga.CamelSagaService.compensate(Exchange exchange)`
+- `org.apache.camel.saga.CamelSagaService.complete()` changed to `org.apache.camel.saga.CamelSagaService.complete(Exchange exchange)`
+- `org.apache.camel.saga.CamelSagaCoordinator.newSaga` is now `org.apache.camel.saga.CamelSagaCoordinator.newSaga(Exchange exchange)`
+to support the transport of `Exchange`.
+
+As a result of interface changes, also the known implementation classes and usages have been adopted.
+
 === camel-spring & camel-spring-boot
 
 ==== Autowiring Primary beans
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Camel will now take into account `@Primary` beans from Spring when autowiring by type.
 For example, a JDBC `DataSource` in the SQL component will now use the `@Primary` data source
@@ -98,11 +127,8 @@ NOTE: This is a change in behaviour, that can affect your applications when upgr
 
 ==== Properties
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `initialProperties` and `overrideProperties` on Camel `PropertiesComponent` will now
 take precedence over Spring Boot properties. This can be used for testing purpose,
 to allow overriding properties when using `CamelTestSupport` for unit testing.
-
-=== camel-opentelemetry-starter
-
-The `excludePatterns` option has changed from `Set<String>` to be `String` where multiple patterns are separated by comma.
-This is more configuration and tooling friendly and used by other components.

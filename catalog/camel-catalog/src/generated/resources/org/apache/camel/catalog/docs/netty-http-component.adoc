@@ -52,6 +52,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The netty-http:http://0.0.0.0:8080 URI; endpoint options are removed from the target URL, query params stay; inherits Netty options",summary-hash=8d361ea2]
 == URI format
 
 The URI scheme for a netty component is as follows
@@ -98,8 +99,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="OAuth bearer tokens, HTTPS and host name verification, access to Netty request types, HTTP Basic authentication and ACLs",summary-hash=e3b0c442]
 == Usage
 
+[summary="oauthProfile validates Bearer tokens; 401, 400, 503; needs usingExecutorService=true and sync=true, not nettySharedHttpServer; OPTIONS open",summary-hash=54400d78]
 === OAuth Bearer token validation
 
 Netty HTTP consumers can validate incoming `Authorization: Bearer` tokens by setting the
@@ -182,6 +185,7 @@ invoking the route, unless the endpoint is restricted to the `OPTIONS` method wi
 `httpMethodRestrict`. All other HTTP methods are authenticated when `oauthProfile` is set.
 ====
 
+[summary="https URL means ssl=true, port 443; sslContextParameters with trust managers, trustStoreResource, useGlobalSslContextParameters; Rest DSL over https",summary-hash=01a01e4e]
 === Using HTTPS
 
 An `https` URL turns on TLS: `netty-http:https://foo.com/bar` is the same as setting `ssl=true`. The default port is
@@ -271,6 +275,7 @@ camel.ssl.keystorePassword = changeit
 camel.component.netty-http.use-global-ssl-context-parameters = true
 ----
 
+[summary="hostnameVerification=true on an https producer checks the certificate host; endpointIdentificationAlgorithm; not on consumers, use needClientAuth",summary-hash=8c784838]
 === Verifying the host name of the server
 
 Set `hostnameVerification=true` on a producer that calls an `https` URL to check that the certificate of the server
@@ -288,6 +293,7 @@ The option applies to the producer only. On a consumer it is ignored, because th
 verification on the server side of a handshake. To control which clients may connect to a consumer, use client
 authentication (`needClientAuth=true`) with a trust store that holds only the certificates you accept.
 
+[summary="NettyHttpMessage gives the original Netty HttpRequest and HttpResponse via getHttpRequest(); Java",summary-hash=3565287f]
 === Access to Netty types
 
 This component uses the
@@ -303,6 +309,7 @@ accessible at all times.
 io.netty.handler.codec.http.HttpRequest request = exchange.getIn(NettyHttpMessage.class).getHttpRequest();
 ----
 
+[summary="securityConfiguration.realm enables Basic auth with JAAS LoginModules; Authorization header removed, CamelHttpAuthentication=Basic; Java, XML, YAML",summary-hash=a6b32abb]
 === Using HTTP Basic Authentication
 
 The Netty HTTP consumer supports HTTP basic authentication by specifying
@@ -357,6 +364,7 @@ the user logged in with HTTP Basic. When the endpoint has no `securityConfigurat
 restricted, the header is not set, even if the request has an `Authorization` header. In that case the consumer also
 removes a `CamelHttpAuthentication` header that a custom `nettyHttpBinding` set.
 
+[summary="SecurityConstraintMapping inclusions and exclusions by path and roles; trailing slash and regex matching; roleClassNames; securityConstraint",summary-hash=d01a5a23]
 ==== Specifying ACL on web resources
 
 The `org.apache.camel.component.netty.http.SecurityConstraint` allows
@@ -457,6 +465,7 @@ YAML::
 ----
 ====
 
+[summary="Each Rest DSL operation sees the empty path, so path patterns do not match; set securityConfiguration.realm via endpointProperty; Java, XML, YAML",summary-hash=b3c7d10e]
 ==== Using HTTP Basic Authentication with the Rest DSL
 
 Each operation of the Rest DSL is a consumer of its own, at the full path of the operation. So a security constraint
@@ -501,6 +510,7 @@ YAML::
 
 For OAuth bearer tokens instead of HTTP Basic, see <<OAuth Bearer token validation>>.
 
+[summary="A netty-http server returning a constant Bye World (Java, XML, YAML), called with ProducerTemplate requestBody",summary-hash=cf5e67c9]
 == Examples
 
 In the route below, we use Netty HTTP as an HTTP server, which returns a hardcoded _"Bye World"_ message.
@@ -552,6 +562,7 @@ System.out.println(out);
 
 And we get _"Bye World"_ as the output.
 
+[summary="Netty HTTP matches exact URIs by default; matchOnUriPrefix=true matches a prefix or anything; Java, XML, YAML",summary-hash=dfd91336]
 === How do I let Netty match wildcards?
 
 By default, Netty HTTP will only match on exact uri's. But you can
@@ -668,6 +679,7 @@ YAML::
 ----
 ====
 
+[summary="Routes on one port share a ServerBootstrap; bootstrap, SSL and HTTP pipeline options must be identical, else startup fails; Java, XML, YAML",summary-hash=0e8ccb9e]
 === Using multiple routes with same port
 
 In the same CamelContext you can have multiple
@@ -784,6 +796,7 @@ from("netty-http:http://0.0.0.0:{{port}}/bar?ssl=true")
   .transform().constant("Bye Camel");
 ----
 
+[summary="A NettyServerBootstrapConfiguration bean (backlog, connectionTimeout, workerCount) shared via bootstrapConfiguration=#bean; Java, XML, YAML",summary-hash=4ec59f56]
 === Reusing the same server bootstrap configuration with multiple routes
 
 By configuring the common server bootstrap option in a single instance
@@ -870,6 +883,7 @@ YAML::
 ----
 ====
 
+[summary="Deprecated nettySharedHttpServer and DefaultNettySharedHttpServer for OSGi; routes run on I/O threads, requests aggregated; use Platform HTTP instead",summary-hash=56059bd3]
 === Using a shared Netty HTTP server (deprecated)
 
 [WARNING]
@@ -890,6 +904,7 @@ A `DefaultNettySharedHttpServer` is a Netty HTTP server that is configured with 
 The routes run on the I/O threads of the shared server, so it aggregates each request, also a chunked one, before
 the route is called (the `chunked` option of `NettySharedHttpServerBootstrapConfiguration` is not used).
 
+[summary="netty-http:proxy:// consumer fills HTTP_SCHEME, HTTP_HOST, HTTP_PORT from the request line; toD to the origin, uppercase the response; Java",summary-hash=dd901f42]
 === Implementing a reverse proxy
 
 Netty HTTP component can act as a reverse proxy, in that case
@@ -922,6 +937,7 @@ void processResponse(final Exchange exchange) {
 }
 ----
 
+[summary="Producer reuses CamelHttpPath, CamelHttpQuery, CamelHttpMethod from the consumer; removeHeaders CamelHttp*, bridgeEndpoint, throwExceptionOnFailure",summary-hash=39a14a3e]
 === Calling an HTTP service from an HTTP route
 
 A route that starts from a `netty-http` consumer has the `CamelHttp*` headers of the incoming request.

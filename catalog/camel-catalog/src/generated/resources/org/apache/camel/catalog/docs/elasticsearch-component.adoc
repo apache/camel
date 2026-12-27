@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The elasticsearch://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=98337179]
 == URI format
 
 ----
@@ -41,6 +42,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Operations by operation option or CamelElasticsearchOperation: Index, GetById, Delete, Bulk, Search, MultiGet, Update, Exists, Ping; body types",summary-hash=8d3d07a8]
 == Message Operations
 
 The following Elasticsearch operations are currently supported.
@@ -105,8 +107,10 @@ to configure it globally at the component level thanks to the option _enableDocu
 
 |===
 
+[summary="Component setup with basic auth or API key, document type, and Spring Boot client version, RestClient and Sniffer",summary-hash=e3b0c442]
 == Usage
 
+[summary="ElasticsearchComponent with hostAddresses; user, password, enableSSL and certificatePath for basic auth and SSL, in Java",summary-hash=d7ec0bfb]
 === Configure the component and enable basic authentication
 To use the Elasticsearch component, it has to be configured with a minimum configuration.
 
@@ -134,6 +138,7 @@ elasticsearchComponent.setCertificatePath(certPath);
 camelContext.addComponent("elasticsearch", elasticsearchComponent);
 ----
 
+[summary="apiKey option as encoded key or id:key, sent as Authorization: ApiKey; only to hostAddresses and sniffed nodes; not with user and password",summary-hash=38d53ab9]
 === Authenticate with an API key
 
 Instead of a user and password, the component can log in with an Elasticsearch API key, which is what Elastic
@@ -153,6 +158,7 @@ the target of a redirect. Setting `apiKey` together with `user` and `password` f
 `user` without a `password` is not used, and the `apiKey` is sent. When the component uses a client set with the
 `client` option, the `apiKey` option is not used, as for `user` and `password`.
 
+[summary="documentClass option, Jackson ObjectNode by default; CamelElasticsearchDocumentClass header only with allowDocumentClassFromHeader",summary-hash=5a27b26e]
 === Document type
 
 For all the search operations, it is possible to indicate the type of document to retrieve to get the result already unmarshalled with the expected type.
@@ -163,6 +169,7 @@ The `CamelElasticsearchDocumentClass` header, set to a `Class` or to the fully q
 `documentClass` option only when the `allowDocumentClassFromHeader` option is enabled; otherwise the header is ignored.
 Enable it only when the routes control the value of the header.
 
+[summary="Spring Boot dependency management sets elasticsearch-java with elasticsearch-client.version; set it to the Camel version",summary-hash=66e4d8b8]
 === Using Camel Elasticsearch with Spring Boot
 
 The dependency management of Spring Boot sets the version of the Elasticsearch Java client
@@ -170,6 +177,7 @@ The dependency management of Spring Boot sets the version of the Elasticsearch J
 version than the one camel-elasticsearch is built with. To use the version of Camel, when `spring-boot-starter-parent`
 is the parent of your project, set the property `elasticsearch-client.version` in your `pom.xml` to that version.
 
+[summary="Camel uses the Spring Boot auto-configured RestClient: spring.elasticsearch.uris, username and password properties",summary-hash=5379a60f]
 === Use RestClient provided by Spring Boot
 
 By default, Spring Boot will auto configure an Elasticsearch RestClient that will be used by camel, it is possible to customize the client with the following basic properties:
@@ -183,6 +191,7 @@ spring.elasticsearch.password=secure!!
 
 More information can be found in https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html#application-properties.data.spring.elasticsearch.connection-timeout
 
+[summary="Exclude ElasticsearchRestClientAutoConfiguration to disable the Sniffer client enabled by default with Spring Boot",summary-hash=233c0661]
 === Disable Sniffer when using Spring Boot
 
 When Spring Boot is on the classpath, the Sniffer client for Elasticsearch is enabled by default. This option can be disabled in the Spring Boot Configuration:
@@ -194,8 +203,10 @@ spring:
     exclude: org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration
 ----
 
+[summary="Index, Search, MultiSearch examples and the JSON data type transformer",summary-hash=e3b0c442]
 == Examples
 
+[summary="operation=Index with indexName, a Map body, optional CamelElasticsearchIndexId, returns the indexId; Java, XML and YAML",summary-hash=a8664463]
 === Index Example
 
 Below is a simple INDEX example
@@ -249,6 +260,7 @@ map.put("content", "test");
 String indexId = template.requestBody("direct:index", map, String.class);
 ----
 
+[summary="operation=Search with a JSON or Map query, useScroll and scrollKeepAliveMs with ElasticsearchScrollRequestIterator, streaming Split; Java, XML, YAML",summary-hash=8895ded0]
 === Search Example
 
 Searching on specific field(s) and value use the Operation ´Search´.
@@ -424,6 +436,7 @@ YAML::
 ----
 ====
 
+[summary="operation=MultiSearch with an MsearchRequest.Builder body, returning a list of responses; Java, XML and YAML routes",summary-hash=30183595]
 === MultiSearch Example
 
 MultiSearching on specific field(s) and value uses the Operation ´MultiSearch´.
@@ -477,6 +490,7 @@ MsearchRequest.Builder builder = new MsearchRequest.Builder().index("twitter").s
 List<MultiSearchResponseItem<?>> response = template.requestBody("direct:multiSearch", builder, List.class);
 ----
 
+[summary="elasticsearch:application-json serializes JsonpSerializable responses and lists to JSON, sets Content-Type; YAML transformDataType example",summary-hash=e9f36986]
 === JSON data type transformer
 
 The `elasticsearch:application-json` data type transformer converts Elasticsearch Java client response payloads to

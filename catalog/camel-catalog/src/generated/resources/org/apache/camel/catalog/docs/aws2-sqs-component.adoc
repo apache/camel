@@ -23,6 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon SQS. More information is available at
 https://aws.amazon.com/sqs[Amazon SQS].
 
+[summary="The aws2-sqs://queueNameOrArn URI; autoCreateQueue; options, headers; requires amazonSQSClient or accessKey and secretKey",summary-hash=6eddb18f]
 == URI Format
 
 ----
@@ -49,8 +50,10 @@ You have to provide the amazonSQSClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/sqs[Amazon's SQS].
 
+[summary="Batch consumer, headers and message attributes, credentials, LocalStack, and the aws2-sqs:application-json transformer",summary-hash=e3b0c442]
 == Usage
 
+[summary="maxMessagesPerPoll, concurrentRequestLimit, waitTimeSeconds long polling, extendMessageVisibility with visibilityTimeout, FIFO group order",summary-hash=3401f643]
 === Batch Consumer
 
 This component implements the Batch Consumer.
@@ -82,6 +85,7 @@ With a FIFO queue, a poll can receive several messages of the same message group
 but the next messages of its group in the same poll are still routed and deleted, so the failed message is delivered
 again after them. Set `maxMessagesPerPoll=1` if the messages of a group must keep their order when one of them fails.
 
+[summary="Headers sent as message attributes, headerFilterStrategy, 10 attribute limit with messageHeaderExceededLimit; messageAttributeNames, attributeNames",summary-hash=a2c3ce8d]
 === Message headers and SQS message attributes
 
 The producer sends the headers of the message as SQS message attributes. Exchange properties are not sent.
@@ -102,6 +106,7 @@ A route that receives from one queue and sends to another one therefore sends th
 Remove them (for example with the `removeHeaders` EIP) when the next queue must not get them, or when they would exceed
 the 10 message attributes.
 
+[summary="useDefaultCredentialsProvider lookup order, useProfileCredentialsProvider, useSessionCredentials with sessionToken for temporary credentials",summary-hash=3c3c06e5]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -124,6 +129,7 @@ For temporary credentials, such as those of an assumed IAM role, set `useSession
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="overrideEndpoint=true with uriEndpointOverride and region for LocalStack; keys in RAW(); Java, XML, YAML",summary-hash=77b018c1]
 === Using LocalStack or another SQS-compatible server
 
 To send the requests to a local emulator, such as LocalStack, or to another server with the SQS API, set
@@ -173,6 +179,7 @@ YAML::
 ----
 ====
 
+[summary="aws2-sqs:application-json turns SDK responses and Message objects into JSON with AWS member names; pass-through bodies; YAML example",summary-hash=f5bd5194]
 === JSON data type transformer
 
 The `aws2-sqs:application-json` data type transformer converts AWS SQS response payloads to JSON strings. It accepts:
@@ -216,8 +223,10 @@ objects as body.
             message: "JSON result: ${body}"
 ----
 
+[summary="Examples: custom client, delay queues, encryption, selectors, producer operations, FIFO, health check",summary-hash=e3b0c442]
 == Examples
 
+[summary="Your own SqsClient bound in the registry and referenced with amazonSQSClient=#myClient; Java only",summary-hash=919ee5d5]
 === Advanced AmazonSQS configuration
 
 If your Camel Application is running behind a firewall or if you need to
@@ -240,6 +249,7 @@ from("aws2-sqs://MyQueue?amazonSQSClient=#myClient&delay=5000&maxMessagesPerPoll
 .to("mock:result");
 ----
 
+[summary="delayQueue=true sets a fixed DelaySeconds for the queue; retroactive for FIFO, not for standard queues; delay per message",summary-hash=19cfa01a]
 === DelayQueue VS Delay for Single message
 
 When the option delayQueue is set to true, the SQS Queue will be a DelayQueue with the
@@ -252,11 +262,13 @@ One important information to take into account is the following:
 as stated in the official documentation. If you want to specify a delay on single messages, you can ignore the delayQueue option, while you can set this option 
 to true if you need to add a fixed delay to all messages enqueued.
 
+[summary="SSE queue attributes serverSideEncryptionEnabled, kmsMasterKeyId, kmsDataKeyReusePeriodSeconds; disabled by default",summary-hash=7ea2084f]
 === Server Side Encryption
 
 There is a set of Server Side Encryption attributes for a queue. The related option are: `serverSideEncryptionEnabled`, `kmsMasterKeyId` and `kmsDataKeyReusePeriodSeconds`.
 The SSE is disabled by default. You need to explicitly set the option to true and set the related parameters as queue attributes.
 
+[summary="Filter EIP with visibility timeout, deleteIfFiltered, deleteAfterRead=false and CamelAwsSqsDeleteFiltered property; Java, XML, YAML",summary-hash=1aec4894]
 === JMS-style Selectors
 
 SQS does not allow selectors, but you can effectively achieve this by
@@ -331,6 +343,7 @@ consumers.
 Note we must set the property `CamelAwsSqsDeleteFiltered` to `true` to
 instruct Camel to send the DeleteMessage, if being filtered.
 
+[summary="List of operations: single message (default), sendBatchMessage, deleteMessage, listQueues, purgeQueue, deleteQueue",summary-hash=6eb60c96]
 === Available Producer Operations
 
 - single message (default)
@@ -340,6 +353,7 @@ instruct Camel to send the DeleteMessage, if being filtered.
 - purgeQueue
 - deleteQueue
 
+[summary="Sending a message body to a queue with accessKey, secretKey and region; Java, XML, YAML",summary-hash=97940fc6]
 === Send Message
 
 [tabs]
@@ -385,6 +399,7 @@ YAML::
 ----
 ====
 
+[summary="sendBatchMessage with SendMessageBatchRequest, Iterable or String split by batchSeparator; requests of 10; success and failed count headers",summary-hash=6c9fa18b]
 === Send Batch Message
 
 You can set a `SendMessageBatchRequest`, an `Iterable`, or a `String` that the `batchSeparator` option splits into the messages. A body of bytes or a stream is read as a `String` and split in the same way.
@@ -416,6 +431,7 @@ As result, you'll get an exchange containing one `SendMessageBatchResponse` inst
 The `CamelAwsSqsSuccessfulMessageCount` and `CamelAwsSqsFailedMessageCount` headers hold the number of successful and failed entries.
 The id set on each message of the batch will be a Random UUID.
 
+[summary="deleteMessage with the CamelAwsSqsReceiptHandle header, returns DeleteMessageResponse; Java, XML, YAML",summary-hash=f6254dce]
 === Delete single Message
 
 Use deleteMessage operation to delete a single message. You'll need to set a receipt handle header for the message you want to delete.
@@ -473,6 +489,7 @@ YAML::
 
 As result, you'll get an exchange containing a `DeleteMessageResponse` instance, that you can use to check if the message was deleted or not.
 
+[summary="listQueues operation via CamelAwsSqsOperation header, returns ListQueuesResponse; Java, XML, YAML",summary-hash=b21efb71]
 === List Queues
 
 Use listQueues operation to list queues.
@@ -523,6 +540,7 @@ YAML::
 
 As result, you'll get an exchange containing a `ListQueuesResponse` instance, that you can examine to check the actual queues.
 
+[summary="purgeQueue operation via CamelAwsSqsOperation header, returns PurgeQueueResponse; Java, XML, YAML",summary-hash=29490ff9]
 === Purge Queue
 
 Use purgeQueue operation to purge queue.
@@ -573,11 +591,13 @@ YAML::
 
 As result you'll get an exchange containing a `PurgeQueueResponse` instance.
 
+[summary="autoCreateQueue, default false; operations on a missing queue then fail",summary-hash=1feb1ff8]
 === Queue Auto-creation
 
 With the option `autoCreateQueue` users are able to avoid the autocreation of an SQS Queue in case it doesn't exist. The default for this option is `false`.
 If set to _false_, any operation on a non-existent queue in AWS won't be successful and an error will be returned.
 
+[summary="Deduplication for batch sends: useExchangeId (Exchange ID plus position) or useContentBasedDeduplication",summary-hash=de772849]
 === Send Batch Message and Message Deduplication Strategy
 
 In case you're using a SendBatchMessage Operation, you can set two different kinds of Message Deduplication Strategy:
@@ -589,6 +609,7 @@ The other one will use a NullMessageDeduplicationIdStrategy, that will use the b
 
 With `useExchangeId`, each message of a send batch message operation gets the Exchange ID followed by `-` and its position in the batch, so that the messages of one batch are not duplicates of each other. With `useContentBasedDeduplication`, the queue must have the `content based deduplication` option enabled.
 
+[summary="producer:aws2-sqs health check with GetQueueAttributes or ListQueues; camel.health.producersEnabled; healthCheckProducerEnabled; AccessDenied",summary-hash=91374b8d]
 === Producer health check
 
 When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see
@@ -610,6 +631,7 @@ With a policy that grants only the sending actions, the check is DOWN with an `A
 sends messages. Either grant `sqs:GetQueueAttributes` as well, or disable the check on the component, for example with
 `camel.component.aws2-sqs.healthCheckProducerEnabled=false`.
 
+[summary=".fifo queues need messageGroupIdStrategy: useConstant, useExchangeId, usePropertyValue with CamelAwsMessageGroupId; Java, XML, YAML",summary-hash=59fa1f95]
 === FIFO queues and the message group id
 
 A queue whose name ends with `.fifo` is a FIFO queue, and every message sent to it needs a message group id.
@@ -666,6 +688,7 @@ YAML::
 ----
 ====
 
+[summary="The camel-aws2-sqs Maven dependency for pom.xml",summary-hash=37465fe1]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

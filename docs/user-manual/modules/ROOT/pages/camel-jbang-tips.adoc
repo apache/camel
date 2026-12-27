@@ -19,10 +19,10 @@ Shortcuts and techniques for `camel run` and `camel init` that save time once yo
 | <<_stub_components,`camel run --stub=remote`>>
 
 | Run an example from GitHub or a gist
-| <<_run_from_github,`camel run https://github.com/...`>>
+| <<_run_from_github,`camel run \https://github.com/...`>>
 
 | Copy an example from GitHub to edit it
-| <<_download_from_github,`camel init https://github.com/...`>>
+| <<_download_from_github,`camel init \https://github.com/...`>>
 
 | Change the source of a running integration over HTTP
 | <<_upload_files_via_http,`curl -T` to `/q/upload`>>

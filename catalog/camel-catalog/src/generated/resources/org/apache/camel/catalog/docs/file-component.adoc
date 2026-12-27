@@ -17,6 +17,7 @@ The File component provides access to file systems, allowing files to be
 processed by any other Camel Components or
 messages from other components to be saved to disk.
 
+[summary="file:directoryName is a fixed directory; fileName for one file, relative dirs and user.dir, jailStartingDirectory; options and headers",summary-hash=2cd05228]
 == URI format
 
 ----
@@ -84,8 +85,10 @@ include::partial$component-endpoint-headers.adoc[]
 By default, it will override any existing file if one exists with the same name.
 ====
 
+[summary="Consumer and producer details: move/delete, charset, read locks, done files, idempotency, filtering, sorting, writing files",summary-hash=e3b0c442]
 == Usage
 
+[summary="Default move to the .camel subfolder; delete=true in Java, XML and YAML; noop=true conflicts with delete and move",summary-hash=eeed80b0]
 === Move, Pre Move and Delete operations
 
 By default, Camel will move consumed files to the `.camel` subfolder
@@ -136,6 +139,7 @@ the files are deleted (delete wins), and with `move` they are not moved (noop wi
 There is a sample <<File2-ReadingFromADirectoryAndTheDefaultMoveOperation,showing reading from a directory and the default move operation>> below.
 ====
 
+[summary="Move and delete run after routing completes; delete retries on Windows, onCompletionExceptionHandler; move as File Language expression",summary-hash=c188ba65]
 ==== Move, Delete and the Routing process
 
 Any move or delete operations are executed after the routing has completed.
@@ -204,6 +208,7 @@ Then that's using the xref:languages:file-language.adoc[File Language] which we
 This can be either relative or absolute.
 If relative, the directory is created as a subfolder from within the folder where the file was consumed.
 
+[summary="preMove moves files before processing, combined with move; a failed file stays in the preMove folder, moveFailed=${file:onlyname}",summary-hash=fda51b28]
 ==== Move and Pre Move operations
 
 We have introduced a `preMove` operation to move files *before* they
@@ -291,6 +296,7 @@ To have the next poll consume it again, move it back to the starting directory w
 The file is then tried again on every poll for as long as it fails, so use the
 xref:manual::error-handler.adoc[redelivery of the error handler] for retries in the route.
 
+[summary="move and preMove are File Language expressions: move=.done becomes ${file:parent}/.done/${file:onlyname}; dated backup folders",summary-hash=be3e1bd5]
 ==== Fine-grained control over Move and PreMove option
 
 The `move` and `preMove` options are Expression-based, so we have the full power of
@@ -313,6 +319,7 @@ the pattern, we can do:
 move=backup/${date:now:yyyyMMdd}/${file:name}
 ----
 
+[summary="moveFailed moves failed files; handled exceptions (handled(true), doTry, Dead Letter Channel) commit as success; handled(false) example",summary-hash=0cec9da3]
 ==== About moveFailed
 
 The `moveFailed` option allows you to move files that *could not* be
@@ -402,6 +409,7 @@ YAML::
 See more examples at xref:languages:file-language.adoc[File Language]
 ====
 
+[summary="Batch consumer exchange properties CamelBatchSize, CamelBatchIndex and CamelBatchComplete",summary-hash=d9149cae]
 === Exchange Properties, file consumer only
 
 As the file consumer implements the `BatchConsumer` it supports batching
@@ -424,6 +432,7 @@ This allows you, for instance, to know how many files exist in this batch
 and for instance, let the Aggregator2 aggregate
 this number of files.
 
+[summary="charset option for text files only (corrupts binary); convertBodyTo, Exchange.CHARSET_NAME, org.apache.camel.default.charset, DEBUG logs",summary-hash=a971c73d]
 === Using charset
 
 WARNING: Use the `charset` option only for text files. With `charset` set, the producer reads the message body as text
@@ -686,6 +695,7 @@ DEBUG GenericFileConverter           - Read file /Users/davsclaus/workspace/came
 DEBUG FileOperations                 - Using Reader to write file: target/charset/output.txt with charset: iso-8859-1
 ----
 
+[summary="charsetErrorAction REPORT, REPLACE or IGNORE for MalformedInputException and UnmappableCharacterException on read and write",summary-hash=40524030]
 ==== Characters the charset cannot read or write
 
 By default, Camel fails when the content of a file does not fit the charset:
@@ -767,6 +777,7 @@ YAML::
 ----
 ====
 
+[summary="Producer uses the message ID as file name by default; set the CamelFileName header (Exchange.FILE_NAME) or the fileName option",summary-hash=fdeb1ed6]
 === Common gotchas with folder and filenames
 
 When Camel is producing files (writing files), there are a few gotchas
@@ -889,6 +900,7 @@ YAML::
 ----
 ====
 
+[summary="The producer never reads; use pollEnrich with a simple file uri and a timeout, check for a null body; delete=true, noop=true",summary-hash=6c5826b2]
 === Reading a file in the middle of a route
 
 A `to("file:...")` only writes files: the file producer never reads one.
@@ -969,6 +981,7 @@ YAML::
 To leave the file where it is, use `noop=true&idempotent=false`, as explained in
 xref:eips:pollEnrich-eip.adoc#_poll_enrich_with_dynamic_endpoints[Poll Enrich with Dynamic Endpoints].
 
+[summary="File name from the fileName option (File Language) or the CamelFileName header; a String header is not evaluated as an expression",summary-hash=54bcb105]
 === Filename Expression
 
 The filename can be set with the `fileName` option, as a xref:languages:file-language.adoc[File Language]
@@ -978,6 +991,7 @@ route (such as `setHeader` with `simple`). See the xref:languages:file-language.
 samples.
 
 [[File2-Consumingfilesfromfolderswhereothersdropfilesdirectly]]
+[summary="Avoid consuming files still being written: write elsewhere and move, readLock=changed, or doneFileName marker files",summary-hash=e6743e5b]
 === Consuming files from folders where others drop files directly
 
 Beware if you consume files from a folder where other applications write
@@ -993,6 +1007,7 @@ good at detecting this. You may also want to look at the `doneFileName`
 option, which uses a marker file (_done file_) to signal when a file is
 done and ready to be consumed.
 
+[summary="readLock values none, markerFile, changed, fileLock, rename, idempotent and combos; readLockCheckInterval, readLockTimeout, threads()",summary-hash=dcbbe26d]
 === Read locks
 
 A read lock keeps the consumer from picking up a file that another process is still writing. The consumer acquires
@@ -1021,6 +1036,7 @@ so a file that waits for its lock delays the files after it.
 A `threads()` step after `from` does not speed this up: the polling thread acquires the read lock of each file before
 it routes the file, so only the routing runs in parallel.
 
+[summary="readLock=changed gotchas: readLockMinLength=0 for empty files, readLockMinAge, readLockCheckInterval and readLockTimeout for slow writers",summary-hash=8fea61c6]
 ==== The changed read lock
 
 Use `readLock=changed` when other applications write files directly into the directory. It has a few gotchas:
@@ -1075,6 +1091,7 @@ YAML::
 ----
 ====
 
+[summary="jailStartingDirectory resolves symlinks: skips links outside, checks preMove, move, moveFailed targets; fileExist=Move, tempFileName",summary-hash=ad3a5150]
 === Symbolic links and the starting directory
 
 With `jailStartingDirectory` enabled (the default), symbolic links are resolved when checking that a file stays within
@@ -1102,8 +1119,10 @@ consumer also reads a file in the starting directory that is a link to a file ou
 through such links. The check and the read or write that follows are not atomic, so the permissions of the directories
 still matter.
 
+[summary="Done (marker) files: consuming only when a done file exists, and writing one after the target file",summary-hash=e3b0c442]
 === Done files
 
+[summary="Consumer doneFileName: consume only when a done file exists, auto deleted (not with noop=true); ${file:name} prefix or suffix per file",summary-hash=3a14bd34]
 ==== Using done files
 
 See also section <<File2-WritingDoneFiles,_writing done files_>> below.
@@ -1198,6 +1217,7 @@ You can also use a prefix for the _done file_, such as:
 
 
 [[File2-WritingDoneFiles]]
+[summary="Producer doneFileName writes a marker file after the target; ${file:name} and ${file:name.noext} as prefix or suffix",summary-hash=1bf636a1]
 ==== Writing done files
 
 After you have written a file, you may want to write an additional _done file_ as a kind of marker,
@@ -1279,6 +1299,7 @@ Will, for example, create a file named `foo.done` if the target file was
 ====
 
 [[File2-Usingflatten]]
+[summary="flatten=true on the producer writes all files into one directory, ignoring the source subdirectories of recursive=true",summary-hash=7ed16a1f]
 === Using flatten
 
 If you want to store the files in the `outputdir` directory in the same
@@ -1330,6 +1351,7 @@ outputdir/foo.txt
 outputdir/bar.txt
 ----
 
+[summary="Producer writes to the same file name one at a time; fileExist=Append with parallel Split has undefined order, aggregate first",summary-hash=fc475253]
 === Writing to files
 
 Camel is also able to write files, i.e., produce files.
@@ -1342,6 +1364,7 @@ is not mixed, but the order in which they are appended is not defined. To write 
 with one header line, collect them first (with the `AggregationStrategy` of the Split, or the
 xref:eips:aggregate-eip.adoc[Aggregate] EIP) and write one message.
 
+[summary="Setting Exchange.FILE_NAME to a relative path such as foo/bye.txt writes into subdirectories of one endpoint directory",summary-hash=38a1c773]
 ==== Write to subdirectory using `Exchange.FILE_NAME`
 
 Using a single route, it is possible to write a file to any number of
@@ -1395,6 +1418,7 @@ Exchange.FILE_NAME = foo/bye.txt => /rootDirectory/foo/bye.txt
 This allows you to have a single route to write files to multiple
 destinations.
 
+[summary="tempPrefix=/../filesInProgress/ writes to a sibling temporary directory and then moves files atomically to the final directory",summary-hash=10474874]
 ==== Writing file through the temporary directory relative to the final destination
 
 Sometimes you need to temporarily write the files to some directory
@@ -1440,6 +1464,7 @@ YAML::
 ----
 ====
 
+[summary="idempotent=true, idempotentKey expressions, idempotentRepository; default in-memory LRU of 1000 entries and its limits with noop=true",summary-hash=48072ef7]
 === Avoiding reading the same file more than once (idempotent consumer)
 
 Camel supports Idempotent Consumer
@@ -1581,6 +1606,7 @@ consumed before:
 DEBUG FileConsumer is idempotent and the file has been consumed before. Will skip this file: target\idempotent\report.txt
 ----
 
+[summary="With noop=true a changed file is skipped; idempotentKey=${file:name}-${file:modified} to consume it again after a change",summary-hash=8ff1111f]
 === Consuming a changed file again
 
 With `noop=true`, the file stays in the directory, and the consumer turns on `idempotent` to not read it again on the
@@ -1623,8 +1649,10 @@ YAML::
 ----
 ====
 
+[summary="Persistent idempotent repositories for the file consumer: file-based and JPA-based",summary-hash=e3b0c442]
 === Idempotent Repository
 
+[summary="FileIdempotentRepository survives restarts: first level cache, 32mb limit, fileName vs fileStore; Java and YAML bean examples",summary-hash=a77ab7e2]
 ==== Using a file-based idempotent repository
 
 In this section we will use the file-based idempotent repository
@@ -1683,6 +1711,7 @@ YAML::
 
 The `fileName` property of the repository takes the file name as plain text. Use `fileStore` instead when you have a `java.io.File`.
 
+[summary="JpaMessageIdRepository with a persistence.xml unit using MessageProcessed; Spring bean and idempotentRepository=#jpaStore",summary-hash=ab73d55e]
 ==== Using a JPA based idempotent repository
 
 In this section, we will use the JPA based idempotent repository instead
@@ -1763,6 +1792,7 @@ YAML::
 ----
 ====
 
+[summary="Shared directory across nodes: readLock=idempotent with a shared repository (JDBC, Hazelcast, Redis), readLockRemoveOnCommit, Master",summary-hash=07be6df1]
 === Consuming from several nodes
 
 When consumers on several nodes read the same shared directory, two nodes can pick up the same file. The `markerFile`
@@ -1820,6 +1850,7 @@ The second way is to run the consumer on one node at a time. The xref:master-com
 clustered route policy, starts the consumer on the leader node only, and another node takes over when the leader
 stops. See xref:manual::clustering.adoc[Clustering].
 
+[summary="include and exclude regex vs antInclude and includeExt; how filter, fileName, filterDirectory and filterFile combine; filterFile by date",summary-hash=4b59a66e]
 === Filtering Strategies
 
 Camel supports pluggable filtering strategies. They are described below.
@@ -1840,6 +1871,7 @@ in the route.
 `${file:modified}` is the time in milliseconds, and the date is compared as milliseconds.
 The FTP and SFTP consumers take the time from the listing of the server.
 
+[summary="Custom filter option implementing GenericFileFilter accept and isDirectory; reference with filter=#myFilter in Java, XML, YAML",summary-hash=3cb73f57]
 ==== Filter using the `GenericFilter`
 
 The `filter` option allows you to implement a custom filter in Java code
@@ -1906,6 +1938,7 @@ YAML::
 ----
 ====
 
+[summary="antInclude and antExclude with ANT wildcards ?, * and ** such as antInclude=**/*.txt",summary-hash=aaf58271]
 ==== Filtering using ANT path matcher
 
 The ANT path matcher is based on
@@ -1953,6 +1986,7 @@ YAML::
 ----
 ====
 
+[summary="sorter and sortBy only order the files handed to the route; threads(), parallelProcessing and seda change order; synchronous=true",summary-hash=c5223263]
 === Sorting Strategies
 
 Camel supports pluggable sorting strategies. They are described below.
@@ -1965,6 +1999,7 @@ endpoint with several concurrent consumers changes the order in the same way. Wh
 `synchronous=true`, so the poll waits until the route has finished with each file, and do not hand the files to
 several concurrent consumers.
 
+[summary="sorter option referencing a java.util.Comparator bean with sorter=#mySorter; # syntax to look up registry beans",summary-hash=9a76e6b2]
 ==== Sorting using Comparator
 
 This strategy it to use the build in `java.util.Comparator` in Java. You can then configure the
@@ -2025,6 +2060,7 @@ Registry by prefixing the id with `#`. So writing
 Registry for a bean with the ID, `mySorter`.
 ====
 
+[summary="sortBy File Language groups separated by semicolons: file:name, file:length, file:modified, reverse:, ignoreCase:, date:file:yyyyMMdd",summary-hash=c089cca1]
 ==== Sorting using sortBy
 
 Camel supports pluggable sorting strategies. This strategy uses the
@@ -2104,6 +2140,7 @@ per group, so we could reverse the file names:
 sortBy=date:file:yyyyMMdd;reverse:file:name
 ----
 
+[summary="processStrategy with a custom GenericFileProcessStrategy: begin, abort, commit, e.g. wait for a ready file",summary-hash=98b28af3]
 === Using GenericFileProcessStrategy
 
 The option `processStrategy` can be used to use a custom
@@ -2125,6 +2162,7 @@ resources etc.
 * in the `commit()` method we can move the actual file and also delete
 the _ready_ file.
 
+[summary="bridgeErrorHandler=true routes consumer exceptions to the route error handler (onException); interceptors and onCompletion do not apply",summary-hash=7eb0e475]
 === Using bridgeErrorHandler
 
 If you want to use the Camel Error Handler to
@@ -2159,14 +2197,17 @@ The Exchange is processed directly by the Camel Error Handler, and does not allo
 prior actions such as interceptors, onCompletion to take action.
 ====
 
+[summary="The component logs at TRACE level for troubleshooting",summary-hash=f5b44272]
 === Debug logging
 
 This component has log level *TRACE* that can be helpful if you have
 problems.
 
+[summary="Example routes: default move, copying to another directory, dynamic names, recursive reads, Java processing, filename expressions",summary-hash=e3b0c442]
 == Examples
 
 [[File2-ReadingFromADirectoryAndTheDefaultMoveOperation]]
+[summary="Default move into .camel with recursive=true, layout before and after; recursive skips dot directories, so use move=.done",summary-hash=48b26bfd]
 === Reading from a directory and the default move operation
 
 By default, Camel will move any processed file into a `.camel`
@@ -2228,6 +2269,7 @@ all the others. So a `move` into a directory inside the starting directory whose
 `move=done`, makes the next poll consume the moved files again. Use a name that starts with a dot (`move=.done`),
 or a directory outside the starting directory.
 
+[summary="Route copying files from inputdir to outputdir with delete=true, in Java, XML and YAML",summary-hash=4e3421c9]
 === Read from a directory and write to another directory
 
 [tabs]
@@ -2264,6 +2306,7 @@ YAML::
 ----
 ====
 
+[summary="Copy files to outputdir with fileName=copy-of-${file:name} and delete=true, in Java, XML and YAML",summary-hash=538ddbae]
 === Read from a directory and write to another directory using a dynamic name
 
 [tabs]
@@ -2306,6 +2349,7 @@ Listen to a directory and create a message for each file dropped there.
 Copy the contents to the `outputdir` and delete the file in the
 `inputdir`.
 
+[summary="recursive=true and delete=true copy keeps the subdirectory layout in outputdir, in Java, XML and YAML",summary-hash=cc07c571]
 === Reading recursively from a directory and writing to another
 
 [tabs]
@@ -2362,6 +2406,7 @@ outputdir/foo.txt
 outputdir/sub/bar.txt
 ----
 
+[summary="Java processor gets a File body; content not read until converted (InputStream vs String or byte[]); streaming to sftp",summary-hash=3ea880dc]
 === Read from a directory and process the message in java
 
 ._Java-only: inline Processor implementation_
@@ -2382,6 +2427,7 @@ The consumer does not read the content of the file. Converting the body to an `I
 into memory. The file producer copies a `File` body to the target file, and the ftp and sftp producers upload it from a
 stream, so a route such as `from("file:in").to("sftp:...")` does not load the file into memory.
 
+[summary="move=backup/${date:now:yyyyMMdd}/${file:name} moves consumed files to a dated backup folder, in Java, XML and YAML",summary-hash=10a9b869]
 === Using expression for filenames
 
 In this sample, we want to move consumed files to a backup folder using

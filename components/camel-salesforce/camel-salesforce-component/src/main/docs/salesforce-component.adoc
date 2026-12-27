@@ -23,6 +23,7 @@ to look at the https://github.com/apache/camel/tree/main/components/camel-salesf
 set up your environment for running integration tests.
 ====
 
+[summary="Steps: free developer org, Connected App with OAuth scopes, consumer key and secret, camel-salesforce dependency, DTOs, routes",summary-hash=a2fbcd10]
 == Getting Started
 
 Follow these steps to get started with the Salesforce component.
@@ -61,8 +62,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Authentication flows and credentials, URI format, operation parameters as headers, Sforce headers, supported APIs, apexCall",summary-hash=e3b0c442]
 == Usage
 
+[summary="OAuth Username-Password, Refresh Token, JWT Bearer and Client Credentials flows; clientId, clientSecret, keystore, authenticationType",summary-hash=17591117]
 === Authenticating to Salesforce [[AuthenticatingToSalesforce]]
 
 The component supports four OAuth authentication flows:
@@ -101,6 +104,7 @@ certificate. The KeyStore holding the certificate and the private key
 must contain only a single certificate-private key entry.
 ====
 
+[summary="Login options are component options, not endpoint; application.properties or Java; second component for several orgs; lazyLogin",summary-hash=32824304]
 ==== Where to set the credentials
 
 The login options (`loginUrl`, `clientId`, `clientSecret`, `userName`, `password`, `refreshToken`, `keystore`,
@@ -147,8 +151,10 @@ from("salesforce-other:subscribe:event/Order_Event__e")
 With `lazyLogin=true`, the component does not log in when it starts, but when a producer sends its first request.
 Only producers support it: the `subscribe` and `pubSubSubscribe` consumers fail to start with `lazyLogin=true`.
 
+[summary="Consumer and producer URI format, and operation parameters supplied as CamelSalesforce message headers",summary-hash=e3b0c442]
 === General Usage
 
+[summary="salesforce:subscribe:topic for consumers, salesforce:operationName for producers; upsertSObject with sObjectIdName example",summary-hash=78927817]
 ==== URI format
 
 When used as a consumer, receiving streaming events, the URI scheme is:
@@ -174,6 +180,7 @@ The request message body should be an SObject DTO generated using the maven plug
 ...to("salesforce:upsertSObject?sObjectIdName=Name")...
 ----
 
+[summary="sObjectQuery, apexUrl and other parameters as headers; since 4.21 named CamelSalesforceSObjectQuery etc.; SalesforceEndpointConfig constants",summary-hash=f062fda6]
 ==== Supplying operation parameters as message headers
 
 The operation parameters described in the per-operation tables below (such as `sObjectQuery`,
@@ -194,6 +201,7 @@ Prefer referencing the constants in `SalesforceEndpointConfig` (for example
 the value change. See the Camel 4.21 upgrade guide for the full list of renamed header names.
 ====
 
+[summary="Sforce and x-sfdc headers passed in the request, Sforce response headers returned; Sforce-Limit-Info; HTTP_RESPONSE_CODE and TEXT",summary-hash=51c5a27c]
 === Passing in Salesforce headers and fetching Salesforce response headers
 
 There is support to pass https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/headers.htm[Salesforce headers]
@@ -224,6 +232,7 @@ class MyProcessor implements Processor {
 In addition, HTTP response status code and text are available as headers `Exchange.HTTP_RESPONSE_CODE` and
 `Exchange.HTTP_RESPONSE_TEXT`.
 
+[summary="Null SObject fields are not sent by default; add field names to getFieldsToNull() to send nulls",summary-hash=0cd08aa6]
 ====  Sending null values to salesforce
 
 By default, SObject fields with null values are not sent to salesforce. In order to
@@ -235,6 +244,7 @@ send null values to salesforce, use the `fieldsToNull` property, as follows:
 accountSObject.getFieldsToNull().add("Site");
 ----
 
+[summary="Links to the REST, Apex REST, Bulk 2, Bulk, Pub/Sub, Streaming and Reports APIs",summary-hash=ee5ea61c]
 === Supported Salesforce APIs
 
 Camel supports the following Salesforce APIs:
@@ -248,6 +258,7 @@ Camel supports the following Salesforce APIs:
 * xref:others:salesforce-reports.adoc[Reports API]
 
 [[ApexRESTAPI]]
+[summary="apexCall operation: apexUrl with placeholders from headers, apexMethod, rawPayload, apexQueryParam headers, sObjectName, sObjectClass",summary-hash=cfa96553]
 ==== Apex REST API
 
 [[apexCall]]
@@ -288,6 +299,7 @@ is transformed into query parameters. For other HTTP methods, the body is used f
 Type: Instance of class supplied in `sObjectClass` input header.
 
 
+[summary="Links to the REST API (CRUD, queries, composite), Bulk API, Streaming and Pub/Sub (platform events, CDC) and Reports API pages",summary-hash=36e96fd2]
 == Sub-Pages
 
 For more details on specific Salesforce APIs, see:
@@ -298,11 +310,13 @@ For more details on specific Salesforce APIs, see:
 * xref:others:salesforce-reports.adoc[Reports API] - Report execution, instances, and results
 
 
+[summary="Lists the raw operation for full control over the endpoint, parameters and body of a Salesforce request",summary-hash=23e97ea5]
 === Miscellaneous Operations
 
 * <<raw,raw>> - Send requests to salesforce and have full, raw control over endpoint, parameters, body, etc.
 
 [[raw]]
+[summary="raw operation: rawPath, rawMethod, rawQueryParameters, rawHttpHeaders, format sets Content-Type; InputStream output; query and XML create examples",summary-hash=aaec5787]
 ==== Raw
 
 `raw`
@@ -354,8 +368,10 @@ The response is:
 </Result>
 ----
 
+[summary="Uploading a ContentVersion with createSObject: binary field (multipart) or base64 encoded versionData",summary-hash=e3b0c442]
 === Uploading a document to a ContentWorkspace
 
+[summary="Processor builds a ContentVersion with setVersionDataBinary(InputStream), triggers a multipart request; file to createSObject route (Java)",summary-hash=e0613fad]
 ==== Using Binary Fields (Recommended)
 
 For efficient document uploads without base64 encoding overhead, use the binary field approach:
@@ -400,6 +416,7 @@ from("file:///home/camel/library")
     .to("salesforce:createSObject");
 ----
 
+[summary="Processor base64 encodes the file bytes into setVersionData of a ContentVersion; standard JSON request (Java)",summary-hash=c5c9d15d]
 ==== Using Base64 Encoding (Legacy)
 
 The traditional base64 encoding approach is still supported for backward compatibility:
@@ -431,6 +448,7 @@ public class ContentProcessor implements Processor {
 }
 ----
 
+[summary="QueryHelper.queryToFetchFilteredFieldsOf builds a SOQL SELECT, e.g. all custom fields of Account (Java)",summary-hash=ac879bfc]
 === Generating SOQL query strings
 
 `org.apache.camel.component.salesforce.api.utils.QueryHelper` contains helper
@@ -444,6 +462,7 @@ _Account_ SObject, you can generate the SOQL SELECT by invoking:
 String allCustomFieldsQuery = QueryHelper.queryToFetchFilteredFieldsOf(new Account(), SObjectField::isCustom);
 ----
 
+[summary="salesforce:application-json transformer: DTOs, JsonNode, Map, List to JSON; strings pass through; not for streamQueryResult; YAML example",summary-hash=b6d86343]
 === JSON data type transformer
 
 The `salesforce:application-json` data type transformer converts Salesforce response payloads to JSON strings. It accepts:
@@ -475,6 +494,7 @@ The following YAML route transforms a Salesforce response to JSON:
 ----
 
 [[MavenPlugin]]
+[summary="The Maven plugin generates Java DTOs for Salesforce objects; usage in its README",summary-hash=331cd08a]
 === Camel Salesforce Maven Plugin
 
 The Maven plugin generates Java DTOs to represent salesforce objects.

@@ -288,7 +288,7 @@ and its health check stays UP.
 a silent connection after about 135 seconds.
 |Publisher confirms on the connection factory, and a lower heartbeat.
 
-|xref:next@components::jms-component.adoc#_suspending_or_stopping_a_consumer_when_the_broker_does_not_answer[JMS]
+|xref:next@components:others:jms-consumer.adoc#_suspending_or_stopping_a_consumer_when_the_broker_does_not_answer[JMS]
 |Stopping a consumer waits for the JMS client, which may only return after its own timeout (30 seconds for ActiveMQ
 Artemis).
 |See the component page for how the consumer limits the wait.

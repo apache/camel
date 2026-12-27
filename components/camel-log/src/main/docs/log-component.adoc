@@ -23,6 +23,7 @@ logging via, among others:
 * Logback
 * Java Util Logging
 
+[summary="log:loggerName URI; Logger from the Registry or logger=#myLogger; level option; Throughput logger with groupSize; Log EIP; options",summary-hash=64d19f48]
 == URI format
 
 ----
@@ -71,8 +72,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Log endpoint examples: regular and formatted logging, throughput by groupSize or groupInterval, logMask, custom ExchangeFormatter",summary-hash=e3b0c442]
 == Examples
 
+[summary="Log incoming orders at level=DEBUG before processing, in Java, XML and YAML",summary-hash=afdaf173]
 === Regular logger example
 
 In the route below we log the incoming orders at `DEBUG` level before
@@ -117,6 +120,7 @@ YAML::
 ----
 ====
 
+[summary="Log with showAll=true and multiline=true, in Java, XML and YAML",summary-hash=badc3b55]
 === Regular logger with formatter example
 
 In the route below we log the incoming orders at `INFO` level before the
@@ -161,6 +165,7 @@ YAML::
 ----
 ====
 
+[summary="Log throughput at DEBUG grouped by groupSize=10 messages, in Java, XML and YAML",summary-hash=1f089264]
 === Throughput logger with groupSize example
 
 In the route below we log the throughput of the incoming orders at
@@ -205,6 +210,7 @@ YAML::
 ----
 ====
 
+[summary="Stats every 10s with groupInterval, groupDelay and groupActiveOnly=false, in Java, XML and YAML; sample output line",summary-hash=1ce66240]
 === Throughput logger with groupInterval example
 
 This route will result in message stats logged every 10s, with an
@@ -258,6 +264,7 @@ The following will be logged:
 "Received: 1000 new messages, with total 2000 so far. Last group took: 10000 millis which is: 100 messages per second. average: 100"
 ----
 
+[summary="logMask=true on CamelContext or endpoint; DefaultMaskingFormatter; custom MaskingFormatter bean named CamelCustomLogMask",summary-hash=f34b1fcb]
 === Masking sensitive information like password
 
 You can enable security masking for logging by setting `logMask` flag to `true`.
@@ -320,6 +327,7 @@ YAML::
 If you want to use a custom masking formatter, put it into registry with the name `CamelCustomLogMask`.
 Note that the masking formatter must implement `org.apache.camel.spi.MaskingFormatter`.
 
+[summary="The fixed Exchange[...] log line structure; implement ExchangeFormatter; set exchangeFormatter on a LogComponent bean",summary-hash=e68f1163]
 === Full customization of the logging output
 
 With the options outlined in the xref:log-component.adoc[#Formatting] section, you
@@ -364,6 +372,7 @@ in either of two ways:
 </bean>
 ----
 
+[summary="A bean named logFormatter is picked up for all log endpoints; prototype scope so URI parameters configure each formatter",summary-hash=634bda4e]
 ==== Convention over configuration:*
 
 Simply by registering a bean with the name `logFormatter`; the Log

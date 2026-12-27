@@ -36,6 +36,7 @@ for this component:
 </dependency>
 ----
 
+[summary="undertow:http, https, ws and wss URIs; https and wss need sslContextParameters or useGlobalSslContextParameters; shared host and port; options tables",summary-hash=6a968b24]
 == URI format
 
 .HTTP
@@ -63,6 +64,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="oauthProfile validates Bearer tokens on HTTP and WebSocket upgrade requests; 401, 400, 503; CamelOAuthTokenValidationResult; handler order",summary-hash=60126521]
 == OAuth Bearer token validation
 
 Undertow HTTP and WebSocket consumers can validate incoming `Authorization: Bearer` tokens by setting the
@@ -149,6 +151,7 @@ after Camel has removed the `Authorization` header. See the Security provider se
 `UndertowSecurityProvider` is configured.
 ====
 
+[summary="hostOptions: workerThreads, ioThreads, bufferSize, http2Enabled, maxEntitySize, maxHeaderSize, noRequestTimeout, idleTimeout, maxHeaders",summary-hash=e5b61656]
 == Host Options
 
 The `hostOptions` component option allows configuring the underlying Undertow server.
@@ -182,8 +185,10 @@ camel.component.undertow.host-options.max-header-size = 65536
 camel.component.undertow.host-options.no-request-timeout = 30000
 ----
 
+[summary="Headers, message body handling, localhost binding, wildcard matching, security providers, WebSocket security and custom handlers",summary-hash=e3b0c442]
 == Usage
 
+[summary="Same headers as the HTTP component; all request parameters and request headers become message headers, e.g. orderid",summary-hash=64c3b9d1]
 === Message Headers
 
 Camel uses the same message headers as the xref:http-component.adoc[HTTP]
@@ -194,6 +199,7 @@ For example, given a client request with the URL,
 `\http://myserver/myserver?orderid=123`, the exchange will contain a
 header named `orderid` with the value `123`.
 
+[summary="Bodies sent as bytes in the Content-Type charset; Map, List or objects must be marshalled first, else 500 or failure; null body for 204, 304, HEAD",summary-hash=9930e2ce]
 === Message body
 
 The consumer reads the body of a request of any method that has one (a Content-Length above 0 or a chunked body).
@@ -205,6 +211,7 @@ reply, and the producer fails the exchange for a POST, PUT or PATCH with such a 
 
 The producer gives a null body for a `204` or `304` response and for the response to a HEAD request.
 
+[summary="localhost exposes the endpoint on the local interface only; use an interface IP or 0.0.0.0; Servlet component for an existing Servlet",summary-hash=c1cba77d]
 === Using localhost as host
 
 When you specify `localhost` in a URL, Camel exposes the endpoint only
@@ -222,6 +229,7 @@ xref:servlet-component.adoc[Servlet Transport].
 
 To listen across an entire URI prefix see next section.
 
+[summary="Undertow matches exact URIs by default; matchOnUriPrefix=true matches /foo and below, or anything from the root; Java, XML, YAML",summary-hash=b7e99390]
 === How do I let Undertow match wildcards?
 
 By default, Undertow will only match on exact uri's. But you can instruct Undertow to match prefixes. For example:
@@ -338,6 +346,7 @@ YAML::
 ====
 
 
+[summary="UndertowSecurityProvider SPI found via Java SPI, used with securityConfiguration; Authorization header removed, addHeader; requireServletContext",summary-hash=37749f0f]
 === Security provider
 
 To plug in a security provider for endpoint authentication, implement SPI interface
@@ -357,6 +366,7 @@ with servlet context, as soon as an endpoint that uses such a provider, configur
 or on the component, is started. There will be no servlet actually handled. This feature is meant only
 for use with servlet filters, which needs servlet context for their functionality.
 
+[summary="Security provider and allowedRoles check the ws or wss upgrade request; consumer settings apply to the whole path, even when stopped",summary-hash=82ba3b8c]
 ==== WebSocket endpoints
 
 On WebSocket endpoints (`ws://` and `wss://`), the security provider and the `allowedRoles` option apply to the
@@ -372,6 +382,7 @@ messages of the producers, and it is closed when it sends a message.
 
 The `handlers` and `accessLog` options apply to WebSocket consumers as well, before the upgrade.
 
+[summary="handlers option names CamelUndertowHttpHandler beans, shareable across endpoints, e.g. restConfiguration endpointProperty handlers",summary-hash=b10c8a95]
 === Custom handlers
 
 The `handlers` option names beans that implement `CamelUndertowHttpHandler`. A handler bean can be shared by several
@@ -380,8 +391,10 @@ endpoints, for example when it is set for all the rest-dsl consumers with
 options (such as `allowedRoles` and `oauthProfile`) and the route of the endpoint it was sent to, whatever the order
 in which the routes started.
 
+[summary="Examples of an HTTP producer, an HTTP consumer and a WebSocket echo route",summary-hash=e3b0c442]
 == Examples
 
+[summary="Send an HTTP request from direct:start to undertow:http://www.google.com; Java, XML, YAML",summary-hash=bc933319]
 === HTTP Producer Example
 
 The following is a basic example of how to send an HTTP request to an
@@ -422,6 +435,7 @@ YAML::
 
 ====
 
+[summary="Expose an HTTP service at localhost:8080/myapp/myservice calling bean:myBean; Java, XML, YAML",summary-hash=aae37941]
 === HTTP Consumer Example
 
 In this sample we define a route that exposes a HTTP service at
@@ -460,6 +474,7 @@ YAML::
 ----
 ====
 
+[summary="undertow:ws consumer that echoes each message back to the same WebSocket channel with a producer; Java, XML, YAML",summary-hash=aa1a2d9d]
 === WebSocket Example
 
 In this sample we define a route that exposes a WebSocket service at

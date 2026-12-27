@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.tooling.model.DocSectionParser.Section;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -45,6 +46,20 @@ class CatalogDocComponentAnswerTest {
 
     private static List<String> strings(JsonObject answer, String key) {
         return ((JsonArray) answer.get(key)).stream().map(String::valueOf).toList();
+    }
+
+    private static List<JsonObject> sections(JsonObject answer) {
+        return ((JsonArray) answer.get("sections")).stream().map(JsonObject.class::cast).toList();
+    }
+
+    /** The titles of the sections of a component answer: those in full, then those by title. */
+    private static List<String> sectionTitles(JsonObject answer) {
+        List<String> answer2 = new ArrayList<>(
+                ((JsonArray) answer.get("sections")).stream().map(o -> ((JsonObject) o).getString("title")).toList());
+        if (answer.get("moreSections") instanceof JsonArray more) {
+            more.forEach(t -> answer2.add(String.valueOf(t)));
+        }
+        return answer2;
     }
 
     private static List<String> names(JsonObject answer, String key) {
@@ -87,7 +102,7 @@ class CatalogDocComponentAnswerTest {
         answer = catalogDoc(Map.of("name", "smtp", "optionsFilter", "tls"));
         assertThat(answer.get("note")).isNull();
         assertThat(names(answer, "prefixOptions")).contains("additionalJavaMailProperties");
-        assertThat(strings(answer, "sections").get(0)).isEqualTo("SSL support");
+        assertThat(sectionTitles(answer).get(0)).isEqualTo("SSL support");
         assertThat(answer.getString("sectionsHint")).contains("contain 'tls'");
     }
 
@@ -97,7 +112,7 @@ class CatalogDocComponentAnswerTest {
         JsonObject answer = catalogDoc(Map.of("name", "xslt", "optionsFilter", "param"));
         assertThat(answer.getString("note")).contains("no option matches 'param'");
         // the sections that mention the filter come first, ahead of the order of the page
-        List<String> sections = strings(answer, "sections");
+        List<String> sections = sectionTitles(answer);
         assertThat(sections).contains("Getting Usable Parameters into the XSLT");
         assertThat(sections.indexOf("Getting Usable Parameters into the XSLT")).isLessThan(sections.indexOf("URI format"));
 
@@ -113,6 +128,112 @@ class CatalogDocComponentAnswerTest {
         JsonObject unknown = catalogDoc(Map.of("name", "xslt", "docPage", "no such section"));
         assertThat(unknown.getString("error")).contains("no such section");
         assertThat(strings(unknown, "sections")).contains("Dynamic stylesheets");
+    }
+
+    @Test
+    void theSectionsSayWhatTheyHoldWhereTheyAreAndHowLongTheyAre() throws Exception {
+        // a title such as Usage says little: the sections that rank first come with their summary (CAMEL-25714)
+        JsonObject answer = catalogDoc(Map.of("name", "smtp", "optionsFilter", "tls"));
+        JsonObject ssl = sections(answer).get(0);
+        assertThat(ssl.getString("title")).isEqualTo("SSL support");
+        assertThat(ssl.getString("parent")).isEqualTo("Usage");
+        assertThat(ssl.getString("summary")).contains("TLS", "sslContextParameters");
+        assertThat(ssl.getInteger("size")).isGreaterThan(1000);
+        JsonObject jsse = sections(answer).stream()
+                .filter(s -> "Using the JSSE Configuration Utility".equals(s.getString("title"))).findFirst().orElseThrow();
+        assertThat(jsse.getString("parent")).isEqualTo("SSL support");
+        assertThat(answer.getString("sectionsHint")).contains("size in characters");
+
+        // a section is returned without the summary lines of the page
+        JsonObject section = catalogDoc(Map.of("name", "smtp", "docPage", "SSL support"));
+        assertThat(section.getString("doc")).startsWith("=== SSL support").contains("JSSE").doesNotContain("summary=");
+        assertThat(section.get("moreSections")).isNull();
+
+        // a section without a summary has the first sentence of its text instead
+        JsonObject usage = sections(catalogDoc(Map.of("name", "kafka", "includeOptions", "false"))).stream()
+                .filter(s -> "Consumer groups".equals(s.getString("title"))).findFirst().orElseThrow();
+        assertThat(usage.getString("summary")).isNotBlank().doesNotContain("[", "----");
+    }
+
+    @Test
+    void aLongPageListsTheFirstSectionsInFullAndTheOthersByTitle() throws Exception {
+        // kafka has more sections than are listed in full (19 after its split into sub-pages): the first in full, the
+        // others by title
+        JsonObject answer = catalogDoc(Map.of("name", "kafka", "includeOptions", "false"));
+        assertThat(sections(answer)).hasSize(DocSectionList.MAX_DETAILED);
+        assertThat(strings(answer, "moreSections")).isNotEmpty().doesNotHaveDuplicates()
+                .doesNotContainAnyElementsOf(sectionTitles(answer).subList(0, DocSectionList.MAX_DETAILED));
+        assertThat(answer.getString("sectionsHint")).contains("moreSections");
+        int summaries = sections(answer).stream().mapToInt(s -> s.getString("summary") != null
+                ? s.getString("summary").length() : 0).sum();
+        assertThat(summaries).isLessThanOrEqualTo(DocSectionList.SUMMARY_BUDGET);
+
+        // the options go first: when the summaries do not fit next to them, the hint says how to get them
+        String json = call(Map.of("name", "kafka"));
+        assertThat(json.length()).isLessThanOrEqualTo(CatalogDocs.MAX_ANSWER_LENGTH);
+        JsonObject withOptions = (JsonObject) Jsoner.deserialize(json);
+        // as many options in full as before the sections said what they hold (17), less one for the docPages that
+        // name the four sub-pages of kafka (CAMEL-28900)
+        assertThat(withOptions.getInteger("listedOptions")).isGreaterThanOrEqualTo(16);
+        if (sections(withOptions).stream().anyMatch(s -> s.getString("summary") == null)) {
+            assertThat(withOptions.getString("sectionsHint")).contains("includeOptions=false");
+        }
+    }
+
+    @Test
+    void theSummariesGoBeforeTheOptions() {
+        JsonArray sections = new JsonArray();
+        for (int i = 0; i < 3; i++) {
+            sections.add(new JsonObject(Map.of("title", "S" + i, "size", 10, "summary", "x".repeat(100))));
+        }
+        JsonObject answer = new JsonObject();
+        answer.put("sections", sections);
+        answer.put("sectionsHint", "docPage=<section title>");
+        // from the last, until the excess is freed
+        DocSectionList.shrink(answer, 100);
+        assertThat(sections(answer)).extracting(s -> s.getString("summary") != null).containsExactly(true, false, false);
+        assertThat(answer.getString("sectionsHint")).endsWith(DocSectionList.SUMMARIES_LEFT_OUT);
+
+        // then the sections in full go by title, from the last
+        DocSectionList.shrink(answer, 150);
+        List<String> titles = new ArrayList<>(sections(answer).stream().map(s -> s.getString("title")).toList());
+        assertThat(titles).startsWith("S0").hasSizeLessThan(3);
+        titles.addAll(strings(answer, "moreSections"));
+        assertThat(titles).containsExactly("S0", "S1", "S2");
+        assertThat(sections(answer).get(0).getString("summary")).isNull();
+        assertThat(answer.getString("sectionsHint")).endsWith(DocSectionList.SUMMARIES_LEFT_OUT)
+                .containsOnlyOnce(DocSectionList.SUMMARIES_LEFT_OUT);
+    }
+
+    @Test
+    void theSectionsOfTheSubPagesOfASplitPageAreFound() throws Exception {
+        // the kafka page is split into sub-pages (CAMEL-28900): they are listed with their titles
+        JsonObject answer = catalogDoc(Map.of("name", "kafka"));
+        List<String> pages = ((JsonArray) answer.get("docPages")).stream()
+                .map(o -> ((JsonObject) o).getString("page")).toList();
+        assertThat(pages).contains("security", "schema-registry", "transactions", "commits");
+        // without a filter, the sections of the main page only
+        assertThat(sectionTitles(answer)).contains("Consumer groups")
+                .doesNotContain("Manual commits with the Kafka consumer");
+
+        // a section of a sub-page is found by its title, and says which sub-page it is on
+        JsonObject section = catalogDoc(Map.of("name", "kafka", "docPage", "Manual commits with the Kafka consumer"));
+        assertThat(section.getString("section")).isEqualTo("Manual commits with the Kafka consumer");
+        assertThat(section.getString("page")).isEqualTo("commits");
+        assertThat(section.getString("doc")).contains("allowManualCommit");
+        // a section of the main page has no page
+        assertThat(catalogDoc(Map.of("name", "kafka", "docPage", "Consumer groups")).get("page")).isNull();
+
+        // a filter lists the sections of the sub-pages that match it
+        assertThat(sectionTitles(catalogDoc(Map.of("name", "kafka", "optionsFilter", "kerberos"))))
+                .contains("Setting Kerberos config file");
+
+        // the whole sub-page by its name
+        JsonObject security = catalogDoc(Map.of("name", "kafka", "docPage", "security"));
+        assertThat(security.getString("doc")).startsWith("= Kafka - Security").contains("saslAuthType");
+        // and a section that is on no page is an error that lists the sections of the sub-pages too
+        JsonObject unknown = catalogDoc(Map.of("name", "kafka", "docPage", "no such section"));
+        assertThat(strings(unknown, "sections")).contains("Consumer groups", "Kafka Transaction", "Schema registry");
     }
 
     @Test
@@ -208,7 +329,7 @@ class CatalogDocComponentAnswerTest {
                 "////",
                 "=== Sub section",
                 "text");
-        assertThat(CatalogDocs.docSections(adoc)).extracting(CatalogDocs.DocSection::title)
+        assertThat(CatalogDocs.docSections(adoc)).extracting(Section::title)
                 .containsExactly("Usage", "Sub section");
     }
 

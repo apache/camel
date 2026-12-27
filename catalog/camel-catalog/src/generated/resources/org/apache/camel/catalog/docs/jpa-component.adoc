@@ -30,6 +30,7 @@ for this component:
 </dependency>
 ----
 
+[summary="jpa:entityClassName, optional for the producer and mandatory for the consumer; the tables of options and headers",summary-hash=8e6e0db4]
 == URI format
 
 ----
@@ -49,8 +50,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer and consumer, transactions, locking, EntityManagerFactory, TransactionStrategy, enhancement, queries, idempotent repository",summary-hash=e3b0c442]
 == Usage
 
+[summary="Store entity beans, or a List with jpa:java.util.List; query, namedQuery, nativeQuery with Simple parameters; useExecuteUpdate",summary-hash=1e3a7abe]
 === Sending to the endpoint
 
 You can store a Java entity bean in a database by sending it to a JPA
@@ -79,6 +82,7 @@ JPQL/SQL statement. Please note that you need to specify `useExecuteUpdate` to `
 if you execute `UPDATE`/`DELETE` with `namedQuery` as Camel doesn't look into the
 named query unlike `query` and `nativeQuery`.
 
+[summary="Table as a queue: consumeDelete=false, @Consumed, @PreConsumed; rollback only and failure behavior per transacted; value queries; maximumResults",summary-hash=485d219f]
 === Consuming from the endpoint
 
 Consuming messages from a JPA consumer endpoint removes (or updates)
@@ -126,6 +130,7 @@ or select the entity instead.
 If you are consuming a lot of rows (100K+) and experience `OutOfMemory`
 problems, you should set the `maximumResults` to a sensible value.
 
+[summary="One transaction per poll, commit at the end; onCompletion before commit; locks held; CamelEntityManager header and usePassedInEntityManager",summary-hash=68adff2b]
 === Transactions of the consumer
 
 The consumer runs each poll in one transaction. It lists the entities, then locks and routes them one at a time. After
@@ -147,6 +152,7 @@ with the poll. Without `usePassedInEntityManager`, the producer uses another `En
 connection. An update of an entity that the poll has locked then waits for the lock that its own poll holds, until the
 lock times out on the database.
 
+[summary="@Consumed marks a job CLAIMED, consumeDelete=false hands ids to seda, findEntity=true in a second route; Java, XML, YAML",summary-hash=98bccfb2]
 ==== Claiming the entities, and processing them after the poll
 
 When the work on an entity takes long, let the poll only claim the entities and hand them over to another route, which
@@ -247,6 +253,7 @@ YAML::
 A job that fails in the second route keeps the status `CLAIMED`, and the consumer does not poll it again. Handle the
 failure in the second route, for example by setting the status back to `NEW`.
 
+[summary="consumeLockEntity and lockModeType PESSIMISTIC_WRITE; lockTimeout; PostgreSQL PessimisticLockException, idle_in_transaction_session_timeout",summary-hash=1a604f36]
 === Locking the consumed entities
 
 With `consumeLockEntity=true` (the default), the consumer locks each entity before it routes it, with the
@@ -281,6 +288,7 @@ does not end, set a timeout on the database, such as `idle_in_transaction_sessio
 a session. Set it above the time a poll takes to route its entities: while the route runs, the session of the poll is
 idle in transaction too.
 
+[summary="skipLockedEntity=true for several consumers; SKIP LOCKED with Hibernate, NOWAIT hint otherwise; PESSIMISTIC_READ caveat; OpenJPA limits",summary-hash=93a8eb3e]
 ==== Skipping the locked entities
 
 With `skipLockedEntity=true`, the consumer skips an entity that another transaction holds, instead of waiting for its
@@ -305,6 +313,7 @@ the query timeout of JDBC, where `0` sets no timeout, so on PostgreSQL its lock 
 without `skipLockedEntity`. With OpenJPA, an entity that another consumer has deleted since the poll listed it fails
 the lock with an `OptimisticLockException`, which rolls back the poll.
 
+[summary="Set entityManagerFactory on JpaComponent; auto lookup from the registry unless ambiguous; each endpoint creates its own otherwise",summary-hash=4a542302]
 === Configuring EntityManagerFactory
 
 It's strongly advised to configure the JPA component to use a specific
@@ -330,6 +339,7 @@ one `EntityManagerFactory`, none of them is used automatically.
 When the `JpaComponent` has no `EntityManagerFactory`, Camel logs a WARN
 and each endpoint creates its own.
 
+[summary="TransactionStrategy lookup from the registry, DefaultTransactionStrategy with PlatformTransactionManager or JpaTransactionManager; WARN if several",summary-hash=d59b8fc3]
 === Configuring TransactionStrategy
 
 The `TransactionStrategy` is a vendor neutral abstraction that allows `camel-jpa`
@@ -358,6 +368,7 @@ explicitly configure a JPA component that references the
 </bean>
 ----
 
+[summary="RESOURCE_LOCAL EntityManagerFactory built outside Spring; fixes: joinTransaction, sharedEntityManager=true, DefaultTransactionStrategy",summary-hash=38d17c29]
 ==== TransactionRequiredException, or nothing is written
 
 A `jakarta.persistence.TransactionRequiredException` (such as `No active transaction`, or `no transaction is in progress`
@@ -393,6 +404,7 @@ The setup with `sharedEntityManager=true` needs a `JpaTransactionManager`, but C
 jpa.setTransactionStrategy(new DefaultTransactionStrategy(null, entityManagerFactory));
 ----
 
+[summary="OpenJPA byte-code enhancement of @Entity classes, build time with openjpa-maven-plugin in process-classes or -javaagent at runtime",summary-hash=0ae3a6e8]
 === Entity enhancement
 
 JPA providers such as OpenJPA need to enhance (byte-code weave) your `@Entity` classes so they
@@ -432,6 +444,7 @@ See https://openjpa.apache.org/enhancement-with-maven.html[Entity Enhancement wi
 full set of plugin options (such as scoping enhancement to specific packages with
 `includes`/`excludes`) and for the `maven-antrun-plugin` alternative.
 
+[summary="@NamedQuery on the entity and namedQuery URI option on the consumer; Java, XML and YAML examples",summary-hash=91d17111]
 === Using a consumer with a named query
 
 For consuming only selected entities, you can use the
@@ -485,6 +498,7 @@ YAML::
 ----
 ====
 
+[summary="query URI option with a JPQL select on the consumer; Java, XML and YAML examples",summary-hash=6280a0a5]
 === Using a consumer with a query
 
 For consuming only selected entities, you can use the `query`
@@ -525,6 +539,7 @@ YAML::
 ----
 ====
 
+[summary="nativeQuery URI option on the consumer, body is an object array; Java, XML and YAML examples",summary-hash=4a05d750]
 === Using a consumer with a native query
 
 For consuming only selected entities, you can use the
@@ -570,6 +585,7 @@ If you use the native query option, you will receive an object array in
 the message body.
 
 
+[summary="@NamedQuery and namedQuery on the producer; useExecuteUpdate=true for UPDATE or DELETE; Java, XML and YAML examples",summary-hash=37019648]
 === Using a producer with a named query
 
 For retrieving selected entities or execute bulk update/delete, you can use the
@@ -626,6 +642,7 @@ YAML::
 Note that you need to specify `useExecuteUpdate` option to `true` to execute `UPDATE`/`DELETE` statement
 as a named query.
 
+[summary="query URI option with a JPQL select or bulk update on the producer; Java, XML and YAML examples",summary-hash=8c4f939c]
 === Using a producer with a query
 
 For retrieving selected entities or execute bulk update/delete, you can use the `query`
@@ -666,6 +683,7 @@ YAML::
 ----
 ====
 
+[summary="nativeQuery with resultClass on the producer, object array without it; Java, XML and YAML examples",summary-hash=d4335d6d]
 === Using a producer with a native query
 
 For retrieving selected entities or execute bulk update/delete, you can use the
@@ -711,6 +729,7 @@ YAML::
 If you use the native query option without specifying `resultClass`, you will receive an object array in
 the message body.
 
+[summary="persistence-unit with MessageProcessed, JpaMessageIdRepository bean or jpaMessageIdRepository factory; idempotentConsumer in Java, XML, YAML",summary-hash=bc1a9fc5]
 === Using the JPA-Based Idempotent Repository
 
 Camel supports the Idempotent Consumer EIP, which is used to filter out duplicate messages. A JPA-based idempotent repository is provided.
@@ -797,6 +816,7 @@ YAML::
 ----
 ====
 
+[summary="JpaMessageIdRepository bean from the Spring Boot EntityManagerFactory, @EntityScan with the MessageProcessed package, ddl-auto=update",summary-hash=168febaf]
 ==== Using the JPA-Based Idempotent Repository with Spring Boot
 
 With Spring Boot, use the `EntityManagerFactory` that Spring Boot creates, instead of a `persistence.xml` file.
@@ -822,6 +842,7 @@ public class MyApplication {
 Create the table of the `MessageProcessed` entity in the database, or let Hibernate create it
 (`spring.jpa.hibernate.ddl-auto=update`).
 
+[summary="OpenJPA ArgumentException about non-enhanced types when running tests in an IDE; pass the openjpa -javaagent to the JVM",summary-hash=0ac117c0]
 == Important Development Notes
 
 If you run the

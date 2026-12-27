@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="grpc:host:port/service URI; the tables of component and endpoint options and headers",summary-hash=a86ec6af]
 == URI format
 
 ----
@@ -43,8 +44,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Consumer and producer details: TLS and JWT security, consumer reply, body type mapping, metadata headers, proxy and streaming routes",summary-hash=e3b0c442]
 == Usage
 
+[summary="negotiationType=TLS, keyCertChainResource, keyResource, trustCertCollectionResource; authenticationType GOOGLE (producer only) or JWT; endpoint-only",summary-hash=0cfb5bef]
 === Transport security and authentication support
 
 The following https://grpc.io/docs/guides/auth.html[authentication] mechanisms are built-in to gRPC and available in this component:
@@ -81,6 +84,7 @@ values, such as
 `grpc://0.0.0.0:{{grpc.port}}/com.acme.MyService?negotiationType=TLS&keyCertChainResource={{grpc.cert}}&keyResource={{grpc.key}}&trustCertCollectionResource={{grpc.ca}}`.
 See the TLS examples in <<_examples,Examples>>.
 
+[summary="jwtTokenLifetime (1 hour, 0 for no expiry), iat and exp claims, token renewal; consumer rejects expired tokens, one minute clock skew, jwtMaxTokenAge",summary-hash=547ac890]
 ==== JSON Web Token expiry
 
 With `authenticationType=JWT`, the producer sends a token with the `iat` (issued at) and `exp` (expires at) claims,
@@ -93,6 +97,7 @@ difference of up to one minute between the hosts is accepted. A token without `e
 is accepted until `jwtSecret` changes, unless `jwtMaxTokenAge` is set: then the consumer also rejects a token that is
 older than `jwtMaxTokenAge` by its `iat` claim, or that has no `iat` claim.
 
+[summary="Body is the response, type-converted or INTERNAL error; routeControlledStreamObserver, toRouteControlledStreamObserver, CamelGrpcEventType events",summary-hash=c344e268]
 === gRPC consumer reply
 
 The message body at the end of the consumer route is the reply to the client: the response message of the called
@@ -124,6 +129,7 @@ itself: without it, or with another value, nothing is sent and the exchange fail
 An exchange without the `grpcResponseObserver` exchange property, that did not come from a consumer with
 `routeControlledStreamObserver=true`, also fails with an `IllegalArgumentException`.
 
+[summary="Table of request and result body types (Object, List<Object>) by synchronous or asynchronous invocation and simple or stream parameters",summary-hash=a2f0918f]
 === gRPC producer resource type mapping
 
 The table below shows the types of objects in the message body, depending on the types (simple or stream) of incoming and outgoing parameters, as well as the invocation style (synchronous or asynchronous). Please note that invocation of the procedures with incoming stream parameter in asynchronous style is not allowed.
@@ -144,6 +150,7 @@ The table below shows the types of objects in the message body, depending on the
 
 |=======================================================================
 
+[summary="Headers to and from call metadata via GrpcHeaderFilterStrategy (filters Camel*, jwt, authorization, host); -bin binary values, maxInboundMetadataSize",summary-hash=79a592f8]
 === Message headers and gRPC metadata
 
 The producer sends the headers of the message as the metadata (the request headers) of the call, and the consumer sets
@@ -171,10 +178,12 @@ A gRPC proxy route therefore sends the metadata of the client call to the remote
 custom strategy, for example a `GrpcHeaderFilterStrategy` with more names added to `getOutFilter()` or
 `getInFilter()`.
 
+[summary="Proxy routes must be split per method type: unary, server streaming, client streaming and bidirectional streaming",summary-hash=0f468021]
 === gRPC Proxy
 
 It is not possible to create a universal proxy-route for all methods, so you need to divide your gRPC service into several services by method's type: unary, server streaming, client streaming and bidirectional streaming.
 
+[summary="Unary proxy route: grpc consumer to toD of the remote service with method=${header.CamelGrpcMethodName}; Java, XML and YAML",summary-hash=2e3bea45]
 ==== Unary
 
 For unary requests, it is enough to write the following code:
@@ -214,6 +223,7 @@ YAML::
 ----
 ====
 
+[summary="Unaggregated reply streams: routeControlledStreamObserver, streamRepliesTo, forwardOnError, forwardOnCompleted, inheritExchangePropertiesForReplies",summary-hash=53e15327]
 === Server streaming
 
 Server streaming may be done by the same approach as unary, but in that configuration Camel route will wait stream for completion and will aggregate all responses to a list before sending that data as response stream.
@@ -283,6 +293,7 @@ YAML::
 ----
 ====
 
+[summary="Streamed requests: consumerStrategy PROPAGATION or DELEGATION, forward onError and onCompleted, producerStrategy=STREAMING; Java, XML, YAML",summary-hash=ed7d0b11]
 === Client streaming and bidirectional streaming
 
 Both client streaming and bidirectional streaming gRPC methods expose `StreamObserver` as responses' handler.
@@ -358,6 +369,7 @@ YAML::
 ----
 ====
 
+[summary="Java, XML and YAML examples: sync and async invoke, PROPAGATION consumer, STREAMING producer, consumer and producer TLS, JWT authentication",summary-hash=31debaba]
 == Examples
 
 Below is a simple synchronous method invoke with host and port parameters
@@ -646,6 +658,7 @@ YAML::
 ----
 ====
 
+[summary="Generating Java stubs from .proto files with protobuf-maven-plugin and os-maven-plugin (os.detected.classifier); pom.xml snippets",summary-hash=987efc0c]
 == Configuration
 
 It is recommended to use the `protobuf-maven-plugin`, which calls the Protocol Buffer Compiler (protoc) to generate Java source files from .proto (protocol buffer definition) files. This plugin will generate procedure request and response classes, their builders and gRPC procedures stubs classes as well.
@@ -690,6 +703,7 @@ Insert the gRPC and protobuf Java code generator plugins into the **<plugins>** 
 </plugin>
 ----
 
+[summary="Links to the gRPC project site and the Maven Protocol Buffers Plugin",summary-hash=f9ee7b50]
 == More information
 
 See these resources:

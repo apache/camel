@@ -13,7 +13,19 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.15 to 4.16
 
+=== camel-core
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `tryConvertTo` method in Camel type converters will no longer in case of no converter suitable,
+mark this as a _miss_ for any same future converter attempts to immediately be identified as a _miss_.
+
+The `ModelToYAMLDumper` and `ModelToXMLDumper` has added `boolean sourceLocation` as parameter to the 2nd
+`dumpModelAsYaml` methods.
+
 === EIPs
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `validate` EIP in Java DSL has changed avoid having to use `.end()` to correctly continue building the route.
 Other EIPs such as `setBody` and `transform` does not require to use `.end()` and as such we are making this the same behavior.
@@ -36,104 +48,16 @@ Should now be:
     .validate(body().isGreaterThan("0"))
 ----
 
-=== camel-core
-
-The `tryConvertTo` method in Camel type converters will no longer in case of no converter suitable,
-mark this as a _miss_ for any same future converter attempts to immediately be identified as a _miss_.
-
-The `ModelToYAMLDumper` and `ModelToXMLDumper` has added `boolean sourceLocation` as parameter to the 2nd
-`dumpModelAsYaml` methods.
-
 === camel-as2
+
+[.upgrade-impact-behavior]#Behavior change#
 
 This component has been improved to better support using different security algorithms isolated per context-path
 but sharing the same server port. If you use `camel-as2` then consider testing that everything is still working as expected when upgrading.
 
-=== camel-kamelet
-
-The kamelet component is now parsing endpoint parameters using _raw mode_ to ensure when using sensitive parameters
-such as access keys, passwords etc. they are not URI encoded.
-
-=== camel-graphql
-
-The `camel-graphql` component now includes Camel message headers as HTTP headers when calling the remote Graphql server.
-
-If the response is not success (2xx) then the component now throws the `org.apache.camel.http.base.HttpOperationFailedException`.
-This can be turned off by setting `throwExceptionOnFailure=false`.
-
-=== camel-infinispan
-
-The `queryBuilder` option on `camel-infinispan` endpoint has been migrated to no longer use the deprecated query factory
-`org.infinispan.query.dsl.QueryFactory` to the new query API that is based on ickle query syntax.
-
-This means old code such:
-
-._Java-only: old Infinispan query factory API_
-[source,java]
-----
-    private InfinispanQueryBuilder continuousQueryBuilder
-            = qf -> qf.from(User.class).having("name").like("CQ%").build();
-----
-
-Should use the https://infinispan.org/docs/stable/titles/query/query.html#ickle-query-language[ickle] query syntax:
-
-[source,java]
-----
-    private InfinispanQueryBuilder continuousQueryBuilder
-            = qf -> qf.query("FROM sample_bank_account.User WHERE name LIKE 'CQ%'");
-----
-
-=== camel-jbang
-
-The `camel-launcher` binary no longer include the `edit` plugin commands.
-
-=== camel-milo
-
-The camel-milo component is available again in this release (it was removed in Camel 4.0). It now uses Eclipse Milo
-1.0, which has several breaking API changes compared to Eclipse Milo 0.6 that camel-milo used in Camel 3.x:
-
-==== Certificate Validation API Changes
-
-The certificate validation API has been refactored in Milo 1.0.5:
-
-* The `ServerCertificateValidator` class has been removed
-* Use `org.eclipse.milo.opcua.stack.core.security.CertificateValidator` instead
-* The new `CertificateValidator` is located in the core security package rather than the server-specific package
-
-If you were programmatically configuring certificate validators, you need to update your code:
-
-[source,java]
-----
-// Old API (no longer works)
-import org.eclipse.milo.opcua.stack.server.security.ServerCertificateValidator;
-server.setCertificateValidator(serverCertificateValidator);
-
-// New API (Milo 1.0.5)
-import org.eclipse.milo.opcua.stack.core.security.CertificateValidator;
-server.setCertificateValidator(certificateValidator);
-----
-
-==== Subscription Monitoring API Changes
-
-The monitored item data value listener API has changed:
-
-* The `DataValueListener` now requires two parameters: `OpcUaMonitoredItem` and `DataValue`
-* Previously it only accepted a `DataValue` parameter
-
-If you were using custom data value listeners, update your lambda expressions or anonymous classes:
-
-[source,java]
-----
-// Old API
-item.setDataValueListener(dataValue -> processValue(dataValue));
-
-// New API (Milo 1.0.5)
-item.setDataValueListener((monitoredItem, dataValue) -> processValue(dataValue));
-----
-
-NOTE: Most users will not be affected by these changes as they primarily affect advanced use cases where you directly interact with the Milo API. Standard camel-milo endpoint configurations remain unchanged.
-
 === camel-flink
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 Apache Flink deprecated the DataSet API in version 1.12 in favor of a unified DataStream API that handles both
 streaming and batch processing. The DataStream API with bounded streams provides all the functionality of the
@@ -279,3 +203,97 @@ public DataStreamCallback dataStreamCallback() {
     };
 }
 -----------------------------------
+
+=== camel-graphql
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `camel-graphql` component now includes Camel message headers as HTTP headers when calling the remote Graphql server.
+
+If the response is not success (2xx) then the component now throws the `org.apache.camel.http.base.HttpOperationFailedException`.
+This can be turned off by setting `throwExceptionOnFailure=false`.
+
+=== camel-infinispan
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `queryBuilder` option on `camel-infinispan` endpoint has been migrated to no longer use the deprecated query factory
+`org.infinispan.query.dsl.QueryFactory` to the new query API that is based on ickle query syntax.
+
+This means old code such:
+
+._Java-only: old Infinispan query factory API_
+[source,java]
+----
+    private InfinispanQueryBuilder continuousQueryBuilder
+            = qf -> qf.from(User.class).having("name").like("CQ%").build();
+----
+
+Should use the https://infinispan.org/docs/stable/titles/query/query.html#ickle-query-language[ickle] query syntax:
+
+[source,java]
+----
+    private InfinispanQueryBuilder continuousQueryBuilder
+            = qf -> qf.query("FROM sample_bank_account.User WHERE name LIKE 'CQ%'");
+----
+
+=== camel-kamelet
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The kamelet component is now parsing endpoint parameters using _raw mode_ to ensure when using sensitive parameters
+such as access keys, passwords etc. they are not URI encoded.
+
+=== camel-milo
+
+[.upgrade-impact-info]#Good to know#
+
+The camel-milo component is available again in this release (it was removed in Camel 4.0). It now uses Eclipse Milo
+1.0, which has several breaking API changes compared to Eclipse Milo 0.6 that camel-milo used in Camel 3.x:
+
+==== Certificate Validation API Changes
+
+The certificate validation API has been refactored in Milo 1.0.5:
+
+* The `ServerCertificateValidator` class has been removed
+* Use `org.eclipse.milo.opcua.stack.core.security.CertificateValidator` instead
+* The new `CertificateValidator` is located in the core security package rather than the server-specific package
+
+If you were programmatically configuring certificate validators, you need to update your code:
+
+[source,java]
+----
+// Old API (no longer works)
+import org.eclipse.milo.opcua.stack.server.security.ServerCertificateValidator;
+server.setCertificateValidator(serverCertificateValidator);
+
+// New API (Milo 1.0.5)
+import org.eclipse.milo.opcua.stack.core.security.CertificateValidator;
+server.setCertificateValidator(certificateValidator);
+----
+
+==== Subscription Monitoring API Changes
+
+The monitored item data value listener API has changed:
+
+* The `DataValueListener` now requires two parameters: `OpcUaMonitoredItem` and `DataValue`
+* Previously it only accepted a `DataValue` parameter
+
+If you were using custom data value listeners, update your lambda expressions or anonymous classes:
+
+[source,java]
+----
+// Old API
+item.setDataValueListener(dataValue -> processValue(dataValue));
+
+// New API (Milo 1.0.5)
+item.setDataValueListener((monitoredItem, dataValue) -> processValue(dataValue));
+----
+
+NOTE: Most users will not be affected by these changes as they primarily affect advanced use cases where you directly interact with the Milo API. Standard camel-milo endpoint configurations remain unchanged.
+
+=== camel-jbang
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `camel-launcher` binary no longer include the `edit` plugin commands.

@@ -55,6 +55,7 @@ for this component:
 </dependency>
 ----
 
+[summary="mongodb URI with a connectionBean, hosts or connectionUriString; client lookup order; path is a bean name; endpoint-owned client pools",summary-hash=94423a18]
 == URI formats
 
 ----
@@ -79,6 +80,7 @@ own client and connection pool, and closes it when it stops (for example when it
 the CamelContext stops). The endpoint never closes a client it did not create. To share one client between endpoints,
 bind a `MongoClient` and have the endpoints use it instead of `connectionUriString` or `hosts`.
 
+[summary="replicaSet, readPreference, timeouts, pool sizes override connectionUriString; ignored for a provided MongoClient; SslAwareMongoClient; option tables",summary-hash=caf375c8]
 === Client options
 
 The client options of the endpoint (`replicaSet`, `readPreference`, `readPreferenceTags`, `maxStalenessSeconds`,
@@ -114,9 +116,11 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="MongoClient binding, Spring Boot, producer operations, tailable and change stream consumers, tail tracking, key-value repository, conversions",summary-hash=e3b0c442]
 == Usage
 
 [[MongoDB-ConfigurationofdatabaseinSpringXML]]
+[summary="Bind a shared MongoClient from MongoClients.create in Java, Spring XML or YAML; autowired when only one; the application closes it",summary-hash=df7470bf]
 === Binding a MongoClient bean
 
 To share one client between endpoints, create a `MongoClient` with `MongoClients.create` and bind it in the registry.
@@ -164,6 +168,7 @@ The endpoint does not close a client it did not create, so the application close
 This example needs only `camel-mongodb` and the MongoDB driver. The `mongo:mongo-client` XML element of older
 examples comes from Spring Data MongoDB, and needs `spring-data-mongodb` on the classpath.
 
+[summary="spring-boot-starter-mongodb creates the mongo MongoClient from spring.mongodb.uri, autowired on the component; Spring Boot 4 property rename",summary-hash=53b2a8be]
 === Spring Boot
 
 With Spring Boot, add `spring-boot-starter-mongodb` next to `camel-mongodb-starter`. Spring Boot then creates one
@@ -185,8 +190,10 @@ from("direct:findById")
 Spring Boot 4 renamed the `spring.data.mongodb.*` properties of earlier versions to `spring.mongodb.*`. With more than
 one `MongoClient` bean nothing is autowired: name the bean in the endpoint path instead.
 
+[summary="Producer operations by group: query, create/update, delete, bulk write, other operations and dynamic operations",summary-hash=e3b0c442]
 === MongoDB operations - producer endpoints
 
+[summary="findById, findOneByQuery, findAll, count, findDistinct; CamelMongoDbCriteria as Bson or JSON with safeQuote; outputType, projection, sort",summary-hash=53a7cafa]
 ==== Query operations
 
 ===== findById
@@ -665,6 +672,7 @@ from("direct:someTriggeringEvent")
     .to("direct:aMyBatisParameterizedSelect");
 ----
 
+[summary="insert, save (upsert), update with CamelMongoDbMultiUpdate, findOneAndUpdate, findOneAndReplace; CamelMongoOid, CamelMongoDbRecordsAffected",summary-hash=2cd82422]
 ==== Create/update operations
 
 ===== insert
@@ -940,6 +948,7 @@ Document replacement = new Document("scientist", "Darwin").append("country", "UK
 Document previous = template.requestBodyAndHeaders("direct:findOneAndReplace", replacement, headers, Document.class);
 ----
 
+[summary="remove with a Bson filter body and CamelMongoDbRecordsAffected; findOneAndDelete returning the deleted document, sort and projection headers",summary-hash=02c88f7c]
 ==== Delete operations
 
 ===== remove
@@ -979,6 +988,7 @@ it. It returns the deleted document in the OUT message body, or `null` when no d
 Document deleted = template.requestBody("direct:findOneAndDelete", Filters.eq("scientist", "Darwin"), Document.class);
 ----
 
+[summary="bulkWrite with a List of WriteModel (insert, update, delete); CamelMongoDbBulkOrdered=false for unordered execution",summary-hash=36de8a19]
 ==== Bulk Write Operations
 
 ===== bulkWrite
@@ -1008,6 +1018,7 @@ To instruct MongoDB to continue to process remaining write operations in the lis
 Unordered operations are executed in parallel, and this behavior is not guaranteed.
 
 
+[summary="aggregate with a pipeline as List or JSON text, outputType=MongoIterable with split streaming; getDbStats, getColStats, command",summary-hash=8ab09cfc]
 ==== Other operations
 
 ===== aggregate
@@ -1170,6 +1181,7 @@ Document commandBody = new Document("hostInfo", "1");
 Object result = template.requestBody("direct:command", commandBody);
 ----
 
+[summary="The CamelMongoDbOperation header overrides the endpoint operation, values of the MongoDbOperation enumeration",summary-hash=4663bc94]
 ==== Dynamic operations
 
 An Exchange can override the endpoint's fixed operation by setting the
@@ -1188,6 +1200,7 @@ Object result = template.requestBodyAndHeader("direct:insert", "irrelevantBody",
 assertTrue("Result is not of type Long", result instanceof Long);
 ----
 
+[summary="Tailable cursor and change streams consumers run in their own thread; stop waits up to shutdownAwaitTermination, then interrupts",summary-hash=d0ab46ea]
 === Consumers
 There are several types of consumers:
 
@@ -1201,6 +1214,7 @@ stopped answering does not return: the consumer waits for such a read up to the 
 thread that routes an exchange is waited for, and not interrupted, as the graceful shutdown bounds that wait with its
 own timeout.
 
+[summary="Consume new documents of a capped collection like tail -f, pushed by the server as Document in natural order",summary-hash=0dec4dc2]
 ==== Tailable Cursor Consumer
 
 MongoDB offers a mechanism to instantaneously consume ongoing data from
@@ -1223,6 +1237,7 @@ new objects are inserted, MongoDB will push them as `Document` in natural
 order to your tailable cursor consumer, who will transform them to an
 Exchange and will trigger your route logic.
 
+[summary="Tail tracking with tailTrackIncreasingField to regenerate killed cursors, cursorRegenerationDelay 1000ms; Java, XML and YAML example",summary-hash=e5bd6b06]
 === How the tailable cursor consumer works
 
 To turn a cursor into a tailable cursor, a few special flags are to be
@@ -1307,6 +1322,7 @@ The above route will consume from the `flights.cancellations` capped
 collection, using `departureTime` as the increasing field, with a
 default regeneration cursor delay of 1000ms.
 
+[summary="Keeps the last increasing value in a MongoDB collection to survive restarts; saved on cursor regeneration and shutdown",summary-hash=d3097053]
 === Persistent tail tracking
 
 Standard tail tracking is volatile and the last value is only kept in
@@ -1327,6 +1343,7 @@ persisting at regular intervals too in the future (flush every 5
 seconds) for added robustness if the demand is there. To request this
 feature, please open a ticket in the Camel JIRA.
 
+[summary="persistentTailTracking=true and persistentId, with tailTrackDb, tailTrackCollection and tailTrackField; Java, XML and YAML examples",summary-hash=026e9f0a]
 === Enabling persistent tail tracking
 
 To enable this function, set at least the following options on the
@@ -1446,6 +1463,7 @@ YAML::
 ----
 ====
 
+[summary="consumerType=changeStreams with a streamFilter $match; message body per CamelMongoDbStreamOperationType, fullDocument=updateLookup; Java, XML, YAML",summary-hash=7444af10]
 ==== Change Streams Consumer
 
 Change Streams allow applications to access real-time data changes without the complexity and risk of tailing the MongoDB oplog.
@@ -1512,6 +1530,7 @@ YAML::
 TIP: You can externalize the streamFilter value into a property placeholder which allows the endpoint
 URI parameters to be _cleaner_ and easier to read.
 
+[summary="changeStreamTokenRepository and changeStreamToken, or resumable() strategy; post batch resume token; ChangeStreamHistoryLost handling",summary-hash=533a8907]
 ==== Change Streams Resume
 
 The Change Streams consumer supports resume in two complementary ways:
@@ -1571,12 +1590,14 @@ If the oplog no longer has the token to resume after (MongoDB answers ChangeStre
 route was stopped for longer than the oplog window, the consumer logs a WARN and opens the change stream at the current
 time: the changes made since that token may not have been consumed.
 
+[summary="MongoDbKeyValueRepository with optional time to live, a store for Idempotent Consumer, Aggregator, Cache EIP and State Store",summary-hash=b7551176]
 === Key-value repository
 
 Since Camel 4.25, the `MongoDbKeyValueRepository` stores key-value entries in a MongoDB collection, with an optional time to
 live. Use it as the store of the Idempotent Consumer, the Aggregator, the Cache EIP and the State Store component. See
 xref:eips:keyValueRepository.adoc[KeyValueRepository Backends].
 
+[summary="MongoDbBasicConverters: Map, String, File and InputStream to Document; String to ObjectId; String to List of Bson; auto-discovered",summary-hash=ee5f0894]
 === Type conversions
 
 The `MongoDbBasicConverters` type converter included with the
@@ -1597,6 +1618,7 @@ constructor.
 
 This type converter is auto-discovered, so you don't need to configure anything manually.
 
+[summary="mongodb:application-json converts Document and lists to relaxed Extended JSON, sets Content-Type; YAML transformDataType example",summary-hash=f41353c5]
 === JSON data type transformer
 
 The `mongodb:application-json` data type transformer converts MongoDB response payloads to JSON strings in
@@ -1630,8 +1652,10 @@ The transformer sets the `Content-Type` header to `application/json` when it con
             message: "JSON result: ${body}"
 ----
 
+[summary="A route example running getDbStats",summary-hash=e3b0c442]
 == Examples
 
+[summary="getDbStats on a collection with a mongoBean and property placeholders, in Java, XML and YAML",summary-hash=b73e1c28]
 === Example route
 
 The following route defined in Spring XML executes the operation

@@ -41,6 +41,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="activemq6:[queue:|topic:]destinationName URI, queue by default; the tables of options and headers",summary-hash=01473d11]
 == URI format
 
 --------------------------------------------
@@ -61,10 +62,12 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer and consumer examples; they need a connectionFactory on the component",summary-hash=be461602]
 == Examples
 
 You'll need to provide a connectionFactory to the ActiveMQ Component, to have the following examples working.
 
+[summary="A timer route sending HELLO from Camel! to activemq6:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=9897d2ac]
 === Producer Example
 
 [tabs]
@@ -108,6 +111,7 @@ YAML::
 ----
 ====
 
+[summary="Consuming from activemq6:queue:HELLO.WORLD and logging the body; Java, XML, YAML",summary-hash=ac1573ac]
 === Consumer Example
 
 [tabs]
@@ -143,6 +147,7 @@ YAML::
 ----
 ====
 
+[summary="Share one pooled connectionFactory so sends join the consumer transaction; transactionManager on same factory; clientId, useSingleConnection",summary-hash=269361a4]
 == Connection factory and transactions
 
 With only `brokerURL` set, each endpoint creates its own connection factory, and with `usePooledConnection=true` (the
@@ -169,6 +174,7 @@ with its own `clientId` (for example for a durable subscription) a `connectionFa
 consumer cannot connect and keeps retrying. `useSingleConnection=true` cannot be combined with a `clientId`: the shared
 connection of the Spring `SingleConnectionFactory` refuses to set a client id.
 
+[summary="camel-activemq6-starter with spring-boot-starter-activemq: autowired ConnectionFactory, spring.activemq.* credentials, not username/password",summary-hash=c5a75625]
 == Spring Boot
 
 With Spring Boot, use the `camel-activemq6-starter`. When the application also uses `spring-boot-starter-activemq`,

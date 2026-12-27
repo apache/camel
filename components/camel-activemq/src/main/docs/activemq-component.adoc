@@ -51,6 +51,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="activemq:[queue:|topic:]destinationName URI, queue by default; the tables of options and headers",summary-hash=01629f5f]
 == URI format
 
 --------------------------------------------
@@ -71,6 +72,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="brokerURL component option, default failover://tcp://localhost:61616; username, password; usePooledConnection needs pooled-jms; autowired factory",summary-hash=a1a6323c]
 == Connecting to the broker
 
 The component creates the connection factory itself, from the `brokerURL` component option. Without it, the client
@@ -99,10 +101,12 @@ the single `ConnectionFactory` bean of the registry (`allowAutoWiredConnectionFa
 The `username` and `password` options cannot be used with a Spring `CachingConnectionFactory` or
 `SingleConnectionFactory` that you set, or that is autowired: set the credentials on its target connection factory.
 
+[summary="Producer and consumer examples that connect to the broker of the brokerURL component option",summary-hash=b1547623]
 == Examples
 
 The following examples connect to the broker of the `brokerURL` component option, see "Connecting to the broker".
 
+[summary="A timer route sending HELLO from Camel! to activemq:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=dc803b04]
 === Producer Example
 
 [tabs]
@@ -146,6 +150,7 @@ YAML::
 ----
 ====
 
+[summary="Consuming from activemq:queue:HELLO.WORLD and logging the body; Java, XML, YAML",summary-hash=efa05ae1]
 === Consumer Example
 
 [tabs]
@@ -181,6 +186,7 @@ YAML::
 ----
 ====
 
+[summary="Share one pooled connectionFactory so sends join the consumer transaction; transactionManager on same factory; clientId, useSingleConnection",summary-hash=88db070c]
 == Connection factory and transactions
 
 With only `brokerURL` set, each endpoint creates its own connection factory, and with `usePooledConnection=true` (the

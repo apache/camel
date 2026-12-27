@@ -110,6 +110,17 @@ These rules apply to ALL AI agents working on this codebase.
   removed or renamed options, changed header names or values, API/SPI signature changes, removed or deprecated
   components, migrated libraries, renamed documentation pages. It is for migration only, not new features. For
   backported changes, add the entry on `main`.
+- Put a new upgrade guide entry (`===`) in its sorted place in the section, not at the end: first overviews and entries
+  about no single module (libraries, Kamelets) or about a whole module that is deprecated or removed, then the core
+  modules (`camel-api`, `camel-core`, `camel-main`, `camel-support`, ...), then the other modules A-Z by the module that
+  starts the title (`camel-kafka - ...`), then the Camel CLI and tooling (`camel-jbang`, `camel-jbang-mcp`, Maven
+  plugins, `camel-test-infra`). Refer to another entry by its title, never with "above" or "below".
+- Start a new upgrade guide entry with its impact, as the first paragraph under the heading, one of
+  `[.upgrade-impact-breaking]#Breaking#`, `[.upgrade-impact-behavior]#Behavior change#`,
+  `[.upgrade-impact-deprecation]#Deprecation#` or `[.upgrade-impact-info]#Good to know#`: what happens to an
+  application that upgrades and changes nothing (fails or gives a wrong result / works but differently / deprecated,
+  works as before / no difference). An entry with several changes takes the highest. The meanings are on
+  `camel-4x-upgrade-guide.adoc`.
 - All code must pass formatting checks (`mvn formatter:format impsort:sort`) before pushing.
 - All generated files must be regenerated and committed (CI checks for uncommitted changes).
 - Avoid introducing static analysis issues (code smells, maintainability regressions, CWE/OWASP weaknesses) and the

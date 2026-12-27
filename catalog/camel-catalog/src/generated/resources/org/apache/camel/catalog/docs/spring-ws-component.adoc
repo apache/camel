@@ -35,6 +35,7 @@ for this component:
 
 *Be aware* Spring WS version 4.x does not support Axiom anymore (because Axiom does not support Jakarta JEE 9)
 
+[summary="spring-ws:[mapping-type:]address; mapping types rootqname, soapaction, uri, uripath, xpathresult, beanname; tables of options and headers",summary-hash=b5aa710e]
 == URI format
 
 The URI scheme for this component is as follows
@@ -85,8 +86,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Calling services, HTTPS, SOAP faults, SOAP and WS-Addressing actions, SOAP headers, attachments, message filters, exposing services",summary-hash=e3b0c442]
 == Usage
 
+[summary="Producer route in Java, XML, YAML; body converts to Source, must be one XML element; CamelSpringWebserviceEndpointUri header",summary-hash=1943420b]
 === Accessing web services
 
 To call a web service at `\http://foo.com/bar` simply define a route:
@@ -148,6 +151,7 @@ The `CamelSpringWebserviceEndpointUri` header sets the address of a single reque
 Spring WS as it is: Camel does not parse it as an endpoint URI, so a query string in it goes to the server and is
 not read as endpoint options.
 
+[summary="sslContextParameters with a trust store, or useGlobalSslContextParameters; applies only to HttpUrlConnectionMessageSender",summary-hash=2a82bcd3]
 === Calling a web service over HTTPS
 
 Use an `https` address and set `sslContextParameters` to the TLS configuration, for example a trust store with the
@@ -223,6 +227,7 @@ subclass of `HttpUrlConnectionMessageSender`, it logs a warning and does not app
 sender yourself. The JDK checks the host name of the server as for any `HttpsURLConnection`. To change that check,
 use a custom `messageSender` (see <<Using a custom MessageSender and MessageFactory>>).
 
+[summary="SOAP fault fails the exchange with SoapFaultClientException; catch with doTry/doCatch, read fault code, reason and detail",summary-hash=e5f7875b]
 === Handling SOAP faults
 
 When the service answers with a SOAP fault, the producer fails the exchange with a
@@ -247,6 +252,7 @@ from("direct:example")
     .end();
 ----
 
+[summary="soapAction and wsAddressingAction endpoint options in Java, XML, YAML; override with CamelSpringWebserviceSoapAction header",summary-hash=5094c240]
 === Sending SOAP and WS-Addressing action headers
 
 When a remote web service requires a SOAP action or use of the
@@ -298,6 +304,7 @@ template.requestBodyAndHeader("direct:example",
     "CamelSpringWebserviceSoapAction", "http://baz.com");
 ----
 
+[summary="Set the SOAP header as XML string in CamelSpringWebserviceSoapHeader; the consumer also puts the SOAP header on the message",summary-hash=95ffd60a]
 === Using SOAP headers
 
 You can provide the SOAP header(s) as a Camel Message header when
@@ -326,6 +333,7 @@ For example, see this
 https://github.com/apache/camel/blob/main/components/camel-spring-ws/src/test/java/org/apache/camel/component/spring/ws/SoapHeaderTest.java[unit
 test].
 
+[summary="Consumer puts SOAP attachments on the AttachmentMessage keyed by Content-ID, in angle brackets with SAAJ; getAttachmentNames",summary-hash=706dc801]
 === Attachments of a request
 
 A consumer puts the attachments of a SOAP request with attachments on the message as attachments, keyed by the
@@ -333,6 +341,7 @@ A consumer puts the attachments of a SOAP request with attachments on the messag
 it, usually in angle brackets, such as `<part1@example.org>`. Read them with
 `exchange.getMessage(AttachmentMessage.class).getAttachment(id)`, or list the keys with `getAttachmentNames()`.
 
+[summary="MessageFilter (BasicMessageFilter) copies exchange headers and attachments into the WebServiceMessage response; QName header keys",summary-hash=4ddcf1dd]
 === The header and attachment propagation
 
 Spring WS Camel supports propagation of the headers and attachments into
@@ -356,6 +365,7 @@ Qname(key)=value attribute in the soap header. Recommended is to create
 a QName class directly and put any key into header.
 ====
 
+[summary="HeaderTransformationMessageFilter bean with an XSLT, set as messageFilter on the endpoint; Java, XML, YAML routes",summary-hash=9bbbde9b]
 === How to transform the soap header using a stylesheet
 
 The header transformation filter (`HeaderTransformationMessageFilter`)
@@ -409,6 +419,7 @@ YAML::
 ====
 
 
+[summary="Global or per-endpoint messageFilter; override doProcessSoapHeader, doProcessSoapAttachements; headerFilterStrategy in BasicMessageFilter",summary-hash=38ac8ce2]
 === The custom header and attachment filtering
 
 If you need to provide your custom processing of either headers or
@@ -466,6 +477,7 @@ constructor applies a `SpringWebserviceHeaderFilterStrategy`, whatever
 strategy, create it with the `BasicMessageFilter(Supplier<HeaderFilterStrategy>)`
 constructor, or override `getHeaderFilterStrategy()`.
 
+[summary="messageSender and messageFactory registry references in Java, XML, YAML; HttpComponentsMessageSender with Basic auth credentials",summary-hash=bd9ba19e]
 === Using a custom MessageSender and MessageFactory
 
 A custom message sender or factory in the registry can be referenced
@@ -522,6 +534,7 @@ Spring configuration:
 </bean>
 ----
 
+[summary="MessageDispatcherServlet in web.xml, CamelEndpointMapping and DefaultWsdl11Definition beans; reply body converted to Source, null gives empty body",summary-hash=cd8f9fe6]
 === Exposing web services
 
 To expose a web service using this component, you first need to
@@ -585,6 +598,7 @@ The body of the message at the end of the route is the payload of the reply, and
 `javax.xml.transform.Source` as for the producer. A `null` body gives an empty SOAP body. A body that does not convert,
 such as a `Map`, gives a SOAP fault with the conversion error.
 
+[summary="Consumer routes with endpointMapping for rootqname, soapaction, uri and xpathresult with expression, in Java, XML, YAML",summary-hash=07d96074]
 === Endpoint mapping in routes
 
 With the XML configuration in place, you can now use Camel's DSL to
@@ -756,6 +770,7 @@ YAML::
 ----
 ====
 
+[summary="beanname mapping type: CamelEndpointDispatcher beans bridge legacy PayloadRootQNameEndpointMapping; Spring XML example",summary-hash=50193064]
 === Alternative configuration, using existing endpoint mappings
 
 For every endpoint with mapping-type `beanname` one bean of type
@@ -803,6 +818,7 @@ An example of a route using `beanname`:
 <bean id="FutureEndpointDispatcher" class="org.apache.camel.component.spring.ws.bean.CamelEndpointDispatcher" />
 ----
 
+[summary="JAXB data format to marshal requests and unmarshal responses, for both calling and exposing web services (Java)",summary-hash=b5df9139]
 === POJO (un)marshalling
 
 Camel's pluggable data formats offer support for

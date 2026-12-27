@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="amqp:[queue:|topic:]destinationName URI with an AMQP 1.0 address; no exchange or routing key (use spring-rabbitmq); options and headers",summary-hash=b3e5e6c8]
 == URI format
 
 ._Java-only: URI format syntax_
@@ -48,6 +49,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Usage is as for the JMS component; consuming from a queue and sending to a topic in Java and YAML",summary-hash=aff05d47]
 == Usage
 
 As AMQP component is inherited from JMS component, the usage of the
@@ -96,6 +98,7 @@ YAML::
 ----
 ====
 
+[summary="amqpComponent factory methods, broker-url, useSsl with keystore/truststore, username, host, port, cacheConnection, Qpid options like amqp.traceFrames",summary-hash=4f2d900d]
 == Configuring AMQP component
 
 *Creating AMQP 1.0 component*
@@ -206,6 +209,7 @@ camel.component.amqp.broker-url = amqp://localhost:5672?amqp.traceFrames=true
 
 For reference, take a look at the https://qpid.apache.org/releases/qpid-jms-2.11.0/docs/index.html[QPID JMS client configuration]
 
+[summary="failover: brokerUrl with failover. and failover.nested. options, TLS via amqps URIs, maxReconnectAttempts, amqpOpenServerListAction",summary-hash=599ef8b2]
 === Connecting to several brokers (failover)
 
 To connect to one of several brokers, and to reconnect to another one when the connection breaks, use a `failover:`
@@ -245,6 +249,7 @@ A failover URI connects to one broker at a time. To use several active brokers a
 component for each broker, and spread the messages over them with the xref:eips:loadBalance-eip.adoc[Load Balancer]
 EIP.
 
+[summary="Body type to JMS message to AMQP section (amqp-value, data); jmsMessageType=Bytes; headers as application properties, _DOT_ and _HYPHEN_",summary-hash=76b574f1]
 == Exchanging messages with AMQP 1.0 clients that are not JMS
 
 The AMQP component sends and receives JMS messages with the Qpid JMS client, which maps each JMS message type to
@@ -269,6 +274,7 @@ The message headers become JMS properties, which Qpid JMS sends as AMQP applicat
 `jmsKeyFormatStrategy` writes `.` and `-` in a header name as `_DOT_` and `_HYPHEN_`, so a client that is not JMS
 sees those names.
 
+[summary="topic:// prefix added by the created connection factory; useTopicPrefix=false; set topicPrefix on your own JmsConnectionFactory (XML bean)",summary-hash=b43d34c9]
 == Using topics
 
 To use topics with `camel-amqp`, the connection factory must add the `topic://` prefix to the address of each topic.
