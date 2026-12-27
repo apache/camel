@@ -16,11 +16,13 @@
  */
 package org.apache.camel.test.spring.junit6;
 
-import org.apache.camel.CamelContext;
+import java.lang.annotation.Annotation;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.apache.camel.spring.SpringCamelContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.BeanFactoryUtils;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.test.context.TestContext;
 import org.springframework.test.context.support.AbstractTestExecutionListener;
@@ -34,6 +36,13 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
     private static final String ATTRIBUTE_PREPARED = CamelSpringBootExecutionListener.class.getName() + ".prepared";
 
     /**
+     * The annotations that only have an effect on the Camel context(s) of the Spring context.
+     */
+    private static final List<Class<? extends Annotation>> CAMEL_CONTEXT_ANNOTATIONS = List.of(
+            AutoStartupExclude.class, EnableRouteCoverage.class, EnableRouteDiagramDump.class, EnableRouteDump.class,
+            MockEndpoints.class, MockEndpointsAndSkip.class, ShutdownTimeout.class, StubEndpoints.class);
+
+    /**
      * Returns the precedence used by Spring to choose the appropriate execution order of test listeners.
      *
      * See {@link SpringTestExecutionListenerSorter#getPrecedence(Class)} for more.
@@ -45,8 +54,8 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
 
     @Override
     public void beforeTestClass(TestContext testContext) throws Exception {
-        // with PER_CLASS the test instance is prepared before this callback, and then nothing would allow
-        // the Camel context to be started again
+        // with PER_CLASS the test instance is prepared before this callback, and preventing the start again
+        // would make every later start of the Camel context a noop
         if (!testContext.hasAttribute(ATTRIBUTE_PREPARED)) {
             // prevent other extensions to start the Camel context
             preventContextStart();
@@ -76,7 +85,7 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
         preventContextStart();
         try {
             ConfigurableApplicationContext context = (ConfigurableApplicationContext) testContext.getApplicationContext();
-            requireCamelContext(context, testClass);
+            checkCamelContext(context, testClass);
 
             CamelAnnotationsHandler.handleUseOverridePropertiesWithPropertiesComponent(context, testClass);
 
@@ -88,31 +97,50 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
             CamelAnnotationsHandler.handleStubEndpoints(context, testClass);
             CamelAnnotationsHandler.handleAutoStartupExclude(context, testClass);
         } finally {
-            // also when this fails, as otherwise later test classes would never start their Camel context
-            System.clearProperty(PROPERTY_SKIP_STARTING_CAMEL_CONTEXT);
-            SpringCamelContext.setNoStart(false);
+            // also when this fails, as otherwise the Camel context of later test classes may not be started
+            allowContextStart();
         }
     }
 
-    private static void requireCamelContext(ConfigurableApplicationContext context, Class<?> testClass) {
-        // the Camel context may be in a parent of the Spring context
-        if (BeanFactoryUtils.beanNamesForTypeIncludingAncestors(context, CamelContext.class).length == 0) {
+    /**
+     * Fails when the test class has annotations for the Camel context, but there is none they can be applied to. A test
+     * class without such annotations may have no Camel context on purpose.
+     */
+    private static void checkCamelContext(ConfigurableApplicationContext context, Class<?> testClass) {
+        // the same lookup as CamelAnnotationsHandler, which does not find a Camel context in a parent
+        if (context.getBeanNamesForType(SpringCamelContext.class).length > 0) {
+            return;
+        }
+        String annotations = CAMEL_CONTEXT_ANNOTATIONS.stream()
+                .filter(testClass::isAnnotationPresent)
+                .map(a -> "@" + a.getSimpleName())
+                .collect(Collectors.joining(", "));
+        if (!annotations.isEmpty()) {
             throw new IllegalStateException(
                     "No CamelContext found in the Spring context of test class " + testClass.getName()
-                                            + ". The Camel Spring Boot auto-configuration did not run."
-                                            + " Use @SpringBootTest with a @SpringBootApplication class, or add @EnableAutoConfiguration.");
+                                            + ", so these annotations have no effect: " + annotations
+                                            + ". The Camel Spring Boot auto-configuration probably did not run: check that"
+                                            + " camel-spring-boot-starter is on the classpath, and use @SpringBootTest with a"
+                                            + " @SpringBootApplication class or add @EnableAutoConfiguration."
+                                            + " A CamelContext in a parent of the Spring context, or one that is not a"
+                                            + " SpringCamelContext, is not supported by these annotations.");
         }
     }
 
     /**
      * Sets the {@link SpringCamelContext#setNoStart(boolean)} and the system property
-     * <code>skipStartingCamelContext</code>to <code>true</code> to let us customizing the Camel context with
+     * <code>skipStartingCamelContext</code> to <code>true</code> to let us customize the Camel context with
      * {@link CamelAnnotationsHandler} before it has been started. It's needed as early as possible to prevent other
-     * extensions to start it <b>and</b> before every test run.
+     * extensions to start it <b>and</b> each time the Spring context is prepared.
      */
     private void preventContextStart() {
         SpringCamelContext.setNoStart(true);
         System.setProperty(PROPERTY_SKIP_STARTING_CAMEL_CONTEXT, "true");
+    }
+
+    private void allowContextStart() {
+        System.clearProperty(PROPERTY_SKIP_STARTING_CAMEL_CONTEXT);
+        SpringCamelContext.setNoStart(false);
     }
 
     @Override
@@ -162,5 +190,13 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
             // and dump route diagrams
             CamelAnnotationsHandler.handleRouteDiagramDump(context, testClass, s -> testName);
         }
+    }
+
+    @Override
+    public void afterTestClass(TestContext testContext) throws Exception {
+        // the test instance may never have been prepared, such as when a static BeforeAll method or the injection of
+        // constructor parameters fails, and then the start is still prevented
+        allowContextStart();
+        CamelAnnotationsHandler.cleanup();
     }
 }

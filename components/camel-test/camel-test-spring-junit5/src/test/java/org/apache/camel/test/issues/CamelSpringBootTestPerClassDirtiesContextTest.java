@@ -23,6 +23,7 @@ import org.apache.camel.test.spring.junit5.CamelSpringBootTest;
 import org.apache.camel.test.spring.junit5.MockEndpoints;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.parallel.Isolated;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ContextConfiguration;
@@ -34,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
  * With PER_CLASS the test instance is prepared only once, so the Camel annotations must be applied again to the Spring
  * context that is loaded after the previous one was dirtied (CAMEL-28765).
  */
+@Isolated("The no-start flags are global state")
 @CamelSpringBootTest
 @ContextConfiguration(classes = CamelSpringBootTestConfiguration.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)

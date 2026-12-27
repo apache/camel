@@ -5991,20 +5991,24 @@ present still takes precedence, and the message is not changed.
 The two exchange properties are new: they show up where all the properties of an exchange are listed, for example with
 `camel.mdc.customExchangeProperties=*`. Nothing changes when `traceHeadersInclusion` is `false` (the default).
 
-=== camel-test-spring-junit5, camel-test-spring-junit6 - @CamelSpringBootTest fails without a CamelContext, and starts it with PER_CLASS
+=== camel-test-spring-junit5, camel-test-spring-junit6 - @CamelSpringBootTest fails when its Camel annotations cannot be applied, and starts Camel with PER_CLASS
 
 [.upgrade-impact-breaking]#Breaking#
 
-A `@CamelSpringBootTest` class whose Spring context has no `CamelContext` now fails at setup with an
-`IllegalStateException`. Before, annotations such as `@MockEndpoints` were ignored without a message. This happens when
-the Camel Spring Boot auto-configuration did not run: use `@SpringBootTest` with a `@SpringBootApplication` class, or add
-`@EnableAutoConfiguration`. If the test does not need Camel, remove `@CamelSpringBootTest`.
+A `@CamelSpringBootTest` class now fails at setup with an `IllegalStateException` when it has one of the annotations
+`@AutoStartupExclude`, `@EnableRouteCoverage`, `@EnableRouteDiagramDump`, `@EnableRouteDump`, `@MockEndpoints`,
+`@MockEndpointsAndSkip`, `@ShutdownTimeout` or `@StubEndpoints`, and its Spring context has no `SpringCamelContext`.
+Before, these annotations were ignored without a message. This usually happens when the Camel Spring Boot
+auto-configuration did not run: check that `camel-spring-boot-starter` is on the classpath, and use `@SpringBootTest`
+with a `@SpringBootApplication` class, or add `@EnableAutoConfiguration`. A `CamelContext` in a parent of the Spring
+context is not found either. If the test does not need Camel, remove the annotations.
 
 With `@TestInstance(Lifecycle.PER_CLASS)`, the `CamelContext` is now started before the test methods run, unless
 `@UseAdviceWith` is used. Before, it was never started, and a call to `camelContext.start()` was ignored. A workaround
-that calls `SpringCamelContext.setNoStart(false)` and starts the `CamelContext` in the test is no longer needed. When
-`@DirtiesContext` discards the Spring context after a test method, the Camel annotations are now also applied to the new
-one.
+that calls `SpringCamelContext.setNoStart(false)` and starts the `CamelContext` in the test is no longer needed. If the
+test advises the routes in a test method or in a `@BeforeEach` method, add `@UseAdviceWith`, as otherwise the routes are
+already running. When `@DirtiesContext` discards the Spring context after a test method, the Camel annotations are now
+also applied to the new one.
 
 === camel-thrift - the consumer uses the exchangeProtocol option
 
