@@ -43,6 +43,7 @@ import org.apache.maven.model.Resource;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.descriptor.PluginDescriptor;
+import org.apache.maven.plugins.annotations.Execute;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -65,6 +66,7 @@ import org.eclipse.aether.util.filter.DependencyFilterUtils;
  * Runs a CamelContext using any Spring configuration files found in <code>META-INF/spring/*.xml</code>, and
  * <code>camel-*.xml</code> and starting up the context.
  */
+@Execute(phase = LifecyclePhase.PROCESS_CLASSES)
 @Mojo(name = "run", defaultPhase = LifecyclePhase.PREPARE_PACKAGE,
       requiresDependencyResolution = ResolutionScope.COMPILE_PLUS_RUNTIME)
 public class RunMojo extends AbstractExecMojo {
@@ -103,7 +105,7 @@ public class RunMojo extends AbstractExecMojo {
     /**
      * Sets the duration of maximum number of messages that the application will process before terminating.
      */
-    @Parameter(property = "camel.duration.maxMessages", defaultValue = "-1")
+    @Parameter(property = "camel.durationMaxMessages", defaultValue = "-1")
     protected String durationMaxMessages;
 
     /**
@@ -175,6 +177,7 @@ public class RunMojo extends AbstractExecMojo {
      * by the JVM cannot be passed here. Use MAVEN_OPTS or the exec:exec instead. See the user guide for more
      * information.
      */
+    @Parameter
     private Property[] systemProperties;
 
     /**
@@ -250,7 +253,7 @@ public class RunMojo extends AbstractExecMojo {
      * {@link java.util.Timer} which doesn't respond to interruption. To have <code>Timer</code> fixed, vote for
      * <a href="http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=6336543">this bug</a>.
      */
-    @Parameter(property = "camel.stopUnresponsiveDaemonThreads", defaultValue = "15000")
+    @Parameter(property = "camel.stopUnresponsiveDaemonThreads", defaultValue = "false")
     private boolean stopUnresponsiveDaemonThreads;
 
     private Properties originalSystemProperties;
