@@ -120,7 +120,6 @@ public interface WeaviateComponentBuilderFactory {
             return this;
         }
     
-        
         /**
          * The port of the gRPC endpoint of Weaviate. If not set, the port is
          * 443 with the https scheme and 50051 otherwise. Not used when the
