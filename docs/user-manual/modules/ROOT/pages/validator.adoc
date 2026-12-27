@@ -8,6 +8,7 @@ When the message is not valid, the validator throws an `org.apache.camel.Validat
 like any other exception, for example with xref:exception-clause.adoc[onException]. When no validator is declared for
 the data type, a `ValidationException` is thrown as well.
 
+[summary="Data types are written as scheme:name, the scheme being the data model such as java, xml or json, and name the data type",summary-hash=e17fa7b7]
 == Data type format
 
 [source,text]
@@ -18,6 +19,7 @@ scheme:name
 where *scheme* is the type of data model like `java`, `xml` or `json`, and *name* is the individual
 data type name.
 
+[summary="Predicate Validator with an expression, Endpoint Validator forwarding to the Validator or Bean Validator component, Custom Validator subclass",summary-hash=d5e74105]
 == Supported Validators
 
 [width="100%",cols="25%,75%",options="header",]
@@ -28,6 +30,7 @@ data type name.
 | Custom Validator | Validate with a custom validator class, which must be a subclass of `org.apache.camel.spi.Validator`.
 |===
 
+[summary="The required type option, the data type a validator supports; type(MyOrder.class) in Java declares a java: data type",summary-hash=16eb5d0e]
 == Common Options
 
 All validators have the following common option to specify which data type is supported by the validator.
@@ -39,6 +42,7 @@ All validators have the following common option to specify which data type is su
 | type | Data type to validate
 |===
 
+[summary="The expression option; predicateValidator example with a Simple contains check on type csv:CSVOrder in Java, XML and YAML",summary-hash=f58ffba0]
 == Predicate Validator Options
 
 [width="100%",cols="25%,75%",options="header",]
@@ -85,6 +89,7 @@ YAML::
 ----
 ====
 
+[summary="The ref and uri options; endpointValidator forwarding to validator:xsd/schema.xsd in Java, XML and YAML; Bean Validator works too",summary-hash=26f12855]
 == Endpoint Validator Options
 
 [width="100%",cols="25%,75%",options="header",]
@@ -133,6 +138,7 @@ Camel forwards the message to the `validator:` endpoint, which actually is a
 xref:components::validator-component.adoc[Validator component]. You can also use any other validation component, such
 as the xref:components::bean-validator-component.adoc[Bean Validator component].
 
+[summary="The ref and className options of a custom org.apache.camel.spi.Validator; customValidator via withJava or withBean in Java, XML and YAML",summary-hash=01b05a4b]
 == Custom Validator Options
 
 The validator must be an implementation of `org.apache.camel.spi.Validator`
@@ -179,6 +185,7 @@ YAML::
 ----
 ====
 
+[summary="Endpoint validator for xml:ABCOrder applied by a route with inputTypeWithValidate, or inputType with validate=true, in Java, XML and YAML",summary-hash=9ef4d92f]
 == Examples
 
 For example to declare the Endpoint Validator which uses
@@ -260,6 +267,7 @@ YAML::
 
 ====
 
+[summary="Points to the Transformer page, a related feature",summary-hash=9d2a61d4]
 == See Also
 
 The xref:transformer.adoc[Transformer] is a related functionality.

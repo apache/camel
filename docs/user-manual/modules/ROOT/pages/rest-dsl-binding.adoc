@@ -7,6 +7,7 @@ The binding of the Rest DSL turns the JSON or XML body of a request into a Java 
 response back into JSON or XML. The options of the Rest DSL that are not about binding, such as the component, host
 and port, OAuth and CORS, are on xref:rest-dsl-configuration.adoc[Rest DSL - Configuration].
 
+[summary="Binding modes off (default), auto, json, xml, json_xml and the data formats each needs; a missing data format fails the route or logs a WARN",summary-hash=8430c7eb]
 == Binding to POJOs using data formats
 
 The Rest DSL supports automatic binding json/xml contents to/from POJOs using data formats.
@@ -41,6 +42,7 @@ it, with a message that names the artifact to add, for example
 `JSON DataFormat jackson not found (the jackson data format is in camel-jackson3; add camel-jackson3 to the classpath).`
 Jackson 2 users add `camel-jackson` instead.
 
+[summary="bindingMode on restConfiguration in Java, XML, YAML; which binding per direction; consumes is only a fallback in auto; forms are not bound",summary-hash=ddb582b9]
 == Enabling binding
 
 To use binding you must include the necessary data formats on the
@@ -104,6 +106,7 @@ IMPORTANT: In `auto` binding mode, the `consumes` option is used as a *fallback*
 NOTE: A form (`multipart/*` or `application/x-www-form-urlencoded`) is not JSON or XML, so the binding leaves the body of
 such a request as the HTTP component set it. The reply is still bound.
 
+[summary="type and outType of a verb, arrays with [], JSON without a type as Map or List, JAXB annotations, Java records; Java, XML, YAML examples",summary-hash=836e7f91]
 == The POJO type of a REST verb
 
 When using binding, you configure the POJO type to map to with `type` for the request, and optionally with `outType`
@@ -340,6 +343,7 @@ public record UserPojo(int id, String name) {
 }
 ----
 
+[summary="bindingMode=off on one verb to read the raw body and unmarshal it in the route; multipart uploads, attachmentMultipartBinding; Java, XML, YAML",summary-hash=3c674381]
 == Reading the request body without binding
 
 To read the request body as the client sent it, turn binding off for that verb with `bindingMode` set to `off`. The
@@ -424,6 +428,7 @@ xref:components::platform-http-component.adoc#_file_attachments_handling[Platfor
 in the message body. With xref:components::servlet-component.adoc[Servlet], set `attachmentMultipartBinding=true` to
 get the parts as attachments.
 
+[summary="Binding only for json or xml Content-Type; body already JSON; Accept selects JSON or XML; contentTypeHeader=false; mustBeJAXBElement",summary-hash=b448b78b]
 == The content type of a bound message
 
 The binding from POJO to JSON/JAXB will only happen if the `content-type`
@@ -488,6 +493,7 @@ The `value` in `dataFormatProperty` must be defined as a string value, so we use
 With `camel-jaxb` for XML bindings, a response body that is not a JAXB object, such as a body that is already XML
 text, is written as it is. Set the dataFormatProperty option `mustBeJAXBElement` to `true` to fail instead.
 
+[summary="Binding data formats inherit camel.dataformat options except objectMapper, unmarshalType, useList and others; dataFormatProperty wins",summary-hash=18b76497]
 == Data format options of the binding
 
 The binding creates data formats of its own. They start from the options of the data format of the same name that is
@@ -496,6 +502,7 @@ configured on the CamelContext, such as with `camel.dataformat.jackson.include=N
 `partClass` and `allowPartClassFromHeader` options: the body type comes from the `type` and `outType` of the verb.
 The `dataFormatProperty` options are applied after them, so they take precedence.
 
+[summary="json.in.disableFeatures and json.in.enableFeatures such as FAIL_ON_UNKNOWN_PROPERTIES; the Jackson 2 and 3 feature enum classes",summary-hash=74c78cce]
 == Enabling or disabling Jackson JSON features
 
 When using JSON binding, you may want to turn specific Jackson features on or off.
@@ -581,6 +588,7 @@ Jackson 3 has other defaults than Jackson 2. For example, `FAIL_ON_UNKNOWN_PROPE
 but the binding turns it on for request bodies, so unknown properties are rejected as with Jackson 2. To accept them,
 disable it with `json.in.disableFeatures` as shown above, or use your own `ObjectMapper`.
 
+[summary="json.in.objectMapper and json.out.objectMapper refer to your own mapper; json.in.autoDiscoverObjectMapper for the one in the registry",summary-hash=f90e5916]
 == Using your own Jackson ObjectMapper
 
 The binding does not use the `objectMapper` of a Jackson data format that you configure elsewhere, such as in a route

@@ -21,6 +21,7 @@ link:/security/[Apache Camel Security] and the
 https://github.com/apache/camel/blob/main/SECURITY.md[`SECURITY.md`] file of
 the repository. Never report a vulnerability in public.
 
+[summary="Who the model is for: security researchers and CVE reporters, automated triage tools, committers and component authors, operators",summary-hash=83b30893]
 == Audience
 
 This document is written for four audiences:
@@ -36,11 +37,13 @@ This document is written for four audiences:
   applications safely and which hardening responsibilities the framework
   delegates to them.
 
+[summary="Camel is embedded in an application, not a multi-tenant service; roles, trust boundaries, tooling that reads sources, developer tools, adversary",summary-hash=d1e160d7]
 == Trust model
 
 Camel is an integration framework that is embedded in someone else's
 application, not a multi-tenant managed service. Its trust model reflects that.
 
+[summary="Trust levels: committers trusted, route authors and operators fully trusted, external senders untrusted, remote services trusted to hold data",summary-hash=cfbef486]
 === Roles
 
 [cols="1,1,3"]
@@ -90,6 +93,7 @@ application, not a multi-tenant managed service. Its trust model reflects that.
   plain FTP directory listing. See _Adversary model_.
 |===
 
+[summary="Route versus Exchange data: untrusted data must not become code, redirect the route, be deserialized or resolve remote resources",summary-hash=897e6499]
 === Trust boundaries
 
 The fundamental trust boundary in Camel is between *the route* (and everything
@@ -104,6 +108,7 @@ become code, must not redirect the route to a different endpoint, must not be
 deserialized into arbitrary types, and must not be parsed in ways that resolve
 remote resources, unless the route author explicitly asked for it.
 
+[summary="LwJavaParser, camel overview, TUI Architecture view and camel_project_overview treat sources as untrusted: no code run, no class loading, bounded",summary-hash=da1a582d]
 === Reading route sources without running them
 
 Route authors are trusted because their routes *run*. Camel tooling also
@@ -132,6 +137,7 @@ case described above, not a finding. How `LwJavaParser` enforces each rule
 classes, the limits) is described in
 https://github.com/apache/camel/blob/main/design/java-dsl-parser.adoc[`design/java-dsl-parser.adoc`].
 
+[summary="Camel CLI and TUI trust the developer and local machine; contract of the TUI AI tools and camel ask: write mode, confirmed calls, MCP keys, --yes",summary-hash=85c76045]
 === Developer tools
 
 Camel CLI (`camel`) and Camel TUI (`camel tui`) are developer tools. They run
@@ -198,6 +204,7 @@ trusted developer's case, also when untrusted data shown in the TUI or read by
 `camel ask` - a message body, a log line, an example's README - steered the
 model to it (prompt injection); see _Out of scope_.
 
+[summary="What the external sender controls; remote names, LLM output and transport metadata as attacker input; other local accounts; actors not in the model",summary-hash=9e47cd2e]
 === Adversary model
 
 The adversary the framework defends against is the *External message senders*
@@ -310,6 +317,7 @@ adversary-not-in-scope` (see _Triage dispositions_).
   upstream project's vulnerability. See the third-party-dependency entry
   in _Out of scope_.
 
+[summary="In scope when untrusted input crosses the boundary in a default or documented configuration; covers apache/camel, not Camel K or Quarkus",summary-hash=e310e1dd]
 == Vulnerability scope
 
 A report is in scope when it demonstrates that the framework, in a default or
@@ -334,6 +342,7 @@ RBAC) lives outside this model. A report against one of those subprojects is
 triaged by the same PMC on the same private list, but against the
 subproject's surface, not this page's.
 
+[summary="Table of properties upheld for untrusted input, what a violation looks like and indicative severity; how the PMC assigns CVSS",summary-hash=a9806ef3]
 === Security properties and violation severity
 
 The trust-boundary statement above commits the framework to a small set of
@@ -414,6 +423,7 @@ outside the range of its class: one that needs an unusual non-default
 configuration, or whose impact is limited, may score lower, and one that
 chains into full host compromise may score higher.
 
+[summary="What camel-core upholds itself: no expression evaluation of Exchange content, no dispatch from it, no type converter deserialization, no placeholders",summary-hash=a7f51729]
 === Core router-engine invariants
 
 The table above is the cross-component _impact_ view: each property is broken
@@ -475,6 +485,7 @@ _Out of scope_, not a framework vulnerability - the same line the rest of this
 model draws between the route plus its configuration and the data flowing
 through it.
 
+[summary="Disclaimed: no sandboxing, no DoS guarantee, no application header sanitizing, no dependency CVEs, dev profile, DEBUG logs, constant-time compare",summary-hash=042a2b42]
 === Security properties not provided
 
 The complement of _Security properties and violation severity_ and _Core
@@ -560,6 +571,7 @@ routed to "X was not built to do Y" rather than re-argued case by case.
   signature or an integrity code is held to the fail-closed property in
   _Security properties and violation severity_.
 
+[summary="Look-alikes: DefaultHeaderFilterStrategy, removeHeaders Camel*, Camel* names, the policy linter, deprecation, TLS without peer authentication",summary-hash=e683ceb7]
 ==== False-friend properties
 
 Features that *look like* a security property and are sometimes mistaken
@@ -612,6 +624,7 @@ the misunderstanding can be closed against the correct contract.
   and hostname verification configured by the operator (see _Deployment
   hardening_).
 
+[summary="The classes of accepted advisories, with representative CVE ids and a link to the full advisory history",summary-hash=cd7c93d9]
 === In-scope vulnerability classes
 
 The classes below are grounded in advisories the Apache Camel PMC has accepted
@@ -619,6 +632,7 @@ in the past. The CVE IDs in each item are representative examples, not an
 exhaustive list. The full advisory history is at
 link:/security/[].
 
+[summary="ObjectInputStream, XStream, Hessian, SnakeYAML or polymorphic Jackson without a filter; CVE history; JEP-290 CamelObjectInputStream since 4.22",summary-hash=48c05bb2]
 ==== Unsafe deserialization of untrusted input
 
 Any code path where data received from an external producer is passed to
@@ -682,6 +696,7 @@ component that constructs a raw `ObjectInputStream`, or that reaches JDK
 serialization indirectly through a third-party serializer API, is still
 responsible for its own filter.
 
+[summary="Parsers resolving external entities by default; CVE history; FEATURE_SECURE_PROCESSING not enough on Saxon, set ACCESS_EXTERNAL_DTD and STYLESHEET",summary-hash=8fa4c859]
 ==== XML external entity (XXE) and remote DTD/stylesheet resolution
 
 Any XML parser, XSLT engine, XSD validator, XPath evaluator or XML data
@@ -711,6 +726,7 @@ another Camel component is what puts it there, and a verdict that a JAXP
 lookup such as `TransformerFactory.newInstance()` holds the boundary has to
 hold for those implementations too.
 
+[summary="Untrusted input evaluated as simple or a template without opt-in; dynamic-router-control and allowPredicateFromMessage; route-author case",summary-hash=6bbccae1]
 ==== Expression or template language injection
 
 Any code path where untrusted input is evaluated as a Camel `simple` expression
@@ -747,6 +763,7 @@ responsibility, not a framework vulnerability. The in-scope case is when the
 framework itself passes untrusted input to an evaluator without the route
 author asking for it.
 
+[summary="Untrusted names escaping the root, including remote blob names on download and remote-file listings used for delete or move; jailStartingDirectory",summary-hash=19c75d80]
 ==== Path traversal
 
 Any consumer or producer that lets an untrusted file name, header or URI
@@ -784,6 +801,7 @@ it did not constrain this remote path until the fix. A remote-file consumer has
 to check containment on the remote path it acts on as well as on the local
 file it writes.
 
+[summary="Body read as URL or path (allowUrlSource), peer-supplied AS2 MDN address, redirects carrying credentials with followRedirects",summary-hash=bed71317]
 ==== Request forgery and credentials sent where the route did not choose
 
 Any code path where untrusted input decides which host Camel connects to or
@@ -822,6 +840,7 @@ component must not present them to a host the route did not name, whether a
 redirect, a callback address, a receipt destination or another address
 supplied by the peer selected it.
 
+[summary="HeaderFilterStrategy gaps; control headers defined by what they do, every inbound mapping site, filters never consulted, Camel API producer headers",summary-hash=73480dba]
 ==== Camel-header / bean-dispatch abuse via untrusted input
 
 Camel uses headers - `CamelBeanMethodName`, `CamelFileName`,
@@ -957,6 +976,7 @@ while the inbound filter was in place and effective, is the documented
 bean-dispatch contract (see _Known limitations_), not a framework
 vulnerability.
 
+[summary="Keycloak, JWT, Shiro, OAuth bypasses: unconfigured checks fail closed, same normalized value for auth and dispatch, no inherited auth",summary-hash=fd106ade]
 ==== Authentication or authorization bypass in security-providing components
 
 Components that explicitly provide authentication, authorization, or tenant
@@ -1035,6 +1055,7 @@ unless a prefix is what the feature actually means.
   threads between exchanges; the fix calls `login()` on every exchange,
   whatever the option says. See also _State shared between exchanges_.
 
+[summary="Fail closed: requireIntegrityProtection in crypto-pgp, payload-named algorithms (GCM xmlCipherAlgorithm), shared Signature, PGP signature option",summary-hash=5864ed76]
 ==== Integrity and signature verification that can be skipped
 
 A component that verifies a signature, a message authentication code or an
@@ -1085,6 +1106,7 @@ PGP data format accepts an unsigned message by default
 (`signatureVerificationOption=optional`), a documented heritage default listed
 under _Known limitations_; a receiver that needs authenticity sets `required`.
 
+[summary="Exceptions returned to the sender need muteException=true; logPhi payload logging; owner-only key files; judged at INFO, WARN and ERROR levels",summary-hash=5e1382cb]
 ==== Information disclosure of secrets or sensitive Exchange state
 
 Code paths that write secrets, internal Exchange state, file contents or
@@ -1133,6 +1155,7 @@ operator-enabled diagnostic configurations expected to log internal
 `Exchange`, route and configuration detail (see the diagnostic-logging
 entry under _Known non-findings_).
 
+[summary="Mutable state reused across messages: thrift defaultInstance, shared Signature, AS2 partner keys, Shiro thread state, OAuth2 token cache keys",summary-hash=51f7493c]
 ==== State shared between exchanges
 
 A component that holds mutable state outside the Exchange and reuses it across
@@ -1177,6 +1200,7 @@ This is not "any race condition is a vulnerability". An interleaving that only
 corrupts the failing exchange's own result is a correctness bug. It is in scope
 when the shared state carries authority, identity, or another party's data.
 
+[summary="Risky options on by default; SSL without truststore must not trust all; CORS must not reflect origin with credentials; library object defaults",summary-hash=9205f4fd]
 ==== Insecure defaults
 
 A component shipping with a security-relevant option enabled by default - Java
@@ -1231,6 +1255,7 @@ them from the documented opt-ins that are out of scope:
   defaults of the client library a component wraps to talk to its service
   remain the inherited posture described under _Known limitations_.
 
+[summary="Queries Camel builds must not splice untrusted input: camel-neo4j Cypher injection, camel-xslt extension functions",summary-hash=59da49b0]
 ==== Injection into back-end queries built by Camel
 
 Components that build a query in another language from inputs they receive
@@ -1241,6 +1266,7 @@ CVE-2026-46591 (`camel-neo4j` Cypher injection via JSON property names
 interpolated into the query), CVE-2014-0003 (`camel-xslt` extension-function
 invocation from untrusted stylesheet input).
 
+[summary="Untrusted input only as data in the argument vector of an external binary; camel-docling custom CLI arguments; exec endpoint is route-author case",summary-hash=f4e339dd]
 ==== Argument injection into an external process Camel launches
 
 Some components do their work by invoking an external binary. Where the
@@ -1263,6 +1289,7 @@ writes an `exec` endpoint with an attacker-controlled command is out of scope
 per _Out of scope_; the class here is the framework building the argument
 vector on the route author's behalf.
 
+[summary="Not vulnerabilities: route-author code, opt-ins, dev or test profile, DoS, management surfaces, TUI --mcp and --web, dependencies, scanners",summary-hash=eb6a2a83]
 === Out of scope
 
 The following are *not* framework vulnerabilities. They are intentional design,
@@ -1375,6 +1402,7 @@ be closed as `not a vulnerability`.
   CVEs" is not, by itself, a finding. The report must show that the code path
   is reachable from an untrusted source and that the trust boundary is crossed.
 
+[summary="How deprecation is recognized; deprecated components in limited scope with migration as remedy; removed components out of scope",summary-hash=7ae17404]
 === Deprecated and removed components
 
 A component's position in its lifecycle changes how a report against it is
@@ -1402,6 +1430,7 @@ and an upgrade-guide entry pointing at the replacement or migration.
   *third-party* library - that case is governed by the third-party-dependency
   item under _Out of scope_ above.
 
+[summary="Heritage permissive defaults, bean dispatch by Camel headers, filtering only the Camel* namespace, trusted aggregation stores, client posture",summary-hash=20471af6]
 === Known limitations
 
 These are framework characteristics that look like vulnerabilities at first
@@ -1475,6 +1504,7 @@ definition under the Camel-header class in _In-scope vulnerability classes_.
   settings to do part of Camel's own work, such as deserializing or parsing
   the message; see the library-object shape under _Insecure defaults_.
 
+[summary="Recurring false reports: dependency CVEs, simple or bean RCE, Camel* headers, case bypass, management, DEBUG logs, MD5, opt-ins; inverse errors",summary-hash=971b4db9]
 === Known non-findings
 
 Patterns that automated scanners, AI-assisted analysers and human
@@ -1622,6 +1652,7 @@ Disposition is `KNOWN-NON-FINDING` (see _Triage dispositions_).
   routes and endpoints. A masked URI no longer reaches the endpoint it
   names, so masking it would break them.
 
+[summary="Table of dispositions: VALID, VALID-HARDENING, OUT-OF-MODEL variants, BY-DESIGN, KNOWN-NON-FINDING, MODEL-GAP; an incomplete fix is a new finding",summary-hash=f8a348fb]
 === Triage dispositions
 
 The closed set of outcomes a vulnerability report, scanner finding or
@@ -1728,6 +1759,7 @@ A corollary for reporters and for triage tooling: "this was already fixed in
 CVE-X" is not a disposition. The claim to check is whether the specific path in
 the new report is closed, not whether the component was patched once.
 
+[summary="Profiles, policy levels and per-component options that move the trust boundary or change how strictly insecure configuration is handled",summary-hash=fb0600c8]
 == Configuration variants that change the model
 
 The posture described above is not a single fixed setting; a small number of
@@ -1738,6 +1770,7 @@ properties hold, so a report can be judged against the configuration it
 actually requires. It restates facts stated elsewhere in this document in one
 place; it introduces no new commitment.
 
+[summary="camel.main.profile values: unset means policy warn, prod means fail, dev enables the dev console and allows insecure:dev, test; triage effect",summary-hash=6cc6f797]
 === Profiles
 
 Camel applies *no profile by default*. A profile is selected explicitly with
@@ -1779,6 +1812,7 @@ development). The profile sets the default security-policy level and, for
   non-default-build`.
 |===
 
+[summary="camel.security.policy and per-category overrides (secretPolicy, insecureSslPolicy, ...) set allow, warn or fail; allowedProperties; a startup linter",summary-hash=afde2d00]
 === Security policy levels
 
 Independently of the profile, each of the four categories (`secret`,
@@ -1794,6 +1828,7 @@ via `camel.security.allowedProperties`, is an operator decision and does not by
 itself create a framework vulnerability. See https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`] for the
 enforcement design.
 
+[summary="Options that relax a default: allowJavaSerializedObject, transferException, mapJmsMessage, trustAllCertificates, allowUnmarshallType, chaos",summary-hash=2e00eb33]
 === Per-option opt-ins
 
 A small set of per-component options relaxes a security default when set to a
@@ -1885,6 +1920,7 @@ known non-findings and the triage dispositions is published alongside this page
 as `security-model.yaml` (an attachment); it is a derived index for automated
 triage and this prose page remains canonical.
 
+[summary="Operator checklist: prod profile, vaults, SSLContextParameters, removeHeaders Camel*, no Java serialization, loopback management, egress limits",summary-hash=c3a7970b]
 == Deployment hardening
 
 Operators are responsible for the following. None of these are framework
@@ -2004,6 +2040,7 @@ YAML::
   third-party JARs the application actually uses. Every extra dependency
   enlarges the attack surface and the patch responsibility.
 
+[summary="Review questions: header filtering and control headers, deserialization, paths from remote names, placeholders, AI output, auth, crypto, muteException",summary-hash=170e23d0]
 == Guidance for component authors and reviewers
 
 When writing a new component or reviewing a pull request that touches an
@@ -2159,6 +2196,7 @@ front of you:
   opted in" for the four `security` categories. If a default must be relaxed,
   the change requires a corresponding upgrade-guide entry and PMC review.
 
+[summary="Email security@apache.org with affected versions and a proof of concept; never disclose in public; how in-scope and out-of-scope reports end",summary-hash=d47d91f3]
 == Reporting a vulnerability
 
 The Apache Camel project uses the standard ASF vulnerability reporting
@@ -2180,6 +2218,7 @@ security list, fixed in a coordinated release, and published as a CVE
 advisory. Reports that match the out-of-scope categories will be closed with a
 reference to this document.
 
+[summary="Links: Security, Security Policy Enforcement, JSSE Utility, design/security.adoc, the advisory index, SECURITY.md, the security-model.yaml attachment",summary-hash=6a7e4ed5]
 == Related documents
 
 * xref:security.adoc[Security] - the user-facing security catalog (route,

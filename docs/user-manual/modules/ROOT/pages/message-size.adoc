@@ -15,6 +15,7 @@ IMPORTANT: Streaming message bodies (such as `InputStream`) are only supported w
 xref:stream-caching.adoc[Stream Caching] is enabled. Without stream caching, the body size
 of streaming payloads cannot be determined and will be reported as -1 (unknown).
 
+[summary="IN sizes computed when a consumer creates the exchange, also set as CamelMessageBodySize and CamelMessageHeadersSize; OUT sizes on send",summary-hash=912fc1c8]
 == How it works
 
 When enabled, Camel computes message body and headers sizes using the `RuntimeEndpointRegistry`
@@ -32,6 +33,7 @@ of the runtime endpoint statistics.
 
 A pluggable `MessageSizeStrategy` computes the actual sizes.
 
+[summary="camel.main.messageSizeEnabled plus jmxManagementStatisticsLevel=Extended, in properties or Java setMessageSize; on by default in the dev profile",summary-hash=325fce5c]
 == Enabling Message Size
 
 Message size tracking requires both the `messageSizeEnabled` option and `Extended` statistics level:
@@ -63,6 +65,7 @@ TIP: Message size tracking is automatically enabled when running with the `dev` 
 
 TIP: You can run Camel CLI: `camel doc main --filter=messageSize` from CLI to see message size options.
 
+[summary="The default MessageSizeStrategy sizes by body type, falls back to the Content-Length header, and returns -1 (not counted) when unknown",summary-hash=dbb51464]
 == Default size computation
 
 The default `MessageSizeStrategy` computes body size using type-specific logic.
@@ -70,6 +73,7 @@ If the body type is not recognized, it falls back to the `Content-Length` header
 where the body is a stream). If size cannot be determined, it returns -1 and the exchange is not included
 in the size statistics.
 
+[summary="Body size by type: null, byte[], String UTF-8, StreamCache, WrappedFile, File, Path, Collection and Map estimates, Content-Length fallback, else -1",summary-hash=8c63f21f]
 === Body size
 
 [width="100%",cols="1m,3",options="header"]
@@ -88,6 +92,7 @@ in the size statistics.
 | Other | -1 (unknown, not tracked)
 |===
 
+[summary="Headers size is the sum of the UTF-8 byte lengths of each header key and of each value toString; 0 without headers",summary-hash=a6898572]
 === Headers size
 
 The total headers size is computed by iterating all message headers and summing:
@@ -97,6 +102,7 @@ The total headers size is computed by iterating all message headers and summing:
 
 Returns 0 if there are no headers.
 
+[summary="endpointStatistics on the RuntimeEndpointRegistry MBean: url, routeId, direction, hits, min, max and mean body and headers sizes",summary-hash=74b6028a]
 == Endpoint statistics via JMX
 
 When JMX is enabled with `Extended` statistics level, size statistics are available
@@ -122,6 +128,7 @@ The statistics are part of the `endpointStatistics` tabular data on the
 
 The statistics are reset when the endpoint registry statistics are reset.
 
+[summary="Using CamelMessageBodySize in log and choice to route large messages, in Java, XML and YAML; table of the two size properties",summary-hash=e258063f]
 == Exchange properties
 
 For the IN direction, the computed sizes are available as exchange properties during routing.
@@ -196,6 +203,7 @@ YAML::
 NOTE: Exchange properties are set when the consumer endpoint creates the exchange.
 They reflect the size of the incoming message as received by the route.
 
+[summary="Implement org.apache.camel.spi.MessageSizeStrategy and set it with context.setMessageSizeStrategy for application-specific body types",summary-hash=a1e00dc8]
 == Custom strategy
 
 You can provide a custom `MessageSizeStrategy` implementation for specialized sizing logic

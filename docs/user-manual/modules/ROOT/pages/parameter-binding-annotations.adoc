@@ -28,6 +28,7 @@ the body of the message. Camel will then use the
 xref:type-converter.adoc[Type Converter] mechanism to convert from the
 expression value to the actual type of the parameter.
 
+[summary="A @Consume method on an activemq queue binding @Header JMSCorrelationID and @Body String, with type conversion; the DSL can route to the bean instead",summary-hash=d14c33d3]
 == Using bean parameter binding annotations
 
 In this example below we have a `@Consume` consumer (like message driven)
@@ -58,6 +59,7 @@ TIP: You don't necessarily need to use the `@Consume` annotation if you don't
 want to as you could also make use of the Camel xref:dsl.adoc[DSL] to
 route to the bean's method as well.
 
+[summary="Route to bean:myBean in Java, XML and YAML, with method=doSomething to be explicit; mixing @Header, @Body and an Exchange parameter",summary-hash=ed2a19be]
 === Calling bean from Camel routes
 
 Here is another example which does not use xref:pojo-consuming.adoc[POJO
@@ -167,6 +169,7 @@ public class MyBean {
 }
 ----
 
+[summary="Language annotations @Bean, @Constant, @Groovy, @Header, @Simple, @XPath and @JsonPath on parameters; needs the language JAR; @XPath example",summary-hash=ac1e1981]
 === Annotation Based Expression Language
 
 You can also use any of the xref:languages.adoc[Languages] supported in
@@ -206,6 +209,7 @@ public class Foo {
 }
 ----
 
+[summary="@Bean calls another registry bean to compute a parameter such as a correlation id; generator bean with @Header and @Body; YAML beans registration",summary-hash=51e15b90]
 ==== Advanced example using @Bean
 
 And an example of using the `@Bean` binding annotation,
@@ -272,6 +276,7 @@ For example in YAML DSL:
       type: com.mycompany.MySimpleIdGenerator
 ----
 
+[summary="@Groovy GString expression concatenating firstName and familyName of a User header into the fullName parameter",summary-hash=6b883961]
 ==== Example using Groovy
 
 In this example we have an Exchange that has a User object stored in the

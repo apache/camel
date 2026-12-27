@@ -27,6 +27,7 @@ TIP: In the YAML DSL (with `parameters`) and with the xref:Endpoint-dsl.adoc[End
 also be written one by one instead of in one long URI. A value with special characters, such as a password, goes in `RAW(...)`, see
 xref:endpoint.adoc#_configuring_parameter_values_using_raw_values_such_as_passwords[Endpoints].
 
+[summary="See also link to the Endpoints page",summary-hash=5db2c8dd]
 == More Information
 
 See also xref:endpoint.adoc[]

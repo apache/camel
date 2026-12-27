@@ -9,6 +9,7 @@ Thanks to this, Apache Camel can support different integration patterns such as:
 * xref:components:eips:event-message.adoc[Event Messages]: messages that have only an inbound message
 * xref:components:eips:requestReply-eip.adoc[Request and Reply]: the caller waits for a reply message.
 
+[summary="A consumer creates one exchange per message; the anatomy diagram; one current message via getMessage, getOut and setOut deprecated",summary-hash=f3ecde18]
 == What an exchange holds
 
 A consumer creates an exchange for each message it receives, and the exchange flows through the route.
@@ -19,6 +20,7 @@ An exchange has one current message, `exchange.getMessage()`. Each step reads it
 next step gets that message. For request-reply, the message at the end of the route is the reply.
 `getOut()`, `setOut()` and `hasOut()` are deprecated: use `getMessage()` and `setMessage()` instead.
 
+[summary="Table comparing headers, exchange properties and variables: scope, sent to other systems, set by Camel, Simple syntax, when to use each",summary-hash=900990be]
 === Headers, exchange properties or variables
 
 All three hold named values next to the body. Choose by where the value must go:
@@ -61,6 +63,7 @@ All three hold named values next to the body. Choose by where the value must go:
 TIP: Keep your own data in xref:variables.adoc[variables]. Camel does not keep its own state in them, so they cannot
 collide with the exchange properties that Camel uses, and they are not sent to other systems as headers are.
 
+[summary="useBreadcrumb to enable; breadcrumbId header and CamelBreadcrumbId property, carried by Split, Wire Tap, SEDA, JMS and Kafka; MDC",summary-hash=a9e9d9b8]
 == Tracking a message across routes (breadcrumb)
 
 A breadcrumb is an id that stays the same for a message and for the messages created from it.
@@ -82,6 +85,7 @@ header. A Camel application that receives the message, and has breadcrumbs enabl
 
 With xref:mdc.adoc[MDC logging], the breadcrumb is in the MDC as `camel.breadcrumbId`.
 
+[summary="Links to the Message Exchange Pattern page and to Using Message Exchange Pattern Annotations",summary-hash=626dfcd2]
 == Learn More About Exchanges
 
 * xref:manual::exchange-pattern.adoc[Message Exchange Pattern]

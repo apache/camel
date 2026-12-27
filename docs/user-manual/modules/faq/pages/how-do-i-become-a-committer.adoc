@@ -17,10 +17,12 @@ helping with documentation and the issue tracker.
 When you have done that for a while, then someone from the Camel PMC team
 will invite you via email.
 
+[summary="The invitation email has the instructions on how to proceed",summary-hash=57429f56]
 == Becoming a committer steps
 
 You will be invited, and the email have instructions how to proceed.
 
+[summary="Add yourself to the Team page; read the ASF new committers guide and apache.org/dev",summary-hash=dcff6d6d]
 == Getting started at Apache
 
 Firstly add yourself to the link:/community/team/[Team] page
@@ -29,11 +31,13 @@ Now go read the instructions on the
 http://www.apache.org/dev/new-committers-guide.html[new committers guide].
 Its also worth viewing http://www.apache.org/dev.
 
+[summary="Link to the ASF page about being a committer at Apache",summary-hash=ff895f68]
 == More information
 
 You can find more information about being a
 http://www.apache.org/dev/committers.html[committer at Apache here].
 
+[summary="Mail the dev list with your JIRA and GitHub usernames to get karma for picking up JIRA issues",summary-hash=218199d7]
 == Getting Karma in JIRA and GitHub
 
 Mail the dev list and ask for karma for JIRA / GitHub giving them

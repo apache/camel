@@ -6,6 +6,7 @@ whether you run Camel on Spring Boot, Quarkus, Standalone, Camel CLI or somethin
 Camel uses the `DefaultRegistry` that based on which runtime used will
 first look up beans from the runtime platform, and fallback to Camel's own `SimpleRegistry`.
 
+[summary="The registry has a binding API to add beans and a lookup API to find existing beans",summary-hash=832c2d70]
 == Registry API
 
 The registry has two sets of APIs:
@@ -16,6 +17,7 @@ The registry has two sets of APIs:
 The binding API is used to add new beans into the registry.
 The lookup is used for looking up existing beans from the registry.
 
+[summary="Registry.bind(id, bean) and bind(id, type, bean) add to the Camel internal registry, not the runtime; camelContext.getRegistry().bind then .bean(foo)",summary-hash=a90fae6c]
 === Binding API
 
 The binding API is as follows:
@@ -67,11 +69,13 @@ Then you can access the bean by the id, such as from a Camel route:
 from("jms:cheese").bean("foo");
 ----
 
+[summary="A bean element in Spring XML is registered by Spring itself, so Camel does not need to bind it",summary-hash=adc2f260]
 ==== Binding in Spring XML
 
 If you use a xref:spring-xml-extensions.adoc[Spring XML] file, then any `<bean>` is handled by Spring itself, and
 registered into Spring bean container; which means there is no need to bind the bean from Camel also.
 
+[summary="Declare beans in Spring Boot with the @Bean annotation on a method that creates the bean",summary-hash=ea20df2a]
 ==== Binding in Spring Boot
 
 When using Spring Boot, then you can also use annotations to declare beans
@@ -89,6 +93,7 @@ public MyFoo foo() {
 This is a common functionality of Spring Boot, and you can find information about this in
 the Spring Boot project documentation.
 
+[summary="Declare beans in Quarkus with the jakarta @Produces and @Named annotations",summary-hash=55054205]
 ==== Binding in Quarkus
 
 Quarkus has similar functionality like Spring Boot to declare beans, which can be done
@@ -103,6 +108,7 @@ public MyFoo foo() {
 }
 ----
 
+[summary="BeanRepository methods lookupByName, lookupByNameAndType, findByTypeWithName and findByType; Java lookup by id and by type",summary-hash=cf92cf29]
 == Lookup API
 
 Registry is mostly used for looking up beans by their IDs, or by type. This is frequently used
@@ -167,6 +173,7 @@ Object foo = camelContext.getRegistry().lookupByName("foo");
 MyFoo foo2 = camelContext.getRegistry().lookupByNameAndType("foo", MyFoo.class);
 ----
 
+[summary="Dependency injection via the registry: @BeanInject for standalone Camel; on Spring Boot or Quarkus only in Camel-managed classes, such as RouteBuilder",summary-hash=4b43b0d7]
 === Looking up beans
 
 You can also use dependency injection that will look up the bean via the Camel registry.
@@ -178,16 +185,19 @@ NOTE: You can also use `@BeanInject` from Camel in Spring Boot or Quarkus;
 but this requires the class with the bean injection is _managed_ by Camel (such as a `RouteBuilder` class);
 which may not always be the case. Therefore, it is recommended to use the Spring Boot or Quarkus annotations.
 
+[summary="Use Spring @Autowired or @Inject for dependency injection on Spring Boot",summary-hash=b7aaa4b8]
 ==== Lookup in Spring Boot
 
 When using Spring Boot, you can use Spring annotations such as `@Autowired` or `@Inject`
 for dependency injection.
 
+[summary="Use CDI @Inject and @Named for dependency injection on Quarkus",summary-hash=271c89cf]
 ==== Lookup in Quarkus
 
 When using Quarkus, you can use CDI annotations such as `@Inject` and `@Named`
 for dependency injection.
 
+[summary="Links to Bean Injection and Bean Integration",summary-hash=e53baa7e]
 == More Information
 
 See xref:bean-injection.adoc[Bean Injection] and xref:bean-integration.adoc[Bean Integration]

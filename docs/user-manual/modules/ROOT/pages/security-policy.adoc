@@ -7,6 +7,7 @@ development features left on in production.
 NOTE: The security policy is a configuration check at startup, not a runtime sandbox. It does not look at the
 messages that flow through the routes. See xref:security-model.adoc[Security Model] for what Camel protects at runtime.
 
+[summary="secret, insecure:ssl, insecure:serialization, insecure:dev; additionalSensitiveKeywords; beans of route files checked; endpoint URIs not checked",summary-hash=fd6e37ea]
 == Security categories
 
 Camel checks four categories:
@@ -53,6 +54,7 @@ not the beans of route files.
 WARNING: The security policy does not check the options in the endpoint URIs of the routes. An insecure option there,
 such as `failOpen=true` in `opa:authz/allow?failOpen=true`, is not reported.
 
+[summary="allow, warn (default) or fail per category; all fail violations reported together; SecurityPolicyResult context plugin",summary-hash=879a0404]
 == Policy levels
 
 Each category has one of three levels:
@@ -80,6 +82,7 @@ The `SecurityPolicyResult` context plugin records the warnings and failures. All
 the result. When Camel Main checks the beans of route files, it adds the new violations to the result, without
 repeating the earlier warnings.
 
+[summary="camel.security.policy, secretPolicy, insecureSslPolicy, insecureSerializationPolicy, insecureDevPolicy, allowedProperties and defaults",summary-hash=1ad9a4f7]
 == Configuration
 
 Configure the policies with the `camel.security.*` properties:
@@ -130,6 +133,7 @@ camel.security.allowedProperties = camel.component.aws2-s3.trustAllCertificates
 
 When the policy of a category is not set, the global `camel.security.policy` applies.
 
+[summary="No profile warns; dev allows insecure:dev; prod fails on any insecure setting; camel.main.profile; camel run --profile=prod",summary-hash=d5060f72]
 == Profile defaults
 
 The default levels follow the active Camel profile:
@@ -159,6 +163,7 @@ camel.main.profile = prod
 TIP: The Camel CLI runs with the `dev` profile by default. Use `camel run --profile=prod` to see what the security
 policy says about your configuration in production.
 
+[summary="Property placeholders, vault references, env and sys variables and Jasypt ENC values are not plain-text secrets; RAW is no protection",summary-hash=70c99891]
 == What is NOT flagged
 
 The `secret` category flags only values that look like plain-text literals. The following values are not flagged:
@@ -173,8 +178,10 @@ The `secret` category flags only values that look like plain-text literals. The 
 NOTE: `RAW(...)` is not a protection: it only tells Camel not to encode the value in a URI, so `RAW(secret)` is still a
 plain-text secret.
 
+[summary="Example camel.security settings for production, development and strict secrets with warnings for the rest",summary-hash=e3b0c442]
 == Examples
 
+[summary="camel.main.profile=prod makes the policy fail, with one trustAllCertificates property exempted by allowedProperties",summary-hash=3394307d]
 === Production: strict enforcement
 
 [source,properties]
@@ -189,6 +196,7 @@ camel.security.allowedProperties = camel.component.aws2-s3.trustAllCertificates
 With this configuration, the application refuses to start when it finds any plain-text secret, insecure TLS
 setting, unsafe deserialization option or development feature, except the one property that is allowed.
 
+[summary="camel.main.profile=dev implies insecureDevPolicy=allow; the other categories stay at warn",summary-hash=36e3ce05]
 === Development: relaxed
 
 [source,properties]
@@ -198,6 +206,7 @@ camel.main.profile = dev
 # Other categories default to warn
 ----
 
+[summary="camel.security.policy=warn with secretPolicy=fail: plain-text secrets stop startup, other settings only warn",summary-hash=bd9aafe3]
 === Custom: strict secrets, warn on everything else
 
 [source,properties]

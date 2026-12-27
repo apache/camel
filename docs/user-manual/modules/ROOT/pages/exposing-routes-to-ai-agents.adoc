@@ -12,6 +12,7 @@ NOTE: The components on this page are Preview: their options may still change in
 
 image::exposing-routes-to-ai-agents.svg["An AI agent, as an MCP client, calls the MCP server of a Camel integration over HTTP or stdio; the server serves the tagged ai-tool, ai-resource and ai-prompt routes as tools, resources and prompts, and the routes reach the backend systems"]
 
+[summary="Table of choices: ai-tool, ai-resource and ai-prompt routes for MCP clients, a2a routes for A2A agents, tagged ai-tool routes for local agents",summary-hash=74b57b87]
 == Which way to choose
 
 [cols="2,3,3",options="header"]
@@ -33,6 +34,7 @@ image::exposing-routes-to-ai-agents.svg["An AI agent, as an MCP client, calls th
 
 The same `ai-tool:` route can serve an MCP client and an agent of the integration at the same time.
 
+[summary="camel-mcp-server serves tagged routes; what ai-tool, ai-resource and ai-prompt routes get and return; camel.server.mcp-tags selects the tags",summary-hash=e08c2209]
 == Routes as MCP tools, resources and prompts
 
 The xref:next@components:others:mcp-server.adoc[MCP Server] (`camel-mcp-server`) serves routes over the
@@ -63,6 +65,7 @@ Tags decide what is exposed. A route without tags is never exposed, and `camel.s
 serve: `orders`, a prefix such as `crm*`, or `*` for every tagged route. Without `camel.server.mcp-tags` nothing is
 served.
 
+[summary="YAML example orders.camel.yaml with an ai-tool, an ai-resource and an ai-prompt route; tool arguments from the model are untrusted input",summary-hash=0bc8fa82]
 === Example
 
 A tool, a resource and a prompt for an order system, in one YAML file `orders.camel.yaml`:
@@ -114,6 +117,7 @@ resource route reads the document, for example with `pollEnrich` from `file` or 
 
 The arguments of a tool come from the model, so treat them as untrusted input, the same as an HTTP request body.
 
+[summary="camel.server.mcp-enabled, mcp-tags and mcp-server-name in application.properties; camel run; the /mcp endpoint; deps for Camel Main",summary-hash=05fb23aa]
 === Turning the MCP server on
 
 On Camel Main and the Camel CLI the MCP server starts from configuration alone, in `application.properties`:
@@ -143,6 +147,7 @@ A client that calls the tool gets the body of the route:
 {"content":[{"type":"text","text":"Order A-1001 is shipped"}],"isError":false}
 ----
 
+[summary="--mcp-stdio or camel.server.mcp-transport=stdio, log to stderr; an .mcp.json entry for Claude Code; stops when stdin closes",summary-hash=105ddab9]
 ==== Stdio, for a local agent
 
 A local IDE or coding agent can start the integration as a subprocess and talk MCP over its stdin and stdout. Use
@@ -169,6 +174,7 @@ In the MCP configuration of the agent (`.mcp.json` for Claude Code, for example)
 
 When the agent closes stdin, the integration stops.
 
+[summary="outputParameter.* fields or an outputSchema JSON Schema make the tool return typed structuredContent next to the text; YAML example",summary-hash=d0d6bb90]
 === Structured output
 
 A tool can declare the shape of its result, so the client gets typed JSON (`structuredContent`) next to the text.
@@ -196,6 +202,7 @@ The tool then lists an `outputSchema`, and a call answers with
 `"structuredContent":{"orderId":"A-1001","status":"shipped"}`. See
 xref:next@components::ai-tool-component.adoc#_structured_tool_output_outputschema[Structured Tool Output].
 
+[summary="Table of camel.server.mcp-* options: enabled, tags, transport, path, server-name, tool-timeout, allowed-origins, oauth-profile, stateless",summary-hash=513c3a5e]
 === Options
 
 The main options; all of them are listed in xref:components:others:main.adoc[Camel Main] and on the
@@ -218,6 +225,7 @@ xref:next@components:others:mcp-server.adoc#_options[MCP Server] page.
 | `camel.server.mcp-protocol-era` | `dual` | The MCP protocol versions served: `dual`, `legacy` or `modern`.
 |===
 
+[summary="camel-mcp-server-starter on Spring AI with spring.ai.mcp.server.*; Quarkus mcp-server extension with quarkus.mcp.server.*; what is the same",summary-hash=10c4a956]
 === Spring Boot and Quarkus
 
 The routes and their options are the same on every runtime; only the server that serves them differs:
@@ -231,6 +239,7 @@ The tag selection, the timeouts and the error handling of the routes behave the 
 its security and the `camel.server.mcp-*` options of the endpoint belong to Camel Main and the Camel CLI. See
 xref:next@components:others:mcp-server.adoc#_runtime_notes[Runtime notes].
 
+[summary="Checks on a call: tags, origin and host, mcp-oauth-profile bearer tokens, allowedRoles, authorizationPolicy; the denied tool error in _meta",summary-hash=bb4325b0]
 == Who may call a tool
 
 An MCP client is an untrusted sender under the xref:security-model.adoc[security model], and a model decides which
@@ -283,6 +292,7 @@ carry a prompt injection. See
 xref:next@components:others:mcp-server.adoc#_security[Security] on the MCP Server page for OAuth, the origins and the
 sessions.
 
+[summary="The a2a consumer serves the agent card and A2A operations, the body is the answer; YAML example; validateAuth, apiKey, bearerToken, oauthProfile",summary-hash=08403d16]
 == A route as an A2A agent
 
 The xref:components::a2a-component.adoc[A2A] component speaks the
@@ -310,6 +320,7 @@ file and checks the callers with `apiKey`, `bearerToken` or `oauthProfile`; see 
 xref:components:others:a2a-consumer.adoc[A2A Consumer Guide]. Several agents are coordinated with the patterns you already
 know, such as `split`, `aggregate` and retries.
 
+[summary="LangChain4j Agent, OpenAI and Spring AI Chat find ai-tool routes by tags, no MCP server; tool calls run on a copy of the calling exchange",summary-hash=3b883b96]
 == Tools for the agents of the integration
 
 An agent that runs inside the integration, with the
@@ -319,6 +330,7 @@ no MCP server is involved. Each tool call runs on a copy of the calling exchange
 exchange property before the agent ran reaches the tool route, and `allowedRoles` and `authorizationPolicy` work the
 same way. See xref:next@components::ai-tool-component.adoc#_the_calling_exchange[The calling exchange].
 
+[summary="AI Observability GenAI spans and camel get genai; the Semantic language for filter or choice in front of a tool; LangChain4j Ingest for RAG",summary-hash=4283c9b9]
 == Around the tools
 
 * *What happened*: xref:next@components:others:ai-observability.adoc[AI Observability] records OpenTelemetry GenAI
@@ -332,6 +344,7 @@ same way. See xref:next@components::ai-tool-component.adoc#_the_calling_exchange
   them and writes them to an embedding store, for retrieval-augmented generation (RAG). A route that searches the store
   can then be a tool or a resource.
 
+[summary="Table: camel.server.mcp-enabled versus camel mcp (CLI MCP server), camel run --mcp (dev tools on 127.0.0.1) and camel tui --mcp",summary-hash=43ed8438]
 == Not to be confused with
 
 [cols="1,3",options="header"]

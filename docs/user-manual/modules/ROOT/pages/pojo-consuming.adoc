@@ -36,6 +36,7 @@ This basically creates a route that looks kinda like this (based on the example 
 from("activemq:cheese").bean(Foo.class, "onCheese");
 ----
 
+[summary="The property attribute of @Consume, @Produce and @EndpointInject reads the endpoint URI from a bean getter; configured in XML or YAML beans",summary-hash=0b34a30a]
 == Using a property to define the endpoint
 
 The following annotations `@Consume`, `@Produce`, `@EndpointInject`, provides
@@ -105,6 +106,7 @@ YAML::
 
 This allows you to configure the bean without with any dependency injection style.
 
+[summary="How Camel finds the getter: explicit name, method name, nameEndpoint postfix, plain name, dropping an on prefix; @Consume with no property",summary-hash=ad4d7a71]
 === Advanced use with property naming convention
 
 Camel offers a naming convention which allows you to not have to
@@ -142,6 +144,7 @@ Now Camel matches step 5, and loses the prefix *on* in the name, and
 looks for 'service' as the property. And because there is a
 `getServiceEndpoint` method, Camel will use this method.
 
+[summary="Link to POJO Producing",summary-hash=896bf949]
 == See Also
 
 - xref:pojo-producing.adoc[]

@@ -22,6 +22,7 @@ or run Camel in Spring Boot or Quarkus.
 To run Camel until a batch of work is done and then stop, see "Running until the work is done" in
 xref:components:others:main.adoc[Camel Main].
 
+[summary="build, init, start, stop, suspend, resume, shutdown; stop is a graceful shutdown; prefer suspend/resume over a cold restart",summary-hash=af2100cb]
 == CamelContext Lifecycle
 
 The `CamelContext` provides methods to control its lifecycle:
@@ -57,6 +58,7 @@ stopping a Camel application.
 All these operations are available in JMX as well,
 so you can control Camel from JMX management.
 
+[summary="Service states diagram; getStatus returns ServiceStatus; ServiceSupport with doInit, doStart, doStop; SuspendableService",summary-hash=856218d8]
 == Service lifecycle
 
 A service (`org.apache.camel.Service`) in Camel adheres to the following
@@ -78,6 +80,7 @@ TIP: A service can optionally support suspend/resume by the
 Camel supports suspension. It's encouraged that consumers support
 suspension which allows suspending/resuming routes.
 
+[summary="Listeners to plug in code during startup, LifecycleStrategy and MainListener; Startup Condition to check before starting",summary-hash=42b57c38]
 == Startup Lifecycle
 
 When Camel startup there are various listeners that can be used to plugin custom code, that

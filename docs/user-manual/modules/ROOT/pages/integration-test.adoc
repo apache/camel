@@ -17,6 +17,7 @@ Maven then runs them in the right phase: the `surefire` plugin runs the unit tes
 pattern is not run at all.
 ====
 
+[summary="Citrus for integration tests of Camel apps: message validation, links to routes, test infra, processors and CLI docs; camel-test-citrus",summary-hash=fae31401]
 == Citrus test framework
 
 https://citrusframework.org[Citrus] is an open source Java test framework focused on integration testing and
@@ -51,6 +52,7 @@ message, or replies with a simulated response.
 Citrus integrates with Quarkus and Spring Boot, so you can write the tests on top of concepts and libraries you know.
 Run the tests with JUnit Jupiter, as part of the build or from your IDE.
 
+[summary="Java example of @QuarkusTest with @CitrusSupport: Citrus HTTP client posts booking.json, checks 200 OK and a Kafka topic message",summary-hash=a4125a1f]
 === Quarkus test support
 
 With Quarkus, you most likely use JUnit Jupiter test classes annotated with `@QuarkusTest` or
@@ -112,6 +114,7 @@ The test then uses Citrus endpoints to call the HTTP service of the application:
 to `/bookings`. It expects a `200 OK` response, and an event message on the Kafka topic `completed`, and verifies the
 content of both.
 
+[summary="Java example of @SpringBootTest with @CitrusSpringSupport and a CitrusEndpointConfig class declaring the HTTP and Kafka endpoints as beans",summary-hash=00cba401]
 === Spring Boot test support
 
 Citrus works in Spring Boot tests too, to interact with the Camel routes that the Spring Boot application starts.

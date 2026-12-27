@@ -2,6 +2,7 @@
 
 A group is an identifier for multiple routes that belong together. For example, an order integration that consists of 2 different routes can be identified by the group name "order". A route group can either be used purely as a label, or to perform tasks or monitor a whole group at once.
 
+[summary="The group option puts two routes in the order group, a third has none; Java, XML and YAML examples",summary-hash=ee0c8b63]
 == Examples
 
 In the route below, we use the `group` option to give the 2 first routes the same group name `order` to identify that these two routes
@@ -88,6 +89,7 @@ YAML::
 ----
 ====
 
+[summary="Set group on templatedRoute to group the routes created from myTemplate; Java, XML and YAML examples",summary-hash=bf222b2f]
 == Creating a route from a route template
 
 When creating new routes from xref:route-template.adoc[] then you can also assign a group name to the created route.
@@ -154,6 +156,7 @@ YAML::
 ----
 ====
 
+[summary="context.getRoutesByGroup to suspend each route; RouteController startRouteGroup and stopRouteGroup",summary-hash=08d58a6f]
 == Managing route group in Java
 
 The Java API allows to retrieve all routes for a group and perform various tasks.
@@ -173,6 +176,7 @@ for (Route route : routes) {
 The `RouteController` can also start and stop all the routes of a group with `startRouteGroup("order")` and
 `stopRouteGroup("order")`.
 
+[summary="ManagedRouteGroupMBean via ManagedCamelContext.getManagedRouteGroup: metrics, start and stop; exchanges counted once per entry into the group",summary-hash=e927bfb6]
 == Monitoring Route Groups
 
 Camel has optional support for xref:jmx.adoc[JMX management]. This includes management of groups.

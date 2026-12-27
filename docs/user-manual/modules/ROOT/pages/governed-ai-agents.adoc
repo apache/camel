@@ -35,6 +35,7 @@ may still change.
 How the routes are offered to the agents in the first place, over MCP or A2A, is on
 xref:exposing-routes-to-ai-agents.adoc[Exposing Routes to AI Agents]. This page is about the checks on each call.
 
+[summary="A tool is a route starting with ai-tool: with tags, description and parameter options, in Java, XML and YAML; exposed by the MCP Server",summary-hash=ef847515]
 == Tools are routes
 
 A tool is a Camel route that starts with `ai-tool:`. The same route works with the LangChain4j, Spring AI and OpenAI
@@ -82,6 +83,7 @@ YAML::
 Because the tool is a route, everything Camel has for routes applies to tool calls: error handling, retries,
 circuit breakers, tracing, and the checks below.
 
+[summary="spiffe:auth?operation=validateJwtSvid checks the caller; keep CamelSpiffeSpiffeId in an exchange property, remove Authorization",summary-hash=479a65c0]
 == Who is calling: SPIFFE
 
 https://spiffe.io/[SPIFFE] gives every workload a cryptographic identity, issued and rotated by the local SPIRE
@@ -150,6 +152,7 @@ YAML::
 Keep the verified identity in an exchange property, not a header. Headers are part of the message, and on a tool
 route they carry the arguments the model filled in; a property is out of reach of both the sender and the model.
 
+[summary="authorizationPolicy on the ai-tool component or endpoint with OPA, OpenFGA or Cedar; allowedRoles, CamelAiToolSecurityPrincipalRoles",summary-hash=13c8e4f0]
 == May they do this: authorize every tool call
 
 Set an `authorizationPolicy` on the `ai-tool` component and every tool route is guarded by construction. Set it on
@@ -228,6 +231,7 @@ runtimes carry the caller identity onto the tool call, including over MCP, and h
 published. The decisions of OPA, OpenFGA and SPIFFE can also be observed as events, see
 xref:authorization-observability.adoc[Authorization observations].
 
+[summary="Semantic language evaluations with TypeSafe AI, Wolf Defender or OpenAI experts; threshold, uncertaintyPolicy; camel semantic audit",summary-hash=f0691e20]
 == Does this action make sense: System One guard decisions
 
 Authorization answers "may this caller use this tool". Some questions are about meaning instead: is this request
@@ -341,6 +345,7 @@ To check the text that goes to a LangChain4j model, or its answer, with a route,
 xref:next@components::ai-guardrail-component.adoc[AI Guardrail] route: it runs as a LangChain4j input or output
 guardrail.
 
+[summary="camel-ai-observability spans and metrics per LLM call, OpenTelemetry GenAI conventions; camel run --observe, camel get genai",summary-hash=92d097a8]
 == What happened: GenAI observability
 
 Add `camel-ai-observability` next to `camel-opentelemetry2` or `camel-micrometer`, and every LLM call from
@@ -356,6 +361,7 @@ With the Camel CLI, any `camel.aiObservability.*` option, such as `camel.aiObser
 dependency (`--dep` or `camel.jbang.dependencies`). `camel get genai` then lists the model calls, agent runs and tool
 calls of the running integration.
 
+[summary="Checks in the route for business-data decisions; a governed proxy such as Wanaku in front when many apps expose tools to many agents",summary-hash=4c435843]
 == In the route, or at the perimeter
 
 Everything above runs inside the Camel application that does the work. That is the right place for decisions that
@@ -366,6 +372,7 @@ governed, add a governed proxy in front. https://wanaku.ai/[Wanaku] publishes Ca
 https://github.com/wanaku-ai/camel-integration-capability[Integration Capability for Apache Camel]. The two work
 together: the proxy governs at the perimeter, and the route still checks the call it is about to run.
 
+[summary="The ai-tools-spiffe-opa example with SPIFFE identities and an OPA WebAssembly policy, and the Exposing Routes to AI Agents page",summary-hash=e1991f6d]
 == Try it
 
 * https://github.com/apache/camel-examples/tree/main/ai-tools-spiffe-opa[ai-tools-spiffe-opa example]: a support

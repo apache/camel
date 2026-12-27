@@ -13,6 +13,7 @@ strategies using a variety of different xref:components:languages:index.adoc[Lan
 NOTE: The xref:components:languages:simple-language.adoc[Simple] language is often used as predicates and expressions
 with the Camel EIPs.
 
+[summary="The org.apache.camel.Predicate interface and matches(Exchange); header().isEqualTo() in a Content Based Router in Java, XML, YAML; predicate variables",summary-hash=07464faf]
 == Predicate API
 
 The API for a Camel Predicate is defined in the
@@ -140,6 +141,7 @@ from("jms:queue:order")
    .end();
 ----
 
+[summary="How non-boolean values become true or false: Strings, Collections, NodeList, null; a stored Predicate is always true; PredicateBuilder.constant",summary-hash=249b3e82]
 == Using an expression as a predicate
 
 Many places that need a predicate, such as `when` in a xref:components:eips:choice-eip.adoc[Content Based Router] or a
@@ -180,6 +182,7 @@ Predicate audit = PredicateBuilder.constant(Boolean.getBoolean("audit.enabled"))
 
 Then use it in the route, such as `.filter(audit)`.
 
+[summary="PredicateBuilder.not with a static import in Java; the Simple !regex operator in XML and YAML",summary-hash=42db540c]
 == Negating a Predicate
 
 You can use the *not* method on the `PredicateBuilder` to negate a
@@ -250,6 +253,7 @@ YAML::
 ----
 ====
 
+[summary="Simple && and || in every DSL; PredicateBuilder and, or, isNull, isEqualTo, startsWith, in, regex; mixing languages such as XPath and Simple",summary-hash=69820b65]
 == Compound Predicates
 
 You can also create compound predicates using boolean operators such as

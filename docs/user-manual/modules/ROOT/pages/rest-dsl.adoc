@@ -8,6 +8,7 @@ REST style with verbs such as get, post, delete, etc.
 NOTE: This page documents the _code-first_ Rest DSL. For the _contract-first_ approach, which starts from an OpenAPI
 specification file, see xref:rest-dsl-openapi.adoc[Rest DSL with OpenAPI contract first].
 
+[summary="Facade over the rest component and HTTP servers like platform-http; binding, validation, CORS, OpenAPI not on from(rest:); request flow",summary-hash=6826640d]
 == How it works
 
 The Rest DSL is a facade that builds xref:components::rest-component.adoc[Rest] endpoints as
@@ -29,6 +30,7 @@ The binding is off by default (`bindingMode=off`, see xref:rest-dsl-binding.adoc
 request and response validation are off unless you turn them on (see xref:rest-dsl-validation.adoc[Rest DSL
 validation]).
 
+[summary="camel-rest is required; camel-coap, netty-http, jetty, platform-http (recommended), servlet, undertow",summary-hash=aa6dab7b]
 == Components supporting Rest DSL
 
 The following Camel components support the Rest DSL:
@@ -41,6 +43,7 @@ The following Camel components support the Rest DSL:
 * xref:components::servlet-component.adoc[camel-servlet]
 * xref:components::undertow-component.adoc[camel-undertow]
 
+[summary="A first REST service with rest(), get, post, consumes and to() to direct routes, in Java, XML and YAML",summary-hash=a2b2092d]
 == Rest DSL
 
 Let's define a REST service with the following url mappings:
@@ -158,6 +161,7 @@ define the services as shown below:
 ----
 ====
 
+[summary="Set the CamelHttpResponseCode header for 404 or 409; path and query parameters arrive as headers; onException gives a status",summary-hash=48b1f873]
 == Returning an HTTP status code
 
 A rest service answers with the HTTP status `200` by default (or `204` when there is no body). To answer with
@@ -259,6 +263,7 @@ YAML::
 When the route throws an exception that is not handled, the client gets a `500`. To answer with a specific
 status for an exception, handle it in `onException` and set `CamelHttpResponseCode` there.
 
+[summary="outType, type and responseMessage with code, message and responseModel for the OpenAPI document, in Java, XML and YAML",summary-hash=ee758ba1]
 == Documenting the responses
 
 The API description that Camel serves (`apiContextPath`, with `camel-openapi-java`) shows what each operation
@@ -318,6 +323,7 @@ YAML::
 
 The `type` option does the same for the body of the request (such as for a `post`).
 
+[summary="Base path in rest() and URI templates in verbs; path parameters must be whole segments; split with Simple; wildcard * and CamelHttpUri",summary-hash=78f40257]
 == Using a base path
 
 The REST DSL allows defining a base path to help applying the _"don't repeat yourself"_ (DRY) practice.
@@ -484,6 +490,7 @@ the `*`, such as `/files/2026/report.pdf`.
 This is how platform-http with Vert.x, and servlet, jetty, netty-http and undertow match such a path.
 The part that `*` matches is not a header: read the request path from the `CamelHttpUri` header.
 
+[summary="Each rest service becomes a Camel route; start, stop and metrics over JMX with camel-management; the Rest Registry MBean",summary-hash=d66a12d7]
 == Managing Rest services
 
 Each of the rest services becomes a Camel route, so in the first example,
@@ -502,6 +509,7 @@ performance statistics.
 There is also a Rest Registry JMX MBean that contains a registry of all
 REST services that has been defined.
 
+[summary="inlineRoutes (on by default) merges the direct route into the rest route; 1:1 direct endpoints, route IDs, shared common routes",summary-hash=0ad081d7]
 == Inline Rest DSL as a single route
 
 Each of the rest services becomes a Camel route. When a rest service calls another route through `direct`, which is
@@ -730,6 +738,7 @@ YAML::
 Notice how the common shared route is separated into the route `direct:commonCustomerNewOrder`.
 Which can be called from both Rest DSL and regular Camel routes.
 
+[summary="DirectConsumerNotAvailableException with inlined routes: test over HTTP on a free port, inlineRoutes(false), or AdviceWith replaceFromWith",summary-hash=98034903]
 == Testing Rest DSL routes
 
 With inline routes (the default), a `direct` route that one REST service calls is part of that rest route. It is not
@@ -784,6 +793,7 @@ public class NewOrderTest extends CamelTestSupport {
 }
 ----
 
+[summary="disabled on a REST verb, hardcoded or from a property placeholder, in Java, XML and YAML",summary-hash=b5c8c642]
 == Disabling REST services
 
 While developing REST services using Rest DSL, you may want to temporarily disable some REST endpoints,
@@ -846,6 +856,7 @@ let an external configuration determine if the REST endpoint is disabled or not.
 In this example the `/customers/\{id}/orders` endpoint is disabled via a placeholder.
 The last REST endpoint is hardcoded to be disabled.
 
+[summary="Links to the Rest DSL binding, configuration (OAuth, CORS), error handling and validation, and OpenAPI contract-first pages",summary-hash=c80a2f5a]
 == More Information
 
 For detailed documentation on specific topics, see the following sub-pages:

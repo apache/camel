@@ -10,6 +10,7 @@ The `Processor` is a central API both internally and externally with Camel. The 
 a single method `process` (see below) that for example every
 xref:components:eips:enterprise-integration-patterns.adoc[EIPs] implements.
 
+[summary="Implement the Processor interface and call it with process(new MyProcessor()) in Java, or process ref to a registry bean in XML and YAML",summary-hash=92e69e43]
 == Using a processor in a route
 
 Once you have written a class which implements processor like this:
@@ -65,6 +66,7 @@ YAML::
 ====
 
 
+[summary="Refer to a processor by class name with the #class: prefix in Java, XML and YAML; see Property Binding for this and other prefixes",summary-hash=55d04f62]
 === Referring to beans using #class syntax
 
 In all the Camel DSL you can also refer to the processor by its class name using `#class:` as prefix as shown:
@@ -113,6 +115,7 @@ YAML::
 NOTE: For more details about the `#class:` prefix (and others) then see xref:property-binding.adoc[Property Binding].
 
 
+[summary="An anonymous inner class Processor in Java for quick code; refactor it into a separate class when it grows or for reuse",summary-hash=de810329]
 == Why use process when you can use to instead?
 
 The process can be used in routes as an anonymous inner class such:
@@ -134,6 +137,7 @@ inner class gets a bit more complicated it is of course advised to
 refactor it into a separate class. This approach is better if you do not want to use this processor again.
 From reusability perspective, it is not recommended to use this approach with anonymous inner classes.
 
+[summary="Processor vs bean: whole Exchange vs bean binding, return value as body, testing; one shared instance, keep stateless, no ThreadLocal; bean scope",summary-hash=305ea9eb]
 == Processor or bean?
 
 Both a processor and a xref:components:eips:bean-eip.adoc[bean] run your own Java code in a route.
