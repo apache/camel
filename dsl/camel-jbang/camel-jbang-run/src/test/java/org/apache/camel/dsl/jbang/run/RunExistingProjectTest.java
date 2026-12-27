@@ -131,24 +131,36 @@ class RunExistingProjectTest {
     }
 
     @Test
-    void camelMainDefaultsToInfoLevelAndNoProfileOrPort(@TempDir Path project) throws Exception {
+    void camelMainDefaultsToInfoLevelAndNoPort(@TempDir Path project) throws Exception {
         Path logConfig = project.resolve("target").resolve(MavenRunSupport.CAMEL_MAIN_RUN_LOG_CONFIG);
         MavenRunSupport.writeCamelMainRunLogConfig(logConfig, "my-app", null);
         assertThat(Files.readString(logConfig)).contains("rootLogger.level = info");
 
-        // the default profile (dev) is passed, prod is not as it is the default of a Maven project
+        // the default profile (dev) is passed
         List<String> args = MavenRunSupport.existingCamelMainSystemProperties(request(), "my-app", logConfig);
         assertThat(args).containsExactly(
                 "-Dlog4j2.configurationFile=" + logConfig.toAbsolutePath(),
                 "-Dcamel.main.profile=dev",
                 "-Dcamel.main.name=my-app");
 
+        // prod is passed too: without a profile Camel runs with no profile active, not with prod
         RunRequest prod = request();
         prod.profile = "prod";
         args = MavenRunSupport.existingCamelMainSystemProperties(prod, "my-app", logConfig);
         assertThat(args).containsExactly(
                 "-Dlog4j2.configurationFile=" + logConfig.toAbsolutePath(),
+                "-Dcamel.main.profile=prod",
                 "-Dcamel.main.name=my-app");
+    }
+
+    @Test
+    void quarkusAndSpringBootPassTheProdProfile() {
+        RunRequest prod = request();
+        prod.profile = "prod";
+
+        assertThat(MavenRunSupport.existingQuarkusJvmArgs(prod, "my-app", printer)).contains("-Dcamel.main.profile=prod");
+        assertThat(MavenRunSupport.existingSpringBootJvmArgs(prod, "my-app", null, printer))
+                .contains("-Dcamel.main.profile=prod");
     }
 
     @Test
