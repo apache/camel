@@ -26,6 +26,7 @@ The xref:seda-component.adoc[SEDA] component provides asynchronous invocation of
 any consumers when a producer sends a message exchange.
 ====
 
+[summary="direct:someId URI, where someId uniquely identifies the endpoint; the tables of options and headers",summary-hash=68a3b8b7]
 == URI format
 
 ----
@@ -41,6 +42,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The consuming route runs in the producer thread like a method call; requestBody of ProducerTemplate; input endpoints are not calls",summary-hash=f7444312]
 == Usage
 
 The route that consumes from a direct endpoint runs in the thread of the producer, and the producer continues with the
@@ -56,6 +58,7 @@ String reply = template.requestBody("direct:processOrder", order, String.class);
 Sending to the input endpoint of a route, such as a file or JMS endpoint, does not call that route.
 See xref:manual::producertemplate.adoc#_calling_a_route_from_java_code[Calling a route from Java code].
 
+[summary="Only one route can consume a direct endpoint: the Multiple consumers error; use Multicast, Recipient List or seda multipleConsumers",summary-hash=95a31260]
 === One route per endpoint
 
 Only one route can consume from a direct endpoint.
@@ -69,6 +72,7 @@ To send a message to several routes, use the xref:eips:multicast-eip.adoc[Multic
 xref:eips:recipientList-eip.adoc[Recipient List] EIP, or the xref:seda-component.adoc[SEDA] component with
 `multipleConsumers=true`.
 
+[summary="timeout wait then DirectConsumerNotAvailableException; block=false, failIfNoConsumers=false; common causes; RouteStoppingException",summary-hash=32136494]
 === When no route consumes from the endpoint
 
 When no started route consumes from the endpoint, the producer waits up to `timeout` milliseconds (30 seconds by
@@ -98,6 +102,7 @@ component is stopping, the producer stops waiting and the exchange fails with `R
 NOTE: A `ProducerTemplate` sends only once the CamelContext has started. Sending earlier, for example from a Spring
 `@PostConstruct` method, fails with another exception, before any direct endpoint is called.
 
+[summary="Link two routes with direct:processOrder, in Java, XML and YAML",summary-hash=3be5da51]
 == Examples
 
 In the route below, we use the direct component to link the two routes together:

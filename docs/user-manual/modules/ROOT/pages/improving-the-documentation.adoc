@@ -133,6 +133,10 @@ that has a summary, update the summary if it no longer fits; the hash then marks
 `mvn camel-package:doc-summary-report -N` (in `components`), which counts the sections with no summary or a stale
 one and writes them to a file with `-Dcamel.docSummary.output=sections.json`. The report never fails the build.
 
+A summary is an attribute value: it cannot hold a double quote, and a word in braces such as `+{body}+` is an
+attribute reference that Asciidoctor tries to replace (the docs build then fails on a missing attribute), so write
+`+${header.foo}+` or `+${file:name}+`, which are no attribute names, or say it in words.
+
 | Diagrams
 | The website does not render Mermaid or other diagram languages. Draw a diagram as an SVG file and put it in the
 `images` folder of the module, for example `docs/user-manual/modules/ROOT/images/`, then use `+image::my-diagram.svg[...]+`

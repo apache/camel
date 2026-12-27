@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The http URI with hostname, port and resourceUri; default ports 80 and 443; the tables of options and headers",summary-hash=d240a97c]
 == URI format
 
 ----
@@ -44,8 +45,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer details: HTTP method, request body and headers, response, URIs and queries, timeouts, proxy, auth, OAuth2, SSL",summary-hash=e3b0c442]
 == Usage
 
+[summary="Without httpMethod a body means POST, none means GET; precedence of httpMethod, CamelHttpMethod, query; Java, XML, YAML",summary-hash=fa58f9f7]
 === Which HTTP method will be used
 
 IMPORTANT: Without the `httpMethod` option, the message body decides the method: a message with a body is sent as a
@@ -156,6 +159,7 @@ YAML::
 ----
 ====
 
+[summary="How each body type is sent: String, byte[], InputStream, File, HttpEntity; Content-Type, gzip, chunked vs Content-Length",summary-hash=d64358aa]
 === Sending a request body
 
 The message body is sent as the body of a `POST`, `PUT` or `PATCH` request. A `GET` or a `DELETE` sends no body,
@@ -183,6 +187,7 @@ known (except a `ByteArrayInputStream`, which is sent with its length). When the
 not accept a chunked request, convert the body to a `byte[]` first, with `convertBodyTo(byte[].class)` before the
 `to`. This reads the whole body into memory.
 
+[summary="application/x-www-form-urlencoded from a Map (since 4.25) or a String; encoding, repeated fields, platform-http headers",summary-hash=47c84d9e]
 ==== Sending a form
 
 Set the `Content-Type` header to `application/x-www-form-urlencoded`, and the body to a `Map` (since Camel 4.25) or to
@@ -259,6 +264,7 @@ YAML::
 ----
 ====
 
+[summary="multipartUpload=true with multipartUploadName for one part; several parts with a MultipartEntityBuilder HttpEntity body",summary-hash=d068eae8]
 ==== Uploading a file as multipart/form-data
 
 With `multipartUpload=true` (since Camel 4.12), the body is sent as a `multipart/form-data` request with a single
@@ -322,6 +328,7 @@ from("file:inbox")
     .to("http://localhost:8080/upload");
 ----
 
+[summary="Message headers sent as HTTP headers; HttpHeaderFilterStrategy defaults, skipRequestHeaders, headerFilterStrategy, removeHeaders",summary-hash=5a91cff5]
 === Request headers
 
 The headers of the message are sent as HTTP request headers, except the headers that the header filter strategy
@@ -407,6 +414,7 @@ filter of your own `HttpHeaderFilterStrategy`, and set that with the `headerFilt
 filter are in lower case: `filter.getOutFilter().remove("cache-control")`. A name in another case, such as
 `remove("Cache-Control")`, removes nothing.
 
+[summary="The response replaces the body; CamelHttpResponseCode, response headers, skipResponseHeaders, copyHeaders",summary-hash=09c4edeb]
 === Message Body
 
 The response of the server replaces the message body, so the next step of the route reads the response as the body,
@@ -417,6 +425,7 @@ such as `+${body}+`, or `exchange.getMessage().getBody(String.class)` in a proce
 The headers of the message that was sent are kept, unless `copyHeaders=false`. The HTTP protocol headers among them,
 such as `Content-Type` or `Content-Length`, are not kept, and a response header with the same name wins.
 
+[summary="useSystemProperties=true reads javax.net.ssl trust/key store, http.proxyHost/https.proxyHost and keepAlive properties",summary-hash=34b78aa0]
 === Using System Properties
 
 When setting `useSystemProperties` to `true`, the HTTP Client will look for
@@ -450,6 +459,7 @@ You can set `useSystemProperties` on the endpoint, or on the component for all i
 `camel.component.http.use-system-properties=true`. The `https` component is configured on its own, such as with
 `camel.component.https.use-system-properties=true`.
 
+[summary="1xx-2xx success, 3xx and 4xx+ throw HttpOperationFailedException; throwExceptionOnFailure=false to get any response",summary-hash=3e2f661b]
 === Response code
 
 Camel will handle, according to the HTTP response code:
@@ -468,6 +478,7 @@ The option, `throwExceptionOnFailure`, can be set to `false` to prevent
 the `HttpOperationFailedException` from being thrown for failed response
 codes. This allows you to get any response from the remote server.
 
+[summary="Retry-After makes HttpClient wait and retry, appearing to hang; automaticRetriesDisabled=true to fail at once",summary-hash=ab282a2a]
 === Handling HTTP 429 Too Many Requests
 
 When a server responds with HTTP 429 (Too Many Requests) and includes a
@@ -496,6 +507,7 @@ With automatic retries disabled, a 429 response is treated as an error and
 a `HttpOperationFailedException` is thrown immediately (unless
 `throwExceptionOnFailure=false`).
 
+[summary="What HttpOperationFailedException holds: status code, status line, redirect location and response body",summary-hash=a3ee90f4]
 === Exceptions
 
 `HttpOperationFailedException` exception contains the following information:
@@ -506,6 +518,7 @@ a `HttpOperationFailedException` is thrown immediately (unless
 * Response body as a `java.lang.String`, if server provided a body as
 response
 
+[summary="The URI from the endpoint, overridden per message with the CamelHttpUri header (ignored in bridge mode); Java, XML, YAML",summary-hash=576974d5]
 === Configuring URI to call
 
 You can set the HTTP producer's URI directly from the endpoint URI. In
@@ -593,6 +606,7 @@ endpoint is configured with http://oldhost. +
 If the http endpoint is working in bridge mode, it will ignore the
 message header of `Exchange.HTTP_URI`.
 
+[summary="Query from the endpoint URI or the CamelHttpQuery header; endpoint options not sent; parameters without a value",summary-hash=c811a459]
 === Configuring URI Parameters
 
 The *http* producer supports URI parameters to be sent to the HTTP
@@ -683,6 +697,7 @@ To send it as it is, set the query in the `CamelHttpQuery` header, which is sent
 `setHeader("CamelHttpQuery", constant("execute"))`. The header replaces the query of the endpoint URI, so put all
 the query parameters in the header.
 
+[summary="Set httpMethod on the endpoint, or the CamelHttpMethod header per message; example in Java, XML, YAML",summary-hash=128201d4]
 === How to set the http method (GET/PATCH/POST/PUT/DELETE/HEAD/OPTIONS/TRACE) to the HTTP producer
 
 Set the `httpMethod` option of the endpoint, as in <<_which_http_method_will_be_used,Which HTTP method will be used>>.
@@ -733,6 +748,7 @@ YAML::
 ----
 ====
 
+[summary="connectTimeout, soTimeout, responseTimeout, connectionRequestTimeout and HttpClient defaults; SocketTimeoutException",summary-hash=2a65e7a5]
 === Timeouts and dead or silent servers
 
 The component passes to Apache HttpClient only the timeouts that you set to another value than their default, so the
@@ -768,6 +784,7 @@ NOTE: `soTimeout`, `connectionTimeToLive`, `connectionIdleTimeout` and `validate
 connection pool that the component creates for the endpoint: they do not apply when you set your own
 `clientConnectionManager` on the component.
 
+[summary="NoHttpResponseException and retries; validateAfterInactivity, connectionIdleTimeout, connectionKeepAlive, connectionTimeToLive",summary-hash=8eba01b4]
 ==== Pooled connections closed by the server or by a NAT
 
 The endpoint keeps connections open for reuse. Before reusing a connection that has been idle for more than
@@ -800,6 +817,7 @@ For example, in `application.properties`, for a NAT that drops connections idle 
 camel.component.https.connection-idle-timeout=240000
 ----
 
+[summary="proxyAuthHost, proxyAuthPort, proxyAuthUsername, proxyAuthPassword; proxyAuthScheme=http also for https endpoints",summary-hash=ad4d76d0]
 === Configuring a Proxy
 
 The HTTP component provides a way to configure a proxy.
@@ -849,6 +867,7 @@ Camel connects to the proxy with plain HTTP (`proxyAuthScheme=http`, the default
 `https` endpoint made Camel connect to the proxy with TLS, which fails on a plain HTTP proxy:
 set `proxyAuthScheme=http` on those versions.
 
+[summary="Deprecated http.proxyHost and http.proxyPort global options of the CamelContext, http.proxyScheme, and their precedence",summary-hash=a885b3d1]
 ==== Using proxy settings outside of URI
 
 *Deprecated*
@@ -887,6 +906,7 @@ can set to explicitly configure the scheme to use.
 
 IMPORTANT: Using GlobalOptions (as shown above) is deprecated. Instead, configure proxy settings on the HTTP component level.
 
+[summary="The charset of a POST from the Exchange.CHARSET_NAME exchange property",summary-hash=9dc7eb25]
 === Configuring charset
 
 If you are using `POST` to send data you can configure the `charset`
@@ -898,6 +918,7 @@ using the `Exchange` property:
 exchange.setProperty(Exchange.CHARSET_NAME, "ISO-8859-1");
 ----
 
+[summary="A timer route polls a web page every 10 seconds and writes it to a file with CamelFileName; Java, XML, YAML",summary-hash=7bf3d06f]
 ==== Example with scheduled poll
 
 This sample polls the Google homepage every 10 seconds and write the
@@ -951,6 +972,7 @@ YAML::
 ----
 ====
 
+[summary="Query parameters typed in the endpoint URI as in a browser, sent with ProducerTemplate",summary-hash=9ee0c141]
 ==== URI Parameters from the endpoint URI
 
 In this sample, we have the complete URI endpoint that is just what you
@@ -965,6 +987,7 @@ web browser. Camel does no tricks here.
 template.sendBody("http://www.google.com/search?q=Camel", null);
 ----
 
+[summary="Query parameters in the Exchange.HTTP_QUERY header, without a leading question mark, sent with ProducerTemplate",summary-hash=53da4267]
 ==== URI Parameters from the Message
 
 ._Java-only: uses `ProducerTemplate` test API with headers_
@@ -979,6 +1002,7 @@ template.sendBody("http://www.google.com/search", null, headers);
 In the header value above notice that it should *not* be prefixed with
 `?` and you can separate parameters as usual with the `&` char.
 
+[summary="Read the CamelHttpResponseCode (Exchange.HTTP_RESPONSE_CODE) header of the reply, with a ProducerTemplate example",summary-hash=ba58ef32]
 ==== Getting the Response Code
 
 You can get the HTTP response code from the HTTP component by getting
@@ -995,6 +1019,7 @@ Message out = exchange.getMessage();
 int responseCode = out.getHeader("CamelHttpResponseCode", Integer.class);
 ----
 
+[summary="httpClient.* options of RequestConfig: redirects, maxRedirects, cookieSpec, responseTimeout, connectionKeepAlive and more",summary-hash=0ca8f3ac]
 === Defining specific properties of Apache HTTP client via Camel parameters
 
 There are different parameters you could set in a route, that will influence the behavior of the Apache HTTP Client.
@@ -1015,11 +1040,13 @@ Most of the option are available here: https://hc.apache.org/httpcomponents-clie
 * httpClient.redirectsEnabled - Determines whether redirects should be handled automatically.
 * httpClient.responseTimeout - Determines the timeout until arrival of a response from the opposite endpoint.
 
+[summary="httpClient.cookieSpec=ignore makes the client ignore cookies; a manual Cookie header is still sent",summary-hash=975431c7]
 === Disabling Cookies
 
 To disable cookies in the CookieStore, you can set the HTTP Client to ignore cookies by
 adding this URI option: `httpClient.cookieSpec=ignore`. This doesn't affect cookies manually set in the `Cookie` header
 
+[summary="Basic, Bearer and NTLM via authUsername, authPassword, authBearerToken; authenticationPreemptive; credentials per host, toD",summary-hash=55fb7611]
 === Authentication
 
 The HTTP producer authenticates with the options of the endpoint. To use the same settings for all the endpoints of a
@@ -1095,6 +1122,7 @@ YAML::
 
 To get the token from an authorization server, use the OAuth2 options described in the next section.
 
+[summary="Client credentials token with oauth2ClientId, oauth2ClientSecret, oauth2TokenEndpoint, oauth2Scope, oauth2ResourceIndicator",summary-hash=efe9ba1e]
 === OAuth2 Support
 
 To get an access token from an Authorization Server and fill that in Authorization header to do requests to protected services, you will need to use `oauth2ClientId`, `oauth2ClientSecret` and  `oauth2TokenEndpoint` properties, and those should be defined as specified at RFC 6749 and provided by your Authorization Server.
@@ -1188,6 +1216,7 @@ Camel only provides support for OAuth2 client credentials flow
 [IMPORTANT]
 Camel does not perform any validation in access token. It's up to the underlying service to validate it.
 
+[summary="oauth2CacheTokens, expiry options, oauth2CachedTokensKey HOST_ONLY, HOST_AND_PATH, FULL_URI, custom key resolver",summary-hash=d2ff06d9]
 ==== Caching tokens
 
 With `oauth2CacheTokens=true`, Camel caches the token until it expires (see `oauth2CachedTokensDefaultExpirySeconds`
@@ -1245,6 +1274,7 @@ For other rules, implement `org.apache.camel.component.http.OAuth2CachedTokensKe
 `oauth2CachedTokensKeyResolver=#myResolver`. It takes precedence over `oauth2CachedTokensKey`. When it returns `null`,
 the token for that request is not cached.
 
+[summary="Rotated vault placeholder credentials picked up by DefaultContextReloadStrategy rebuilding the endpoints",summary-hash=165a8a52]
 === Vault-backed credential rotation
 
 When using vault-backed property placeholders (e.g. `{{aws:mySecret/password}}`) with
@@ -1253,6 +1283,7 @@ all routes and their endpoints from the updated component configuration after ea
 No special configuration is needed for `camel-http`: the fresh endpoints created during the route
 restart carry the newly resolved credentials.
 
+[summary="oauthProfile resolves a bearer token from camel.oauth.profile properties; token exchange, no cookies, ExchangeCookieHandler",summary-hash=067d708c]
 === camel-oauth Profile Support
 
 The `oauthProfile` endpoint option integrates with xref:components:others:oauth.adoc[camel-oauth] to resolve a bearer token per HTTP request without managing the token endpoint credentials on every endpoint URI.
@@ -1311,6 +1342,7 @@ NOTE: The bearer token is only attached to requests directed at the endpoint's o
 
 NOTE: `oauthProfile` requires `camel-oauth` on the classpath. It can be used alongside the `oauth2*` options: `oauth2*` options manage the full OAuth2 credential flow on the endpoint URI, while `oauthProfile` delegates token acquisition to a named camel-oauth profile. If both are set, the `oauth2*` token is used and a WARN is logged at startup.
 
+[summary="logHttpActivity=true logs requests and responses; LoggingHttpActivityListener; credential headers always masked, logMask",summary-hash=e4671531]
 === Logging HTTP activity
 
 With `logHttpActivity=true` (on the component or the endpoint), the HTTP requests that are sent and the HTTP
@@ -1329,12 +1361,14 @@ The header name is kept, so the log shows `Authorization: xxxxx`.
 With `logMask=true`, the values of the other headers and the body are also masked with the masking formatter of
 Camel, which masks values of sensitive keys such as `password=secret`.
 
+[summary="HttpComponent customization; SSL setup, HttpClientConfigurer, HttpContext and per-endpoint sslContextParameters",summary-hash=b9b7a6d8]
 === Advanced Usage
 
 If you need more control over the HTTP producer, you should use the
 `HttpComponent` where you can set various classes to give you custom
 behavior.
 
+[summary="sslContextParameters in Java and Spring XML, HttpClientConfigurer, custom HttpContext, per-endpoint SSL, camel.ssl global",summary-hash=a5da3cea]
 ==== Setting up SSL for HTTP Client
 
 [[HTTP-UsingtheJSSEConfigurationUtility]]
@@ -1532,6 +1566,7 @@ camel.component.https.use-global-ssl-context-parameters=true
 When the component or the endpoint has a `clientConnectionManager`, Camel uses that connection manager as it is, and
 `sslContextParameters` is not applied.
 
+[summary="CamelHttpUri, CamelHttpPath, CamelHttpQuery, CamelHttpMethod from a consumer change the call; removeHeaders, skipControlHeaders, bridgeEndpoint",summary-hash=96bf74c1]
 == Removing http protocol headers in the Camel Message
 
 The HTTP consumers put the request line of the incoming request on the message as headers. This applies to

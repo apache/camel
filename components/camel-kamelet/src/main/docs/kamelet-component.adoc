@@ -15,6 +15,7 @@
 
 The Kamelet Component provides support for interacting with the xref:manual::route-template.adoc[Camel Route Template] engine using Endpoint semantic.
 
+[summary="kamelet:templateId/routeId URI; options and headers; the endpoint is lenient and passes extra parameters to the route template",summary-hash=fad354c6]
 == URI format
 
 ----
@@ -33,12 +34,15 @@ include::partial$component-endpoint-headers.adoc[]
 The *kamelet* endpoint is *lenient*, which means that the endpoint accepts additional parameters that are passed to the xref:manual::route-template.adoc[Route Template] engine and consumed upon route materialization.
 ====
 
+[summary="Kamelet details: discovery, parameter configuration, custom Kamelets, error handling, nested Kamelets, advancedOptions",summary-hash=e3b0c442]
 == Usage
 
+[summary="Missing templates are loaded from the component location, classpath:kamelets by default, as .kamelet.yaml files",summary-hash=ed51f978]
 === Discovery
 
 If a xref:manual::route-template.adoc[Route Template] is not found, the *kamelet* endpoint tries to load the related *kamelet* definition from the `location` of the component (by default `classpath:kamelets`). The default resolution mechanism expects _Kamelets_ files to have the extension `.kamelet.yaml`.
 
+[summary="Parameter precedence: endpoint, CAMEL_KAMELET_ env vars, camel.kamelet.name.param, default; per-use id; template-properties; reserved names",summary-hash=4d76285e]
 === Configuring a Kamelet
 
 The parameters of a Kamelet can be set in four places. When a parameter is set in more than one, the one higher in
@@ -91,6 +95,7 @@ placeholder, and so also in the environment under its name in capitals: an unset
 
 For the Kamelets of the catalog, see also the page Using Kamelets in the Kamelet Catalog documentation.
 
+[summary="A .kamelet.yaml file with a route template and parameters; source, sink or action set by the camel.apache.org/kamelet.type label",summary-hash=bdea78b5]
 === Writing a custom Kamelet
 
 You can write your own Kamelets, for a piece of an integration that several routes need. A Kamelet is a
@@ -103,6 +108,7 @@ set by the `camel.apache.org/kamelet.type` label:
 
 See xref:others:kamelet-custom.adoc[Writing a custom Kamelet] for the file, with an example of each kind.
 
+[summary="Kamelets use the error handler of the calling route, e.g. deadLetterChannel; sink Kamelets redeliver inside the Kamelet; YAML",summary-hash=84ccf018]
 === Error Handling
 
 The error handling when using kamelets are using the same error handling
@@ -154,6 +160,7 @@ Then notice the error handler has been configured to do redeliveries up till 5 t
 Suppose the sink kamelet is throwing an exception, then Camel will now perform the redelivery attempt
 at the point of origin, which means inside the Kamelet.
 
+[summary="Since 4.10 a Kamelet template can call another Kamelet, e.g. log-sink with a passed parameter; beware circular references",summary-hash=6a685f96]
 === Calling a Kamelet from another Kamelet
 
 NOTE: this feature is available since version 4.10.0 onward
@@ -215,6 +222,7 @@ The usage of this Kamelet into a Camel route is going to be the same as any othe
 
 WARNING: beware of any potential circular reference you may introduce when using chain of Kamelets, in which case, the runtime will likely be idle consuming a high amount of resources.
 
+[summary="advancedOptions=true forwards extra URI options to the wrapped endpoint; one static to() only; placeholders and RAW kept; Java, YAML",summary-hash=5d5f2b1c]
 === Advanced component endpoint options
 
 Kamelets expose a defined set of parameters, but the underlying Camel component may support additional endpoint options.
@@ -281,6 +289,7 @@ and repeated parameters reach the wrapped endpoint the same way as when the opti
 
 When `advancedOptions` is disabled or omitted, the Kamelet retains its existing configuration behavior.
 
+[summary="A routeTemplate with kamelet:source and kamelet:sink called as kamelet:setMyBody in Java, XML and YAML; TemplatedRouteBuilder equivalent",summary-hash=5a83b6a2]
 == Examples
 
 _Kamelets_ can be used as if they were standard Camel components.
