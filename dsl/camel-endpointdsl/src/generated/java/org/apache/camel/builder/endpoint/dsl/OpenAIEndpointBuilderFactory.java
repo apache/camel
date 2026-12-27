@@ -948,8 +948,8 @@ public interface OpenAIEndpointBuilderFactory {
          * fine detail). Required for the image-generation and image-edit
          * operations, because the model determines which of the other image
          * options are accepted. The DALL-E models and the earlier GPT image
-         * models are shut down or deprecated by OpenAI, but remain valid
-         * values for OpenAI-compatible providers.
+         * models are shut down or deprecated by OpenAI, but remain valid values
+         * for OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3772,8 +3772,8 @@ public interface OpenAIEndpointBuilderFactory {
          * fine detail). Required for the image-generation and image-edit
          * operations, because the model determines which of the other image
          * options are accepted. The DALL-E models and the earlier GPT image
-         * models are shut down or deprecated by OpenAI, but remain valid
-         * values for OpenAI-compatible providers.
+         * models are shut down or deprecated by OpenAI, but remain valid values
+         * for OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6445,8 +6445,8 @@ public interface OpenAIEndpointBuilderFactory {
          * fine detail). Required for the image-generation and image-edit
          * operations, because the model determines which of the other image
          * options are accepted. The DALL-E models and the earlier GPT image
-         * models are shut down or deprecated by OpenAI, but remain valid
-         * values for OpenAI-compatible providers.
+         * models are shut down or deprecated by OpenAI, but remain valid values
+         * for OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
