@@ -15,6 +15,8 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === camel-atmosphere-websocket - potential breaking change
 
+[.upgrade-impact-breaking]#Breaking#
+
 The Exchange header constants in `WebsocketConstants` have been renamed to follow the
 Camel naming convention used across the rest of the component catalog. The Java field
 names are unchanged; only the header string values have changed:
@@ -36,6 +38,8 @@ value.
 
 === camel-azure-eventhubs - producer now filters Camel-internal headers
 
+[.upgrade-impact-info]#Good to know#
+
 The `azure-eventhubs` producer now applies a `DefaultHeaderFilterStrategy` to the headers copied onto
 `EventData` application properties. Camel-internal headers (the `Camel*` namespace, matched
 case-insensitively) are no longer forwarded to Azure Event Hubs, consistent with the inbound header
@@ -48,6 +52,8 @@ NOTE: The filter was not installed in 4.14.9, so the producer still copied every
 
 === camel-ironmq - message envelope header filtering
 
+[.upgrade-impact-behavior]#Behavior change#
+
 When consuming a message with `preserveHeaders=true`, the IronMQ consumer now applies a `HeaderFilterStrategy` to
 the header entries embedded in the JSON message envelope before mapping them onto the Camel message. Camel-internal
 headers (the `Camel*` namespace, matched case-insensitively) present in the envelope are no longer mapped onto the
@@ -57,6 +63,8 @@ Ordinary application headers are unaffected. If a route relied on `Camel*` heade
 message envelope, set them explicitly after consuming the message.
 
 === camel-knative - structured-mode CloudEvent header filtering
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When consuming a CloudEvent in structured content mode (`application/cloudevents+json`), the Knative component now
 applies a `HeaderFilterStrategy` to the event fields (extensions) mapped from the payload onto the Camel message.
@@ -68,6 +76,8 @@ Ordinary CloudEvent extension attributes are unaffected. If a route relied on `C
 propagated from the structured payload, set them explicitly after consuming the event.
 
 === camel-mail - MimeMultipartDataFormat inbound header filtering
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When unmarshalling a MIME message with `headersInline=true`, the `mime-multipart` data format now applies a
 `HeaderFilterStrategy` to the headers copied from the MIME content onto the Camel message. Camel-internal headers
@@ -81,9 +91,13 @@ content, set them explicitly after unmarshalling.
 
 === camel-core
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `org.apache.camel.support.DefaultHeaderFilterStrategy` changed default setting for lowercase from `false` to `true`.
 
 === camel-arangodb - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 Two Exchange header constants in `ArangoDbConstants` that were not in the
 `Camel` namespace (and therefore not filtered by the default
@@ -113,6 +127,8 @@ As a consequence, the generated Endpoint DSL header accessors on
 `resultClassType()` -> `arangoDbResultClassType()`.
 
 === camel-dapr - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `dapr` component now ships a default `DaprHeaderFilterStrategy` (extending
 `DefaultHeaderFilterStrategy`) and exposes it via the standard `headerFilterStrategy`
@@ -147,6 +163,8 @@ on reading `CamelDaprPubSubName` / `CamelDaprTopic` from a consumed exchange sho
 the configured destination from the endpoint URI instead.
 
 === camel-elasticsearch / camel-opensearch - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `ElasticsearchConstants` and
 `OpensearchConstants` have been renamed to follow the Camel naming convention
@@ -205,6 +223,8 @@ been renamed accordingly (`operation()` -> `elasticsearchOperation()` /
 
 === camel-elasticsearch-rest-client
 
+[.upgrade-impact-breaking]#Breaking#
+
 The Exchange header constants in `ElasticSearchRestClientConstant` have been
 renamed to follow the Camel naming convention used across the rest of the
 component catalog. The Java field names are unchanged; only the header string
@@ -228,6 +248,8 @@ new value (`setHeader("CamelElasticsearchSearchQuery", ...)`).
 
 === camel-ftp, camel-sftp, camel-azure-files, camel-smb
 
+[.upgrade-impact-behavior]#Behavior change#
+
 When `localWorkDirectory` is used, the remote-file consumers now ensure the downloaded local work file
 stays within the configured work directory, so a remote file name containing `../` sequences can no longer
 resolve to a path outside it. The containment check honours the existing `jailStartingDirectory` option
@@ -235,6 +257,8 @@ resolve to a path outside it. The containment check honours the existing `jailSt
 local work directory is rejected with a `GenericFileOperationFailedException`.
 
 === camel-google-functions / camel-google-secret-manager - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in these Google Cloud components carried a
 `GoogleCloud<Service>` / `GoogleSecretManager` prefix that is not in the
@@ -279,6 +303,8 @@ NOTE: The companion rename for `camel-google-vision`, `camel-google-text-to-spee
 
 === camel-hazelcast
 
+[.upgrade-impact-breaking]#Breaking#
+
 Hazelcast instances created and managed by Camel (when no user-supplied
 `Config` or `HazelcastInstance` is provided) now apply a default
 `JavaSerializationFilterConfig` on the `SerializationConfig` of the
@@ -304,6 +330,8 @@ above must provide their own `Config` with a
 `JavaSerializationFilterConfig` configured for their class names.
 
 === camel-irc - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `IrcConstants` have been renamed to follow the
 Camel naming convention used across the rest of the component catalog. The Java
@@ -344,6 +372,8 @@ template.sendBodyAndHeader("irc:bot@irc.server.org/#chan", "hello",
 
 === camel-jackson - potential breaking change
 
+[.upgrade-impact-breaking]#Breaking#
+
 The `camel-jackson` data format now creates its default `ObjectMapper` with
 `MapperFeature.BLOCK_UNSAFE_POLYMORPHIC_BASE_TYPES` enabled, consistent with the mapper used by the
 component's JSON data-type transformer. This is defense-in-depth against gadget-chain deserialization: when
@@ -355,6 +385,8 @@ marshalling and unmarshalling are unchanged. If you rely on that behaviour, supp
 (via the `objectMapper` option or the registry) configured without this feature.
 
 === camel-jackson-avro and camel-jackson-protobuf - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-jackson-avro` and `camel-jackson-protobuf` data formats now create their default `AvroMapper` /
 `ProtobufMapper` with `MapperFeature.BLOCK_UNSAFE_POLYMORPHIC_BASE_TYPES` enabled, mirroring the same hardening
@@ -368,6 +400,8 @@ marshalling and unmarshalling are unchanged. If you rely on that behaviour, supp
 
 === camel-jacksonxml - potential breaking change
 
+[.upgrade-impact-breaking]#Breaking#
+
 The `camel-jacksonxml` data format now creates its default `XmlMapper` with
 `MapperFeature.BLOCK_UNSAFE_POLYMORPHIC_BASE_TYPES` enabled, mirroring the same hardening applied to
 `camel-jackson`. This is defense-in-depth against gadget-chain deserialization: when polymorphic / default
@@ -378,6 +412,8 @@ marshalling and unmarshalling are unchanged. If you rely on that behaviour, supp
 (via the `xmlMapper` option) configured without this feature.
 
 === camel-jgroups-raft
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `JGroupsRaftConstants` have been renamed to
 follow the Camel naming convention used across the rest of the component
@@ -408,6 +444,8 @@ to work without changes. Routes that set the header by its literal string value
 use the new value (`setHeader("CamelJGroupsRaftSetTimeout", ...)`).
 
 === camel-jira - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `JiraConstants` have been renamed to follow the
 Camel naming convention used across the rest of the component catalog. The Java
@@ -469,6 +507,8 @@ As a consequence, the generated Endpoint DSL header accessors on
 
 === camel-jms
 
+[.upgrade-impact-breaking]#Breaking#
+
 JMS `ObjectMessage` support is now disabled by default. Java object serialization is a recurring source
 of security issues, and Camel JMS routes rarely use `ObjectMessage` in practice. The component will now
 refuse to create or read `jakarta.jms.ObjectMessage` instances unless the new `objectMessageEnabled`
@@ -496,6 +536,8 @@ jms:queue:foo?objectMessageEnabled=true
 ----
 
 === camel-jt400 - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The two Exchange header constants in `Jt400Constants` that were not in the
 `Camel` namespace (and therefore not filtered by the default
@@ -527,6 +569,8 @@ As a consequence, the generated Endpoint DSL header accessors on
 
 === camel-lucene
 
+[.upgrade-impact-breaking]#Breaking#
+
 The Exchange header values exposed by `LuceneConstants` have been renamed to follow the standard
 Camel naming convention. The field names are unchanged, so routes referencing the constants
 (`LuceneConstants.HEADER_QUERY`, `LuceneConstants.HEADER_RETURN_LUCENE_DOCS`) continue to work
@@ -543,6 +587,8 @@ have been renamed accordingly:
 * `returnLuceneDocs()` -> `luceneReturnLuceneDocs()`
 
 === camel-mail
+
+[.upgrade-impact-breaking]#Breaking#
 
 The SMTP producer no longer extracts dynamic JavaMail session properties from message headers by
 default. Previously any message header whose key started with `mail.smtp.` was applied to a
@@ -567,6 +613,8 @@ In addition, the inbound `MailHeaderFilterStrategy` now blocks the `mail.smtp.` 
 prefix as well, so an external mail message can no longer inject these into a downstream exchange.
 
 === camel-mail - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The consumer-side dispatch header constants in `MailConstants` that control
 post-processing of a consumed mail message used header values outside the
@@ -605,6 +653,8 @@ As a consequence, the generated Endpoint DSL header accessors on
 
 === camel-mongodb-gridfs - potential breaking change
 
+[.upgrade-impact-breaking]#Breaking#
+
 The Exchange header values exposed by `GridFsConstants` have been renamed to follow the standard
 Camel naming convention, bringing `camel-mongodb-gridfs` in line with the parent `camel-mongodb`
 component (`MongoDbConstants.OPERATION_HEADER = "CamelMongoDbOperation"`). The Java field names
@@ -630,6 +680,8 @@ have been renamed accordingly:
 
 === camel-neo4j
 
+[.upgrade-impact-behavior]#Behavior change#
+
 When using the `RETRIEVE_NODES` or `DELETE_NODE` operations with the `CamelNeo4jMatchProperties`
 header, the property names provided in the JSON match map are now validated before the `MATCH` /
 `DELETE` `WHERE` clause is built. Property names must be valid identifiers matching
@@ -639,6 +691,8 @@ this pattern now fails fast with an `IllegalArgumentException` (wrapped in a
 passed as bound query parameters and are unaffected.
 
 === camel-netty-http / camel-undertow - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `muteException` consumer option now defaults to `true` in `camel-netty-http` and
 `camel-undertow`, aligning these components with the other HTTP server components
@@ -665,12 +719,16 @@ returned in the response.
 
 === camel-oauth
 
+[.upgrade-impact-behavior]#Behavior change#
+
 `UserProfile` token verification now fails closed when no JWK set is available: a signed token can no
 longer be accepted when the configured JWK set is missing or empty, since its signature cannot be
 verified in that case. Deployments with a correctly resolved JWK set are unaffected; this aligns the
 legacy `UserProfile` path with the `JwtTokenValidator` SPI path.
 
 === camel-openstack - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `OpenstackConstants`, `KeystoneConstants`,
 `NovaConstants`, `CinderConstants`, `GlanceConstants`, `NeutronConstants`,
@@ -812,6 +870,8 @@ The generated Endpoint DSL header accessors on each component's
 
 === camel-pdf - potential breaking change
 
+[.upgrade-impact-breaking]#Breaking#
+
 The Exchange header constants in `PdfHeaderConstants` have been renamed to
 follow the Camel naming convention used across the rest of the component
 catalog. The Java field names are unchanged; only the header string values
@@ -842,6 +902,8 @@ As a consequence, the generated Endpoint DSL header accessors on
 
 === camel-schematron - potential breaking change
 
+[.upgrade-impact-breaking]#Breaking#
+
 The Schematron rules-compilation `TransformerFactory` now runs with secure processing enabled
 (`FEATURE_SECURE_PROCESSING`) and with external DTD and external stylesheet access disabled
 (`accessExternalDTD` and `accessExternalStylesheet` set to empty), as defense-in-depth against XXE and
@@ -854,6 +916,8 @@ those references will no longer be resolved and rule compilation will fail; inli
 instead.
 
 === camel-shiro - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The three Exchange header constants in `ShiroSecurityConstants` that drive
 Shiro authentication used header values outside the `Camel` namespace
@@ -919,6 +983,8 @@ A worked example is in `ShiroOverJmsTest` in the `camel-itest` module.
 
 === camel-sjms / camel-sjms2
 
+[.upgrade-impact-breaking]#Breaking#
+
 The same default applies to `camel-sjms` (and `camel-sjms2`, which inherits from it): JMS `ObjectMessage`
 support is now disabled by default and gated by a new `objectMessageEnabled` option (default `false`)
 on `SjmsComponent` / `SjmsEndpoint`.
@@ -946,6 +1012,8 @@ sjms2:queue:foo?objectMessageEnabled=true
 ----
 
 === camel-solr
+
+[.upgrade-impact-breaking]#Breaking#
 
 The two Exchange header prefix constants in `SolrConstants` have been renamed to
 follow the Camel naming convention already used by the other constants in the
@@ -978,6 +1046,8 @@ route between the transport `from` and the `solr:` `to`.
 
 === camel-spring-ws - potential breaking change
 
+[.upgrade-impact-breaking]#Breaking#
+
 The `spring-ws` consumer now applies a `HeaderFilterStrategy` to the SOAP headers it maps onto the
 Camel `Exchange`. The default `headerFilterStrategy` is a new `SpringWebserviceHeaderFilterStrategy`
 that filters header names starting with `Camel` / `camel` (case-insensitive) in both the inbound and
@@ -988,6 +1058,8 @@ header names from inbound SOAP headers can supply a custom `headerFilterStrategy
 `headerFilterStrategy` endpoint option) to restore the previous behaviour.
 
 === camel-web3j - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `Web3jConstants` have been renamed to follow the
 Camel naming convention used across the rest of the component catalog. The Java
@@ -1100,6 +1172,8 @@ previously, so no DSL accessor renaming applies to it.
 
 === camel-whatsapp
 
+[.upgrade-impact-info]#Good to know#
+
 The `camel-whatsapp` webhook consumer now supports optional verification of inbound webhook event
 callbacks via the new `webhookSecret` endpoint option. When set, event callbacks whose
 `X-Hub-Signature-256` HMAC-SHA256 signature is missing or invalid are rejected with HTTP 403; when
@@ -1109,11 +1183,15 @@ the option is not set, behaviour is unchanged.
 
 === camel-tika
 
+[.upgrade-impact-breaking]#Breaking#
+
 Upgraded to Tika v3, and removed `textMain` from `tikaParseOutputFormat` option.
 
 == Upgrading from 4.14.1 to 4.14.2
 
 === camel-kamelet
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The kamelet component is now parsing endpoint parameters using _raw mode_ to ensure when using sensitive parameters
 such as access keys, passwords etc. they are not URI encoded.
@@ -1125,6 +1203,8 @@ No changes
 == Upgrading Camel 4.13 to 4.14
 
 === camel-core
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `org.apache.camel.spi.ExecutorServiceManager.ThreadFactoryListener` has changed the method signature to include the source,
 so the method is changed from `ThreadFactory onNewThreadFactory(ThreadFactory factory)` to `ThreadFactory onNewThreadFactory(Object source, ThreadFactory factory)`
@@ -1141,6 +1221,8 @@ has been mistakenly for many years, as this feature is rarely in use. However, w
 of an issue, and felt it's better to fix this before for this LTS release.
 
 === camel-main
+
+[.upgrade-impact-breaking]#Breaking#
 
 The HTTP server for standalone `camel-main` applications has separated management services and business services.
 This means that configurations in `application.properties` should be changed
@@ -1174,6 +1256,8 @@ The default HTTP endpoints has changed in some management services as listed bel
 
 === camel-atmosphere-websocket
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `atmosphere-websocket` consumer now applies the endpoint `HeaderFilterStrategy` to the
 WebSocket query parameters before mapping them into the Camel message headers. The inherited
 default `HttpHeaderFilterStrategy` filters headers starting with `Camel` / `camel`
@@ -1182,12 +1266,16 @@ query parameters can supply a custom `headerFilterStrategy` to restore the previ
 
 === camel-aws2-sns
 
+[.upgrade-impact-info]#Good to know#
+
 The outbound filter of `Sns2HeaderFilterStrategy` is unchanged: headers starting with `Camel` /
 `camel` (case-insensitive), `breadcrumbId` and `org.apache.camel.*` are not sent as SNS message attributes.
 The strategy now also configures the same inbound filter as `camel-aws2-sqs`, but this has no
 effect, as the `aws2-sns` component cannot consume messages.
 
 === camel-aws2-sqs
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `Sqs2HeaderFilterStrategy` now also configures an inbound filter, as the other components do
 (`camel-kafka`, `camel-mail`, `camel-coap`, `camel-google-pubsub`, ...): headers starting with
@@ -1197,6 +1285,8 @@ still received. Routes that relied on receiving `Camel`-prefixed header names fr
 messages can supply a custom `headerFilterStrategy` to restore the previous behaviour.
 
 === camel-azure-storage-blob / camel-azure-storage-datalake - download contained within fileDir
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When `fileDir` is configured, the Azure Storage Blob and DataLake consumers now ensure the downloaded
 local file stays within the configured directory, so a remote object name containing `../` sequences
@@ -1208,9 +1298,13 @@ Ordinary object names are unaffected. A name that resolves outside `fileDir` is 
 
 === camel-consul
 
+[.upgrade-impact-breaking]#Breaking#
+
 The nodeMeta and the tags parameter for camel-consul has been defined as String instead of List<String>. For the migration users will need to, eventually, define nodeMeta as a comma separated list of nodeMeta instead of a List or Set instance. For more information the related issue is CAMEL-17339.
 
 === camel-cxf - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `CxfConstants` (module `camel-cxf-common`, shared
 by `camel-cxf` and `camel-cxfrs`) have been renamed to follow the Camel naming
@@ -1287,9 +1381,13 @@ The same pattern applies to HTTP-based bridges (`platform-http`/`jetty`/`netty
 
 === camel-dapr
 
+[.upgrade-impact-breaking]#Breaking#
+
 The configKeys parameter for camel-dapr has been defined as String instead of List<String>. For the migration users will need to, eventually, define configKeys as a comma separated list of config Keys instead of a List instance. For more information the related issue is CAMEL-17339.
 
 === camel-dns - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `DnsConstants` have been renamed to follow the
 Camel naming convention used across the rest of the component catalog. The Java
@@ -1346,9 +1444,13 @@ component.
 
 === camel-google
 
+[.upgrade-impact-breaking]#Breaking#
+
 The scopes parameter for camel-google-calendar, camel-google-calendar-streams, camel-google-drive, camel-google-mail, camel-google-mail-streams and camel-google-sheets-streams has been defined as String instead of Collection<String>. For the migration users will need to, eventually, define scopes as a comma separated list of scopes instead of a Collection instance. For more information the related issue is CAMEL-22247.
 
 === camel-google-storage - downloads are confined to the configured directory
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When the consumer is configured with `downloadFileName` pointing at a directory, the
 remote object name is appended to that directory to build the local file to write.
@@ -1364,9 +1466,13 @@ path is built by that expression as before and is not subject to this check.
 
 === camel-huawei-dms
 
+[.upgrade-impact-breaking]#Breaking#
+
 The availableZones parameter for camel-huawei-dms has been defined as String instead of List<String>. For the migration users will need to, eventually, define availableZones as a comma separated list of available zones instead of a List instance. For more information the related issue is CAMEL-17339.
 
 === camel-jgroups - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `JGroupsConstants` have been renamed to follow
 the Camel naming convention used across the rest of the component catalog. The
@@ -1389,6 +1495,8 @@ value (for example `setHeader("JGROUPS_DEST", ...)`) must be updated to use
 the new value (`setHeader("CamelJGroupsDest", ...)`).
 
 === camel-kafka - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `KafkaConstants` used header values in the
 lowercase / dotted `kafka.*` namespace, outside the `Camel` namespace, and were
@@ -1460,6 +1568,8 @@ without such a mapping step is not the intended use of the component.
 
 === camel-nats
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The default `headerFilterStrategy` is now a new `NatsHeaderFilterStrategy` that filters headers
 starting with `Camel` / `camel` (case-insensitive) in both the inbound and outbound directions,
 aligning the component with the rest of the Camel component catalog (`camel-kafka`, `camel-mail`,
@@ -1468,6 +1578,8 @@ names from NATS messages can supply a custom `headerFilterStrategy` to restore t
 behaviour.
 
 === camel-salesforce - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `SalesforceEndpointConfig` have been renamed to
 follow the Camel naming convention used across the rest of the component catalog,
@@ -1558,10 +1670,14 @@ broader `removeHeaders("Camel*")`) before the producer.
 
 === camel-spring-batch
 
+[.upgrade-impact-info]#Good to know#
+
 The `jobLauncher` and `jobRegistry` is now autowired on the component if there is a single instance pre-configured in the application.
 This avoids having to wire this into the Camel component or endpoints.
 
 === camel-undertow - potential breaking change
+
+[.upgrade-impact-breaking]#Breaking#
 
 [NOTE]
 ====
@@ -1622,6 +1738,8 @@ to restore the previous behaviour.
 
 === camel-undertow - UndertowHeaderFilterStrategy is now the endpoint default
 
+[.upgrade-impact-behavior]#Behavior change#
+
 `UndertowEndpoint` defaulted its `headerFilterStrategy` to the base
 `HttpHeaderFilterStrategy`, and pushed that strategy into the `DefaultUndertowHttpBinding`
 it creates lazily, overwriting the `UndertowHeaderFilterStrategy` that the binding installs
@@ -1654,6 +1772,8 @@ are unaffected.
 
 === camel-vertx-websocket
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `vertx-websocket` consumer now applies a `HeaderFilterStrategy` to the WebSocket query and
 path parameters before mapping them into the Camel message headers. The new default
 `VertxWebsocketHeaderFilterStrategy` filters headers starting with `Camel` / `camel`
@@ -1665,13 +1785,19 @@ rest of the Camel component catalog (`camel-coap`, `camel-kafka`, `camel-nats`, 
 
 === camel-weather
 
+[.upgrade-impact-breaking]#Breaking#
+
 The ids parameter for camel-weather has been defined as String instead of List<String>. For the migration users will need to, eventually, define ids as a comma separated list of id instead of a List instance. For more information the related issue is CAMEL-17339.
 
 === camel-web3j
 
+[.upgrade-impact-breaking]#Breaking#
+
 The addresses, privateFor and Topics parameters for camel-web3j have been defined as String instead of List<String>. For the migration users will need to, eventually, define addresses, privateFor or topics  as a comma separated list of addresses, privateFor or topics instead of a List instance. For more information the related issue is CAMEL-17339.
 
 === camel-xmpp
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The default `headerFilterStrategy` is now a new `XmppHeaderFilterStrategy` that filters headers
 starting with `Camel` / `camel` (case-insensitive) in both the inbound and outbound directions,
@@ -1681,6 +1807,8 @@ names from XMPP messages can supply a custom `headerFilterStrategy` to restore t
 behaviour.
 
 === camel-jbang
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-jbang` has upgraded to Java 21 as the default java-version when running and exporting.
 To keep using java 17, you can use `--java-version=17` as parameter.
