@@ -97,6 +97,8 @@ class RuntimeToolsTest {
             "SELECT status, COUNT(*), sum (total) FROM orders WHERE (total + 1) * (2) > 1 AND id IN (1, 2) GROUP BY status",
             "SELECT CAST(total AS DECIMAL(10,2)), COALESCE(LOWER(name),'') FROM (SELECT * FROM orders) o",
             "SELECT ROW_NUMBER() OVER (PARTITION BY status ORDER BY id) FROM orders WHERE NOT EXISTS (SELECT 1 FROM t)",
+            // a refused word inside a longer name
+            "SELECT offset_id, use_count, begin_date, settings FROM saved_orders",
             "SHOW TABLES",
             "DESCRIBE orders" })
     void aSingleSelectIsRun(String query) {
@@ -117,6 +119,22 @@ class RuntimeToolsTest {
             "SELECT 1 DROP TABLE t",
             "SELECT 1 SHUTDOWN WITH NOWAIT",
             "SELECT 1 KILL 53",
+            // it would stay on the connection that goes back to the pool of the application
+            "SELECT 1 SET IMPLICIT_TRANSACTIONS ON",
+            "SELECT 1 BEGIN TRAN",
+            "SELECT 1 COMMIT",
+            "SELECT 1 ROLLBACK",
+            "SELECT 1 SAVE TRAN a",
+            "SELECT 1 USE master",
+            "SELECT 1 DECLARE @a INT",
+            "SELECT 1 SETUSER 'guest'",
+            "SELECT 1 REVERT",
+            "SELECT 1 CHECKPOINT",
+            "SELECT 1 SEND ON CONVERSATION @h",
+            "SELECT 1 END CONVERSATION '3f2a'",
+            // it would keep the connection busy
+            "SELECT 1 WAITFOR DELAY '01:00'",
+            "SELECT 1 WHILE 1 = 1 SELECT 1",
             // SQL Server ends a number where the word starts
             "SELECT 0xTRUNCATE TABLE t",
             "SELECT 1eUPDATE t SET a = 1",

@@ -67,12 +67,15 @@ public class RuntimeTools {
     private static final Pattern SINGLE_SELECT
             = Pattern.compile("[\\s(]*(?:select|show|describe|desc)\\b[^;]*;?\\s*", Pattern.CASE_INSENSITIVE);
     /**
-     * A word that writes: SELECT INTO, a data change inside a query, or a second statement of SQL Server. It also
-     * counts right after a number, as SQL Server reads 0xTRUNCATE as 0x and TRUNCATE.
+     * A word that writes: SELECT INTO, a data change inside a query, or a second statement of SQL Server. Such a
+     * statement can also leave a transaction or a setting behind on the connection, which goes back to the pool of the
+     * application, or keep the connection busy (WAITFOR, WHILE). It also counts right after a number, as SQL Server
+     * reads 0xTRUNCATE as 0x and TRUNCATE.
      */
     private static final Pattern SQL_WRITE_WORD = Pattern.compile(
             "(?:(?<![a-z_])|(?<![a-z0-9_])[0-9][a-z0-9_.]*)(?:into|insert|update|delete|merge|drop|alter|create|truncate|exec|execute|call|grant|revoke|deny"
-                                                                  + "|shutdown|kill|backup|restore|dbcc|reconfigure|disable|enable|writetext|updatetext|receive)"
+                                                                  + "|shutdown|kill|backup|restore|dbcc|reconfigure|disable|enable|writetext|updatetext|receive"
+                                                                  + "|begin|commit|rollback|save|set|use|declare|setuser|revert|checkpoint|send|conversation|waitfor|while)"
                                                                   + "(?![a-z0-9_])",
             Pattern.CASE_INSENSITIVE);
     /** Where a comment starts in some dialect: // is one in H2, # in MySQL. */
@@ -452,7 +455,8 @@ public class RuntimeTools {
         if (!isSingleSelect(query)) {
             throw new ToolCallException(
                     "Only a single SELECT, SHOW or DESCRIBE is run, without a ; inside it and without INTO or a word"
-                                        + " that changes data (such as UPDATE or DROP), also in a comment or a literal,"
+                                        + " that changes data or the session (such as UPDATE, DROP or SET), also in a comment"
+                                        + " or a literal,"
                                         + " and only with calls to common functions (such as COUNT or LOWER) and no"
                                         + " comment next to them."
                                         + " Use camel_runtime_sql for this statement.",

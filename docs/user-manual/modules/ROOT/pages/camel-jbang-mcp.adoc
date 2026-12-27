@@ -1275,13 +1275,14 @@ accept `nameOrPid`). A call that names the integration with another argument the
 
 | `camel_runtime_sql_select`
 | The same for a single SELECT, SHOW or DESCRIBE only, and not marked destructive, so a client at the `read-write`
-  access level can look at the data. A statement with a `;` inside it, `INTO`, or a word that changes data (such as
-  `UPDATE` or `DROP`) is refused, also when it is in a comment or a literal, as databases read those differently. Only
-  common functions can be called (such as `COUNT`, `COALESCE`, `LOWER` and `CAST`), without a schema or quotes, and a
-  statement with parentheses cannot have a comment: other functions can write a file or end a session. A statement that
-  starts with `WITH` is refused too, also when it only reads; `camel_runtime_sql` runs it. A SELECT can still reach a
-  function that writes, through a view for example, so the tool is not read-only: use a database user with read
-  access only when the data must not change.
+  access level can look at the data. A statement with a `;` inside it, `INTO`, or a word that changes data or the
+  session (such as `UPDATE`, `DROP`, `SET` or `BEGIN`) is refused, also when it is in a comment or a literal, as
+  databases read those differently. Only common functions can be called (such as `COUNT`, `COALESCE`, `LOWER` and
+  `CAST`), without a schema or quotes, and a statement with parentheses cannot have a comment: other functions can write
+  a file or end a session. A statement that starts with `WITH` is refused too, also when it only reads;
+  `camel_runtime_sql` runs it. A SELECT can still reach a function that writes, through a view for example, so
+  the tool is not read-only. When the data must not change, use a database user with read access only for every
+  DataSource of the application, as the client chooses the `datasource`.
 
 | `camel_runtime_http_endpoints`
 | The HTTP endpoints the application serves (Rest DSL and platform-http): method, path, consumes/produces, route
