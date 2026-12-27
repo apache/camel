@@ -29,13 +29,8 @@ import com.fasterxml.jackson.annotation.Nulls;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonClassDescription("Properties added to the application.properties of the application.")
-@JsonPropertyOrder({ "enabled", "properties", "runtimeVersion" })
+@JsonPropertyOrder({ "properties" })
 public class Camel {
-    @JsonProperty("enabled")
-    @JsonPropertyDescription("Can be used to enable or disable a trait.")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private Boolean enabled;
     @JsonProperty("properties")
     @JsonPropertyDescription("A list of properties to be provided to the camel route runtime")
     @JsonSetter(
@@ -43,14 +38,6 @@ public class Camel {
     private List<String> properties;
 
     public Camel() {
-    }
-
-    public Boolean getEnabled() {
-        return this.enabled;
-    }
-
-    public void setEnabled(Boolean enabled) {
-        this.enabled = enabled;
     }
 
     public List<String> getProperties() {

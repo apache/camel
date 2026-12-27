@@ -29,18 +29,13 @@ import com.fasterxml.jackson.annotation.Nulls;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonClassDescription("OpenAPI specs from ConfigMaps, mounted into the container.")
-@JsonPropertyOrder({ "configmaps", "enabled" })
+@JsonPropertyOrder({ "configmaps" })
 public class Openapi {
     @JsonProperty("configmaps")
     @JsonPropertyDescription("The configmaps holding the spec of the OpenAPI")
     @JsonSetter(
                 nulls = Nulls.SKIP)
     private List<String> configmaps;
-    @JsonProperty("enabled")
-    @JsonPropertyDescription("Can be used to enable or disable a trait.")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private Boolean enabled;
 
     public Openapi() {
     }
@@ -51,13 +46,5 @@ public class Openapi {
 
     public void setConfigmaps(List<String> configmaps) {
         this.configmaps = configmaps;
-    }
-
-    public Boolean getEnabled() {
-        return this.enabled;
-    }
-
-    public void setEnabled(Boolean enabled) {
-        this.enabled = enabled;
     }
 }

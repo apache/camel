@@ -19,7 +19,6 @@ package org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model;
 import java.util.List;
 
 public final class CamelBuilder {
-    private Boolean enabled;
     private List<String> properties;
 
     private CamelBuilder() {
@@ -29,11 +28,6 @@ public final class CamelBuilder {
         return new CamelBuilder();
     }
 
-    public CamelBuilder withEnabled(Boolean enabled) {
-        this.enabled = enabled;
-        return this;
-    }
-
     public CamelBuilder withProperties(List<String> properties) {
         this.properties = properties;
         return this;
@@ -41,7 +35,6 @@ public final class CamelBuilder {
 
     public Camel build() {
         Camel camel = new Camel();
-        camel.setEnabled(enabled);
         camel.setProperties(properties);
         return camel;
     }

@@ -31,19 +31,14 @@ import com.fasterxml.jackson.annotation.Nulls;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonClassDescription("Runs the application as a Knative service (serverless, scale to zero) instead of a Deployment.")
 @JsonPropertyOrder({
-        "annotations", "auto", "autoscalingMetric", "autoscalingTarget", "class", "enabled", "maxScale",
-        "minScale", "rolloutDuration", "timeoutSeconds", "visibility" })
+        "annotations", "autoscalingMetric", "autoscalingTarget", "class", "enabled", "maxScale", "minScale", "rolloutDuration",
+        "timeoutSeconds", "visibility" })
 public class KnativeService {
     @JsonProperty("annotations")
     @JsonPropertyDescription("The annotations added to route. This can be used to set knative service specific annotations CLI usage example: --trait \"knative-service.annotations.'haproxy.router.openshift.io/balance'=true\"")
     @JsonSetter(
                 nulls = Nulls.SKIP)
     private Map<String, String> annotations;
-    @JsonProperty("auto")
-    @JsonPropertyDescription("Automatically deploy the camel rouyte as Knative service when all conditions hold: \n * Camel route is using the Knative profile * All routes are either starting from an HTTP based consumer or a passive consumer (e.g. `direct` is a passive consumer)")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private Boolean auto;
     @JsonProperty("autoscalingMetric")
     @JsonPropertyDescription("Configures the Knative autoscaling metric property (e.g. to set `concurrency` based or `cpu` based autoscaling). \n Refer to the Knative documentation for more information.")
     @JsonSetter(
@@ -99,14 +94,6 @@ public class KnativeService {
 
     public void setAnnotations(Map<String, String> annotations) {
         this.annotations = annotations;
-    }
-
-    public Boolean getAuto() {
-        return this.auto;
-    }
-
-    public void setAuto(Boolean auto) {
-        this.auto = auto;
     }
 
     public String getAutoscalingMetric() {

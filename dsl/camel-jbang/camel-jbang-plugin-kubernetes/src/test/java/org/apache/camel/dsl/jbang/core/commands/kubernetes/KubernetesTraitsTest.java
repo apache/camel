@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.kubernetes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
@@ -52,7 +53,7 @@ class KubernetesTraitsTest {
                 "service")) {
             Assertions.assertTrue(out.contains(trait), trait + " is not listed:\n" + out);
         }
-        // not traits of their own: addons, and service-binding that no trait applies
+        // CAMEL-28923: service-binding of Camel K is removed, and there are no addons
         Assertions.assertFalse(out.contains("service-binding"), out);
         Assertions.assertFalse(out.contains("addons"), out);
         Assertions.assertTrue(out.contains("camel kubernetes traits <trait>"), out);
@@ -82,6 +83,41 @@ class KubernetesTraitsTest {
         // the description of tls-insecure-edge-termination-policy does not name its values
         String out = printer.getOutput().replaceAll("\\s+", " ");
         Assertions.assertTrue(out.contains("Values: None, Allow, Redirect."), out);
+    }
+
+    @Test
+    void theRemovedOptionsAreNotListed() throws Exception {
+        // CAMEL-28923: the options of Camel K that no trait applies
+        Map<String, List<String>> removed = Map.of(
+                "camel", List.of("enabled"),
+                "container", List.of("allow-privilege-escalation", "auto", "capabilities-add", "capabilities-drop", "expose",
+                        "run-as-non-root", "run-as-user", "seccomp-profile-type"),
+                "ingress", List.of("auto"),
+                "knative", List.of("auto", "config"),
+                "knative-service", List.of("auto"),
+                "mount", List.of("empty-dirs", "enabled", "hot-reload", "scan-kamelets-implicit-label-secrets"),
+                "openapi", List.of("enabled"),
+                "route", List.of("tls-ca-certificate-secret", "tls-certificate-secret",
+                        "tls-destination-ca-certificate-secret", "tls-key-secret"),
+                "service", List.of("auto"));
+        for (Map.Entry<String, List<String>> trait : removed.entrySet()) {
+            StringPrinter out = new StringPrinter();
+            KubernetesTraits command = new CamelJBangMain().withPrinter(out).command(new KubernetesTraits());
+            command.trait = trait.getKey();
+            command.jsonOutput = true;
+            Assertions.assertEquals(0, command.doCall());
+            List<String> listed = ((JsonArray) ((JsonObject) Jsoner.deserialize(out.getOutput())).get("options")).stream()
+                    .map(o -> normalize(((JsonObject) o).getString("name"))).toList();
+            Assertions.assertFalse(listed.isEmpty(), trait.getKey());
+            for (String option : trait.getValue()) {
+                Assertions.assertFalse(listed.contains(normalize(option)), trait.getKey() + "." + option + " is listed");
+            }
+        }
+    }
+
+    // as --trait reads an option: kebab-case or camelCase, in any case
+    private static String normalize(String option) {
+        return option.replace("-", "").toLowerCase(Locale.ROOT);
     }
 
     @Test

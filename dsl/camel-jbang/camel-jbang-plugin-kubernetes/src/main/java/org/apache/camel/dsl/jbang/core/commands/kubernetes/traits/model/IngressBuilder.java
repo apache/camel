@@ -21,7 +21,6 @@ import java.util.Map;
 
 public final class IngressBuilder {
     private Map<String, String> annotations;
-    private Boolean auto;
     private Boolean enabled;
     private String host;
     private String path;
@@ -39,11 +38,6 @@ public final class IngressBuilder {
 
     public IngressBuilder withAnnotations(Map<String, String> annotations) {
         this.annotations = annotations;
-        return this;
-    }
-
-    public IngressBuilder withAuto(Boolean auto) {
-        this.auto = auto;
         return this;
     }
 
@@ -85,7 +79,6 @@ public final class IngressBuilder {
     public Ingress build() {
         Ingress ingress = new Ingress();
         ingress.setAnnotations(annotations);
-        ingress.setAuto(auto);
         ingress.setEnabled(enabled);
         ingress.setHost(host);
         ingress.setPath(path);

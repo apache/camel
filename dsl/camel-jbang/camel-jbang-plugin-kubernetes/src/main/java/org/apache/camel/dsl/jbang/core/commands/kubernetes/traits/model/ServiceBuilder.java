@@ -17,7 +17,6 @@
 package org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model;
 
 public final class ServiceBuilder {
-    private Boolean auto;
     private Boolean enabled;
     private Service.Type type;
 
@@ -26,11 +25,6 @@ public final class ServiceBuilder {
 
     public static ServiceBuilder service() {
         return new ServiceBuilder();
-    }
-
-    public ServiceBuilder withAuto(Boolean auto) {
-        this.auto = auto;
-        return this;
     }
 
     public ServiceBuilder withEnabled(Boolean enabled) {
@@ -45,7 +39,6 @@ public final class ServiceBuilder {
 
     public Service build() {
         Service service = new Service();
-        service.setAuto(auto);
         service.setEnabled(enabled);
         service.setType(type);
         return service;

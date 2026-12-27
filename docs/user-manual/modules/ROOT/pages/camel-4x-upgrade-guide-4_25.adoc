@@ -6334,6 +6334,29 @@ takes its value from the file. A value of the user configuration (`camel config 
 the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the
 file.
 
+=== Camel CLI - camel kubernetes removes --connect, the trait options it never applied, and s2i
+
+[.upgrade-impact-breaking]#Breaking#
+
+The traits of `camel kubernetes run` and `camel kubernetes export` are the traits of the Kubernetes plugin. The options
+that came from the trait model of Camel K, and that the plugin never applied, are removed:
+
+* `--connect`, and the `service-binding` trait that it set: no trait bound the application to a service.
+* The `s2i` image builder: on OpenShift it was switched to `docker`, and on another cluster it did not build the image.
+  `--image-builder` takes `docker` or `jib`, and on OpenShift the image is always built with `docker`.
+* The trait options `camel.enabled`, `container.allow-privilege-escalation`, `container.auto`,
+  `container.capabilities-add`, `container.capabilities-drop`, `container.expose`, `container.run-as-non-root`,
+  `container.run-as-user`, `container.seccomp-profile-type`, `ingress.auto`, `knative.auto`, `knative.config`,
+  `knative-service.auto`, `mount.empty-dirs`, `mount.enabled`, `mount.hot-reload`,
+  `mount.scan-kamelets-implicit-label-secrets`, `openapi.enabled`, `route.tls-ca-certificate-secret`,
+  `route.tls-certificate-secret`, `route.tls-destination-ca-certificate-secret`, `route.tls-key-secret` and
+  `service.auto`, and the traits that the plugin does not have (the addons of Camel K).
+
+A removed option now fails the command (exit code 2) with an error that names it, before the project is exported,
+instead of being ignored. So does any trait or trait option that `camel kubernetes traits` does not list, in `--trait`,
+in a `trait.camel.apache.org/` annotation and in a `camel.jbang.trait.` property of `application.properties`. Remove
+the option: it had no effect.
+
 === Camel CLI - camel mcp runs the MCP server without JBang
 
 [.upgrade-impact-behavior]#Behavior change#

@@ -19,10 +19,8 @@ package org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model;
 import java.util.List;
 
 public final class KnativeBuilder {
-    private Boolean auto;
     private List<String> channelSinks;
     private List<String> channelSources;
-    private String configuration;
     private Boolean enabled;
     private List<String> endpointSinks;
     private List<String> endpointSources;
@@ -39,11 +37,6 @@ public final class KnativeBuilder {
         return new KnativeBuilder();
     }
 
-    public KnativeBuilder withAuto(Boolean auto) {
-        this.auto = auto;
-        return this;
-    }
-
     public KnativeBuilder withChannelSinks(List<String> channelSinks) {
         this.channelSinks = channelSinks;
         return this;
@@ -51,11 +44,6 @@ public final class KnativeBuilder {
 
     public KnativeBuilder withChannelSources(List<String> channelSources) {
         this.channelSources = channelSources;
-        return this;
-    }
-
-    public KnativeBuilder withConfiguration(String configuration) {
-        this.configuration = configuration;
         return this;
     }
 
@@ -101,10 +89,8 @@ public final class KnativeBuilder {
 
     public Knative build() {
         Knative knative = new Knative();
-        knative.setAuto(auto);
         knative.setChannelSinks(channelSinks);
         knative.setChannelSources(channelSources);
-        knative.setConfiguration(configuration);
         knative.setEnabled(enabled);
         knative.setEndpointSinks(endpointSinks);
         knative.setEndpointSources(endpointSources);
