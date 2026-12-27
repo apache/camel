@@ -5943,6 +5943,15 @@ the producer does. Before, the consumer ignored the option and always used `BINA
 `exchangeProtocol=BINARY` (the default) to keep serving binary clients. With `negotiationType=SSL`, `compressionType=ZLIB`
 or `exchangeProtocol=SJSON` the consumer still uses `BINARY`.
 
+=== camel-thymeleaf - the encoding option is used for templates that Camel loads
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When the resource URI has a scheme (such as `classpath:` or `file:`) and the resolver is not `URL`, Camel now decodes
+the loaded template using the `encoding` option (falling back to the JVM default charset when unset). Before, `encoding`
+was ignored for these templates and the JVM default charset was always used. An application that sets `encoding` to a
+charset that does not match the template file will now decode it differently.
+
 === camel-tika - Apache Tika 4.3.0 detects and parses JSON
 
 [.upgrade-impact-behavior]#Behavior change#
