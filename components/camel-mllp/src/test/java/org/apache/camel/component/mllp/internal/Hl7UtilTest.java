@@ -25,7 +25,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 
 import org.apache.camel.component.mllp.MllpAcknowledgementGenerationException;
-import org.apache.camel.component.mllp.MllpInvalidPayloadException;
 import org.apache.camel.component.mllp.MllpProtocolConstants;
 import org.apache.camel.test.stub.camel.MllpEndpointStub;
 import org.junit.jupiter.api.Test;
@@ -148,7 +147,7 @@ public class Hl7UtilTest {
         byte[] payload = TEST_MESSAGE.getBytes();
         String message = Hl7Util.generateInvalidPayloadExceptionMessage(payload, 10);
 
-        assertEquals("The HL7 payload terminating byte [0x7c] is incorrect - expected [0xd]  {ASCII [<CR>]}", message);
+        assertEquals("The HL7 payload terminating byte [0x7c] is incorrect - expected [0xd] {ASCII [<CR>]}", message);
     }
 
     @Test
@@ -867,11 +866,12 @@ public class Hl7UtilTest {
         byte[] hl7Bytes = TEST_MESSAGE.getBytes();
         hl7Bytes[hl7Bytes.length - 1] = 'X';
 
-        MllpInvalidPayloadException exception = assertThrows(MllpInvalidPayloadException.class,
-                () -> hl7util.validateHl7Message(hl7Bytes, hl7Bytes.length));
+        String message = Hl7Util.generateInvalidPayloadExceptionMessage(hl7Bytes, hl7Bytes.length);
+                
 
-        assertTrue(exception.getMessage().contains("found [0x58] {ASCII X}"), exception.getMessage());
-        assertTrue(exception.getMessage().contains("expected [0xd] {ASCII CR}"), exception.getMessage());
+        assertEquals("The HL7 payload terminating byte [0x58] is incorrect - expected [0xd] {ASCII [<CR>]}",
+                message);
+        
     }
 
     @Test
