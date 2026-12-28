@@ -65,6 +65,12 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
                             + " (log them with camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID).")
     private boolean traceHeadersInclusion;
 
+    @Metadata(description = "The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute"
+                            + " names, separated by commas. Supported: http, where the spans of the HTTP components get names"
+                            + " such as http.request.method and url.full instead of http.method and http.url. The names are"
+                            + " not changed when not set.")
+    private String stableSemanticConventions;
+
     @Metadata(description = "How each completed trace is logged: default (the toString of the trace), tree (the spans as an"
                             + " indented tree) or json.")
     private String traceFormat;
@@ -171,6 +177,19 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
         this.traceHeadersInclusion = traceHeadersInclusion;
     }
 
+    public String getStableSemanticConventions() {
+        return stableSemanticConventions;
+    }
+
+    /**
+     * The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute names, separated
+     * by commas. Supported: http, where the spans of the HTTP components get names such as http.request.method and
+     * url.full instead of http.method and http.url. The names are not changed when not set.
+     */
+    public void setStableSemanticConventions(String stableSemanticConventions) {
+        this.stableSemanticConventions = stableSemanticConventions;
+    }
+
     public String getTraceFormat() {
         return traceFormat;
     }
@@ -215,6 +234,11 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
 
     public TelemetryDevConfigurationProperties withTraceHeadersInclusion(boolean traceHeadersInclusion) {
         this.traceHeadersInclusion = traceHeadersInclusion;
+        return this;
+    }
+
+    public TelemetryDevConfigurationProperties withStableSemanticConventions(String stableSemanticConventions) {
+        this.stableSemanticConventions = stableSemanticConventions;
         return this;
     }
 

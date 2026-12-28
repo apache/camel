@@ -6116,6 +6116,24 @@ HTTP proxy (set with `proxyHost` and `proxyPort`), and the Java HTTP client it u
 `SOCKS4` and `SOCKS5` were never applied. Remove the option from your endpoints. To use another kind of proxy, set the
 `client` option to a `java.net.http.HttpClient` that you configure yourself.
 
+=== camel-telemetry, camel-opentelemetry2, camel-micrometer-observability - stable HTTP semantic conventions
+
+[.upgrade-impact-info]#Good to know#
+
+The tracers have a new option `stableSemanticConventions`. Set it to `http` to give the spans of the HTTP components the
+attribute names of the stable OpenTelemetry semantic conventions, such as `http.request.method`,
+`http.response.status_code` and `url.full` instead of `http.method`, `http.status_code` and `http.url`. For example, with
+`camel-opentelemetry2`:
+
+[source,properties]
+----
+camel.opentelemetry2.stableSemanticConventions = http
+----
+
+Without the option, the attributes do not change. Before you set it, adapt the queries, dashboards and alerts that use the
+old names. See the xref:components:others:telemetry.adoc[camel-telemetry]
+documentation for all the names.
+
 === camel-telemetry, camel-opentelemetry2, camel-micrometer-observability, camel-telemetry-dev, camel-mdc - the trace ids stay in the MDC when the message loses its headers
 
 [.upgrade-impact-behavior]#Behavior change#

@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.common.genai;
 
 import java.util.Map;
 
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.JsonObject;
 
 /**
@@ -75,5 +76,19 @@ public record SpanEntry(
 
     public boolean isCamelSpan() {
         return scopeName == null || "camel".equals(scopeName);
+    }
+
+    /**
+     * The scheme of the Camel component of a span, or that of the URL for a span that is not of an endpoint;
+     * {@code null} when there is none. This is the url.scheme attribute, except with the stable HTTP semantic
+     * conventions: there it is the scheme of the HTTP request, and an HTTP client span has none.
+     */
+    public static String componentScheme(Map<String, Object> attributes) {
+        Object scheme = attributes.get("url.scheme");
+        Object uri = attributes.get("camel.uri");
+        if (uri != null && attributes.containsKey("http.request.method")) {
+            scheme = StringHelper.before(uri.toString(), ":");
+        }
+        return scheme != null ? scheme.toString() : null;
     }
 }

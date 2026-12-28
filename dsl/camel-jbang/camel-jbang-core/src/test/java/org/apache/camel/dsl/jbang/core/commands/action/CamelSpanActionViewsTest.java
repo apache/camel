@@ -53,6 +53,38 @@ class CamelSpanActionViewsTest extends ActionCommandTestSupport {
     }
 
     @Test
+    void remoteComponentIsTheUrlSchemeWithTheDefaultNames() throws Exception {
+        writeStatusFile(TEST_PID, "myApp");
+        JsonObject root = span("aaaa1111", "s1", "", "timer://orders", "orders", "OK", 0, 50, null);
+        JsonObject call = span("aaaa1111", "s2", "s1", "stream", "orders", "OK", 5, 45, "aws2-ddbstream");
+        JsonObject attributes = (JsonObject) call.get("attributes");
+        // the text of an endpoint is not always its URI
+        attributes.put("camel.uri", "DdbStreamEndpoint{tableName=orders, uri=aws2-ddbstream://orders}");
+        JsonObject answer = new JsonObject(Map.of("enabled", true, "spans", new JsonArray(List.of(root, call))));
+
+        assertThat(callWithResponse(command(), answer)).isZero();
+
+        assertThat(printer.getOutput()).contains("aws2-ddbstream").doesNotContain("DdbStreamEndpoint");
+    }
+
+    @Test
+    void remoteComponentOfAnHttpClientSpanWithoutUrlScheme() throws Exception {
+        writeStatusFile(TEST_PID, "myApp");
+        // as the stable HTTP semantic conventions have it: no url.scheme on a client span
+        JsonObject root = span("aaaa1111", "s1", "", "timer://orders", "orders", "OK", 0, 50, null);
+        JsonObject call = span("aaaa1111", "s2", "s1", "GET", "orders", "OK", 5, 45, null);
+        JsonObject attributes = (JsonObject) call.get("attributes");
+        attributes.put("camel.uri", "vertx-http://http://localhost:8080/orders");
+        attributes.put("http.request.method", "GET");
+        attributes.put("url.full", "http://localhost:8080/orders");
+        JsonObject answer = new JsonObject(Map.of("enabled", true, "spans", new JsonArray(List.of(root, call))));
+
+        assertThat(callWithResponse(command(), answer)).isZero();
+
+        assertThat(printer.getOutput()).contains("vertx-http");
+    }
+
+    @Test
     void filterTheTraces() throws Exception {
         writeStatusFile(TEST_PID, "myApp");
 

@@ -21,7 +21,9 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.spi.EndpointServiceLocation;
 import org.apache.camel.telemetry.Op;
+import org.apache.camel.telemetry.SemanticConvention;
 import org.apache.camel.telemetry.Span;
+import org.apache.camel.telemetry.StableConventionsSpan;
 import org.apache.camel.telemetry.TagConstants;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
@@ -71,11 +73,22 @@ public abstract class AbstractHttpSpanDecorator extends AbstractSpanDecorator {
     public void beforeTracingEvent(Span span, Exchange exchange, Endpoint endpoint) {
         super.beforeTracingEvent(span, exchange, endpoint);
 
+        if (SemanticConvention.HTTP.isStable(span)) {
+            StableHttpTags.start((StableConventionsSpan) span, exchange, endpoint, this);
+            return;
+        }
+
         String httpUrl = getHttpURL(exchange, endpoint);
         if (httpUrl != null) {
             span.setTag(TagConstants.HTTP_URL, httpUrl);
         }
         span.setTag(TagConstants.HTTP_METHOD, getHttpMethod(exchange, endpoint));
+    }
+
+    @Override
+    boolean hasUrlTagsOfEndpoint(Span span) {
+        // the stable names are for the URL of the request
+        return !SemanticConvention.HTTP.isStable(span);
     }
 
     protected String getHttpURL(Exchange exchange, Endpoint endpoint) {
@@ -97,7 +110,7 @@ public abstract class AbstractHttpSpanDecorator extends AbstractSpanDecorator {
     /**
      * The HTTP address the endpoint sends to, without the endpoint options.
      */
-    private static String getHttpAddress(Endpoint endpoint) {
+    static String getHttpAddress(Endpoint endpoint) {
         // the service url of an HTTP endpoint is its HTTP address with the query parameters that are sent
         if (endpoint instanceof EndpointServiceLocation esl) {
             String url = esl.getServiceUrl();
@@ -117,13 +130,18 @@ public abstract class AbstractHttpSpanDecorator extends AbstractSpanDecorator {
         return isHttpAddress(uri) ? URISupport.stripQuery(uri) : null;
     }
 
-    private static boolean isHttpAddress(String uri) {
+    static boolean isHttpAddress(String uri) {
         return uri != null && (uri.startsWith("http://") || uri.startsWith("https://"));
     }
 
     @Override
     public void afterTracingEvent(Span span, Exchange exchange) {
         super.afterTracingEvent(span, exchange);
+
+        if (SemanticConvention.HTTP.isStable(span)) {
+            StableHttpTags.end((StableConventionsSpan) span, exchange);
+            return;
+        }
 
         Message message = exchange.getMessage();
         if (message != null) {

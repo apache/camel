@@ -26,6 +26,7 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
         map.put("ExcludePatterns", java.lang.String.class);
         map.put("IncludePatterns", java.lang.String.class);
         map.put("InstrumentationName", java.lang.String.class);
+        map.put("StableSemanticConventions", java.lang.String.class);
         map.put("TraceCustomIdOnly", boolean.class);
         map.put("TraceHeadersInclusion", boolean.class);
         map.put("TraceProcessors", boolean.class);
@@ -46,6 +47,8 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
         case "includePatterns": target.setIncludePatterns(property(camelContext, java.lang.String.class, value)); return true;
         case "instrumentationname":
         case "instrumentationName": target.setInstrumentationName(property(camelContext, java.lang.String.class, value)); return true;
+        case "stablesemanticconventions":
+        case "stableSemanticConventions": target.setStableSemanticConventions(property(camelContext, java.lang.String.class, value)); return true;
         case "tracecustomidonly":
         case "traceCustomIdOnly": target.setTraceCustomIdOnly(property(camelContext, boolean.class, value)); return true;
         case "traceheadersinclusion":
@@ -74,6 +77,8 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
         case "includePatterns": return java.lang.String.class;
         case "instrumentationname":
         case "instrumentationName": return java.lang.String.class;
+        case "stablesemanticconventions":
+        case "stableSemanticConventions": return java.lang.String.class;
         case "tracecustomidonly":
         case "traceCustomIdOnly": return boolean.class;
         case "traceheadersinclusion":
@@ -98,6 +103,8 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
         case "includePatterns": return target.getIncludePatterns();
         case "instrumentationname":
         case "instrumentationName": return target.getInstrumentationName();
+        case "stablesemanticconventions":
+        case "stableSemanticConventions": return target.getStableSemanticConventions();
         case "tracecustomidonly":
         case "traceCustomIdOnly": return target.isTraceCustomIdOnly();
         case "traceheadersinclusion":

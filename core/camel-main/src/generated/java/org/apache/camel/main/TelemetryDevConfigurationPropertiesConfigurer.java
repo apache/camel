@@ -24,6 +24,7 @@ public class TelemetryDevConfigurationPropertiesConfigurer extends org.apache.ca
         map.put("Enabled", boolean.class);
         map.put("ExcludePatterns", java.lang.String.class);
         map.put("IncludePatterns", java.lang.String.class);
+        map.put("StableSemanticConventions", java.lang.String.class);
         map.put("TraceCustomIdOnly", boolean.class);
         map.put("TraceFormat", java.lang.String.class);
         map.put("TraceHeadersInclusion", boolean.class);
@@ -42,6 +43,8 @@ public class TelemetryDevConfigurationPropertiesConfigurer extends org.apache.ca
         case "excludePatterns": target.setExcludePatterns(property(camelContext, java.lang.String.class, value)); return true;
         case "includepatterns":
         case "includePatterns": target.setIncludePatterns(property(camelContext, java.lang.String.class, value)); return true;
+        case "stablesemanticconventions":
+        case "stableSemanticConventions": target.setStableSemanticConventions(property(camelContext, java.lang.String.class, value)); return true;
         case "tracecustomidonly":
         case "traceCustomIdOnly": target.setTraceCustomIdOnly(property(camelContext, boolean.class, value)); return true;
         case "traceformat":
@@ -69,6 +72,8 @@ public class TelemetryDevConfigurationPropertiesConfigurer extends org.apache.ca
         case "excludePatterns": return java.lang.String.class;
         case "includepatterns":
         case "includePatterns": return java.lang.String.class;
+        case "stablesemanticconventions":
+        case "stableSemanticConventions": return java.lang.String.class;
         case "tracecustomidonly":
         case "traceCustomIdOnly": return boolean.class;
         case "traceformat":
@@ -92,6 +97,8 @@ public class TelemetryDevConfigurationPropertiesConfigurer extends org.apache.ca
         case "excludePatterns": return target.getExcludePatterns();
         case "includepatterns":
         case "includePatterns": return target.getIncludePatterns();
+        case "stablesemanticconventions":
+        case "stableSemanticConventions": return target.getStableSemanticConventions();
         case "tracecustomidonly":
         case "traceCustomIdOnly": return target.isTraceCustomIdOnly();
         case "traceformat":

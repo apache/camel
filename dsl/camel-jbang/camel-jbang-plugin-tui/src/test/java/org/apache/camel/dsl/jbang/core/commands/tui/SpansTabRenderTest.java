@@ -240,6 +240,21 @@ class SpansTabRenderTest {
     }
 
     @Test
+    void remoteComponentIsTheComponentAndNotTheSchemeOfTheHttpRequest() {
+        // as the stable HTTP semantic conventions have it: url.scheme is that of the request, and a client span has none
+        spans.get().add(new SpanEntry(
+                "trace0001", "server", null, "GET", "SERVER", "OK", 0L, 400_000_000L, 400,
+                "route1", null, "camel",
+                Map.of("camel.uri", "platform-http:///orders", "url.scheme", "https", "http.request.method", "GET")));
+        spans.get().add(new SpanEntry(
+                "trace0001", "client", "server", "GET", "CLIENT", "OK", 0L, 300_000_000L, 300,
+                "route1", null, "camel",
+                Map.of("camel.uri", "vertx-http://http://localhost:8080/orders", "http.request.method", "GET")));
+
+        assertThat(TuiTestHelper.renderToString(new SpansTab(ctx, spans), 180, 20)).contains("platform-http,vertx-http");
+    }
+
+    @Test
     void waterfallBarsLineUpWhateverTheWidthOfTheLabels() {
         // GenAI symbols, a CJK route, a flag and a ZWJ emoji: all spans start at 0, so all bars start in one column
         spans.get().add(new SpanEntry(

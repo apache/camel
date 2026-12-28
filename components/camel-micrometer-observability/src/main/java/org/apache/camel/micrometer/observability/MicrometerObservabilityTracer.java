@@ -36,6 +36,7 @@ import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.SpanContextPropagationExtractor;
 import org.apache.camel.telemetry.SpanContextPropagationInjector;
 import org.apache.camel.telemetry.SpanLifecycleManager;
+import org.apache.camel.telemetry.TagConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -118,6 +119,30 @@ public class MicrometerObservabilityTracer extends org.apache.camel.telemetry.Tr
     protected void doStart() throws Exception {
         super.doStart();
         LOG.info("Micrometer Observability enabled");
+    }
+
+    @Override
+    protected Span withTypedTags(Span span) {
+        return span instanceof MicrometerObservabilitySpanAdapter adapter ? new TypedTagsSpanAdapter(adapter.getSpan()) : span;
+    }
+
+    /**
+     * Keeps the number of a tag that the stable semantic conventions define as a number. The other tags are text.
+     */
+    private static final class TypedTagsSpanAdapter extends MicrometerObservabilitySpanAdapter {
+
+        private TypedTagsSpanAdapter(io.micrometer.tracing.Span span) {
+            super(span);
+        }
+
+        @Override
+        public void setTag(String key, long value) {
+            if (TagConstants.HTTP_RESPONSE_STATUS_CODE.equals(key)) {
+                getSpan().tag(key, value);
+            } else {
+                super.setTag(key, value);
+            }
+        }
     }
 
     private class MicrometerObservabilitySpanLifecycleManager implements SpanLifecycleManager {

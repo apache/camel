@@ -47,6 +47,7 @@ public class MainTelemetryConfigurationTest {
         private boolean disableCoreProcessors;
         private boolean traceCustomIdOnly;
         private boolean traceHeadersInclusion;
+        private String stableSemanticConventions;
         private String traceFormat;
 
         @Override
@@ -107,6 +108,14 @@ public class MainTelemetryConfigurationTest {
             this.traceHeadersInclusion = traceHeadersInclusion;
         }
 
+        public String getStableSemanticConventions() {
+            return stableSemanticConventions;
+        }
+
+        public void setStableSemanticConventions(String stableSemanticConventions) {
+            this.stableSemanticConventions = stableSemanticConventions;
+        }
+
         public String getTraceFormat() {
             return traceFormat;
         }
@@ -124,6 +133,7 @@ public class MainTelemetryConfigurationTest {
         main.addProperty("camel.opentelemetry2.traceHeadersInclusion", "true");
         main.addProperty("camel.opentelemetry2.traceCustomIdOnly", "true");
         main.addProperty("camel.opentelemetry2.disableCoreProcessors", "true");
+        main.addProperty("camel.opentelemetry2.stableSemanticConventions", "http");
         main.addProperty("camel.opentelemetry2.includePatterns", "direct:*");
         main.start();
         try {
@@ -131,6 +141,7 @@ public class MainTelemetryConfigurationTest {
             assertTrue(tracer.isTraceHeadersInclusion());
             assertTrue(tracer.isTraceCustomIdOnly());
             assertTrue(tracer.isDisableCoreProcessors());
+            assertEquals("http", tracer.getStableSemanticConventions());
             assertFalse(tracer.isTraceProcessors());
             assertEquals("direct:*", tracer.getIncludePatterns());
         } finally {
@@ -164,6 +175,7 @@ public class MainTelemetryConfigurationTest {
         main.addProperty("camel.telemetryDev.traceHeadersInclusion", "true");
         main.addProperty("camel.telemetryDev.traceCustomIdOnly", "true");
         main.addProperty("camel.telemetryDev.disableCoreProcessors", "true");
+        main.addProperty("camel.telemetryDev.stableSemanticConventions", "http");
         main.addProperty("camel.telemetryDev.traceFormat", "tree");
         main.start();
         try {
@@ -171,6 +183,7 @@ public class MainTelemetryConfigurationTest {
             assertTrue(tracer.isTraceHeadersInclusion());
             assertTrue(tracer.isTraceCustomIdOnly());
             assertTrue(tracer.isDisableCoreProcessors());
+            assertEquals("http", tracer.getStableSemanticConventions());
             assertEquals("tree", tracer.getTraceFormat());
         } finally {
             main.stop();
@@ -189,12 +202,14 @@ public class MainTelemetryConfigurationTest {
             assertTrue(otel2.isTraceHeadersInclusion());
             assertTrue(otel2.isTraceCustomIdOnly());
             assertTrue(otel2.isDisableCoreProcessors());
+            assertEquals("http", otel2.getStableSemanticConventions());
 
             TelemetryDevConfigurationProperties dev = new TelemetryDevConfigurationProperties(null);
             PropertyBindingSupport.build().withIgnoreCase(true).bind(context, dev, options());
             assertTrue(dev.isTraceHeadersInclusion());
             assertTrue(dev.isTraceCustomIdOnly());
             assertTrue(dev.isDisableCoreProcessors());
+            assertEquals("http", dev.getStableSemanticConventions());
         } finally {
             main.stop();
         }
@@ -205,6 +220,7 @@ public class MainTelemetryConfigurationTest {
         options.put("traceHeadersInclusion", "true");
         options.put("traceCustomIdOnly", "true");
         options.put("disableCoreProcessors", "true");
+        options.put("stableSemanticConventions", "http");
         return options;
     }
 }
