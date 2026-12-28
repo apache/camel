@@ -78,7 +78,7 @@ public class ServiceBusConfiguration implements Cloneable, HeaderFilterStrategyA
                             + " set, the SDK retries 3 times with an exponential delay from 0.8 seconds up to 1 minute, and"
                             + " a try timeout of 60 seconds.")
     private AmqpRetryOptions amqpRetryOptions;
-    @UriParam(label = "common", defaultValue = "AMQP",
+    @UriParam(label = "common", defaultValue = "Amqp",
               description = "The AmqpTransportType of the connection to Service Bus: AMQP (AMQP over TLS on port 5671) or"
                             + " AMQP_WEB_SOCKETS (AMQP over web sockets on port 443, needed with proxyOptions or when port"
                             + " 5671 is blocked).")
