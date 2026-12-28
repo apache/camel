@@ -224,7 +224,7 @@ public class JqExpression extends ExpressionAdapter implements ExpressionResultT
         return this.typeConverter.convertTo(resultType, exchange, value);
     }
 
-    private static boolean isJackson2Node(Object value) {
+    static boolean isJackson2Node(Object value) {
         return value != null && value.getClass().getName().startsWith(JACKSON2_NODE_PACKAGE);
     }
 

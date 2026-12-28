@@ -3693,6 +3693,23 @@ the polled exchange is done, instead of leaving it open. With `pollEnrich` this 
 completes. With a `ConsumerTemplate`, call `doneUoW(exchange)` when you are done with the received exchange, as for any
 other polled endpoint.
 
+=== camel-jq - the header, property and variable functions return a Map, a List and a JSON object or array as JSON
+
+[.upgrade-impact-breaking]#Breaking#
+
+The jq functions `header`, `property` and `variable` returned every value as text. A `Map` was returned as
+`{name=Ann}`, and a JSON object (`JsonNode`) as the text of its JSON. These functions now return a `Map`, a `List` and a
+JSON object or array as JSON, so `variable("student").name` works. All other values are returned as text, as before,
+also JSON that is stored as text.
+
+If you parse a JSON object or array from such a function with `fromjson`, then remove the `fromjson`. To get the text of
+it as before, use `tojson`:
+
+[source,text]
+----
+variable("student") | tojson
+----
+
 === camel-jslt - the CamelJsltString header is removed after use
 
 [.upgrade-impact-behavior]#Behavior change#
