@@ -5219,6 +5219,20 @@ the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name
 (default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow
 `jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
 
+=== camel-platform-http-starter - the exception of a failed route is in the HTTP server metrics and traces
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a `platform-http` route on Spring Boot fails with a 5xx response, its exception is now on the HTTP server
+observation of Spring, as Spring MVC does it for controllers since Spring Framework 7.1. The `error` and `exception` keys
+of the `http.server.requests` metric are now the name of the exception class, and the server span of the request is marked
+as failed. Before, both keys were `none`. With `management.observations.conventions=open-telemetry` this is the
+`error.type` key of `http.server.request.duration`.
+
+The same applies when Camel cannot read the request or write the response. Camel does not record an exception that the
+route handles, a failure whose response has another status, or a client that closes the connection. Check dashboards and
+alerts that select these requests by `error="none"` or `exception="none"`, or that count failed spans.
+
 === camel-platform-http-starter - routes without httpMethodRestrict serve QUERY requests
 
 [.upgrade-impact-behavior]#Behavior change#
