@@ -196,17 +196,17 @@ public final class CommandTree {
     }
 
     /**
-     * Runs the command line: the arguments after the name of the root command.
-     *
-     * @return the result, with the exit code of the command
-     */
-    /**
      * The arguments of the command line that the root of the tree runs.
      */
     public List<String> getArgs() {
         return parent != null ? parent.getArgs() : args != null ? List.of(args) : null;
     }
 
+    /**
+     * Runs the command line: the arguments after the name of the root command.
+     *
+     * @return the result, with the exit code of the command
+     */
     public CommandResult execute(String... args) throws Exception {
         this.args = args;
         AeshCommandRuntimeBuilder<CommandInvocation> builder = AeshCommandRuntimeBuilder.<CommandInvocation> builder()

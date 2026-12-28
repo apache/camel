@@ -69,6 +69,7 @@ public final class EndpointChecks {
                                               + " &, and RAW{...} ends at a } followed by & (and RAW{{ is the start of a"
                                               + " property placeholder).";
 
+    /** The endpoint URIs of a YAML route (uri plus a parameters: map) checked against the catalog. */
     public static List<String> validateYamlEndpoints(String content, CamelCatalog catalog) {
         List<String> errors = new ArrayList<>();
         forEachYamlEndpoint(content, catalog, errors,

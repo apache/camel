@@ -278,9 +278,6 @@ final class TuiToolDefinitions {
                 r::callAnimateStatus));
     }
 
-    /**
-     * Tools that return structured data (tables, logs, errors, diagrams, history, spans, processors) and act on it.
-     */
     /** The tools that change how the diagram shows the routes. */
     private static void addDiagramTools(List<TuiTool> tools, TuiToolRegistry r) {
         tools.add(tool(toolDef(
@@ -330,6 +327,9 @@ final class TuiToolDefinitions {
                 List.of("id", "rule")), r::callChaosChange));
     }
 
+    /**
+     * Tools that return structured data (tables, logs, errors, diagrams, history, spans, processors) and act on it.
+     */
     private static void addStructuredDataTools(List<TuiTool> tools, TuiToolRegistry r) {
         tools.add(tool(toolDef(
                 "tui_get_table",

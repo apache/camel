@@ -289,14 +289,14 @@ public final class RegistryBeans {
                                                                 + "|@\\s*(?:[\\w.]+\\.)?(?:EndpointInject|Produce)\\b"
                                                                 + "|\\bendpoint(?=\\s*\\()");
     private static final Pattern BEAN_INJECT = Pattern.compile("@\\s*(?:[\\w.]+\\.)?BeanInject\\b");
-    /**
-     * The classes of the CamelContext that Camel runs, whose superclasses and interfaces are read from the class path:
-     * an injector gives the CamelContext to a member of any of them, such as {@code BaseService}.
-     */
     /** The wrappers whose type argument Spring and Quarkus inject, by their simple name. */
     private static final Set<String> WRAPPERS = Set.of(
             "Optional", "List", "Set", "Collection", "Iterable", "Map", "Provider", "Instance", "ObjectProvider",
             "ObjectFactory", "Supplier");
+    /**
+     * The classes of the CamelContext that Camel runs, whose superclasses and interfaces are read from the class path:
+     * an injector gives the CamelContext to a member of any of them, such as {@code BaseService}.
+     */
     private static final List<String> CONTEXT_CLASSES = List.of(
             "org.apache.camel.impl.DefaultCamelContext", "org.apache.camel.impl.engine.SimpleCamelContext",
             "org.apache.camel.impl.engine.AbstractCamelContext", "org.apache.camel.support.service.BaseService");

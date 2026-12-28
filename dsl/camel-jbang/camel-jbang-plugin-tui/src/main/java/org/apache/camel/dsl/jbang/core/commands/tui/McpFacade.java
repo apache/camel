@@ -1288,11 +1288,6 @@ class McpFacade {
     }
 
     /**
-     * Asks the user to confirm a call of an AI tool ({@link ToolConfirms}), on the calling (tool) thread. Returns null
-     * when the call goes ahead: there is nothing to confirm, the user confirmed it, or a tape drives the monitor (then
-     * nothing asks, CAMEL-25444). Otherwise returns the result that tells the model the user rejected it.
-     */
-    /**
      * Sets the script of a step of the Transform tab to the one the AI fixed, following the write mode: confirm shows
      * the diff, auto applies it, live types it. While a tape drives the monitor nothing asks: it is applied.
      */
@@ -1314,6 +1309,11 @@ class McpFacade {
         return ctx != null && ctx.transformFixOffered;
     }
 
+    /**
+     * Asks the user to confirm a call of an AI tool ({@link ToolConfirms}), on the calling (tool) thread. Returns null
+     * when the call goes ahead: there is nothing to confirm, the user confirmed it, or a tape drives the monitor (then
+     * nothing asks, CAMEL-25444). Otherwise returns the result that tells the model the user rejected it.
+     */
     JsonObject confirm(ToolConfirms.Call call) {
         if (call == null || ctx != null && ctx.tapeDriven.getAsBoolean()) {
             return null;
