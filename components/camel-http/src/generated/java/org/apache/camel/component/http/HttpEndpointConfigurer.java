@@ -42,8 +42,12 @@ public class HttpEndpointConfigurer extends PropertyConfigurerSupport implements
         case "clientBuilder": target.setClientBuilder(property(camelContext, org.apache.hc.client5.http.impl.classic.HttpClientBuilder.class, value)); return true;
         case "clientconnectionmanager":
         case "clientConnectionManager": target.setClientConnectionManager(property(camelContext, org.apache.hc.client5.http.io.HttpClientConnectionManager.class, value)); return true;
+        case "connecttimeout":
+        case "connectTimeout": target.setConnectTimeout(property(camelContext, long.class, value)); return true;
         case "connectionclose":
         case "connectionClose": target.setConnectionClose(property(camelContext, boolean.class, value)); return true;
+        case "connectionrequesttimeout":
+        case "connectionRequestTimeout": target.setConnectionRequestTimeout(property(camelContext, long.class, value)); return true;
         case "connectionsperroute":
         case "connectionsPerRoute": target.setConnectionsPerRoute(property(camelContext, int.class, value)); return true;
         case "contenttypecharsetenabled":
@@ -144,12 +148,16 @@ public class HttpEndpointConfigurer extends PropertyConfigurerSupport implements
         case "proxyHost": target.setProxyHost(property(camelContext, java.lang.String.class, value)); return true;
         case "proxyport":
         case "proxyPort": target.setProxyPort(property(camelContext, int.class, value)); return true;
+        case "responsetimeout":
+        case "responseTimeout": target.setResponseTimeout(property(camelContext, long.class, value)); return true;
         case "skipcontrolheaders":
         case "skipControlHeaders": target.setSkipControlHeaders(property(camelContext, boolean.class, value)); return true;
         case "skiprequestheaders":
         case "skipRequestHeaders": target.setSkipRequestHeaders(property(camelContext, boolean.class, value)); return true;
         case "skipresponseheaders":
         case "skipResponseHeaders": target.setSkipResponseHeaders(property(camelContext, boolean.class, value)); return true;
+        case "sotimeout":
+        case "soTimeout": target.setSoTimeout(property(camelContext, long.class, value)); return true;
         case "sslcontextparameters":
         case "sslContextParameters": target.setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         case "throwexceptiononfailure":
@@ -189,8 +197,12 @@ public class HttpEndpointConfigurer extends PropertyConfigurerSupport implements
         case "clientBuilder": return org.apache.hc.client5.http.impl.classic.HttpClientBuilder.class;
         case "clientconnectionmanager":
         case "clientConnectionManager": return org.apache.hc.client5.http.io.HttpClientConnectionManager.class;
+        case "connecttimeout":
+        case "connectTimeout": return long.class;
         case "connectionclose":
         case "connectionClose": return boolean.class;
+        case "connectionrequesttimeout":
+        case "connectionRequestTimeout": return long.class;
         case "connectionsperroute":
         case "connectionsPerRoute": return int.class;
         case "contenttypecharsetenabled":
@@ -291,12 +303,16 @@ public class HttpEndpointConfigurer extends PropertyConfigurerSupport implements
         case "proxyHost": return java.lang.String.class;
         case "proxyport":
         case "proxyPort": return int.class;
+        case "responsetimeout":
+        case "responseTimeout": return long.class;
         case "skipcontrolheaders":
         case "skipControlHeaders": return boolean.class;
         case "skiprequestheaders":
         case "skipRequestHeaders": return boolean.class;
         case "skipresponseheaders":
         case "skipResponseHeaders": return boolean.class;
+        case "sotimeout":
+        case "soTimeout": return long.class;
         case "sslcontextparameters":
         case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         case "throwexceptiononfailure":
@@ -337,8 +353,12 @@ public class HttpEndpointConfigurer extends PropertyConfigurerSupport implements
         case "clientBuilder": return target.getClientBuilder();
         case "clientconnectionmanager":
         case "clientConnectionManager": return target.getClientConnectionManager();
+        case "connecttimeout":
+        case "connectTimeout": return target.getConnectTimeout();
         case "connectionclose":
         case "connectionClose": return target.isConnectionClose();
+        case "connectionrequesttimeout":
+        case "connectionRequestTimeout": return target.getConnectionRequestTimeout();
         case "connectionsperroute":
         case "connectionsPerRoute": return target.getConnectionsPerRoute();
         case "contenttypecharsetenabled":
@@ -439,12 +459,16 @@ public class HttpEndpointConfigurer extends PropertyConfigurerSupport implements
         case "proxyHost": return target.getProxyHost();
         case "proxyport":
         case "proxyPort": return target.getProxyPort();
+        case "responsetimeout":
+        case "responseTimeout": return target.getResponseTimeout();
         case "skipcontrolheaders":
         case "skipControlHeaders": return target.isSkipControlHeaders();
         case "skiprequestheaders":
         case "skipRequestHeaders": return target.isSkipRequestHeaders();
         case "skipresponseheaders":
         case "skipResponseHeaders": return target.isSkipResponseHeaders();
+        case "sotimeout":
+        case "soTimeout": return target.getSoTimeout();
         case "sslcontextparameters":
         case "sslContextParameters": return target.getSslContextParameters();
         case "throwexceptiononfailure":

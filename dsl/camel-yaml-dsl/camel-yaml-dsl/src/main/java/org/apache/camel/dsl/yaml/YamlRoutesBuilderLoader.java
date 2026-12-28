@@ -37,6 +37,7 @@ import org.apache.camel.builder.RouteConfigurationBuilder;
 import org.apache.camel.dsl.yaml.common.YamlDeserializationContext;
 import org.apache.camel.dsl.yaml.common.exception.YamlDeserializationException;
 import org.apache.camel.dsl.yaml.deserializers.OutputAwareFromDefinition;
+import org.apache.camel.model.ErrorHandlerDefinition;
 import org.apache.camel.model.InterceptDefinition;
 import org.apache.camel.model.InterceptFromDefinition;
 import org.apache.camel.model.InterceptSendToEndpointDefinition;
@@ -122,6 +123,8 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
         final Set<Integer> indexes = new HashSet<>();
 
         return new RouteConfigurationBuilder() {
+            private ErrorHandlerFactory fileErrorHandler;
+
             @Override
             public void configure() throws Exception {
                 setDeserializationContext(root, ctx);
@@ -160,6 +163,8 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                     }
                 }
 
+                configureFileErrorHandler();
+
                 // knowing this is the last time an YAML may have been parsed, we can clear the
                 // cache
                 // (route may get reloaded later)
@@ -169,6 +174,35 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                 }
                 if (preparseDone.isEmpty()) {
                     beansDeserializer.clearCache();
+                }
+            }
+
+            /**
+             * The top-level errorHandler is for what the file has that does not have an error handler of its own, as
+             * errorHandler of a RouteBuilder in Java. It is not for the routes of other files: a route configuration is
+             * used for that (CAMEL-28956).
+             */
+            private void configureFileErrorHandler() {
+                if (fileErrorHandler == null) {
+                    return;
+                }
+                if (getRouteCollection().getRoutes().isEmpty() && getRestCollection().getRests().isEmpty()
+                        && getRouteTemplateCollection().getRouteTemplates().isEmpty()) {
+                    LOG.warn("The top-level errorHandler in resource: {} is not used, as it is only for the routes in the same"
+                             + " file, which has none. Use a routeConfiguration with the errorHandler to share it with the"
+                             + " routes of other files.",
+                            getResource() != null ? getResource().getLocation() : "");
+                    return;
+                }
+                // for the routes that are created after this (rest)
+                setErrorHandlerFactory(fileErrorHandler);
+                getRouteCollection().getRoutes().forEach(this::configureFileErrorHandler);
+                getRouteTemplateCollection().getRouteTemplates().forEach(t -> configureFileErrorHandler(t.getRoute()));
+            }
+
+            private void configureFileErrorHandler(RouteDefinition route) {
+                if (route.getErrorHandler() == null && route.getErrorHandlerRef() == null) {
+                    route.setErrorHandlerFactory(fileErrorHandler);
                 }
             }
 
@@ -229,12 +263,9 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                     CamelContextAware.trySetCamelContext(getRouteCollection(), getCamelContext());
                     getRouteCollection().getOnExceptions().add((OnExceptionDefinition) item);
                     return true;
-                } else if (item instanceof ErrorHandlerFactory) {
-                    if (!getRouteCollection().getRoutes().isEmpty()) {
-                        throw new IllegalArgumentException(
-                                "errorHandler must be defined before any routes in the RouteBuilder");
-                    }
-                    errorHandler((ErrorHandlerFactory) item);
+                } else if (item instanceof ErrorHandlerDefinition definition) {
+                    // set on the routes when the whole file is read, as it may be anywhere in the file
+                    fileErrorHandler = definition.getErrorHandlerType();
                     return true;
                 } else if (item instanceof RouteTemplateDefinition) {
                     CamelContextAware.trySetCamelContext(getRouteTemplateCollection(), getCamelContext());

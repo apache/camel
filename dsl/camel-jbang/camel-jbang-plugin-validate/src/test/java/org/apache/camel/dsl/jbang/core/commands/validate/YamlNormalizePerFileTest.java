@@ -158,6 +158,32 @@ class YamlNormalizePerFileTest {
     }
 
     @Test
+    void theErrorHandlerOfAFileStaysWithItsRoutesInTheMergedOutput() throws Exception {
+        Path c = Files.writeString(dir.resolve("c.yaml"), """
+                - errorHandler:
+                    deadLetterChannel:
+                      deadLetterUri: log:dead
+                - route:
+                    id: fromC
+                    from:
+                      uri: direct:c
+                      steps:
+                        - log:
+                            message: C
+                """);
+        Path out = dir.resolve("merged.yaml");
+        assertThat(normalize("--output=" + out, a.toString(), c.toString())).isZero();
+
+        // written on the route, so it does not apply to the route of the other file
+        String merged = Files.readString(out);
+        assertThat(merged).contains("id: fromA").contains("id: fromC").doesNotContain("- errorHandler:")
+                .containsOnlyOnce("deadLetterUri: log:dead");
+        assertThat(merged.indexOf("deadLetterUri: log:dead")).isGreaterThan(merged.indexOf("id: fromC"));
+        assertThat(stderr).doesNotContain("WARN");
+        assertThat(validate(out)).contains("Validation success (files:1)");
+    }
+
+    @Test
     void theConsoleOutputWarnsToo() throws Exception {
         assertThat(normalize(a.toString(), b.toString())).isZero();
         assertThat(stderr).contains("WARN: the top-level onException of " + b);

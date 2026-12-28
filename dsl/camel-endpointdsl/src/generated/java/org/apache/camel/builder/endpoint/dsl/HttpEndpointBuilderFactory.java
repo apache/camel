@@ -1171,6 +1171,150 @@ public interface HttpEndpointBuilderFactory {
             doSetProperty("x509HostnameVerifier", x509HostnameVerifier);
             return this;
         }
+        /**
+         * The time (in millis) to wait for a free connection of the connection
+         * pool, when maxTotalConnections or connectionsPerRoute connections are
+         * in use; the request then fails with
+         * ConnectionRequestTimeoutException. Zero does not wait: the request
+         * fails at once when no connection is free.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 180000
+         * Group: timeout
+         * 
+         * @param connectionRequestTimeout the value to set
+         * @return the dsl builder
+         */
+        default HttpEndpointBuilder connectionRequestTimeout(long connectionRequestTimeout) {
+            doSetProperty("connectionRequestTimeout", connectionRequestTimeout);
+            return this;
+        }
+        /**
+         * The time (in millis) to wait for a free connection of the connection
+         * pool, when maxTotalConnections or connectionsPerRoute connections are
+         * in use; the request then fails with
+         * ConnectionRequestTimeoutException. Zero does not wait: the request
+         * fails at once when no connection is free.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 180000
+         * Group: timeout
+         * 
+         * @param connectionRequestTimeout the value to set
+         * @return the dsl builder
+         */
+        default HttpEndpointBuilder connectionRequestTimeout(String connectionRequestTimeout) {
+            doSetProperty("connectionRequestTimeout", connectionRequestTimeout);
+            return this;
+        }
+        /**
+         * The time (in millis) to wait until a new connection to the server, or
+         * to the proxy, is established, including its TLS handshake. Zero means
+         * no timeout.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 180000
+         * Group: timeout
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default HttpEndpointBuilder connectTimeout(long connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
+         * The time (in millis) to wait until a new connection to the server, or
+         * to the proxy, is established, including its TLS handshake. Zero means
+         * no timeout.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 180000
+         * Group: timeout
+         * 
+         * @param connectTimeout the value to set
+         * @return the dsl builder
+         */
+        default HttpEndpointBuilder connectTimeout(String connectTimeout) {
+            doSetProperty("connectTimeout", connectTimeout);
+            return this;
+        }
+        /**
+         * The socket timeout (in millis) while a request runs, instead of
+         * soTimeout: the maximum time to wait for data on a read. Zero (the
+         * default) means not set, so soTimeout applies.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: timeout
+         * 
+         * @param responseTimeout the value to set
+         * @return the dsl builder
+         */
+        default HttpEndpointBuilder responseTimeout(long responseTimeout) {
+            doSetProperty("responseTimeout", responseTimeout);
+            return this;
+        }
+        /**
+         * The socket timeout (in millis) while a request runs, instead of
+         * soTimeout: the maximum time to wait for data on a read. Zero (the
+         * default) means not set, so soTimeout applies.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 0
+         * Group: timeout
+         * 
+         * @param responseTimeout the value to set
+         * @return the dsl builder
+         */
+        default HttpEndpointBuilder responseTimeout(String responseTimeout) {
+            doSetProperty("responseTimeout", responseTimeout);
+            return this;
+        }
+        /**
+         * The socket timeout (SO_TIMEOUT, in millis) of the connections: the
+         * maximum time to wait for data on a read, while waiting for the
+         * response and while reading it. Zero means no timeout. When
+         * responseTimeout is set, it replaces this timeout while a request
+         * runs.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 180000
+         * Group: timeout
+         * 
+         * @param soTimeout the value to set
+         * @return the dsl builder
+         */
+        default HttpEndpointBuilder soTimeout(long soTimeout) {
+            doSetProperty("soTimeout", soTimeout);
+            return this;
+        }
+        /**
+         * The socket timeout (SO_TIMEOUT, in millis) of the connections: the
+         * maximum time to wait for data on a read, while waiting for the
+         * response and while reading it. Zero means no timeout. When
+         * responseTimeout is set, it replaces this timeout while a request
+         * runs.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 180000
+         * Group: timeout
+         * 
+         * @param soTimeout the value to set
+         * @return the dsl builder
+         */
+        default HttpEndpointBuilder soTimeout(String soTimeout) {
+            doSetProperty("soTimeout", soTimeout);
+            return this;
+        }
     }
 
     /**

@@ -16,9 +16,27 @@
  */
 package org.apache.camel.component.http;
 
+import java.util.Map;
+import java.util.Set;
+
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.annotations.SendDynamic;
 
 @SendDynamic("http,https")
 public class HttpSendDynamicAware extends org.apache.camel.http.base.HttpSendDynamicAware {
+
+    // options of the consumers of the other HTTP components: HttpComponent reads and ignores them,
+    // and they are not in the catalog of this producer only component
+    private static final Set<String> IGNORED_OPTIONS = Set.of("httpBinding", "httpMethodRestrict", "muteException");
+
+    @Override
+    public Map<String, Object> endpointLenientProperties(Exchange exchange, String uri) throws Exception {
+        Map<String, Object> properties = super.endpointLenientProperties(exchange, uri);
+        if (properties != null && !properties.isEmpty()) {
+            // must not be sent to the server as query parameters
+            properties.keySet().removeAll(IGNORED_OPTIONS);
+        }
+        return properties;
+    }
 
 }

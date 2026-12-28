@@ -16,7 +16,6 @@
  */
 package org.apache.camel.dsl.yaml.deserializers;
 
-import org.apache.camel.CamelContext;
 import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.dsl.yaml.common.YamlDeserializationContext;
 import org.apache.camel.dsl.yaml.common.YamlDeserializerResolver;
@@ -29,7 +28,6 @@ import org.apache.camel.model.errorhandler.JtaTransactionErrorHandlerDefinition;
 import org.apache.camel.model.errorhandler.NoErrorHandlerDefinition;
 import org.apache.camel.model.errorhandler.RefErrorHandlerDefinition;
 import org.apache.camel.model.errorhandler.SpringTransactionErrorHandlerDefinition;
-import org.apache.camel.spi.CamelContextCustomizer;
 import org.apache.camel.spi.annotations.YamlIn;
 import org.apache.camel.spi.annotations.YamlProperty;
 import org.apache.camel.spi.annotations.YamlType;
@@ -71,25 +69,6 @@ import static org.apache.camel.dsl.yaml.common.YamlDeserializerSupport.setDeseri
                                 oneOf = "errorHandler"),
           })
 public class ErrorHandlerDeserializer implements ConstructNode {
-
-    private final boolean global;
-
-    public ErrorHandlerDeserializer() {
-        this(false);
-    }
-
-    public ErrorHandlerDeserializer(boolean global) {
-        this.global = global;
-    }
-
-    private static CamelContextCustomizer customizer(ErrorHandlerDefinition builder) {
-        return new CamelContextCustomizer() {
-            @Override
-            public void configure(CamelContext camelContext) {
-                camelContext.getCamelContextExtension().setErrorHandlerFactory(builder.getErrorHandlerType());
-            }
-        };
-    }
 
     @Override
     public Object construct(Node node) {
@@ -138,11 +117,6 @@ public class ErrorHandlerDeserializer implements ConstructNode {
         // wrap in model
         ErrorHandlerDefinition answer = new ErrorHandlerDefinition();
         answer.setErrorHandlerType(factory);
-
-        if (global) {
-            // global scoped should register factory on camel context via customizer
-            return customizer(answer);
-        }
         return answer;
     }
 
