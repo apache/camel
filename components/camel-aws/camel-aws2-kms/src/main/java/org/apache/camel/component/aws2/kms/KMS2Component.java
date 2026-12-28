@@ -22,14 +22,14 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
-import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.support.HealthCheckComponent;
 import org.apache.camel.util.ObjectHelper;
 
 /**
  * For working with Amazon KMS.
  */
 @Component("aws2-kms")
-public class KMS2Component extends DefaultComponent {
+public class KMS2Component extends HealthCheckComponent {
     @Metadata(description = "The configuration that the endpoints of the component start from. Each endpoint uses a copy"
                             + " of it, in which its own URI options replace the values.")
     private KMS2Configuration configuration = new KMS2Configuration();

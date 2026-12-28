@@ -23,5 +23,8 @@ public enum KMS2Operations {
     disableKey,
     scheduleKeyDeletion,
     describeKey,
-    enableKey
+    enableKey,
+    encrypt,
+    decrypt,
+    generateDataKey
 }

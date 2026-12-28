@@ -51,7 +51,6 @@ public class KMS2Configuration implements Cloneable, AwsCommonConfiguration {
     private String sessionToken;
     @UriParam(description = "The operation that the producer performs. The CamelAwsKMSOperation header replaces this option."
                             + " If neither is set, the exchange fails.")
-    @Metadata(required = true)
     private KMS2Operations operation;
     @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
               description = "The protocol that the HTTP client of KMS uses to connect to the proxy. It is used only when the"

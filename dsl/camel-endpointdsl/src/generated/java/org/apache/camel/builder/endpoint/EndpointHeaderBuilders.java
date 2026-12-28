@@ -613,8 +613,9 @@ public class EndpointHeaderBuilders {
     }
     /**
      * AWS Key Management Service (KMS) (camel-aws2-kms)
-     * Create, describe, list, enable, disable and schedule the deletion of keys
-     * in AWS Key Management Service (KMS).
+     * Create, describe, list, enable, disable and schedule the deletion of
+     * keys, and encrypt, decrypt and generate data keys, in AWS Key Management
+     * Service (KMS).
      * 
      * Category: cloud,management
      * Since: 3.1
