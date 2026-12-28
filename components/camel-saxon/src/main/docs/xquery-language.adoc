@@ -46,6 +46,32 @@ with their own key name, for instance, if there is an exchange property with the
 key name *foo* then it is added as *foo*. Headers are only available as `in.headers.*`.
 |=======================================================================
 
+The Java type of a variable value determines the XQuery type it is passed as:
+
+[width="100%",cols="50%,50%",options="header"]
+|=======================================================================
+|Java type |XQuery type
+|`java.lang.String`, `java.lang.Character`, `java.util.UUID`, enum |`xs:string`
+|`java.lang.Boolean` |`xs:boolean`
+|`java.lang.Byte`, `java.lang.Short`, `java.lang.Integer`, `java.lang.Long`, `java.math.BigInteger` |`xs:integer`
+|`java.math.BigDecimal` (and any other `java.lang.Number`) |`xs:decimal`
+|`java.lang.Double` |`xs:double`
+|`java.lang.Float` |`xs:float`
+|`byte[]` |`xs:base64Binary`
+|`java.time.Instant`, `java.time.OffsetDateTime`, `java.time.ZonedDateTime`, `java.time.LocalDateTime`, `java.util.Date` |`xs:dateTime`
+|`java.time.LocalDate` |`xs:date`
+|`java.time.OffsetTime`, `java.time.LocalTime` |`xs:time`
+|`java.time.Duration` |`xs:dayTimeDuration`
+|`java.time.Period` |`xs:yearMonthDuration`
+|`java.net.URI`, `java.net.URL` |`xs:anyURI`
+|`javax.xml.namespace.QName` |`xs:QName`
+|`org.w3c.dom.Node`, `javax.xml.transform.Source` |node
+|Saxon `Item`, `NodeInfo` or `XdmValue` |the value itself
+|`java.util.Collection`, array |sequence of the converted elements
+|`null` |empty sequence
+|any other type |external Java object (`ObjectValue`)
+|=======================================================================
+
 [summary="filter with xquery in Java, XML and YAML; functions such as concat need a resultType (String) or fail with DOMException HIERARCHY_REQUEST_ERR",summary-hash=3bae4c32]
 == Example
 
