@@ -137,7 +137,7 @@ public class YamlValidatorPropertyHintTest {
                 .endsWith("(errorHandler: is a key of the route, not of from:, and it takes the kind of handler as its"
                           + " key, with the options under the kind. For this route only, write it under the route at"
                           + " the same level as from:, as in route: {errorHandler: " + handler + ", from: {uri: ...,"
-                          + " steps: [...]}}. For every route, write it as a top-level item instead: - errorHandler: "
+                          + " steps: [...]}}. For every route of the file, write it as a top-level item instead: - errorHandler: "
                           + handler + ")");
         // the model's next write, the handler under the route as the old hint gave it
         String route = """
@@ -205,7 +205,7 @@ public class YamlValidatorPropertyHintTest {
                     .contains("property 'errorHandler' is not defined")
                     .endsWith("(errorHandler: is a key of the route, not of from:. For this route only, write it under"
                               + " the route at the same level as from:, as in route: {errorHandler: {noErrorHandler: {}},"
-                              + " from: {uri: ..., steps: [...]}}. For every route, write it as a top-level item instead:"
+                              + " from: {uri: ..., steps: [...]}}. For every route of the file, write it as a top-level item instead:"
                               + " - errorHandler: {noErrorHandler: {}})")
                     .doesNotContain("is a top-level entry");
             assertThat(YamlValidator.describeAll(yaml, errors)).singleElement().asString().startsWith("Line 5: ");
@@ -286,7 +286,7 @@ public class YamlValidatorPropertyHintTest {
         List<Error> errors = validator.validate(yaml);
         assertThat(YamlValidator.describeAll(yaml, errors)).singleElement().asString()
                 .isEqualTo("Line 10: /2: a second top-level errorHandler: Camel uses one top-level errorHandler for"
-                           + " all routes, and line 1 already sets one, so this one replaces it for every route, not only"
+                           + " all routes of a file, and line 1 already sets one, so this one replaces it for every route, not only"
                            + " for the route payment-provider below it. For the route payment-provider only, write"
                            + " errorHandler: under that route at the same level as from:, as in route: {id:"
                            + " payment-provider, errorHandler: {noErrorHandler: {}}, from: {uri: ..., steps: [...]}}");

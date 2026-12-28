@@ -77,10 +77,8 @@ public class CustomResolver implements YamlDeserializerResolver {
             case "dataFormats":
                 return new DataFormatsDefinitionDeserializer();
             case "org.apache.camel.model.ErrorHandlerDefinition":
-                return new ErrorHandlerDeserializer();
             case "errorHandler":
-                // must be a global error handler
-                return new ErrorHandlerDeserializer(true);
+                return new ErrorHandlerDeserializer();
             case "org.apache.camel.model.ProcessorDefinition":
                 return new ProcessorDefinitionDeserializer();
             case "kamelet":
