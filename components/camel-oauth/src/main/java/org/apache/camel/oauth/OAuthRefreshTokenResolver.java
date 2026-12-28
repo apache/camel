@@ -62,6 +62,10 @@ final class OAuthRefreshTokenResolver {
         return CACHE.token(cacheKey, config.getCachedTokensExpirationMarginSeconds(), () -> grant.refresh(config));
     }
 
+    void invalidateToken(String token) {
+        CACHE.invalidate(token);
+    }
+
     /**
      * The refresh token to use next. The profiles that are configured with the same refresh token share it, also when
      * they request different scopes, as a rotation applies to all of them.

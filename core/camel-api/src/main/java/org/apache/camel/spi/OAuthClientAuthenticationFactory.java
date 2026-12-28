@@ -119,4 +119,17 @@ public interface OAuthClientAuthenticationFactory {
      * @throws Exception if required properties are missing or token acquisition fails
      */
     String resolveToken(CamelContext context) throws Exception;
+
+    /**
+     * Drops a token that this factory resolved from its cache, so that the next resolution requests a new one.
+     * <p>
+     * A component calls it when the service refuses the token before it expires, for example with HTTP 401, and then
+     * resolves the token again. A token that is not cached is ignored, so callers that were refused the same token at
+     * the same time do not drop the new one. The default implementation does nothing.
+     *
+     * @param token the bearer token that was refused
+     * @since       4.25
+     */
+    default void invalidateToken(String token) {
+    }
 }

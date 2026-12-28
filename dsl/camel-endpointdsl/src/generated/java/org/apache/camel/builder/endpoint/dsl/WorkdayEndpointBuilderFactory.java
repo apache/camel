@@ -99,15 +99,16 @@ public interface WorkdayEndpointBuilderFactory {
          * The client ID of the API client that is registered in Workday for the
          * integration. It is sent with the client secret (HTTP Basic
          * authentication) to the OAuth 2.0 token endpoint of the tenant.
+         * Deprecation note: Use oauthProfile instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param clientId the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default WorkdayEndpointBuilder clientId(String clientId) {
             doSetProperty("clientId", clientId);
             return this;
@@ -116,32 +117,54 @@ public interface WorkdayEndpointBuilderFactory {
          * The client secret of the API client that is registered in Workday for
          * the integration. It is sent with the client ID (HTTP Basic
          * authentication) to the OAuth 2.0 token endpoint of the tenant.
+         * Deprecation note: Use oauthProfile instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param clientSecret the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default WorkdayEndpointBuilder clientSecret(String clientSecret) {
             doSetProperty("clientSecret", clientSecret);
+            return this;
+        }
+        /**
+         * The name of a camel-oauth profile that gives the access token of the
+         * Workday calls. Its properties are camel.oauth.NAME.*, with
+         * grant-type=refresh-token and the token endpoint of the tenant,
+         * https://{host}/ccx/oauth2/{tenant}/token. The access token is cached
+         * until it expires, and requested again when Workday refuses it (HTTP
+         * 401). Requires camel-oauth on the classpath. When set, clientId,
+         * clientSecret and tokenRefresh are not used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param oauthProfile the value to set
+         * @return the dsl builder
+         */
+        default WorkdayEndpointBuilder oauthProfile(String oauthProfile) {
+            doSetProperty("oauthProfile", oauthProfile);
             return this;
         }
         /**
          * The OAuth 2.0 refresh token that Workday generated for the
          * integration system user. Before each call the component exchanges it
          * for an access token at https://{host}/ccx/oauth2/{tenant}/token.
+         * Deprecation note: Use oauthProfile instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param tokenRefresh the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default WorkdayEndpointBuilder tokenRefresh(String tokenRefresh) {
             doSetProperty("tokenRefresh", tokenRefresh);
             return this;

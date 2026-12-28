@@ -123,6 +123,19 @@ class OAuthRefreshTokenTest {
     }
 
     @Test
+    void invalidatedTokenIsRequestedAgain() throws Exception {
+        profile("workday", Map.of());
+        assertEquals("access-1", OAuthHelper.resolveOAuthToken(context, "workday"));
+
+        OAuthHelper.invalidateOAuthToken(context, "access-1");
+        assertEquals("access-2", OAuthHelper.resolveOAuthToken(context, "workday"));
+
+        // another caller that was refused the previous token does not drop the new one
+        OAuthHelper.invalidateOAuthToken(context, "access-1");
+        assertEquals("access-2", OAuthHelper.resolveOAuthToken(context, "workday"));
+    }
+
+    @Test
     void refreshTokenThatIsNotRotatedIsUsedAgain() throws Exception {
         profile("workday", Map.of("cache-tokens", "false"));
 

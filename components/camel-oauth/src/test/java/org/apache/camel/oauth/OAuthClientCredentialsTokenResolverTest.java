@@ -123,6 +123,18 @@ class OAuthClientCredentialsTokenResolverTest {
     }
 
     @Test
+    void invalidatedTokenIsRequestedAgain() {
+        OAuthClientCredentialsTokenResolver resolver = new OAuthClientCredentialsTokenResolver();
+        assertEquals("token-1", resolver.resolveToken(config("read")));
+        assertEquals("token-2", resolver.resolveToken(config("write")));
+
+        new OAuthClientCredentialsTokenResolver().invalidateToken("token-1");
+
+        assertEquals("token-3", resolver.resolveToken(config("read")));
+        assertEquals("token-2", resolver.resolveToken(config("write")));
+    }
+
+    @Test
     void omittedScopesShareToken() {
         OAuthClientCredentialsTokenResolver resolver = new OAuthClientCredentialsTokenResolver();
         assertEquals("token-1", resolver.resolveToken(config(null)));

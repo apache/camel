@@ -66,6 +66,10 @@ public class OAuthClientCredentialsTokenResolver {
                 .orElseThrow(() -> new OAuthException("No access_token in token response"));
     }
 
+    void invalidateToken(String token) {
+        TOKEN_CACHE.values().removeIf(profile -> profile.accessToken().filter(token::equals).isPresent());
+    }
+
     private UserProfile acquireToken(OAuthClientConfig config) {
         JsonObject json = OAuthTokenRequest.clientCredentialsGrant(
                 config.getTokenEndpoint(),

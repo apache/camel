@@ -63,8 +63,10 @@ public class WorkdayComponent extends DefaultComponent {
     protected void validateConnectionParameters(WorkdayConfiguration workdayConfiguration) {
         ObjectHelper.notNull(workdayConfiguration.getHost(), "Host");
         ObjectHelper.notNull(workdayConfiguration.getTenant(), "Tenant");
-        ObjectHelper.notNull(workdayConfiguration.getClientId(), "ClientId");
-        ObjectHelper.notNull(workdayConfiguration.getClientSecret(), "ClientSecret");
-        ObjectHelper.notNull(workdayConfiguration.getTokenRefresh(), "TokenRefresh");
+        if (ObjectHelper.isEmpty(workdayConfiguration.getOauthProfile())) {
+            ObjectHelper.notNull(workdayConfiguration.getClientId(), "ClientId");
+            ObjectHelper.notNull(workdayConfiguration.getClientSecret(), "ClientSecret");
+            ObjectHelper.notNull(workdayConfiguration.getTokenRefresh(), "TokenRefresh");
+        }
     }
 }

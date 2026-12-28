@@ -53,20 +53,31 @@ public class WorkdayConfiguration {
     @UriParam(label = "security", security = "secret",
               description = "The client ID of the API client that is registered in Workday for the integration. It is sent with the"
                             + " client secret (HTTP Basic authentication) to the OAuth 2.0 token endpoint of the tenant.")
-    @Metadata(required = true)
+    @Deprecated(since = "4.25")
+    @Metadata(deprecationNote = "Use oauthProfile instead")
     private String clientId;
 
     @UriParam(label = "security", security = "secret",
               description = "The client secret of the API client that is registered in Workday for the integration. It is sent with"
                             + " the client ID (HTTP Basic authentication) to the OAuth 2.0 token endpoint of the tenant.")
-    @Metadata(required = true)
+    @Deprecated(since = "4.25")
+    @Metadata(deprecationNote = "Use oauthProfile instead")
     private String clientSecret;
 
     @UriParam(label = "security", security = "secret",
               description = "The OAuth 2.0 refresh token that Workday generated for the integration system user. Before each call the"
                             + " component exchanges it for an access token at https://{host}/ccx/oauth2/{tenant}/token.")
-    @Metadata(required = true)
+    @Deprecated(since = "4.25")
+    @Metadata(deprecationNote = "Use oauthProfile instead")
     private String tokenRefresh;
+
+    @UriParam(label = "security",
+              description = "The name of a camel-oauth profile that gives the access token of the Workday calls. Its properties"
+                            + " are camel.oauth.NAME.*, with grant-type=refresh-token and the token endpoint of the tenant,"
+                            + " https://{host}/ccx/oauth2/{tenant}/token. The access token is cached until it expires, and"
+                            + " requested again when Workday refuses it (HTTP 401). Requires camel-oauth on the classpath."
+                            + " When set, clientId, clientSecret and tokenRefresh are not used.")
+    private String oauthProfile;
 
     @UriParam(label = "common",
               description = "The host name of the Workday API service of the tenant, such as wd2-impl-services1.workday.com, without"
@@ -155,6 +166,21 @@ public class WorkdayConfiguration {
      */
     public void setTokenRefresh(String tokenRefresh) {
         this.tokenRefresh = tokenRefresh;
+    }
+
+    public String getOauthProfile() {
+        return oauthProfile;
+    }
+
+    /**
+     * The name of a camel-oauth profile that gives the access token of the Workday calls. Its properties are
+     * camel.oauth.NAME.*, with grant-type=refresh-token and the token endpoint of the tenant,
+     * https://{host}/ccx/oauth2/{tenant}/token. The access token is cached until it expires, and requested again when
+     * Workday refuses it (HTTP 401). Requires camel-oauth on the classpath. When set, clientId, clientSecret and
+     * tokenRefresh are not used.
+     */
+    public void setOauthProfile(String oauthProfile) {
+        this.oauthProfile = oauthProfile;
     }
 
     public String getHost() {

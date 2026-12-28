@@ -85,6 +85,18 @@ public final class OAuthHelper {
         return resolveClientAuthenticationFactory(context).isOnBehalfOfCaller(context, profileName);
     }
 
+    /**
+     * Drops a resolved token from the cache, when the service refused it before it expires. The next resolution then
+     * requests a new token.
+     *
+     * @param context the CamelContext
+     * @param token   the bearer token that was refused
+     * @since         4.25
+     */
+    public static void invalidateOAuthToken(CamelContext context, String token) {
+        resolveClientAuthenticationFactory(context).invalidateToken(token);
+    }
+
     private static OAuthClientAuthenticationFactory resolveClientAuthenticationFactory(CamelContext context) {
         return ResolverHelper.resolveMandatoryBootstrapService(
                 context,
