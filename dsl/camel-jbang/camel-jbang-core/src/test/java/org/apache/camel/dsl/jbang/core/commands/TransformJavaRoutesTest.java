@@ -162,4 +162,175 @@ class TransformJavaRoutesTest {
         assertThat(TransformJavaRoutes.applies(List.of(java.toString(), yaml.toString()))).isFalse();
         assertThat(TransformJavaRoutes.applies(List.of())).isFalse();
     }
+
+    /** What a route builder declares for all its routes. */
+    private static final String FOR_ALL_ROUTES = """
+            import org.apache.camel.builder.RouteBuilder;
+
+            public class All extends RouteBuilder {
+                @Override
+                public void configure() {
+                    errorHandler(deadLetterChannel("mock:dead").maximumRedeliveries(2));
+                    onException(IllegalArgumentException.class).handled(true).to("mock:iae");
+                    onCompletion().onCompleteOnly().to("mock:done");
+                    intercept().log("step");
+                    interceptFrom("direct:*").log("in");
+                    interceptSendToEndpoint("mock:c").to("mock:instead");
+
+                    from("direct:a").routeId("a").to("mock:b");
+                    from("direct:c").routeId("c").errorHandler(noErrorHandler()).to("mock:c");
+                }
+            }
+            """;
+
+    @Test
+    void whatTheRouteBuilderDeclaresForAllItsRoutesIsKeptInYaml() throws Exception {
+        // CAMEL-28953: only the routes were written, so they had no error handling
+        String yaml = transform("All.java", FOR_ALL_ROUTES, "yaml");
+        // once, before the routes
+        assertThat(yaml).containsOnlyOnce("- onException:").containsOnlyOnce("java.lang.IllegalArgumentException")
+                .containsOnlyOnce("- onCompletion:").containsOnlyOnce("- intercept:")
+                .containsOnlyOnce("- interceptFrom:").containsOnlyOnce("- interceptSendToEndpoint:");
+        assertThat(yaml.indexOf("- onException:")).isLessThan(yaml.indexOf("- route:"));
+        // the error handler is of the routes of this route builder: on the route, unless it has its own
+        assertThat(yaml).doesNotContain("\n- errorHandler:").doesNotStartWith("- errorHandler:");
+        String a = yaml.substring(yaml.indexOf("id: a"), yaml.indexOf("id: c"));
+        String c = yaml.substring(yaml.indexOf("id: c"));
+        assertThat(a).contains("deadLetterChannel:", "deadLetterUri: mock:dead", "maximumRedeliveries: 2");
+        assertThat(c).contains("noErrorHandler:").doesNotContain("deadLetterChannel");
+    }
+
+    @Test
+    void whatTheRouteBuilderDeclaresForAllItsRoutesIsKeptInXml() throws Exception {
+        String xml = transform("All.java", FOR_ALL_ROUTES, "xml");
+        String a = xml.substring(xml.indexOf("<route id=\"a\""), xml.indexOf("<route id=\"c\""));
+        assertThat(a).contains("<deadLetterChannel deadLetterUri=\"mock:dead\"", "maximumRedeliveries=\"2\"",
+                "<exception>java.lang.IllegalArgumentException</exception>", "<onCompletion onCompleteOnly=\"true\"",
+                "<intercept>", "<interceptFrom uri=\"direct:*\">", "<interceptSendToEndpoint uri=\"mock:c\">");
+    }
+
+    @Test
+    void eachFileKeepsItsOwnErrorHandling() throws Exception {
+        Path all = Files.writeString(dir.resolve("All.java"), FOR_ALL_ROUTES);
+        Path orders = Files.writeString(dir.resolve("Orders.java"), ORDERS);
+        Path out = dir.resolve("out");
+        assertThat(TransformJavaRoutes.transform(List.of(all.toString(), orders.toString()), "yaml", out.toString(), true)
+                .transformed()).isTrue();
+        assertThat(Files.readString(out.resolve("All.yaml"))).contains("- onException:");
+        assertThat(Files.readString(out.resolve("Orders.yaml"))).isEqualToIgnoringNewLines(YAML);
+    }
+
+    @Test
+    void eachRouteBuilderOfAFileKeepsItsOwnErrorHandling() throws Exception {
+        String java = """
+                import org.apache.camel.builder.LambdaRouteBuilder;
+
+                public class Routes {
+                    public LambdaRouteBuilder first() {
+                        return rb -> {
+                            rb.onException(IllegalStateException.class).handled(true).to("mock:failed");
+                            rb.from("direct:one").routeId("one").to("mock:1");
+                        };
+                    }
+
+                    public LambdaRouteBuilder second() {
+                        return rb -> rb.from("direct:two").routeId("two").to("mock:2");
+                    }
+                }
+                """;
+        String xml = transform("Routes.java", java, "xml");
+        assertThat(xml).containsOnlyOnce("<onException>");
+        assertThat(xml.indexOf("<onException>")).isBetween(xml.indexOf("id=\"one\""), xml.indexOf("id=\"two\""));
+
+        // in YAML it is for all the routes of the file: said
+        Path source = dir.resolve("Routes.java");
+        assertThat(TransformJavaRoutes.transform(List.of(source.toString()), "yaml", dir.resolve("r.yaml").toString(), true)
+                .notes()).singleElement().asString().contains("several route builders");
+        assertThat(TransformJavaRoutes.transform(List.of(source.toString()), "xml", dir.resolve("r.xml").toString(), true)
+                .notes()).isEmpty();
+    }
+
+    @Test
+    void aRouteConfigurationIsNotMergedIntoTheRoutes() throws Exception {
+        String xml = transform("Configured.java", """
+                public class Configured extends org.apache.camel.builder.RouteConfigurationBuilder {
+                    @Override
+                    public void configuration() {
+                        routeConfiguration("retry").onException(Exception.class).handled(true).to("mock:failed");
+                    }
+
+                    @Override
+                    public void configure() {
+                        from("direct:a").routeId("a").routeConfigurationId("retry").to("mock:b");
+                    }
+                }
+                """, "xml");
+        assertThat(xml).contains("<routeConfiguration id=\"retry\"").containsOnlyOnce("<onException>");
+        assertThat(xml.substring(xml.indexOf("<route id"))).startsWith("<route id=\"a\"").contains("mock:b");
+    }
+
+    @Test
+    void anInterceptFromThatNeedsThePropertiesIsCompiled() throws Exception {
+        String java = """
+                public class In extends org.apache.camel.builder.RouteBuilder {
+                    @Override
+                    public void configure() {
+                        interceptFrom("direct:*").log("in");
+                        from("{{in}}").to("mock:b");
+                    }
+                }
+                """;
+        Path source = Files.writeString(dir.resolve("In.java"), java);
+        Path out = dir.resolve("out.yaml");
+        TransformJavaRoutes.Result result
+                = TransformJavaRoutes.transform(List.of(source.toString()), "yaml", out.toString(), true);
+        assertThat(result.transformed()).isFalse();
+        assertThat(result.reason()).contains("In.java", "interceptFrom(\"direct:*\")", "{{in}}", "property placeholder");
+        assertThat(out).doesNotExist();
+    }
+
+    @Test
+    void placeholdersAreKept() throws Exception {
+        String yaml = transform("Placeholders.java", """
+                public class Placeholders extends org.apache.camel.builder.RouteBuilder {
+                    @Override
+                    public void configure() {
+                        onException(Exception.class).maximumRedeliveries("{{retries}}").to("{{failed}}");
+                        interceptSendToEndpoint("{{out}}").to("mock:instead");
+                        from("{{in}}").routeId("{{id}}").to("{{out}}");
+                    }
+                }
+                """, "yaml");
+        assertThat(yaml).contains("{{retries}}", "{{failed}}", "{{in}}", "{{id}}", "{{out}}");
+    }
+
+    @Test
+    void whatWasNotReadIsSaid() throws Exception {
+        Path source = Files.writeString(dir.resolve("Sub.java"), """
+                public class Sub extends BaseRoutes {
+                    @Override
+                    public void configure() throws Exception {
+                        super.configure();
+                        from("direct:a").to("mock:b");
+                    }
+                }
+                """);
+        TransformJavaRoutes.Result result
+                = TransformJavaRoutes.transform(List.of(source.toString()), "yaml", dir.resolve("out.yaml").toString(), true);
+        assertThat(result.transformed()).as(result.reason()).isTrue();
+        assertThat(result.notes()).anyMatch(n -> n.contains("Sub.java:4") && n.contains("super.configure()"));
+
+        source = Files.writeString(dir.resolve("Orders.java"), ORDERS);
+        result = TransformJavaRoutes.transform(List.of(source.toString()), "yaml", dir.resolve("o.yaml").toString(), true);
+        assertThat(result.notes()).isEmpty();
+    }
+
+    private String transform(String fileName, String java, String format) throws Exception {
+        Path source = Files.writeString(dir.resolve(fileName), java);
+        Path out = dir.resolve("out." + format);
+        TransformJavaRoutes.Result result
+                = TransformJavaRoutes.transform(List.of(source.toString()), format, out.toString(), true);
+        assertThat(result.transformed()).as(result.reason()).isTrue();
+        return Files.readString(out);
+    }
 }

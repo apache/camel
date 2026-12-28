@@ -235,7 +235,7 @@ public final class RouteDslConverter {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             // never started: adding the definitions only registers them
             String why = switch (from) {
-                case "java" -> loadJava(context, fileName, content, javaSources, resource, notes);
+                case "java" -> loadJava(context, fileName, content, format, javaSources, resource, notes);
                 case "xml" -> loadXml(context, content, resource);
                 default -> loadYaml(context, content, resource);
             };
@@ -256,6 +256,10 @@ public final class RouteDslConverter {
             if ("java".equals(format) && !model.getRouteConfigurationDefinitions().isEmpty()) {
                 return Result.refuse("route configurations are written in Java as a RouteConfigurationBuilder;"
                                      + " convert " + fileName + " without them");
+            }
+            if (!"yaml".equals(format) && context.getCamelContextExtension().getErrorHandlerFactory() != null) {
+                // the top-level error handler of a YAML file: Java and XML have it on the routes
+                RouteBuilderScope.errorHandlerOnEachRoute(model.getRouteDefinitions());
             }
             String output = dump(context, format);
             if (!"java".equals(format) && output.contains("expressionDefinition")) {
@@ -348,8 +352,8 @@ public final class RouteDslConverter {
     }
 
     private static String loadJava(
-            DefaultCamelContext context, String fileName, String content, Map<String, Supplier<String>> javaSources,
-            Resource resource, List<String> notes)
+            DefaultCamelContext context, String fileName, String content, String format,
+            Map<String, Supplier<String>> javaSources, Resource resource, List<String> notes)
             throws Exception {
         if (JAVA_SEMANTIC.matcher(content).find()) {
             return SEMANTIC_REFUSED;
@@ -365,7 +369,16 @@ public final class RouteDslConverter {
             notes.add("Not carried over, it configures the Camel context rather than the routes: " + u.text() + " ("
                       + fileName + ":" + u.line() + ")");
         }
-        r.routes().getRoutes().forEach(d -> d.setResource(resource));
+        String unknown = RouteBuilderScope.unknownInterceptFrom(r);
+        if (unknown != null) {
+            return fileName + " cannot be converted without running it: " + unknown;
+        }
+        notes.addAll(RouteBuilderScope.notes(r, fileName, format));
+        // the onException and the others of the route builder, merged into its routes as when they run: before any
+        // route configuration is added, as those are dumped on their own
+        RouteBuilderScope.prepare(context, r, resource);
+        RouteBuilderScope.errorHandlerOnEachRoute(r.routes().getRoutes());
+        RouteBuilderScope.errorHandlerOnEachTemplate(r.routeTemplates().getRouteTemplates());
         r.rests().getRests().forEach(d -> d.setResource(resource));
         r.routeTemplates().getRouteTemplates().forEach(d -> d.setResource(resource));
         r.routeConfigurations().getRouteConfigurations().forEach(d -> d.setResource(resource));

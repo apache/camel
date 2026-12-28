@@ -685,7 +685,7 @@ Transformed: orders.yaml -> xml/orders.xml (overwritten)
 
 Use `--output=clipboard` to copy the routes into the clipboard.
 
-[summary="Java routes to YAML or XML read by the Java DSL parser without compiling; falls back to compiling for lambdas, --resolve-placeholders, or --compile",summary-hash=ef49247e]
+[summary="Java routes to YAML or XML read by the Java DSL parser without compiling, with onException, errorHandler and intercepts; compiles for lambdas or --compile",summary-hash=608d2065]
 === Transforming Java routes
 
 Java DSL routes are transformed to YAML or XML the same way:
@@ -699,9 +699,14 @@ The Java sources are read without compiling or running them: the routes are read
 parser, with the constants of the other classes in the same folder, `String.format` and the Endpoint DSL resolved, and
 written as a running Camel would dump them. This takes a fraction of a second, and no code of the project runs.
 
-When a route cannot be read completely that way, for example a processor written as a lambda or a value only known
-at runtime, the routes are compiled and started to dump them, which takes a few seconds and may download dependencies.
-The same happens with `--resolve-placeholders`. Use `--compile` to always compile and start the routes.
+What the route builder declares for all its routes is kept: `onException`, `onCompletion` and the intercepts are
+written before the routes in YAML, and in each route in XML. The `errorHandler` is written in each route, as a top-level
+`errorHandler` of a YAML file is for all the routes of the Camel application, and not only for those of the file. A
+statement that is not read, such as `super.configure()`, is reported as a warning, as it may declare error handling too.
+
+When a route cannot be read completely that way, for example a processor written as a lambda, a value only known
+at runtime, or an `interceptFrom` for a route with a property placeholder in its URI, the routes are compiled and
+started to dump them, which takes a few seconds and may download dependencies. The same happens with `--resolve-placeholders`. Use `--compile` to always compile and start the routes.
 
 [summary="--format=java writes one route builder class per YAML or XML file, checked by reading it back; notes on comments and beans; refuses lossy files",summary-hash=305dfcef]
 === Transforming to Java

@@ -539,6 +539,12 @@ class LwJavaParserTest {
                 """);
         assertThat(result.routes().getRoutes()).extracting(RouteDefinition::getRouteId).containsExactly("first", "second");
         assertThat(result.routes().getOnExceptions()).hasSize(1);
+        // the onException is for the routes of its own route builder only
+        assertThat(result.routeBuilders()).hasSize(2);
+        assertThat(result.routeBuilders().get(0).getOnExceptions()).isEmpty();
+        assertThat(result.routeBuilders().get(0).getRoutes()).containsExactly(result.routes().getRoutes().get(0));
+        assertThat(result.routeBuilders().get(1).getOnExceptions()).hasSize(1);
+        assertThat(result.routeBuilders().get(1).getRoutes()).containsExactly(result.routes().getRoutes().get(1));
         // the processor lambda is not a builder: it is a step, reported as a lambda
         assertThat(result.unresolved()).singleElement().satisfies(u -> assertThat(u.reason()).contains("lambda"));
     }

@@ -41,10 +41,15 @@ import org.apache.camel.model.rest.RestsDefinition;
  *                            can be complete all the same; a caller that must know everything a route builder does must
  *                            not pass over them, as running them could change the routes (an error handler for all of
  *                            them).
+ * @param routeBuilders       the routes of each route builder of the source on its own, in source order: what a route
+ *                            builder declares for all its routes (onException, intercepts, onCompletion) is for its own
+ *                            routes only, where {@code routes} has those of all the route builders together. The routes
+ *                            are the same objects as in {@code routes}.
  */
 public record JavaParseResult(
         RoutesDefinition routes, RestsDefinition rests, RouteTemplatesDefinition routeTemplates,
-        RouteConfigurationsDefinition routeConfigurations, List<Unresolved> unresolved, List<Unresolved> ignored) {
+        RouteConfigurationsDefinition routeConfigurations, List<Unresolved> unresolved, List<Unresolved> ignored,
+        List<RoutesDefinition> routeBuilders) {
 
     /** Why a statement is {@link #ignored()}. */
     public static final String NOT_A_ROUTE = "a statement that is not a route, which the parser does not read";
@@ -56,6 +61,13 @@ public record JavaParseResult(
     public JavaParseResult(RoutesDefinition routes, RestsDefinition rests, RouteTemplatesDefinition routeTemplates,
                            RouteConfigurationsDefinition routeConfigurations, List<Unresolved> unresolved) {
         this(routes, rests, routeTemplates, routeConfigurations, unresolved, List.of());
+    }
+
+    /** A result of a source with one route builder. */
+    public JavaParseResult(RoutesDefinition routes, RestsDefinition rests, RouteTemplatesDefinition routeTemplates,
+                           RouteConfigurationsDefinition routeConfigurations, List<Unresolved> unresolved,
+                           List<Unresolved> ignored) {
+        this(routes, rests, routeTemplates, routeConfigurations, unresolved, ignored, List.of(routes));
     }
 
     /**
