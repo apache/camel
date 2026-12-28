@@ -26,6 +26,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import javax.net.ssl.SSLContext;
 
@@ -64,8 +65,9 @@ public class UndertowProducer extends DefaultAsyncProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(UndertowProducer.class);
 
-    // the QUERY method of RFC 10008, for which Undertow has no constant
-    private static final HttpString QUERY = new HttpString("QUERY");
+    // a body that cannot be converted is left out for these methods, and fails the exchange for all the others
+    private static final Set<HttpString> METHODS_WITHOUT_BODY
+            = Set.of(Methods.GET, Methods.HEAD, Methods.DELETE, Methods.OPTIONS, Methods.TRACE);
 
     private UndertowClient client;
     private final UndertowEndpoint endpoint;
@@ -181,10 +183,8 @@ public class UndertowProducer extends DefaultAsyncProducer {
                 bodyAsByte = UndertowHelper.toByteBuffer(tc, body, contentType);
                 if (bodyAsByte != null) {
                     requestHeaders.put(Headers.CONTENT_LENGTH, bodyAsByte.remaining());
-                } else if (Methods.POST.equals(method) || Methods.PUT.equals(method) || Methods.PATCH.equals(method)
-                        || QUERY.equals(method)) {
+                } else if (!METHODS_WITHOUT_BODY.contains(method)) {
                     // a Map, a List or an object must be marshalled first, rather than be sent as an empty request
-                    // (a GET or a DELETE sends no body it cannot convert, as before)
                     final Message in = camelExchange.getIn();
                     camelExchange.setException(new InvalidPayloadException(
                             camelExchange, ByteBuffer.class, in,

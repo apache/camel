@@ -28,6 +28,8 @@ import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -125,19 +127,32 @@ public class UndertowBodyConversionTest extends BaseUndertowTest {
         assertEquals("42", out.getMessage().getBody(String.class));
     }
 
-    @Test
-    public void testProducerQueryFailsOnMap() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = { "PUT", "PATCH", "QUERY", "PROPFIND", "SEARCH" })
+    public void testProducerMethodFailsOnMap(String method) throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:received");
         mock.expectedMessageCount(0);
 
         Exchange out = template.send("undertow:http://localhost:{{port}}/received", exchange -> {
             exchange.getIn().setBody(Map.of("id", 1));
-            exchange.getIn().setHeader(Exchange.HTTP_METHOD, "QUERY");
+            exchange.getIn().setHeader(Exchange.HTTP_METHOD, method);
         });
 
         InvalidPayloadException cause = assertInstanceOf(InvalidPayloadException.class, out.getException());
         assertTrue(cause.getMessage().contains("which is not an HTTP request body: marshal it first"), cause.getMessage());
         MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "HEAD", "DELETE", "OPTIONS" })
+    public void testProducerMethodIgnoresMap(String method) {
+        Exchange out = template.send("undertow:http://localhost:{{port}}/number", exchange -> {
+            exchange.getIn().setBody(Map.of("id", 1));
+            exchange.getIn().setHeader(Exchange.HTTP_METHOD, method);
+        });
+
+        assertNull(out.getException());
+        assertEquals(200, out.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE));
     }
 
     @Test
