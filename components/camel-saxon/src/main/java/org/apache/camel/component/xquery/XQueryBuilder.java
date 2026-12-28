@@ -26,20 +26,12 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.net.URI;
 import java.net.URL;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.OffsetDateTime;
-import java.time.OffsetTime;
-import java.time.Period;
-import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -47,6 +39,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import javax.xml.namespace.QName;
+import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
 import javax.xml.transform.dom.DOMResult;
@@ -56,44 +49,41 @@ import javax.xml.transform.stax.StAXSource;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
 
+import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
 import net.sf.saxon.Configuration;
+import net.sf.saxon.dom.DocumentWrapper;
 import net.sf.saxon.lib.ModuleURIResolver;
 import net.sf.saxon.lib.ParseOptions;
 import net.sf.saxon.om.AllElementsSpaceStrippingRule;
-import net.sf.saxon.om.EmptySequence;
 import net.sf.saxon.om.GroundedValue;
 import net.sf.saxon.om.IgnorableSpaceStrippingRule;
 import net.sf.saxon.om.Item;
 import net.sf.saxon.om.NamespaceUri;
 import net.sf.saxon.om.NodeInfo;
-import net.sf.saxon.om.SequenceExtent;
 import net.sf.saxon.om.SequenceIterator;
 import net.sf.saxon.om.StructuredQName;
 import net.sf.saxon.om.TreeInfo;
 import net.sf.saxon.query.DynamicQueryContext;
 import net.sf.saxon.query.StaticQueryContext;
 import net.sf.saxon.query.XQueryExpression;
-import net.sf.saxon.s9api.SaxonApiException;
 import net.sf.saxon.s9api.XdmValue;
 import net.sf.saxon.trans.XPathException;
 import net.sf.saxon.value.AnyURIValue;
 import net.sf.saxon.value.Base64BinaryValue;
+import net.sf.saxon.value.BigDecimalValue;
 import net.sf.saxon.value.BooleanValue;
 import net.sf.saxon.value.DateTimeValue;
-import net.sf.saxon.value.DateValue;
-import net.sf.saxon.value.DayTimeDurationValue;
-import net.sf.saxon.value.DecimalValue;
 import net.sf.saxon.value.DoubleValue;
+import net.sf.saxon.value.EmptySequence;
 import net.sf.saxon.value.FloatValue;
 import net.sf.saxon.value.Int64Value;
 import net.sf.saxon.value.IntegerValue;
 import net.sf.saxon.value.ObjectValue;
 import net.sf.saxon.value.QNameValue;
+import net.sf.saxon.value.SequenceExtent;
 import net.sf.saxon.value.StringValue;
-import net.sf.saxon.value.TimeValue;
-import net.sf.saxon.value.YearMonthDurationValue;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
@@ -187,7 +177,7 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
         } else if (staticQueryContext.getConfiguration() != getConfiguration()) {
             throw new IllegalArgumentException(
                     "The supplied staticQueryContext is bound to a different Saxon Configuration than the"
-                            + " configured configuration");
+                                               + " configured configuration");
         } else {
             // work on a copy so declaring namespaces and setting a module resolver below
             // does not mutate the caller's context
@@ -229,7 +219,7 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
             if (resultType != null) {
                 if (resultType.equals(String.class)) {
                     return evaluateAsString(exchange);
-                } else if (Collection.class.isAssignableFrom(resultType)) {
+                } else if (Object.class.equals(resultType) || Collection.class.isAssignableFrom(resultType)) {
                     return evaluateAsList(exchange);
                 } else if (DOMSource.class.isAssignableFrom(resultType)) {
                     return evaluateAsDOMSource(exchange);
@@ -285,7 +275,8 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
     public Node evaluateAsDOM(Exchange exchange) throws Exception {
         LOG.debug("evaluateAsDOM: {} for exchange: {}", expression, exchange);
 
-        DOMResult result = new DOMResult();
+        Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+        DOMResult result = new DOMResult(document);
         DynamicQueryContext context = createDynamicContext(exchange);
         XQueryExpression expression = getExpression();
         expression.run(context, result, properties);
@@ -620,7 +611,7 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
         Item item = exchange.getContext().getTypeConverter().tryConvertTo(Item.class, exchange, payload);
         if (item != null) {
             dynamicQueryContext.setContextItem(item);
-        } else {
+        } else if (payload != null) {
             // the underlying input stream, which we need to close to avoid locking files or other resources
             InputStream is = null;
             try {
@@ -716,38 +707,57 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
      * Configures the dynamic context with exchange specific parameters
      */
     protected void configureQuery(DynamicQueryContext dynamicQueryContext, Exchange exchange) {
-        addParameters(dynamicQueryContext, exchange.getAllProperties());
-        addParameters(dynamicQueryContext, exchange.getIn().getHeaders(), "in.headers.");
-        dynamicQueryContext.setParameter(
-                StructuredQName.fromClarkName("in.body"),
-                getAsParameter(exchange.getIn().getBody()));
-
-        addParameters(dynamicQueryContext, getParameters());
-
-        dynamicQueryContext.setParameter(
-                StructuredQName.fromClarkName("exchange"),
-                getAsParameter(exchange));
+        Set<String> externalVariables = new HashSet<>();
+        for (StructuredQName name : expression.getExecutable().getGlobalParameters().keySet()) {
+            externalVariables.add(name.getLocalPart());
+        }
+        addParameters(dynamicQueryContext, exchange.getAllProperties(), "", externalVariables);
+        addParameters(dynamicQueryContext, exchange.getIn().getHeaders(), "in.headers.", externalVariables);
+        if (externalVariables.contains("in.body") || !isConsumable(exchange.getIn().getBody())
+                || (source == null && (exchange.getIn().getBody() instanceof Source
+                        || exchange.getIn().getBody() instanceof Node))) {
+            Object body = exchange.getIn().getBody();
+            // Reuse the context item for a Source or DOM body, so that it is not read a second time.
+            GroundedValue value = source == null && (body instanceof Source || body instanceof Node)
+                    ? dynamicQueryContext.getContextItem()
+                    : getAsParameter(body);
+            dynamicQueryContext.setParameter(StructuredQName.fromClarkName("in.body"), value);
+        }
+        addParameters(dynamicQueryContext, getParameters(), "", externalVariables);
+        dynamicQueryContext.setParameter(StructuredQName.fromClarkName("exchange"), getAsParameter(exchange));
         if (exchange.hasOut() && exchange.getPattern().isOutCapable()) {
-            dynamicQueryContext.setParameter(
-                    StructuredQName.fromClarkName("out.body"),
-                    getAsParameter(exchange.getOut().getBody()));
-
-            addParameters(dynamicQueryContext, exchange.getOut().getHeaders(), "out.headers.");
+            if (externalVariables.contains("out.body") || !isConsumable(exchange.getOut().getBody())) {
+                dynamicQueryContext.setParameter(StructuredQName.fromClarkName("out.body"),
+                        getAsParameter(exchange.getOut().getBody()));
+            }
+            addParameters(dynamicQueryContext, exchange.getOut().getHeaders(), "out.headers.", externalVariables);
         }
     }
 
     protected void addParameters(DynamicQueryContext dynamicQueryContext, Map<String, Object> map) {
-        addParameters(dynamicQueryContext, map, "");
+        addParameters(dynamicQueryContext, map, "", null);
     }
 
-    protected void addParameters(DynamicQueryContext dynamicQueryContext, Map<String, Object> map, String parameterPrefix) {
-        Set<Map.Entry<String, Object>> propertyEntries = map.entrySet();
-        for (Map.Entry<String, Object> entry : propertyEntries) {
-            // skip headers with null values
-            if (entry.getValue() != null) {
-                dynamicQueryContext.setParameter(
-                        StructuredQName.fromClarkName(parameterPrefix + entry.getKey()),
-                        getAsParameter(entry.getValue()));
+    protected void addParameters(DynamicQueryContext dynamicQueryContext, Map<String, Object> map, String prefix) {
+        addParameters(dynamicQueryContext, map, prefix, null);
+    }
+
+    // Saxon does not report external variables that declare a default value, so only
+    // values that are expensive or consumable to convert are filtered by name.
+    private static boolean isConsumable(Object value) {
+        return value instanceof Source || value instanceof Node || value instanceof InputStream
+                || value instanceof Reader;
+    }
+
+    private void addParameters(
+            DynamicQueryContext dynamicQueryContext, Map<String, Object> map, String prefix,
+            Set<String> externalVariables) {
+        if (map != null) {
+            for (Map.Entry<String, Object> entry : map.entrySet()) {
+                String name = prefix + entry.getKey();
+                if (externalVariables == null || externalVariables.contains(name) || !isConsumable(entry.getValue())) {
+                    dynamicQueryContext.setParameter(StructuredQName.fromClarkName(name), getAsParameter(entry.getValue()));
+                }
             }
         }
     }
@@ -772,33 +782,19 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
         } else if (value instanceof BigInteger bigInteger) {
             return IntegerValue.makeIntegerValue(bigInteger);
         } else if (value instanceof BigDecimal bigDecimal) {
-            return new DecimalValue(bigDecimal);
+            return new BigDecimalValue(bigDecimal);
         } else if (value instanceof Double doubleValue) {
             return DoubleValue.makeDoubleValue(doubleValue);
         } else if (value instanceof Float floatValue) {
             return FloatValue.makeFloatValue(floatValue);
         } else if (value instanceof Number number) {
-            return new DecimalValue(new BigDecimal(number.toString()));
+            try {
+                return new BigDecimalValue(new BigDecimal(number.toString()));
+            } catch (NumberFormatException e) {
+                return new ObjectValue<>(value);
+            }
         } else if (value instanceof byte[] bytes) {
             return new Base64BinaryValue(bytes);
-        } else if (value instanceof Instant instant) {
-            return DateTimeValue.fromJavaInstant(instant);
-        } else if (value instanceof OffsetDateTime offsetDateTime) {
-            return DateTimeValue.fromOffsetDateTime(offsetDateTime);
-        } else if (value instanceof ZonedDateTime zonedDateTime) {
-            return DateTimeValue.fromZonedDateTime(zonedDateTime);
-        } else if (value instanceof LocalDateTime localDateTime) {
-            return DateTimeValue.fromLocalDateTime(localDateTime);
-        } else if (value instanceof LocalDate localDate) {
-            return new DateValue(localDate);
-        } else if (value instanceof OffsetTime offsetTime) {
-            return TimeValue.fromOffsetTime(offsetTime);
-        } else if (value instanceof LocalTime localTime) {
-            return TimeValue.fromLocalTime(localTime);
-        } else if (value instanceof Duration duration) {
-            return DayTimeDurationValue.fromJavaDuration(duration);
-        } else if (value instanceof Period period) {
-            return YearMonthDurationValue.fromJavaPeriod(period);
         } else if (value instanceof Date date) {
             return DateTimeValue.fromJavaInstant(date.toInstant());
         } else if (value instanceof URI uri) {
@@ -837,20 +833,16 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
     private GroundedValue asSequence(Iterable<?> values) {
         List<Item> items = new ArrayList<>();
         for (Object element : values) {
-            for (Item item : getAsParameter(element)) {
+            for (Item item : getAsParameter(element).asIterable()) {
                 items.add(item);
             }
         }
-        return items.isEmpty() ? EmptySequence.getInstance() : new SequenceExtent(items);
+        return items.isEmpty() ? EmptySequence.getInstance() : SequenceExtent.makeSequenceExtent(items);
     }
 
     private NodeInfo wrapNode(Node node) {
-        try {
-            return new net.sf.saxon.s9api.Processor(getConfiguration()).newDocumentBuilder().wrap(node)
-                    .getUnderlyingNode();
-        } catch (SaxonApiException e) {
-            throw new RuntimeCamelException("Failed to wrap the DOM node as an XQuery parameter", e);
-        }
+        Node root = node.getNodeType() == Node.DOCUMENT_NODE ? node : node.getOwnerDocument();
+        return new DocumentWrapper(root, null, getConfiguration()).wrap(node);
     }
 
     protected boolean matches(List<?> results) {

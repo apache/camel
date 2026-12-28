@@ -126,9 +126,9 @@ public interface XQueryEndpointBuilderFactory {
          * the string values of the result items concatenated, which is the text
          * without the XML markup; StringSource: the same as a StringSource.
          * List: a java.util.List of the result items, with a Saxon NodeInfo for
-         * each node and a Java object for each atomic value. DOMSource gives
-         * the same as String. The resultType option takes precedence over this
-         * option.
+         * each node and a Java object for each atomic value. DOMSource: a
+         * javax.xml.transform.dom.DOMSource wrapping the DOM Document. The
+         * resultType option takes precedence over this option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.xquery.ResultFormat</code> type.
@@ -152,9 +152,9 @@ public interface XQueryEndpointBuilderFactory {
          * the string values of the result items concatenated, which is the text
          * without the XML markup; StringSource: the same as a StringSource.
          * List: a java.util.List of the result items, with a Saxon NodeInfo for
-         * each node and a Java object for each atomic value. DOMSource gives
-         * the same as String. The resultType option takes precedence over this
-         * option.
+         * each node and a Java object for each atomic value. DOMSource: a
+         * javax.xml.transform.dom.DOMSource wrapping the DOM Document. The
+         * resultType option takes precedence over this option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.xquery.ResultFormat</code> type.
@@ -172,10 +172,10 @@ public interface XQueryEndpointBuilderFactory {
         /**
          * The Java type of the result, which takes precedence over the
          * resultsFormat option: java.lang.String gives the String format,
-         * java.util.Collection (or java.lang.Object) the List format and
-         * org.w3c.dom.Node the DOM format. Any other type, such as
-         * java.util.List or org.w3c.dom.Document, fails with an
-         * IllegalArgumentException.
+         * java.util.Collection or a subtype such as java.util.List the List
+         * format, javax.xml.transform.dom.DOMSource the DOMSource format and
+         * org.w3c.dom.Node or org.w3c.dom.Document the DOM format. Any other
+         * type fails with an IllegalArgumentException.
          * 
          * The option is a: <code>java.lang.Class&lt;java.lang.Object&gt;</code>
          * type.
@@ -192,10 +192,10 @@ public interface XQueryEndpointBuilderFactory {
         /**
          * The Java type of the result, which takes precedence over the
          * resultsFormat option: java.lang.String gives the String format,
-         * java.util.Collection (or java.lang.Object) the List format and
-         * org.w3c.dom.Node the DOM format. Any other type, such as
-         * java.util.List or org.w3c.dom.Document, fails with an
-         * IllegalArgumentException.
+         * java.util.Collection or a subtype such as java.util.List the List
+         * format, javax.xml.transform.dom.DOMSource the DOMSource format and
+         * org.w3c.dom.Node or org.w3c.dom.Document the DOM format. Any other
+         * type fails with an IllegalArgumentException.
          * 
          * The option will be converted to a
          * <code>java.lang.Class&lt;java.lang.Object&gt;</code> type.
@@ -232,7 +232,7 @@ public interface XQueryEndpointBuilderFactory {
          * the ignorable whitespace, which is the whitespace in element-only
          * content that a DTD or schema declares (IgnorableSpaceStrippingRule).
          * It applies when the producer builds the Saxon tree of the input, and
-         * not when the configuration option is set.
+         * not when the configuration or staticQueryContext option is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -252,7 +252,7 @@ public interface XQueryEndpointBuilderFactory {
          * the ignorable whitespace, which is the whitespace in element-only
          * content that a DTD or schema declares (IgnorableSpaceStrippingRule).
          * It applies when the producer builds the Saxon tree of the input, and
-         * not when the configuration option is set.
+         * not when the configuration or staticQueryContext option is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -329,7 +329,8 @@ public interface XQueryEndpointBuilderFactory {
          * Without it, the producer creates a Configuration whose ParseOptions
          * apply the stripsAllWhiteSpace option, disallow DOCTYPE declarations
          * and do not load external entities or DTDs. A Configuration set here
-         * is used as it is, without these ParseOptions.
+         * is used as it is, without these ParseOptions. It must be the
+         * Configuration of a custom staticQueryContext, when both are set.
          * 
          * The option is a: <code>net.sf.saxon.Configuration</code> type.
          * 
@@ -347,7 +348,8 @@ public interface XQueryEndpointBuilderFactory {
          * Without it, the producer creates a Configuration whose ParseOptions
          * apply the stripsAllWhiteSpace option, disallow DOCTYPE declarations
          * and do not load external entities or DTDs. A Configuration set here
-         * is used as it is, without these ParseOptions.
+         * is used as it is, without these ParseOptions. It must be the
+         * Configuration of a custom staticQueryContext, when both are set.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.Configuration</code> type.
@@ -403,10 +405,10 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the endpoint always uses the moduleURIResolver of the
-         * component, which replaces a resolver set on the endpoint. The Saxon
-         * ModuleURIResolver loads the library modules of the import module
-         * declarations of the query.
+         * A custom Saxon ModuleURIResolver that loads the library modules of
+         * the import module declarations of the query. A resolver set on the
+         * endpoint takes precedence over the moduleURIResolver of the
+         * component.
          * 
          * The option is a: <code>net.sf.saxon.lib.ModuleURIResolver</code>
          * type.
@@ -421,10 +423,10 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the endpoint always uses the moduleURIResolver of the
-         * component, which replaces a resolver set on the endpoint. The Saxon
-         * ModuleURIResolver loads the library modules of the import module
-         * declarations of the query.
+         * A custom Saxon ModuleURIResolver that loads the library modules of
+         * the import module declarations of the query. A resolver set on the
+         * endpoint takes precedence over the moduleURIResolver of the
+         * component.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.lib.ModuleURIResolver</code> type.
@@ -445,10 +447,16 @@ public interface XQueryEndpointBuilderFactory {
          * property by its name, each header as in.headers.name, the body as
          * in.body and the Exchange as exchange. The producer sets these
          * parameters on the DynamicQueryContext after the exchange properties,
-         * so they replace an exchange property of the same name. A String,
-         * Boolean, Long, BigInteger, Double or Float value becomes the matching
-         * XML Schema atomic value; any other value, such as an Integer, is
-         * passed as an external Java object (ObjectValue).
+         * so they replace an exchange property of the same name. Values become
+         * typed XML Schema atomic values where possible: String and Character
+         * as xs:string, Boolean as xs:boolean, Byte, Short, Integer and Long as
+         * xs:integer, BigInteger as xs:integer, BigDecimal as xs:decimal,
+         * Double as xs:double and Float as xs:float, with java.util.Date values
+         * as xs:dateTime, byte[] as xs:base64Binary, URI and URL as xs:anyURI,
+         * QName as xs:QName, a DOM Node or Source as a node, a Saxon Item,
+         * NodeInfo or XdmValue as itself, and a Collection or array as a
+         * sequence of its converted elements. Any other value is passed as an
+         * external Java object (ObjectValue).
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -469,10 +477,16 @@ public interface XQueryEndpointBuilderFactory {
          * property by its name, each header as in.headers.name, the body as
          * in.body and the Exchange as exchange. The producer sets these
          * parameters on the DynamicQueryContext after the exchange properties,
-         * so they replace an exchange property of the same name. A String,
-         * Boolean, Long, BigInteger, Double or Float value becomes the matching
-         * XML Schema atomic value; any other value, such as an Integer, is
-         * passed as an external Java object (ObjectValue).
+         * so they replace an exchange property of the same name. Values become
+         * typed XML Schema atomic values where possible: String and Character
+         * as xs:string, Boolean as xs:boolean, Byte, Short, Integer and Long as
+         * xs:integer, BigInteger as xs:integer, BigDecimal as xs:decimal,
+         * Double as xs:double and Float as xs:float, with java.util.Date values
+         * as xs:dateTime, byte[] as xs:base64Binary, URI and URL as xs:anyURI,
+         * QName as xs:QName, a DOM Node or Source as a node, a Saxon Item,
+         * NodeInfo or XdmValue as itself, and a Collection or array as a
+         * sequence of its converted elements. Any other value is passed as an
+         * external Java object (ObjectValue).
          * 
          * The option will be converted to a
          * <code>java.util.Map&lt;java.lang.String, java.lang.Object&gt;</code>
@@ -493,7 +507,8 @@ public interface XQueryEndpointBuilderFactory {
          * javax.xml.transform.OutputKeys). They replace the output declarations
          * of the query, and Saxon drops an invalid one with a warning. Saxon
          * uses them when it writes the result, with the resultsFormat Bytes,
-         * BytesSource and DOM, and not with String, StringSource and List.
+         * BytesSource, DOM and DOMSource, and not with String, StringSource and
+         * List.
          * 
          * The option is a: <code>java.util.Properties</code> type.
          * 
@@ -512,7 +527,8 @@ public interface XQueryEndpointBuilderFactory {
          * javax.xml.transform.OutputKeys). They replace the output declarations
          * of the query, and Saxon drops an invalid one with a warning. Saxon
          * uses them when it writes the result, with the resultsFormat Bytes,
-         * BytesSource and DOM, and not with String, StringSource and List.
+         * BytesSource, DOM and DOMSource, and not with String, StringSource and
+         * List.
          * 
          * The option will be converted to a <code>java.util.Properties</code>
          * type.
@@ -527,10 +543,13 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the producer always creates the Saxon StaticQueryContext
-         * from the Configuration (Configuration.newStaticQueryContext), so a
-         * StaticQueryContext set here is ignored. Use the namespacePrefixes and
-         * moduleURIResolver options instead.
+         * A custom Saxon StaticQueryContext to compile the query with, for
+         * example with a base URI, declared namespaces or a module URI
+         * resolver. The producer works on a copy of it, so it is not mutated;
+         * namespacePrefixes adds to its namespaces and an endpoint
+         * moduleURIResolver replaces it. The Configuration of the supplied
+         * context decides the XML parser settings, so the hardened ParseOptions
+         * are not applied to it.
          * 
          * The option is a: <code>net.sf.saxon.query.StaticQueryContext</code>
          * type.
@@ -545,10 +564,13 @@ public interface XQueryEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: the producer always creates the Saxon StaticQueryContext
-         * from the Configuration (Configuration.newStaticQueryContext), so a
-         * StaticQueryContext set here is ignored. Use the namespacePrefixes and
-         * moduleURIResolver options instead.
+         * A custom Saxon StaticQueryContext to compile the query with, for
+         * example with a base URI, declared namespaces or a module URI
+         * resolver. The producer works on a copy of it, so it is not mutated;
+         * namespacePrefixes adds to its namespaces and an endpoint
+         * moduleURIResolver replaces it. The Configuration of the supplied
+         * context decides the XML parser settings, so the hardened ParseOptions
+         * are not applied to it.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.query.StaticQueryContext</code> type.

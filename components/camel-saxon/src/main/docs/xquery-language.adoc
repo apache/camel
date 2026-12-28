@@ -58,11 +58,7 @@ The Java type of a variable value determines the XQuery type it is passed as:
 |`java.lang.Double` |`xs:double`
 |`java.lang.Float` |`xs:float`
 |`byte[]` |`xs:base64Binary`
-|`java.time.Instant`, `java.time.OffsetDateTime`, `java.time.ZonedDateTime`, `java.time.LocalDateTime`, `java.util.Date` |`xs:dateTime`
-|`java.time.LocalDate` |`xs:date`
-|`java.time.OffsetTime`, `java.time.LocalTime` |`xs:time`
-|`java.time.Duration` |`xs:dayTimeDuration`
-|`java.time.Period` |`xs:yearMonthDuration`
+|`java.util.Date` |`xs:dateTime`
 |`java.net.URI`, `java.net.URL` |`xs:anyURI`
 |`javax.xml.namespace.QName` |`xs:QName`
 |`org.w3c.dom.Node`, `javax.xml.transform.Source` |node

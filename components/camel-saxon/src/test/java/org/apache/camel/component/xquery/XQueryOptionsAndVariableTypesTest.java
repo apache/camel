@@ -20,10 +20,6 @@ import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.Period;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -31,6 +27,10 @@ import java.util.function.Consumer;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamSource;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
 
 import net.sf.saxon.Configuration;
 import net.sf.saxon.lib.ModuleURIResolver;
@@ -42,8 +42,6 @@ import org.apache.camel.Exchange;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
-import org.w3c.dom.Document;
-import org.w3c.dom.Node;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -61,9 +59,9 @@ public class XQueryOptionsAndVariableTypesTest extends CamelTestSupport {
         supplied.declareNamespace("ex", NamespaceUri.of("http://example.com"));
         supplied.setBaseURI("http://example.com/");
 
-        XQueryBuilder builder = new XQueryBuilder("<out><ex:foo>bar</ex:foo></out>");
+        XQueryBuilder builder = XQueryBuilder.xquery("<out><ex:foo>bar</ex:foo></out>");
         builder.setStaticQueryContext(supplied);
-        builder.setNamespacePrefixes(Map.of("other", "http://other.example.com"));
+        builder.setNamespaces(Map.of("other", "http://other.example.com"));
         builder.init(context);
 
         Exchange exchange = new DefaultExchange(context);
@@ -73,7 +71,7 @@ public class XQueryOptionsAndVariableTypesTest extends CamelTestSupport {
         assertTrue(exchange.getMessage().getBody(String.class).contains("bar"));
         assertNotSame(supplied, builder.getStaticQueryContext());
         assertEquals("http://example.com/", builder.getStaticQueryContext().getBaseURI());
-        assertEquals(NamespaceUri.NULL, supplied.getNamespaceResolver().getURIForPrefix("other", true));
+        assertNull(supplied.getNamespaceForPrefix("other"));
     }
 
     @Test
@@ -85,11 +83,13 @@ public class XQueryOptionsAndVariableTypesTest extends CamelTestSupport {
         XQueryComponent component = context.getComponent("xquery", XQueryComponent.class);
         component.setModuleURIResolver(componentResolver);
 
-        XQueryEndpoint endpoint = context.getEndpoint("xquery:simple1.xq?moduleURIResolver=#endpointResolver",
+        XQueryEndpoint endpoint = context.getEndpoint(
+                "xquery:org/apache/camel/component/xquery/transform.xquery?moduleURIResolver=#endpointResolver",
                 XQueryEndpoint.class);
         assertSame(endpointResolver, endpoint.getModuleURIResolver());
 
-        XQueryEndpoint defaultEndpoint = context.getEndpoint("xquery:simple2.xq", XQueryEndpoint.class);
+        XQueryEndpoint defaultEndpoint
+                = context.getEndpoint("xquery:org/apache/camel/component/xquery/transform.xquery", XQueryEndpoint.class);
         assertSame(componentResolver, defaultEndpoint.getModuleURIResolver());
     }
 
@@ -101,11 +101,11 @@ public class XQueryOptionsAndVariableTypesTest extends CamelTestSupport {
     }
 
     @Test
-    public void testResultsFormatDOMSource() throws Exception {
+    public void testResultFormatDOMSource() throws Exception {
         Object result = evaluate("<out>hi</out>", "<in/>", Map.of(),
-                builder -> builder.setResultsFormat(ResultsFormat.DOMSource));
+                builder -> builder.setResultsFormat(ResultFormat.DOMSource));
         DOMSource source = assertInstanceOf(DOMSource.class, result);
-        assertEquals("hi", source.getNode().getTextContent());
+        assertEquals("hi", source.getNode().getFirstChild().getTextContent());
     }
 
     @Test
@@ -119,33 +119,40 @@ public class XQueryOptionsAndVariableTypesTest extends CamelTestSupport {
 
         Object domSource = evaluate("<out>hi</out>", "<in/>", Map.of(),
                 builder -> builder.setResultType(DOMSource.class));
-        assertEquals("hi", assertInstanceOf(DOMSource.class, domSource).getNode().getTextContent());
+        assertEquals("hi", assertInstanceOf(DOMSource.class, domSource).getNode().getFirstChild().getTextContent());
     }
 
     @Test
     public void testNumericParametersAreTyped() throws Exception {
-        assertEquals("42", evaluate("declare variable $in.header.count external; $in.header.count + 1", "<in/>",
+        assertEquals("42", evaluate("declare variable $in.headers.count external; $in.headers.count + 1", "<in/>",
                 Map.of("count", 41)));
-        assertEquals("42", evaluate("declare variable $in.header.count external; $in.header.count + 1", "<in/>",
+        assertEquals("42", evaluate("declare variable $in.headers.count external; $in.headers.count + 1", "<in/>",
                 Map.of("count", (short) 41)));
-        assertEquals("42", evaluate("declare variable $in.header.count external; $in.header.count + 1", "<in/>",
+        assertEquals("42", evaluate("declare variable $in.headers.count external; $in.headers.count + 1", "<in/>",
                 Map.of("count", (byte) 41)));
-        assertEquals("2.5", evaluate("declare variable $in.header.price external; $in.header.price + 1", "<in/>",
+        assertEquals("2.5", evaluate("declare variable $in.headers.price external; $in.headers.price + 1", "<in/>",
                 Map.of("price", new BigDecimal("1.5"))));
     }
 
     @Test
-    public void testJavaTimeParametersAreTyped() throws Exception {
-        assertEquals("2026", evaluate("declare variable $in.header.date external; year-from-date($in.header.date)",
-                "<in/>", Map.of("date", LocalDate.of(2026, 12, 28))));
-        assertEquals("2026",
-                evaluate("declare variable $in.header.instant external; year-from-dateTime($in.header.instant)",
-                        "<in/>", Map.of("instant", Instant.parse("2026-12-28T09:00:00Z"))));
-        assertEquals("3",
-                evaluate("declare variable $in.header.duration external; days-from-duration($in.header.duration)",
-                        "<in/>", Map.of("duration", Duration.ofDays(3))));
-        assertEquals("2", evaluate("declare variable $in.header.period external; years-from-duration($in.header.period)",
-                "<in/>", Map.of("period", Period.ofYears(2))));
+    public void testResultTypeObjectReturnsList() throws Exception {
+        Object result = evaluate("string(<out>hi</out>)", "<in/>", Map.of(), builder -> builder.setResultType(Object.class));
+        assertEquals(List.of("hi"), result);
+    }
+
+    @Test
+    public void testSourceBodyIsReadOnce() throws Exception {
+        StreamSource body = new StreamSource(
+                new ByteArrayInputStream("<in><v>42</v></in>".getBytes(StandardCharsets.UTF_8)));
+        assertEquals("4242", evaluate(
+                "declare variable $in.body external; concat(string($in.body/in/v), string(/in/v))", body, Map.of(),
+                builder -> builder.setResultType(String.class)));
+    }
+
+    @Test
+    public void testUndeclaredSourceHeaderIsNotConverted() throws Exception {
+        StreamSource header = new StreamSource(new ByteArrayInputStream("<x>".getBytes(StandardCharsets.UTF_8)));
+        assertEquals("2", evaluate("1 + 1", "<in/>", Map.of("bad", header), builder -> builder.setResultType(String.class)));
     }
 
     @Test
@@ -153,37 +160,36 @@ public class XQueryOptionsAndVariableTypesTest extends CamelTestSupport {
         Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder()
                 .parse(new ByteArrayInputStream("<item>hello</item>".getBytes(StandardCharsets.UTF_8)));
         Node node = document.getDocumentElement();
-        assertEquals("hello", evaluate("declare variable $in.header.node external; string($in.header.node)", "<in/>",
+        assertEquals("hello", evaluate("declare variable $in.headers.node external; string($in.headers.node)", "<in/>",
                 Map.of("node", node)));
-        assertEquals("6", evaluate("declare variable $in.header.numbers external; sum($in.header.numbers)", "<in/>",
+        assertEquals("6", evaluate("declare variable $in.headers.numbers external; sum($in.headers.numbers)", "<in/>",
                 Map.of("numbers", List.of(1, 2, 3))));
-        assertEquals("2", evaluate("declare variable $in.header.names external; count($in.header.names)", "<in/>",
+        assertEquals("2", evaluate("declare variable $in.headers.names external; count($in.headers.names)", "<in/>",
                 Map.of("names", new String[] { "a", "b" })));
-        assertEquals("HI", evaluate("declare variable $in.header.item external; upper-case($in.header.item)", "<in/>",
+        assertEquals("HI", evaluate("declare variable $in.headers.item external; upper-case($in.headers.item)", "<in/>",
                 Map.of("item", new StringValue("hi"))));
-        assertEquals("43", evaluate("declare variable $in.header.xdm external; $in.header.xdm + 1", "<in/>",
+        assertEquals("43", evaluate("declare variable $in.headers.xdm external; $in.headers.xdm + 1", "<in/>",
                 Map.of("xdm", new XdmAtomicValue(42L))));
     }
 
     @Test
     public void testOtherTypedParameters() throws Exception {
-        assertEquals("foo", evaluate("declare variable $in.header.qname external; local-name-from-QName($in.header.qname)",
+        assertEquals("foo", evaluate("declare variable $in.headers.qname external; local-name-from-QName($in.headers.qname)",
                 "<in/>", Map.of("qname", new QName("http://example.com", "foo", "ex"))));
-        assertEquals("http://example.com/", evaluate("declare variable $in.header.uri external; string($in.header.uri)",
+        assertEquals("http://example.com/", evaluate("declare variable $in.headers.uri external; string($in.headers.uri)",
                 "<in/>", Map.of("uri", URI.create("http://example.com/"))));
-        assertEquals("aGk=", evaluate("declare variable $in.header.bytes external; string($in.header.bytes)", "<in/>",
+        assertEquals("aGk=", evaluate("declare variable $in.headers.bytes external; string($in.headers.bytes)", "<in/>",
                 Map.of("bytes", "hi".getBytes(StandardCharsets.UTF_8))));
         assertEquals("true", evaluate("declare variable $in.body external; empty($in.body)", null, Map.of()));
     }
 
     private Object evaluate(String query, Object body, Map<String, Object> headers) throws Exception {
-        return evaluate(query, body, headers, builder -> {
-        });
+        return evaluate(query, body, headers, builder -> builder.setResultType(String.class));
     }
 
     private Object evaluate(String query, Object body, Map<String, Object> headers, Consumer<XQueryBuilder> configurer)
             throws Exception {
-        XQueryBuilder builder = new XQueryBuilder(query);
+        XQueryBuilder builder = XQueryBuilder.xquery(query);
         configurer.accept(builder);
         builder.init(context);
         Exchange exchange = new DefaultExchange(context);

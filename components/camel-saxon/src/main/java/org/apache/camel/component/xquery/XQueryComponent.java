@@ -84,7 +84,8 @@ public class XQueryComponent extends DefaultComponent {
     /**
      * The Saxon ModuleURIResolver that the StaticQueryContext uses to load the library modules of the import module
      * declarations of the queries. The default resolver loads each location of the at clause as a Camel resource, not
-     * relative to the query: from the classpath, or with a prefix such as file: or http:.
+     * relative to the query: from the classpath, or with a prefix such as file: or http:. An endpoint that sets its own
+     * moduleURIResolver uses that instead.
      */
     public void setModuleURIResolver(ModuleURIResolver moduleURIResolver) {
         this.moduleURIResolver = moduleURIResolver;

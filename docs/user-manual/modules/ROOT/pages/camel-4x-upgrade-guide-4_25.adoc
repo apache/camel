@@ -5360,6 +5360,20 @@ An `sap-netweaver` endpoint without the `username` or `password` option now fail
 `IllegalArgumentException` that names the missing option. Before, the producer sent the text `null` as the missing
 username or password. Set both options on the endpoint.
 
+=== camel-saxon - xquery honours its options and variable types
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `xquery` endpoint now honours options that were previously ignored or gave a different result:
+
+* a custom `staticQueryContext` is used to compile the query (on a copy, so it is not mutated), instead of being ignored. The `Configuration` of the supplied context decides the XML parser settings, so the hardened `ParseOptions` are not applied to it;
+* a `moduleURIResolver` set on the endpoint takes precedence over the one of the component, instead of being replaced by it;
+* `resultsFormat=DOMSource` gives a `javax.xml.transform.dom.DOMSource`, instead of a `String`;
+* `resultType` also accepts `java.util.List` (and other `Collection` subtypes), `org.w3c.dom.Document` and `javax.xml.transform.dom.DOMSource`, instead of failing with an `IllegalArgumentException`; and
+* variable values are passed as typed XQuery values based on their Java type (for example an `Integer` header is now an `xs:integer`, so arithmetic on it works), instead of as external Java objects. See the XQuery language documentation for the full Java to XQuery type mapping, which also covers DOM nodes and sources, Saxon values, collections and arrays.
+
+Queries that relied on the previous behaviour, for example by treating a numeric variable as an external Java object or by expecting a `String` body for `resultsFormat=DOMSource`, need to be adjusted.
+
 === camel-schematron - the validation status counts svrl:failed-assert elements
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -6833,17 +6847,3 @@ on host port `8080`. This means they can run at the same time as each other and 
 * pulsar: the admin (HTTP) port is on host port `8089` (was `8080`)
 
 The port inside the container is still `8080`. Use the new host port to connect to these services from the host.
-
-=== camel-saxon - xquery honours its options and variable types
-
-[.upgrade-impact-behavior]#Behavior change#
-
-The `xquery` endpoint now honours options that were previously ignored or gave a different result:
-
-* a custom `staticQueryContext` is used to compile the query (on a copy, so it is not mutated), instead of being ignored;
-* a `moduleURIResolver` set on the endpoint takes precedence over the one of the component, instead of being replaced by it;
-* `resultsFormat=DOMSource` gives a `javax.xml.transform.dom.DOMSource`, instead of a `String`;
-* `resultType` also accepts `java.util.List` (and other `Collection` subtypes), `org.w3c.dom.Document` and `javax.xml.transform.dom.DOMSource`, instead of failing with an `IllegalArgumentException`; and
-* variable values are passed as typed XQuery values based on their Java type (for example an `Integer` header is now an `xs:integer`, so arithmetic on it works), instead of as external Java objects. See the XQuery language documentation for the full Java to XQuery type mapping, which also covers `java.time` types, DOM nodes and sources, Saxon values, collections and arrays.
-
-Queries that relied on the previous behaviour, for example by treating a numeric variable as an external Java object or by expecting a `String` body for `resultsFormat=DOMSource`, need to be adjusted.
