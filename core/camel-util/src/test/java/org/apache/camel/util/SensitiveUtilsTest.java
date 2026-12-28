@@ -55,6 +55,9 @@ class SensitiveUtilsTest {
         assertThat(SensitiveUtils.containsSensitive("camel.vault.hashicorp.roleId")).isTrue();
         assertThat(SensitiveUtils.containsSensitive("camel.vault.hashicorp.secretId")).isTrue();
         assertThat(SensitiveUtils.containsSensitive("camel.vault.hashicorp.jwt")).isTrue();
+        // the password of the private key that the pgp data format signs with
+        assertThat(SensitiveUtils.containsSensitive("signaturePassword")).isTrue();
+        assertThat(SensitiveUtils.containsSensitive("camel.dataformat.pgp.signaturePassword")).isTrue();
 
         assertThat(SensitiveUtils.containsSensitive("foo.bar.accessKey.")).isFalse();
         assertThat(SensitiveUtils.containsSensitive("foo")).isFalse();

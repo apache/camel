@@ -472,7 +472,7 @@ public interface SpiffeEndpointBuilderFactory {
          * decides whether the endpoint validates a token or mints one.
          * 
          * The option is a: {@code
-         * org.apache.camel.component.spiffe.SpiffeOperation or String} type.
+         * org.apache.camel.component.spiffe.SpiffeOperation} type.
          * 
          * Group: producer
          * 

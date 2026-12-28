@@ -44,10 +44,11 @@ public class PGPDataFormat extends DataFormatDefinition {
                             + " If no User ID is set for the signature verification, then any public key of the public keyring can be used.")
     private String signatureKeyUserid;
     @XmlAttribute
-    @Metadata(description = "Password used when opening the private key (not used for encryption).")
+    @Metadata(security = "secret", description = "Password used when opening the private key (not used for encryption).")
     private String password;
     @XmlAttribute
-    @Metadata(description = "Password used when opening the private key used for signing (during encryption).")
+    @Metadata(security = "secret",
+              description = "Password used when opening the private key used for signing (during encryption).")
     private String signaturePassword;
     @XmlAttribute
     @Metadata(description = "Filename of the keyring; must be accessible as a classpath resource (but you can specify a location in the file system by using the file: prefix).")

@@ -44,7 +44,7 @@ public final class TelegramConstants {
               description = "The type of the media that the producer sends from a body of binary data, such as a byte array, a"
                             + " stream or a file: TEXT, PHOTO_PNG, PHOTO_JPG, AUDIO, VIDEO or DOCUMENT, as a TelegramMediaType"
                             + " or its name. Without this header, a byte array fails, and a stream or a file is sent as text.",
-              javaType = "org.apache.camel.component.telegram.TelegramMediaType or String")
+              javaType = "org.apache.camel.component.telegram.TelegramMediaType")
     public static final String TELEGRAM_MEDIA_TYPE = "CamelTelegramMediaType";
     /**
      * The caption of a photo, video or document, or the title of an audio, that the producer sends from a body of
