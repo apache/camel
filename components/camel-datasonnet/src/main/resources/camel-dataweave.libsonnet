@@ -40,6 +40,8 @@
   local onNull(what) = dw.nullValue(what),
   nullValue(what):: error 'DataWeave does not accept null for ' + what,
   opt:: dw { nullValue(what):: null },
+  // a script that an older version converted (it does not give cml) gets null, as before
+  local onNullArgument(what) = if dw.cml == null then null else onNull(what),
   // a value that may not be null
   required(x0):: strict(x0, function(x) if x == null then onNull('a coercion') else x),
 
@@ -241,12 +243,22 @@
       else if std.isString(x) then std.join('', std.reverse(std.stringChars(part)))
       else std.reverse(part)),
   // a to b
-  range(a, b):: if a <= b then std.range(a, b) else std.reverse(std.range(b, a)),
+  range(a0, b0):: strict(a0, function(a) strict(b0, function(b)
+    if a == null || b == null then onNull('to')
+    else if a <= b then std.range(a, b) else std.reverse(std.range(b, a)))),
   // x.k?
   has(x0, k):: strict(x0, function(x) std.isObject(x) && (std.objectHas(x, k) || childKey(x, k) != null)),
 
   // -- Values
 
+  // and, or and not in the left side of a default
+  'and'(a0, b0):: strict(a0, function(a)
+    if a == null then onNull('and') else if !a then false
+    else strict(b0, function(b) if b == null then onNull('and') else a && b)),
+  'or'(a0, b0):: strict(a0, function(a)
+    if a == null then onNull('or') else if a then true
+    else strict(b0, function(b) if b == null then onNull('or') else a || b)),
+  not(x0):: strict(x0, function(x) if x == null then onNull('not') else !x),
   default(v0, fallback):: strict(v0, function(v) if v == null then fallback else v),
   // a value as text
   str(v0):: strict(v0, function(v)
@@ -380,6 +392,7 @@
   removeAll(a0, b0):: strict(a0, function(a) strict(b0, function(b)
     strict(if std.isObject(b) then [e.k for e in entries(b)] else b, function(keys)
       if a == null then null
+      else if b == null then onNull('--')
       else if std.isObject(a) then fromEntries([e for e in entries(a) if !std.member(keys, e.k)])
       else [e for e in a if !std.member(keys, e)]))),
   // the skipNullOn writer property: everywhere, objects or arrays (JSON), elements (XML; attributes are left out
@@ -445,7 +458,9 @@
   replaceRegex(f, s0, regex, replacement):: strict(s0, function(s)
     if s == null then null
     // the replacement is a text, in which a $ or a backslash has no meaning
-    else f(dw.str(s), regex, std.strReplace(std.strReplace(part(replacement, 'replace'), '\\', '\\\\'), '$', '\\$'))),
+    else strict(part(replacement, 'replace'), function(r)
+      if r == null then null
+      else f(dw.str(s), regex, std.strReplace(std.strReplace(r, '\\', '\\\\'), '$', '\\$')))),
   // contains /regex/, with scan the ds.scan function
   containsMatch(s0, scan, regex):: strict(s0, function(s) s != null && std.length(scan(dw.str(s), regex)) > 0),
   // splitBy /regex/, with split the ds.splitBy function
@@ -457,12 +472,21 @@
   endsWith(s0, suffix):: strict(s0, function(s) s != null && std.endsWith(dw.str(s), part(suffix, 'endsWith'))),
   splitBy(s0, separator):: strict(s0, function(s)
     if s == null then null
+    else if separator == null then onNull('splitBy')
     else if separator == '' then std.stringChars(dw.str(s))
     else std.split(dw.str(s), separator)),
   joinBy(a0, separator):: strict(a0, function(a)
-    if a == null then null else std.join(part(separator, 'joinBy'), [strict(e, function(e) part(e, 'joinBy')) for e in a])),
+    if a == null then null
+    else strict(part(separator, 'joinBy'), function(s)
+      if s == null then null
+      else std.join(s, [
+        // also when a default follows
+        strict(e, function(e) if e == null then error 'DataWeave does not accept null for joinBy' else part(e, 'joinBy'))
+        for e in a
+      ]))),
   replace(s0, target, replacement):: strict(s0, function(s)
-    if s == null then null else std.strReplace(dw.str(s), target, part(replacement, 'replace'))),
+    if s == null then null
+    else strict(part(replacement, 'replace'), function(r) if r == null then null else std.strReplace(dw.str(s), target, r))),
   // replace /regex/ with a function of the match (the matched text and its groups), with starts and matches as given
   // by ds.find and ds.scan
   replaceMatches(s0, starts0, matches0, f):: strict(s0, function(s) strict(starts0, function(starts)
@@ -524,18 +548,14 @@
                   strict(a[i], function(x) strict(dw.key(f(x, i)), function(g)
                     acc { [g]: (if std.objectHas(acc, g) then acc[g] else []) + [x] })),
                 indexes(a), {})),
-  // keys that sort: when only some of the numbers are large, the number of keys that are less
-  local ranks(ks) =
-    local fs = std.objectFields(ks);
-    if std.any([isLarge(ks[f]) for f in fs]) && std.any([std.isNumber(ks[f]) for f in fs])
-    then { [f]: std.length([1 for g in fs if dw.lt(ks[g], ks[f])]) for f in fs }
-    else ks,
-  // a stable sort by key, with the key of each item computed once (std.sort of DataSonnet ignores keyF for an array
-  // of numbers or strings, so it sorts objects with the indexes)
-  local sortBy(xs0, key) = strict(xs0, function(xs) {
-    ks: ranks({ [std.toString(i)]: key(xs[i], i) for i in indexes(xs) }),
-    r: [xs[e.i] for e in std.sort([{ i: i } for i in indexes(xs)], function(e) self.ks[std.toString(e.i)])],
-  }.r),
+  // a stable sort by key. It sorts objects that have the item and its key as fields, so each is computed once (and
+  // std.sort of DataSonnet ignores keyF for an array of numbers or strings). The inner std.sort keeps the order, and gives
+  // an array in which each object is created once. Looking the keys up in one object or array would be quadratic.
+  local sortBy(xs0, key) = strict(xs0, function(xs)
+    strict(std.sort([{ v: xs[i], k: key(xs[i], i) } for i in indexes(xs)], function(e) 0), function(es)
+      // a large number is a text here, which has another order than the number
+      local large = dw.cml != null && std.any([isLarge(e.k) for e in es]);
+      [e.v for e in std.sort(es, if large then function(e) dw.cml.numberKey(e.k) else function(e) e.k)])),
   orderBy(a0, f):: strict(a0, function(a)
     if a == null then null
     else if std.isObject(a) then fromEntries(sortBy(entries(a), function(e, i) f(e.v, e.k)))
@@ -564,13 +584,15 @@
     else [[a[i], b[i]] for i in std.range(0, std.min(std.length(a), std.length(b)) - 1)])),
   // x then f
   pipe(v, f):: strict(v, f),
-  sum(a0):: strict(a0, function(a) if a == null then null else std.foldl(function(acc, x) dw.plus(acc, x), a, 0)),
-  avg(a0):: strict(a0, function(a) if a == null then null else dw.divide(dw.sum(a), std.length(a))),
+  sum(a0):: strict(a0, function(a) if a == null then onNullArgument('sum') else std.foldl(function(acc, x) dw.plus(acc, x), a, 0)),
+  avg(a0):: strict(a0, function(a) if a == null then onNullArgument('avg') else dw.divide(dw.sum(a), std.length(a))),
   min(a0):: strict(a0, function(a)
-    if a == null || std.length(a) == 0 then null
+    if a == null then onNullArgument('min')
+    else if std.length(a) == 0 then null
     else std.foldl(function(m, x) strict(x, function(x) if dw.lt(x, m) then x else m), a[1:], a[0])),
   max(a0):: strict(a0, function(a)
-    if a == null || std.length(a) == 0 then null
+    if a == null then onNullArgument('max')
+    else if std.length(a) == 0 then null
     else std.foldl(function(m, x) strict(x, function(x) if dw.gt(x, m) then x else m), a[1:], a[0])),
   maxBy(a0, f):: strict(a0, function(a)
     if a == null || std.length(a) == 0 then null

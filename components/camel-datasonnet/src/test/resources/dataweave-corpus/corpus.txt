@@ -2438,3 +2438,567 @@ upper("abc")
 === M906 period in a time zone that is not a literal
 @unsupported the offset after the period is not known
 do { var d = |2020-03-28T12:00:00Z| >> payload.zone --- d + |P1D| }
+=== PD001 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "d"
+"a" ++ payload.missing default "d"
+=== PD002 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [2]
+[1] ++ payload.missing default [2]
+=== PD003 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"b": 2}
+{a:1} ++ payload.missing default {b:2}
+=== PD004 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp []
+payload.missing map $ default []
+=== PD005 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["n"]
+payload.missing splitBy "," default ["n"]
+=== PD006 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "d"
+payload.missing ++ "a" default "d"
+=== PD007 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+payload.flag and payload.missing default true
+=== PD008 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+payload.missing or false default true
+=== PD009 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "da"
+payload.missing default "d" ++ "a"
+=== PD010 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "e"
+payload.missing default "d" ++ payload.missing default "e"
+=== PD011 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [4,2]
+payload.missing default [3,1] map $ + 1
+=== PD012 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1,3]
+payload.missing default [3,1] orderBy $
+=== PD013 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["a","b"]
+payload.missing default "a,b" splitBy ","
+=== PD014 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "a-b"
+payload.missing default "a,b" splitBy "," joinBy "-"
+=== PD015 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1,null]
+[{a:1},{b:2}] map $.a default "x"
+=== PD016 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1,"x"]
+[{a:1},{b:2}] map ($.a default "x")
+=== PD017 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1,"x"]
+[{a:1},{b:2}] map ((i) -> i.a default "x")
+=== PD018 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1,"x"]
+[{a:1},{b:2}] map (i) -> i.a default "x"
+=== PD019 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+[{a:1},{b:2}] filter $.a default true
+=== PD021 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 3
+payload.missing default payload.missing default 3
+=== PD022 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 3
+payload.missing default 1 + 2
+=== PD023 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+payload.missing default 5 > 3
+=== PD024 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+payload.missing default true and false
+=== PD025 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+payload.missing default 1 == 1
+=== PD026 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.missing > 3 default false
+=== PD027 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+payload.missing == 3 default true
+=== PD028 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 7
+payload.missing + 1 default 7
+=== PD029 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+not payload.missing default true
+=== PD030 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 4
+-payload.missing default 4
+=== PD031 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 4
+payload.missing as Number default 4
+=== PD032 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 5
+payload.missing default "5" as Number
+=== PD033 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "c"
+payload.missing replace "a" with "b" default "c"
+=== PD034 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "c"
+"aXa" replace "a" with payload.missing default "c"
+=== PD035 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "bb"
+payload.missing default "aa" replace "a" with "b"
+=== PD036 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 3
+1 to payload.missing default 3
+=== PD037 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 9
+payload.missing match { case is Null -> null else -> 2 } default 9
+=== PD038 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+if (true) payload.missing default 1 else 2
+=== PD039 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp null
+if (true) payload.missing else 2 default 1
+=== PD040 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 3
+if (false) 1 else payload.missing default 3
+=== PD041 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1,2]
+[payload.missing default 1, 2]
+=== PD042 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"a": 1}
+{a: payload.missing default 1}
+=== PD043 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 0
+sizeOf(payload.missing) default 0
+=== PD044 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "x"
+upper(payload.missing) default "x"
+=== PD045 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+payload.missing contains "a" default true
+=== PD046 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+[1,2] contains payload.missing default 1
+=== PD047 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [9]
+[1] -- payload.missing default [9]
+=== PD048 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"z": 1}
+payload.obj -- payload.missing default {z:1}
+=== PD049 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 4
+do { fun f(a, b) = b --- 1 f payload.missing default 4 }
+=== PD050 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 2
+do { var x = payload.missing default 1 --- x + 1 }
+=== PD051 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 6
+[3,1,2] reduce $ + $$ default 5
+=== PD053 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"a": 1}
+{(a: 1) if payload.missing default true}
+=== PD054 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "bc"
+"a" ++ payload.missing default "b" ++ "c"
+=== PD055 precedence of default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "bc"
+payload.missing default "b" ++ "c" default "d"
+=== PD056 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+payload.missing and false default true
+=== PD057 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+false and payload.missing default true
+=== PD058 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.flag and payload.missing
+=== PD059 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+false and payload.missing
+=== PD060 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+payload.flag or payload.missing
+=== PD061 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+payload.missing or payload.flag default 1
+=== PD062 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+(payload.flag and payload.missing) default 1
+=== PD063 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+not payload.missing
+=== PD064 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+[{a:1}] map ($.a ++ $.b) default "z"
+=== PD065 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+[{a:1}] map (($.a ++ $.b)) default "z"
+=== PD066 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+([{a:1}] map ($.a ++ $.b)) default "z"
+=== PD067 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1]
+payload.missing orderBy $ default [1]
+=== PD068 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1]
+payload.missing filter $ default [1]
+=== PD069 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1]
+payload.missing groupBy $ default [1]
+=== PD070 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1]
+payload.missing distinctBy $ default [1]
+=== PD071 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1]
+payload.missing flatMap $ default [1]
+=== PD072 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+payload.missing reduce ($ + $$) default 1
+=== PD073 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "x"
+payload.missing joinBy "," default "x"
+=== PD074 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "x"
+["a"] joinBy payload.missing default "x"
+=== PD075 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1]
+payload.missing pluck $ default [1]
+=== PD076 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"a": 1}
+payload.missing mapObject $ default {a:1}
+=== PD077 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"a": 1}
+payload.missing filterObject true default {a:1}
+=== PD078 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp []
+payload.missing find "a" default [1]
+=== PD079 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+payload.missing startsWith "a" default 1
+=== PD081 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+payload.missing matches /a/ default 1
+=== PD082 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+payload.missing scan /a/ default 1
+=== PD083 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+payload.missing zip [1] default 1
+=== PD084 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+payload.missing maxBy $ default 1
+=== PD085 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [2]
+payload.missing splitBy "," map $ default [2]
+=== PD086 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["N"]
+payload.missing splitBy "," default ["n"] map upper($)
+=== PD087 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["n"]
+"a" splitBy payload.missing default ["n"]
+=== PD088 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 5
+payload.missing mod 2 default 5
+=== PD089 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 5
+payload.missing pow 2 default 5
+=== PD090 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "c"
+"a" ++ payload.missing ++ "b" default "c"
+=== PD091 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "abc"
+"a" ++ (payload.missing default "b") ++ "c"
+=== PD092 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [2]
+[] ++ payload.missing ++ [1] default [2]
+=== PD093 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {}
+{(payload.missing map {a: $}) } default {a:1}
+=== PD094 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+sum(payload.missing)
+=== PD095 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+sum(payload.missing) default 1
+=== PD096 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+avg(payload.missing)
+=== PD097 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+max(payload.missing)
+=== PD098 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+min(payload.missing)
+=== PD099 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [{"id": 99999999999999999},{"id": 12345678901234567890}]
+[{id: 12345678901234567890}, {id: 99999999999999999}] orderBy $.id
+=== PD100 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"id": 12345678901234567890}
+[{id: 12345678901234567890}, {id: 99999999999999999}] maxBy $.id
+=== PD101 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [-99999999999999999,5,99999999999999999,12345678901234567890]
+[12345678901234567890, -99999999999999999, 99999999999999999, 5] orderBy $
+=== PD102 null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [12345678901234567890,99999999999999999]
+[12345678901234567890, 99999999999999999] orderBy -$
+=== PD103 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp []
+payload.missing ++ ["b"] map upper($) default []
+=== PD104 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "x"
+(payload.missing ++ ["b"]) joinBy "," default "x"
+=== PD105 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp []
+payload.list -- payload.missing orderBy $ default []
+=== PD106 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 0
+sum(payload.missing.price) default 0
+=== PD107 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 0
+sum(payload.lines.nothing) default 0
+=== PD108 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 0
+max(payload.missing) default 0
+=== PD109 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "b"
+if (payload.flag) "a" ++ payload.missing default "b" else "c"
+=== PD110 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "b"
+(if (payload.flag) "a" ++ payload.missing else "c") default "b"
+=== PD111 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "b"
+"x-$(payload.missing)" ++ "a" default "b"
+=== PD112 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "b"
+upper(payload.missing ++ "a") default "b"
+=== PD113 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "c"
+payload.text replace /5/ with payload.missing default "c"
+=== PD114 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 9
+payload.obj.a + payload.missing.b default payload.missing.c default 9
+=== PD115 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+payload.lines map ($.price * $.qty) reduce ($$ + $) default 0
+=== PD116 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [{"p": 0.1,"q": 2},{"p": 0.7,"q": 2}]
+payload.lines map { p: $.price default 1, q: $.missing default 2 }
+=== PD117 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["b","b"]
+payload.lines map ($.missing ++ "a" default "b")
+=== PD118 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [{"price": 0.1,"qty": 3},{"price": 0.7,"qty": 1}]
+payload.lines filter ($.missing default 1) == 1 default []
+=== PD119 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "1x"
+payload.missing.a.b default payload.obj.a ++ "x"
+=== PD120 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [-12345678901234567891,-12345678901234567890,-1.23,-1.2,0,0.001,1.5,99999999999999999,12345678901234567890]
+[1.5, -1.23, -1.2, 0, -12345678901234567890, -12345678901234567891, 12345678901234567890, 99999999999999999, 0.001] orderBy $
+=== PD121 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [{"price": 0.7,"qty": 1},{"price": 0.1,"qty": 3}]
+payload.lines orderBy -$.price
+=== PD122 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"a": 1,"b": 2}
+{b: 2, a: 1} orderBy $
+=== PD123 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [{"k": "a","i": 2},{"k": "a","i": 4},{"k": "b","i": 1},{"k": "b","i": 3}]
+[{k: "b", i: 1}, {k: "a", i: 2}, {k: "b", i: 3}, {k: "a", i: 4}] orderBy $.k
+=== PD124 default and sorting
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [[2],[3,1]]
+[[3, 1], [2]] orderBy sizeOf($ orderBy $)
+=== PE001 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp null
+payload.missing joinBy payload.missing
+=== PE002 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+["a", null] joinBy "," default "x"
+=== PE003 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ""
+[] joinBy ","
+=== PE004 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp null
+payload.missing splitBy payload.missing
+=== PE005 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"payload" splitBy payload.missing
+=== PE006 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.missing and true
+=== PE007 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+payload.missing match { case is Null -> 1 else -> 2 } default 3
+=== PE008 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "z"
+payload.missing + 1 as String default "z"
+=== PE009 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "z"
+payload.missing as String as Number default "z"
+=== PE010 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 5
+payload.text as Number default 0 as String
+=== PE011 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["n"]
+payload.missing ++ "a" splitBy "," default ["n"]
+=== PE012 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 7
+payload.missing reduce ((x, acc = 0) -> acc + x) default 7
+=== PE013 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 2
+[1,2] reduce ((x, acc = payload.missing) -> x) default 7
+=== PE014 default catches null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [0.7,0.1]
+payload.lines map ((l) -> l.price) orderBy -$ default []
+=== PF001 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1]
+[(1) if payload.missing default true]
+=== PF002 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "c"
+do { var r = /5/ --- payload.text replace r with payload.missing default "c" }
+=== PF003 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["n"]
+do { var r = /,/ --- payload.missing ++ "a" splitBy r default ["n"] }
+=== PF004 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "d"
+do { fun f(a: String) = a --- f(payload.missing) ++ "x" default "d" }
+=== PF005 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+do { fun f(a, b) = b --- f(1, 1 == 1) }
+=== PF006 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "d"
+payload.missing >> "UTC" default "d"

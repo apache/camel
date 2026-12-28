@@ -437,18 +437,23 @@ public class DataWeaveParser {
         return condition;
     }
 
+    // ++, --, to, default, match, replace and the infix functions have the same precedence, from left to right
     private DataWeaveAst parseInfix() {
-        DataWeaveAst left = parseDefault();
+        DataWeaveAst left = parseOr();
         while (true) {
             if (check(TokenType.PLUSPLUS)) {
                 advance();
-                left = new BinaryOp("++", left, parseDefault());
+                left = new BinaryOp("++", left, parseOr());
             } else if (check(TokenType.MINUSMINUS)) {
                 advance();
-                left = new BinaryOp("--", left, parseDefault());
+                left = new BinaryOp("--", left, parseOr());
             } else if (checkIdentifier("to")) {
                 advance();
-                left = new Range(left, parseDefault());
+                left = new Range(left, parseOr());
+            } else if (checkIdentifier("default")) {
+                // "a" ++ b default "c"  is  ("a" ++ b) default "c"
+                advance();
+                left = new DefaultExpr(left, parseOr());
             } else if (checkIdentifier("match")) {
                 advance();
                 left = parseMatch(left);
@@ -473,16 +478,7 @@ public class DataWeaveParser {
         if (check(TokenType.LPAREN) && isLambdaAhead()) {
             return parseLambda();
         }
-        return parseDefault();
-    }
-
-    private DataWeaveAst parseDefault() {
-        DataWeaveAst expr = parseOr();
-        while (checkIdentifier("default")) {
-            advance();
-            expr = new DefaultExpr(expr, parseOr());
-        }
-        return expr;
+        return parseOr();
     }
 
     private DataWeaveAst parseOr() {

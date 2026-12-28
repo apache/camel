@@ -2390,6 +2390,9 @@ Now it gives the result of DataWeave:
   `cml.formatNumber` function.
 * Date-times with different UTC offsets compare and sort by their instant (was by their text).
 * `-a + b` is `-(a + b)`, and `not a and b` is `not (a and b)`, as in DataWeave. It was `(-a) + b` and `(not a) and b`.
+* A `default` applies to all of the expression before it: `"a" ++ payload.missing default "b"` is `"b"` (was `"ab"`), and
+  `payload.missing map $ default []` is `[]` (was `null`). Use parentheses for a `default` of the last part only:
+  `"a" ++ (payload.missing default "b")`.
 * `++` of two numbers is a string: `1 ++ 2` is `"12"` (was `3`).
 * `payload.missing replace /a/ with "b"` is `null` (was an error).
 * An argument is converted to the type of the parameter: with `fun f(a: String) = a`, `f(5)` is `"5"` (was `5`), and `f(null)`
@@ -2397,7 +2400,7 @@ Now it gives the result of DataWeave:
 * `"abab" find /b/` is `[[1], [3]]` (was `[1, 3]`), and `"a.b" find "."` is `[1]` (was `[0, 1, 2]`).
 
 These cases now fail when the script runs, as in DataWeave, and gave a result with `null` in it before: `null` in `++`, a string
-interpolation (`"x$(payload.missing)"`), a dynamic key or `joinBy`, and a coercion of `null` such as
+interpolation (`"x$(payload.missing)"`), a dynamic key, `joinBy`, `sum`, `avg`, `min` or `max`, and a coercion of `null` such as
 `payload.missing as String`. Add a `default` to such an expression: `payload.missing default ""`.
 
 These cases now fail when the route starts, as Camel cannot convert them: a secure property (`p("secure::db.user")`, which gave

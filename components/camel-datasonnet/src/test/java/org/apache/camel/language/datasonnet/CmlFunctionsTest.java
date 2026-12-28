@@ -371,6 +371,13 @@ public class CmlFunctionsTest extends CamelTestSupport {
             "cml.compare(cml.toDecimal('12345678901234567'), 5) | 1",
             "cml.compare(0.3, cml.add(0.1, 0.2))  | 0",
             "cml.compare(true, false)             | 1",
+            "cml.numberKey(cml.toDecimal('12345678901234567890')) > cml.numberKey(99) | true",
+            "cml.numberKey(0.5) > cml.numberKey(0.0625) | true",
+            "cml.numberKey(0.0625) > cml.numberKey(0)   | true",
+            "cml.numberKey(0) > cml.numberKey(-0.0625)  | true",
+            "cml.numberKey(-1.2) > cml.numberKey(-1.23) | true",
+            "cml.numberKey(-9) > cml.numberKey(-10)     | true",
+            "cml.numberKey(10) == cml.numberKey('10.0') | true",
             "cml.toString(0.00001)                | \"0.00001\"" })
     public void testDecimalArithmetic(String expression, String expected) {
         assertEquals(expected, evaluateJson(expression));

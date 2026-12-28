@@ -193,14 +193,20 @@ public class DataWeaveConverter {
     private static final Pattern ZONE_NAME_FORMAT = Pattern.compile("(?:[^']|'[^']*')*?[zvV].*", Pattern.DOTALL);
 
     // The operators and functions that give null for null when a default catches the failure of DataWeave on null
-    private static final Set<String> NULL_PASSING_OPERATORS = Set.of("+", "-", "*", "/", "++", ">>");
+    private static final Set<String> NULL_PASSING_OPERATORS = Set.of("+", "-", "*", "/", "++", "--", "and", "or", ">>");
     private static final Set<String> NULL_PASSING_FUNCTIONS = Set.of(
-            "abs", "ceil", "floor", "lower", "mod", "pow", "round", "trim", "upper");
+            "abs", "avg", "ceil", "distinctBy", "filter", "filterObject", "flatMap", "floor", "groupBy",
+            "joinBy", "lower", "map", "mapObject", "max", "maxBy", "min", "minBy", "mod", "orderBy", "pluck", "pow",
+            "reduce", "replace", "round", "splitBy", "sum", "trim", "upper");
+    // Those of one argument that fail on null in DataWeave
+    private static final Set<String> NULL_FAILING_FUNCTIONS = Set.of("avg", "max", "min", "sum");
 
     private static final Map<String, String> JSONNET_OPERATORS = Map.of("and", "&&", "or", "||");
 
     // The precedence of the Jsonnet operators the other DataWeave operators are emitted as (higher binds stronger)
     private static final Map<String, Integer> JSONNET_PRECEDENCE = Map.of("==", 2, "!=", 2, "and", 1, "or", 0);
+
+    private static final Pattern NAMED_ARGUMENT = Pattern.compile("\\w+ ==");
 
     // From this number on, a double does not have every integer
     private static final BigDecimal MAX_SAFE_INTEGER = new BigDecimal(1L << 53);
@@ -686,10 +692,21 @@ public class DataWeaveConverter {
     // Whether the expression gives null when an operand is null and the failure on that is caught
     private boolean passesNull(DataWeaveAst node) {
         return node instanceof Parens || node instanceof Interpolation || node instanceof TypeCoercion
-                || node instanceof UnaryOp unary && "-".equals(unary.op())
+                || node instanceof UnaryOp || node instanceof IfElse || node instanceof Range
                 || node instanceof BinaryOp binary && NULL_PASSING_OPERATORS.contains(binary.op())
                 || node instanceof FunctionCall call
                         && (NULL_PASSING_FUNCTIONS.contains(call.name()) || binding(call) != null);
+    }
+
+    // The body of a function, which is called for each item: a default after the call does not catch its failures
+    private String emitBody(DataWeaveAst body) {
+        boolean saved = nullable;
+        nullable = false;
+        try {
+            return emit(body);
+        } finally {
+            nullable = saved;
+        }
     }
 
     // An expression whose failure on null is caught by a default
@@ -738,7 +755,7 @@ public class DataWeaveConverter {
         } else if (node instanceof ExistenceCheck ec) {
             return emitExistenceCheck(ec);
         } else if (node instanceof Range r) {
-            return lib("range") + "(" + emit(r.from()) + ", " + emit(r.to()) + ")";
+            return nullSensitive("range") + "(" + emit(r.from()) + ", " + emit(r.to()) + ")";
         } else if (node instanceof ObjectLit obj) {
             return emitObject(obj);
         } else if (node instanceof ArrayLit arr) {
@@ -747,14 +764,14 @@ public class DataWeaveConverter {
             return emitBinaryOp(op);
         } else if (node instanceof UnaryOp op) {
             if ("not".equals(op.op())) {
-                return "!" + operand(op.operand());
+                return nullable ? nullSensitive("not") + "(" + emit(op.operand()) + ")" : "!" + operand(op.operand());
             }
             return nullSensitive("negate") + "(" + emit(op.operand()) + ")";
         } else if (node instanceof IfElse ie) {
             return "if " + emit(ie.condition()) + " then " + emit(ie.thenExpr()) + " else "
                    + (ie.elseExpr() != null ? emit(ie.elseExpr()) : "null");
         } else if (node instanceof DefaultExpr def) {
-            return lib("default") + "(" + emitNullable(def.expr()) + ", " + emit(def.fallback()) + ")";
+            return lib("default") + "(" + argument(emitNullable(def.expr())) + ", " + argument(emit(def.fallback())) + ")";
         } else if (node instanceof TypeCoercion tc) {
             return emitCoercion(tc);
         } else if (node instanceof TypeCheck tc) {
@@ -823,9 +840,14 @@ public class DataWeaveConverter {
     private String emitAll(List<DataWeaveAst> nodes) {
         List<String> emitted = new ArrayList<>();
         for (DataWeaveAst node : nodes) {
-            emitted.add(emit(node));
+            emitted.add(argument(emit(node)));
         }
         return String.join(", ", emitted);
+    }
+
+    // An argument of a function: Jsonnet reads f(x == 1) as the start of a named argument, f(x = ...)
+    private static String argument(String expr) {
+        return NAMED_ARGUMENT.matcher(expr).lookingAt() ? "(" + expr + ")" : expr;
     }
 
     private String emitIdentifier(Identifier id) {
@@ -1278,9 +1300,12 @@ public class DataWeaveConverter {
             return nullSensitive("concat") + "([" + emitAll(parts) + "])";
         }
         if (OPERATOR_FUNCTIONS.containsKey(o)) {
-            boolean calculation = "+".equals(o) || "-".equals(o) || "*".equals(o) || "/".equals(o);
             String function = OPERATOR_FUNCTIONS.get(o);
-            return (calculation ? nullSensitive(function) : lib(function)) + "(" + emit(left) + ", " + emit(right) + ")";
+            return (NULL_PASSING_OPERATORS.contains(o) ? nullSensitive(function) : lib(function)) + "(" + emit(left) + ", "
+                   + emit(right) + ")";
+        }
+        if (nullable && NULL_PASSING_OPERATORS.contains(o)) {
+            return nullSensitive(o) + "(" + emitAll(List.of(left, right)) + ")"; // and, or
         }
         return binaryOperand(left, o, true) + " " + JSONNET_OPERATORS.getOrDefault(o, o) + " "
                + binaryOperand(right, o, false);
@@ -1390,7 +1415,7 @@ public class DataWeaveConverter {
             return isDateValue(args.get(0)) ? emitDateKey(args.get(0)) : emit(args.get(0));
         }
         if (("min".equals(name) || "max".equals(name)) && args.size() == 1 && isDateArray(args.get(0))) {
-            return lib(name + "By") + "(" + emit(args.get(0)) + ", cml.dateKey)";
+            return lib(name + "By") + "(" + required(args.get(0), emit(args.get(0))) + ", cml.dateKey)";
         }
         FunctionArg functionArg = FUNCTION_ARGS.get(name);
         if (functionArg != null) {
@@ -1419,7 +1444,7 @@ public class DataWeaveConverter {
                       + ", " + emitAll(args.subList(1, args.size())) + ")";
         }
         if (LIB_FUNCTIONS_1.contains(name)) {
-            return call(name, lib(name), args, 1, null);
+            return call(name, NULL_FAILING_FUNCTIONS.contains(name) ? nullSensitive(name) : lib(name), args, 1, null);
         }
         if (LIB_FUNCTIONS_2.contains(name)) {
             if ("contains".equals(name) || "splitBy".equals(name)) {
@@ -1430,10 +1455,11 @@ public class DataWeaveConverter {
                            + scan + ", " + regex(args.get(1)) + ")";
                 }
                 if (mayBeRegex(args, 1)) {
-                    return lib(name + "Any") + "(" + emit(args.get(0)) + ", " + scan + ", " + emit(args.get(1)) + ")";
+                    return ("splitBy".equals(name) ? nullSensitive("splitByAny") : lib("containsAny")) + "(" + emit(args.get(0))
+                           + ", " + scan + ", " + emit(args.get(1)) + ")";
                 }
             }
-            return call(name, lib(name), args, 2, null);
+            return call(name, NULL_PASSING_FUNCTIONS.contains(name) ? nullSensitive(name) : lib(name), args, 2, null);
         }
         return switch (name) {
             case "matches", "scan" -> args.size() == 2
@@ -1481,7 +1507,7 @@ public class DataWeaveConverter {
             if (nullable) {
                 notNull.add(i);
             }
-            emitted.add(DATE_TYPES.contains(type != null ? type : "") ? emitDate(args.get(i)) : emit(args.get(i)));
+            emitted.add(DATE_TYPES.contains(type != null ? type : "") ? emitDate(args.get(i)) : argument(emit(args.get(i))));
         }
         nullable = caught;
         if (notNull.isEmpty()) {
@@ -1508,6 +1534,9 @@ public class DataWeaveConverter {
         DataWeaveAst n = unwrap(node);
         if (n instanceof BinaryOp op && "++".equals(op.op())) {
             return leadingText(op.left());
+        }
+        if (n instanceof DefaultExpr def) {
+            return leadingText(def.expr());
         }
         if (n instanceof Interpolation i) {
             return leadingText(i.parts().get(0));
@@ -1546,13 +1575,13 @@ public class DataWeaveConverter {
             }
         }
         if (isRegex(args, 1)) {
-            return lib("replaceRegex") + "(ds.replace, " + emit(args.get(0)) + ", " + regex(args.get(1)) + ", "
+            return nullSensitive("replaceRegex") + "(ds.replace, " + emit(args.get(0)) + ", " + regex(args.get(1)) + ", "
                    + emit(args.get(2)) + ")";
         }
         if (mayBeRegex(args, 1)) {
-            return lib("replaceAny") + "(ds.replace, " + emitAll(args) + ")";
+            return nullSensitive("replaceAny") + "(ds.replace, " + emitAll(args) + ")";
         }
-        return call("replace", lib("replace"), args, 3, null);
+        return call("replace", nullSensitive("replace"), args, 3, null);
     }
 
     private String emitLog(List<DataWeaveAst> args) {
@@ -1623,7 +1652,7 @@ public class DataWeaveConverter {
                 // keep XML elements with only text as objects, as the function reads their attributes
                 emitted.add(emitSelector(args.get(i), true));
             } else {
-                emitted.add(emit(args.get(i)));
+                emitted.add(argument(emit(args.get(i))));
             }
         }
         return target + "(" + String.join(", ", emitted) + ")";
@@ -1649,7 +1678,7 @@ public class DataWeaveConverter {
                     List.of(lam.params().get(0), new LambdaParam(lam.params().get(1).name(), null)), lam.body());
             String function = emitLambda(withoutInit, 2);
             if (init != null) {
-                return lib("reduce") + "(" + array + ", " + function + ", " + emit(init) + ")";
+                return lib("reduce") + "(" + array + ", " + function + ", " + emitBody(init) + ")";
             }
             return lib("reduce1") + "(" + array + ", " + function + ")";
         }
@@ -1705,7 +1734,7 @@ public class DataWeaveConverter {
         dollars = names;
         scopes.push(scope);
         try {
-            return "function(" + String.join(", ", names) + ") " + emit(body);
+            return "function(" + String.join(", ", names) + ") " + emitBody(body);
         } finally {
             scopes.pop();
             dollars = saved;
@@ -1727,7 +1756,7 @@ public class DataWeaveConverter {
             used.add(name);
             String p = name;
             if (param.defaultValue() != null) {
-                p += " = " + emit(param.defaultValue());
+                p += " = " + emitBody(param.defaultValue());
             }
             params.add(p);
             scope.put(param.name(), new Binding(name, Binding.VALUE, null, rawFirst && i == 0));
@@ -1743,7 +1772,7 @@ public class DataWeaveConverter {
         dollars = null;
         scopes.push(scope);
         try {
-            return "function(" + String.join(", ", params) + ") " + emit(lam.body());
+            return "function(" + String.join(", ", params) + ") " + emitBody(lam.body());
         } finally {
             scopes.pop();
             dollars = saved;

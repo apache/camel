@@ -240,10 +240,21 @@ class DataWeaveParserTest {
     }
 
     @Test
-    void shouldGiveDefaultHigherPrecedenceThanInfixFunctions() {
+    void shouldGiveDefaultThePrecedenceOfInfixFunctions() {
         // a default [] map $  is  (a default []) map $
         FunctionCall map = assertInstanceOf(FunctionCall.class, parseExpr("a default [] map $"));
         assertInstanceOf(DefaultExpr.class, map.args().get(0));
+        // a map $ default []  is  (a map $) default []
+        DefaultExpr def = assertInstanceOf(DefaultExpr.class, parseExpr("a map $ default []"));
+        assertEquals("map", assertInstanceOf(FunctionCall.class, def.expr()).name());
+        // a ++ b default c ++ d  is  ((a ++ b) default c) ++ d
+        BinaryOp concat = assertInstanceOf(BinaryOp.class, parseExpr("a ++ b default c ++ d"));
+        def = assertInstanceOf(DefaultExpr.class, concat.left());
+        assertEquals("++", assertInstanceOf(BinaryOp.class, def.expr()).op());
+        // a and b default c or d  is  (a and b) default (c or d)
+        def = assertInstanceOf(DefaultExpr.class, parseExpr("a and b default c or d"));
+        assertEquals("and", assertInstanceOf(BinaryOp.class, def.expr()).op());
+        assertEquals("or", assertInstanceOf(BinaryOp.class, def.fallback()).op());
     }
 
     @Test
