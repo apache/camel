@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 // DataWeave semantics for DataSonnet, used by the DataWeave to DataSonnet conversion (camel-dataweave).
-// Import with: local dw = import 'camel-dataweave.libsonnet';
+// Import with: local dw = (import 'camel-dataweave.libsonnet') + { cml:: cml };
 //
 // In DataWeave a missing field, an index out of range and a selector on null give null, a field selector on an
 // array selects the field of every element, and most functions accept null. In Jsonnet these are errors.
@@ -29,6 +29,28 @@
   local indexes(a) = std.range(0, std.length(a) - 1),
   // f(x), with x evaluated once (the initial value of std.foldl is evaluated once, and kept)
   local strict(x, f) = std.foldl(function(v, _) f(v), [0], x),
+
+  // The cml functions of Camel, which a library cannot see: a converted script gives them with
+  // local dw = (import 'camel-dataweave.libsonnet') + { cml:: cml }; without them (as in a script converted by an older
+  // version) numbers are calculated and written as doubles
+  cml:: null,
+
+  // The functions that fail on null in DataWeave do so here: x default y catches that in DataWeave, so in its left side
+  // the converted script uses dw.opt, where they give null
+  local onNull(what) = dw.nullValue(what),
+  nullValue(what):: error 'DataWeave does not accept null for ' + what,
+  opt:: dw { nullValue(what):: null },
+  // a script that an older version converted (it does not give cml) gets null, as before
+  local onNullArgument(what) = if dw.cml == null then null else onNull(what),
+  // a value that may not be null
+  required(x0):: strict(x0, function(x) if x == null then onNull('a coercion') else x),
+
+  // a number of the input that is too large for a double, which Camel keeps as a text with its digits
+  local isLarge(x) = std.isString(x) && std.startsWith(x, '\uFDD0'),
+  isNumber(x0):: strict(x0, function(x) std.isNumber(x) || isLarge(x)),
+  isString(x0):: strict(x0, function(x) std.isString(x) && !isLarge(x)),
+  // a number, also of a string with a number
+  local num(x) = if std.isNumber(x) || dw.cml == null then x else dw.cml.toDecimal(x),
 
   // -- XML
   //
@@ -221,16 +243,43 @@
       else if std.isString(x) then std.join('', std.reverse(std.stringChars(part)))
       else std.reverse(part)),
   // a to b
-  range(a, b):: if a <= b then std.range(a, b) else std.reverse(std.range(b, a)),
+  range(a0, b0):: strict(a0, function(a) strict(b0, function(b)
+    if a == null || b == null then onNull('to')
+    else if a <= b then std.range(a, b) else std.reverse(std.range(b, a)))),
   // x.k?
   has(x0, k):: strict(x0, function(x) std.isObject(x) && (std.objectHas(x, k) || childKey(x, k) != null)),
 
   // -- Values
 
+  // and, or and not in the left side of a default
+  'and'(a0, b0):: strict(a0, function(a)
+    if a == null then onNull('and') else if !a then false
+    else strict(b0, function(b) if b == null then onNull('and') else a && b)),
+  'or'(a0, b0):: strict(a0, function(a)
+    if a == null then onNull('or') else if a then true
+    else strict(b0, function(b) if b == null then onNull('or') else a || b)),
+  not(x0):: strict(x0, function(x) if x == null then onNull('not') else !x),
   default(v0, fallback):: strict(v0, function(v) if v == null then fallback else v),
-  // a value in a string (interpolation, dynamic key)
-  str(v0):: strict(v0, function(v) if std.isString(v) then v else std.toString(v)),
-  toString(v0):: strict(v0, function(v) if v == null || std.isString(v) then v else std.toString(v)),
+  // a value as text
+  str(v0):: strict(v0, function(v)
+    if dw.cml != null && (std.isNumber(v) || isLarge(v)) then dw.cml.toString(v)
+    else if std.isString(v) then v
+    else std.toString(v)),
+  toString(v0):: strict(v0, function(v) if v == null then null else dw.str(v)),
+  // the text of a value in a string or a key, which cannot be null, an array or an object
+  local part(v, what) =
+    if v == null then onNull(what)
+    else if std.isArray(v) || std.isObject(v) then error 'DataWeave does not accept an array or object for ' + what
+    else dw.str(v),
+  key(k0):: strict(k0, function(k) part(k, 'a key')),
+  // "Hello $(name)"
+  interpolate(parts):: strict([strict(p, function(p) part(p, 'a string interpolation')) for p in parts], function(ps)
+    if std.any([p == null for p in ps]) then null else std.join('', ps)),
+  // a ++ b ++ c: two arrays, two objects or two texts
+  concat(xs):: std.foldl(function(a, b0) strict(b0, function(b)
+    if a == null || b == null then onNull('++')
+    else if std.isArray(a) && std.isArray(b) || std.isObject(a) && std.isObject(b) then a + b
+    else strict([part(a, '++'), part(b, '++')], function(ps) ps[0] + ps[1])), xs[1:], xs[0]),
   nullSafe(f, x0):: strict(x0, function(x) if x == null then null else f(x)),
   // a function given as a value, called with up to three arguments
   fn(f0):: strict(f0, function(f)
@@ -241,8 +290,8 @@
     else f),
   typeOf(x0):: strict(x0, function(x)
     if x == null then 'Null'
+    else if dw.isNumber(x) then 'Number'
     else if std.isString(x) then 'String'
-    else if std.isNumber(x) then 'Number'
     else if std.isBoolean(x) then 'Boolean'
     else if std.isArray(x) then 'Array'
     else if std.isObject(x) then 'Object'
@@ -331,15 +380,19 @@
       local keys = std.foldl(function(acc, e) if std.member(acc, e.k) then acc else acc + [e.k], es, []);
       { [k]: strict([e.v for e in es if e.k == k], function(vs) if std.length(vs) == 1 then vs[0] else vs) for k in keys }
       + { '~order':: [e.k for e in es] })),
-  // obj - "key", array - element
+  // a + b: numbers, or array + element
+  plus(a0, b0):: strict(a0, function(a)
+    if std.isArray(a) then a + [b0] else calculate(a, b0, '+', function(a, b) a + b, function(c) c.add)),
+  // obj - "key", array - element, or numbers
   minus(a0, b):: strict(a0, function(a)
     if std.isObject(a) then fromEntries([e for e in entries(a) if e.k != b])
     else if std.isArray(a) then [e for e in a if e != b]
-    else a - b),
+    else dw.subtract(a, b)),
   // obj -- ["k1", "k2"] (or an object with the keys), array -- elements
   removeAll(a0, b0):: strict(a0, function(a) strict(b0, function(b)
     strict(if std.isObject(b) then [e.k for e in entries(b)] else b, function(keys)
       if a == null then null
+      else if b == null then onNull('--')
       else if std.isObject(a) then fromEntries([e for e in entries(a) if !std.member(keys, e.k)])
       else [e for e in a if !std.member(keys, e)]))),
   // the skipNullOn writer property: everywhere, objects or arrays (JSON), elements (XML; attributes are left out
@@ -357,28 +410,46 @@
 
   // -- Strings
 
-  upper(s0):: strict(s0, function(s) if s == null then null else std.asciiUpper(s)),
-  lower(s0):: strict(s0, function(s) if s == null then null else std.asciiLower(s)),
-  trim(s0):: strict(s0, function(s) if s == null then null else std.stripChars(s, ' \t\n\r')),
-  isBlank(s0):: strict(s0, function(s) s == null || std.length(std.stripChars(s, ' \t\n\r')) == 0),
+  upper(s0):: strict(s0, function(s) if s == null then null else std.asciiUpper(dw.str(s))),
+  lower(s0):: strict(s0, function(s) if s == null then null else std.asciiLower(dw.str(s))),
+  trim(s0):: strict(s0, function(s) if s == null then null else std.stripChars(dw.str(s), ' \t\n\r')),
+  isBlank(s0):: strict(s0, function(s) s == null || std.length(std.stripChars(dw.str(s), ' \t\n\r')) == 0),
   contains(a0, b):: strict(a0, function(a)
     if a == null then false
     else if std.isArray(a) then std.member(a, b)
-    else std.length(std.findSubstr(b, a)) > 0),
+    else std.length(std.findSubstr(part(b, 'contains'), dw.str(a))) > 0),
+  // a DataSonnet function f of a string and a regular expression, and its value for null
+  regex(f, s0, regex, ifNull):: strict(s0, function(s) if s == null then ifNull else f(dw.str(s), regex)),
+  // replace /regex/ with a string, with f the ds.replace function
+  replaceRegex(f, s0, regex, replacement):: strict(s0, function(s)
+    if s == null then null
+    // the replacement is a text, in which a $ or a backslash has no meaning
+    else strict(part(replacement, 'replace'), function(r)
+      if r == null then null
+      else f(dw.str(s), regex, std.strReplace(std.strReplace(r, '\\', '\\\\'), '$', '\\$')))),
   // contains /regex/, with scan the ds.scan function
-  containsMatch(s0, scan, regex):: strict(s0, function(s) s != null && std.length(scan(s, regex)) > 0),
+  containsMatch(s0, scan, regex):: strict(s0, function(s) s != null && std.length(scan(dw.str(s), regex)) > 0),
   // splitBy /regex/, with split the ds.splitBy function
-  splitByMatch(s0, split, regex):: strict(s0, function(s) if s == null then null else split(s, regex)),
-  startsWith(s0, prefix):: strict(s0, function(s) s != null && std.startsWith(s, prefix)),
-  endsWith(s0, suffix):: strict(s0, function(s) s != null && std.endsWith(s, suffix)),
+  splitByMatch(s0, split, regex):: strict(s0, function(s) if s == null then null else split(dw.str(s), regex)),
+  startsWith(s0, prefix):: strict(s0, function(s) s != null && std.startsWith(dw.str(s), part(prefix, 'startsWith'))),
+  endsWith(s0, suffix):: strict(s0, function(s) s != null && std.endsWith(dw.str(s), part(suffix, 'endsWith'))),
   splitBy(s0, separator):: strict(s0, function(s)
     if s == null then null
-    else if separator == '' then std.stringChars(s)
-    else std.split(s, separator)),
+    else if separator == null then onNull('splitBy')
+    else if separator == '' then std.stringChars(dw.str(s))
+    else std.split(dw.str(s), separator)),
   joinBy(a0, separator):: strict(a0, function(a)
-    if a == null then null else std.join(separator, [dw.str(e) for e in a])),
+    if a == null then null
+    else strict(part(separator, 'joinBy'), function(s)
+      if s == null then null
+      else std.join(s, [
+        // also when a default follows
+        strict(e, function(e) if e == null then error 'DataWeave does not accept null for joinBy' else part(e, 'joinBy'))
+        for e in a
+      ]))),
   replace(s0, target, replacement):: strict(s0, function(s)
-    if s == null then null else std.strReplace(s, target, replacement)),
+    if s == null then null
+    else strict(part(replacement, 'replace'), function(r) if r == null then null else std.strReplace(dw.str(s), target, r))),
   // replace /regex/ with a function of the match (the matched text and its groups), with starts and matches as given
   // by ds.find and ds.scan
   replaceMatches(s0, starts0, matches0, f):: strict(s0, function(s) strict(starts0, function(starts)
@@ -386,7 +457,7 @@
       if s == null then null
       else
         strict(std.foldl(function(acc, i) {
-          out: acc.out + std.substr(s, acc.pos, starts[i] - acc.pos) + dw.str(f(matches[i])),
+          out: acc.out + std.substr(s, acc.pos, starts[i] - acc.pos) + strict(f(matches[i]), function(r) part(r, 'replace')),
           pos: starts[i] + std.length(matches[i][0]),
         }, indexes(matches), { out: '', pos: 0 }), function(r) r.out + std.substr(s, r.pos, std.length(s) - r.pos))))),
 
@@ -396,7 +467,8 @@
   // function is evaluated each time it is used).
 
   sizeOf(x0):: strict(x0, function(x)
-    if x == null then null else if isXml(x) then std.length(entries(x)) else std.length(text(x))),
+    if x == null then null else if isXml(x) then std.length(entries(x))
+    else if dw.isNumber(x) then std.length(dw.str(x)) else std.length(text(x))),
   isEmpty(x0):: strict(x0, function(x)
     x == null || strict(text(x), function(t) t == null || std.length(if isXml(x) then entries(x) else t) == 0)),
   map(a0, f):: strict(a0, function(a)
@@ -431,20 +503,22 @@
   groupBy(a0, f):: strict(a0, function(a)
     if a == null then null
     else if std.isObject(a) then
-      strict([e { g: dw.str(f(e.v, e.k)) } for e in entries(a)], function(es)
+      strict([e { g: dw.key(f(e.v, e.k)) } for e in entries(a)], function(es)
         { [g]: fromEntries([e for e in es if e.g == g])
           for g in std.foldl(function(acc, e) if std.member(acc, e.g) then acc else acc + [e.g], es, []) })
     else
       std.foldl(function(acc, i)
-                  strict(a[i], function(x) strict(dw.str(f(x, i)), function(g)
+                  strict(a[i], function(x) strict(dw.key(f(x, i)), function(g)
                     acc { [g]: (if std.objectHas(acc, g) then acc[g] else []) + [x] })),
                 indexes(a), {})),
-  // a stable sort by key, with the key of each item computed once (std.sort of DataSonnet ignores keyF for an array
-  // of numbers or strings, so it sorts objects with the indexes)
-  local sortBy(xs0, key) = strict(xs0, function(xs) {
-    ks: { [std.toString(i)]: key(xs[i], i) for i in indexes(xs) },
-    r: [xs[e.i] for e in std.sort([{ i: i } for i in indexes(xs)], function(e) self.ks[std.toString(e.i)])],
-  }.r),
+  // a stable sort by key. It sorts objects that have the item and its key as fields, so each is computed once (and
+  // std.sort of DataSonnet ignores keyF for an array of numbers or strings). The inner std.sort keeps the order, and gives
+  // an array in which each object is created once. Looking the keys up in one object or array would be quadratic.
+  local sortBy(xs0, key) = strict(xs0, function(xs)
+    strict(std.sort([{ v: xs[i], k: key(xs[i], i) } for i in indexes(xs)], function(e) 0), function(es)
+      // a large number is a text here, which has another order than the number
+      local large = dw.cml != null && std.any([isLarge(e.k) for e in es]);
+      [e.v for e in std.sort(es, if large then function(e) dw.cml.numberKey(e.k) else function(e) e.k)])),
   orderBy(a0, f):: strict(a0, function(a)
     if a == null then null
     else if std.isObject(a) then fromEntries(sortBy(entries(a), function(e, i) f(e.v, e.k)))
@@ -473,21 +547,23 @@
     else [[a[i], b[i]] for i in std.range(0, std.min(std.length(a), std.length(b)) - 1)])),
   // x then f
   pipe(v, f):: strict(v, f),
-  sum(a0):: strict(a0, function(a) if a == null then null else std.foldl(function(acc, x) acc + x, a, 0)),
-  avg(a0):: strict(a0, function(a) if a == null then null else dw.sum(a) / std.length(a)),
+  sum(a0):: strict(a0, function(a) if a == null then onNullArgument('sum') else std.foldl(function(acc, x) dw.plus(acc, x), a, 0)),
+  avg(a0):: strict(a0, function(a) if a == null then onNullArgument('avg') else dw.divide(dw.sum(a), std.length(a))),
   min(a0):: strict(a0, function(a)
-    if a == null || std.length(a) == 0 then null
-    else std.foldl(function(m, x) strict(x, function(x) if x < m then x else m), a[1:], a[0])),
+    if a == null then onNullArgument('min')
+    else if std.length(a) == 0 then null
+    else std.foldl(function(m, x) strict(x, function(x) if dw.lt(x, m) then x else m), a[1:], a[0])),
   max(a0):: strict(a0, function(a)
-    if a == null || std.length(a) == 0 then null
-    else std.foldl(function(m, x) strict(x, function(x) if x > m then x else m), a[1:], a[0])),
+    if a == null then onNullArgument('max')
+    else if std.length(a) == 0 then null
+    else std.foldl(function(m, x) strict(x, function(x) if dw.gt(x, m) then x else m), a[1:], a[0])),
   maxBy(a0, f):: strict(a0, function(a)
     if a == null || std.length(a) == 0 then null
-    else std.foldl(function(m, x) strict(x, function(x) if f(x) > f(m) then x else m), a[1:], a[0])),
+    else std.foldl(function(m, x) strict(x, function(x) if dw.gt(f(x), f(m)) then x else m), a[1:], a[0])),
   minBy(a0, f):: strict(a0, function(a)
     if a == null || std.length(a) == 0 then null
-    else std.foldl(function(m, x) strict(x, function(x) if f(x) < f(m) then x else m), a[1:], a[0])),
-  sumBy(a0, f):: strict(a0, function(a) if a == null then null else std.foldl(function(acc, x) acc + f(x), a, 0)),
+    else std.foldl(function(m, x) strict(x, function(x) if dw.lt(f(x), f(m)) then x else m), a[1:], a[0])),
+  sumBy(a0, f):: strict(a0, function(a) if a == null then null else std.foldl(function(acc, x) dw.plus(acc, f(x)), a, 0)),
   countBy(a0, f):: strict(a0, function(a) if a == null then null else std.length([x for x in a if f(x)])),
   every(a0, f):: strict(a0, function(a) a == null || std.all([f(x) for x in a])),
   some(a0, f):: strict(a0, function(a) a != null && std.any([f(x) for x in a])),
@@ -512,11 +588,37 @@
 
   // -- Numbers
 
-  abs(x0):: strict(x0, function(x) if x == null then null else if x < 0 then -x else x),
+  // Calculated with decimal numbers, as DataWeave does: 0.1 + 0.2 is 0.3 (and a string with a number is a number)
+  local calculate(a0, b0, op, doubles, exact) = strict(a0, function(a) strict(b0, function(b)
+    if a == null || b == null then onNull(op)
+    else if dw.cml == null then doubles(a, b)
+    else exact(dw.cml)(a, b))),
+  subtract(a, b):: calculate(a, b, '-', function(a, b) a - b, function(c) c.subtract),
+  multiply(a, b):: calculate(a, b, '*', function(a, b) a * b, function(c) c.multiply),
+  divide(a, b):: calculate(a, b, '/', function(a, b) a / b, function(c) c.divide),
+  mod(a, b):: calculate(a, b, 'mod', function(a, b) a % b, function(c) c.mod),
+  pow(a, b):: calculate(a, b, 'pow', std.pow, function(c) c.pow),
+  negate(x):: dw.subtract(0, x),
+  // comparison of two numbers (also of a string with a number), strings or booleans
+  local compare(a0, b0) = strict(a0, function(a) strict(b0, function(b)
+    if dw.cml == null || std.isNumber(a) && std.isNumber(b) then (if a < b then -1 else if a > b then 1 else 0)
+    else dw.cml.compare(a, b))),
+  lt(a, b):: compare(a, b) < 0,
+  gt(a, b):: compare(a, b) > 0,
+  le(a, b):: compare(a, b) <= 0,
+  ge(a, b):: compare(a, b) >= 0,
+  abs(x0):: strict(x0, function(x) if x == null then null else if dw.lt(x, 0) then dw.negate(x) else num(x)),
   // half up, as DataWeave
-  round(x0):: strict(x0, function(x) if x == null then null else if x < 0 then -std.floor(-x + 0.5) else std.floor(x + 0.5)),
-  isEven(x):: x % 2 == 0,
-  isOdd(x):: x % 2 != 0,
-  isInteger(x0):: strict(x0, function(x) std.isNumber(x) && std.floor(x) == x),
-  isDecimal(x0):: strict(x0, function(x) std.isNumber(x) && std.floor(x) != x),
+  round(x0):: strict(x0, function(x)
+    if x == null then null
+    else if dw.cml != null then dw.cml.round(x)
+    else if x < 0 then -std.floor(-x + 0.5) else std.floor(x + 0.5)),
+  floor(x0):: strict(x0, function(x)
+    if x == null then onNull('floor') else if dw.cml != null then dw.cml.floor(x) else std.floor(x)),
+  ceil(x0):: strict(x0, function(x)
+    if x == null then onNull('ceil') else if dw.cml != null then dw.cml.ceil(x) else std.ceil(x)),
+  isEven(x):: dw.mod(x, 2) == 0,
+  isOdd(x):: !dw.isEven(x),
+  isInteger(x0):: strict(x0, function(x) strict(num(x), function(n) dw.isNumber(n) && dw.floor(n) == n)),
+  isDecimal(x0):: strict(x0, function(x) strict(num(x), function(n) dw.isNumber(n) && dw.floor(n) != n)),
 }

@@ -27,6 +27,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import javax.xml.XMLConstants;
@@ -42,6 +44,7 @@ import org.xml.sax.InputSource;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
+import org.apache.camel.RuntimeExpressionException;
 import org.apache.camel.component.dataweave.DataWeaveConversionException;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -62,7 +65,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * <p>
  * Every snippet must either produce the same output as DataWeave, or (when marked {@code @unsupported}) fail at
  * conversion. A conversion that succeeds but produces a different output, or fails when the message is processed, is
- * never acceptable: the route would start and silently misbehave.
+ * never acceptable: the route would start and silently misbehave. When DataWeave itself fails on the input
+ * ({@code @exp FAIL}), so must the converted script.
  */
 class DataWeaveCorpusTest extends CamelTestSupport {
 
@@ -82,6 +86,7 @@ class DataWeaveCorpusTest extends CamelTestSupport {
 
     private static final String JSON = "application/json";
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final Pattern LONG_INTEGER = Pattern.compile("(?<![\\d.])\\d{16,}(?![\\d.])");
 
     record Entry(String id, String title, Map<String, String> directives, String script) {
         String directive(String name, String defaultValue) {
@@ -165,6 +170,11 @@ class DataWeaveCorpusTest extends CamelTestSupport {
         readMap(entry.directives().get("headers")).forEach(exchange.getMessage()::setHeader);
         readMap(entry.directives().get("vars")).forEach(exchange::setVariable);
 
+        if ("FAIL".equals(expected)) {
+            assertThrows(RuntimeExpressionException.class, () -> expression.evaluate(exchange, String.class),
+                    "DataWeave fails, so this must fail too");
+            return;
+        }
         String actual;
         try {
             actual = expression.evaluate(exchange, String.class);
@@ -183,7 +193,13 @@ class DataWeaveCorpusTest extends CamelTestSupport {
             assertEquals(canonicalXml(expected), canonicalXml(actual), actual);
         } else {
             JSONAssert.assertEquals("{\"v\":" + expected + "}", "{\"v\":" + actual + "}", true);
+            assertEquals(longIntegers(expected), longIntegers(actual));
         }
+    }
+
+    // JSONAssert compares numbers as double, which does not have all the digits of these
+    private static List<String> longIntegers(String json) {
+        return LONG_INTEGER.matcher(json).results().map(MatchResult::group).toList();
     }
 
     // An XML document without its formatting: whether it has an XML declaration, and its elements with their namespace,

@@ -16,14 +16,23 @@
  */
 package org.apache.camel.language.datasonnet;
 
+import java.time.Duration;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 import com.datasonnet.document.MediaTypes;
 import org.apache.camel.Exchange;
+import org.apache.camel.Expression;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 class DataWeaveAutoDetectTest extends CamelTestSupport {
 
@@ -43,6 +52,50 @@ class DataWeaveAutoDetectTest extends CamelTestSupport {
         Exchange exchange = mock.assertExchangeReceived(0);
         String response = exchange.getMessage().getBody(String.class);
         JSONAssert.assertEquals("{\"greeting\": \"Hello, Camel\"}", response, true);
+    }
+
+    /**
+     * The time of orderBy must not grow with the square of the number of items: with that this takes minutes.
+     */
+    @Test
+    void testOrderByOfManyItems() {
+        int size = 10_000;
+        String body = IntStream.range(0, size).mapToObj(i -> "{\"k\": \"k" + (size * 2 - i) + "\"}")
+                .collect(Collectors.joining(",", "[", "]"));
+        Expression expression = context.resolveLanguage("datasonnet").createExpression("""
+                %dw 2.0
+                output application/json
+                ---
+                (payload orderBy $.k)[0].k
+                """, new Object[] { String.class, null, "application/json", "application/json" });
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody(body);
+        String first = assertTimeoutPreemptively(Duration.ofSeconds(60), () -> expression.evaluate(exchange, String.class));
+        assertEquals("\"k10001\"", first);
+    }
+
+    /**
+     * A script that an older version of Camel converted imports the library without the cml functions.
+     */
+    @Test
+    void testScriptConvertedByOlderVersion() throws Exception {
+        String script = """
+                local dw = import 'camel-dataweave.libsonnet';
+                {
+                  sum: dw.sum(body.n), avg: dw.avg(body.n), round: dw.round(2.5), abs: dw.abs(-1), even: dw.isEven(2),
+                  max: dw.max(body.n), sorted: dw.orderBy(body.n, function(x, i) -x), minus: dw.minus(5, 2),
+                  text: "a" + dw.str(1) + dw.toString(1.5), join: dw.joinBy(body.n, "-"), missing: dw.toString(null),
+                  integer: dw.isInteger(1.5), none: dw.default(dw.sum(null), 0)
+                }""";
+        String result = context.resolveLanguage("datasonnet")
+                .createExpression(script, new Object[] {
+                        String.class, null, MediaTypes.APPLICATION_JSON_VALUE, MediaTypes.APPLICATION_JSON_VALUE })
+                .evaluate(createExchangeWithBody("{\"n\": [1, 5, 3]}"), String.class);
+        JSONAssert.assertEquals("""
+                {
+                  "sum": 9, "avg": 3, "round": 3, "abs": 1, "even": true, "max": 5, "sorted": [5, 3, 1], "minus": 3,
+                  "text": "a11.5", "join": "1-5-3", "missing": null, "integer": false, "none": 0
+                }""", result, true);
     }
 
     @Override

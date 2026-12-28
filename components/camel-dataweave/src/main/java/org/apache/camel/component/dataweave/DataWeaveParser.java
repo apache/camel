@@ -376,18 +376,23 @@ public class DataWeaveParser {
         return condition;
     }
 
+    // ++, --, to, default, match, replace and the infix functions have the same precedence, from left to right
     private DataWeaveAst parseInfix() {
-        DataWeaveAst left = parseDefault();
+        DataWeaveAst left = parseOr();
         while (true) {
             if (check(TokenType.PLUSPLUS)) {
                 advance();
-                left = new BinaryOp("++", left, parseDefault());
+                left = new BinaryOp("++", left, parseOr());
             } else if (check(TokenType.MINUSMINUS)) {
                 advance();
-                left = new BinaryOp("--", left, parseDefault());
+                left = new BinaryOp("--", left, parseOr());
             } else if (checkIdentifier("to")) {
                 advance();
-                left = new Range(left, parseDefault());
+                left = new Range(left, parseOr());
+            } else if (checkIdentifier("default")) {
+                // "a" ++ b default "c"  is  ("a" ++ b) default "c"
+                advance();
+                left = new DefaultExpr(left, parseOr());
             } else if (checkIdentifier("match")) {
                 advance();
                 left = parseMatch(left);
@@ -411,16 +416,7 @@ public class DataWeaveParser {
         if (check(TokenType.LPAREN) && isLambdaAhead()) {
             return parseLambda();
         }
-        return parseDefault();
-    }
-
-    private DataWeaveAst parseDefault() {
-        DataWeaveAst expr = parseOr();
-        while (checkIdentifier("default")) {
-            advance();
-            expr = new DefaultExpr(expr, parseOr());
-        }
-        return expr;
+        return parseOr();
     }
 
     private DataWeaveAst parseOr() {
@@ -489,12 +485,15 @@ public class DataWeaveParser {
 
     private DataWeaveAst parseUnary() {
         if (check(TokenType.NOT)) {
+            // !a and b is (!a) and b, but not a and b is not (a and b)
+            boolean word = !"!".equals(current().value());
             advance();
-            return new UnaryOp("not", parseUnary());
+            return new UnaryOp("not", word ? parseOr() : parseUnary());
         }
-        if (check(TokenType.MINUS)) {
+        if (check(TokenType.MINUS) && !isNegativeNumber()) {
+            // -a + b is -(a + b), but -1 + b is (-1) + b
             advance();
-            return new UnaryOp("-", parseUnary());
+            return new UnaryOp("-", parseOr());
         }
         return parseCoercion();
     }
@@ -655,6 +654,14 @@ public class DataWeaveParser {
             case NUMBER -> {
                 advance();
                 return new NumberLit(token.value());
+            }
+            case MINUS -> {
+                if (!isNegativeNumber()) {
+                    throw error("unexpected " + describe(token));
+                }
+                advance();
+                Token number = expect(TokenType.NUMBER);
+                return new NumberLit("-" + number.value());
             }
             case BOOLEAN -> {
                 advance();
@@ -1173,6 +1180,13 @@ public class DataWeaveParser {
     private boolean isTokenAhead(int offset, TokenType type) {
         Token token = peekAhead(offset);
         return token != null && token.type() == type;
+    }
+
+    // A minus directly followed by a number
+    private boolean isNegativeNumber() {
+        Token next = peekAhead(1);
+        return check(TokenType.MINUS) && next != null && next.type() == TokenType.NUMBER
+                && next.line() == current().line() && next.col() == current().col() + 1;
     }
 
     // True if the current token directly follows the previous one, without whitespace

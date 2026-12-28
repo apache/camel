@@ -17,6 +17,8 @@
 package org.apache.camel.language.datasonnet;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.DateTimeException;
@@ -47,7 +49,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BinaryOperator;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 import com.datasonnet.document.DefaultDocument;
 import com.datasonnet.document.Document;
@@ -56,7 +60,6 @@ import com.datasonnet.document.MediaTypes;
 import com.datasonnet.header.Header;
 import com.datasonnet.jsonnet.Expr;
 import com.datasonnet.jsonnet.Materializer;
-import com.datasonnet.jsonnet.RenderUtils;
 import com.datasonnet.jsonnet.Val;
 import com.datasonnet.spi.DataFormatService;
 import com.datasonnet.spi.Library;
@@ -72,6 +75,10 @@ import static scala.jdk.javaapi.CollectionConverters.asScala;
 
 public final class CML extends Library {
     private static final CML INSTANCE = new CML();
+    private static final BigDecimal MAX_EXACT_EXPONENT = BigDecimal.valueOf(9999);
+    private static final MathContext POW_CONTEXT = new MathContext(400);
+    private static final DateTimeFormatter DATE_KEY
+            = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS", Locale.ROOT);
     private final ContextValue<Exchange> exchange = ContextValue.newThreadLocal("DataSonnetExchange");
 
     private CML() {
@@ -166,6 +173,9 @@ public final class CML extends Library {
         answer.put("dateAdd", makeSimpleFunc(
                 Arrays.asList("value", "amount"),
                 params -> dateAdd(params.get(0), params.get(1))));
+        answer.put("dateKey", makeSimpleFunc(
+                Collections.singletonList("value"),
+                params -> dateKey(params.get(0))));
         answer.put("datePart", makeSimpleFunc(
                 Arrays.asList("value", "part"),
                 params -> datePart(params.get(0), params.get(1))));
@@ -174,6 +184,23 @@ public final class CML extends Library {
         answer.put("sqrt", makeSimpleFunc(
                 Collections.singletonList("value"),
                 params -> sqrt(params.get(0))));
+
+        // Decimal arithmetic, with numbers and strings with a number
+        answer.put("add", arithmetic(BigDecimal::add));
+        answer.put("subtract", arithmetic(BigDecimal::subtract));
+        answer.put("multiply", arithmetic(BigDecimal::multiply));
+        answer.put("divide", arithmetic((a, b) -> a.divide(notZero(b), MathContext.DECIMAL128)));
+        answer.put("mod", arithmetic((a, b) -> a.remainder(notZero(b))));
+        answer.put("pow", arithmetic(CML::pow));
+        answer.put("round", rounding(CML::roundHalfAwayFromZero));
+        answer.put("floor", rounding(n -> n.setScale(0, RoundingMode.FLOOR)));
+        answer.put("ceil", rounding(n -> n.setScale(0, RoundingMode.CEILING)));
+        answer.put("compare", makeSimpleFunc(
+                Arrays.asList("a", "b"),
+                params -> new Val.Num(compare(params.get(0), params.get(1)))));
+        answer.put("numberKey", makeSimpleFunc(
+                Collections.singletonList("value"),
+                params -> new Val.Str(numberKey(number(params.get(0))))));
 
         // Utility functions
         answer.put("uuid", makeSimpleFunc(
@@ -273,7 +300,7 @@ public final class CML extends Library {
             return value;
         }
         if (value instanceof Val.Str str) {
-            return new Val.Num(new BigDecimal(str.value().trim()).doubleValue());
+            return LargeNumbers.toVal(new BigDecimal(str.value().trim()));
         }
         throw new IllegalArgumentException("Cannot convert " + value.prettyName() + " to decimal");
     }
@@ -291,7 +318,9 @@ public final class CML extends Library {
             return value;
         }
         if (value instanceof Val.Num num) {
-            return new Val.Str(RenderUtils.renderDouble(num.value()));
+            // without an exponent
+            BigDecimal decimal = BigDecimal.valueOf(num.value());
+            return new Val.Str((decimal.signum() == 0 ? BigDecimal.ZERO : decimal.stripTrailingZeros()).toPlainString());
         }
         if (value instanceof Val.Bool) {
             return new Val.Str(String.valueOf(value == Val.True$.MODULE$));
@@ -354,13 +383,14 @@ public final class CML extends Library {
         return new Val.Str(DateTimeFormatter.ofPattern(fmtStr.value(), locale(locale)).format(temporal));
     }
 
-    // A number with a java.text.DecimalFormat pattern, in the given locale (null for the default locale); any other
-    // value is returned as is
+    // A number with a java.text.DecimalFormat pattern (rounded half up), in the given locale (null for the default
+    // locale); any other value is returned as is
     private Val formatNumber(Val value, Val format, Val locale) {
         BigDecimal number = value instanceof Val.Num num ? BigDecimal.valueOf(num.value()) : largeNumber(value);
         if (number != null) {
             DecimalFormat decimalFormat
                     = new DecimalFormat(string(format, "format"), DecimalFormatSymbols.getInstance(locale(locale)));
+            decimalFormat.setRoundingMode(RoundingMode.HALF_UP);
             return new Val.Str(decimalFormat.format(number));
         }
         return value;
@@ -412,6 +442,36 @@ public final class CML extends Library {
         String period = string(amount, "amount");
         TemporalAmount temporalAmount = period.contains("T") ? Duration.parse(period) : Period.parse(period);
         return new Val.Str(formatIso(((Temporal) temporal).plus(temporalAmount)));
+    }
+
+    // A text for a date or time (an ISO-8601 string) that sorts in the order of time, also for times with another offset
+    // or without a fraction of a second. Two date-times of the same instant have the same key. A date or time without
+    // an offset sorts as UTC, but is not equal to one with an offset.
+    private Val dateKey(Val value) {
+        if (isNull(value)) {
+            return Val.Null$.MODULE$;
+        }
+        TemporalAccessor temporal = parseTemporal(string(value, "value"));
+        String key;
+        if (temporal instanceof ZonedDateTime zdt) {
+            key = DATE_KEY.format(zdt.withZoneSameInstant(ZoneOffset.UTC)) + "Z";
+        } else if (temporal instanceof LocalDateTime ldt) {
+            key = DATE_KEY.format(ldt);
+        } else if (temporal instanceof OffsetTime time) {
+            // two times of the same instant with another offset are not equal, as for OffsetTime.compareTo
+            key = timeKey(time.toLocalTime(), time.getOffset().getTotalSeconds()) + "Z" + time.toLocalTime();
+        } else if (temporal instanceof LocalTime time) {
+            key = timeKey(time, 0);
+        } else {
+            key = temporal.toString();
+        }
+        return new Val.Str(key);
+    }
+
+    // the time in UTC, which can be on the day before or after
+    private static String timeKey(LocalTime time, int offsetSeconds) {
+        long day = Duration.ofDays(1).toNanos();
+        return String.format(Locale.ROOT, "%016d", day + time.toNanoOfDay() - Duration.ofSeconds(offsetSeconds).toNanos());
     }
 
     // A part of a date or time (as an ISO-8601 string): year, month, day, hour, minutes, seconds, ...
@@ -555,6 +615,88 @@ public final class CML extends Library {
             return new Val.Num(Math.sqrt(num.value()));
         }
         throw new IllegalArgumentException("Cannot compute sqrt of " + value.prettyName());
+    }
+
+    private Val.Func arithmetic(BinaryOperator<BigDecimal> operator) {
+        return makeSimpleFunc(Arrays.asList("a", "b"), params -> isNull(params.get(0)) || isNull(params.get(1))
+                ? Val.Null$.MODULE$ : LargeNumbers.toVal(operator.apply(number(params.get(0)), number(params.get(1)))));
+    }
+
+    private Val.Func rounding(UnaryOperator<BigDecimal> operator) {
+        return makeSimpleFunc(Collections.singletonList("value"), params -> isNull(params.get(0))
+                ? Val.Null$.MODULE$ : LargeNumbers.toVal(operator.apply(number(params.get(0)))));
+    }
+
+    private static BigDecimal roundHalfAwayFromZero(BigDecimal number) {
+        return number.setScale(0, RoundingMode.HALF_UP);
+    }
+
+    private static BigDecimal pow(BigDecimal base, BigDecimal exponent) {
+        if (exponent.signum() >= 0 && exponent.compareTo(MAX_EXACT_EXPONENT) <= 0
+                && exponent.stripTrailingZeros().scale() <= 0) {
+            return base.pow(exponent.intValueExact(), POW_CONTEXT);
+        }
+        double power = Math.pow(base.doubleValue(), exponent.doubleValue());
+        if (Double.isNaN(power) || Double.isInfinite(power)) {
+            throw new IllegalArgumentException("Cannot calculate " + base + " to the power " + exponent);
+        }
+        return BigDecimal.valueOf(power);
+    }
+
+    private static BigDecimal notZero(BigDecimal divisor) {
+        if (divisor.signum() == 0) {
+            throw new IllegalArgumentException("Division by zero");
+        }
+        return divisor;
+    }
+
+    // The decimal number of a number or a string: 0.1 is 0.1, and not the nearest double
+    private static BigDecimal number(Val value) {
+        if (value instanceof Val.Num num) {
+            return BigDecimal.valueOf(num.value());
+        }
+        BigDecimal large = largeNumber(value);
+        if (large != null) {
+            return large;
+        }
+        if (value instanceof Val.Str str) {
+            try {
+                return new BigDecimal(str.value().trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Expected a number, got the string: " + str.value(), e);
+            }
+        }
+        throw new IllegalArgumentException("Expected a number, got: " + value.prettyName());
+    }
+
+    // A text that sorts in the order of the numbers: the sign, the exponent and the digits. A negative number has the
+    // complement of the exponent and digits, and an end that sorts after a digit (-1.2 is more than -1.23)
+    private static String numberKey(BigDecimal number) {
+        if (number.signum() == 0) {
+            return "1";
+        }
+        BigDecimal n = number.abs().stripTrailingZeros();
+        String key = String.format(Locale.ROOT, "%010d", 5_000_000_000L + n.precision() - n.scale()) + n.unscaledValue();
+        if (number.signum() > 0) {
+            return "2" + key;
+        }
+        StringBuilder sb = new StringBuilder("0");
+        key.chars().forEach(digit -> sb.append((char) ('9' - digit + '0')));
+        return sb.append('~').toString();
+    }
+
+    // Compares two strings or booleans, or two numbers of which one can be a string with a number
+    private static int compare(Val a, Val b) {
+        if (a instanceof Val.Bool && b instanceof Val.Bool) {
+            return Boolean.compare(a == Val.True$.MODULE$, b == Val.True$.MODULE$);
+        }
+        if (a instanceof Val.Str x && b instanceof Val.Str y && largeNumber(a) == null && largeNumber(b) == null) {
+            return Integer.signum(x.value().compareTo(y.value()));
+        }
+        if (isNull(a) || isNull(b)) {
+            throw new IllegalArgumentException("Cannot compare " + a.prettyName() + " with " + b.prettyName());
+        }
+        return number(a).compareTo(number(b));
     }
 
     // ---- Utility functions ----

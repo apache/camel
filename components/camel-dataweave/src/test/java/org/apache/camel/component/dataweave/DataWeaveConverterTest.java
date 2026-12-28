@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DataWeaveConverterTest {
 
-    private static final String DW_IMPORT = "local dw = import 'camel-dataweave.libsonnet';\n";
+    private static final String DW_IMPORT = "local dw = (import 'camel-dataweave.libsonnet') + { cml:: cml };\n";
 
     private DataWeaveConverter converter;
 
@@ -116,7 +116,7 @@ class DataWeaveConverterTest {
         assertEquals("dw.multi(body, \"item\")", expr("payload.*item"));
         assertEquals("dw.desc(body, \"sku\")", expr("payload..sku"));
         assertEquals("dw.has(body, \"a\")", expr("payload.a?"));
-        assertEquals("dw.filter(dw.sel(body, \"items\"), function(item, index) dw.sel(item, \"qty\") > 1)",
+        assertEquals("dw.filter(dw.sel(body, \"items\"), function(item, index) dw.gt(dw.sel(item, \"qty\"), 1))",
                 expr("payload.items[?($.qty > 1)]"));
         assertEquals(0, converter.getTodoCount());
     }
@@ -144,7 +144,7 @@ class DataWeaveConverterTest {
 
     @Test
     void testDatePart() {
-        assertEquals("cml.datePart(cml.parseDateTime(dw.sel(body, \"date\"), null, \"Date\"), \"year\")",
+        assertEquals("cml.datePart(cml.parseDateTime(dw.required(dw.sel(body, \"date\")), null, \"Date\"), \"year\")",
                 expr("(payload.date as Date).year"));
     }
 
@@ -152,11 +152,11 @@ class DataWeaveConverterTest {
 
     @Test
     void testOperators() {
-        assertEquals("\"a\" + dw.sel(body, \"b\")", expr("\"a\" ++ payload.b"));
-        assertEquals("1 + 2 * 3", expr("1 + 2 * 3"));
-        assertEquals("1 - (2 - 3)", expr("1 - (2 - 3)"));
-        assertEquals("\"a\" + 1 + 2", expr("\"a\" ++ 1 ++ 2"));
-        assertEquals("(1 + 2) * 3", expr("(1 + 2) * 3"));
+        assertEquals("dw.concat([\"a\", dw.sel(body, \"b\")])", expr("\"a\" ++ payload.b"));
+        assertEquals("dw.plus(1, dw.multiply(2, 3))", expr("1 + 2 * 3"));
+        assertEquals("dw.minus(1, (dw.minus(2, 3)))", expr("1 - (2 - 3)"));
+        assertEquals("dw.concat([\"a\", 1, 2])", expr("\"a\" ++ 1 ++ 2"));
+        assertEquals("dw.multiply((dw.plus(1, 2)), 3)", expr("(1 + 2) * 3"));
         assertEquals("true && (false || true)", expr("true and (false or true)"));
         assertEquals("!true", expr("not true"));
         assertEquals("dw.default(dw.sel(body, \"a\"), \"x\")", expr("payload.a default \"x\""));
@@ -167,6 +167,72 @@ class DataWeaveConverterTest {
         assertEquals("if true then 1 else 2", expr("if (true) 1 else 2"));
         assertEquals("if true then 2 else 1", expr("unless (true) 1 else 2"));
         assertEquals("if true then 2 else 1", expr("unless (true) 1 otherwise 2"));
+    }
+
+    @Test
+    void testPrecedenceOfMinusAndNot() {
+        assertEquals("dw.negate(dw.plus(dw.sel(body, \"a\"), 3))", expr("-payload.a + 3"));
+        assertEquals("dw.plus(-5, 3)", expr("-5 + 3"));
+        assertEquals("dw.minus(2, 1)", expr("2 -1"));
+        assertEquals("!(true && false)", expr("not true and false"));
+        assertEquals("(!true) && false", expr("!true and false"));
+        assertEquals("(!true) == false", expr("!true == false"));
+        assertThrows(DataWeaveConversionException.class, () -> converter.convertExpression("- * 5"));
+    }
+
+    @Test
+    void testLargeNumbers() {
+        assertEquals("9007199254740991", expr("9007199254740991"));
+        assertEquals("cml.toDecimal(\"12345678901234567\")", expr("12345678901234567"));
+        assertEquals("cml.toDecimal(\"-12345678901234567\")", expr("-12345678901234567"));
+        assertEquals("51.50735091234567", expr("51.50735091234567"));
+    }
+
+    @Test
+    void testNullInDefault() {
+        // a default catches the failure of its left side on null
+        assertEquals("dw.default((dw.opt.plus(dw.sel(body, \"a\"), 1)), 5)", expr("(payload.a + 1) default 5"));
+        assertEquals(
+                "dw.default(dw.opt.interpolate([\"x\", dw.sel(body, \"a\")]), dw.interpolate([\"y\", dw.sel(body, \"b\")]))",
+                expr("\"x$(payload.a)\" default \"y$(payload.b)\""));
+        assertEquals("dw.default(cml.toDecimal(dw.sel(body, \"a\")), 0)", expr("payload.a as Number default 0"));
+        assertEquals("cml.toDecimal(dw.required(dw.sel(body, \"a\")))", expr("payload.a as Number"));
+        // but not in a function that is called for each item
+        assertEquals("dw.default((dw.map(body, function(i, _1) dw.concat([i, \"x\"]))), [])",
+                expr("(payload map ((i) -> i ++ \"x\")) default []"));
+        assertEquals(
+                "dw.default(dw.map(dw.opt.concat([dw.sel(body, \"a\"), [1]]), function(item, index) dw.concat([item, 1])), [])",
+                expr("payload.a ++ [1] map ($ ++ 1) default []").replace("(dw.concat([item, 1]))", "dw.concat([item, 1])"));
+        assertEquals("dw.default(dw.opt.and(dw.sel(body, \"a\"), dw.opt.not(dw.sel(body, \"b\"))), true)",
+                expr("payload.a and !payload.b default true"));
+        assertEquals("dw.sel(body, \"a\") && (!dw.sel(body, \"b\"))", expr("payload.a and !payload.b"));
+        // f(x == 1) would be a named argument
+        assertEquals("dw.default(dw.sel(body, \"a\"), (1 == 1))", expr("payload.a default 1 == 1"));
+        // nor in a function of the script
+        assertEquals("local trim(x) = 1;\ndw.default(trim(dw.concat([dw.sel(body, \"a\"), \"x\"])), 2)",
+                expr("do { fun trim(x) = 1 --- trim(payload.a ++ \"x\") default 2 }").strip());
+    }
+
+    @Test
+    void testDateComparison() {
+        assertEquals("cml.dateKey(\"2020-01-31\") < cml.dateKey(cml.now())", expr("|2020-01-31| < now()"));
+        assertEquals("cml.dateKey(cml.dateAdd(\"2020-01-31\", \"P1D\")) == cml.dateKey(dw.sel(body, \"a\"))",
+                expr("|2020-01-31| + |P1D| == payload.a"));
+        assertEquals("(\"2020-01-31\") == null", expr("|2020-01-31| == null"));
+        assertEquals("dw.orderBy(body, function(item, index) cml.dateKey(cml.parseDateTime(dw.required(dw.sel(item, \"d\")), "
+                     + "null, \"DateTime\")))",
+                expr("payload orderBy ($.d as DateTime)"));
+        assertEquals("dw.maxBy([\"2020-01-31\", \"2020-02-01\"], cml.dateKey)", expr("max([|2020-01-31|, |2020-02-01|])"));
+        assertEquals(0, converter.getTodoCount());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "p(\"secure::db.user\")", "p(\"secure::\" ++ payload.name)", "p(\"secure::$(payload.name)\")",
+            "|2020-01-31| == \"2020-01-31\"", "|2020-01-31| - |2020-01-01|", "now() - payload.age" })
+    void testDifferentResultIsTodo(String dataWeave) {
+        String result = converter.convertExpression(dataWeave);
+        assertEquals(1, converter.getTodoCount(), result);
     }
 
     @Test
@@ -187,7 +253,7 @@ class DataWeaveConverterTest {
         assertEquals("cml.formatDate(cml.parseDateTime(\"01/31/2020\", \"MM/dd/yyyy\", \"Date\"), \"yyyy-MM-dd\")",
                 expr("\"01/31/2020\" as Date {format: \"MM/dd/yyyy\"} as String {format: \"yyyy-MM-dd\"}"));
         assertEquals("cml.toBoolean(\"true\")", expr("\"true\" as Boolean"));
-        assertEquals("std.isString(1)", expr("1 is String"));
+        assertEquals("dw.isString(1)", expr("1 is String"));
         assertEquals(0, converter.getTodoCount());
         expr("1 as Foo");
         assertEquals(1, converter.getTodoCount());
@@ -199,18 +265,18 @@ class DataWeaveConverterTest {
     void testStrings() {
         assertEquals("\"say \\\"hi\\\"\"", expr("\"say \\\"hi\\\"\""));
         assertEquals("\"it's \\\"x\\\"\"", expr("'it\\'s \"x\"'"));
-        assertEquals("(\"Hello \" + dw.str(dw.sel(body, \"name\")) + \"!\")", expr("\"Hello $(payload.name)!\""));
+        assertEquals("dw.interpolate([\"Hello \", dw.sel(body, \"name\"), \"!\"])", expr("\"Hello $(payload.name)!\""));
         assertEquals("\"$ 5\"", expr("\"\\$ 5\""));
-        assertEquals("dw.map([1, 2], function(item, index) (\"v\" + dw.str(item)))", expr("[1, 2] map \"v$\""));
+        assertEquals("dw.map([1, 2], function(item, index) dw.interpolate([\"v\", item]))", expr("[1, 2] map \"v$\""));
     }
 
     @Test
     void testRegularExpressions() {
-        assertEquals("ds.replace(\"a  b\", \"\\\\s+\", \"_\")", expr("\"a  b\" replace /\\s+/ with \"_\""));
+        assertEquals("dw.replaceRegex(ds.replace, \"a  b\", \"\\\\s+\", \"_\")", expr("\"a  b\" replace /\\s+/ with \"_\""));
         assertEquals("dw.replace(\"a.b\", \".\", \"_\")", expr("\"a.b\" replace \".\" with \"_\""));
         assertEquals("dw.containsMatch(\"abc\", ds.scan, \"b+\")", expr("\"abc\" contains /b+/"));
         assertEquals("dw.splitByMatch(\"a1b\", ds.splitBy, \"[0-9]\")", expr("\"a1b\" splitBy /[0-9]/"));
-        assertEquals("ds.matches(\"abc\", \"a.c\")", expr("\"abc\" matches /a.c/"));
+        assertEquals("dw.regex(ds.matches, \"abc\", \"a.c\", false)", expr("\"abc\" matches /a.c/"));
     }
 
     // -- Functions
@@ -222,7 +288,7 @@ class DataWeaveConverterTest {
         assertEquals("dw.nullSafe(ds.strings.camelize, \"a_b\")", expr("camelize(\"a_b\")"));
         assertEquals("dw.nullSafe(ds.strings.capitalize, \"a_b\")", expr("Strings::capitalize(\"a_b\")"));
         assertEquals("ds.strings.leftPad(\"a\", 3, \" \")", expr("leftPad(\"a\", 3, \" \")"));
-        assertEquals("std.mod(10, 3)", expr("10 mod 3"));
+        assertEquals("dw.mod(10, 3)", expr("10 mod 3"));
         assertEquals("cml.uuid()", expr("uuid()"));
         assertEquals("ds.write(body, \"application/xml\")", expr("write(payload, \"application/xml\")"));
         assertEquals("error \"bad\"", expr("fail(\"bad\")"));
@@ -235,11 +301,12 @@ class DataWeaveConverterTest {
         // DataWeave passes the index too: a lambda is given the parameters it does not declare
         assertEquals("dw.map(body, function(item, _1) dw.sel(item, \"name\"))", expr("payload map (item) -> item.name"));
         assertEquals("dw.map(body, function(i, idx) idx)", expr("payload map ((i, idx) -> idx)"));
-        assertEquals("dw.mapObject(body, function(v, k, _2) {\n  [dw.str(k)]: v\n})",
+        assertEquals("dw.mapObject(body, function(v, k, _2) {\n  [dw.key(k)]: v\n})",
                 expr("payload mapObject (v, k) -> { (k): v }"));
         assertEquals("dw.map(body, function(item, index) {\n  line: index,\n  name: dw.sel(item, \"name\")\n})",
                 expr("payload map { line: $$, name: $.name }"));
-        assertEquals("dw.orderBy(body, function(item, index) -dw.sel(item, \"price\"))", expr("payload orderBy -$.price"));
+        assertEquals("dw.orderBy(body, function(item, index) dw.negate(dw.sel(item, \"price\")))",
+                expr("payload orderBy -$.price"));
         assertEquals("dw.pluck(body, function(value, key, index) key)", expr("payload pluck $$"));
         assertEquals("dw.pipe(body, function(value) dw.sizeOf(value))", expr("payload then sizeOf($)"));
         assertEquals(0, converter.getTodoCount());
@@ -247,17 +314,18 @@ class DataWeaveConverterTest {
 
     @Test
     void testReduce() {
-        assertEquals("dw.reduce(body, function(item, acc) acc + item, 0)",
+        assertEquals("dw.reduce(body, function(item, acc) dw.plus(acc, item), 0)",
                 expr("payload reduce ((item, acc = 0) -> acc + item)"));
-        assertEquals("dw.reduce1(body, function(item, acc) acc + item)", expr("payload reduce ((item, acc) -> acc + item)"));
-        assertEquals("dw.reduce1(body, function(item, acc) (acc + item))", expr("payload reduce ($$ + $)"));
+        assertEquals("dw.reduce1(body, function(item, acc) dw.plus(acc, item))",
+                expr("payload reduce ((item, acc) -> acc + item)"));
+        assertEquals("dw.reduce1(body, function(item, acc) (dw.plus(acc, item)))", expr("payload reduce ($$ + $)"));
     }
 
     @Test
     void testImplicitLambdaDoesNotHideVariables() {
         // the inner $ is the line and the outer item stays visible
         assertEquals("dw.map(body, function(item, _1) dw.map(dw.sel(item, \"lines\"), "
-                     + "function(item2, index) (dw.sel(item2, \"n\") + dw.sel(item, \"id\"))))",
+                     + "function(item2, index) (dw.concat([dw.sel(item2, \"n\"), dw.sel(item, \"id\")]))))",
                 expr("payload map (item) -> item.lines map ($.n ++ item.id)"));
     }
 
@@ -279,7 +347,7 @@ class DataWeaveConverterTest {
     @Test
     void testObjects() {
         assertEquals("{\n  a: 1,\n  \"first-name\": 2,\n  \"if\": 3\n}", expr("{ a: 1, 'first-name': 2, if: 3 }"));
-        assertEquals("{\n  [dw.str(dw.sel(body, \"k\"))]: 1\n}", expr("{ (payload.k): 1 }"));
+        assertEquals("{\n  [dw.key(dw.sel(body, \"k\"))]: 1\n}", expr("{ (payload.k): 1 }"));
         assertEquals("{\n  [if dw.sel(body, \"flag\") then \"b\" else null]: 2\n}", expr("{ (b: 2) if payload.flag }"));
         assertEquals("({\n  a: 1\n} + dw.toObject(dw.sel(body, \"extra\")))", expr("{ a: 1, (payload.extra) }"));
         assertEquals("{}", expr("{}"));
@@ -396,9 +464,9 @@ class DataWeaveConverterTest {
                 """
                         (local match = dw.sel(body, "status");
                         if match == "A" then 1
-                        else if std.isNumber(match) then 2
-                        else if std.isString(match) && ds.matches(match, "x(.)") then (local m = ds.scan(match, "x(.)")[0]; dw.idx(m, 1))
-                        else if (local n = match; n > 3) then (local n = match; n)
+                        else if dw.isNumber(match) then 2
+                        else if dw.isString(match) && ds.matches(match, "x(.)") then (local m = ds.scan(match, "x(.)")[0]; dw.idx(m, 1))
+                        else if (local n = match; dw.gt(n, 3)) then (local n = match; n)
                         else 5)""",
                 expr("""
                         payload.status match {
@@ -426,15 +494,15 @@ class DataWeaveConverterTest {
                 """);
         assertTrue(result.endsWith("""
                 local rate = 0.5,
-                      total(a, b = 1) = a * b * rate,
-                      fact(n) = if n <= 1 then 1 else n * fact(n - 1);
+                      total(a, b = 1) = dw.multiply(dw.multiply(a, b), rate),
+                      fact(n) = if dw.le(n, 1) then 1 else dw.multiply(n, fact(dw.minus(n, 1)));
                 total(fact(3))"""), result);
         assertEquals(0, converter.getTodoCount());
     }
 
     @Test
     void testDoBlock() {
-        assertEquals("local x = 1;\nx + 1", expr("do {\n  var x = 1\n  ---\n  x + 1\n}"));
+        assertEquals("local x = 1;\ndw.plus(x, 1)", expr("do {\n  var x = 1\n  ---\n  x + 1\n}"));
     }
 
     @Test
