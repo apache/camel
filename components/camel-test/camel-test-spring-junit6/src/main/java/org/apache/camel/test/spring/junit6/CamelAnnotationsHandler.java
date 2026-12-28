@@ -506,17 +506,43 @@ public final class CamelAnnotationsHandler {
         }
 
         if (!extra.isEmpty()) {
-            context.addBeanFactoryPostProcessor(beanFactory -> beanFactory.addBeanPostProcessor(new BeanPostProcessor() {
-                @Override
-                public Object postProcessBeforeInitialization(Object bean, String beanName) {
-                    if (bean instanceof PropertiesComponent pc) {
-                        LOGGER.info("Using {} properties to override any existing properties on the PropertiesComponent",
-                                extra.size());
-                        pc.setOverrideProperties(extra);
+            if (context.isActive()) {
+                // the Spring context is already refreshed (for example with @CamelSpringBootTest), so a
+                // BeanFactoryPostProcessor registered now would never run; apply overrides directly before Camel starts
+                CamelSpringTestHelper.doToSpringCamelContexts(context, (contextName, camelContext) -> {
+                    PropertiesComponent pc = camelContext.getPropertiesComponent();
+                    if (camelContext.isStarted()) {
+                        Properties current = pc instanceof org.apache.camel.component.properties.PropertiesComponent concretePc
+                                ? concretePc.getOverrideProperties()
+                                : null;
+                        if (current != null && extra.entrySet().equals(current.entrySet())) {
+                            // the same overrides were already applied (for example on a subsequent PER_METHOD test
+                            // reusing this class's cached context)
+                            return;
+                        }
+                        LOGGER.warn("CamelContext [{}] is already started (for example from a cached Spring context), so"
+                                    + " @UseOverridePropertiesWithPropertiesComponent overrides may not apply to existing routes."
+                                    + " Add @DirtiesContext to give this test class a fresh Spring context.",
+                                contextName);
                     }
-                    return bean;
-                }
-            }));
+                    LOGGER.info("Using {} properties to override any existing properties on the PropertiesComponent"
+                                + " of CamelContext [{}]",
+                            extra.size(), contextName);
+                    pc.setOverrideProperties(extra);
+                });
+            } else {
+                context.addBeanFactoryPostProcessor(beanFactory -> beanFactory.addBeanPostProcessor(new BeanPostProcessor() {
+                    @Override
+                    public Object postProcessBeforeInitialization(Object bean, String beanName) {
+                        if (bean instanceof PropertiesComponent pc) {
+                            LOGGER.info("Using {} properties to override any existing properties on the PropertiesComponent",
+                                    extra.size());
+                            pc.setOverrideProperties(extra);
+                        }
+                        return bean;
+                    }
+                }));
+            }
         }
     }
 
