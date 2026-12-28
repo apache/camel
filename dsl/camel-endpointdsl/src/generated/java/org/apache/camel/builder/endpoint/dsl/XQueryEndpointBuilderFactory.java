@@ -407,10 +407,10 @@ public interface XQueryEndpointBuilderFactory {
         /**
          * A custom Saxon ModuleURIResolver that loads the library modules of
          * the import module declarations of the query. A resolver set on the
-         * endpoint takes precedence over the moduleURIResolver of the
-         * component and over a resolver on a supplied staticQueryContext. If
-         * no resolver is set on the endpoint, a resolver on a supplied
-         * staticQueryContext takes precedence over the component default.
+         * endpoint takes precedence over the moduleURIResolver of the component
+         * and over a resolver on a supplied staticQueryContext. If no resolver
+         * is set on the endpoint, a resolver on a supplied staticQueryContext
+         * takes precedence over the component default.
          * 
          * The option is a: <code>net.sf.saxon.lib.ModuleURIResolver</code>
          * type.
@@ -427,10 +427,10 @@ public interface XQueryEndpointBuilderFactory {
         /**
          * A custom Saxon ModuleURIResolver that loads the library modules of
          * the import module declarations of the query. A resolver set on the
-         * endpoint takes precedence over the moduleURIResolver of the
-         * component and over a resolver on a supplied staticQueryContext. If
-         * no resolver is set on the endpoint, a resolver on a supplied
-         * staticQueryContext takes precedence over the component default.
+         * endpoint takes precedence over the moduleURIResolver of the component
+         * and over a resolver on a supplied staticQueryContext. If no resolver
+         * is set on the endpoint, a resolver on a supplied staticQueryContext
+         * takes precedence over the component default.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.lib.ModuleURIResolver</code> type.
