@@ -19,6 +19,7 @@ package org.apache.camel.processor;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.AggregationStrategy;
 import org.apache.camel.Exchange;
@@ -39,6 +40,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /**
  * Split, Multicast and Recipient List aggregate with a new instance of a {@link UseOriginalAggregationStrategy} per
@@ -64,8 +66,11 @@ public class UseOriginalAggregationStrategySubclassTest {
                 }
             }
         };
-        appender.start();
+        // while another test class is still starting log4j, an appender is lost when log4j replaces its default
+        // configuration (CAMEL-27281), so attach it once log4j has started
         LoggerContext logging = (LoggerContext) LogManager.getContext(false);
+        await().atMost(30, TimeUnit.SECONDS).until(logging::isStarted);
+        appender.start();
         logging.getConfiguration().getRootLogger().addAppender(appender, Level.WARN, null);
         logging.updateLoggers();
     }
@@ -84,7 +89,8 @@ public class UseOriginalAggregationStrategySubclassTest {
         // the WARN is once per start of the route, not per message, and is true: the header of the strategy is not there
         assertThat(sendTwice(eip, new WithoutNewInstance("a"))).containsExactly(null, null);
 
-        assertThat(warnings).containsExactly(warning(" of my-eip in route " + routeId));
+        assertThat(warnings).containsExactly(
+                warning(WithoutNewInstance.class, " of my-eip in route " + routeId, UseOriginalAggregationStrategy.class));
     }
 
     @ParameterizedTest
@@ -96,9 +102,12 @@ public class UseOriginalAggregationStrategySubclassTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "split", "multicast", "recipientList" })
-    public void newInstanceOfAParentClassIsNoWarning(String eip) throws Exception {
+    public void aggregateOfASubclassWithNewInstanceOfItsParentIsNotUsed(String eip) throws Exception {
+        // the parent class is used instead, so the header is the one of the parent
         assertThat(sendTwice(eip, new InheritsNewInstance("a"))).containsExactly("a", "a");
-        assertThat(warnings).isEmpty();
+
+        assertThat(warnings).containsExactly(
+                warning(InheritsNewInstance.class, " of my-eip in route " + routeId, WithNewInstance.class));
     }
 
     @ParameterizedTest
@@ -124,12 +133,13 @@ public class UseOriginalAggregationStrategySubclassTest {
             recipientList.start();
             recipientList.stop();
         }
-        assertThat(warnings).containsExactly(warning(""));
+        assertThat(warnings).containsExactly(
+                warning(WithoutNewInstance.class, "", UseOriginalAggregationStrategy.class));
     }
 
-    private static String warning(String location) {
-        return "The aggregation strategy " + WithoutNewInstance.class.getName() + location
-               + " extends UseOriginalAggregationStrategy without overriding newInstance(Exchange), so its aggregate method"
+    private static String warning(Class<?> strategy, String location, Class<?> newInstanceOf) {
+        return "The aggregation strategy " + strategy.getName() + location + " extends " + newInstanceOf.getName()
+               + " without overriding newInstance(Exchange), so its aggregate method"
                + " is not used. Override newInstance(Exchange) to return a new instance of your class, created with the"
                + " given exchange as the original, or implement AggregationStrategy directly instead of extending"
                + " UseOriginalAggregationStrategy.";
@@ -212,6 +222,13 @@ public class UseOriginalAggregationStrategySubclassTest {
 
         InheritsNewInstance(String name) {
             super(null, name);
+        }
+
+        @Override
+        public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
+            Exchange answer = super.aggregate(oldExchange, newExchange);
+            answer.getMessage().setHeader("strategy", "child of " + answer.getMessage().getHeader("strategy"));
+            return answer;
         }
     }
 }
