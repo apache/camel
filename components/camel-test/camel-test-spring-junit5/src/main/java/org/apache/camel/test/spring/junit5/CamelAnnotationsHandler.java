@@ -478,6 +478,12 @@ public final class CamelAnnotationsHandler {
                 // the Spring context is already refreshed (for example with @CamelSpringBootTest), so a
                 // BeanFactoryPostProcessor registered now would never run; apply overrides directly before Camel starts
                 CamelSpringTestHelper.doToSpringCamelContexts(context, (contextName, camelContext) -> {
+                    if (camelContext.isStarted()) {
+                        LOGGER.warn("CamelContext [{}] is already started (for example from a cached Spring context), so"
+                                    + " @UseOverridePropertiesWithPropertiesComponent overrides may not apply to existing routes."
+                                    + " Add @DirtiesContext to give this test class a fresh Spring context.",
+                                contextName);
+                    }
                     LOGGER.info("Using {} properties to override any existing properties on the PropertiesComponent"
                                 + " of CamelContext [{}]",
                             extra.size(), contextName);
