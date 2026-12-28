@@ -4813,6 +4813,38 @@ Set an Exchange property named `CamelBaggage_<name>` instead, for example
 `.setProperty("CamelBaggage_tenant.id", constant("1234"))`, as described in the
 xref:components:others:opentelemetry2.adoc[OpenTelemetry2] component documentation.
 
+=== camel-opentelemetry2 - the OpenTelemetry bean is used, and a WARN when no spans are exported
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When the registry has no `Tracer` or no `ContextPropagators` bean, `camel-opentelemetry2` now takes what is missing from
+the `OpenTelemetry` bean, before the global OpenTelemetry. Before, this bean was not looked up. So an application with an
+`OpenTelemetry` bean but no `Tracer` bean, such as one with
+`io.opentelemetry.instrumentation:opentelemetry-spring-boot-starter`, starts to export the spans of Camel, and to read and
+write the trace context in the message headers. To avoid that, set `camel.opentelemetry2.enabled=false`.
+
+The `Tracer` and `ContextPropagators` beans that the documentation told you to define for this starter are no longer
+needed. You can keep them, as they take precedence over the `OpenTelemetry` bean. Without them, the instrumentation scope
+of the spans is `camel`.
+
+In the `dev` profile, the spans go to the `OpenTelemetry` bean instead of the in-memory exporter. A `ContextPropagators`
+bean is no longer ignored in this profile.
+
+An `OpenTelemetry` bean does not change where the spans go when the application runs with the OpenTelemetry Java agent, or
+when the bean is a no-op or an SDK (1.67 or later) without a span processor.
+
+Camel now logs a WARN at startup in these cases:
+
+* It finds nothing that exports the spans. If you do not need tracing, for example because `camel-observability-services`
+brought `camel-opentelemetry2` in, set `camel.opentelemetry2.enabled=false`. When the reason is a no-op `OpenTelemetry`
+bean, such as with `otel.sdk.disabled=true`, it is an INFO.
+* There is a `Tracer` bean, but no `ContextPropagators` bean and no other OpenTelemetry to take the propagators from. The
+spans are exported, but the trace context is not read from or written to the message headers, as before. Define a
+`ContextPropagators` bean, which can be `ContextPropagators.noop()` when this is what you want.
+
+Camel also no longer sets the global OpenTelemetry to a no-op when none is set, so a later `GlobalOpenTelemetry.set` does
+not fail. Camel does not use an OpenTelemetry that is set after it has started.
+
 === camel-optaplanner - the solverId option and the CamelOptaPlannerSolverId header are deprecated
 
 [.upgrade-impact-breaking]#Breaking#
