@@ -128,7 +128,7 @@ YAML::
 ----
 ====
 
-[summary="A periodic task watches the Spring Cloud Config properties and reloads the CamelContext when values change; refresh-enabled, refresh-period, Spring Boot",summary-hash=66c7e276]
+[summary="A periodic task watches the Spring Cloud Config properties and reloads the CamelContext when values change; refresh-enabled, refresh-period, Spring Boot",summary-hash=68701eb2]
 == Automatic Configuration Reload
 
 The component includes a periodic task that monitors Spring Cloud Config properties for changes and triggers a Camel context reload when property values have changed.
@@ -136,21 +136,33 @@ The component includes a periodic task that monitors Spring Cloud Config propert
 Set `camel.vault.spring-config.refresh-enabled=true` to enable it, and `camel.vault.spring-config.refresh-period` to
 change how often Camel checks the Config Server.
 
-On Spring Boot, the `spring-config:` placeholders are resolved from the Spring `Environment`, which keeps the values
-that were loaded at startup. When refresh is enabled, Camel asks the Config Server first, and uses the `Environment`
-only for a property that the Config Server does not have. When a request to the Config Server fails, Camel logs a
-warning and uses the last value it read from the server, or else the `Environment`.
+The configuration is read once and kept until the next check, so a placeholder that is resolved for each message uses a
+changed value only after the check that finds it, and does not make a request itself.
 
-A reload that fails is tried again at the next checks, up to 10 times. Removing a property from the Config Server does
-not trigger a reload, and neither does a change of a property that is only used by a `${...}` placeholder in the value
-of another property.
+On Spring Boot, the `spring-config:` placeholders are resolved from the Spring `Environment`, which keeps the values
+that were loaded at startup. When refresh is enabled, Camel asks the Config Server first, also for the `${...}`
+placeholders in a value, and uses the `Environment` only for a property that the Config Server does not have. When a
+request to the Config Server fails, Camel logs a warning and uses the last values it read from the server, or else the
+`Environment`. With `spring.cloud.config.enabled=false`, Camel only uses the `Environment`, and does not refresh.
+
+A reload that fails is tried again at the next checks, up to 10 times. A change of a property that is only used by a
+`${...}` placeholder in the value of another property does not trigger a reload.
+
+Removing a property from the Config Server does not trigger a reload either. On Spring Boot, the property then goes back
+to its value from startup and not to the last value read from the server, as the `Environment` still has the copy that
+was loaded at startup. The routes use it when they are reloaded or restarted for another reason.
 
 When Camel asks the Config Server itself, it uses the servers in `camel.vault.spring-config.uris`, and reads the
 configuration of the application that is named as the `CamelContext` (`camel.main.name`) with the profile in
-`camel.vault.spring-config.profile`. On Spring Boot, it reads the same application and profiles as Spring Boot:
-`spring.application.name` and the active profiles, or `spring.cloud.config.name`, `spring.cloud.config.profile` and
-`spring.cloud.config.label` when they are set. Camel does not decrypt `{cipher}` values, so let the Config Server decrypt
-them.
+`camel.vault.spring-config.profile`.
+
+On Spring Boot, it uses the same settings as Spring Boot: the server in `spring.config.import` and the
+`spring.cloud.config` options, such as `username`, `password`, `token`, `name`, `profile` and `label`, or else
+`spring.application.name` and the active profiles. The `camel.vault.spring-config` options win when they are set to
+another value than their default. To use `http://localhost:8888`, which is the default of
+`camel.vault.spring-config.uris`, when Spring Boot uses another server, write it as `http://127.0.0.1:8888`.
+
+Camel does not decrypt `\{cipher}` values, so let the Config Server decrypt them.
 
 [summary="Links to the Properties component, the Spring Cloud Config project and Using Property Placeholders",summary-hash=cab08222]
 == See Also

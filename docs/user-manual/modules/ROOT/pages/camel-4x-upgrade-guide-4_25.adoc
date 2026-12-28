@@ -5901,17 +5901,26 @@ placeholders only from the Spring `Environment`, which keeps the values from sta
 
 With `camel.vault.spring-config.refresh-enabled=true`, a placeholder is now resolved from the Config Server first when
 Camel has a Spring `Environment`. The `Environment` is only used for a property that the server does not have, or when
-a request to the server fails. A local property therefore no longer overrides the one of the Config Server. Nothing
-changes when refresh is disabled, which is the default.
+a request to the server fails. A local property therefore no longer overrides the one of the Config Server. On Spring
+Boot, nothing changes when refresh is disabled, which is the default.
 
-If you already set `refresh-enabled=true` on Spring Boot, then also set `camel.vault.spring-config.uris` (default
-`http://localhost:8888`), as Camel does not use the server of `spring.config.import`. Camel reads the configuration of
-`spring.application.name` with the active profiles, as Spring Boot does.
+Camel on Spring Boot uses the server, credentials, application, profiles and label that Spring Boot uses, from
+`spring.config.import` and the `spring.cloud.config` options, unless the `camel.vault.spring-config` options are set.
 
 The refresh now reloads the `CamelContext` only once when a check finds changed properties, and tries a failed reload
 again at the next checks, up to 10 times. Before, it reloaded at every check when a property was in several property
-sources with different values, or was not a string. A request to the Config Server now has a timeout of 10 seconds to
-connect and 30 seconds to read, and a failure is logged with its reason. Before, there was no timeout.
+sources with different values, or was not a string. With refresh enabled, the configuration is read once and kept until
+the next check, so a placeholder that is resolved for each message uses a changed value only after that check.
+
+The following also changes without a Spring `Environment`, such as with Camel Main, and when refresh is disabled:
+
+* A request to the Config Server now has a timeout of 10 seconds to connect and 30 seconds to read. Before, there was no
+timeout, so a placeholder now fails when the server takes longer to answer.
+* The public method `SpringConfigProvider.getConfigData(CamelContext)` now throws a `RuntimeCamelException` with the
+reason when the configuration cannot be retrieved. Before, it returned `null`.
+
+The values of the `spring-config:` placeholders are now masked in the logs and in the developer console, as the ones of
+the vaults. The class `SpringConfigRemaindersCache` is removed, as each `CamelContext` now keeps its own values.
 
 === camel-spring-jdbc - the connection of a Spring transaction is left to the transaction manager
 

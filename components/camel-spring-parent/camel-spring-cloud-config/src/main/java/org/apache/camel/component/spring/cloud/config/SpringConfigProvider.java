@@ -20,20 +20,24 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.vault.SpringCloudConfigConfiguration;
 import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.boot.bootstrap.BootstrapRegistry;
 import org.springframework.boot.bootstrap.ConfigurableBootstrapContext;
 import org.springframework.boot.bootstrap.DefaultBootstrapContext;
 import org.springframework.boot.context.config.ConfigData;
 import org.springframework.boot.context.config.ConfigDataLoaderContext;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.logging.DeferredLogs;
 import org.springframework.cloud.config.client.ConfigClientFailFastException;
 import org.springframework.cloud.config.client.ConfigClientProperties;
 import org.springframework.cloud.config.client.ConfigClientRequestTemplateFactory;
 import org.springframework.cloud.config.client.ConfigServerConfigDataLoader;
+import org.springframework.cloud.config.client.ConfigServerConfigDataLocationResolver;
 import org.springframework.cloud.config.client.ConfigServerConfigDataResource;
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.PropertySource;
 import org.springframework.core.env.StandardEnvironment;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
@@ -78,40 +82,15 @@ public class SpringConfigProvider {
     }
 
     /**
-     * Retrieves configuration data as {@link #getConfigData(CamelContext)}, for the same application, profiles and
-     * label that Spring Boot uses to load the configuration into the environment at startup.
+     * Retrieves configuration data as {@link #getConfigData(CamelContext)}, with the same settings (such as the server,
+     * credentials, application, profiles and label) that Spring Boot uses to load the configuration into the
+     * environment at startup, unless they are set in the vault configuration of Camel.
      *
      * @param environment the Spring environment of the application, or null if there is none
      */
     ConfigData getConfigData(CamelContext camelContext, Environment environment) {
-        SpringCloudConfigConfiguration configuration = camelContext.getVaultConfiguration().springConfig();
         ConfigServerConfigDataLoader configServerConfigDataLoader = new ConfigServerConfigDataLoader(new DeferredLogs());
-
-        // uses the active profiles of the environment
-        ConfigClientProperties configClientProperties
-                = new ConfigClientProperties(environment != null ? environment : new StandardEnvironment());
-        configClientProperties.setRequestReadTimeout(READ_TIMEOUT);
-        configClientProperties.setName(camelContext.getName());
-        if (environment != null) {
-            configClientProperties.setName(environment.getProperty("spring.cloud.config.name",
-                    environment.getProperty("spring.application.name", "application")));
-            configClientProperties.setProfile(
-                    environment.getProperty("spring.cloud.config.profile", configClientProperties.getProfile()));
-            configClientProperties.setLabel(environment.getProperty("spring.cloud.config.label"));
-        }
-        configClientProperties.setUsername(configuration.getUsername());
-        configClientProperties.setPassword(configuration.getPassword());
-        configClientProperties.setToken(configuration.getToken());
-
-        if (configuration.getLabel() != null) {
-            configClientProperties.setLabel(configuration.getLabel());
-        }
-        if (configuration.getProfile() != null) {
-            configClientProperties.setProfile(configuration.getProfile());
-        }
-        if (configuration.getUris() != null && !configuration.getUris().isEmpty()) {
-            configClientProperties.setUri(configuration.getUris().split(","));
-        }
+        ConfigClientProperties configClientProperties = createConfigClientProperties(camelContext, environment);
 
         // Spring Cloud Config does not expose a plain Spring API easy to use
         // This code implements a similar behaviour to Spring Boot Config usage
@@ -140,6 +119,75 @@ public class SpringConfigProvider {
         }
     }
 
+    private static ConfigClientProperties createConfigClientProperties(CamelContext camelContext, Environment environment) {
+        ConfigClientProperties answer
+                = new ConfigClientProperties(environment != null ? environment : new StandardEnvironment());
+        int defaultReadTimeout = answer.getRequestReadTimeout();
+        if (environment != null) {
+            configureFromSpring(answer, camelContext, environment);
+        } else {
+            answer.setName(camelContext.getName());
+        }
+        if (answer.getRequestReadTimeout() == defaultReadTimeout) {
+            answer.setRequestReadTimeout(READ_TIMEOUT);
+        }
+
+        // the options of Camel win over the ones of Spring
+        SpringCloudConfigConfiguration configuration = camelContext.getVaultConfiguration().springConfig();
+        SpringCloudConfigConfiguration defaults = new SpringCloudConfigConfiguration();
+        String uris = configuration.getUris();
+        if (uris != null && !uris.isEmpty() && !uris.equals(defaults.getUris())) {
+            answer.setUri(uris.split(","));
+            if (uris.contains("@")) {
+                // the credentials in the URI are also options of Camel, but Spring prefers the username and password
+                answer.setUsername(null);
+                answer.setPassword(null);
+            }
+        }
+        if (configuration.getPassword() != null || !defaults.getUsername().equals(configuration.getUsername())) {
+            answer.setUsername(configuration.getUsername());
+        }
+        if (configuration.getPassword() != null) {
+            answer.setPassword(configuration.getPassword());
+        }
+        if (configuration.getToken() != null) {
+            answer.setToken(configuration.getToken());
+        }
+        if (configuration.getLabel() != null) {
+            answer.setLabel(configuration.getLabel());
+        }
+        if (configuration.getProfile() != null) {
+            answer.setProfile(configuration.getProfile());
+        }
+        return answer;
+    }
+
+    /**
+     * Uses the settings that Spring Boot used to load the configuration at startup, or else the spring.cloud.config
+     * properties, with the same rules for the application and the profiles.
+     */
+    private static void configureFromSpring(
+            ConfigClientProperties target, CamelContext camelContext, Environment environment) {
+        String activeProfiles = target.getProfile();
+        ConfigClientProperties resolved = camelContext.getRegistry().lookupByNameAndType(
+                ConfigServerConfigDataLocationResolver.PROPERTIES_BEAN_NAME, ConfigClientProperties.class);
+        if (resolved != null) {
+            // a copy, as Spring also uses the bean
+            BeanUtils.copyProperties(resolved, target);
+        } else {
+            Binder.get(environment).bind(ConfigClientProperties.PREFIX, Bindable.ofInstance(target));
+        }
+        // Spring takes the default values as not set
+        if (!StringUtils.hasText(target.getName())
+                || ConfigClientProperties.DEFAULT_APPLICATION.equals(target.getName())) {
+            target.setName(environment.getProperty("spring.application.name", ConfigClientProperties.DEFAULT_APPLICATION));
+        }
+        if (!StringUtils.hasText(target.getProfile())
+                || ConfigClientProperties.DEFAULT_PROFILE.equals(target.getProfile())) {
+            target.setProfile(activeProfiles);
+        }
+    }
+
     /**
      * The reason of the failure, without the messages that have a URI, as a URI that is not valid can have its password
      * anywhere.
@@ -157,23 +205,8 @@ public class SpringConfigProvider {
             return cause.getCause().toString();
         }
         if (cause instanceof IllegalStateException || cause instanceof IllegalArgumentException) {
-            return "invalid URI in camel.vault.spring-config.uris";
+            return "invalid URI of the Config Server";
         }
         return cause.getClass().getName();
-    }
-
-    /**
-     * The effective value of the property on the Config Server, or null if the server does not have the property.
-     */
-    static String getProperty(ConfigData configData, String key) {
-        String answer = null;
-        // the property sources are in ascending order of precedence, so the last one wins
-        for (PropertySource<?> propertySource : configData.getPropertySources()) {
-            Object value = propertySource.getProperty(key);
-            if (value != null) {
-                answer = value.toString();
-            }
-        }
-        return answer;
     }
 }

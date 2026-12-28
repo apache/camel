@@ -17,6 +17,7 @@
 package org.apache.camel.component.spring.cloud.config;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
@@ -27,20 +28,19 @@ import org.apache.camel.support.SecretRotationRetryPolicy;
 import org.apache.camel.support.service.ServiceSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.context.config.ConfigData;
 
 /**
  * A periodic task that monitors Spring Cloud Config properties for changes and triggers a Camel context reload when
  * property values have changed.
  * <p>
- * It compares the current property values in Spring Cloud Config with cached values stored in
- * {@link SpringConfigRemaindersCache}. When a property value has changed, it triggers the reload of the Camel context
- * using the {@link ContextReloadStrategy} service. A reload that fails is tried again at the next checks, up to
- * {@link SecretRotationRetryPolicy#DEFAULT_MAX_RELOAD_ATTEMPTS} times.
+ * It compares the current property values in Spring Cloud Config with the values that
+ * {@link SpringCloudConfigPropertiesFunction} resolved before. When a property value has changed, it triggers the
+ * reload of the Camel context using the {@link ContextReloadStrategy} service. A reload that fails is tried again at
+ * the next checks, up to {@link SecretRotationRetryPolicy#DEFAULT_MAX_RELOAD_ATTEMPTS} times.
  * </p>
  *
  * @see ContextReloadStrategy
- * @see SpringConfigRemaindersCache
+ * @see SpringCloudConfigPropertiesFunction
  * @see SpringConfigProvider
  */
 @PeriodicTask("spring-config-refresh")
@@ -49,42 +49,38 @@ public class SpringCloudConfigReloadTriggerTask extends ServiceSupport implement
     private static final Logger LOG = LoggerFactory.getLogger(SpringCloudConfigReloadTriggerTask.class);
 
     private CamelContext camelContext;
-    // the cache cannot tell whether a change is pending, as a reload that fails can have updated it
+    // a change is only seen once, so remember it until the reload succeeds
     private boolean reloadPending;
     private int failedReloads;
 
     @Override
     public synchronized void run() {
-        // iterate a copy as the properties function can add entries concurrently
-        Map<String, String> remainders = SpringConfigRemaindersCache.snapshot();
-        if (remainders.isEmpty()) {
-            return;
-        }
-
-        // the properties function has the Spring environment (if any), so both ask the server for the same configuration
+        // the function has the Spring environment (if any) and the properties that were resolved
         if (!(camelContext.getPropertiesComponent()
                 .getPropertiesFunction("spring-config") instanceof SpringCloudConfigPropertiesFunction function)) {
             return;
         }
-        ConfigData configData;
+        Map<String, String> resolved = function.resolvedProperties();
+        if (resolved.isEmpty()) {
+            return;
+        }
+        SpringConfigProperties properties;
         try {
-            configData = function.loadConfigData();
+            properties = function.loadProperties();
         } catch (RuntimeCamelException e) {
             // already logged, so check again next time
             return;
         }
 
-        if (function.pollChanged()) {
-            reloadPending = true;
-            failedReloads = 0;
-        }
-        for (Map.Entry<String, String> entry : remainders.entrySet()) {
-            String value = SpringConfigProvider.getProperty(configData, entry.getKey());
-            if (value != null && !value.equals(entry.getValue())) {
-                // the reload does not resolve every placeholder again, so remember the new value to not reload each time
-                SpringConfigRemaindersCache.put(entry.getKey(), value);
-                reloadPending = true;
-                failedReloads = 0;
+        for (Map.Entry<String, String> entry : resolved.entrySet()) {
+            String value = properties.getProperty(entry.getKey());
+            if (!Objects.equals(value, entry.getValue())) {
+                // also when removed, so that it is seen as a change when it is added again
+                function.updateResolvedProperty(entry.getKey(), value);
+                if (value != null) {
+                    reloadPending = true;
+                    failedReloads = 0;
+                }
             }
         }
 
@@ -97,7 +93,15 @@ public class SpringCloudConfigReloadTriggerTask extends ServiceSupport implement
     }
 
     private void reload(ContextReloadStrategy reload) {
-        if (reload.tryReload(this)) {
+        boolean reloaded;
+        try {
+            reloaded = reload.tryReload(this);
+        } catch (Exception e) {
+            // from a custom strategy
+            LOG.warn("Error reloading CamelContext due to {}", e.getMessage(), e);
+            reloaded = false;
+        }
+        if (reloaded) {
             reloadPending = false;
             failedReloads = 0;
             return;

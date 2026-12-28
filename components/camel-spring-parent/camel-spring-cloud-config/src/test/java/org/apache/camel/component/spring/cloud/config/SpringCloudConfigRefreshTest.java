@@ -20,7 +20,9 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.sun.net.httpserver.HttpServer;
 import org.apache.camel.RuntimeCamelException;
@@ -28,11 +30,17 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.spi.ContextReloadStrategy;
 import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.apache.camel.support.SecretRotationRetryPolicy;
+import org.apache.camel.vault.SpringCloudConfigConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.cloud.config.client.ConfigClientProperties;
+import org.springframework.cloud.config.client.ConfigServerConfigDataLocationResolver;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 
@@ -57,16 +65,19 @@ public class SpringCloudConfigRefreshTest {
     private volatile int status = 200;
     private volatile String requestPath;
     private volatile String requestToken;
+    private volatile String requestAuthorization;
+    private final AtomicInteger requests = new AtomicInteger();
     private int reloads;
     private int failReloads;
 
     @BeforeEach
     void setUp() throws Exception {
-        SpringConfigRemaindersCache.get().clear();
         server("""
                 {"greeting": "server"}""");
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/", exchange -> {
+            requests.incrementAndGet();
+            requestAuthorization = exchange.getRequestHeaders().getFirst("Authorization");
             requestPath = exchange.getRequestURI().getPath();
             requestToken = exchange.getRequestHeaders().getFirst("X-Config-Token");
             byte[] body = ("{\"name\": \"test\", \"profiles\": [\"default\"], \"propertySources\": [" + propertySources + "]}")
@@ -80,8 +91,7 @@ public class SpringCloudConfigRefreshTest {
 
         context = new DefaultCamelContext();
         context.getVaultConfiguration().springConfig().setRefreshEnabled(true);
-        context.getVaultConfiguration().springConfig().setUris(
-                "http://" + server.getAddress().getAddress().getHostAddress() + ":" + server.getAddress().getPort());
+        context.getVaultConfiguration().springConfig().setUris(serverUri());
         ContextReloadStrategy reload = new DefaultContextReloadStrategy() {
             @Override
             public void onReload(Object source) {
@@ -109,7 +119,14 @@ public class SpringCloudConfigRefreshTest {
     void tearDown() throws IOException {
         context.close();
         server.stop(0);
-        SpringConfigRemaindersCache.get().clear();
+    }
+
+    private String serverUri() {
+        return "http://" + server.getAddress().getAddress().getHostAddress() + ":" + server.getAddress().getPort();
+    }
+
+    private static String basic(String credentials) {
+        return "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
     }
 
     /** Sets the property sources of the server, each as a JSON object, the highest precedence first. */
@@ -215,6 +232,7 @@ public class SpringCloudConfigRefreshTest {
         assertEquals("Hello Camel", function.apply("greeting"));
 
         status = 500;
+        task.run();
         assertEquals("Hello Camel", function.apply("greeting"));
 
         status = 200;
@@ -353,17 +371,231 @@ public class SpringCloudConfigRefreshTest {
     }
 
     @Test
-    void changeSeenByAPlaceholderBeforeTheTaskReloads() {
-        function.apply("greeting");
-        server("""
-                {"greeting": "changed"}""");
-        // such as a route that resolves the placeholder for each message
-        function.apply("greeting");
+    void placeholdersDoNotRequestTheConfigurationEachTime() {
+        for (int i = 0; i < 5; i++) {
+            function.apply("greeting");
+            function.apply("local");
+        }
+        assertEquals(1, requests.get());
 
         task.run();
+        function.apply("greeting");
+        assertEquals(2, requests.get(), "only the task asks again");
+    }
+
+    @Test
+    void placeholdersDoNotWaitForAServerThatFails() {
+        status = 500;
+        assertEquals("startup", function.apply("greeting"));
+        assertEquals("only-local", function.apply("local"));
+
+        assertEquals(1, requests.get());
+    }
+
+    @Test
+    void contextsDoNotShareTheValues() throws Exception {
+        SpringCloudConfigPropertiesFunction otherFunction = new SpringCloudConfigPropertiesFunction();
+        SpringCloudConfigReloadTriggerTask otherTask = new SpringCloudConfigReloadTriggerTask();
+        AtomicInteger otherReloads = new AtomicInteger();
+        try (DefaultCamelContext other = new DefaultCamelContext()) {
+            other.getVaultConfiguration().springConfig().setRefreshEnabled(true);
+            other.getVaultConfiguration().springConfig().setUris(serverUri());
+            other.addService(new DefaultContextReloadStrategy() {
+                @Override
+                public void onReload(Object source) {
+                    otherReloads.incrementAndGet();
+                }
+            });
+            other.start();
+            otherFunction.setCamelContext(other);
+            otherFunction.setEnvironment(environment);
+            other.getPropertiesComponent().addPropertiesFunction(otherFunction);
+            otherTask.setCamelContext(other);
+
+            function.apply("greeting");
+            otherFunction.apply("greeting");
+            server("""
+                    {"greeting": "changed"}""");
+            task.run();
+            otherTask.run();
+        }
+
+        assertEquals(1, reloads);
+        assertEquals(1, otherReloads.get(), "the check of the first context must not hide the change from the second");
+    }
+
+    @Test
+    void propertyAddedAgainReloads() {
+        function.apply("greeting");
+        server("{}");
+        task.run();
+        // a reload for another reason would now use the startup value
+        assertEquals("startup", function.apply("greeting"));
+
+        server("""
+                {"greeting": "server"}""");
         task.run();
 
         assertEquals(1, reloads);
+        assertEquals("server", function.apply("greeting"));
+    }
+
+    @Test
+    void nestedPlaceholdersAreResolvedFromTheServerFirst() {
+        environment.getPropertySources().addFirst(new MapPropertySource("boot", Map.of("host", "old")));
+        server("""
+                {"url": "http://${host}/${added}/${name}/${missing:none}", "host": "new", "added": "${host}-2"}""");
+
+        assertEquals("http://new/new-2/Camel/none", function.apply("url"));
+    }
+
+    @Test
+    void relaxedNamesAreRefreshed() {
+        server("""
+                {"myApp.maxSize": "1"}""");
+        assertEquals("1", function.apply("my-app.max-size"));
+
+        server("""
+                {"myApp.maxSize": "2"}""");
+        task.run();
+
+        assertEquals(1, reloads);
+        assertEquals("2", function.apply("my-app.max-size"));
+    }
+
+    @Test
+    void reloadStrategyThatThrowsIsNotTriedForever() throws Exception {
+        AtomicInteger attempts = new AtomicInteger();
+        context.removeService(context.hasService(ContextReloadStrategy.class));
+        context.addService(new DefaultContextReloadStrategy() {
+            @Override
+            public boolean tryReload(Object source) {
+                attempts.incrementAndGet();
+                throw new IllegalStateException("Forced");
+            }
+        });
+        function.apply("greeting");
+        server("""
+                {"greeting": "changed"}""");
+
+        for (int i = 0; i < 20; i++) {
+            task.run();
+        }
+
+        assertEquals(SecretRotationRetryPolicy.DEFAULT_MAX_RELOAD_ATTEMPTS, attempts.get());
+    }
+
+    @Test
+    void environmentIsUsedWhenSpringCloudConfigIsDisabled() {
+        environment.getPropertySources().addFirst(new MapPropertySource(
+                "boot", Map.of("spring.cloud.config.enabled", "false")));
+
+        assertEquals("startup", function.apply("greeting"));
+        task.run();
+
+        assertEquals(0, requests.get());
+        assertEquals(0, reloads);
+    }
+
+    @Test
+    void springDefaultsAreTakenAsNotSet() {
+        environment.getPropertySources().addFirst(new MapPropertySource(
+                "boot", Map.of("spring.application.name", "orders", "spring.profiles.active", "prod",
+                        "spring.cloud.config.name", "application", "spring.cloud.config.profile", "default")));
+
+        function.apply("greeting");
+
+        assertEquals("/orders/prod", requestPath);
+    }
+
+    @Test
+    void credentialsOfSpringAreUsed() {
+        environment.getPropertySources().addFirst(new MapPropertySource(
+                "boot", Map.of("spring.cloud.config.username", "jack", "spring.cloud.config.password", "pw",
+                        "spring.cloud.config.token", "spring-token")));
+
+        function.apply("greeting");
+
+        assertEquals(basic("jack:pw"), requestAuthorization);
+        assertEquals("spring-token", requestToken);
+    }
+
+    @Test
+    void settingsThatSpringBootResolvedAreUsedAndNotChanged() {
+        // the server of spring.config.import is only in the bean
+        ConfigClientProperties bean = springBean();
+        context.getRegistry().bind(ConfigServerConfigDataLocationResolver.PROPERTIES_BEAN_NAME, bean);
+        context.getVaultConfiguration().springConfig().setUris(new SpringCloudConfigConfiguration().getUris());
+        context.getVaultConfiguration().springConfig().setLabel("v2");
+        environment.getPropertySources().addFirst(new MapPropertySource(
+                "boot", Map.of("spring.profiles.active", "prod")));
+
+        assertEquals("server", function.apply("greeting"));
+
+        assertEquals("/orders/prod/v2", requestPath);
+        assertEquals(basic("jack:pw"), requestAuthorization);
+        assertEquals("default", bean.getProfile());
+        assertNull(bean.getLabel());
+    }
+
+    @Test
+    void serverAndCredentialsOfSpringConfigImportAreUsed() {
+        SpringApplication application = new SpringApplication(SpringCloudConfigRefreshTest.class);
+        application.setWebApplicationType(WebApplicationType.NONE);
+        try (ConfigurableApplicationContext spring = application.run(
+                "--spring.config.import=configserver:" + serverUri(), "--spring.application.name=orders",
+                "--spring.profiles.active=prod", "--spring.cloud.config.username=jack",
+                "--spring.cloud.config.password=pw")) {
+            assertEquals("server", spring.getEnvironment().getProperty("greeting"));
+            String name = ConfigServerConfigDataLocationResolver.PROPERTIES_BEAN_NAME;
+            context.getRegistry().bind(name, spring.getBean(name));
+            context.getVaultConfiguration().springConfig().setUris(new SpringCloudConfigConfiguration().getUris());
+            function.setEnvironment(spring.getEnvironment());
+
+            requestPath = null;
+            requestAuthorization = null;
+            server("""
+                    {"greeting": "changed"}""");
+
+            assertEquals("changed", function.apply("greeting"));
+            assertEquals("/orders/prod", requestPath);
+            assertEquals(basic("jack:pw"), requestAuthorization);
+        }
+    }
+
+    @Test
+    void credentialsOfTheVaultWinOverSpring() {
+        context.getRegistry().bind(ConfigServerConfigDataLocationResolver.PROPERTIES_BEAN_NAME, springBean());
+        context.getVaultConfiguration().springConfig().setUsername("camel");
+        context.getVaultConfiguration().springConfig().setPassword("camel-pw");
+
+        function.apply("greeting");
+
+        assertEquals(basic("camel:camel-pw"), requestAuthorization);
+    }
+
+    @Test
+    void credentialsInTheVaultUriWinOverSpring() {
+        context.getRegistry().bind(ConfigServerConfigDataLocationResolver.PROPERTIES_BEAN_NAME, springBean());
+        context.getVaultConfiguration().springConfig().setUris(serverUri().replace("http://", "http://camel:uri-pw@"));
+
+        function.apply("greeting");
+
+        assertEquals(basic("camel:uri-pw"), requestAuthorization);
+    }
+
+    private ConfigClientProperties springBean() {
+        ConfigClientProperties answer = new ConfigClientProperties(new StandardEnvironment());
+        answer.setName("orders");
+        answer.setUri(new String[] { serverUri() });
+        answer.setUsername("jack");
+        answer.setPassword("pw");
+        return answer;
+    }
+
+    @Test
+    void valuesAreMasked() {
+        assertTrue(function.isSensitive(), "the values can be secrets, so they must not be logged");
     }
 
     @Test
