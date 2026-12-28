@@ -50,6 +50,7 @@ import com.networknt.schema.SchemaLocation;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SchemaRegistryConfig;
 import com.networknt.schema.SpecificationVersion;
+import org.apache.camel.dsl.jbang.core.commands.infra.InfraBaseCommand;
 import org.apache.camel.dsl.jbang.core.common.CitrusCatalogVersion;
 import org.apache.camel.dsl.yaml.validator.YamlPointerLines;
 import org.apache.camel.dsl.yaml.validator.YamlTrees;
@@ -528,6 +529,7 @@ public final class CitrusTestChecks {
             checkBeans();
             checkContainerVariables();
             checkTestVariables();
+            checkIntegrationNames();
             List<String> answer = new ArrayList<>();
             problems.stream()
                     .sorted(Comparator.comparingInt(Problem::line))
@@ -1021,6 +1023,95 @@ public final class CitrusTestChecks {
                       + (started.values().stream().anyMatch(c -> "container".equals(c.type()))
                               ? ""
                               : "; the variables of a container are named by its type, not by its name"));
+        }
+
+        /**
+         * The name a camel cli (or jbang) action other than run gives the integration, such as verify or stop, against
+         * the names the run actions of the test start it under: a run takes its name from name:, else from the file
+         * name without its last extension (kafka-orders.camel for ../kafka-orders.camel.yaml), and Citrus finds the
+         * integration by that name only. Two q4v runs of kafka-orders step 4 started it from the file and verified
+         * kafka-orders.camel.yaml, and the test failed with "Camel integration 'kafka-orders.camel.yaml' not found".
+         * Only a name that stands for the file of a run is a mistake: another name can be an integration the test does
+         * not start.
+         */
+        private void checkIntegrationNames() {
+            Set<String> started = new LinkedHashSet<>();
+            Map<String, String> byFile = new LinkedHashMap<>();
+            List<Map.Entry<String, JsonNode>> clis = new ArrayList<>();
+            for (JsonNode camel : tree.findValues("camel")) {
+                for (String cli : List.of("cli", "jbang")) {
+                    JsonNode c = camel.path(cli);
+                    if (!c.isObject()) {
+                        continue;
+                    }
+                    clis.add(Map.entry(cli, c));
+                    if (c.has("custom")) {
+                        // a customized run names its process in its own way
+                        return;
+                    }
+                    JsonNode integration = c.path("run").path("integration");
+                    if (!integration.isObject()) {
+                        continue;
+                    }
+                    String file = integration.path("file").asString("");
+                    String name = integration.path("name").asString("");
+                    if (name.isBlank() && !file.isBlank()) {
+                        // as Citrus names it: the file name without its last extension
+                        String fileName = file.substring(Math.max(file.lastIndexOf('/'), file.lastIndexOf(':')) + 1);
+                        name = fileName.indexOf('.') > 0 ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
+                    }
+                    if (name.isBlank() || name.contains("${")) {
+                        // a run with inline source and no name, or a name from a variable: not known here
+                        return;
+                    }
+                    started.add(name);
+                    if (!file.isBlank()) {
+                        byFile.putIfAbsent(baseName(file.substring(file.lastIndexOf('/') + 1)), name);
+                    }
+                }
+            }
+            if (started.isEmpty()) {
+                return;
+            }
+            Set<String> told = new HashSet<>();
+            for (Map.Entry<String, JsonNode> c : clis) {
+                for (Map.Entry<String, JsonNode> action : c.getValue().properties()) {
+                    String name = action.getValue().path("integration").asString("");
+                    if ("run".equals(action.getKey()) || name.isBlank() || started.contains(name) || !told.add(name)) {
+                        continue;
+                    }
+                    String runName = byFile.get(baseName(name));
+                    if (runName == null) {
+                        continue;
+                    }
+                    String suggested = baseName(runName);
+                    String fix = suggested.equals(runName)
+                            ? "use " + runName + " in each action that names the integration"
+                            : "give the run action name: " + suggested + " and use " + suggested + " in each action that"
+                              + " names the integration (or " + runName + ", the name the run takes from the file)";
+                    String text = "integration: " + name + " is not an integration the test starts: the run action"
+                                  + " starts it as " + runName + ", as a run takes its name from name:, else from the file"
+                                  + " name without its last extension, and Citrus finds the integration by that name only"
+                                  + " (Camel integration '" + name + "' not found when the test runs): " + fix;
+                    List<Integer> at = linesOfIntegration(name);
+                    if (at.isEmpty()) {
+                        add(0, "camel: " + c.getKey() + ": " + action.getKey() + ": " + text);
+                    }
+                    at.forEach(n -> add(n, text));
+                }
+            }
+        }
+
+        /** The lines that give an action the integration name, as integration: name. */
+        private List<Integer> linesOfIntegration(String name) {
+            Pattern p = Pattern.compile("^\\s*integration:\\s*[\"']?" + Pattern.quote(name) + "[\"']?\\s*(#.*)?$");
+            List<Integer> answer = new ArrayList<>();
+            for (int i = 0; i < lines.length; i++) {
+                if (p.matcher(lines[i]).matches()) {
+                    answer.add(i + 1);
+                }
+            }
+            return answer;
         }
 
         /**
@@ -2072,6 +2163,55 @@ public final class CitrusTestChecks {
         return start + where + ":\n" + String.join("\n", lines) + (others.isEmpty() ? "" : "\n" + others.strip());
     }
 
+    /**
+     * What is said of a test that starts a service of camel infra on its fixed ports (fixedPort: true, or a port) while
+     * camel infra run runs that service on this machine already, or nothing. Both use the same container name (such as
+     * camel-kafka) and the same ports, so camel test run fails here at camel: infra: run with a Docker conflict. The
+     * Citrus Kafka example starts Kafka this way, and two q4v runs of kafka-orders step 4 copied it while camel infra
+     * run kafka was running: "Conflict. The container name "/camel-kafka" is already in use". The test is right on a
+     * machine without that service, so this is a note, not a problem.
+     */
+    static String infraRunningNote(String content) {
+        return infraRunningNote(content, InfraBaseCommand.runningServiceNames());
+    }
+
+    static String infraRunningNote(String content, Set<String> running) {
+        if (running.isEmpty() || content == null || content.isBlank()) {
+            return "";
+        }
+        JsonNode tree;
+        try {
+            tree = YAML.readTree(content);
+        } catch (JacksonException e) {
+            return "";
+        }
+        if (tree == null || !tree.isObject()) {
+            return "";
+        }
+        List<String> notes = new ArrayList<>();
+        for (JsonNode camel : tree.findValues("camel")) {
+            JsonNode run = camel.path("infra").path("run");
+            String service = run.path("service").asString("");
+            if (service.isBlank() || service.contains("${")) {
+                continue;
+            }
+            String implementation = run.path("implementation").asString("");
+            String full = implementation.isBlank() ? service : service + "-" + implementation;
+            boolean fixed = run.path("fixedPort").asBoolean(false) || run.path("port").asInt(0) > 0;
+            if (!fixed || !(running.contains(full) || implementation.isBlank() && running.contains(service))) {
+                continue;
+            }
+            String how = run.path("fixedPort").asBoolean(false) ? "fixedPort: true" : "a fixed port";
+            notes.add("camel infra run " + service + " is running on this machine already, and this test starts "
+                      + service + " too, with " + how + ". Both use the container name camel-" + full + " and the same"
+                      + " ports, so camel test run fails here at camel: infra: run (Docker: Conflict. The container"
+                      + " name \"/camel-" + full + "\" is already in use). To run the test here, use the running "
+                      + service + " and leave out the camel: infra: run action, or stop it first with camel infra stop "
+                      + service + ".");
+        }
+        return String.join("\n", notes.stream().distinct().toList());
+    }
+
     /** The actions that call no integration: they write to the test log, wait, set variables or start a container. */
     private static final Set<String> LOCAL_ACTIONS = Set.of(
             "echo", "print", "sleep", "delay", "createVariables", "fail", "testcontainers", "traceVariables");
@@ -2241,6 +2381,14 @@ public final class CitrusTestChecks {
 
     private static String escape(String key) {
         return key.replace("~", "~0").replace("/", "~1");
+    }
+
+    /**
+     * The name of an integration without the extensions of a route file: kafka-orders for kafka-orders.camel.yaml,
+     * kafka-orders.camel and kafka-orders.
+     */
+    static String baseName(String name) {
+        return name.replaceFirst("\\.(ya?ml|xml|java|groovy|js|kts)$", "").replaceFirst("\\.camel$", "");
     }
 
     private static String scalar(Node node) {

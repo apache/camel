@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.LongPredicate;
 import java.util.stream.Collectors;
@@ -191,6 +192,34 @@ public abstract class InfraBaseCommand extends CamelCommand {
         PathUtils.deleteFile(camelDir.resolve(getLogFileName(service, pid)));
         // and the output of a service that ran in the background
         BackgroundLog.remove(Long.parseLong(pid));
+    }
+
+    /**
+     * The services that camel infra run runs on this machine now, such as kafka: one per pid file whose process is
+     * alive. Unlike {@link #findRunningServices(String)} it removes no files, so a tool can ask without side effects.
+     */
+    public static Set<String> runningServiceNames() {
+        Set<String> answer = new TreeSet<>();
+        try (Stream<Path> files = Files.list(CommandLineHelper.getCamelDir())) {
+            for (Path pidFile : files.toList()) {
+                String fn = pidFile.getFileName().toString();
+                if (!fn.startsWith("infra-") || !fn.endsWith(".json") || fn.indexOf('-') == fn.lastIndexOf('-')) {
+                    continue;
+                }
+                long pid;
+                try {
+                    pid = Long.parseLong(pidFromPidFile(fn));
+                } catch (NumberFormatException e) {
+                    continue;
+                }
+                if (ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false) && !isReusedPid(pid, pidFile)) {
+                    answer.add(serviceNameFromPidFile(fn));
+                }
+            }
+        } catch (IOException e) {
+            // camel directory does not exist yet, or cannot be read
+        }
+        return answer;
     }
 
     /**

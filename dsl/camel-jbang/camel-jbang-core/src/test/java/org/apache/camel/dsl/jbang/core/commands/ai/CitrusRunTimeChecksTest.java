@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.core.commands.ai;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
@@ -256,5 +257,83 @@ class CitrusRunTimeChecksTest {
         assertThat(result.getString("message")).as(String.valueOf(result)).endsWith(note);
         result = AuthoringTools.validate(new ToolContext(), "test/t.citrus.it.yaml", "name: t\nactions:\n" + run + verify);
         assertThat(result.getString("message")).doesNotContain("checks nothing");
+    }
+
+    /**
+     * q4v kafka-orders step 4: the run action starts the integration from its file, with no name, so Citrus names it
+     * kafka-orders.camel; verify and stop named kafka-orders.camel.yaml, and the test failed with "Camel integration
+     * 'kafka-orders.camel.yaml' not found".
+     */
+    @Test
+    void anIntegrationNameThatIsNotTheNameOfTheRun() {
+        String unnamed = """
+                  - camel:
+                      cli:
+                        run:
+                          integration:
+                            file: ../kafka-orders.camel.yaml
+                  - camel:
+                      cli:
+                        verify:
+                          integration: %1$s
+                          logMessage: "Fulfilment: 1 line(s) of ORD-2001"
+                  - camel:
+                      cli:
+                        stop:
+                          integration: %1$s
+                """;
+        String text = "integration: kafka-orders.camel.yaml is not an integration the test starts: the run action starts"
+                      + " it as kafka-orders.camel, as a run takes its name from name:, else from the file name without"
+                      + " its last extension, and Citrus finds the integration by that name only (Camel integration"
+                      + " 'kafka-orders.camel.yaml' not found when the test runs): give the run action name: kafka-orders"
+                      + " and use kafka-orders in each action that names the integration (or kafka-orders.camel, the"
+                      + " name the run takes from the file)";
+        assertThat(validate(unnamed.formatted("kafka-orders.camel.yaml")))
+                .containsExactly("Line 11: " + text, "Line 16: " + text);
+        // the name without the extensions is not the name of the run either
+        assertThat(validate(unnamed.formatted("kafka-orders"))).hasSize(2)
+                .allMatch(p -> p.contains("integration: kafka-orders is not an integration the test starts"));
+        // the name Citrus gives the run
+        assertThat(validate(unnamed.formatted("kafka-orders.camel"))).isEmpty();
+        // another integration, which the test does not start: it may run already
+        assertThat(validate(unnamed.formatted("billing"))).isEmpty();
+
+        String named = unnamed.replace("file: ../kafka-orders.camel.yaml",
+                "name: kafka-orders\n            file: ../kafka-orders.camel.yaml");
+        assertThat(validate(named.formatted("kafka-orders"))).isEmpty();
+        assertThat(validate(named.formatted("kafka-orders.camel.yaml"))).hasSize(2)
+                .allMatch(p -> p.endsWith("the test runs): use kafka-orders in each action that names the integration"));
+    }
+
+    /**
+     * q4v kafka-orders step 4: the test started Kafka with fixedPort: true, as the Citrus Kafka example does, while
+     * camel infra run kafka was running: "Conflict. The container name "/camel-kafka" is already in use".
+     */
+    @Test
+    void aFixedPortServiceThatCamelInfraRunsAlready() {
+        String test = """
+                name: t
+                actions:
+                  - camel:
+                      infra:
+                        run:
+                          service: "kafka"
+                          %s
+                """;
+        String note = "camel infra run kafka is running on this machine already, and this test starts kafka too, with"
+                      + " fixedPort: true. Both use the container name camel-kafka and the same ports, so camel test run"
+                      + " fails here at camel: infra: run (Docker: Conflict. The container name \"/camel-kafka\" is"
+                      + " already in use). To run the test here, use the running kafka and leave out the camel: infra:"
+                      + " run action, or stop it first with camel infra stop kafka.";
+        assertThat(CitrusTestChecks.infraRunningNote(test.formatted("fixedPort: true"), Set.of("kafka"))).isEqualTo(note);
+        assertThat(CitrusTestChecks.infraRunningNote(test.formatted("port: 9092"), Set.of("kafka")))
+                .contains("with a fixed port.");
+        // a free port and its own container name: no conflict
+        assertThat(CitrusTestChecks.infraRunningNote(test.formatted("fixedPort: false"), Set.of("kafka"))).isEmpty();
+        // not running, or another service
+        assertThat(CitrusTestChecks.infraRunningNote(test.formatted("fixedPort: true"), Set.of())).isEmpty();
+        assertThat(CitrusTestChecks.infraRunningNote(test.formatted("fixedPort: true"), Set.of("postgres"))).isEmpty();
+        // the shipped example is valid: the note is for this machine only, not a problem of the test
+        assertThat(CitrusTestChecks.validate(test.formatted("fixedPort: true"))).isEmpty();
     }
 }
