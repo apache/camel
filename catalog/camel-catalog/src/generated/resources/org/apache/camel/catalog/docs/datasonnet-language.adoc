@@ -432,7 +432,7 @@ YAML::
 ----
 ====
 
-[summary="Numbers from 2^53 with more than 15 digits, such as long ids: written with all digits, no arithmetic, cml.toString",summary-hash=155e9428]
+[summary="Numbers from 2^53 with more than 15 digits, such as long ids: written with all digits, no arithmetic, cml.toString",summary-hash=ed4fd3b3]
 === Large numbers
 
 A number in DataSonnet is a double, as in JavaScript, which does not have every integer from 2^53 (9007199254740992) on.
@@ -442,10 +442,11 @@ as a `Map` body, the rows of the SQL component, a header or a variable:
 
 * It is written as the same number, also in another format, and as a `Long` or `BigInteger` in a Java object. In a longer
   text, such as `'id-' + body.id`, it is its digits.
-* A script cannot calculate with it: `body.id + 1`, `body.id * 2` and `body.id > 5` fail.
-* It can be compared with another such number of the input: `body.id == body.parentId`. It is not equal to a number in
-  the script.
-* A script sees it as a string with some hidden characters. Use `cml.toString` before you compare it with a string, or give
+* A script cannot calculate with it, or compare it with a number in the script: `body.id + 1`, `body.id % 10` and
+  `body.id > 5` fail, and `body.id == 5` is `false`.
+* It can be compared with another such number of the input: `body.id == body.parentId`.
+* A script sees it as a string with some hidden characters: `std.isNumber(body.id)` is `false`, while `cml.typeOf(body.id)`
+  is `number`. Use `cml.toString` before you compare it with a string, or give
   it to a function that works on a string: `cml.toString(body.id) == '12345678901234567'` or
   `std.length(cml.toString(body.id))`.
 

@@ -102,7 +102,8 @@ class LargeNumbersTest extends CamelTestSupport {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "body + 1", "1 + body", "body + body", "{ n: body + 1 }", "body * 2", "body - 1", "-body", "body > 1",
+            "body + 1", "1 + body", "body + body", "{ n: body + 1 }", "body * 2", "body - 1", "body % 10", "std.mod(body, 10)",
+            "-body", "body > 1",
             "std.substr(body, 0, 5)", "std.substr(body, 5, 5) + body", "std.substr(body, 5, 50)", "cml.toInteger(body)" })
     void testCalculationFails(String expression) {
         assertThrows(RuntimeExpressionException.class, () -> eval(expression, "12345678901234567", JSON, String.class));

@@ -2353,7 +2353,7 @@ depended on the order in which routes and endpoints were created.
 
 === camel-datasonnet - numbers of more than 15 digits
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 DataSonnet read every number of more than 15 digits in a JSON document, also a decimal such as `51.50735091234567`, as a
 string with an internal marker, and wrote it in JSON as `"__LARGE_INT__51.50735091234567"`. Such a number is now written as
@@ -2363,8 +2363,15 @@ A number below 2^53 is an ordinary number that a script can calculate with. A la
 `12345678901234567`, is written with all its digits, and calculating with it fails.
 
 The same applies to a `Long`, `BigInteger` or `BigDecimal` in a Java object, such as a `Map` body, a header or a variable.
-From 2^53 on it was rounded to a double, so `12345678901234567` was written as `12345678901234568`. A script that calculates
-with such a number, for example a time in nanoseconds, got an approximate result and now fails.
+From 2^53 on it was rounded to a double, so `12345678901234567` was written as `12345678901234568`. A script that uses such
+a number, for example a time in nanoseconds, as a number worked with the rounded value, and must be changed:
+
+* Calculating with it (`body.id + 1`, `body.id % 10`), comparing it with a number in the script (`body.id > 0`), and sorting
+  it together with smaller numbers fail.
+* `body.id == 12345678901234567` was `true` and is now `false`, without an error. Use
+  `cml.toString(body.id) == '12345678901234567'`.
+* `std.isNumber(body.id)` was `true` and is now `false`, and `std.type(body.id)` is now `string`. Use `cml.typeOf(body.id)`,
+  which is `number`.
 
 Use the new `cml.toString` function to write such a number as a string. See the section "Large numbers" of the
 xref:components:languages:datasonnet-language.adoc[DataSonnet language].

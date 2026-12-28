@@ -63,8 +63,9 @@ final class LargeNumbers {
 
     private static final char START = '\uFDD0';
     private static final char END = '\uFDD1';
-    // sorts before the decimal point, so 123 is less than 123.4
-    private static final char END_OF_DIGITS = '!';
+    // sorts before the decimal point, so 123 is less than 123.4; the % makes number % 10 fail, which formats a text in
+    // DataSonnet, and would give the number itself
+    private static final String END_OF_DIGITS = "!%";
     // the character for zero digits, see mark
     private static final char ZERO_LENGTH = '\u7000';
 
