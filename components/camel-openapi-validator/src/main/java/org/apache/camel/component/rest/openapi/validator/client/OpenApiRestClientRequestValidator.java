@@ -174,7 +174,11 @@ public class OpenApiRestClientRequestValidator implements RestClientRequestValid
             }
             LOG.debug("Client Request Validation: {}", msg);
             if (report.hasErrors()) {
-                return new ValidationError(400, msg);
+                List<String> reasons = report.getMessages().stream()
+                        .filter(m -> m.getLevel() == ValidationReport.Level.ERROR)
+                        .map(ValidationReport.Message::getMessage)
+                        .toList();
+                return new ValidationError(400, msg, reasons);
             }
         }
 

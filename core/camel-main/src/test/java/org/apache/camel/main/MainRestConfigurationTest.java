@@ -48,6 +48,11 @@ public class MainRestConfigurationTest {
             assertEquals("My Title", map.get("api.title"));
             assertEquals("1.2.3", map.get("api.version"));
             assertEquals("/mybase", map.get("base.path"));
+
+            assertEquals("{\"code\": \"BAD\", \"info\": {\"reasons\": ${toJson(${variable.CamelRestErrorReasons})}}}",
+                    rf.getClientError().get("400"));
+            assertEquals("{\"title\": \"My Title\"}", rf.getClientError().get("default"));
+            assertEquals("application/problem+json", rf.getClientErrorContentType());
         } finally {
             main.stop();
         }
@@ -63,6 +68,11 @@ public class MainRestConfigurationTest {
         properties.setProperty("camel.rest.apiProperties[api.title]", "My Title");
         properties.setProperty("camel.rest.apiProperties[api.version]", "1.2.3");
         properties.setProperty("camel.rest.apiProperties[base.path]", "/mybase");
+        properties.setProperty("myTitle", "My Title");
+        properties.setProperty("camel.rest.client-error[400]",
+                "{\"code\": \"BAD\", \"info\": {\"reasons\": ${toJson(${variable.CamelRestErrorReasons})}}}");
+        properties.setProperty("camel.rest.client-error[default]", "{\"title\": \"{{myTitle}}\"}");
+        properties.setProperty("camel.rest.client-error-content-type", "application/problem+json");
 
         Main main = new Main();
         main.setOverrideProperties(properties);

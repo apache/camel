@@ -32,6 +32,8 @@ public class DefaultRestUnmatchedRequestHandler implements RestUnmatchedRequestH
     @Override
     public void handle(Exchange exchange, int statusCode, List<String> allowedMethods) {
         exchange.getMessage().setBody(null);
+        // describes the body of the request
+        exchange.getMessage().removeHeader(RestOpenApiConstants.CONTENT_TYPE);
         exchange.getMessage().setHeader(RestOpenApiConstants.HTTP_RESPONSE_CODE, statusCode);
         if (!allowedMethods.isEmpty()) {
             exchange.getMessage().setHeader(RestOpenApiConstants.ALLOW, String.join(", ", allowedMethods));

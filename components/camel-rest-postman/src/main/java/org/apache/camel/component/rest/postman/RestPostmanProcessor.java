@@ -46,6 +46,7 @@ import org.apache.camel.support.RestConsumerContextPathMatcher;
 import org.apache.camel.support.processor.RestBindingAdvice;
 import org.apache.camel.support.processor.RestBindingAdviceFactory;
 import org.apache.camel.support.processor.RestBindingConfiguration;
+import org.apache.camel.support.processor.RestClientErrorTemplates;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.json.JsonObject;
 
@@ -66,6 +67,7 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
     private final RestPostmanProcessorStrategy strategy;
     private final boolean ownsStrategy;
     private final List<RestConsumerContextPathMatcher.ConsumerPath<PostmanRequestBinding>> paths = new ArrayList<>();
+    private RestClientErrorTemplates clientErrorTemplates;
     private PlatformHttpConsumerAware platformHttpConsumer;
     private Consumer consumer;
     private RestRegistry restRegistry;
@@ -133,10 +135,11 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
         final String contextPath = path;
         List<String> allow = METHODS.stream()
                 .filter(v -> RestConsumerContextPathMatcher.matchBestPath(v, contextPath, paths) != null).toList();
-        if (allow.isEmpty()) {
-            exchange.getMessage().setHeader(RestPostmanConstants.HTTP_RESPONSE_CODE, 404);
-        } else {
-            exchange.getMessage().setHeader(RestPostmanConstants.HTTP_RESPONSE_CODE, 405);
+        int statusCode = allow.isEmpty() ? 404 : 405;
+        if (clientErrorTemplates == null || !clientErrorTemplates.answer(exchange, statusCode, List.of())) {
+            exchange.getMessage().setHeader(RestPostmanConstants.HTTP_RESPONSE_CODE, statusCode);
+        }
+        if (!allow.isEmpty()) {
             exchange.getMessage().setHeader(RestPostmanConstants.ALLOW, String.join(", ", allow));
         }
         exchange.setRouteStop(true);
@@ -153,6 +156,7 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
     @Override
     public void afterPropertiesConfigured(CamelContext camelContext) {
         this.restRegistry = PluginHelper.getRestRegistry(camelContext);
+        this.clientErrorTemplates = RestClientErrorTemplates.create(camelContext);
 
         String routeId = consumer instanceof RouteAware ra ? ra.getRoute().getRouteId() : null;
 

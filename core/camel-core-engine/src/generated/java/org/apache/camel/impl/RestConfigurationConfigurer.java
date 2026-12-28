@@ -35,6 +35,10 @@ public class RestConfigurationConfigurer extends org.apache.camel.support.compon
         case "bindingMode": target.setBindingMode(property(camelContext, java.lang.String.class, value)); return true;
         case "bindingpackagescan":
         case "bindingPackageScan": target.setBindingPackageScan(property(camelContext, java.lang.String.class, value)); return true;
+        case "clienterror":
+        case "clientError": target.setClientError(property(camelContext, java.util.Map.class, value)); return true;
+        case "clienterrorcontenttype":
+        case "clientErrorContentType": target.setClientErrorContentType(property(camelContext, java.lang.String.class, value)); return true;
         case "clientrequestvalidation":
         case "clientRequestValidation": target.setClientRequestValidation(property(camelContext, boolean.class, value)); return true;
         case "clientresponsevalidation":
@@ -100,6 +104,10 @@ public class RestConfigurationConfigurer extends org.apache.camel.support.compon
         case "bindingMode": return java.lang.String.class;
         case "bindingpackagescan":
         case "bindingPackageScan": return java.lang.String.class;
+        case "clienterror":
+        case "clientError": return java.util.Map.class;
+        case "clienterrorcontenttype":
+        case "clientErrorContentType": return java.lang.String.class;
         case "clientrequestvalidation":
         case "clientRequestValidation": return boolean.class;
         case "clientresponsevalidation":
@@ -166,6 +174,10 @@ public class RestConfigurationConfigurer extends org.apache.camel.support.compon
         case "bindingMode": return target.getBindingMode();
         case "bindingpackagescan":
         case "bindingPackageScan": return target.getBindingPackageScan();
+        case "clienterror":
+        case "clientError": return target.getClientError();
+        case "clienterrorcontenttype":
+        case "clientErrorContentType": return target.getClientErrorContentType();
         case "clientrequestvalidation":
         case "clientRequestValidation": return target.isClientRequestValidation();
         case "clientresponsevalidation":
@@ -217,6 +229,8 @@ public class RestConfigurationConfigurer extends org.apache.camel.support.compon
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "apiproperties":
         case "apiProperties": return java.lang.Object.class;
+        case "clienterror":
+        case "clientError": return java.lang.String.class;
         case "componentproperties":
         case "componentProperties": return java.lang.Object.class;
         case "consumerproperties":

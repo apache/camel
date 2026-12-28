@@ -44,6 +44,8 @@ public class FromRestConfigurationTest extends FromRestGetTest {
         assertEquals("200", context.getRestConfiguration().getEndpointProperties().get("size"));
         assertEquals("1000", context.getRestConfiguration().getConsumerProperties().get("pollTimeout"));
         assertEquals("#myDummy", context.getRestConfiguration().getConsumerProperties().get("dummy"));
+        assertEquals("{\"code\": \"BAD\"}", context.getRestConfiguration().getClientError().get("400"));
+        assertEquals("text/x-error", context.getRestConfiguration().getClientErrorContentType());
 
         DummyRestConsumerFactory factory = (DummyRestConsumerFactory) context.getRegistry().lookupByName("dummy-rest");
 
@@ -59,7 +61,8 @@ public class FromRestConfigurationTest extends FromRestGetTest {
                 restConfiguration().component("dummy-rest").host("localhost").port(9090).componentProperty("foo", "bar")
                         .componentProperty("other", "stuff")
                         .endpointProperty("size", "200").consumerProperty("pollTimeout", "1000")
-                        .consumerProperty("dummy", "#myDummy");
+                        .consumerProperty("dummy", "#myDummy")
+                        .clientError(400, "{\"code\": \"BAD\"}").clientErrorContentType("text/x-error");
 
                 rest("/say/hello").get().to("log:hello");
             }

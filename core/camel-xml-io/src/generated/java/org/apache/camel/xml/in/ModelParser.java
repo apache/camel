@@ -1528,6 +1528,7 @@ public class ModelParser extends BaseParser {
                 case "apiVendorExtension": def.setApiVendorExtension(val); yield true;
                 case "bindingMode": def.setBindingMode(RestBindingMode.valueOf(val)); yield true;
                 case "bindingPackageScan": def.setBindingPackageScan(val); yield true;
+                case "clientErrorContentType": def.setClientErrorContentType(val); yield true;
                 case "clientRequestValidation": def.setClientRequestValidation(val); yield true;
                 case "clientResponseValidation": def.setClientResponseValidation(val); yield true;
                 case "component": def.setComponent(val); yield true;
@@ -1548,6 +1549,7 @@ public class ModelParser extends BaseParser {
                 default: yield false;
             }, (def, key) -> switch (key) {
                 case "apiProperty": doAdd(doParseRestPropertyDefinition(), def.getApiProperties(), def::setApiProperties); yield true;
+                case "clientError": doAdd(doParseRestClientErrorDefinition(), def.getClientErrors(), def::setClientErrors); yield true;
                 case "componentProperty": doAdd(doParseRestPropertyDefinition(), def.getComponentProperties(), def::setComponentProperties); yield true;
                 case "consumerProperty": doAdd(doParseRestPropertyDefinition(), def.getConsumerProperties(), def::setConsumerProperties); yield true;
                 case "corsHeaders": doAdd(doParseRestPropertyDefinition(), def.getCorsHeaders(), def::setCorsHeaders); yield true;
@@ -2687,6 +2689,12 @@ public class ModelParser extends BaseParser {
                 case "allowableValues": doAddValues(doParseValueDefinition(), def.getAllowableValues(), def::setAllowableValues); yield true;
                 default: yield false;
             }, noValueHandler());
+    }
+    protected RestClientErrorDefinition doParseRestClientErrorDefinition() throws IOException, XmlPullParserException {
+        return doParse(new RestClientErrorDefinition(), (def, key, val) -> switch (key) {
+                case "status": def.setStatus(val); yield true;
+                default: yield false;
+            }, noElementHandler(), (def, val) -> def.setBody(val));
     }
     protected RestSecuritiesDefinition doParseRestSecuritiesDefinition() throws IOException, XmlPullParserException {
         return doParse(new RestSecuritiesDefinition(), noAttributeHandler(), (def, key) -> switch (key) {

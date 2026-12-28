@@ -45,8 +45,11 @@ import org.apache.camel.model.language.ConstantExpression;
 import org.apache.camel.model.language.HeaderExpression;
 import org.apache.camel.model.language.JsonPathExpression;
 import org.apache.camel.model.language.SimpleExpression;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class JavaDslModelWriterTest {
 
@@ -385,5 +388,16 @@ public class JavaDslModelWriterTest {
         Assertions.assertTrue(out2.contains("direct:b"));
         Assertions.assertFalse(out1.contains("direct:b"));
         Assertions.assertFalse(out2.contains("direct:a"));
+    }
+
+    @Test
+    public void testRestConfigurationClientError() {
+        RestConfigurationDefinition rc = new RestConfigurationDefinition()
+                .clientError(400, "{\"reasons\": ${toJson(${variable.CamelRestErrorReasons})}}");
+
+        String java = new JavaDslModelWriter().writeRestConfiguration(rc);
+
+        assertTrue(java.contains(
+                ".clientError(\"400\", \"{\\\"reasons\\\": ${toJson(${variable.CamelRestErrorReasons})}}\")"), java);
     }
 }

@@ -15355,6 +15355,19 @@
           }
         }
       },
+      "org.apache.camel.model.rest.RestClientErrorDefinition" : {
+        "type" : "object",
+        "additionalProperties" : false,
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "body", "status" ]
+      },
       "org.apache.camel.model.rest.RestConfigurationDefinition" : {
         "title" : "Rest Configuration",
         "description" : "Configures global settings for the REST DSL, such as host, port, context path, binding mode, and the underlying HTTP component to use",
@@ -15407,6 +15420,15 @@
             "type" : "string",
             "title" : "Binding Package Scan",
             "description" : "Package name to use as base (offset) for classpath scanning of POJO classes are located when using binding mode is enabled for JSon or XML. Multiple package names can be separated by comma."
+          },
+          "clientError" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/items/definitions/org.apache.camel.model.rest.RestClientErrorDefinition"
+            }
+          },
+          "clientErrorContentType" : {
+            "type" : "string"
           },
           "clientRequestValidation" : {
             "type" : "boolean",

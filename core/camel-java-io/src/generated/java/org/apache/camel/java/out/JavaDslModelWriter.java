@@ -1657,6 +1657,13 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteRestBindingDefinition(sb, def);
         return sb.toString();
     }
+    public String writeRestClientErrorDefinition(RestClientErrorDefinition def) {
+        resetState();
+        StringBuilder sb = new StringBuilder();
+        beginStep(sb, "clientError", def);
+        doWriteRestClientErrorDefinition(sb, def);
+        return sb.toString();
+    }
     public String writeRestConfigurationDefinition(RestConfigurationDefinition def) {
         resetState();
         StringBuilder sb = new StringBuilder();
@@ -3987,6 +3994,10 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteAttribute(sb, "enableNoContentResponse", def.getEnableNoContentResponse(), null);
         doWriteAttribute(sb, "component", def.getComponent(), null);
     }
+    protected void doWriteRestClientErrorDefinition(StringBuilder sb, RestClientErrorDefinition def) {
+        doWriteAttribute(sb, "status", def.getStatus(), null);
+        doWriteValue(sb, def.getBody());
+    }
     protected void doWriteRestConfigurationDefinition(StringBuilder sb, RestConfigurationDefinition def) {
         doWriteAttribute(sb, "component", def.getComponent(), null);
         doWriteAttribute(sb, "apiComponent", def.getApiComponent(), null);
@@ -4012,6 +4023,8 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteAttribute(sb, "inlineRoutes", def.getInlineRoutes(), "true");
         doWriteAttribute(sb, "jsonDataFormat", def.getJsonDataFormat(), "jackson");
         doWriteAttribute(sb, "xmlDataFormat", def.getXmlDataFormat(), "jaxb");
+        doWriteAttribute(sb, "clientErrorContentType", def.getClientErrorContentType(), null);
+        doWriteChildList(sb, "clientError", def.getClientErrors(), this::doWriteRestClientErrorDefinition);
         doWriteChildList(sb, "consumerProperty", def.getConsumerProperties(), this::doWriteRestPropertyDefinition);
         doWriteChildList(sb, "componentProperty", def.getComponentProperties(), this::doWriteRestPropertyDefinition);
         doWriteChildList(sb, "apiProperty", def.getApiProperties(), this::doWriteRestPropertyDefinition);

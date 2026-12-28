@@ -329,6 +329,8 @@ public final class ModelDeserializersResolver implements YamlDeserializerResolve
             case "org.apache.camel.model.rest.ResponseMessageDefinition": return new ModelDeserializers.ResponseMessageDefinitionDeserializer();
             case "restBinding": return new ModelDeserializers.RestBindingDefinitionDeserializer();
             case "org.apache.camel.model.rest.RestBindingDefinition": return new ModelDeserializers.RestBindingDefinitionDeserializer();
+            case "clientError": return new ModelDeserializers.RestClientErrorDefinitionDeserializer();
+            case "org.apache.camel.model.rest.RestClientErrorDefinition": return new ModelDeserializers.RestClientErrorDefinitionDeserializer();
             case "restConfiguration": return new ModelDeserializers.RestConfigurationDefinitionDeserializer();
             case "org.apache.camel.model.rest.RestConfigurationDefinition": return new ModelDeserializers.RestConfigurationDefinitionDeserializer();
             case "restContextRef": return new ModelDeserializers.RestContextRefDefinitionDeserializer();

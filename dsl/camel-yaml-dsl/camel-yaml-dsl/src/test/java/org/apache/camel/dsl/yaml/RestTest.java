@@ -46,11 +46,24 @@ class RestTest extends YamlTestSupport {
                         dataFormatProperty:
                           - key: "contentTypeHeader"
                             value: "false"
+                        clientErrorContentType: "application/problem+json"
+                        clientError:
+                          - status: "400"
+                            body: |-
+                              {
+                                "reasons": ${toJson(${variable.CamelRestErrorReasons})}
+                              }
+                          - status: "default"
+                            body: "resource:classpath:errors/default.json"
                 """.formatted(MockRestConsumerFactory.class.getName()));
 
         assertThat(context.getRestConfiguration().getComponent()).isEqualTo("servlet");
         assertThat(context.getRestConfiguration().getContextPath()).isEqualTo("/foo");
         assertThat(context.getRestConfiguration().getDataFormatProperties().get("contentTypeHeader")).isEqualTo("false");
+        assertThat(context.getRestConfiguration().getClientErrorContentType()).isEqualTo("application/problem+json");
+        assertThat(context.getRestConfiguration().getClientError())
+                .containsEntry("400", "{\n  \"reasons\": ${toJson(${variable.CamelRestErrorReasons})}\n}")
+                .containsEntry("default", "resource:classpath:errors/default.json");
     }
 
     @Test

@@ -740,6 +740,9 @@ public class YamlModelWriter extends YamlModelWriterSupport {
     public JsonObject writeRestBindingDefinition(RestBindingDefinition def) {
         return wrapNode("restBinding", doWriteRestBindingDefinition(def));
     }
+    public JsonObject writeRestClientErrorDefinition(RestClientErrorDefinition def) {
+        return wrapNode("clientError", doWriteRestClientErrorDefinition(def));
+    }
     public JsonObject writeRestConfigurationDefinition(RestConfigurationDefinition def) {
         return wrapNode("restConfiguration", doWriteRestConfigurationDefinition(def));
     }
@@ -3511,6 +3514,12 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteAttribute(jo, "component", def.getComponent(), null);
         return jo;
     }
+    protected JsonObject doWriteRestClientErrorDefinition(RestClientErrorDefinition def) {
+        JsonObject jo = new JsonObject();
+        doWriteAttribute(jo, "status", def.getStatus(), null);
+        doWriteAttribute(jo, "body", def.getBody(), null);
+        return jo;
+    }
     protected JsonObject doWriteRestConfigurationDefinition(RestConfigurationDefinition def) {
         JsonObject jo = new JsonObject();
         doWriteAttribute(jo, "component", def.getComponent(), null);
@@ -3537,6 +3546,8 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteAttribute(jo, "inlineRoutes", def.getInlineRoutes(), "true");
         doWriteAttribute(jo, "jsonDataFormat", def.getJsonDataFormat(), "jackson");
         doWriteAttribute(jo, "xmlDataFormat", def.getXmlDataFormat(), "jaxb");
+        doWriteAttribute(jo, "clientErrorContentType", def.getClientErrorContentType(), null);
+        doWriteChildList(jo, null, "clientError", def.getClientErrors(), this::doWriteRestClientErrorDefinition);
         doWriteChildList(jo, null, "consumerProperty", def.getConsumerProperties(), this::doWriteRestPropertyDefinition);
         doWriteChildList(jo, null, "componentProperty", def.getComponentProperties(), this::doWriteRestPropertyDefinition);
         doWriteChildList(jo, null, "apiProperty", def.getApiProperties(), this::doWriteRestPropertyDefinition);

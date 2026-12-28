@@ -31,6 +31,9 @@ import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 
 /**
  * Integration test that verifies the OpenAPI validator works end-to-end with real HTTP requests through Camel REST DSL
@@ -217,6 +220,69 @@ public class OpenApiValidatorIntegrationTest {
                     .then()
                     .statusCode(200)
                     .body(containsString("tiger"));
+        } finally {
+            context.stop();
+        }
+    }
+
+    /**
+     * CAMEL-28987: the templates of the rest configuration answer what the validator refuses, and what is not in the
+     * specification.
+     */
+    @Test
+    public void testClientErrorTemplates() throws Exception {
+        CamelContext context = createCamelContext();
+        try {
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    restConfiguration().clientRequestValidation(true)
+                            .clientError(400,
+                                    "{\"code\": \"INVALID\", \"details\": ${toJson(${variable.CamelRestErrorReasons})}}")
+                            .clientError("default", "{\"code\": \"E${variable.CamelRestErrorStatus}\"}");
+                    rest().openApi().specification("petstore-v3.json").missingOperation("ignore")
+                            .unmatchedRequestHandling("camel");
+
+                    from("direct:updatePet")
+                            .setBody().constant("should not reach here");
+                }
+            });
+            context.start();
+
+            // two reasons: photoUrls is missing, and the name is not a text (the report is the same for any Accept)
+            for (String accept : List.of("application/json", "*/*")) {
+                given().port(server.getPort())
+                        .contentType("application/json")
+                        .accept(accept)
+                        .body("{\"name\": 5}")
+                        .when()
+                        .put("/api/v3/pet")
+                        .then()
+                        .statusCode(400)
+                        .contentType("application/json")
+                        .body("code", equalTo("INVALID"))
+                        .body("details", hasSize(2))
+                        .body("details", hasItem(containsString("photoUrls")));
+            }
+
+            given().port(server.getPort())
+                    .contentType("application/json")
+                    .body("{}")
+                    .when()
+                    .post("/api/v3/unknown")
+                    .then()
+                    .statusCode(404)
+                    .contentType("application/json")
+                    .body("code", equalTo("E404"));
+
+            given().port(server.getPort())
+                    .when()
+                    .patch("/api/v3/pet")
+                    .then()
+                    .statusCode(405)
+                    .header("Allow", containsString("PUT"))
+                    .contentType("application/json")
+                    .body("code", equalTo("E405"));
         } finally {
             context.stop();
         }

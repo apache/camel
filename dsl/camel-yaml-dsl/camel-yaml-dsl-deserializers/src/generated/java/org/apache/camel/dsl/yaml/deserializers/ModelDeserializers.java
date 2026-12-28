@@ -238,6 +238,7 @@ import org.apache.camel.model.rest.PutDefinition;
 import org.apache.camel.model.rest.ResponseHeaderDefinition;
 import org.apache.camel.model.rest.ResponseMessageDefinition;
 import org.apache.camel.model.rest.RestBindingDefinition;
+import org.apache.camel.model.rest.RestClientErrorDefinition;
 import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.rest.RestPropertyDefinition;
@@ -15095,6 +15096,48 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
         }
     }
 
+    @YamlType(
+            nodes = "clientError",
+            types = org.apache.camel.model.rest.RestClientErrorDefinition.class,
+            order = org.apache.camel.dsl.yaml.common.YamlDeserializerResolver.ORDER_LOWEST - 1,
+            properties = {
+                    @YamlProperty(name = "body", type = "string", required = true),
+                    @YamlProperty(name = "status", type = "string", required = true)
+            }
+    )
+    public static class RestClientErrorDefinitionDeserializer extends YamlDeserializerBase<RestClientErrorDefinition> {
+        public RestClientErrorDefinitionDeserializer() {
+            super(RestClientErrorDefinition.class);
+        }
+
+        @Override
+        protected RestClientErrorDefinition newInstance() {
+            return new RestClientErrorDefinition();
+        }
+
+        @Override
+        protected boolean setProperty(RestClientErrorDefinition target, String propertyKey,
+                String propertyName, Node node) {
+            propertyKey = org.apache.camel.util.StringHelper.dashToCamelCase(propertyKey);
+            switch(propertyKey) {
+                case "body": {
+                    String val = asText(node);
+                    target.setBody(val);
+                    break;
+                }
+                case "status": {
+                    String val = asText(node);
+                    target.setStatus(val);
+                    break;
+                }
+                default: {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
     @YamlIn
     @YamlType(
             nodes = "restConfiguration",
@@ -15112,6 +15155,8 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "apiVendorExtension", type = "boolean", defaultValue = "false", description = "Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc. Turn it off if the API tooling does not support vendor extensions.", displayName = "Api Vendor Extension"),
                     @YamlProperty(name = "bindingMode", type = "enum:auto,json,json_xml,off,xml", defaultValue = "off", description = "Sets the binding mode for automatic marshalling and unmarshalling of request and response bodies. off (default) disables binding. auto detects JSON or XML from the Content-Type header. json binds using a JSON data format only. xml binds using an XML data format only. json_xml supports both JSON and XML.", displayName = "Binding Mode"),
                     @YamlProperty(name = "bindingPackageScan", type = "string", description = "Package name to use as base (offset) for classpath scanning of POJO classes are located when using binding mode is enabled for JSon or XML. Multiple package names can be separated by comma.", displayName = "Binding Package Scan"),
+                    @YamlProperty(name = "clientError", type = "array:org.apache.camel.model.rest.RestClientErrorDefinition"),
+                    @YamlProperty(name = "clientErrorContentType", type = "string"),
                     @YamlProperty(name = "clientRequestValidation", type = "boolean", defaultValue = "false", description = "Whether to enable validation of the client request to check whether Content-Type/Accept headers, required parameters, and message body are valid. A validation error returns HTTP status 415 (Content-Type), 406 (Accept) or 400 (missing required data or an invalid body).", displayName = "Client Request Validation"),
                     @YamlProperty(name = "clientResponseValidation", type = "boolean", defaultValue = "false", description = "Whether to validate what Camel is returning as response to the client, such as checking status-code, Content-Type, and headers match the Rest DSL response definition. A validation error returns HTTP status 500.", displayName = "Client Response Validation"),
                     @YamlProperty(name = "component", type = "enum:platform-http,servlet,jetty,undertow,netty-http,coap", description = "The Camel Rest component to use for the REST transport (consumer), such as platform-http, netty-http, jetty, servlet, undertow.", displayName = "Component"),
@@ -15189,6 +15234,16 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "bindingPackageScan": {
                     String val = asText(node);
                     target.setBindingPackageScan(val);
+                    break;
+                }
+                case "clientErrorContentType": {
+                    String val = asText(node);
+                    target.setClientErrorContentType(val);
+                    break;
+                }
+                case "clientError": {
+                    java.util.List<org.apache.camel.model.rest.RestClientErrorDefinition> val = asFlatList(node, org.apache.camel.model.rest.RestClientErrorDefinition.class);
+                    target.setClientErrors(val);
                     break;
                 }
                 case "clientRequestValidation": {

@@ -17,6 +17,7 @@
 package org.apache.camel.component.rest.postman;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
@@ -80,5 +81,38 @@ class RestPostmanPathParameterDecodingTest {
         });
 
         assertThat(exchange.getMessage().getHeader("petId")).isEqualTo(expected);
+    }
+
+    /**
+     * CAMEL-28987: the clientError of the rest configuration answers what is not in the collection
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "/v3/unknown|404",
+            "/v3/pet/1|405" })
+    void testClientErrorTemplate(String path, int status) {
+        context.getRestConfiguration().setClientError(Map.of("default", "{\"code\": ${variable.CamelRestErrorStatus}}"));
+        List<PostmanRequestBinding> bindings
+                = context.getEndpoint("rest-postman:" + COLLECTION, RestPostmanEndpoint.class).resolveBindings();
+        DefaultRestPostmanProcessorStrategy strategy = new DefaultRestPostmanProcessorStrategy();
+        strategy.setCamelContext(context);
+        strategy.setMissingRequest("ignore");
+        RestPostmanProcessor processor
+                = new RestPostmanProcessor(bindings, null, COLLECTION, "/v3", null, false, strategy);
+        processor.setCamelContext(context);
+        processor.afterPropertiesConfigured(context);
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader(Exchange.HTTP_PATH, path);
+        exchange.getMessage().setHeader(Exchange.HTTP_METHOD, "PATCH");
+        processor.process(exchange, done -> {
+        });
+
+        assertThat(exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE)).isEqualTo(status);
+        assertThat(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE)).isEqualTo("application/json");
+        assertThat(exchange.getMessage().getBody()).isEqualTo("{\"code\": " + status + "}");
+        if (status == 405) {
+            assertThat(exchange.getMessage().getHeader("Allow", String.class)).contains("GET");
+        }
     }
 }

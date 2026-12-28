@@ -40,6 +40,7 @@ import org.apache.camel.support.http.RestUtil;
 import org.apache.camel.support.processor.RestBindingAdvice;
 import org.apache.camel.support.processor.RestBindingAdviceFactory;
 import org.apache.camel.support.processor.RestBindingConfiguration;
+import org.apache.camel.support.processor.RestClientErrorTemplates;
 import org.apache.camel.support.service.ServiceHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,6 +61,7 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
     private final RestOpenapiProcessorStrategy restOpenapiProcessorStrategy;
     private final boolean ownsStrategy;
     private RestUnmatchedRequestHandler unmatchedRequestHandler = new DefaultRestUnmatchedRequestHandler();
+    private RestClientErrorTemplates clientErrorTemplates;
     private PlatformHttpConsumerAware platformHttpConsumer;
     private Consumer consumer;
     private OpenApiUtils openApiUtils;
@@ -187,7 +189,13 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
     private boolean answerUnmatchedRequest(
             Exchange exchange, AsyncCallback callback, int statusCode,
             List<String> allowedMethods) {
-        unmatchedRequestHandler.handle(exchange, statusCode, allowedMethods);
+        // a custom handler gives its own answer
+        boolean custom = unmatchedRequestHandler.getClass() != DefaultRestUnmatchedRequestHandler.class;
+        if (custom || clientErrorTemplates == null || !clientErrorTemplates.answer(exchange, statusCode, List.of())) {
+            unmatchedRequestHandler.handle(exchange, statusCode, allowedMethods);
+        } else if (!allowedMethods.isEmpty()) {
+            exchange.getMessage().setHeader(RestOpenApiConstants.ALLOW, String.join(", ", allowedMethods));
+        }
         exchange.setRouteStop(true);
         callback.done(true);
         return true;
@@ -208,6 +216,14 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
         this.openApiUtils = new OpenApiUtils(camelContext, endpoint.getBindingPackageScan(), openAPI.getComponents());
         this.restRegistry = PluginHelper.getRestRegistry(camelContext);
         this.unmatchedRequestHandler = lookupUnmatchedRequestHandler(camelContext);
+        this.clientErrorTemplates = RestClientErrorTemplates.create(camelContext);
+        if (!"camel".equalsIgnoreCase(endpoint.getUnmatchedRequestHandling())
+                && (clientErrorTemplates.hasTemplate(404) || clientErrorTemplates.hasTemplate(405))) {
+            LOG.warn("The rest configuration has a clientError for the HTTP status 404 or 405, which is not used for {}, as the"
+                     + " HTTP server answers these requests itself. Set unmatchedRequestHandling=camel to let Camel answer"
+                     + " them.",
+                    endpoint.getSpecificationUri());
+        }
         // register all openapi paths
         for (var e : openAPI.getPaths().entrySet()) {
             String path = e.getKey(); // path

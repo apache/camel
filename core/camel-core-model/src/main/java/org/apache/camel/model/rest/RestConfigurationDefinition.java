@@ -167,6 +167,15 @@ public class RestConfigurationDefinition {
     @Metadata(description = "Allows to configure custom validation levels when using camel-openapi-validator with client request/response validator.",
               label = "consumer,advanced")
     private List<RestPropertyDefinition> validationLevels = new ArrayList<>();
+    @XmlElement(name = "clientError")
+    @Metadata(description = "The answers to the requests that Rest DSL refuses itself, as a Simple template for each HTTP status code, instead of the default answers.",
+              label = "consumer,advanced")
+    private List<RestClientErrorDefinition> clientErrors = new ArrayList<>();
+    @XmlAttribute
+    @Metadata(description = "The Content-Type of the answers that are configured with clientError, such as application/problem+json."
+                            + " When not set, it is application/json, application/xml or text/plain, depending on what the answer looks like.",
+              label = "consumer,advanced")
+    private String clientErrorContentType;
 
     public String getComponent() {
         return component;
@@ -406,6 +415,22 @@ public class RestConfigurationDefinition {
 
     public void setValidationLevels(List<RestPropertyDefinition> validationLevels) {
         this.validationLevels = validationLevels;
+    }
+
+    public List<RestClientErrorDefinition> getClientErrors() {
+        return clientErrors;
+    }
+
+    public void setClientErrors(List<RestClientErrorDefinition> clientErrors) {
+        this.clientErrors = clientErrors;
+    }
+
+    public String getClientErrorContentType() {
+        return clientErrorContentType;
+    }
+
+    public void setClientErrorContentType(String clientErrorContentType) {
+        this.clientErrorContentType = clientErrorContentType;
     }
 
     public String getUseXForwardHeaders() {
@@ -800,6 +825,38 @@ public class RestConfigurationDefinition {
     }
 
     /**
+     * The answer to the requests that Rest DSL refuses itself with the HTTP status code, instead of the default answer.
+     *
+     * @param status   the HTTP status code (400 to 499)
+     * @param template the body as a Simple template, or resource: to load the template from a file. The variables
+     *                 CamelRestErrorStatus and CamelRestErrorReasons have the status code and the list of reasons.
+     */
+    public RestConfigurationDefinition clientError(int status, String template) {
+        return clientError(String.valueOf(status), template);
+    }
+
+    /**
+     * The answer to the requests that Rest DSL refuses itself with the HTTP status code, instead of the default answer.
+     *
+     * @param status   the HTTP status code (400 to 499), or default for every status code without an answer of its own
+     * @param template the body as a Simple template, or resource: to load the template from a file. The variables
+     *                 CamelRestErrorStatus and CamelRestErrorReasons have the status code and the list of reasons.
+     */
+    public RestConfigurationDefinition clientError(String status, String template) {
+        getClientErrors().add(new RestClientErrorDefinition(status, template));
+        return this;
+    }
+
+    /**
+     * The Content-Type of the answers that are configured with clientError, such as application/problem+json. When not
+     * set, it is application/json, application/xml or text/plain, depending on what the answer looks like.
+     */
+    public RestConfigurationDefinition clientErrorContentType(String clientErrorContentType) {
+        setClientErrorContentType(clientErrorContentType);
+        return this;
+    }
+
+    /**
      * Shortcut for setting the Access-Control-Allow-Credentials header.
      */
     public RestConfigurationDefinition corsAllowCredentials(boolean corsAllowCredentials) {
@@ -970,6 +1027,17 @@ public class RestConfigurationDefinition {
                 props.put(key, value);
             }
             target.setValidationLevels(props);
+        }
+        if (!clientErrors.isEmpty()) {
+            Map<String, String> templates = new HashMap<>();
+            for (RestClientErrorDefinition error : clientErrors) {
+                templates.put(CamelContextHelper.parseText(context, error.getStatus()),
+                        CamelContextHelper.parseText(context, error.getBody()));
+            }
+            target.setClientError(templates);
+        }
+        if (clientErrorContentType != null) {
+            target.setClientErrorContentType(CamelContextHelper.parseText(context, clientErrorContentType));
         }
         return target;
     }

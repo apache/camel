@@ -244,6 +244,15 @@ later in the route. Useful for reducing memory when large payloads pass through 
       </xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="clientError" type="tns:restClientErrorDefinition">
+    <xs:annotation>
+      <xs:documentation xml:lang="en">
+<![CDATA[
+Defines the answer to the requests that Rest DSL refuses itself with a HTTP status code, as a Simple template
+]]>
+      </xs:documentation>
+    </xs:annotation>
+  </xs:element>
   <xs:element name="constant" type="tns:constantExpression">
     <xs:annotation>
       <xs:documentation xml:lang="en">
@@ -15809,6 +15818,7 @@ Allows to configure custom validation levels when using camel-openapi-validator 
           </xs:documentation>
         </xs:annotation>
       </xs:element>
+      <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:clientError"/>
     </xs:sequence>
     <xs:attribute name="component" type="xs:string">
       <xs:annotation>
@@ -16051,6 +16061,16 @@ custom name of the data format, not to refer to an existing data format instance
         </xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="clientErrorContentType" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The Content-Type of the answers that are configured with clientError, such as application/problem+json. When not set, it
+is application/json, application/xml or text/plain, depending on what the answer looks like.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:complexType>
   <xs:complexType name="restPropertyDefinition">
     <xs:sequence/>
@@ -16072,6 +16092,22 @@ Property value.
         </xs:documentation>
       </xs:annotation>
     </xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="restClientErrorDefinition">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="status" type="xs:string" use="required">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+The HTTP status code (400 to 499) that this is the answer for, or default for every status code without an answer of its
+own.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:simpleContent>
   </xs:complexType>
   <xs:complexType name="restDefinition">
     <xs:complexContent>

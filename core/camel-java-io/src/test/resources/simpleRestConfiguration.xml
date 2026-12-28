@@ -22,5 +22,7 @@
                        apiContextPath="/api-docs" bindingMode="json">
         <componentProperty key="muteException" value="true"/>
         <endpointProperty key="headerFilterStrategy" value="#myHeaderFilterStrategy"/>
+        <clientError status="400">{"code": "INVALID_REQUEST", "details": ${toJson(${variable.CamelRestErrorReasons})}}</clientError>
+        <clientError status="default">resource:classpath:errors/default.json</clientError>
     </restConfiguration>
 </camel>

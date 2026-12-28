@@ -1,0 +1,18 @@
+{
+  "model": {
+    "kind": "model",
+    "name": "clientError",
+    "title": "Client Error",
+    "description": "Defines the answer to the requests that Rest DSL refuses itself with a HTTP status code, as a Simple template",
+    "deprecated": false,
+    "label": "rest",
+    "javaType": "org.apache.camel.model.rest.RestClientErrorDefinition",
+    "abstract": false,
+    "input": false,
+    "output": false
+  },
+  "properties": {
+    "status": { "index": 0, "kind": "attribute", "displayName": "Status", "group": "common", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The HTTP status code (400 to 499) that this is the answer for, or default for every status code without an answer of its own." },
+    "body": { "index": 1, "kind": "value", "displayName": "Body", "group": "common", "required": true, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The body of the answer, as a Simple template. Use resource: to load the template from a file, such as resource:classpath:errors\/400.json." }
+  }
+}

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.spi;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -38,8 +39,24 @@ public interface RestClientRequestValidator {
      *
      * @param statusCode to use a specific HTTP status code for this validation error
      * @param body       to use a specific message body for this validation error
+     * @param reasons    why the request is not valid, one text per reason. This is what the templates of
+     *                   {@link RestConfiguration#getClientError()} can use.
      */
-    record ValidationError(int statusCode, String body) {
+    record ValidationError(int statusCode, @Nullable String body, List<String> reasons) {
+
+        public ValidationError {
+            reasons = List.copyOf(reasons);
+        }
+
+        /**
+         * A validation error with the message body as the only reason
+         *
+         * @param statusCode to use a specific HTTP status code for this validation error
+         * @param body       to use a specific message body for this validation error
+         */
+        public ValidationError(int statusCode, @Nullable String body) {
+            this(statusCode, body, body == null || body.isEmpty() ? List.of() : List.of(body));
+        }
     }
 
     /**
