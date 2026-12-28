@@ -49,15 +49,19 @@ public interface KMS2Constants {
               javaType = "String")
     String DESCRIPTION = "CamelAwsKMSDescription";
     /**
-     * The KMS key that disableKey, enableKey, scheduleKeyDeletion and describeKey act on, which they require: its key
-     * ID or key ARN, and for describeKey also an alias name, such as alias/ExampleAlias, or an alias ARN. createKey and
-     * describeKey set it to the key ID of the key, and scheduleKeyDeletion sets it to the key ARN, which KMS returns as
-     * the key ID.
+     * The KMS key that disableKey, enableKey, scheduleKeyDeletion, describeKey, encrypt and generateDataKey act on,
+     * which they require, and that decrypt optionally accepts: its key ID or key ARN, and for describeKey, encrypt,
+     * decrypt and generateDataKey also an alias name, such as alias/ExampleAlias, or an alias ARN. decrypt does not
+     * require it, as KMS can tell the key from the ciphertext of a symmetric key. createKey and describeKey set it to
+     * the key ID of the key, scheduleKeyDeletion sets it to the key ARN, which KMS returns as the key ID, and encrypt,
+     * decrypt and generateDataKey overwrite it with the key ARN of the key they used.
      */
-    @Metadata(description = "The KMS key that disableKey, enableKey, scheduleKeyDeletion and describeKey act on, which they"
-                            + " require: its key ID or key ARN, and for describeKey also an alias name, such as"
-                            + " alias/ExampleAlias, or an alias ARN. createKey and describeKey set it to the key ID of the key,"
-                            + " and scheduleKeyDeletion sets it to the key ARN, which KMS returns as the key ID.",
+    @Metadata(description = "The KMS key that disableKey, enableKey, scheduleKeyDeletion, describeKey, encrypt and generateDataKey act on, which they"
+                            + " require, and that decrypt optionally accepts: its key ID or key ARN, and for describeKey, encrypt,"
+                            + " decrypt and generateDataKey also an alias name, such as alias/ExampleAlias, or an alias ARN."
+                            + " decrypt does not require it, as KMS can tell the key from the ciphertext of a symmetric key. createKey and describeKey set it to the key"
+                            + " ID of the key, scheduleKeyDeletion sets it to the key ARN, which KMS returns as the key ID, and"
+                            + " encrypt, decrypt and generateDataKey overwrite it with the key ARN of the key they used.",
               javaType = "String")
     String KEY_ID = "CamelAwsKMSKeyId";
     /**
@@ -92,7 +96,7 @@ public interface KMS2Constants {
               description = "Whether listKeys has more keys than it returned. When true, the CamelAwsKMSMarker header holds"
                             + " the marker of the next page.",
               javaType = "Boolean")
-    String IS_TRUNCATED = "CamelAwsKMSTruncated";
+    String IS_TRUNCATED = "CamelAwsKMSIsTruncated";
 
     // Response metadata
     /**
@@ -122,4 +126,57 @@ public interface KMS2Constants {
                             + " not known until its last replica key is deleted.",
               javaType = "java.time.Instant")
     String DELETION_DATE = "CamelAwsKMSDeletionDate";
+
+    /**
+     * The encryption context of encrypt, decrypt and generateDataKey, as a map of name to value. KMS binds it to the
+     * ciphertext as additional authenticated data: decrypt must give the same context that encrypt used, or it fails.
+     * Do not put confidential data in it, as it can appear in plaintext in CloudTrail logs.
+     */
+    @Metadata(label = "encrypt decrypt generateDataKey",
+              description = "The encryption context of encrypt, decrypt and generateDataKey, as a map of name to"
+                            + " value. KMS binds it to the ciphertext as additional authenticated data: decrypt must"
+                            + " give the same context that encrypt used, or it fails. Do not put confidential data in"
+                            + " it, as it can appear in plaintext in CloudTrail logs.",
+              javaType = "Map<String, String>")
+    String ENCRYPTION_CONTEXT = "CamelAwsKMSEncryptionContext";
+    /**
+     * The encryption algorithm of encrypt and decrypt, such as SYMMETRIC_DEFAULT for a symmetric key, or an RSA or SM2
+     * algorithm for an asymmetric key, which requires it. When not set, KMS uses SYMMETRIC_DEFAULT, so it only works
+     * with a symmetric key. encrypt and decrypt set it to the algorithm that KMS used.
+     */
+    @Metadata(label = "encrypt decrypt",
+              description = "The encryption algorithm of encrypt and decrypt, such as SYMMETRIC_DEFAULT for a"
+                            + " symmetric key, or an RSA or SM2 algorithm for an asymmetric key, which requires it. When not set,"
+                            + " KMS uses SYMMETRIC_DEFAULT, so it only works with a symmetric key. encrypt and decrypt set"
+                            + " it to the algorithm that KMS used.",
+              javaType = "String")
+    String ENCRYPTION_ALGORITHM = "CamelAwsKMSEncryptionAlgorithm";
+    /**
+     * The grant tokens of encrypt, decrypt and generateDataKey, as a list of tokens that a CreateGrant call returned.
+     */
+    @Metadata(label = "encrypt decrypt generateDataKey",
+              description = "The grant tokens of encrypt, decrypt and generateDataKey, as a list of tokens that a"
+                            + " CreateGrant call returned.",
+              javaType = "List<String>")
+    String GRANT_TOKENS = "CamelAwsKMSGrantTokens";
+    /**
+     * The key spec of the data key that generateDataKey generates: AES_128 or AES_256. Set either this header or the
+     * CamelAwsKMSNumberOfBytes header, not both. When neither is set, the producer sets AES_256, as KMS requires one of
+     * the two.
+     */
+    @Metadata(label = "generateDataKey",
+              description = "The key spec of the data key that generateDataKey generates: AES_128 or AES_256. Set"
+                            + " either this header or the CamelAwsKMSNumberOfBytes header, not both. When neither is"
+                            + " set, the producer sets AES_256, as KMS requires one of the two.",
+              javaType = "String")
+    String DATA_KEY_SPEC = "CamelAwsKMSDataKeySpec";
+    /**
+     * The length, in bytes, of the data key that generateDataKey generates. Set either this header or the
+     * CamelAwsKMSDataKeySpec header, not both.
+     */
+    @Metadata(label = "generateDataKey",
+              description = "The length, in bytes, of the data key that generateDataKey generates. Set either this"
+                            + " header or the CamelAwsKMSDataKeySpec header, not both.",
+              javaType = "Integer")
+    String NUMBER_OF_BYTES = "CamelAwsKMSNumberOfBytes";
 }

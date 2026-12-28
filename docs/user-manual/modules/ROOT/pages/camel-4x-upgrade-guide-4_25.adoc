@@ -1763,6 +1763,23 @@ If a route previously relied on the old credential selection (which used
 `profileCredentialsName` or `sessionToken` without requiring the corresponding
 `useProfileCredentialsProvider`/`useSessionCredentials` flags), it now needs those flags set.
 
+=== camel-aws2-kms - CamelAwsKMSTruncated header renamed, operation option no longer required
+
+[.upgrade-impact-breaking]#Breaking#
+
+The header that `listKeys` sets to say whether more keys remain is now `CamelAwsKMSIsTruncated`, matching the other
+AWS components. It was `CamelAwsKMSTruncated`. Routes that read the old name must use the new one. The Java constant
+`KMS2Constants.IS_TRUNCATED` is unaffected, so code that uses the constant needs no change.
+
+The `operation` option is no longer required, as the `CamelAwsKMSOperation` header can give the operation per
+message. The component also gains a producer health check and the `healthCheckProducerEnabled` and
+`healthCheckConsumerEnabled` options. The health check calls `listKeys`, so with
+`camel.health.producersEnabled=true` the credentials now need the `kms:ListKeys` permission, or the health check
+reports DOWN. Set `healthCheckProducerEnabled=false` on the component to opt out of the producer health check.
+The endpoint now extends `DefaultEndpoint` instead of `ScheduledPollEndpoint`, so the inherited polling options
+(such as `delay`, `initialDelay` and `useFixedDelay`) are gone from the endpoint URI. The endpoint DSL header
+method for the renamed header is renamed with it, from `awsKMSTruncated()` to `awsKMSIsTruncated()`.
+
 === camel-aws2-lambda - the CamelAwsLambdaZipFile header needs allowZipFileFromHeader
 
 [.upgrade-impact-breaking]#Breaking#

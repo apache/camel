@@ -2,7 +2,7 @@
 :doctitle: AWS Key Management Service (KMS)
 :shortname: aws2-kms
 :artifactid: camel-aws2-kms
-:description: Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS).
+:description: Create, describe, list, enable, disable and schedule the deletion of keys, and encrypt, decrypt and generate data keys, in AWS Key Management Service (KMS).
 :since: 3.1
 :supportlevel: Stable
 :tabs-sync-option:
@@ -69,7 +69,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
-[summary="The producer operations: listKeys, createKey, disableKey, scheduleKeyDeletion, describeKey, enableKey",summary-hash=f68dbb12]
+[summary="The producer operations: listKeys, createKey, disableKey, scheduleKeyDeletion, describeKey, enableKey, encrypt, decrypt, generateDataKey",summary-hash=32d13554]
 === KMS Producer operations
 
 Camel-AWS KMS component provides the following operation on the producer side:
@@ -80,6 +80,38 @@ Camel-AWS KMS component provides the following operation on the producer side:
 - scheduleKeyDeletion
 - describeKey
 - enableKey
+- encrypt: encrypts the plaintext bytes in the body with the key of the `CamelAwsKMSKeyId` header. The optional
+`CamelAwsKMSEncryptionContext`, `CamelAwsKMSEncryptionAlgorithm` and `CamelAwsKMSGrantTokens` headers give the
+encryption context, algorithm and grant tokens. The body of the result is the `EncryptResponse`, whose ciphertext
+blob is the encrypted data.
+- decrypt: decrypts the ciphertext bytes in the body. The `CamelAwsKMSKeyId` header is optional, as KMS can tell the
+key from the ciphertext of a symmetric key. The encryption context header must hold the same context that encrypt
+used. The body of the result is the `DecryptResponse`, whose plaintext is the decrypted data: treat it as secret and
+do not log it.
+- generateDataKey: generates a data key for envelope encryption with the key of the `CamelAwsKMSKeyId` header. The
+`CamelAwsKMSDataKeySpec` header (`AES_128` or `AES_256`) or the `CamelAwsKMSNumberOfBytes` header gives its length. The
+body of the result is the `GenerateDataKeyResponse`, which holds the plaintext data key and its ciphertext: treat the
+plaintext as secret, use it to encrypt the data locally, store only the ciphertext, and do not log the plaintext.
+
+The `operation` option is not required: the `CamelAwsKMSOperation` header can give the operation per message.
+
+The producer has a health check that calls `listKeys` with a limit of 1. When producer health checks are enabled
+(`camel.health.producersEnabled=true`), the credentials need the `kms:ListKeys` permission, or the health check
+reports DOWN.
+
+Encrypting and then decrypting needs a step in between, as the `EncryptResponse` body cannot go straight into
+decrypt: extract its ciphertext blob first, for example with the Simple expression
+`simple("${body.ciphertextBlob.asByteArray}")`.
+
+._Java-only: encrypt, extract the ciphertext blob, then decrypt_
+[source,java]
+----
+from("direct:encrypt")
+    .setHeader(KMS2Constants.KEY_ID, constant("123"))
+    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=encrypt")
+    .setBody(simple("${body.ciphertextBlob.asByteArray}"))
+    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=decrypt");
+----
 
 [summary="Examples of the KMS producer operations, and sending an AWS SDK request POJO as the body",summary-hash=e3b0c442]
 == Examples

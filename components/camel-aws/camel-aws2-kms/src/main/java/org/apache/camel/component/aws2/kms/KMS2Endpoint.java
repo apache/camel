@@ -28,26 +28,29 @@ import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.EndpointServiceLocation;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
-import org.apache.camel.support.ScheduledPollEndpoint;
+import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.kms.KmsClient;
 
 /**
- * Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS).
+ * Create, describe, list, enable, disable and schedule the deletion of keys, and encrypt, decrypt and generate data
+ * keys, in AWS Key Management Service (KMS).
  */
 @UriEndpoint(firstVersion = "3.1.0", scheme = "aws2-kms", title = "AWS Key Management Service (KMS)",
              syntax = "aws2-kms:label", producerOnly = true, category = { Category.CLOUD, Category.MANAGEMENT },
              headersClass = KMS2Constants.class)
 @BodyTypes(producerIn = @BodyType(value = Carrier.ANY,
                                   byOption = @BodyType.When(option = "pojoRequest", value = "true", carriers = Carrier.POJO),
-                                  description = "Not used: the key id and the other inputs come from headers, such as"
-                                                + " CamelAwsKMSKeyId. With pojoRequest=true the request of the AWS SDK for the"
-                                                + " operation, such as a ListKeysRequest: another body fails"),
+                                  description = "For encrypt, the plaintext bytes to encrypt, and for decrypt, the ciphertext bytes to"
+                                                + " decrypt. The other operations do not use the body: the key id and the other"
+                                                + " inputs come from headers, such as CamelAwsKMSKeyId. With pojoRequest=true the"
+                                                + " request of the AWS SDK for the operation, such as a ListKeysRequest: another"
+                                                + " body fails"),
            producerOut = @BodyType(value = Carrier.POJO,
                                    description = "The response of the AWS SDK for the operation, such as the CreateKeyResponse"
                                                  + " of createKey, which puts the id, the ARN and the state of the key in"
                                                  + " headers too"))
-public class KMS2Endpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
+public class KMS2Endpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     private KmsClient kmsClient;
 
@@ -86,6 +89,11 @@ public class KMS2Endpoint extends ScheduledPollEndpoint implements EndpointServi
             }
         }
         super.doStop();
+    }
+
+    @Override
+    public KMS2Component getComponent() {
+        return (KMS2Component) super.getComponent();
     }
 
     public KMS2Configuration getConfiguration() {

@@ -16,19 +16,27 @@
  */
 package org.apache.camel.component.aws2.kms;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.kms.KmsServiceClientConfiguration;
 import software.amazon.awssdk.services.kms.model.CreateKeyRequest;
 import software.amazon.awssdk.services.kms.model.CreateKeyResponse;
+import software.amazon.awssdk.services.kms.model.DecryptRequest;
+import software.amazon.awssdk.services.kms.model.DecryptResponse;
 import software.amazon.awssdk.services.kms.model.DescribeKeyRequest;
 import software.amazon.awssdk.services.kms.model.DescribeKeyResponse;
 import software.amazon.awssdk.services.kms.model.DisableKeyRequest;
 import software.amazon.awssdk.services.kms.model.DisableKeyResponse;
 import software.amazon.awssdk.services.kms.model.EnableKeyRequest;
 import software.amazon.awssdk.services.kms.model.EnableKeyResponse;
+import software.amazon.awssdk.services.kms.model.EncryptRequest;
+import software.amazon.awssdk.services.kms.model.EncryptResponse;
+import software.amazon.awssdk.services.kms.model.GenerateDataKeyRequest;
+import software.amazon.awssdk.services.kms.model.GenerateDataKeyResponse;
 import software.amazon.awssdk.services.kms.model.KeyListEntry;
 import software.amazon.awssdk.services.kms.model.KeyMetadata;
 import software.amazon.awssdk.services.kms.model.ListKeysRequest;
@@ -38,7 +46,36 @@ import software.amazon.awssdk.services.kms.model.ScheduleKeyDeletionResponse;
 
 public class AmazonKMSClientMock implements KmsClient {
 
+    public EncryptRequest lastEncryptRequest;
+    public DecryptRequest lastDecryptRequest;
+    public GenerateDataKeyRequest lastGenerateDataKeyRequest;
+
     public AmazonKMSClientMock() {
+    }
+
+    @Override
+    public EncryptResponse encrypt(EncryptRequest request) {
+        lastEncryptRequest = request;
+        return EncryptResponse.builder().keyId(request.keyId())
+                .ciphertextBlob(SdkBytes.fromByteArray(("cipher:" + request.plaintext().asUtf8String())
+                        .getBytes(StandardCharsets.UTF_8)))
+                .encryptionAlgorithm(request.encryptionAlgorithm()).build();
+    }
+
+    @Override
+    public DecryptResponse decrypt(DecryptRequest request) {
+        lastDecryptRequest = request;
+        String cipher = request.ciphertextBlob().asUtf8String();
+        String plain = cipher.startsWith("cipher:") ? cipher.substring(7) : cipher;
+        return DecryptResponse.builder().keyId("test").plaintext(SdkBytes.fromUtf8String(plain))
+                .encryptionAlgorithm(request.encryptionAlgorithm()).build();
+    }
+
+    @Override
+    public GenerateDataKeyResponse generateDataKey(GenerateDataKeyRequest request) {
+        lastGenerateDataKeyRequest = request;
+        return GenerateDataKeyResponse.builder().keyId(request.keyId()).plaintext(SdkBytes.fromUtf8String("data-key"))
+                .ciphertextBlob(SdkBytes.fromUtf8String("cipher:data-key")).build();
     }
 
     @Override
@@ -82,6 +119,7 @@ public class AmazonKMSClientMock implements KmsClient {
         kle.keyId("keyId");
         keyList.add(kle.build());
         result.keys(keyList);
+        result.truncated(false);
         return result.build();
     }
 

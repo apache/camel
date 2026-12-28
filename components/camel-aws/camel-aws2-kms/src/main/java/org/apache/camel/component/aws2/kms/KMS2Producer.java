@@ -16,6 +16,10 @@
  */
 package org.apache.camel.component.aws2.kms;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -25,19 +29,29 @@ import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
 import org.apache.camel.component.aws.common.AwsExceptionUtil;
+import org.apache.camel.health.HealthCheck;
+import org.apache.camel.health.HealthCheckHelper;
+import org.apache.camel.health.WritableHealthCheckRepository;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.awscore.exception.AwsServiceException;
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.kms.model.CreateKeyRequest;
 import software.amazon.awssdk.services.kms.model.CreateKeyResponse;
+import software.amazon.awssdk.services.kms.model.DecryptRequest;
+import software.amazon.awssdk.services.kms.model.DecryptResponse;
 import software.amazon.awssdk.services.kms.model.DescribeKeyRequest;
 import software.amazon.awssdk.services.kms.model.DescribeKeyResponse;
 import software.amazon.awssdk.services.kms.model.DisableKeyRequest;
 import software.amazon.awssdk.services.kms.model.EnableKeyRequest;
+import software.amazon.awssdk.services.kms.model.EncryptRequest;
+import software.amazon.awssdk.services.kms.model.EncryptResponse;
+import software.amazon.awssdk.services.kms.model.GenerateDataKeyRequest;
+import software.amazon.awssdk.services.kms.model.GenerateDataKeyResponse;
 import software.amazon.awssdk.services.kms.model.ListKeysRequest;
 import software.amazon.awssdk.services.kms.model.ListKeysResponse;
 import software.amazon.awssdk.services.kms.model.ScheduleKeyDeletionRequest;
@@ -52,6 +66,8 @@ public class KMS2Producer extends DefaultProducer {
     public static final String MISSING_KEY_ID = "Key Id must be specified";
 
     private transient String kmsProducerToString;
+    private WritableHealthCheckRepository healthCheckRepository;
+    private HealthCheck producerHealthCheck;
 
     public KMS2Producer(Endpoint endpoint) {
         super(endpoint);
@@ -78,6 +94,15 @@ public class KMS2Producer extends DefaultProducer {
             case describeKey:
                 describeKey(getEndpoint().getKmsClient(), exchange);
                 break;
+            case encrypt:
+                encrypt(getEndpoint().getKmsClient(), exchange);
+                break;
+            case decrypt:
+                decrypt(getEndpoint().getKmsClient(), exchange);
+                break;
+            case generateDataKey:
+                generateDataKey(getEndpoint().getKmsClient(), exchange);
+                break;
             default:
                 throw new IllegalArgumentException("Unsupported operation");
         }
@@ -89,7 +114,7 @@ public class KMS2Producer extends DefaultProducer {
             operation = getConfiguration().getOperation();
         }
 
-        if (ObjectHelper.isEmpty(operation)) {
+        if (operation == null) {
             throw new IllegalArgumentException("Operation must be specified");
         }
         return operation;
@@ -151,7 +176,7 @@ public class KMS2Producer extends DefaultProducer {
                 },
                 "Create Key",
                 (CreateKeyResponse response, Message message) -> {
-                    if (ObjectHelper.isNotEmpty(response.keyMetadata())) {
+                    if (response.keyMetadata() != null) {
                         message.setHeader(KMS2Constants.KEY_ID, response.keyMetadata().keyId());
                         message.setHeader(KMS2Constants.KEY_ARN, response.keyMetadata().arn());
                         message.setHeader(KMS2Constants.KEY_STATE, response.keyMetadata().keyStateAsString());
@@ -204,7 +229,7 @@ public class KMS2Producer extends DefaultProducer {
                 },
                 "Describe Key",
                 (DescribeKeyResponse response, Message message) -> {
-                    if (ObjectHelper.isNotEmpty(response.keyMetadata())) {
+                    if (response.keyMetadata() != null) {
                         message.setHeader(KMS2Constants.KEY_ID, response.keyMetadata().keyId());
                         message.setHeader(KMS2Constants.KEY_ARN, response.keyMetadata().arn());
                         message.setHeader(KMS2Constants.KEY_STATE, response.keyMetadata().keyStateAsString());
@@ -222,6 +247,161 @@ public class KMS2Producer extends DefaultProducer {
                     return kmsClient.enableKey(EnableKeyRequest.builder().keyId(keyId).build());
                 },
                 "Enable Key");
+    }
+
+    private void encrypt(KmsClient kmsClient, Exchange exchange) throws InvalidPayloadException {
+        executeOperation(
+                exchange,
+                EncryptRequest.class,
+                kmsClient::encrypt,
+                () -> {
+                    EncryptRequest.Builder builder = EncryptRequest.builder();
+                    builder.keyId(getRequiredHeader(exchange, KMS2Constants.KEY_ID, String.class, MISSING_KEY_ID));
+                    byte[] plaintext = exchange.getIn().getBody(byte[].class);
+                    if (plaintext == null || plaintext.length == 0) {
+                        throw new IllegalArgumentException(
+                                "The message body must hold the plaintext bytes to encrypt");
+                    }
+                    builder.plaintext(SdkBytes.fromByteArray(plaintext));
+                    Map<String, String> encryptionContext = encryptionContext(exchange);
+                    if (ObjectHelper.isNotEmpty(encryptionContext)) {
+                        builder.encryptionContext(encryptionContext);
+                    }
+                    String algorithm = getOptionalHeader(exchange, KMS2Constants.ENCRYPTION_ALGORITHM, String.class);
+                    if (ObjectHelper.isNotEmpty(algorithm)) {
+                        builder.encryptionAlgorithm(algorithm);
+                    }
+                    List<String> grantTokens = grantTokens(exchange);
+                    if (ObjectHelper.isNotEmpty(grantTokens)) {
+                        builder.grantTokens(grantTokens);
+                    }
+                    return kmsClient.encrypt(builder.build());
+                },
+                "Encrypt",
+                (EncryptResponse response, Message message) -> {
+                    message.setHeader(KMS2Constants.KEY_ID, response.keyId());
+                    message.setHeader(KMS2Constants.ENCRYPTION_ALGORITHM, response.encryptionAlgorithmAsString());
+                });
+    }
+
+    private void decrypt(KmsClient kmsClient, Exchange exchange) throws InvalidPayloadException {
+        executeOperation(
+                exchange,
+                DecryptRequest.class,
+                kmsClient::decrypt,
+                () -> {
+                    DecryptRequest.Builder builder = DecryptRequest.builder();
+                    byte[] ciphertext = exchange.getIn().getBody(byte[].class);
+                    if (ciphertext == null || ciphertext.length == 0) {
+                        throw new IllegalArgumentException(
+                                "The message body must hold the ciphertext bytes to decrypt");
+                    }
+                    builder.ciphertextBlob(SdkBytes.fromByteArray(ciphertext));
+                    String keyId = getOptionalHeader(exchange, KMS2Constants.KEY_ID, String.class);
+                    if (ObjectHelper.isNotEmpty(keyId)) {
+                        builder.keyId(keyId);
+                    }
+                    Map<String, String> encryptionContext = encryptionContext(exchange);
+                    if (ObjectHelper.isNotEmpty(encryptionContext)) {
+                        builder.encryptionContext(encryptionContext);
+                    }
+                    String algorithm = getOptionalHeader(exchange, KMS2Constants.ENCRYPTION_ALGORITHM, String.class);
+                    if (ObjectHelper.isNotEmpty(algorithm)) {
+                        builder.encryptionAlgorithm(algorithm);
+                    }
+                    List<String> grantTokens = grantTokens(exchange);
+                    if (ObjectHelper.isNotEmpty(grantTokens)) {
+                        builder.grantTokens(grantTokens);
+                    }
+                    return kmsClient.decrypt(builder.build());
+                },
+                "Decrypt",
+                (DecryptResponse response, Message message) -> {
+                    message.setHeader(KMS2Constants.KEY_ID, response.keyId());
+                    message.setHeader(KMS2Constants.ENCRYPTION_ALGORITHM, response.encryptionAlgorithmAsString());
+                });
+    }
+
+    private void generateDataKey(KmsClient kmsClient, Exchange exchange) throws InvalidPayloadException {
+        executeOperation(
+                exchange,
+                GenerateDataKeyRequest.class,
+                kmsClient::generateDataKey,
+                () -> {
+                    GenerateDataKeyRequest.Builder builder = GenerateDataKeyRequest.builder();
+                    builder.keyId(getRequiredHeader(exchange, KMS2Constants.KEY_ID, String.class, MISSING_KEY_ID));
+                    Map<String, String> encryptionContext = encryptionContext(exchange);
+                    if (ObjectHelper.isNotEmpty(encryptionContext)) {
+                        builder.encryptionContext(encryptionContext);
+                    }
+                    String keySpec = getOptionalHeader(exchange, KMS2Constants.DATA_KEY_SPEC, String.class);
+                    Integer numberOfBytes = getOptionalHeader(exchange, KMS2Constants.NUMBER_OF_BYTES, Integer.class);
+                    if (ObjectHelper.isNotEmpty(keySpec)) {
+                        builder.keySpec(keySpec);
+                    }
+                    if (ObjectHelper.isNotEmpty(numberOfBytes)) {
+                        builder.numberOfBytes(numberOfBytes);
+                    }
+                    if (ObjectHelper.isEmpty(keySpec) && ObjectHelper.isEmpty(numberOfBytes)) {
+                        // KMS requires either KeySpec or NumberOfBytes, so default to a 256-bit data key
+                        builder.keySpec("AES_256");
+                    }
+                    List<String> grantTokens = grantTokens(exchange);
+                    if (ObjectHelper.isNotEmpty(grantTokens)) {
+                        builder.grantTokens(grantTokens);
+                    }
+                    return kmsClient.generateDataKey(builder.build());
+                },
+                "Generate Data Key",
+                (GenerateDataKeyResponse response, Message message) -> {
+                    message.setHeader(KMS2Constants.KEY_ID, response.keyId());
+                });
+    }
+
+    private Map<String, String> encryptionContext(Exchange exchange) {
+        Map<?, ?> context = getOptionalHeader(exchange, KMS2Constants.ENCRYPTION_CONTEXT, Map.class);
+        if (context == null) {
+            return null;
+        }
+        Map<String, String> answer = new LinkedHashMap<>();
+        context.forEach((key, value) -> answer.put(String.valueOf(key), value == null ? null : String.valueOf(value)));
+        return answer;
+    }
+
+    private List<String> grantTokens(Exchange exchange) {
+        List<?> tokens = getOptionalHeader(exchange, KMS2Constants.GRANT_TOKENS, List.class);
+        if (tokens == null) {
+            return null;
+        }
+        List<String> answer = new ArrayList<>(tokens.size());
+        tokens.forEach(token -> answer.add(token == null ? null : String.valueOf(token)));
+        return answer;
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        // health-check is optional so discover and resolve
+        healthCheckRepository = HealthCheckHelper.getHealthCheckRepository(
+                getEndpoint().getCamelContext(),
+                "producers",
+                WritableHealthCheckRepository.class);
+
+        if (healthCheckRepository != null) {
+            String id = getEndpoint().getId();
+            producerHealthCheck = new KMS2ProducerHealthCheck(getEndpoint(), id);
+            producerHealthCheck.setEnabled(getEndpoint().getComponent().isHealthCheckProducerEnabled());
+            healthCheckRepository.addHealthCheck(producerHealthCheck);
+        }
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        if (healthCheckRepository != null && producerHealthCheck != null) {
+            healthCheckRepository.removeHealthCheck(producerHealthCheck);
+            producerHealthCheck = null;
+        }
     }
 
     public static Message getMessageForResponse(final Exchange exchange) {
@@ -282,7 +462,7 @@ public class KMS2Producer extends DefaultProducer {
         }
         Message message = getMessageForResponse(exchange);
         message.setBody(result);
-        if (ObjectHelper.isNotEmpty(responseProcessor)) {
+        if (responseProcessor != null) {
             responseProcessor.accept(result, message);
         }
     }
