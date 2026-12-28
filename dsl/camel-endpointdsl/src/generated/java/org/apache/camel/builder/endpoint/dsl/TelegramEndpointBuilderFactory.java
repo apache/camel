@@ -1675,8 +1675,7 @@ public interface TelegramEndpointBuilderFactory {
          * is sent as text.
          * 
          * The option is a: {@code
-         * org.apache.camel.component.telegram.TelegramMediaType or String}
-         * type.
+         * org.apache.camel.component.telegram.TelegramMediaType} type.
          * 
          * Group: producer
          * 
