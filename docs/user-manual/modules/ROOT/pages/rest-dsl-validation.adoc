@@ -327,7 +327,7 @@ YAML::
 ----
 ====
 
-[summary="clientRequestValidation (415, 406, 400 checks), required body param, serverRequestValidation, camel-openapi-validator, clientResponseValidation",summary-hash=54a0a493]
+[summary="clientRequestValidation (415, 406, 400 checks), required body param, serverRequestValidation, camel-openapi-validator, clientResponseValidation",summary-hash=2e8dd2fd]
 == Client Request and Response Validation
 
 It is possible to enable validation of the incoming client request.
@@ -339,7 +339,8 @@ The validation checks for the following:
 - Checking if query parameters or HTTP headers has not-allowed values. (Returns HTTP Status 400)
 - Parsing error of the message body, when the Content-Type is JSON. (Returns HTTP Status 400)
 
-If the validation fails, then Rest DSL will return a response with an HTTP error code.
+If the validation fails, then Rest DSL will return a response with an HTTP error code, and the reason as plain text
+(see <<_customizing_the_answer_to_a_refused_request>>).
 
 The validation is by default turned off (to be backwards compatible).
 It can be turned on via `clientRequestValidation` as shown below:
@@ -448,3 +449,72 @@ If any error is detected the HTTP Status 500 is returned.
 
 Also, the `camel-openapi-validator` can be added to the classpath to have a more powerful response validator,
 that can be used to validate the response payload is structured according to the OpenAPI specification.
+
+[summary="a RestClientRequestValidator bean in the registry changes the answer to a refused request; with RestUnmatchedRequestHandler also for 404, 405, 415, 406",summary-hash=b023ef71]
+=== Customizing the answer to a refused request
+
+A request that the validation refuses is answered before a route runs, so `onException` in a route does not see it. To
+answer in the error format of your API, add a bean to the xref:registry.adoc[Registry] that implements
+`org.apache.camel.spi.RestClientRequestValidator`. It is used instead of the validator of Camel, so let it call that
+validator, and change the error that it returns: `OpenApiRestClientRequestValidator` from `camel-openapi-validator`, or
+`DefaultRestClientRequestValidator` from `camel-support`. There must be only one such bean.
+
+The `Content-Type` of the answer is `application/json` or `application/xml` when the body of the error looks like it, else
+`text/plain`. Set the header in the validator for another one.
+
+With contract-first Rest DSL, the requests that match no operation of the specification can be answered by a bean too: see
+xref:next@components::rest-openapi-component.adoc#_unmatched_requests[Unmatched requests]. One bean can do both, so all the
+refused requests get the same format:
+
+[source,java]
+----
+public class ApiErrors implements RestClientRequestValidator, RestUnmatchedRequestHandler {
+
+    // the validator that finds the errors
+    private final RestClientRequestValidator validator = new OpenApiRestClientRequestValidator();
+
+    @Override
+    public ValidationError validate(Exchange exchange, ValidationContext context) {
+        ValidationError error = validator.validate(exchange, context);
+        if (error == null) {
+            return null;
+        }
+        exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/problem+json");
+        return new ValidationError(
+                error.statusCode(), problem(error.statusCode(), "The request is not valid", error.body()));
+    }
+
+    @Override
+    public void handle(Exchange exchange, int statusCode, List<String> allowedMethods) {
+        String title = switch (statusCode) {
+            case 404 -> "There is no such resource";
+            case 405 -> "The method is not allowed";
+            default -> "The media type is not supported";
+        };
+        if (!allowedMethods.isEmpty()) {
+            exchange.getMessage().setHeader("Allow", String.join(", ", allowedMethods));
+        }
+        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, statusCode);
+        exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/problem+json");
+        exchange.getMessage().setBody(problem(statusCode, title, null));
+    }
+
+    private static String problem(int status, String title, String detail) {
+        JsonObject json = new JsonObject();
+        json.put("status", status);
+        json.put("title", title);
+        if (detail != null) {
+            json.put("detail", detail);
+        }
+        return json.toJson();
+    }
+}
+----
+
+This bean is used by a service such as:
+
+[source,java]
+----
+rest().clientRequestValidation(true)
+    .openApi().specification("petstore-v3.json").unmatchedRequestHandling("camel");
+----

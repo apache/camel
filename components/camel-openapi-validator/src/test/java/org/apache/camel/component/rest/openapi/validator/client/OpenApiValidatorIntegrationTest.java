@@ -16,11 +16,17 @@
  */
 package org.apache.camel.component.rest.openapi.validator.client;
 
+import java.util.List;
+
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServer;
 import org.apache.camel.component.platform.http.vertx.VertxPlatformHttpServerConfiguration;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.RestClientRequestValidator;
+import org.apache.camel.spi.RestUnmatchedRequestHandler;
+import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
@@ -115,6 +121,146 @@ public class OpenApiValidatorIntegrationTest {
                     .body(containsString("photoUrls"));
         } finally {
             context.stop();
+        }
+    }
+
+    /**
+     * CAMEL-28984: the report is text, or JSON when the client accepts it, and has the Content-Type of what it is.
+     */
+    @Test
+    public void testContentTypeOfTheReport() throws Exception {
+        CamelContext context = createCamelContext();
+        try {
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    rest().clientRequestValidation(true)
+                            .openApi().specification("petstore-v3.json").missingOperation("ignore");
+
+                    from("direct:updatePet")
+                            .setBody().constant("should not reach here");
+                }
+            });
+            context.start();
+
+            given().port(server.getPort())
+                    .contentType("application/json")
+                    .body("{\"name\": \"tiger\"}")
+                    .when()
+                    .put("/api/v3/pet")
+                    .then()
+                    .statusCode(400)
+                    .contentType("text/plain")
+                    .body(containsString("Validation failed."));
+
+            given().port(server.getPort())
+                    .contentType("application/json")
+                    .accept("application/json")
+                    .body("{\"name\": \"tiger\"}")
+                    .when()
+                    .put("/api/v3/pet")
+                    .then()
+                    .statusCode(400)
+                    .contentType("application/json")
+                    .body("messages[0].key", containsString("validation.request.body.schema"));
+        } finally {
+            context.stop();
+        }
+    }
+
+    /**
+     * CAMEL-28984: one bean in the registry gives all the refused requests the error format of the API. This is the
+     * example of the user manual.
+     */
+    @Test
+    public void testCustomErrorFormat() throws Exception {
+        CamelContext context = createCamelContext();
+        try {
+            context.getRegistry().bind("apiErrors", new ApiErrors());
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    rest().clientRequestValidation(true)
+                            .openApi().specification("petstore-v3.json").missingOperation("ignore")
+                            .unmatchedRequestHandling("camel");
+
+                    from("direct:updatePet")
+                            .setBody().constant("{\"name\": \"tiger\", \"photoUrls\": [\"img.jpg\"]}");
+                }
+            });
+            context.start();
+
+            given().port(server.getPort())
+                    .contentType("application/json")
+                    .body("{\"name\": \"tiger\"}")
+                    .when()
+                    .put("/api/v3/pet")
+                    .then()
+                    .statusCode(400)
+                    .contentType("application/problem+json")
+                    .body(containsString("\"title\":\"The request is not valid\""))
+                    .body(containsString("photoUrls"));
+
+            given().port(server.getPort())
+                    .when()
+                    .get("/api/v3/unknown")
+                    .then()
+                    .statusCode(404)
+                    .contentType("application/problem+json")
+                    .body(containsString("\"title\":\"There is no such resource\""));
+
+            given().port(server.getPort())
+                    .contentType("application/json")
+                    .body("{\"name\": \"tiger\", \"photoUrls\": [\"img.jpg\"]}")
+                    .when()
+                    .put("/api/v3/pet")
+                    .then()
+                    .statusCode(200)
+                    .body(containsString("tiger"));
+        } finally {
+            context.stop();
+        }
+    }
+
+    public static class ApiErrors implements RestClientRequestValidator, RestUnmatchedRequestHandler {
+
+        // the validator that finds the errors
+        private final RestClientRequestValidator validator = new OpenApiRestClientRequestValidator();
+
+        @Override
+        public ValidationError validate(Exchange exchange, ValidationContext context) {
+            ValidationError error = validator.validate(exchange, context);
+            if (error == null) {
+                return null;
+            }
+            exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/problem+json");
+            return new ValidationError(
+                    error.statusCode(), problem(error.statusCode(), "The request is not valid", error.body()));
+        }
+
+        @Override
+        public void handle(Exchange exchange, int statusCode, List<String> allowedMethods) {
+            String title = switch (statusCode) {
+                case 404 -> "There is no such resource";
+                case 405 -> "The method is not allowed";
+                default -> "The media type is not supported";
+            };
+            if (!allowedMethods.isEmpty()) {
+                exchange.getMessage().setHeader("Allow", String.join(", ", allowedMethods));
+            }
+            exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, statusCode);
+            exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/problem+json");
+            exchange.getMessage().setBody(problem(statusCode, title, null));
+        }
+
+        private static String problem(int status, String title, String detail) {
+            JsonObject json = new JsonObject();
+            json.put("status", status);
+            json.put("title", title);
+            if (detail != null) {
+                json.put("detail", detail);
+            }
+            return json.toJson();
         }
     }
 
