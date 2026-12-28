@@ -23,7 +23,7 @@ public class SpringWebserviceEndpointUriFactory extends org.apache.camel.support
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(26);
+        Set<String> props = new HashSet<>(27);
         props.add("allowResponseAttachmentOverride");
         props.add("allowResponseHeaderOverride");
         props.add("bridgeErrorHandler");
@@ -41,6 +41,7 @@ public class SpringWebserviceEndpointUriFactory extends org.apache.camel.support
         props.add("messageFilter");
         props.add("messageIdStrategy");
         props.add("messageSender");
+        props.add("observationRegistry");
         props.add("outputAction");
         props.add("replyTo");
         props.add("soapAction");

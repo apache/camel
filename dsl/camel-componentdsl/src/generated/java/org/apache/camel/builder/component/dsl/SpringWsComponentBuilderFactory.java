@@ -105,6 +105,29 @@ public interface SpringWsComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The io.micrometer.observation.ObservationRegistry for the requests
+         * that the producers send, for the endpoints that have no
+         * observationRegistry of their own. Spring-WS records each request as a
+         * soap.client.requests observation, from which Micrometer makes metrics
+         * and spans. If not set, nothing is recorded, also when there is an
+         * ObservationRegistry in the registry. Not used for an endpoint with
+         * the webServiceTemplate option, as that template has an
+         * ObservationRegistry of its own.
+         * 
+         * The option is a:
+         * &lt;code&gt;io.micrometer.observation.ObservationRegistry&lt;/code&gt; type.
+         * 
+         * Group: producer (advanced)
+         * 
+         * &#64;param observationRegistry the value to set
+         * &#64;return the dsl builder
+         */
+        default SpringWsComponentBuilder observationRegistry(io.micrometer.observation.ObservationRegistry observationRegistry) {
+            doSetProperty("observationRegistry", observationRegistry);
+            return this;
+        }
+    
         
         /**
          * Whether autowiring is enabled. This is used for automatic autowiring
@@ -164,6 +187,7 @@ public interface SpringWsComponentBuilderFactory {
             switch (name) {
             case "bridgeErrorHandler": ((SpringWebserviceComponent) component).setBridgeErrorHandler((boolean) value); return true;
             case "lazyStartProducer": ((SpringWebserviceComponent) component).setLazyStartProducer((boolean) value); return true;
+            case "observationRegistry": ((SpringWebserviceComponent) component).setObservationRegistry((io.micrometer.observation.ObservationRegistry) value); return true;
             case "autowiredEnabled": ((SpringWebserviceComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "useGlobalSslContextParameters": ((SpringWebserviceComponent) component).setUseGlobalSslContextParameters((boolean) value); return true;
             default: return false;

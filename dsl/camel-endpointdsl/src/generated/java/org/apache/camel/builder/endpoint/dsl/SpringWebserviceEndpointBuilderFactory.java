@@ -1059,6 +1059,48 @@ public interface SpringWebserviceEndpointBuilderFactory {
             doSetProperty("lazyStartProducer", lazyStartProducer);
             return this;
         }
+        /**
+         * The io.micrometer.observation.ObservationRegistry for the requests
+         * that the producer sends. Spring-WS records each request as a
+         * soap.client.requests observation, from which Micrometer makes metrics
+         * and spans. If not set, the observationRegistry of the component is
+         * used. Set it to ObservationRegistry.NOOP to record nothing when the
+         * component has one. Not used with the webServiceTemplate option, as
+         * that template has an ObservationRegistry of its own.
+         * 
+         * The option is a:
+         * <code>io.micrometer.observation.ObservationRegistry</code> type.
+         * 
+         * Group: producer (advanced)
+         * 
+         * @param observationRegistry the value to set
+         * @return the dsl builder
+         */
+        default AdvancedSpringWebserviceEndpointProducerBuilder observationRegistry(io.micrometer.observation.ObservationRegistry observationRegistry) {
+            doSetProperty("observationRegistry", observationRegistry);
+            return this;
+        }
+        /**
+         * The io.micrometer.observation.ObservationRegistry for the requests
+         * that the producer sends. Spring-WS records each request as a
+         * soap.client.requests observation, from which Micrometer makes metrics
+         * and spans. If not set, the observationRegistry of the component is
+         * used. Set it to ObservationRegistry.NOOP to record nothing when the
+         * component has one. Not used with the webServiceTemplate option, as
+         * that template has an ObservationRegistry of its own.
+         * 
+         * The option will be converted to a
+         * <code>io.micrometer.observation.ObservationRegistry</code> type.
+         * 
+         * Group: producer (advanced)
+         * 
+         * @param observationRegistry the value to set
+         * @return the dsl builder
+         */
+        default AdvancedSpringWebserviceEndpointProducerBuilder observationRegistry(String observationRegistry) {
+            doSetProperty("observationRegistry", observationRegistry);
+            return this;
+        }
     }
 
     /**

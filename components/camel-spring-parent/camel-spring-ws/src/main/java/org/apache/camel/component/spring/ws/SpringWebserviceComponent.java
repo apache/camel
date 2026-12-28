@@ -20,6 +20,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Map;
 
+import io.micrometer.observation.ObservationRegistry;
 import org.apache.camel.Endpoint;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.SSLContextParametersAware;
@@ -54,6 +55,14 @@ public class SpringWebserviceComponent extends DefaultComponent implements SSLCo
                             + " requests that it sends, as described for the sslContextParameters option. The consumer does not"
                             + " use them.")
     private boolean useGlobalSslContextParameters;
+    @Metadata(label = "producer,advanced",
+              description = "The io.micrometer.observation.ObservationRegistry for the requests that the producers send, for the"
+                            + " endpoints that have no observationRegistry of their own. Spring-WS records each request as a"
+                            + " soap.client.requests observation, from which Micrometer makes metrics and spans. If not set,"
+                            + " nothing is recorded, also when there is an ObservationRegistry in the registry. Not used for an"
+                            + " endpoint with the webServiceTemplate option, as that template has an ObservationRegistry of its"
+                            + " own.")
+    private ObservationRegistry observationRegistry;
 
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
@@ -107,6 +116,7 @@ public class SpringWebserviceComponent extends DefaultComponent implements SSLCo
             WebServiceTemplate webServiceTemplate = configuration.getWebServiceTemplate();
             if (webServiceTemplate == null) {
                 webServiceTemplate = new WebServiceTemplate();
+                configureObservationRegistry(webServiceTemplate, configuration);
                 configuration.setWebServiceTemplate(webServiceTemplate);
             }
 
@@ -121,6 +131,23 @@ public class SpringWebserviceComponent extends DefaultComponent implements SSLCo
             if (configuration.getMessageFactory() != null) {
                 webServiceTemplate.setMessageFactory(configuration.getMessageFactory());
             }
+        }
+    }
+
+    /**
+     * Only for a template that the component creates: the observation settings of a template from the user stay as they
+     * are.
+     */
+    private void configureObservationRegistry(
+            WebServiceTemplate webServiceTemplate, SpringWebserviceConfiguration configuration) {
+        ObservationRegistry registry = configuration.getObservationRegistry();
+        if (registry == null) {
+            // not autowired: an observation can change or fail a request that works without it, for example when the
+            // service returns a SOAP fault without a code, or when the payload of the message can be read only once
+            registry = observationRegistry;
+        }
+        if (registry != null) {
+            webServiceTemplate.setObservationRegistry(registry);
         }
     }
 
@@ -191,6 +218,21 @@ public class SpringWebserviceComponent extends DefaultComponent implements SSLCo
     @Override
     public void setUseGlobalSslContextParameters(boolean useGlobalSslContextParameters) {
         this.useGlobalSslContextParameters = useGlobalSslContextParameters;
+    }
+
+    public ObservationRegistry getObservationRegistry() {
+        return observationRegistry;
+    }
+
+    /**
+     * The io.micrometer.observation.ObservationRegistry for the requests that the producers send, for the endpoints
+     * that have no observationRegistry of their own. Spring-WS records each request as a soap.client.requests
+     * observation, from which Micrometer makes metrics and spans. If not set, nothing is recorded, also when there is
+     * an ObservationRegistry in the registry. Not used for an endpoint with the webServiceTemplate option, as that
+     * template has an ObservationRegistry of its own.
+     */
+    public void setObservationRegistry(ObservationRegistry observationRegistry) {
+        this.observationRegistry = observationRegistry;
     }
 
 }
