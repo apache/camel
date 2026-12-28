@@ -769,10 +769,10 @@ public final class OpenAIConstants {
 
     // Image Generation/Edit Input Headers
     /**
-     * The model of image-generation and image-edit, such as gpt-image-1, in place of the imageModel option
+     * The model of image-generation and image-edit, such as gpt-image-2.6-flare, in place of the imageModel option
      */
-    @Metadata(description = "The model of image-generation and image-edit, such as gpt-image-1, in place of the "
-                            + "imageModel option",
+    @Metadata(description = "The model of image-generation and image-edit, such as gpt-image-2.6-flare, in place of "
+                            + "the imageModel option",
               javaType = "String")
     public static final String IMAGE_MODEL = "CamelOpenAIImageModel";
     /**
@@ -853,11 +853,11 @@ public final class OpenAIConstants {
     public static final String IMAGE_MODERATION = "CamelOpenAIImageModeration";
     /**
      * How closely the edit must match the style and features of the input image (high or low), in place of the
-     * imageInputFidelity option. Only supported by image-edit on gpt-image-1 and gpt-image-1.5
+     * imageInputFidelity option. A legacy option that OpenAI says to omit for gpt-image-2 and later models
      */
     @Metadata(description = "How closely the edit must match the style and features of the input image (high or low), "
-                            + "in place of the imageInputFidelity option. Only supported by image-edit on gpt-image-1 "
-                            + "and gpt-image-1.5",
+                            + "in place of the imageInputFidelity option. A legacy option that OpenAI says to omit for "
+                            + "gpt-image-2 and later models",
               javaType = "String")
     public static final String IMAGE_INPUT_FIDELITY = "CamelOpenAIImageInputFidelity";
     /**

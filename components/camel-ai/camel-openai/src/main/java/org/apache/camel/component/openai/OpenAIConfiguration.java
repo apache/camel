@@ -576,11 +576,11 @@ public class OpenAIConfiguration implements Cloneable {
     // ========== IMAGE GENERATION/EDIT CONFIGURATION ==========
 
     @UriParam
-    @Metadata(description = "The model to use for image generation or editing (e.g., gpt-image-1, gpt-image-1-mini, "
-                            + "gpt-image-1.5, gpt-image-2). Required for the image-generation and image-edit "
-                            + "operations, because the model determines which of the other image options are "
-                            + "accepted. The DALL-E models are no longer offered by OpenAI, but remain valid values "
-                            + "for OpenAI-compatible providers.")
+    @Metadata(description = "The model to use for image generation or editing (e.g., gpt-image-2.6-flare, "
+                            + "gpt-image-2.6-sunburst). Required for the image-generation "
+                            + "and image-edit operations, because the model determines which of the other image "
+                            + "options are accepted. The DALL-E models and the earlier GPT image models are shut down or "
+                            + "deprecated by OpenAI, but remain valid values for OpenAI-compatible providers.")
     private String imageModel;
 
     @UriParam
@@ -639,7 +639,8 @@ public class OpenAIConfiguration implements Cloneable {
 
     @UriParam(enums = "high,low")
     @Metadata(description = "How closely the edit must match the style and features of the input image. "
-                            + "Only supported by the image-edit operation on gpt-image-1 and gpt-image-1.5.")
+                            + "Only used by the image-edit operation. A legacy option that OpenAI says to omit for "
+                            + "gpt-image-2 and later models, so only useful with OpenAI-compatible providers.")
     private String imageInputFidelity;
 
     // ========== SSL CONFIGURATION ==========
@@ -1877,10 +1878,10 @@ public class OpenAIConfiguration implements Cloneable {
     }
 
     /**
-     * The model to use for image generation or editing (e.g., gpt-image-1, gpt-image-1-mini, gpt-image-1.5,
-     * gpt-image-2). Required for the image-generation and image-edit operations, because the model determines which of
-     * the other image options are accepted. The DALL-E models are no longer offered by OpenAI, but remain valid values
-     * for OpenAI-compatible providers.
+     * The model to use for image generation or editing (e.g., gpt-image-2.6-flare, gpt-image-2.6-sunburst). Required
+     * for the image-generation and image-edit operations, because the model determines which of the other image options
+     * are accepted. The DALL-E models and the earlier GPT image models are shut down or deprecated by OpenAI, but
+     * remain valid values for OpenAI-compatible providers.
      */
     public void setImageModel(String imageModel) {
         this.imageModel = imageModel;
@@ -2008,8 +2009,9 @@ public class OpenAIConfiguration implements Cloneable {
     }
 
     /**
-     * How closely the edit must match the style and features of the input image. Only supported by the image-edit
-     * operation on gpt-image-1 and gpt-image-1.5.
+     * How closely the edit must match the style and features of the input image. Only used by the image-edit operation.
+     * A legacy option that OpenAI says to omit for gpt-image-2 and later models, so only useful with OpenAI-compatible
+     * providers.
      */
     public void setImageInputFidelity(String imageInputFidelity) {
         this.imageInputFidelity = imageInputFidelity;

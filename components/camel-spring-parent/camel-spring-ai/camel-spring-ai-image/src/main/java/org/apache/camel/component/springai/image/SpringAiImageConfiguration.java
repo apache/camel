@@ -46,8 +46,9 @@ public class SpringAiImageConfiguration implements Cloneable {
                             + " (such as 1024x1024).")
     private Integer height;
 
-    @UriParam(description = "The name of the model of the provider that generates the images, such as dall-e-3."
-                            + " When not set, the model of the default options of the ImageModel is used.")
+    @UriParam(description = "The name of the model of the provider that generates the images, such as"
+                            + " gpt-image-2.6-flare for OpenAI. When not set, the model of the default options of the"
+                            + " ImageModel is used.")
     private String model;
 
     @UriParam(description = "The format of the generated image: url (the Image has a URL to download the image"
@@ -56,8 +57,8 @@ public class SpringAiImageConfiguration implements Cloneable {
                             + " and the model.")
     private String responseFormat;
 
-    @UriParam(description = "The style of the generated image, such as vivid or natural for the OpenAI dall-e-3"
-                            + " model. The accepted values depend on the provider and the model.")
+    @UriParam(description = "The style of the generated image, such as vivid or natural. The accepted values depend"
+                            + " on the provider and the model. The OpenAI GPT image models do not support it.")
     private String style;
 
     public ImageModel getImageModel() {
@@ -113,8 +114,8 @@ public class SpringAiImageConfiguration implements Cloneable {
     }
 
     /**
-     * The name of the model of the provider that generates the images, such as dall-e-3. When not set, the model of the
-     * default options of the ImageModel is used.
+     * The name of the model of the provider that generates the images, such as gpt-image-2.6-flare for OpenAI. When not
+     * set, the model of the default options of the ImageModel is used.
      */
     public void setModel(String model) {
         this.model = model;
@@ -138,8 +139,8 @@ public class SpringAiImageConfiguration implements Cloneable {
     }
 
     /**
-     * The style of the generated image, such as vivid or natural for the OpenAI dall-e-3 model. The accepted values
-     * depend on the provider and the model.
+     * The style of the generated image, such as vivid or natural. The accepted values depend on the provider and the
+     * model. The OpenAI GPT image models do not support it.
      */
     public void setStyle(String style) {
         this.style = style;
