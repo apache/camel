@@ -91,6 +91,7 @@
   "serviceinstanceid",
   "sessiontoken",
   "sharedaccesskey",
+  "signaturepassword",
   "sourceblobaccesskey",
   "sslkeypassword",
   "sslkeystorepassword",

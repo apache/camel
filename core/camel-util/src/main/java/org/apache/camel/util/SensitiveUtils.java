@@ -130,6 +130,7 @@ public final class SensitiveUtils {
                     "serviceinstanceid",
                     "sessiontoken",
                     "sharedaccesskey",
+                    "signaturepassword",
                     "sourceblobaccesskey",
                     "sslkeypassword",
                     "sslkeystorepassword",
@@ -292,6 +293,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qserviceinstanceid\\E"
                                                     + "|\\Qsessiontoken\\E"
                                                     + "|\\Qsharedaccesskey\\E"
+                                                    + "|\\Qsignaturepassword\\E"
                                                     + "|\\Qsourceblobaccesskey\\E"
                                                     + "|\\Qsslkeypassword\\E"
                                                     + "|\\Qsslkeystorepassword\\E"

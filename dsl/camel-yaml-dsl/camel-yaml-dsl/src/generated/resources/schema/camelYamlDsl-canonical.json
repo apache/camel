@@ -8546,7 +8546,8 @@
           "password" : {
             "type" : "string",
             "title" : "Password",
-            "description" : "Password used when opening the private key (not used for encryption)."
+            "description" : "Password used when opening the private key (not used for encryption).",
+            "format" : "password"
           },
           "provider" : {
             "type" : "string",
@@ -8577,7 +8578,8 @@
           "signaturePassword" : {
             "type" : "string",
             "title" : "Signature Password",
-            "description" : "Password used when opening the private key used for signing (during encryption)."
+            "description" : "Password used when opening the private key used for signing (during encryption).",
+            "format" : "password"
           },
           "signatureVerificationOption" : {
             "type" : "string",
