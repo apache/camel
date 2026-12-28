@@ -177,7 +177,7 @@ public class BlobConfiguration implements Cloneable {
                             + " the end of that range plus 1 is the size instead. The CamelAzureStorageBlobPageBlobSize header"
                             + " replaces this option.")
     private Long pageBlobSize = BlobConstants.PAGE_BLOB_DEFAULT_SIZE;
-    @UriParam(label = "producer", defaultValue = "COMMITTED",
+    @UriParam(label = "producer", defaultValue = "committed",
               description = "Which blocks of the block blob getBlobBlockList returns: COMMITTED, UNCOMMITTED or ALL. The"
                             + " CamelAzureStorageBlobBlockListType header replaces this option.")
     private BlockListType blockListType = BlockListType.COMMITTED;
