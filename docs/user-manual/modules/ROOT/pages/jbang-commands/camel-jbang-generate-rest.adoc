@@ -23,7 +23,7 @@ camel generate rest [options]
 | Option | Description | Default | Type
 | `--dto` | Generate Java Data Objects |  | boolean
 | `--input` | OpenApi specification file name |  | String
-| `--openapi-version` | Openapi specification 3.0 or 3.1 | 3.0 | String
+| `--openapi-version` _(deprecated)_ | Deprecated: not used, as the OpenAPI version (3.0 or 3.1) is read from the specification | 3.0 | String
 | `--output` | Output REST DSL file name |  | String
 | `--package` | Package for generated Java models | model | String
 | `--routes` | Generate routes (only in YAML) |  | boolean

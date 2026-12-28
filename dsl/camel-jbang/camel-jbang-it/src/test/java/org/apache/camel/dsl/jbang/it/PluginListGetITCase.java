@@ -28,7 +28,7 @@ public class PluginListGetITCase extends JBangTestSupport {
 
     @Test
     public void testPluginList() {
-        checkCommandOutputs("plugin list", "Bundled plugins");
+        checkCommandOutputs("plugin list", "Available plugins");
     }
 
     @Test

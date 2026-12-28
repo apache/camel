@@ -591,6 +591,11 @@ class QuarkusExporter extends Exporter {
         // CXF starter or extension
         removeCamelArtifact(answer, "camel-cxf-platform-http");
 
+        if (hasOpenapi(answer) && !hasCamelArtifact(answer, "camel-platform-http")) {
+            // include http server if using openapi, as for Camel Main and Spring Boot: the Rest DSL of the OpenAPI spec
+            // had no server to serve it on (CAMEL-28915)
+            answer.add("mvn:org.apache.camel:camel-platform-http");
+        }
         if (request.hawtio) {
             answer.add("mvn:org.apache.camel:camel-management");
             answer.add("mvn:io.hawt:hawtio-quarkus:" + request.hawtioVersion);

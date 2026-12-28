@@ -82,6 +82,22 @@ class InitTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void initRestDslPointsAtTheOpenApiSpecNextToIt() throws Exception {
+        // the specification was written as [=Spec], the placeholder of the template (CAMEL-28915)
+        StringPrinter printer = new StringPrinter();
+        Init initCommand = new CamelJBangMain().withPrinter(printer).command(new Init());
+        CommandLineTestHelper.parse(initCommand, "my-api.rest-dsl.yaml", "--dir=" + workingDir);
+
+        assertEquals(0, initCommand.doCall());
+
+        String content = Files.readString(workingDir.resolve("my-api.rest-dsl.yaml"));
+        assertTrue(content.contains("specification: openapi.yaml"), content);
+        assertFalse(content.contains("[="), content);
+        assertEquals("Tip: Put the OpenAPI specification of the API in openapi.yaml, next to my-api.rest-dsl.yaml",
+                printer.getStderr());
+    }
+
+    @Test
     void aFileGivenWithTheCurrentFolderGoesInTheDirectory() throws Exception {
         // ./my.camel.yaml was written in the current directory, whatever --dir said (CAMEL-26931)
         Init initCommand = new CamelJBangMain().command(new Init());

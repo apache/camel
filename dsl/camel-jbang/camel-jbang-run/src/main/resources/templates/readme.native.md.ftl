@@ -18,7 +18,7 @@
 -->
 # How to build and run a Camel application
 
-This project was generated using [Camel Jbang](https://camel.apache.org/manual/camel-jbang.html). Please, refer to the online documentation for learning more about how to configure the export of your Camel application.
+This project was generated using [Camel CLI](https://camel.apache.org/manual/camel-jbang.html). Please, refer to the online documentation for learning more about how to configure the export of your Camel application.
 
 This is a brief guide explaining how to build, "containerize" and run your Camel application.
 

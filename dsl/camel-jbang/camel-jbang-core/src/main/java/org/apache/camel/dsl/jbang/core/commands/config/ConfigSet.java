@@ -75,8 +75,10 @@ public class ConfigSet extends CamelCommand {
     /**
      * Checks the value against the options the key is the default of: {@code <option>} for every command with that
      * option, {@code camel.<command path>.<option>} for one command. A value an option does not take, such as
-     * runtime=springboot, was stored, and then every command with that option failed (CAMEL-26931). A key that no
-     * command has is stored with a warning, as nothing uses it.
+     * runtime=springboot, was stored, and then every command with that option failed (CAMEL-26931). The value is
+     * accepted when at least one of these options takes it, as options of the same name can take different values
+     * (repos is the URL of a repository for many commands and a flag of camel plugin get, CAMEL-28915), and rejected
+     * when none of them does. A key that no command has is stored with a warning, as nothing uses it.
      */
     private void checkValue(String key, String value) {
         if (CommandTree.of(this) == null) {
@@ -85,20 +87,29 @@ public class ConfigSet extends CamelCommand {
         }
         // all the commands: the command line of a run has only the command it runs, for a fast start
         CommandTree root = getMain().newCommandLine();
-        boolean[] known = new boolean[1];
-        String problem = checkValue(root, key, value, known, new HashSet<>());
-        if (problem != null) {
-            throw CliException.usage("Invalid value " + key + "=" + value + ": " + problem);
-        }
-        if (!known[0]) {
+        ValueCheck check = new ValueCheck();
+        checkValue(root, key, value, check, new HashSet<>());
+        if (!check.known) {
             printer().printDiagnostic("Warning: no command of the CLI has the option " + key
                                       + "; the value is stored, but only a command of a plugin can use it");
+        } else if (!check.accepted) {
+            throw CliException.usage("Invalid value " + key + "=" + value + ": " + check.problem);
         }
     }
 
-    private static String checkValue(CommandTree tree, String key, String value, boolean[] known, Set<CommandTree> seen) {
-        if (!seen.add(tree)) {
-            return null;
+    /**
+     * What the options of the key make of the value: whether there is any, whether one of them takes the value, and the
+     * problem of the first one that does not.
+     */
+    private static final class ValueCheck {
+        boolean known;
+        boolean accepted;
+        String problem;
+    }
+
+    private static void checkValue(CommandTree tree, String key, String value, ValueCheck check, Set<CommandTree> seen) {
+        if (check.accepted || !seen.add(tree)) {
+            return;
         }
         try {
             String prefix = tree.getQualifiedName().replace(' ', '.') + ".";
@@ -108,11 +119,14 @@ public class ConfigSet extends CamelCommand {
                 names.addAll(option.getAliases());
                 for (String name : names) {
                     if (name.equals(key) || (prefix + name).equals(key)) {
-                        known[0] = true;
+                        check.known = true;
                         String problem = CommandLineHelper.invalidValue(option, value);
-                        if (problem != null) {
-                            return "--" + option.name() + " of " + tree.getQualifiedName() + " does not take it ("
-                                   + problem + ")";
+                        if (problem == null) {
+                            check.accepted = true;
+                            return;
+                        } else if (check.problem == null) {
+                            check.problem = "--" + option.name() + " of " + tree.getQualifiedName()
+                                            + " does not take it (" + problem + ")";
                         }
                     }
                 }
@@ -121,11 +135,7 @@ public class ConfigSet extends CamelCommand {
             // a command whose model cannot be built is left out of the check
         }
         for (CommandTree sub : tree.getSubcommands().values()) {
-            String problem = checkValue(sub, key, value, known, seen);
-            if (problem != null) {
-                return problem;
-            }
+            checkValue(sub, key, value, check, seen);
         }
-        return null;
     }
 }

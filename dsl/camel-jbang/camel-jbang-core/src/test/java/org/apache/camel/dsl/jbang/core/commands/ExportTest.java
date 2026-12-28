@@ -30,6 +30,7 @@ import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.IOHelper;
+import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Model;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -118,6 +119,59 @@ class ExportTest extends ExportBaseTestSupport {
         } finally {
             FileUtil.removeDir(resources.toFile());
         }
+    }
+
+    @ParameterizedTest
+    @MethodSource("runtimeProvider")
+    void shouldExportTheRestDslOfTheOpenApiSpec(RuntimeType rt, @TempDir Path input) throws Exception {
+        LOG.info("shouldExportTheRestDslOfTheOpenApiSpec {}", rt);
+        // the Rest DSL of --open-api loaded the spec by its path as given, which the exported project does not have: it
+        // has the spec at the root of its classpath (CAMEL-28915)
+        Path spec = Files.createDirectories(input.resolve("specs")).resolve("greeting-api.yaml");
+        Files.writeString(spec, """
+                openapi: 3.0.3
+                info:
+                  title: Greeting
+                  version: 1.0.0
+                paths:
+                  /greeting:
+                    get:
+                      operationId: greeting
+                      responses:
+                        "200":
+                          description: a greeting
+                """);
+        Path route = Files.writeString(input.resolve("greeting.camel.yaml"), """
+                - route:
+                    from:
+                      uri: direct:greeting
+                      steps:
+                        - setBody:
+                            constant: Hello OpenAPI
+                """);
+
+        Export command = createCommand(rt, new String[] { route.toString() },
+                "--gav=examples:route:1.0.0", "--dir=" + workingDir, "--quiet", "--open-api=" + spec);
+        int exit = command.doCall();
+
+        assertThat(exit).isZero();
+        Path resources = workingDir.toPath().resolve("src/main/resources");
+        assertThat(resources.resolve("greeting-api.yaml")).hasSameTextualContentAs(spec);
+        assertThat(resources.resolve("camel/greeting.camel.yaml")).exists();
+        Path restDsl = resources.resolve("camel/generated-openapi.yaml");
+        assertThat(restDsl).exists();
+        assertThat(Files.readString(restDsl))
+                .contains("clientRequestValidation: true")
+                .contains("specification: greeting-api.yaml")
+                .doesNotContain(input.toString());
+        // and an HTTP server to serve the API on (the Quarkus project had none)
+        List<String> artifacts = readMavenModel().getDependencies().stream().map(Dependency::getArtifactId).toList();
+        String server = switch (rt) {
+            case quarkus -> "camel-quarkus-platform-http";
+            case springBoot -> "camel-platform-http-starter";
+            default -> "camel-platform-http-main";
+        };
+        assertThat(artifacts).contains(server);
     }
 
     @ParameterizedTest

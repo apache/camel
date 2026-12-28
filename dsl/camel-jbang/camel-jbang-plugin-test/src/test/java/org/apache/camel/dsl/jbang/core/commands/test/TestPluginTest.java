@@ -31,7 +31,6 @@ import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.apache.camel.dsl.jbang.run.common.VersionHelper;
-import org.citrusframework.jbang.cli.CitrusJBangMain;
 import org.citrusframework.spi.Resources;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -440,17 +439,6 @@ class TestPluginTest {
         Assertions.assertNotNull(startTree, "test agent start command should be registered");
         Assertions.assertInstanceOf(TestAgentStart.class, startTree.getCommand(),
                 "agent start command should be TestAgentStart, not the plain Citrus AgentStart");
-    }
-
-    @Test
-    public void testAgentGetCommandsShouldReturnTestAgentStart() {
-        CitrusJBangMain citrus = new CitrusJBangMain();
-        TestAgent agent = new TestAgent(citrus);
-
-        boolean hasTestAgentStart = agent.getCommands().stream()
-                .anyMatch(cmd -> cmd instanceof TestAgentStart);
-        Assertions.assertTrue(hasTestAgentStart,
-                "TestAgent.getCommands() must return TestAgentStart so aesh dispatches to it");
     }
 
     /**

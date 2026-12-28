@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.aesh.command.Command;
@@ -128,14 +129,28 @@ public abstract class CamelCommand implements Command<CommandInvocation>, Comman
             List<String> names = new ArrayList<>();
             names.add(option.name());
             names.addAll(option.getAliases());
-            for (String name : names) {
-                String placeholder = "#" + name;
-                Object v = option.getFieldValue(holder);
-                if (v instanceof String text && text.contains(placeholder)) {
-                    option.setFieldValue(holder, text.replace(placeholder, defaultValue));
+            Object v = option.getFieldValue(holder);
+            if (v instanceof String text) {
+                String replaced = replacePlaceholders(text, names, defaultValue);
+                if (!replaced.equals(text)) {
+                    option.setFieldValue(holder, replaced);
                 }
             }
         }
+    }
+
+    /**
+     * Replaces the placeholders {@code #name} of the option names in the text with the value of the user configuration.
+     * A placeholder is a whole name: {@code #repos} is the placeholder of the alias repos, and not {@code #repo}
+     * followed by s, which gave the value followed by s (CAMEL-28915).
+     */
+    static String replacePlaceholders(String text, List<String> names, String value) {
+        String answer = text;
+        for (String name : names) {
+            Matcher matcher = Pattern.compile("#" + Pattern.quote(name) + "(?![\\w-])").matcher(answer);
+            answer = matcher.replaceAll(Matcher.quoteReplacement(value));
+        }
+        return answer;
     }
 
     /**
