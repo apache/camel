@@ -145,4 +145,30 @@ class YamlNormalizeKeptBlocksTest {
         assertThat(Files.readString(out.resolve("rest.yaml"))).isEqualTo(REST_CONFIGURATION);
         assertThat(Files.readString(out.resolve("routes.yaml"))).contains("id: hello").doesNotContain("restConfiguration");
     }
+
+    /**
+     * The dump has the beans, also those that cannot be created here: a script is not run, and the class of a bean can
+     * be one of the application.
+     */
+    @Test
+    void beansThatCannotBeCreatedAreKept() throws Exception {
+        String beans = """
+                - beans:
+                    - name: scripted
+                      type: java.util.Map
+                      scriptLanguage: groovy
+                      script: resource:classpath:map/not-here.groovy
+                    - name: custom
+                      type: com.acme.NotHere
+                      properties:
+                        size: "5"
+                    - name: built
+                      builderClass: com.acme.NotHereBuilder
+                """;
+        Path file = Files.writeString(dir.resolve("routes.yaml"), beans + ROUTES);
+
+        assertThat(normalize(file.toString())).isZero();
+
+        assertThat(printer.getOutput()).containsOnlyOnce(beans).containsOnlyOnce("id: hello");
+    }
 }

@@ -93,6 +93,29 @@ class TransformRouteTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void beansThatCannotBeCreatedAreKept() throws Exception {
+        // CAMEL-28974: the script of a bean is not run, and the class of a bean can be one of the application
+        Path yaml = Files.writeString(dir.resolve("beans.camel.yaml"), """
+                - beans:
+                    - name: scripted
+                      type: java.util.Map
+                      scriptLanguage: groovy
+                      script: "[a: 1]"
+                    - name: custom
+                      type: com.acme.NotHere
+                """ + YAML);
+        Path xml = dir.resolve("beans.camel.xml");
+
+        assertThat(command(List.of(yaml.toString()), "--format=xml", "--output=" + xml).doCall()).isZero();
+        assertThat(Files.readString(xml)).contains("name=\"scripted\"", "scriptLanguage=\"groovy\"", "[a: 1]",
+                "type=\"com.acme.NotHere\"", "Hello Camel");
+
+        assertThat(command(List.of(xml.toString())).doCall()).isZero();
+        assertThat(printer.getOutput()).contains("name: scripted", "scriptLanguage: groovy", "[a: 1]",
+                "type: com.acme.NotHere", "Hello Camel");
+    }
+
+    @Test
     void yamlToAJavaFileNamesTheClassAfterTheFile() throws Exception {
         // CAMEL-26931: --output=Out.java got a class named after the route file, which does not compile
         Path yaml = Files.writeString(dir.resolve("hello.camel.yaml"), YAML);
