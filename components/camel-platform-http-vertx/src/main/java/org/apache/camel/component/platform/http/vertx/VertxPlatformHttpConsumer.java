@@ -50,6 +50,7 @@ import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Message;
 import org.apache.camel.Processor;
 import org.apache.camel.Suspendable;
+import org.apache.camel.attachment.AttachmentHelper;
 import org.apache.camel.attachment.AttachmentMessage;
 import org.apache.camel.attachment.CamelFileDataSource;
 import org.apache.camel.component.platform.http.PlatformHttpEndpoint;
@@ -677,7 +678,7 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
     }
 
     protected void populateAttachments(List<FileUpload> uploads, Message message) {
-        message.setHeader(Exchange.ATTACHMENTS_SIZE, uploads.size());
+        int size = 0;
         for (FileUpload upload : uploads) {
             final String name = upload.name();
             final String fileName = upload.fileName();
@@ -691,7 +692,10 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
             if (accepted) {
                 final File localFile = new File(upload.uploadedFileName());
                 final AttachmentMessage attachmentMessage = message.getExchange().getMessage(AttachmentMessage.class);
-                attachmentMessage.addAttachment(name, new DataHandler(new CamelFileDataSource(localFile, fileName)));
+                // several files can have the same field name, such as the files of <input type="file" multiple>
+                attachmentMessage.addAttachment(AttachmentHelper.uniqueAttachmentName(attachmentMessage, name),
+                        new DataHandler(new CamelFileDataSource(localFile, fileName)));
+                size++;
 
                 // populate body in case there is only one attachment
                 if (uploads.size() == 1) {
@@ -716,6 +720,7 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
                         fileName, fileNameExtWhitelist);
             }
         }
+        message.setHeader(Exchange.ATTACHMENTS_SIZE, size);
     }
 
     class VertxCookieHandler implements CookieHandler {

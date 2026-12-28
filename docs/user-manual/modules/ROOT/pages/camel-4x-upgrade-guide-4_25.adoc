@@ -5054,6 +5054,17 @@ when `consumes` names only the other form content type than the one of the reque
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
 
+=== camel-platform-http-vertx - several uploaded files with the same field name are all bound
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Files of a `multipart/form-data` request that have the same field name, such as those of
+`<input type="file" name="files" multiple>`, used to replace each other, so the route got only the last one. Now the first
+one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. A route that reads the attachment by
+the field name gets the first file instead of the last one.
+
+The `CamelAttachmentsSize` header no longer counts the files that `fileNameExtWhitelist` rejects.
+
 === camel-plc4x - a connection that cannot be opened fails the start without autoReconnect
 
 [.upgrade-impact-behavior]#Behavior change#
