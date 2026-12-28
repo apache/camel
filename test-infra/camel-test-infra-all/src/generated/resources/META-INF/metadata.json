@@ -205,7 +205,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-rabbitmq",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "4.3.6-management",
+  "serviceVersion" : "4.4.1-management",
   "uiSupported" : true
 }, {
   "service" : "org.apache.camel.test.infra.neo4j.services.Neo4jInfraService",
