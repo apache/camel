@@ -5185,6 +5185,18 @@ the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name
 (default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow
 `jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
 
+=== camel-platform-http-starter - routes without httpMethodRestrict serve QUERY requests
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Spring Framework 7.1 (Spring Boot 4.2) supports the HTTP `QUERY` method (RFC 10008), and a `platform-http` route on
+Spring Boot without the `httpMethodRestrict` option is mapped for it. In Camel 4.24 most of these requests failed with
+500, and with older versions they were answered with 405. They now reach the route: the request body is the message
+body, and a form (`application/x-www-form-urlencoded`) is handled as the form of a `PUT` or a `PATCH`.
+
+To serve only specific methods, set them with `httpMethodRestrict`, such as `httpMethodRestrict=GET,POST`. With Spring
+Security on the classpath, its default `StrictHttpFirewall` rejects `QUERY` with 400 before Camel is called.
+
 === camel-platform-http-starter - several uploaded files with the same field name are all bound
 
 [.upgrade-impact-behavior]#Behavior change#
