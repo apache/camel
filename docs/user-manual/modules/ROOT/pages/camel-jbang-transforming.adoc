@@ -508,7 +508,7 @@ A failed transformation has `"status": "error"` and the `error`, and the command
 TIP: This is the answer the `camel_eval_dataformat` tool of the MCP server gives an AI agent, from the same code, so
 you see what the agent sees (see xref:camel-jbang-mcp.adoc[Camel MCP]).
 
-[summary="camel transform dataweave converts .dwl files, directories or an --expression to DataSonnet; --output, --include-comments=false",summary-hash=72455e8a]
+[summary="camel transform dataweave converts .dwl files, directories or an --expression to DataSonnet; --output, --include-comments=false",summary-hash=3f21f25d]
 == Converting DataWeave to DataSonnet
 
 Migrating from MuleSoft? `camel transform dataweave` converts DataWeave (`.dwl`) scripts to
@@ -523,6 +523,9 @@ camel transform dataweave --expression='payload.name'
 
 A directory converts every `.dwl` file in it. Without `--output` the result is printed. Notes about the
 conversion are added as comments (turn them off with `--include-comments=false`).
+
+A custom module that a script imports, such as `modules::Text`, is read from `modules/Text.dwl` in the directory of the script
+or one of its parent directories (such as `src/main/resources`), and becomes part of the converted script.
 
 TIP: Camel can also run `.dwl` scripts as they are, converting them when they are loaded,
 see xref:components:languages:datasonnet-language.adoc#_dataweave_support[DataWeave Support].

@@ -397,6 +397,9 @@
 
   // -- Strings
 
+  local padding(s, size, pad) =
+    std.join('', std.makeArray(std.max(0, num(size) - std.length(dw.str(s))), function(_) part(pad, 'a padding'))),
+
   upper(s0):: strict(s0, function(s) if s == null then null else std.asciiUpper(dw.str(s))),
   lower(s0):: strict(s0, function(s) if s == null then null else std.asciiLower(dw.str(s))),
   trim(s0):: strict(s0, function(s) if s == null then null else std.stripChars(dw.str(s), ' \t\n\r')),
@@ -407,6 +410,37 @@
     else std.length(std.findSubstr(part(b, 'contains'), dw.str(a))) > 0),
   // a DataSonnet function f of a string and a regular expression, and its value for null
   regex(f, s0, regex, ifNull):: strict(s0, function(s) if s == null then ifNull else f(dw.str(s), regex)),
+  // a regular expression that is a value (of a variable, or in an array) is a function that gives its pattern, so that
+  // it is never written or compared as a text
+  regexValue(pattern):: function() pattern,
+  // the pattern of a regular expression or a string
+  pattern(x0):: strict(x0, function(x) if std.isFunction(x) then x() else x),
+  regexOnly(x0):: strict(x0, function(x)
+    if std.isFunction(x) then x() else error 'DataWeave replaces only a regular expression with a function'),
+  containsAny(a, scan, b0):: strict(b0, function(b)
+    if std.isFunction(b) then dw.containsMatch(a, scan, b()) else dw.contains(a, b)),
+  splitByAny(s, split, b0):: strict(b0, function(b)
+    if std.isFunction(b) then dw.splitByMatch(s, split, b()) else dw.splitBy(s, b)),
+  replaceAny(f, s, target0, replacement):: strict(target0, function(target)
+    if std.isFunction(target) then dw.replaceRegex(f, s, target(), replacement) else dw.replace(s, target, replacement)),
+  // the positions of a string, of a regular expression (with those of its groups), or of an item of an array
+  find(a0, b0):: strict(a0, function(a) strict(b0, function(b)
+    if a == null then []
+    else if std.isArray(a) then [i for i in indexes(a) if a[i] == b]
+    else if std.isFunction(b) then dw.cml.find(dw.str(a), b(), true)
+    else dw.cml.find(dw.str(a), part(b, 'find'), false))),
+  // f(x), with x converted to the type of a parameter as DataWeave does, which fails on null and on any other type
+  typed(x0, type, f):: strict(strict(x0, function(x)
+    local wrong = error 'DataWeave expects a value of type ' + type + ', but got ' + dw.typeOf(x);
+    if x == null then wrong
+    else if type == 'String' then (if std.isArray(x) || std.isObject(x) || std.isFunction(x) then wrong else dw.str(x))
+    else if type == 'Number' then (if dw.isNumber(x) then x else if std.isString(x) then num(x) else wrong)
+    else if type == 'Boolean' then (
+      if std.isBoolean(x) then x else if x == 'true' then true else if x == 'false' then false else wrong)
+    else if type == 'Array' then (if std.isArray(x) then x else wrong)
+    else if type == 'Object' then (if std.isObject(x) then x else wrong)
+    else if std.isString(x) && dw.cml != null then dw.cml.parseDateTime(x, null, type)
+    else x), f),
   // replace /regex/ with a string, with f the ds.replace function
   replaceRegex(f, s0, regex, replacement):: strict(s0, function(s)
     if s == null then null
@@ -416,6 +450,9 @@
   containsMatch(s0, scan, regex):: strict(s0, function(s) s != null && std.length(scan(dw.str(s), regex)) > 0),
   // splitBy /regex/, with split the ds.splitBy function
   splitByMatch(s0, split, regex):: strict(s0, function(s) if s == null then null else split(dw.str(s), regex)),
+  // with a text that is repeated for each character that is missing
+  leftPad(s0, size, pad):: strict(s0, function(s) if s == null then null else padding(s, size, pad) + dw.str(s)),
+  rightPad(s0, size, pad):: strict(s0, function(s) if s == null then null else dw.str(s) + padding(s, size, pad)),
   startsWith(s0, prefix):: strict(s0, function(s) s != null && std.startsWith(dw.str(s), part(prefix, 'startsWith'))),
   endsWith(s0, suffix):: strict(s0, function(s) s != null && std.endsWith(dw.str(s), part(suffix, 'endsWith'))),
   splitBy(s0, separator):: strict(s0, function(s)

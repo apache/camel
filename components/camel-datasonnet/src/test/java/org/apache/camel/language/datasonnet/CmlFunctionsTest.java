@@ -427,6 +427,24 @@ public class CmlFunctionsTest extends CamelTestSupport {
     }
 
     @Test
+    public void testDateShift() {
+        assertEquals("2020-07-15T14:00:00+02:00", evaluate("cml.dateShift('2020-07-15T12:00:00Z', 'Europe/Paris')"));
+        assertEquals("2020-07-15T09:00:00-03:00", evaluate("cml.dateShift('2020-07-15T12:00:00', '-03:00')"));
+        assertNull(evaluate("cml.dateShift(null, 'Europe/Paris')"));
+        assertThrows(RuntimeExpressionException.class, () -> evaluate("cml.dateShift('2020-07-15', 'Europe/Paris')"));
+        assertThrows(RuntimeExpressionException.class, () -> evaluate("cml.dateShift('2020-07-15T12:00:00Z', 'x')"));
+    }
+
+    @Test
+    public void testDateAddInZone() {
+        // to summer time on 2020-03-29
+        assertEquals("2020-03-29T13:00:00+02:00",
+                evaluate("cml.dateAddInZone('2020-03-28T13:00:00+01:00', 'P1D', 'Europe/Paris')"));
+        assertEquals("2020-03-29T13:00:00+01:00", evaluate("cml.dateAdd('2020-03-28T13:00:00+01:00', 'P1D')"));
+        assertNull(evaluate("cml.dateAddInZone(null, 'P1D', 'Europe/Paris')"));
+    }
+
+    @Test
     public void testDatePart() {
         assertEquals(2020, ((Number) evaluate("cml.datePart('2020-05-31', 'year')")).intValue());
         assertEquals(2, ((Number) evaluate("cml.datePart('2020-05-31', 'quarter')")).intValue());

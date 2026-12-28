@@ -17,6 +17,7 @@
 package org.apache.camel.language.datasonnet;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -34,8 +35,10 @@ import org.apache.camel.component.dataweave.DataWeaveConverter;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
+import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.annotations.Language;
 import org.apache.camel.support.LRUCacheFactory;
+import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.support.SingleInputTypedLanguageSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -134,8 +137,9 @@ public class DatasonnetLanguage extends SingleInputTypedLanguageSupport {
         return expression != null && expression.stripLeading().startsWith("%dw");
     }
 
-    private static String convertDataWeave(String expression) {
+    private String convertDataWeave(String expression) {
         DataWeaveConverter converter = new DataWeaveConverter();
+        converter.setModuleLoader(this::loadDataWeaveModule);
         converter.setIncludeComments(false);
         String result;
         if (expression.contains("%dw") || expression.contains("---")) {
@@ -146,12 +150,30 @@ public class DatasonnetLanguage extends SingleInputTypedLanguageSupport {
         if (converter.getTodoCount() > 0) {
             throw new DataWeaveConversionException(
                     "DataWeave expression contains " + converter.getTodoCount()
-                                                   + " construct(s) that cannot be auto-converted to DataSonnet."
+                                                   + " construct(s) that cannot be auto-converted to DataSonnet: "
+                                                   + String.join(", ", converter.getTodos()) + "."
                                                    + " Rewrite those constructs in DataSonnet directly, or use a .ds script instead."
                                                    + " Converted expression was: " + result);
         }
         LOG.debug("Converted DataWeave to DataSonnet: {} expression(s)", converter.getConvertedCount());
         return result;
+    }
+
+    // A custom module such as modules::Text is the file modules/Text.dwl of the classpath
+    private String loadDataWeaveModule(String module) {
+        if (getCamelContext() == null) {
+            return null;
+        }
+        Resource resource = ResourceHelper.resolveResource(
+                getCamelContext(), "classpath:" + DataWeaveConverter.modulePath(module));
+        if (resource == null || !resource.exists()) {
+            return null;
+        }
+        try (InputStream is = resource.getInputStream()) {
+            return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new DataWeaveConversionException("Cannot read DataWeave module " + module, e);
+        }
     }
 
     private Map<String, String> discoverDataSonnetLibraries() {

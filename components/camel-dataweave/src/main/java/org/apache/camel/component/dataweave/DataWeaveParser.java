@@ -28,6 +28,7 @@ import org.apache.camel.component.dataweave.DataWeaveAst.AttributeAccess;
 import org.apache.camel.component.dataweave.DataWeaveAst.BinaryOp;
 import org.apache.camel.component.dataweave.DataWeaveAst.Block;
 import org.apache.camel.component.dataweave.DataWeaveAst.BooleanLit;
+import org.apache.camel.component.dataweave.DataWeaveAst.ConditionalItem;
 import org.apache.camel.component.dataweave.DataWeaveAst.DefaultExpr;
 import org.apache.camel.component.dataweave.DataWeaveAst.DescendantSelector;
 import org.apache.camel.component.dataweave.DataWeaveAst.Dollar;
@@ -39,6 +40,8 @@ import org.apache.camel.component.dataweave.DataWeaveAst.FunctionCall;
 import org.apache.camel.component.dataweave.DataWeaveAst.Header;
 import org.apache.camel.component.dataweave.DataWeaveAst.Identifier;
 import org.apache.camel.component.dataweave.DataWeaveAst.IfElse;
+import org.apache.camel.component.dataweave.DataWeaveAst.Import;
+import org.apache.camel.component.dataweave.DataWeaveAst.ImportedName;
 import org.apache.camel.component.dataweave.DataWeaveAst.IndexAccess;
 import org.apache.camel.component.dataweave.DataWeaveAst.InputDecl;
 import org.apache.camel.component.dataweave.DataWeaveAst.Interpolation;
@@ -88,8 +91,14 @@ public class DataWeaveParser {
 
     private static final Set<String> HEADER_DIRECTIVES = Set.of("var", "fun", "type", "import", "ns", "output", "input");
 
+    // The modules of DataWeave and Mule that a name can be qualified with (without an import)
+    private static final Set<String> LIBRARY_MODULES = Set.of(
+            "Core", "Runtime", "Strings", "Arrays", "Objects", "Numbers", "Types", "Mule");
+
     private final List<Token> tokens;
     private int pos;
+    // the import directives of the script, for the names that are qualified
+    private List<Import> imports = List.of();
 
     public DataWeaveParser(List<Token> tokens) {
         this.tokens = tokens;
@@ -103,7 +112,9 @@ public class DataWeaveParser {
         Header header = new Header("2.0", null, Map.of(), List.of(), List.of(), Map.of());
         List<DataWeaveAst> declarations = new ArrayList<>();
         if (hasHeaderSeparator()) {
-            header = parseHeader(declarations);
+            header = parseHeader(declarations, TokenType.HEADER_SEPARATOR);
+        } else if (check(TokenType.PERCENT)) {
+            throw error("no --- after the header (a module is converted as part of the scripts that import it)");
         }
         DataWeaveAst body = parseExpression();
         expectEnd();
@@ -111,6 +122,19 @@ public class DataWeaveParser {
             body = new Block(declarations, body);
         }
         return new Script(header, body);
+    }
+
+    /**
+     * Parses a module: a file with only a header, whose variables and functions other scripts import. They are the
+     * declarations of the {@link Block} of the script.
+     */
+    public Script parseModule() {
+        if (hasHeaderSeparator()) {
+            throw error("a script with a body is not a module");
+        }
+        List<DataWeaveAst> declarations = new ArrayList<>();
+        Header header = parseHeader(declarations, TokenType.EOF);
+        return new Script(header, new Block(declarations, new NullLit()));
     }
 
     /**
@@ -143,15 +167,15 @@ public class DataWeaveParser {
         return false;
     }
 
-    private Header parseHeader(List<DataWeaveAst> declarations) {
+    private Header parseHeader(List<DataWeaveAst> declarations, TokenType end) {
+        imports = findImports(end);
         String version = "2.0";
         String outputType = null;
         Map<String, String> outputProperties = new LinkedHashMap<>();
         List<InputDecl> inputs = new ArrayList<>();
-        List<String> imports = new ArrayList<>();
         Map<String, String> namespaces = new LinkedHashMap<>();
 
-        while (!check(TokenType.HEADER_SEPARATOR)) {
+        while (!check(end)) {
             Token start = current();
             if (check(TokenType.PERCENT)) {
                 advance();
@@ -171,7 +195,7 @@ public class DataWeaveParser {
                 parseDirectiveProperties(start.line());
                 inputs.add(new InputDecl(name, mediaType));
             } else if (checkIdentifier("import")) {
-                imports.add(parseImport());
+                parseImport(); // (see findImports)
             } else if (checkIdentifier("ns")) {
                 // ns prefix uri (the lexer reads the URI as a string)
                 advance();
@@ -219,26 +243,62 @@ public class DataWeaveParser {
         return properties;
     }
 
-    private String parseImport() {
-        // import dw::core::Strings | import * from dw::core::Strings | import camelize, dasherize from dw::core::Strings
-        // | import dw::core::Strings as Str
-        int line = current().line();
-        advance(); // import
-        StringBuilder module = new StringBuilder();
-        while (current().line() == line && !check(TokenType.EOF) && !check(TokenType.HEADER_SEPARATOR)) {
-            if (checkIdentifier("as")) {
-                advance(); // as
-                advance(); // alias
-                continue;
+    // The import directives of the header, which can follow a function that uses them
+    private List<Import> findImports(TokenType end) {
+        int start = pos;
+        List<Import> answer = new ArrayList<>();
+        while (!check(end)) {
+            if (checkIdentifier("import") && isFirstOnLine()) {
+                answer.add(parseImport());
+            } else {
+                advance();
             }
-            if (checkIdentifier("from") || check(TokenType.COMMA) || check(TokenType.STAR)) {
-                module.setLength(0);
-            } else if (check(TokenType.IDENTIFIER) || check(TokenType.DOUBLE_COLON)) {
-                module.append(current().value());
-            }
-            advance();
         }
-        return module.toString();
+        pos = start;
+        return answer;
+    }
+
+    // import dw::core::Strings | import dw::core::Strings as Str | import * from dw::core::Strings
+    // | import camelize, dasherize as dash from dw::core::Strings
+    private Import parseImport() {
+        advance(); // import
+        if (check(TokenType.STAR)) {
+            advance();
+            expectIdentifier("from");
+            return new Import(parseModuleName(), null, true, List.of());
+        }
+        String name = parseModuleName();
+        String alias = parseAlias();
+        if (!check(TokenType.COMMA) && !checkIdentifier("from")) {
+            return new Import(name, alias, false, List.of());
+        }
+        List<ImportedName> names = new ArrayList<>();
+        names.add(new ImportedName(name, alias != null ? alias : name));
+        while (check(TokenType.COMMA)) {
+            advance();
+            name = expectName();
+            alias = parseAlias();
+            names.add(new ImportedName(name, alias != null ? alias : name));
+        }
+        expectIdentifier("from");
+        return new Import(parseModuleName(), null, false, names);
+    }
+
+    private String parseModuleName() {
+        StringBuilder name = new StringBuilder(expectName());
+        while (check(TokenType.DOUBLE_COLON)) {
+            advance();
+            name.append("::").append(expectName());
+        }
+        return name.toString();
+    }
+
+    private String parseAlias() {
+        if (!checkIdentifier("as")) {
+            return null;
+        }
+        advance();
+        return expectName();
     }
 
     private void skipTypeDeclaration() {
@@ -289,16 +349,17 @@ public class DataWeaveParser {
         List<LambdaParam> params = new ArrayList<>();
         while (!check(TokenType.RPAREN)) {
             String name = expectName();
+            String type = null;
             if (check(TokenType.COLON)) {
                 advance();
-                skipTypeExpression();
+                type = skipTypeExpression();
             }
             DataWeaveAst defaultValue = null;
             if (check(TokenType.ASSIGN)) {
                 advance();
                 defaultValue = parseExpression();
             }
-            params.add(new LambdaParam(name, defaultValue));
+            params.add(new LambdaParam(name, defaultValue, type));
             if (!check(TokenType.RPAREN)) {
                 expect(TokenType.COMMA);
             }
@@ -400,7 +461,8 @@ public class DataWeaveParser {
                 left = new FunctionCall("replace", List.of(left, target, parseInfixOperand()));
             } else if (check(TokenType.IDENTIFIER) && !KEYWORDS.contains(current().value())) {
                 String name = parseQualifiedName();
-                left = new FunctionCall(name, List.of(left, parseInfixOperand()));
+                boolean library = isLibrary(name);
+                left = new FunctionCall(unqualified(name, library), List.of(left, parseInfixOperand()), library);
             } else {
                 return left;
             }
@@ -469,12 +531,23 @@ public class DataWeaveParser {
 
     private DataWeaveAst parseAdditive() {
         DataWeaveAst left = parseMultiplicative();
-        while (check(TokenType.PLUS) || check(TokenType.MINUS)) {
+        while (check(TokenType.PLUS) || check(TokenType.MINUS) || isShift()) {
             String op = current().value();
             advance();
+            if (">".equals(op)) {
+                advance();
+                op = ">>";
+            }
             left = new BinaryOp(op, left, parseMultiplicative());
         }
         return left;
+    }
+
+    // The time zone shift >> (two tokens, as > > also ends a type such as Array<Array<String>>)
+    private boolean isShift() {
+        Token next = peekAhead(1);
+        return check(TokenType.GT) && next != null && next.type() == TokenType.GT && next.line() == current().line()
+                && next.col() == current().col() + 1;
     }
 
     private DataWeaveAst parseMultiplicative() {
@@ -740,19 +813,43 @@ public class DataWeaveParser {
                 }
             }
             advance(); // )
-            return new FunctionCall(name, args);
+            boolean library = isLibrary(name);
+            return new FunctionCall(unqualified(name, library), args, library);
         }
-        return new Identifier(name);
+        return isLibrary(name) ? new Unsupported(name, "function without arguments") : new Identifier(name);
     }
 
-    // Strings::camelize is camelize (the converter knows the functions of the DataWeave modules by name)
+    // A name, which is qualified with its module: with Text::truncate and import modules::Text it is
+    // modules::Text::truncate
     private String parseQualifiedName() {
-        String name = expectName();
-        while (check(TokenType.DOUBLE_COLON)) {
-            advance();
-            name = expectName();
+        String name = parseModuleName();
+        int separator = name.lastIndexOf("::");
+        if (separator < 0) {
+            return name;
         }
-        return name;
+        String qualifier = name.substring(0, separator);
+        String module = qualifier;
+        for (Import i : imports) {
+            if (!i.all() && i.names().isEmpty()
+                    && qualifier
+                            .equals(i.alias() != null ? i.alias() : i.module().substring(i.module().lastIndexOf(':') + 1))) {
+                module = i.module();
+                break;
+            }
+        }
+        if (module.equals(qualifier) && LIBRARY_MODULES.contains(module)) {
+            module = "dw::" + module;
+        }
+        return module + name.substring(separator);
+    }
+
+    // Whether the name is qualified with a module of DataWeave (the converter knows their functions by name)
+    private static boolean isLibrary(String name) {
+        return name.startsWith("dw::");
+    }
+
+    private static String unqualified(String name, boolean library) {
+        return library ? name.substring(name.lastIndexOf(':') + 1) : name;
     }
 
     private DataWeaveAst parseDoBlock() {
@@ -910,7 +1007,9 @@ public class DataWeaveParser {
         expect(TokenType.LBRACKET);
         List<DataWeaveAst> elements = new ArrayList<>();
         while (!check(TokenType.RBRACKET)) {
-            elements.add(parseExpression());
+            DataWeaveAst element = parseExpression();
+            DataWeaveAst condition = element instanceof Parens ? parseEntryCondition() : null;
+            elements.add(condition != null ? new ConditionalItem(((Parens) element).expr(), condition) : element);
             if (!check(TokenType.RBRACKET)) {
                 expect(TokenType.COMMA);
             }
@@ -998,7 +1097,9 @@ public class DataWeaveParser {
             if (i + 1 < raw.length() && raw.charAt(i + 1) == '(') {
                 int end = findInterpolationEnd(raw, i + 1, token);
                 String inner = raw.substring(i + 2, end);
-                parts.add(new DataWeaveParser(new DataWeaveLexer(inner).tokenize()).parseExpressionOnly());
+                DataWeaveParser parser = new DataWeaveParser(new DataWeaveLexer(inner).tokenize());
+                parser.imports = imports;
+                parts.add(parser.parseExpressionOnly());
                 i = end + 1;
             } else if (i + 1 < raw.length() && (Character.isLetter(raw.charAt(i + 1)) || raw.charAt(i + 1) == '_')) {
                 int end = i + 1;
@@ -1083,9 +1184,11 @@ public class DataWeaveParser {
         return sb.toString();
     }
 
-    // -- Type expressions (skipped: they do not change the converted result)
+    // -- Type expressions (skipped, except the name of the type of a parameter)
 
-    private void skipTypeExpression() {
+    // Skips a type, and returns its name (without its type parameters), or null for any other type than one with a name
+    private String skipTypeExpression() {
+        String name = null;
         if (check(TokenType.LBRACE)) {
             skipBalanced(TokenType.LBRACE, TokenType.RBRACE);
         } else if (check(TokenType.LPAREN)) {
@@ -1096,12 +1199,14 @@ public class DataWeaveParser {
                 skipTypeExpression();
             }
         } else {
-            parseTypeName();
+            name = parseTypeName();
         }
         if (check(TokenType.PIPE)) {
             advance();
             skipTypeExpression();
+            return null;
         }
+        return name;
     }
 
     private void skipGenerics() {

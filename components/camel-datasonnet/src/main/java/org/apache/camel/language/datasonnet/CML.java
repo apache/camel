@@ -52,6 +52,8 @@ import java.util.UUID;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.datasonnet.document.DefaultDocument;
 import com.datasonnet.document.Document;
@@ -173,12 +175,23 @@ public final class CML extends Library {
         answer.put("dateAdd", makeSimpleFunc(
                 Arrays.asList("value", "amount"),
                 params -> dateAdd(params.get(0), params.get(1))));
+        answer.put("dateAddInZone", makeSimpleFunc(
+                Arrays.asList("value", "amount", "zone"),
+                params -> dateAddInZone(params.get(0), params.get(1), params.get(2))));
+        answer.put("dateShift", makeSimpleFunc(
+                Arrays.asList("value", "zone"),
+                params -> dateShift(params.get(0), params.get(1))));
         answer.put("dateKey", makeSimpleFunc(
                 Collections.singletonList("value"),
                 params -> dateKey(params.get(0))));
         answer.put("datePart", makeSimpleFunc(
                 Arrays.asList("value", "part"),
                 params -> datePart(params.get(0), params.get(1))));
+
+        // The positions of a string or a regular expression, for camel-dataweave.libsonnet
+        answer.put("find", makeSimpleFunc(
+                Arrays.asList("text", "value", "regex"),
+                params -> find(params.get(0), params.get(1), params.get(2))));
 
         // Math functions
         answer.put("sqrt", makeSimpleFunc(
@@ -433,12 +446,66 @@ public final class CML extends Library {
         if (isNull(value)) {
             return Val.Null$.MODULE$;
         }
-        String text = string(value, "value");
-        TemporalAccessor temporal = parseTemporal(text);
+        TemporalAccessor temporal = parseTemporal(string(value, "value"));
+        return new Val.Str(formatIso(((Temporal) temporal).plus(amount(amount))));
+    }
+
+    private static TemporalAmount amount(Val amount) {
         // Duration and Period parse a sign of the whole amount (-P1D) and of its parts (P-1D, PT-2H)
         String period = string(amount, "amount");
-        TemporalAmount temporalAmount = period.contains("T") ? Duration.parse(period) : Period.parse(period);
-        return new Val.Str(formatIso(((Temporal) temporal).plus(temporalAmount)));
+        return period.contains("T") ? Duration.parse(period) : Period.parse(period);
+    }
+
+    // A date-time plus a period or duration in a time zone, where the offset of the result can be another one
+    private Val dateAddInZone(Val value, Val amount, Val zone) {
+        if (isNull(value) || isNull(zone)) {
+            return Val.Null$.MODULE$;
+        }
+        return new Val.Str(formatIso(shift(value, zone).plus(amount(amount))));
+    }
+
+    // A date-time in another time zone, such as Europe/Paris or -03:00; without an offset it is in UTC
+    private Val dateShift(Val value, Val zone) {
+        if (isNull(value) || isNull(zone)) {
+            return Val.Null$.MODULE$;
+        }
+        return new Val.Str(formatIso(shift(value, zone)));
+    }
+
+    private static ZonedDateTime shift(Val value, Val zone) {
+        TemporalAccessor temporal = parseTemporal(string(value, "value"));
+        if (temporal instanceof ZonedDateTime || temporal instanceof LocalDateTime) {
+            return toZonedDateTime(temporal).withZoneSameInstant(ZoneId.of(string(zone, "zone")));
+        }
+        throw new IllegalArgumentException("A date or time without the other has no time zone to shift: " + temporal);
+    }
+
+    // The start of each match of a string, or for a regular expression an array with the start of the match and of its
+    // groups (-1 for a group without a match)
+    private Val find(Val text, Val value, Val regex) {
+        String input = string(text, "text");
+        String pattern = string(value, "value");
+        boolean groups = regex instanceof Val.True$;
+        Matcher matcher = Pattern.compile(groups ? pattern : Pattern.quote(pattern)).matcher(input);
+        List<Val> answer = new ArrayList<>();
+        while (matcher.find()) {
+            if (groups) {
+                List<Val> starts = new ArrayList<>();
+                for (int i = 0; i <= matcher.groupCount(); i++) {
+                    starts.add(new Val.Num(matcher.start(i)));
+                }
+                answer.add(array(starts));
+            } else if (matcher.start() < input.length()) {
+                answer.add(new Val.Num(matcher.start()));
+            }
+        }
+        return array(answer);
+    }
+
+    private static Val array(List<Val> values) {
+        List<Val.Lazy> items = new ArrayList<>();
+        values.forEach(value -> items.add(new Val.Lazy(() -> value)));
+        return new Val.Arr(asScala(items).toSeq());
     }
 
     // A text for a date or time (an ISO-8601 string) that sorts in the order of time, also for times with another offset

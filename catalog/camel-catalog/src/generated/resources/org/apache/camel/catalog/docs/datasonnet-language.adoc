@@ -243,7 +243,7 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.toBoolean(value) |`cml.toBoolean('true')` |Converts a string (`true`/`false`/`yes`/`no`/`1`/`0`) or number to boolean. Returns null for null input.
 |===
 
-[summary="cml.now, nowFmt, formatDate, formatDateLocale, parseDate, dateKey, formatNumber, parseDateTime, dateAdd with ISO-8601 periods, datePart",summary-hash=fbec8788]
+[summary="cml.now, nowFmt, formatDate, formatDateLocale, parseDate, dateKey, formatNumber, parseDateTime, dateAdd with ISO-8601 periods, dateShift to a time zone, datePart",summary-hash=3b238392]
 === Date/Time Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
@@ -259,6 +259,10 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.formatDateLocale(value, format, locale) |`cml.formatDateLocale('2026-03-20', 'dd MMM yyyy', 'en')` |Like `cml.formatDate`, in the given locale (a language tag such as `en` or `de-DE`).
 
 |cml.parseDate(value, format) |`cml.parseDate('20/03/2026', 'dd/MM/yyyy')` |Parses a date string into epoch milliseconds. Returns null for null input.
+
+|cml.dateShift(value, zone) |`cml.dateShift(cml.now(), 'America/Sao_Paulo')` |An ISO-8601 date-time in another time zone, given by its name or offset (`-03:00`). A date-time without an offset is in UTC. Returns null for null input.
+
+|cml.dateAddInZone(value, amount, zone) |`cml.dateAddInZone(body.start, 'P1D', 'Europe/Paris')` |Like `cml.dateAdd`, in a time zone, where the UTC offset of the result is another one after a change to or from summer time.
 
 |cml.dateKey(value) |`cml.dateKey(body.a) < cml.dateKey(body.b)` |A string for an ISO-8601 date or time that sorts in the order of time, to compare or sort dates and times with different UTC offsets. Two date-times of the same instant have the same key. Returns null for null input.
 
@@ -763,7 +767,7 @@ camel transform dataweave --input my-transform.dwl --output my-transform.ds
 camel transform dataweave --input src/main/resources/dwl/ --output src/main/resources/ds/
 ----
 
-[summary="DataWeave null semantics kept via camel-dataweave.libsonnet (dw); DataWeaveConversionException on invalid or unknown constructs; CLI TODO",summary-hash=040135e3]
+[summary="DataWeave null semantics kept via camel-dataweave.libsonnet (dw); DataWeaveConversionException on invalid or unknown constructs; CLI TODO",summary-hash=961f78e7]
 === How DataWeave is converted
 
 The converted script keeps the DataWeave semantics, which differ from plain Jsonnet in important ways. For example, in
@@ -780,16 +784,22 @@ The conversion either produces a script that gives the same result as the DataWe
 - Invalid DataWeave fails with a `DataWeaveConversionException` that reports the line and column.
 - A construct that cannot be converted, and any function or variable the converter does not know, makes the route fail
   to start with a `DataWeaveConversionException`, instead of running a script that gives a different result.
-  The CLI transpiler emits such constructs as a `TODO` comment and `null`, and reports how many need manual review.
+  The error names these constructs. The CLI transpiler emits them as a `TODO` comment and `null`, and reports how many need
+  manual review.
 
-[summary="Converted header, selectors, Mule payload, vars and attributes, operators, functions, XML input and output, coercion; what is not converted",summary-hash=8a0d995b]
+[summary="Converted header, custom modules, selectors, Mule payload, vars and attributes, operators, functions, XML input and output, coercion; what is not converted",summary-hash=a4f8e551]
 === Supported Constructs
 
 - *Header*: `%dw`, `output` (JSON, XML, CSV, Java and text; for JSON the writer properties `skipNullOn`, `indent` and
   `encoding`, for XML `writeDeclaration`, `skipNullOn` (`elements`, `attributes` or `everywhere`), `indent`,
-  `encoding` and `inlineCloseOn`), `input`, `ns` namespace declarations, `import` of the `dw::core` modules, `var` and
+  `encoding` and `inlineCloseOn`), `input`, `ns` namespace declarations, `import` of the `dw::core` modules and of custom modules, `var` and
   `fun` declarations (also with default parameters, recursive and calling each other), and `type` declarations
-  (ignored).
+  (ignored). An argument is converted to the type of the parameter (`String`, `Number`, `Boolean`, `Array`, `Object` and the
+  dates), and fails when that is not possible, such as for `null`. The other types are ignored.
+- *Custom modules*: `import truncate from modules::Text` (also with `as`), `import * from modules::Text`,
+  `import modules::Text` and `modules::Text::truncate(...)`. The module `modules::Text` is the file `modules/Text.dwl` of
+  the classpath; `camel transform dataweave` looks for it from the parent directories of the script. The functions
+  and variables that the script uses become part of the converted script.
 - *Selectors*: `.field`, `."quoted field"`, `[index]` (negative from the end), `[from to to]`, `["key"]`, `.*field`,
   `..field`, `..*field`, `.@attribute`, `.@` (all the attributes), `.ns#field` (in the namespace declared as `ns`),
   `field?` and `[?(condition)]`.
@@ -797,7 +807,7 @@ The conversion either produces a script that gives the same result as the DataWe
   and `attributes.headers`, `attributes.queryParams` and `attributes.uriParams` message headers. `attributes.method`,
   `requestPath`, `requestUri`, `queryString`, `statusCode` and `reasonPhrase` are the corresponding Camel HTTP headers.
 - *Operators*, with the DataWeave precedence: arithmetic, comparison, `~=`, `and`, `or`, `not`, `++`, `--`, removing a
-  key with `-`, `default`, `if`/`else`, `unless`/`else`, `match` (literal, `is Type`, `matches /regex/`, `if` guards
+  key with `-`, the time zone shift `>>` (`now() >> "America/Sao_Paulo"`), `default`, `if`/`else`, `unless`/`else`, `match` (literal, `is Type`, `matches /regex/`, `if` guards
   and `else` cases), `do` blocks and `using`.
 - *Functions* in prefix and infix form (`upper(x)`, `xs map f`), with lambdas `(item, index) -> ...`, the `$`, `$$` and
   `$$$` shorthand, and references to functions: `map`, `filter`, `reduce`, `flatMap`, `flatten`, `distinctBy`,
@@ -811,6 +821,7 @@ The conversion either produces a script that gives the same result as the DataWe
   `partition`, `firstWith` and `mergeWith`.
 - *Objects*: dynamic keys `(key): value`, conditional fields `(key: value) if condition`, and object spread
   `{ (expression) }` of an object or an array of objects.
+- *Arrays*: conditional items `[(value) if condition]`.
 - *XML input*: as in DataWeave, a selector matches an element by its local name whatever its namespace prefix (such as
   `payload.Envelope.Body` of a SOAP message), and `.ns#field` only in the given namespace. The value of an element
   without child elements is its text (`null` when empty), `.field` of an element that repeats is the first one and
@@ -824,7 +835,8 @@ The conversion either produces a script that gives the same result as the DataWe
   it gets the attributes of that key, as in DataWeave.
 - *Strings*: interpolation (`"Hello $(expression)"`, `"Hello $name"` and `$` of a lambda), and regular expressions
   `/.../` in `replace` (also with a function of the matched groups: `replace /(\d+)/ with ($[1] ++ "!")`), `contains`,
-  `splitBy`, `matches`, `scan` and `find`.
+  `splitBy`, `matches`, `scan` and `find`, also from a variable, a parameter or an array
+  (`text replace rule[0] with rule[1]`). A regular expression cannot be written to the output.
 - *Type coercion*: `as String`, `as Number`, `as Boolean`, `as String {format: ...}` of numbers and dates,
   `as Date`, `as DateTime`, `as LocalDateTime`, `as Time` and `as LocalTime` (with or without `format`), date literals
   such as `|2020-01-31|`, date arithmetic with periods such as `|P1D|`, and the parts of a date such as `.year`.
@@ -838,8 +850,9 @@ The expected output of the DataWeave scripts in the tests of the conversion is v
 A decimal number of the result has 15 to 17 digits, where DataWeave has 34 (`1 / 3`).
 
 These constructs are not converted (the conversion fails): secure properties (`p("secure::name")`), a period from two dates
-(`date - date`), comparing a date with a string literal, the `update` operator, `try` (`dw::Runtime`), overloaded
-functions, custom modules, `as` with a custom type, the `..@` selector, a namespace prefix that is not declared, and
+(`date - date`), comparing a date with a string literal, a period added in a time zone that is not a literal, the Mule variables `error` and
+`correlationId`, the `update` operator, `try` (`dw::Runtime`), overloaded
+functions, `as` with a custom type, an alias of a DataWeave function (`import capitalize as cap from dw::core::Strings`), the `..@` selector, a namespace prefix that is not declared, and
 writer properties other than the ones listed above.
 
 A DataSonnet object can not repeat a key, so where DataWeave repeats a key in a JSON or Java output, the converted

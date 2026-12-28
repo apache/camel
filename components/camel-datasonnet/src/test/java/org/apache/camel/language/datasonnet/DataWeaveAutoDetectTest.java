@@ -20,10 +20,15 @@ import com.datasonnet.document.MediaTypes;
 import org.apache.camel.Exchange;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.dataweave.DataWeaveConversionException;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.spi.Language;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DataWeaveAutoDetectTest extends CamelTestSupport {
 
@@ -43,6 +48,22 @@ class DataWeaveAutoDetectTest extends CamelTestSupport {
         Exchange exchange = mock.assertExchangeReceived(0);
         String response = exchange.getMessage().getBody(String.class);
         JSONAssert.assertEquals("{\"greeting\": \"Hello, Camel\"}", response, true);
+    }
+
+    /**
+     * The error names the constructs that cannot be converted.
+     */
+    @Test
+    void testUnsupportedConstructsAreNamed() {
+        Language language = context.resolveLanguage("datasonnet");
+        String message = assertThrows(DataWeaveConversionException.class, () -> language.createExpression("""
+                %dw 2.0
+                import cut from modules::Missing
+                ---
+                cut(payload.name)
+                """)).getMessage();
+        assertTrue(message.contains("2 construct(s)"), message);
+        assertTrue(message.contains(": import of module: modules::Missing, unknown function: cut."), message);
     }
 
     /**

@@ -24,10 +24,13 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 import org.apache.camel.component.dataweave.DataWeaveAst.AllAttributes;
 import org.apache.camel.component.dataweave.DataWeaveAst.ArrayLit;
@@ -35,6 +38,7 @@ import org.apache.camel.component.dataweave.DataWeaveAst.AttributeAccess;
 import org.apache.camel.component.dataweave.DataWeaveAst.BinaryOp;
 import org.apache.camel.component.dataweave.DataWeaveAst.Block;
 import org.apache.camel.component.dataweave.DataWeaveAst.BooleanLit;
+import org.apache.camel.component.dataweave.DataWeaveAst.ConditionalItem;
 import org.apache.camel.component.dataweave.DataWeaveAst.DefaultExpr;
 import org.apache.camel.component.dataweave.DataWeaveAst.DescendantSelector;
 import org.apache.camel.component.dataweave.DataWeaveAst.Dollar;
@@ -46,6 +50,8 @@ import org.apache.camel.component.dataweave.DataWeaveAst.FunctionCall;
 import org.apache.camel.component.dataweave.DataWeaveAst.Header;
 import org.apache.camel.component.dataweave.DataWeaveAst.Identifier;
 import org.apache.camel.component.dataweave.DataWeaveAst.IfElse;
+import org.apache.camel.component.dataweave.DataWeaveAst.Import;
+import org.apache.camel.component.dataweave.DataWeaveAst.ImportedName;
 import org.apache.camel.component.dataweave.DataWeaveAst.IndexAccess;
 import org.apache.camel.component.dataweave.DataWeaveAst.InputDecl;
 import org.apache.camel.component.dataweave.DataWeaveAst.Interpolation;
@@ -82,7 +88,11 @@ import org.apache.camel.component.dataweave.DataWeaveAst.VarDecl;
  * <p>
  * A construct that cannot be converted, including any unknown function or variable, is emitted as a TODO comment and
  * {@code null}, and counted in {@link #getTodoCount()}, so the caller can reject the conversion rather than run a
- * script that gives a different result. Invalid DataWeave fails with a {@link DataWeaveConversionException}.
+ * script that gives a different result; {@link #getTodos()} names them. Invalid DataWeave fails with a
+ * {@link DataWeaveConversionException}.
+ * <p>
+ * The functions and variables that a script uses of a custom module ({@code import truncate from modules::Text}) become
+ * part of the converted script. The source of a module comes from the {@link #setModuleLoader(Function) module loader}.
  */
 public class DataWeaveConverter {
 
@@ -142,6 +152,14 @@ public class DataWeaveConverter {
             "dw::Core", "dw::Runtime", "dw::core::Strings", "dw::core::Arrays", "dw::core::Objects", "dw::core::Numbers",
             "dw::core::Types");
 
+    // The functions of these modules, which an import * of them gives before those of a custom module
+    private static final Map<String, Set<String>> MODULE_FUNCTIONS = Map.of(
+            "dw::core::Strings", DS_STRINGS,
+            "dw::core::Arrays",
+            Set.of("countBy", "sumBy", "every", "some", "partition", "firstWith", "takeWhile", "dropWhile", "take", "drop",
+                    "splitAt", "divideBy", "indexOf"),
+            "dw::core::Objects", Set.of("mergeWith"));
+
     // HTTP request attributes of Mule, and the Camel message headers with the same information
     private static final Map<String, String> HTTP_ATTRIBUTES = Map.of(
             "method", "CamelHttpMethod",
@@ -161,8 +179,21 @@ public class DataWeaveConverter {
             "+", "plus", "-", "minus", "*", "multiply", "/", "divide",
             "<", "lt", ">", "gt", "<=", "le", ">=", "ge", "--", "removeAll", "~=", "similar");
 
+    // The functions with a second argument that is a regular expression or a string
+    private static final Set<String> REGEX_FUNCTIONS = Set.of(
+            "replace", "contains", "splitBy", "matches", "scan", "find");
+
+    // The types of a parameter that DataWeave checks, and converts the argument to
+    private static final Set<String> CHECKED_TYPES = Set.of(
+            "String", "Number", "Boolean", "Object", "Array", "Date", "DateTime", "LocalDateTime", "Time", "LocalTime");
+
+    // A time zone with a fixed offset: -03:00, Z or UTC
+    private static final Pattern FIXED_OFFSET = Pattern.compile("[+-].*|Z|UTC|GMT");
+    // A date format with the name of the time zone (a quoted text is left out)
+    private static final Pattern ZONE_NAME_FORMAT = Pattern.compile("(?:[^']|'[^']*')*?[zvV].*", Pattern.DOTALL);
+
     // The operators and functions that give null for null when a default catches the failure of DataWeave on null
-    private static final Set<String> NULL_PASSING_OPERATORS = Set.of("+", "-", "*", "/", "++");
+    private static final Set<String> NULL_PASSING_OPERATORS = Set.of("+", "-", "*", "/", "++", ">>");
     private static final Set<String> NULL_PASSING_FUNCTIONS = Set.of(
             "abs", "ceil", "floor", "lower", "mod", "pow", "round", "trim", "upper");
 
@@ -190,16 +221,23 @@ public class DataWeaveConverter {
     // A variable or function in scope: the arity of a function, or -1 for any other value, for a variable with a date
     // or time (an ISO-8601 string) the coercion that gave the date (for its format), and whether it is a lambda
     // parameter kept as an XML element (raw) because the lambda reads its attributes (its value is then its text);
-    // dateValue is a variable with a date or time (an ISO-8601 string) of another expression than a coercion
-    private record Binding(String name, int arity, TypeCoercion date, boolean raw, boolean dateValue) {
+    // dateValue is a variable with a date or time (an ISO-8601 string) of another expression than a coercion, zone the
+    // time zone that date was shifted to (see zoneOf), and params the parameters of a function
+    private record Binding(String name, int arity, TypeCoercion date, boolean raw, boolean dateValue, DataWeaveAst zone,
+            List<LambdaParam> params) {
         static final int VALUE = -1;
 
         Binding(String name, int arity, TypeCoercion date, boolean raw) {
-            this(name, arity, date, raw, false);
+            this(name, arity, date, raw, false, null, List.of());
         }
 
         Binding(String name, int arity) {
-            this(name, arity, null, false, false);
+            this(name, arity, null, false);
+        }
+
+        // The same variable or function of a module, in a script that imports it
+        Binding of(String module) {
+            return new Binding(module + "." + name, arity, date, raw, dateValue, zone, params);
         }
 
         boolean isDate() {
@@ -207,8 +245,42 @@ public class DataWeaveConverter {
         }
     }
 
+    // A custom module: the names it declares, those that are used, and the variable of the converted script with them
+    private static final class Module {
+        private final String name;
+        private final String variable;
+        private final Header header;
+        private final Map<String, List<DataWeaveAst>> declarations = new LinkedHashMap<>();
+        private final Set<String> used = new HashSet<>();
+        private final Set<Module> dependencies = new LinkedHashSet<>();
+        private Map<String, Binding> bindings;
+        private boolean emitting;
+
+        private Module(String name, String variable, Script script) {
+            this.name = name;
+            this.variable = variable;
+            this.header = script.header();
+            for (DataWeaveAst declaration : ((Block) script.body()).declarations()) {
+                declarations.computeIfAbsent(declaredName(declaration), k -> new ArrayList<>()).add(declaration);
+            }
+        }
+    }
+
+    // A variable or function of a custom module
+    private record Member(Module module, String name) {
+    }
+
     private boolean includeComments = true;
-    private int todoCount;
+    private Function<String, String> moduleLoader = name -> null;
+    private final List<String> todos = new ArrayList<>();
+    // the source of the script
+    private String script;
+    // the custom modules by name, with null for one that was not found
+    private final Map<String, Module> modules = new HashMap<>();
+    // the module that is converted, or null for the script
+    private Module currentModule;
+    // whether a regular expression is the value of a variable, an item of an array and so on
+    private boolean regexValues;
     private int convertedCount;
     private boolean needsDataWeaveLib;
     private int matchCount;
@@ -231,7 +303,25 @@ public class DataWeaveConverter {
 
     /** The number of constructs that could not be converted, which are emitted as a TODO comment and null. */
     public int getTodoCount() {
-        return todoCount;
+        return todos.size();
+    }
+
+    /** The constructs that could not be converted, such as {@code unknown function: foo}. */
+    public List<String> getTodos() {
+        return List.copyOf(todos);
+    }
+
+    /**
+     * Sets the function that gives the source of a custom module by its name (such as {@code modules::Text}), or null
+     * when there is no such module. See {@link #modulePath(String)}.
+     */
+    public void setModuleLoader(Function<String, String> moduleLoader) {
+        this.moduleLoader = moduleLoader;
+    }
+
+    /** The path of the file of a module: {@code modules/Text.dwl} of {@code modules::Text}. */
+    public static String modulePath(String module) {
+        return module.replace("::", "/") + ".dwl";
     }
 
     public int getConvertedCount() {
@@ -248,6 +338,7 @@ public class DataWeaveConverter {
      */
     public String convert(String dataWeave) {
         reset();
+        script = dataWeave;
         DataWeaveAst ast = new DataWeaveParser(new DataWeaveLexer(dataWeave).tokenize()).parse();
         return emitScript((Script) ast);
     }
@@ -257,13 +348,18 @@ public class DataWeaveConverter {
      */
     public String convertExpression(String expression) {
         reset();
+        script = expression;
         DataWeaveAst ast = new DataWeaveParser(new DataWeaveLexer(expression).tokenize()).parseExpressionOnly();
-        String body = emit(ast);
+        String moduleVariables = emitModules(new Header("2.0", null, Map.of(), List.of(), List.of(), Map.of()), ast);
+        String body = moduleVariables + emit(ast);
         return needsDataWeaveLib ? DW_IMPORT + body : body;
     }
 
     private void reset() {
-        todoCount = 0;
+        todos.clear();
+        modules.clear();
+        currentModule = null;
+        regexValues = false;
         convertedCount = 0;
         matchCount = 0;
         nullable = false;
@@ -281,15 +377,10 @@ public class DataWeaveConverter {
         Header header = script.header();
         String output = header.outputType() != null ? mediaType(header.outputType()) : null;
         xmlOutput = output != null && output.contains("xml");
-        namespaces = header.namespaces();
+        namespaces = new LinkedHashMap<>(header.namespaces());
         String skipNullOn = xmlOutput ? header.outputProperties().get("skipNullOn") : null;
         skipNullAttributes = "attributes".equals(skipNullOn) || "everywhere".equals(skipNullOn);
-        StringBuilder todos = new StringBuilder();
-        for (String module : header.imports()) {
-            if (!KNOWN_MODULES.contains(module)) {
-                todos.append(todoComment("import of module", module));
-            }
-        }
+        String moduleVariables = emitModules(header, script.body());
         // DataSonnet writes a null as an empty XML element only when asked to, DataWeave always does
         List<String> outputParameters = new ArrayList<>();
         if (xmlOutput) {
@@ -325,7 +416,7 @@ public class DataWeaveConverter {
         if (needsDataWeaveLib) {
             sb.append(DW_IMPORT);
         }
-        return sb.append(todos).append(body).toString();
+        return sb.append(moduleVariables).append(body).toString();
     }
 
     private static String mediaType(String mediaType) {
@@ -364,6 +455,222 @@ public class DataWeaveConverter {
         return result;
     }
 
+    // -- Modules
+
+    // The variables with the members of the custom modules that the script uses, which are put in scope
+    private String emitModules(Header header, DataWeaveAst body) {
+        StringBuilder sb = new StringBuilder();
+        for (Import i : header.imports()) {
+            Module module = isLibrary(i.module()) ? null : module(i.module());
+            boolean alias = i.names().stream().anyMatch(name -> !name.alias().equals(name.name()));
+            if (alias && isLibrary(i.module())) {
+                sb.append(todoComment("import of a DataWeave function with an alias", i.module()));
+            } else if (module == null && !KNOWN_MODULES.contains(i.module())) {
+                sb.append(todoComment("import of module", i.module()));
+            } else if (module != null) {
+                for (ImportedName name : i.names()) {
+                    if (!module.declarations.containsKey(name.name())) {
+                        sb.append(todoComment("import of an unknown name", module.name + "::" + name.name()));
+                    }
+                }
+            }
+        }
+        Set<String> names = referencedNames(body);
+        if (body instanceof Block block) {
+            // what the script declares has precedence over an import
+            block.declarations().forEach(declaration -> names.remove(declaredName(declaration)));
+        }
+        Map<String, Member> members = new LinkedHashMap<>();
+        for (String name : names) {
+            Member member = imported(header.imports(), name);
+            if (member != null) {
+                members.put(name, member);
+                use(member);
+            }
+        }
+        regexValues = hasRegexValue(body);
+        for (Module module : modules.values()) {
+            if (module != null) {
+                module.used.forEach(name -> regexValues |= module.declarations.get(name).stream()
+                        .anyMatch(DataWeaveConverter::hasRegexValue));
+            }
+        }
+        Set<Module> imported = new LinkedHashSet<>();
+        members.values().forEach(member -> imported.add(member.module()));
+        imported.forEach(module -> emitModule(module, sb));
+        scopes.push(importedScope(members));
+        return sb.toString();
+    }
+
+    private static Map<String, Binding> importedScope(Map<String, Member> members) {
+        Map<String, Binding> scope = new HashMap<>();
+        members.forEach((name, member) -> scope.put(name,
+                member.module().bindings.get(member.name()).of(member.module().variable)));
+        return scope;
+    }
+
+    // local modules_Text = (local truncate(text, length) = ...; { truncate:: truncate });
+    private void emitModule(Module module, StringBuilder sb) {
+        if (module.bindings != null) {
+            return;
+        }
+        if (module.emitting) {
+            throw new DataWeaveConversionException("DataWeave module " + module.name + " imports itself");
+        }
+        module.emitting = true;
+        module.dependencies.forEach(dependency -> emitModule(dependency, sb));
+
+        Map<String, String> scriptNamespaces = namespaces;
+        List<Map<String, Binding>> scriptScopes = new ArrayList<>(scopes);
+        scopes.clear();
+        currentModule = module;
+        namespaces = module.header.namespaces();
+        try {
+            List<DataWeaveAst> declarations = new ArrayList<>();
+            module.declarations.forEach((name, d) -> declarations.addAll(module.used.contains(name) ? d : List.of()));
+            Map<String, Member> members = new LinkedHashMap<>();
+            for (DataWeaveAst declaration : declarations) {
+                for (String name : referencedNames(declaration)) {
+                    Member member = module.declarations.containsKey(name) ? null : imported(module.header.imports(), name);
+                    if (member != null) {
+                        members.put(name, member);
+                    }
+                }
+            }
+            scopes.push(importedScope(members));
+            String variables = emitDeclarations(declarations, scope -> {
+                module.bindings = new HashMap<>(scope);
+                List<String> fields = new ArrayList<>();
+                module.used.stream().sorted().forEach(name -> fields.add(jsonnetName(name) + ":: " + jsonnetName(name)));
+                return "{ " + String.join(", ", fields) + " }";
+            });
+            sb.append("local ").append(module.variable).append(" = (\n").append(indent(variables)).append("\n);\n");
+        } finally {
+            scopes.clear();
+            scopes.addAll(scriptScopes);
+            currentModule = null;
+            namespaces = scriptNamespaces;
+        }
+        if (xmlOutput) {
+            // the prefixes are declared on the root element
+            module.header.namespaces().forEach((prefix, uri) -> {
+                String declared = namespaces.putIfAbsent(prefix, uri);
+                if (declared != null && !declared.equals(uri)) {
+                    sb.append(todoComment("namespace prefix with another URI in " + module.name, prefix));
+                }
+            });
+        }
+    }
+
+    // Marks a member of a module as used, and all that it uses
+    private void use(Member member) {
+        Module module = member.module();
+        if (!module.used.add(member.name())) {
+            return;
+        }
+        for (DataWeaveAst declaration : module.declarations.get(member.name())) {
+            for (String name : referencedNames(declaration)) {
+                Member other = module.declarations.containsKey(name)
+                        ? new Member(module, name) : imported(module.header.imports(), name);
+                if (other != null) {
+                    if (other.module() != module) {
+                        module.dependencies.add(other.module());
+                    }
+                    use(other);
+                }
+            }
+        }
+    }
+
+    // The member of a custom module that an imported or qualified name refers to, or null. The first import of a name
+    // has precedence.
+    private Member imported(List<Import> imports, String name) {
+        int separator = name.lastIndexOf("::");
+        if (separator >= 0) {
+            return member(name.substring(0, separator), name.substring(separator + 2));
+        }
+        for (Import i : imports) {
+            if (i.all()) {
+                if (isLibrary(i.module())) {
+                    if (MODULE_FUNCTIONS.getOrDefault(i.module(), Set.of()).contains(name)) {
+                        return null;
+                    }
+                } else if (member(i.module(), name) != null) {
+                    return member(i.module(), name);
+                }
+            }
+            for (ImportedName n : i.names()) {
+                if (n.alias().equals(name)) {
+                    return isLibrary(i.module()) ? null : member(i.module(), n.name());
+                }
+            }
+        }
+        return null;
+    }
+
+    private Member member(String moduleName, String name) {
+        Module module = module(moduleName);
+        return module != null && module.declarations.containsKey(name) ? new Member(module, name) : null;
+    }
+
+    private Module module(String name) {
+        if (!modules.containsKey(name)) {
+            String source = moduleLoader.apply(name);
+            Module module = null;
+            if (source != null) {
+                String variable = name.replace("::", "_");
+                while (script.contains(variable)) {
+                    variable += "_";
+                }
+                try {
+                    module = new Module(
+                            name, variable,
+                            new DataWeaveParser(new DataWeaveLexer(source).tokenize()).parseModule());
+                } catch (DataWeaveConversionException e) {
+                    throw new DataWeaveConversionException("DataWeave module " + name + ": " + e.getMessage(), e);
+                }
+            }
+            modules.put(name, module);
+        }
+        return modules.get(name);
+    }
+
+    private static boolean isLibrary(String module) {
+        return module.startsWith("dw::");
+    }
+
+    private static String declaredName(DataWeaveAst declaration) {
+        return declaration instanceof VarDecl v ? v.name() : ((FunDecl) declaration).name();
+    }
+
+    // The names of the variables and functions in an expression (also those that it declares)
+    private static Set<String> referencedNames(DataWeaveAst node) {
+        Set<String> names = new LinkedHashSet<>();
+        anyNode(node, n -> {
+            if (n instanceof Identifier id) {
+                names.add(id.name());
+            } else if (n instanceof FunctionCall call && !call.library()) {
+                names.add(call.name());
+            }
+            return false;
+        });
+        return names;
+    }
+
+    // Whether the expression has a regular expression that is not written as the argument of a function such as replace
+    private static boolean hasRegexValue(DataWeaveAst node) {
+        if (node instanceof RegexLit) {
+            return true;
+        }
+        boolean regexFunction = node instanceof FunctionCall call && REGEX_FUNCTIONS.contains(call.name());
+        for (Object child : children(node)) {
+            if (child instanceof DataWeaveAst c && !(regexFunction && c instanceof RegexLit) && hasRegexValue(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // -- Expressions
 
     private String emit(DataWeaveAst node) {
@@ -377,11 +684,12 @@ public class DataWeaveConverter {
     }
 
     // Whether the expression gives null when an operand is null and the failure on that is caught
-    private static boolean passesNull(DataWeaveAst node) {
+    private boolean passesNull(DataWeaveAst node) {
         return node instanceof Parens || node instanceof Interpolation || node instanceof TypeCoercion
                 || node instanceof UnaryOp unary && "-".equals(unary.op())
                 || node instanceof BinaryOp binary && NULL_PASSING_OPERATORS.contains(binary.op())
-                || node instanceof FunctionCall call && NULL_PASSING_FUNCTIONS.contains(call.name());
+                || node instanceof FunctionCall call
+                        && (NULL_PASSING_FUNCTIONS.contains(call.name()) || binding(call) != null);
     }
 
     // An expression whose failure on null is caught by a default
@@ -408,7 +716,7 @@ public class DataWeaveConverter {
         } else if (node instanceof Interpolation i) {
             return emitInterpolation(i);
         } else if (node instanceof RegexLit r) {
-            return todo("regular expression outside of a function argument", "/" + r.pattern() + "/");
+            return lib("regexValue") + "(" + string(r.pattern()) + ")";
         } else if (node instanceof TemporalLit t) {
             return t.isPeriod() ? todo("period outside of date arithmetic", "|" + t.value() + "|") : string(t.value());
         } else if (node instanceof Identifier id) {
@@ -434,11 +742,7 @@ public class DataWeaveConverter {
         } else if (node instanceof ObjectLit obj) {
             return emitObject(obj);
         } else if (node instanceof ArrayLit arr) {
-            List<String> parts = new ArrayList<>();
-            for (DataWeaveAst element : arr.elements()) {
-                parts.add(emit(element));
-            }
-            return "[" + String.join(", ", parts) + "]";
+            return emitArray(arr);
         } else if (node instanceof BinaryOp op) {
             return emitBinaryOp(op);
         } else if (node instanceof UnaryOp op) {
@@ -469,6 +773,27 @@ public class DataWeaveConverter {
             return todo(u.reason(), u.originalText());
         }
         return todo("unsupported construct", node.getClass().getSimpleName());
+    }
+
+    // [a, (b) if (c)] -> ([a] + (if c then [b] else []))
+    private String emitArray(ArrayLit array) {
+        List<String> parts = new ArrayList<>();
+        List<String> items = new ArrayList<>();
+        for (DataWeaveAst element : array.elements()) {
+            if (element instanceof ConditionalItem item) {
+                if (!items.isEmpty()) {
+                    parts.add("[" + String.join(", ", items) + "]");
+                    items.clear();
+                }
+                parts.add("(if " + emit(item.condition()) + " then [" + emit(item.value()) + "] else [])");
+            } else {
+                items.add(emit(element));
+            }
+        }
+        if (!items.isEmpty() || parts.isEmpty()) {
+            parts.add("[" + String.join(", ", items) + "]");
+        }
+        return parts.size() == 1 ? parts.get(0) : "(" + String.join(" + ", parts) + ")";
     }
 
     // An operand of an operator, in parentheses unless it is a simple expression
@@ -516,7 +841,8 @@ public class DataWeaveConverter {
             return binding.name();
         }
         return switch (id.name()) {
-            case "payload" -> "body";
+            case "payload" -> currentModule != null
+                    ? todo("payload in module " + currentModule.name, "a module has no access to it") : "body";
             case "vars", "attributes", "flowVars" -> todo("'" + id.name() + "' without selector", id.name());
             default -> todo("unknown variable", id.name());
         };
@@ -599,7 +925,7 @@ public class DataWeaveConverter {
                 || n instanceof TypeCoercion tc && DATE_TYPES.contains(tc.type())
                 || n instanceof FunctionCall fc && "now".equals(fc.name()) && fc.args().isEmpty()
                 || n instanceof Identifier id && lookup(id.name()) != null && lookup(id.name()).isDate()
-                || n instanceof BinaryOp op && isDateArithmetic(op)
+                || n instanceof BinaryOp op && (isDateArithmetic(op) || ">>".equals(op.op()))
                 || n instanceof DefaultExpr def && (isDateValue(def.expr()) || isDateValue(def.fallback()))
                 || n instanceof IfElse ie && (isDateValue(ie.thenExpr()) || isDateValue(ie.elseExpr()));
     }
@@ -614,10 +940,48 @@ public class DataWeaveConverter {
     private boolean isDateArray(DataWeaveAst node) {
         DataWeaveAst n = unwrap(node);
         if (n instanceof ArrayLit array) {
-            return array.elements().stream().anyMatch(this::isDateValue);
+            return array.elements().stream()
+                    .anyMatch(e -> isDateValue(e instanceof ConditionalItem item ? item.value() : e));
         }
         return n instanceof FunctionCall fc && "map".equals(fc.name()) && fc.args().size() == 2
                 && isDateValue(fc.args().get(1) instanceof Lambda lambda ? lambda.body() : fc.args().get(1));
+    }
+
+    // The time zone (a literal) that a date was shifted to, such as "Europe/Paris", which matters to add a period to it as
+    // its offset can change. Null when it has a fixed offset, and a NullLit when the time zone is not known.
+    private DataWeaveAst zoneOf(DataWeaveAst node) {
+        DataWeaveAst n = unwrap(node);
+        if (n instanceof BinaryOp op && ">>".equals(op.op())) {
+            DataWeaveAst zone = unwrap(op.right());
+            if (zone instanceof StringLit s) {
+                return FIXED_OFFSET.matcher(s.value()).matches() ? null : zone;
+            }
+            return zone instanceof TemporalLit ? null : new NullLit();
+        }
+        if (n instanceof BinaryOp op && isDateArithmetic(op)) {
+            return zoneOf(isPeriod(op.right()) ? op.left() : op.right());
+        }
+        if (n instanceof TypeCoercion tc && "DateTime".equals(tc.type())) {
+            return zoneOf(tc.expr());
+        }
+        if (n instanceof Identifier id && lookup(id.name()) != null) {
+            return lookup(id.name()).zone();
+        }
+        if (n instanceof DefaultExpr def && (zoneOf(def.expr()) != null || zoneOf(def.fallback()) != null)
+                || n instanceof IfElse ie && (zoneOf(ie.thenExpr()) != null || zoneOf(ie.elseExpr()) != null)) {
+            return new NullLit();
+        }
+        return null;
+    }
+
+    private String emitDateAdd(DataWeaveAst date, String period) {
+        DataWeaveAst zone = zoneOf(date);
+        if (zone instanceof NullLit) {
+            return todo("date arithmetic in a time zone that is not a string literal", period);
+        }
+        return zone != null
+                ? "cml.dateAddInZone(" + emitDate(date) + ", " + string(period) + ", " + emit(zone) + ")"
+                : "cml.dateAdd(" + emitDate(date) + ", " + string(period) + ")";
     }
 
     private static DataWeaveAst unwrap(DataWeaveAst node) {
@@ -701,6 +1065,9 @@ public class DataWeaveConverter {
     private String emitExchangeAccess(DataWeaveAst node) {
         String key = selectedKey(node);
         DataWeaveAst object = selectedObject(node);
+        if (currentModule != null) {
+            return todo("message in module " + currentModule.name, "a module has no access to " + key);
+        }
         if (isGlobal(object, "vars") || isGlobal(object, "flowVars")) {
             return "cml.variable(" + string(key) + ")";
         }
@@ -883,10 +1250,13 @@ public class DataWeaveConverter {
             if ("-".equals(o)) {
                 period = period.startsWith("-") ? period.substring(1) : "-" + period;
             }
-            return "cml.dateAdd(" + emitDate(left) + ", " + string(period) + ")";
+            return emitDateAdd(left, period);
         }
         if ("+".equals(o) && isPeriod(left)) {
-            return "cml.dateAdd(" + emitDate(right) + ", " + string(((TemporalLit) left).value()) + ")";
+            return emitDateAdd(right, ((TemporalLit) left).value());
+        }
+        if (">>".equals(o)) {
+            return "cml.dateShift(" + required(left, emitDate(left)) + ", " + required(right, emit(right)) + ")";
         }
         if (isDateComparison(op)) {
             if (isText(left) || isText(right)) {
@@ -964,6 +1334,9 @@ public class DataWeaveConverter {
         if ("String".equals(tc.type()) && format != null) {
             // the format applies to a date or a number, and a string stays as it is
             if (isDateValue(tc.expr())) {
+                if (zoneOf(tc.expr()) != null && ZONE_NAME_FORMAT.matcher(format).matches()) {
+                    return todo("name of the time zone in a date format", format);
+                }
                 return formatDate(emitDate(tc.expr()), tc.properties());
             }
             String expr = required(tc.expr(), emit(tc.expr()));
@@ -1003,13 +1376,9 @@ public class DataWeaveConverter {
     private String emitCall(FunctionCall fc) {
         String name = fc.name();
         List<DataWeaveAst> args = fc.args();
-        Binding binding = lookup(name);
+        Binding binding = binding(fc);
         if (binding != null) {
-            List<String> emitted = new ArrayList<>();
-            for (DataWeaveAst arg : args) {
-                emitted.add(emit(arg));
-            }
-            return binding.name() + "(" + String.join(", ", emitted) + ")";
+            return emitDeclaredCall(binding, args);
         }
         if ("reduce".equals(name)) {
             return emitReduce(args);
@@ -1035,6 +1404,9 @@ public class DataWeaveConverter {
             };
             return call(name, target, args, 2, functionArg);
         }
+        if (("leftPad".equals(name) || "rightPad".equals(name)) && args.size() == 3) {
+            return call(name, lib(name), args, 3, null); // (DataSonnet pads only with spaces)
+        }
         if (DS_STRINGS.contains(name)) {
             if (args.size() == 1) {
                 return lib("nullSafe") + "(ds.strings." + name + ", " + emit(args.get(0)) + ")";
@@ -1050,19 +1422,25 @@ public class DataWeaveConverter {
             return call(name, lib(name), args, 1, null);
         }
         if (LIB_FUNCTIONS_2.contains(name)) {
-            if (isRegex(args, 1) && ("contains".equals(name) || "splitBy".equals(name))) {
+            if ("contains".equals(name) || "splitBy".equals(name)) {
                 // contains /re/ -> any match; splitBy /re/ -> split on the matches
-                String fn = "contains".equals(name) ? "containsMatch" : "splitByMatch";
                 String scan = "contains".equals(name) ? "ds.scan" : "ds.splitBy";
-                return lib(fn) + "(" + emit(args.get(0)) + ", " + scan + ", " + regex(args.get(1)) + ")";
+                if (isRegex(args, 1)) {
+                    return lib("contains".equals(name) ? "containsMatch" : "splitByMatch") + "(" + emit(args.get(0)) + ", "
+                           + scan + ", " + regex(args.get(1)) + ")";
+                }
+                if (mayBeRegex(args, 1)) {
+                    return lib(name + "Any") + "(" + emit(args.get(0)) + ", " + scan + ", " + emit(args.get(1)) + ")";
+                }
             }
             return call(name, lib(name), args, 2, null);
         }
         return switch (name) {
-            case "matches", "scan", "find" -> args.size() == 2
+            case "matches", "scan" -> args.size() == 2
                     ? lib("regex") + "(ds." + name + ", " + emit(args.get(0)) + ", " + regex(args.get(1)) + ", "
-                      + ("matches".equals(name) ? "false" : "scan".equals(name) ? "null" : "[]") + ")"
+                      + ("matches".equals(name) ? "false" : "null") + ")"
                     : wrongArguments(name, args);
+            case "find" -> call(name, lib("find"), args, 2, null);
             // numbers
             case "ceil", "floor" -> call(name, nullSensitive(name), args, 1, null);
             case "sqrt" -> call(name, "std.sqrt", args, 1, null);
@@ -1084,6 +1462,45 @@ public class DataWeaveConverter {
             case "read", "write" -> emitReadWrite(name, args);
             default -> todo("unknown function", name);
         };
+    }
+
+    // The variable or function that the script declares (or imports) with the name of a function call, or null
+    private Binding binding(FunctionCall fc) {
+        return fc.library() ? null : lookup(fc.name());
+    }
+
+    // A call of a function that the script or a module declares
+    private String emitDeclaredCall(Binding function, List<DataWeaveAst> args) {
+        boolean caught = nullable;
+        List<String> emitted = new ArrayList<>();
+        List<Integer> notNull = new ArrayList<>();
+        for (int i = 0; i < args.size(); i++) {
+            String type = i < function.params().size() ? checkedType(function.params().get(i)) : null;
+            // a default catches the failure on a null for a parameter with a type
+            nullable = caught && type != null;
+            if (nullable) {
+                notNull.add(i);
+            }
+            emitted.add(DATE_TYPES.contains(type != null ? type : "") ? emitDate(args.get(i)) : emit(args.get(i)));
+        }
+        nullable = caught;
+        if (notNull.isEmpty()) {
+            return function.name() + "(" + String.join(", ", emitted) + ")";
+        }
+        String name = freshNames(List.of("args")).get(0);
+        List<String> conditions = new ArrayList<>();
+        notNull.forEach(i -> conditions.add(name + "[" + i + "] == null"));
+        List<String> values = new ArrayList<>();
+        for (int i = 0; i < args.size(); i++) {
+            values.add(name + "[" + i + "]");
+        }
+        return "(local " + name + " = [" + String.join(", ", emitted) + "]; if " + String.join(" || ", conditions)
+               + " then null else " + function.name() + "(" + String.join(", ", values) + "))";
+    }
+
+    // The type of a parameter that is checked, or null
+    private static String checkedType(LambdaParam param) {
+        return param.type() != null && CHECKED_TYPES.contains(param.type()) ? param.type() : null;
     }
 
     // The text an expression starts with, or an empty string
@@ -1113,10 +1530,10 @@ public class DataWeaveConverter {
         DataWeaveAst replacement = args.get(2);
         if (replacement instanceof Lambda || containsDollar(replacement)) {
             // replace /regex/ with ($[1] ++ ...): the function is given the match and its groups
-            if (!isRegex(args, 1)) {
+            if (!isRegex(args, 1) && !mayBeRegex(args, 1)) {
                 return todo("replace of a string with a function", "replace");
             }
-            String regex = regex(args.get(1));
+            String regex = isRegex(args, 1) ? regex(args.get(1)) : lib("regexOnly") + "(" + emit(args.get(1)) + ")";
             String input = emit(args.get(0));
             String text = freshNames(List.of("text")).get(0);
             scopes.push(Map.of("$" + text, new Binding(text, Binding.VALUE))); // reserve the name
@@ -1131,6 +1548,9 @@ public class DataWeaveConverter {
         if (isRegex(args, 1)) {
             return lib("replaceRegex") + "(ds.replace, " + emit(args.get(0)) + ", " + regex(args.get(1)) + ", "
                    + emit(args.get(2)) + ")";
+        }
+        if (mayBeRegex(args, 1)) {
+            return lib("replaceAny") + "(ds.replace, " + emitAll(args) + ")";
         }
         return call("replace", lib("replace"), args, 3, null);
     }
@@ -1169,12 +1589,24 @@ public class DataWeaveConverter {
         return args.size() > index && args.get(index) instanceof RegexLit;
     }
 
+    // Whether the argument is a regular expression or a string, which is only known when the script runs: a variable, a
+    // parameter, or an item of one
+    private boolean mayBeRegex(List<DataWeaveAst> args, int index) {
+        if (!regexValues || args.size() <= index) {
+            return false;
+        }
+        DataWeaveAst n = args.get(index);
+        return n instanceof RegexLit || anyNode(n, e -> e instanceof RegexLit || e instanceof Dollar
+                || e instanceof Identifier id && lookup(id.name()) != null
+                || e instanceof FunctionCall call && binding(call) != null);
+    }
+
     // A regular expression argument: a regex literal, or a string used as pattern
     private String regex(DataWeaveAst arg) {
         if (arg instanceof RegexLit r) {
             return string(r.pattern());
         }
-        return emit(arg);
+        return mayBeRegex(List.of(arg), 0) ? lib("pattern") + "(" + emit(arg) + ")" : emit(arg);
     }
 
     // target(args...), where the argument at the position of functionArg is a function
@@ -1482,11 +1914,16 @@ public class DataWeaveConverter {
     // -- Declarations
 
     private String emitBlock(Block block) {
+        return emitDeclarations(block.declarations(), scope -> emit(block.expr()));
+    }
+
+    // The declarations, followed by an expression for which they are in scope
+    private String emitDeclarations(List<DataWeaveAst> declarations, Function<Map<String, Binding>, String> expression) {
         Map<String, Binding> scope = new HashMap<>();
         Set<String> functions = new HashSet<>();
         StringBuilder sb = new StringBuilder();
         scopes.push(scope);
-        for (DataWeaveAst decl : block.declarations()) {
+        for (DataWeaveAst decl : declarations) {
             if (decl instanceof VarDecl vd) {
                 int arity = vd.value() instanceof Lambda lam ? lam.params().size() : Binding.VALUE;
                 TypeCoercion date = unwrap(vd.value()) instanceof TypeCoercion tc && DATE_TYPES.contains(tc.type())
@@ -1494,17 +1931,19 @@ public class DataWeaveConverter {
                 // (a variable that can be a date written in a format is not an ISO-8601 string)
                 boolean dateValue = isDateValue(vd.value())
                         && !anyNode(vd.value(), n -> n instanceof TypeCoercion tc && tc.properties().containsKey("format"));
-                scope.put(vd.name(), new Binding(jsonnetName(vd.name()), arity, date, false, dateValue));
+                scope.put(vd.name(), new Binding(
+                        jsonnetName(vd.name()), arity, date, false, dateValue, zoneOf(vd.value()), List.of()));
             } else if (decl instanceof FunDecl fd) {
                 if (!functions.add(fd.name())) {
                     sb.append(todoComment("overloaded function", fd.name()));
                 }
-                scope.put(fd.name(), new Binding(jsonnetName(fd.name()), fd.params().size()));
+                scope.put(fd.name(), new Binding(
+                        jsonnetName(fd.name()), fd.params().size(), null, false, false, null, fd.params()));
             }
         }
         try {
             List<String> bindings = new ArrayList<>();
-            for (DataWeaveAst decl : block.declarations()) {
+            for (DataWeaveAst decl : declarations) {
                 if (decl instanceof VarDecl vd) {
                     // a variable with a date keeps it as an ISO-8601 string
                     String value = scope.get(vd.name()).date() != null ? emitDate(vd.value()) : emit(vd.value());
@@ -1521,7 +1960,7 @@ public class DataWeaveConverter {
                 // one local: the functions may call each other
                 sb.append("local ").append(String.join(",\n      ", bindings)).append(";\n");
             }
-            return sb.append(emit(block.expr())).toString();
+            return sb.append(expression.apply(scope)).toString();
         } finally {
             scopes.pop();
         }
@@ -1533,13 +1972,27 @@ public class DataWeaveConverter {
         for (LambdaParam param : fd.params()) {
             String name = jsonnetName(param.name());
             params.add(param.defaultValue() != null ? name + " = " + emit(param.defaultValue()) : name);
-            scope.put(param.name(), new Binding(name, Binding.VALUE));
+            boolean date = param.type() != null && DATE_TYPES.contains(param.type());
+            scope.put(param.name(), new Binding(name, Binding.VALUE, null, false, date, null, List.of()));
         }
         List<String> saved = dollars;
         dollars = null;
         scopes.push(scope);
         try {
-            return jsonnetName(fd.name()) + "(" + String.join(", ", params) + ") = " + emit(fd.body());
+            // f(a: String) = body -> f(a) = dw.typed(a, "String", function(a) body)
+            StringBuilder types = new StringBuilder();
+            int typed = 0;
+            for (LambdaParam param : fd.params()) {
+                String type = checkedType(param);
+                if (type != null) {
+                    String name = jsonnetName(param.name());
+                    types.append(lib("typed")).append('(').append(name).append(", ").append(string(type))
+                            .append(", function(").append(name).append(") ");
+                    typed++;
+                }
+            }
+            return jsonnetName(fd.name()) + "(" + String.join(", ", params) + ") = " + types + emit(fd.body())
+                   + ")".repeat(typed);
         } finally {
             scopes.pop();
             dollars = saved;
@@ -1595,12 +2048,11 @@ public class DataWeaveConverter {
 
     // A construct that cannot be converted, as a line before the expression
     private String todoComment(String reason, String text) {
-        todoCount++;
+        todos.add(reason + (text != null && !text.isEmpty() ? ": " + text : ""));
         if (!includeComments) {
             return "";
         }
-        String comment = reason + (text != null && !text.isEmpty() ? ": " + text : "");
-        return "/* TODO: manual conversion needed -- " + comment.replace("*/", "* /") + " */\n";
+        return "/* TODO: manual conversion needed -- " + todos.get(todos.size() - 1).replace("*/", "* /") + " */\n";
     }
 
     private static String indent(String text) {

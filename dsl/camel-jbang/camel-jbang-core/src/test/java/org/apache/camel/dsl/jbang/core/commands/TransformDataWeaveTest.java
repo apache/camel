@@ -66,6 +66,35 @@ class TransformDataWeaveTest {
     }
 
     /**
+     * A custom module that a script imports is found from the root of the resources, a parent of the directory of the
+     * script, and becomes part of the converted script.
+     */
+    @Test
+    void importedModuleIsConverted() throws Exception {
+        Path scripts = Files.createDirectories(dir.resolve("resources/dw"));
+        Path modules = Files.createDirectories(dir.resolve("resources/modules"));
+        Files.writeString(modules.resolve("Text.dwl"), """
+                %dw 2.0
+                fun shout(text) = upper(text) ++ "!"
+                """);
+        Path script = Files.writeString(scripts.resolve("script.dwl"), """
+                %dw 2.0
+                import shout from modules::Text
+                ---
+                shout(payload.name)
+                """);
+
+        StringPrinter printer = new StringPrinter();
+        TransformDataWeave cmd = new CamelJBangMain().withPrinter(printer).command(new TransformDataWeave());
+        CommandLineTestHelper.parse(cmd, "--input=" + script);
+        int exit = cmd.doCall();
+
+        assertThat(exit).isZero();
+        assertThat(printer.getStdout()).contains("local modules_Text = (").contains("modules_Text.shout(")
+                .doesNotContain("TODO");
+    }
+
+    /**
      * An inline expression that the parser cannot handle returns exit code 1 with an error message.
      */
     @Test
