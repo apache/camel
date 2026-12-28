@@ -350,7 +350,7 @@ HTTP Management endpoints summary
 See xref:camel-jbang-managing.adoc#_health_checks[Health checks] and
 xref:camel-jbang-managing.adoc#_developer_console[Developer Console] for what these endpoints show.
 
-[summary="--open-api serves an OpenAPI spec, each operation calls direct with its operationId, request validation, path parameters as headers, --openapi-ui",summary-hash=34eebe3c]
+[summary="--open-api serves an OpenAPI spec, each operation calls direct with its operationId, request validation, path parameters as headers, --openapi-ui",summary-hash=c85e77b3]
 == Contract-first REST from an OpenAPI specification
 
 With `--open-api`, `camel run` serves the REST API of an OpenAPI specification (JSON or YAML) without any REST DSL
