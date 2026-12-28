@@ -518,6 +518,18 @@ public class MyRouteTemplates extends RouteBuilder {
 <1> This is supported and the simple expression as a String literal can be used as-is in all the Camel DSL.
 
 
+[summary="A route from a template has the errorHandler of its RouteBuilder or file, but not the onException, onCompletion or intercepts; use a route configuration",summary-hash=759a0b8e]
+=== Error handling of the routes created from a route template
+
+A route created from a route template has the `errorHandler` of the `RouteBuilder` (or of the YAML file) that has the
+route template. The `onException`, `onCompletion`, `intercept`, `interceptFrom` and `interceptSendToEndpoint` of that
+`RouteBuilder` or file are only for its routes, and not for the routes created from its route templates.
+
+Write them in the route of the route template instead, or in a xref:route-configuration.adoc[route configuration], which
+is also for the routes created from route templates.
+
+Camel logs a WARN for a `RouteBuilder` or a file that has any of these, and has no routes they are for.
+
 [summary="Node IDs get a per-route prefix to avoid duplicate id detected errors; set prefixId on templatedRoute in Java, XML, YAML",summary-hash=837cf05d]
 === Using hardcoded node IDs in route templates
 

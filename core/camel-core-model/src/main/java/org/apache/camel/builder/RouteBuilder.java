@@ -80,6 +80,7 @@ public abstract class RouteBuilder extends BuilderSupport implements RoutesBuild
     protected Logger log = LoggerFactory.getLogger(getClass());
 
     private Resource resource;
+    private ErrorHandlerFactory contextErrorHandlerFactory;
     private final AtomicBoolean initialized = new AtomicBoolean();
     private final List<RouteBuilderLifecycleStrategy> lifecycleInterceptors = new ArrayList<>();
     private final List<TransformerBuilder> transformerBuilders = new ArrayList<>();
@@ -770,6 +771,8 @@ public abstract class RouteBuilder extends BuilderSupport implements RoutesBuild
     public void addRoutesToCamelContext(CamelContext context) throws Exception {
         prepareModel(context);
 
+        warnIfNotUsed();
+
         // this will add the routes to camel
         populateRoutes();
 
@@ -802,6 +805,8 @@ public abstract class RouteBuilder extends BuilderSupport implements RoutesBuild
         for (RouteDefinition route : routeCollection.getRoutes()) {
             routeCollection.prepareRoute(route);
         }
+
+        warnIfNotUsed();
 
         // trigger update of the routes
         populateOrUpdateRoutes();
@@ -1003,11 +1008,52 @@ public abstract class RouteBuilder extends BuilderSupport implements RoutesBuild
         }
     }
 
+    /**
+     * The onException, errorHandler, onCompletion and intercepts are only for the routes of the same route builder (or
+     * file), so without any routes they do nothing: often they are meant for the routes of the other route builders,
+     * which is what a route configuration is for.
+     */
+    private void warnIfNotUsed() {
+        // the rests are routes by now
+        if (!getRouteCollection().getRoutes().isEmpty()) {
+            return;
+        }
+        List<String> names = new ArrayList<>();
+        if (!getRouteCollection().getOnExceptions().isEmpty()) {
+            names.add("onException");
+        }
+        if (!getRouteCollection().getIntercepts().isEmpty()) {
+            names.add("intercept");
+        }
+        if (!getRouteCollection().getInterceptFroms().isEmpty()) {
+            names.add("interceptFrom");
+        }
+        if (!getRouteCollection().getInterceptSendTos().isEmpty()) {
+            names.add("interceptSendToEndpoint");
+        }
+        if (!getRouteCollection().getOnCompletions().isEmpty()) {
+            names.add("onCompletion");
+        }
+        // the error handler (and only that) is also for the route templates, and can be the one of the CamelContext
+        ErrorHandlerFactory errorHandler = getRouteCollection().getErrorHandlerFactory();
+        if (errorHandler != null && errorHandler != contextErrorHandlerFactory
+                && getRouteTemplateCollection().getRouteTemplates().isEmpty()) {
+            names.add("errorHandler");
+        }
+        if (!names.isEmpty()) {
+            boolean file = getResource() != null;
+            log.warn("The {} in {} is not used, as it is only for the routes in the same {}, which has none."
+                     + " Use a route configuration without an id to share it with the routes of all route builders and files.",
+                    String.join(", ", names), file ? getResource().getLocation() : getClass().getName(),
+                    file ? "file" : "route builder");
+        }
+    }
+
     protected void initializeCamelContext(CamelContext camelContext) {
         // Set the CamelContext ErrorHandler here
-        if (camelContext.getCamelContextExtension().getErrorHandlerFactory() != null) {
-            setErrorHandlerFactory(
-                    camelContext.getCamelContextExtension().getErrorHandlerFactory());
+        contextErrorHandlerFactory = camelContext.getCamelContextExtension().getErrorHandlerFactory();
+        if (contextErrorHandlerFactory != null) {
+            setErrorHandlerFactory(contextErrorHandlerFactory);
         }
         // inject camel context on collections
         getRouteCollection().setCamelContext(camelContext);

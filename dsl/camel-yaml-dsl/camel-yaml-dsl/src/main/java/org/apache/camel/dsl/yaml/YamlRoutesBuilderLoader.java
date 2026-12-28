@@ -186,15 +186,7 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                 if (fileErrorHandler == null) {
                     return;
                 }
-                if (getRouteCollection().getRoutes().isEmpty() && getRestCollection().getRests().isEmpty()
-                        && getRouteTemplateCollection().getRouteTemplates().isEmpty()) {
-                    LOG.warn("The top-level errorHandler in resource: {} is not used, as it is only for the routes in the same"
-                             + " file, which has none. Use a routeConfiguration with the errorHandler to share it with the"
-                             + " routes of other files.",
-                            getResource() != null ? getResource().getLocation() : "");
-                    return;
-                }
-                // for the routes that are created after this (rest)
+                // for the routes that are created after this (rest), and for the WARN when there are none
                 setErrorHandlerFactory(fileErrorHandler);
                 getRouteCollection().getRoutes().forEach(this::configureFileErrorHandler);
                 getRouteTemplateCollection().getRouteTemplates().forEach(t -> configureFileErrorHandler(t.getRoute()));

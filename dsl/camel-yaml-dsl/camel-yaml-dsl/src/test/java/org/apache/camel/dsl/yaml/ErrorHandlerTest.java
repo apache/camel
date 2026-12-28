@@ -17,6 +17,8 @@
 package org.apache.camel.dsl.yaml;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.builder.RouteBuilder;
@@ -28,6 +30,12 @@ import org.apache.camel.model.errorhandler.DefaultErrorHandlerDefinition;
 import org.apache.camel.model.errorhandler.NoErrorHandlerDefinition;
 import org.apache.camel.model.errorhandler.RefErrorHandlerDefinition;
 import org.apache.camel.model.errorhandler.SpringTransactionErrorHandlerDefinition;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -415,6 +423,59 @@ class ErrorHandlerTest extends YamlTestSupport {
         withTemplate(t -> t.to("direct:a").withBody("hello").send());
         withTemplate(t -> t.to("direct:b").withBody("hello").send());
         MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    void whatIsForNoRouteOfItsFileLogsAWarning() throws Exception {
+        List<String> warnings = new CopyOnWriteArrayList<>();
+        AbstractAppender appender = new AbstractAppender(
+                "not-used-" + UUID.randomUUID(), null, null, true, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event) {
+                String message = event.getMessage().getFormattedMessage();
+                if (event.getLevel() == Level.WARN && message.contains("is not used")) {
+                    warnings.add(message);
+                }
+            }
+        };
+        appender.start();
+        LoggerContext logging = (LoggerContext) LogManager.getContext(false);
+        logging.getConfiguration().getRootLogger().addAppender(appender, Level.WARN, null);
+        logging.updateLoggers();
+        try {
+            String route = """
+                    - route:
+                        from:
+                          uri: direct:start
+                          steps:
+                            - to:
+                                uri: mock:result
+                    """;
+            String errorHandler = """
+                    - errorHandler:
+                        deadLetterChannel:
+                          deadLetterUri: mock:dead
+                    """;
+            String onException = """
+                    - onException:
+                        exception:
+                          - java.lang.Exception
+                        steps:
+                          - to:
+                              uri: mock:error
+                    """;
+            loadRoutes(route + errorHandler, onException + route.replace("direct:start", "direct:other"));
+            assertThat(warnings).isEmpty();
+
+            loadRoutes(errorHandler + onException);
+            assertThat(warnings).singleElement().asString()
+                    .startsWith("The onException, errorHandler in ").contains("route-0.yaml is not used")
+                    .contains("Use a route configuration without an id");
+        } finally {
+            logging.getConfiguration().getRootLogger().removeAppender(appender.getName());
+            logging.updateLoggers();
+            appender.stop();
+        }
     }
 
     /** The error handler of the only route. */
