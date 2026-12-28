@@ -16,10 +16,14 @@
  */
 package org.apache.camel.dsl.jbang.run;
 
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -99,6 +103,41 @@ class RunFilesTest {
         assertThat(RunFiles.isCitrusTest(routes)).isFalse();
         // nothing to read
         assertThat(RunFiles.isCitrusTest(dir.resolve("MissingIT.java"))).isFalse();
+    }
+
+    @Test
+    void aFileWithAnyTopLevelElementOfTheYamlDslIsLoaded() throws Exception {
+        // CAMEL-28962: a file with only a restConfiguration or an errorHandler was added to the classpath instead
+        JsonNode schema;
+        try (InputStream is = getClass().getResourceAsStream("/schema/camelYamlDsl.json")) {
+            schema = new ObjectMapper().readTree(is);
+        }
+        List<String> names = new ArrayList<>();
+        schema.at("/items/properties").fieldNames().forEachRemaining(names::add);
+        assertThat(names).contains("route", "errorHandler", "restConfiguration", "onException");
+
+        for (String name : names) {
+            Path file = Files.writeString(dir.resolve(name + ".yaml"), "# a comment\n- " + name + ":\n    id: test\n");
+            assertThat(RunFiles.knownFile(file.toString())).as(name).isTrue();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "name: test\nsteps:\n  - validators:\n      - one\n", "# - errorHandler:\nfoo: bar\n",
+            "- name: errorHandler\n", "" })
+    void aYamlFileThatIsNotForCamelIsNotLoaded(String content) throws Exception {
+        Path file = Files.writeString(dir.resolve("other.yaml"), content);
+        assertThat(RunFiles.knownFile(file.toString())).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "route", "routes", "routeTemplate", "routeTemplates", "templatedRoute", "templatedRoutes", "rest", "rests",
+            "routeConfiguration", "routeConfigurations", "dataFormat", "dataFormats", "beans", "camel" })
+    void aFileWithAnyRootElementOfTheXmlDslIsLoaded(String root) throws Exception {
+        Path file = Files.writeString(dir.resolve(root + ".xml"), "<" + root + "></" + root + ">");
+        assertThat(RunFiles.knownFile(file.toString())).isTrue();
     }
 
     @Test
