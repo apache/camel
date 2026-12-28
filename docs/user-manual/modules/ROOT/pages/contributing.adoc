@@ -1,4 +1,6 @@
 = Contributing
+:page-aliases: camel-core:contributing:index.adoc
+:description: How to contribute to Apache Camel: report a bug, work on the documentation or the code, build and test it, and open a pull request.
 
 == Contributing to Apache Camel
 
@@ -6,7 +8,7 @@ Thank you for your interest in contributing to Apache Camel.
 
 Our community encourages and welcomes everyone to participate.
 
-The xref:contributing:expectations.adoc[Contributing expectations document] describes how to contribute and what our expectations are.
+The xref:contributing-expectations.adoc[Contributing expectations document] describes how to contribute and what our expectations are.
 
 == Getting in touch
 
@@ -88,7 +90,7 @@ Documentation is extremely important to help users make the most of Apache Camel
 
 If you are interested in helping the documentation effort, whether it’s just to fix a page here or there, correct a link or even write a tutorial or improve existing documentation, please do dive in and help! Most of the documentation is managed in the same repositories as the related source code, so the process is similar to working on the code.
 
-For more details, please refer to xref:manual::improving-the-documentation.adoc[Improving the Documentation Guide] in the User Manual.
+For more details, please refer to xref:improving-the-documentation.adoc[Improving the Documentation Guide] in the User Manual.
 
 == Working on the code
 
@@ -135,7 +137,7 @@ The following command does a fast build, without tests:
 mvn clean install -Dquickly
 ----
 
-See xref:contributing:building.adoc[Building Camel] for the other build commands.
+See xref:building.adoc[Building Camel] for the other build commands.
 
 TIP: If the build of a component fails with `Empty doc for option: [OPTION], parent options: <null>` after you added
 an option, add a `description` to its `@UriParam`, `@UriPath` or `@Metadata` annotation. The annotation is the only
@@ -149,9 +151,9 @@ Every change needs tests. Writing them involves three things:
 - writing testable code,
 - the test logic itself.
 
-Naturally, there is no rule of thumb for how the code changes, and test logic should be written. The xref:manual::testing.adoc[Testing] page in the User Manual provides detailed information and examples for writing Camel unit tests.
+Naturally, there is no rule of thumb for how the code changes, and test logic should be written. The xref:testing.adoc[Testing] page in the User Manual provides detailed information and examples for writing Camel unit tests.
 
-Concerning simulating the test infrastructure, Camel has a growing library of reusable components that can be helpful: the xref:manual::test-infra.adoc[test infra components]. These components are located in the test-infra module and provide support for simulating message brokers, cloud environments, databases, and much more.
+Concerning simulating the test infrastructure, Camel has a growing library of reusable components that can be helpful: the xref:test-infra.adoc[test infra components]. These components are located in the test-infra module and provide support for simulating message brokers, cloud environments, databases, and much more.
 
 Using these components is usually as simple as registering them as JUnit extensions:
 
@@ -163,7 +165,7 @@ static NatsService service = NatsServiceFactory.createService();
 
 Then you can access the service by using the methods and properties provided by the services. This varies according to each service.
 
-To write a new test-infra service, see xref:manual::test-infra.adoc[Test Infra]. The xref:contributing:testing-camel.adoc[Testing Camel] page has the naming conventions and the rules that keep tests stable on CI.
+To write a new test-infra service, see xref:test-infra.adoc[Test Infra]. The xref:testing-camel.adoc[Testing Camel] page has the naming conventions and the rules that keep tests stable on CI.
 
 == Formatting the code
 
@@ -345,4 +347,4 @@ PR descriptions for AI-assisted contributions should also clearly identify the A
 
 == Becoming a committer
 
-Once you have become sufficiently involved with the community, we may well invite you to be a committer. See xref:manual:faq:how-do-i-become-a-committer.adoc[How do I become a committer] for more details.
+Once you have become sufficiently involved with the community, we may well invite you to be a committer. See xref:faq:how-do-i-become-a-committer.adoc[How do I become a committer] for more details.

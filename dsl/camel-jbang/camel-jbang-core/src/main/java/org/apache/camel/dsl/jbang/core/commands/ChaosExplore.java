@@ -83,7 +83,9 @@ public class ChaosExplore extends CamelCommand {
     @Option(name = "url", description = "LLM API endpoint URL, as for camel ask. Auto-detected if not specified")
     String url;
 
-    @Option(name = "api-type", description = "API type: 'ollama', 'openai', 'anthropic', or 'watsonx'")
+    @Option(name = "api-type",
+            description = "API type: 'ollama', 'openai' (OpenAI-compatible), 'anthropic' (Anthropic/Vertex AI),"
+                          + " 'gemini' (Google Gemini), or 'watsonx' (IBM watsonx.ai)")
     LlmClient.ApiType apiType;
 
     @Option(name = "api-key",

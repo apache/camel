@@ -130,8 +130,8 @@ public class MllpSocketBuffer {
                 ensureCapacity(writeCount);
                 System.arraycopy(sourceBytes, offset, buffer, availableByteCount, writeCount);
 
-                for (int i = offset; i < writeCount && (startOfBlockIndex < 0 || endOfBlockIndex < 0); ++i) {
-                    updateIndexes(sourceBytes[i], i);
+                for (int i = offset; i < offset + writeCount && (startOfBlockIndex < 0 || endOfBlockIndex < 0); ++i) {
+                    updateIndexes(sourceBytes[i], i - offset);
                 }
 
                 availableByteCount += writeCount;

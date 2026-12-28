@@ -297,6 +297,24 @@ class KubernetesExportTest extends KubernetesExportBaseTestSupport {
     }
 
     @Test
+    public void theApplicationPropertiesOfPropertyAreNoTraits(@TempDir Path project) throws Exception {
+        // CAMEL-28928: --property was read as traits too, so an application property such as container.name renamed
+        // the container
+        Files.copy(Path.of("src/test/resources/myapp/route.yaml"), project.resolve("route.yaml"));
+        KubernetesExport command = createCommand(new String[] { project.toString() }, "--runtime=" + RuntimeType.main,
+                "--property=container.name=my-container", "--property=container.port=9999");
+        Assertions.assertEquals(0, command.doCall());
+
+        Container container = getDeployment(RuntimeType.main).getSpec().getTemplate().getSpec().getContainers().get(0);
+        Assertions.assertEquals("route", container.getName());
+        Assertions.assertTrue(container.getPorts().stream().noneMatch(p -> p.getContainerPort() == 9999),
+                "the container port is not the property");
+        Properties applicationProperties = getApplicationProperties(workingDir);
+        Assertions.assertEquals("my-container", applicationProperties.getProperty("container.name"));
+        Assertions.assertEquals("9999", applicationProperties.getProperty("container.port"));
+    }
+
+    @Test
     public void aRemovedTraitOptionInApplicationPropertiesIsAUsageError(@TempDir Path project) throws Exception {
         // CAMEL-28923: a trait option of Camel K that no trait applied was ignored
         Files.copy(Path.of("src/test/resources/myapp/route.yaml"), project.resolve("route.yaml"));

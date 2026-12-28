@@ -943,6 +943,11 @@ public class RunPipeline {
             main.addOverrideProperty("camel.metrics.logMetricsOnShutdown", "false");
         }
         GenAiDependencyHelper.addAiObservabilityIfNeeded(request.dependencies, profileProperties, request.observe);
+        if (!request.exportRun && GenAiDependencyHelper.includeAiObservability(profileProperties, request.observe)) {
+            // a GenAI component that is not a declared dependency is downloaded when a route uses it: then it brings
+            // camel-ai-observability (CAMEL-28925). camel export adds it from the dependencies that its run resolves.
+            main.addInitialProperty(AI_OBSERVABILITY, "true");
+        }
         if (request.chaos) {
             // camel-chaos switches itself on with profile dev (the default of camel run), never with profile prod
             request.dependencies.add("camel:chaos");

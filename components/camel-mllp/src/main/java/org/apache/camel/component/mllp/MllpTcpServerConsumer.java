@@ -608,17 +608,18 @@ public class MllpTcpServerConsumer extends DefaultConsumer {
             if (!autoAck) {
                 if (getConfiguration().getExchangePattern() == ExchangePattern.InOut) {
                     final Object acknowledgementBytesProperty = exchange.getProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT);
-                    Object acknowledgementStringProperty = exchange.getProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT_STRING);
+                    final Object acknowledgementStringProperty
+                            = exchange.getProperty(MllpConstants.MLLP_ACKNOWLEDGEMENT_STRING);
                     final String exceptionMessage
                             = (acknowledgementBytesProperty == null && acknowledgementStringProperty == null)
                                     ? "Automatic Acknowledgement is disabled and the "
                                       + MllpConstants.MLLP_ACKNOWLEDGEMENT + " and " + MllpConstants.MLLP_ACKNOWLEDGEMENT_STRING
                                       + " exchange properties are null"
                                     : "Automatic Acknowledgement is disabled and neither the "
-                                      + MllpConstants.MLLP_ACKNOWLEDGEMENT + "(type = "
-                                      + getTypeOrNullString(acknowledgementBytesProperty) + ") nor the"
-                                      + MllpConstants.MLLP_ACKNOWLEDGEMENT_STRING + "(type = "
-                                      + getTypeOrNullString(acknowledgementBytesProperty)
+                                      + MllpConstants.MLLP_ACKNOWLEDGEMENT + " (type = "
+                                      + getTypeOrNullString(acknowledgementBytesProperty) + ") nor the "
+                                      + MllpConstants.MLLP_ACKNOWLEDGEMENT_STRING + " (type = "
+                                      + getTypeOrNullString(acknowledgementStringProperty)
                                       + ") exchange properties can be converted to byte[]";
                     MllpInvalidAcknowledgementException invalidAckEx = new MllpInvalidAcknowledgementException(
                             exceptionMessage, originalHl7MessageBytes, acknowledgementMessageBytes, logPhi);

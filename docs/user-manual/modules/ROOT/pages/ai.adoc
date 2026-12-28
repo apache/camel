@@ -1,0 +1,52 @@
+= AI
+:description: The ways to use AI with Apache Camel: call LLMs from routes, offer routes as tools to AI agents, control what agents may do, and build integrations with an AI assistant.
+
+AI and Camel meet in two places: in the integrations you run, and in the tools you build them with. This page helps you
+find the right one.
+
+[summary="Table: AI components, LLM guide, LangChain4j on Spring Boot, AI patterns, exposing routes over MCP or A2A, governed agents",summary-hash=f89c33b1]
+== AI in your integrations
+
+[cols="2,3",options="header"]
+|===
+| You want to | Read
+
+| Call a large language model from a route, create embeddings, or search a vector store
+| xref:components::ai-summary.adoc[AI Components] for the list, and
+xref:components::ai-llm-integration-guide.adoc[LLM Integration Guide] to choose between them
+
+| Use the LangChain4j starters of Spring Boot
+| xref:langchain4j-spring-boot-integration.adoc[LangChain4j on Spring Boot]
+
+| Build a known AI pattern, such as RAG or routing by content
+| xref:next@components:eips:ai-patterns.adoc[AI Patterns], which maps them to EIPs and components
+
+| Let AI agents call your routes, over MCP or A2A
+| xref:exposing-routes-to-ai-agents.adoc[Exposing Routes to AI Agents]
+
+| Decide which agent may do what, and keep a record of it
+| xref:governed-ai-agents.adoc[Governed AI Agents]
+|===
+
+[summary="Table: AI coding assistants, the Camel CLI MCP server, camel ask and explain, AI in the Camel TUI, local models",summary-hash=b9407149]
+== AI to build and run integrations
+
+[cols="2,3",options="header"]
+|===
+| You want to | Read
+
+| Have an AI coding assistant write and test your routes
+| xref:getting-started.adoc#_getting_started_with_an_ai_coding_assistant[Getting Started with an AI coding assistant]
+
+| Give the assistant the Camel catalog and your running integrations as MCP tools
+| xref:camel-jbang-mcp.adoc[Camel CLI MCP Server]
+
+| Ask questions about a running integration, or have a route explained, on the command line
+| xref:camel-jbang-ai.adoc[Camel CLI AI Tools]
+
+| Work with a model or a coding agent inside the terminal UI
+| xref:camel-jbang-tui-ai-ways.adoc[Camel TUI Ways to Use AI]
+
+| Use a model that runs on your own machine
+| xref:camel-jbang-ai-providers.adoc[AI Providers and Local Models]
+|===

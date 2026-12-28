@@ -204,11 +204,12 @@ Among others the following are open source and provide support for official Apac
 
 Both Camel Karavan and Kaoto can be installed as extensions in Visual Studio Code.
 
-[summary="Create a new Camel project from the Camel Maven Archetypes",summary-hash=29e288f6]
+[summary="Create a new Camel project from the Camel Maven Archetypes; the Your First Maven Project guide",summary-hash=534d5996]
 === Using Maven Archetypes
 
 Apache Camel comes with a set of xref:camel-maven-archetypes.adoc[Camel Maven Archetypes],
 you can use to create a new Camel project.
+xref:first-maven-project.adoc[Your First Maven Project] is a guide that creates one, runs it, and explains its code.
 
 [summary="Clone and modify Camel examples from GitHub, such as the Camel Spring Boot examples repository",summary-hash=8e3bd231]
 === Cloning an existing example to modify
@@ -216,9 +217,9 @@ you can use to create a new Camel project.
 There are tons of Camel examples hosted on GitHub that you can clone and modify,
 such as https://github.com/apache/camel-spring-boot-examples[Camel Spring Boot examples].
 
-[summary="Link to the Architecture page to learn the basic concepts of Camel",summary-hash=fd0d0c40]
+[summary="Links to Your First Maven Project and Core Concepts",summary-hash=fa122486]
 == See Also
 
-To get familiar and learn the basic concepts of Apache Camel, then its recommend to check out xref:architecture.adoc[Architecture]
-and follow the links from that page.
+* xref:first-maven-project.adoc[Your First Maven Project]: a longer guide, which explains the concepts from the code.
+* xref:architecture.adoc[Core Concepts]: the main concepts of Camel, and how they fit together.
 

@@ -1,4 +1,4 @@
-* Reference
+* xref:reference.adoc[Reference]
 ** xref:components::index.adoc[Components]
 ** xref:components:dataformats:index.adoc[Data Formats]
 ** xref:components:languages:index.adoc[Languages]

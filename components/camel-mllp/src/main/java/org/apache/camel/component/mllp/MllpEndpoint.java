@@ -46,9 +46,7 @@ import org.slf4j.Logger;
  *
  * <p/>
  * NOTE: MLLP payloads are not logged unless the logging level is set to DEBUG or TRACE to avoid introducing PHI into
- * the log files. Logging of PHI can be globally disabled by setting the org.apache.camel.mllp.logPHI system property to
- * false.
- * <p/>
+ * the log files.
  */
 @ManagedResource(description = "MLLP Endpoint")
 @UriEndpoint(scheme = "mllp", firstVersion = "2.17.0", title = "MLLP", syntax = "mllp:hostname:port",

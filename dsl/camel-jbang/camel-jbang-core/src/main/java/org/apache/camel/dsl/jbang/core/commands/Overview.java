@@ -89,7 +89,8 @@ public class Overview extends CamelCommand {
     String url;
 
     @Option(name = "api-type",
-            description = "API type: 'ollama', 'openai' (OpenAI-compatible), 'anthropic' (Anthropic/Vertex AI), or 'watsonx' (IBM watsonx.ai)")
+            description = "API type: 'ollama', 'openai' (OpenAI-compatible), 'anthropic' (Anthropic/Vertex AI),"
+                          + " 'gemini' (Google Gemini), or 'watsonx' (IBM watsonx.ai)")
     LlmClient.ApiType apiType;
 
     @Option(name = "api-key",

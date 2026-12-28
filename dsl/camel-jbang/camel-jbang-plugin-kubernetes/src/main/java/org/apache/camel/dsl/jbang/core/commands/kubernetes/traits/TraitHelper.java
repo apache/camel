@@ -68,9 +68,7 @@ public final class TraitHelper {
         Map<String, Map<String, Object>> traitConfigMap = new HashMap<>();
 
         for (String traitExpression : traits) {
-            // as the properties are merged to the traits, it may contain some property like:
-            // my-key=my-val which is invalid as a trait expression
-            // so it may be skipped
+            // an expression that is not trait.option=value is skipped (traitsError tells the user about it)
             if (!traitExpression.contains(".")) {
                 continue;
             }
@@ -160,7 +158,7 @@ public final class TraitHelper {
      * The error of the first trait expression that is not an option of a trait, or null when they all are. The traits
      * that are set as traits ({@code --trait}, the {@code trait.camel.apache.org/} annotations and the
      * {@code camel.jbang.trait.} properties) must be options that a trait applies: {@link #parseTraits(String[])} skips
-     * the others, as it also reads the application properties, which are not all traits.
+     * the others.
      *
      * @param  prefix how the traits were set, for the message, such as {@code --trait }
      * @param  traits the trait expressions ({@code trait.option=value})
