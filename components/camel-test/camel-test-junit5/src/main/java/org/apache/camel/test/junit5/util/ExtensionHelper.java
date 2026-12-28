@@ -33,14 +33,20 @@ public final class ExtensionHelper {
     private static final Logger LOG = LoggerFactory.getLogger(ExtensionHelper.class);
 
     private static final String SPRING_BOOT_TEST = "org.springframework.boot.test.context.SpringBootTest";
+    private static final String CAMEL_SPRING_BOOT_TEST_JUNIT5 = "org.apache.camel.test.spring.junit5.CamelSpringBootTest";
+    private static final String CAMEL_SPRING_BOOT_TEST_JUNIT6 = "org.apache.camel.test.spring.junit6.CamelSpringBootTest";
     private static final String QUARKUS_TEST = "io.quarkus.test.junit.QuarkusTest";
     private static final String CAMEL_QUARKUS_TEST = "org.apache.camel.quarkus.test.CamelQuarkusTest";
 
     private static void throwUnsupportedClassException(String name) {
         switch (name) {
             case SPRING_BOOT_TEST:
+            case CAMEL_SPRING_BOOT_TEST_JUNIT5:
+            case CAMEL_SPRING_BOOT_TEST_JUNIT6:
                 throw new RuntimeException(
-                        "Spring Boot detected: The CamelTestSupport/CamelSpringTestSupport class is not intended for Camel testing with Spring Boot.");
+                        "Spring Boot detected: The CamelTestSupport/CamelSpringTestSupport class is not intended for Camel testing with Spring Boot."
+                                           + " Remove 'extends CamelTestSupport' (or 'extends CamelSpringTestSupport') from the test class,"
+                                           + " and inject CamelContext and ProducerTemplate with @Autowired.");
             case QUARKUS_TEST:
             case CAMEL_QUARKUS_TEST: {
                 throw new RuntimeException(
@@ -56,6 +62,11 @@ public final class ExtensionHelper {
     public static boolean hasUnsupported(Class<?> clazz) {
         hasClassAnnotation(clazz, ExtensionHelper::throwUnsupportedClassException, SPRING_BOOT_TEST, QUARKUS_TEST,
                 CAMEL_QUARKUS_TEST);
+        // @CamelSpringBootTest is not @Inherited, but the @ExtendWith on it is, so JUnit also applies it to the subclasses
+        for (Class<?> c = clazz; c != null; c = c.getSuperclass()) {
+            hasClassAnnotation(c, ExtensionHelper::throwUnsupportedClassException, CAMEL_SPRING_BOOT_TEST_JUNIT5,
+                    CAMEL_SPRING_BOOT_TEST_JUNIT6);
+        }
         return true;
     }
 

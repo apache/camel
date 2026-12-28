@@ -79,6 +79,13 @@ class CamelSpringBootSimpleTest {
 }
 ----
 
+=== Do not extend CamelTestSupport
+
+A `@CamelSpringBootTest` class must not extend `CamelTestSupport` or `CamelSpringTestSupport`: these classes create
+their own `CamelContext`, which does not have the routes of the Spring Boot application. Such a test fails at setup with
+the message `Spring Boot detected`. Inject the `CamelContext` and the `ProducerTemplate` with `@Autowired` instead.
+`@Produce` and `@EndpointInject` fields, for example for mock endpoints, then use the `CamelContext` of Spring Boot.
+
 === When the CamelContext is started
 
 `@CamelSpringBootTest` starts the `CamelContext` before each test method, after the `@BeforeAll` methods and before the

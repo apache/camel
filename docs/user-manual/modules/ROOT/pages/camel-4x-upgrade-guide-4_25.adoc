@@ -6194,6 +6194,23 @@ present still takes precedence, and the message is not changed.
 The two exchange properties are new: they show up where all the properties of an exchange are listed, for example with
 `camel.mdc.customExchangeProperties=*`. Nothing changes when `traceHeadersInclusion` is `false` (the default).
 
+=== camel-test-junit5, camel-test-junit6 - a CamelTestSupport class with @CamelSpringBootTest fails at setup
+
+[.upgrade-impact-breaking]#Breaking#
+
+A test class that extends `CamelTestSupport` or `CamelSpringTestSupport` and is annotated with `@CamelSpringBootTest`,
+on the class itself or on one of its base classes, now fails at setup with the message `Spring Boot detected`, as it
+already did with `@SpringBootTest`. Before, such a test usually had two `CamelContext` instances: the one of the Spring
+Boot application, and another one created by the base class (without routes, unless the test class adds them), which the
+`@Produce` and `@EndpointInject` fields used. A test that overrides `createCamelContext()` to return the `CamelContext`
+of Spring now fails as well.
+
+Remove `extends CamelTestSupport` (or `extends CamelSpringTestSupport`) from the test class, and inject the
+`CamelContext` and the `ProducerTemplate` with `@Autowired`. The `@Produce` and `@EndpointInject` fields, for example for
+mock endpoints, then use the `CamelContext` of Spring Boot. Move the routes and beans that the test class itself adds, in
+`createRouteBuilder()` or `createApplicationContext()`, to the Spring configuration of the test. Tests that combine
+`CamelTestSupport` with `@CamelSpringTest` are not affected.
+
 === camel-test-spring-junit5, camel-test-spring-junit6 - @CamelSpringBootTest fails when its Camel annotations cannot be applied, and starts Camel with PER_CLASS
 
 [.upgrade-impact-breaking]#Breaking#
