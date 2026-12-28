@@ -331,27 +331,38 @@ public class MulticastProcessor extends BaseProcessorSupport
                 wrapInErrorHandler(route, exchange, processor);
             }
         }
-        warnIfAggregationStrategyIsNotUsed();
+        warnIfAggregationStrategyIsReplaced();
         ServiceHelper.initService(processorExchangeFactory);
     }
 
     /**
-     * {@link #process(Exchange, AsyncCallback)} uses a new instance of a {@link UseOriginalAggregationStrategy} per
-     * exchange, so a subclass that does not override newInstance is replaced by the base class
+     * {@link #process(Exchange, AsyncCallback)} aggregates with a new instance of a
+     * {@link UseOriginalAggregationStrategy} per exchange, so a subclass that does not override newInstance is replaced
+     * by the base class
      */
-    private void warnIfAggregationStrategyIsNotUsed() throws NoSuchMethodException {
-        if (aggregationStrategy instanceof UseOriginalAggregationStrategy) {
-            Class<?> type = aggregationStrategy.getClass();
-            Class<?> declaredBy = type.getMethod("newInstance", Exchange.class).getDeclaringClass();
-            if (type != UseOriginalAggregationStrategy.class && declaredBy == UseOriginalAggregationStrategy.class) {
-                LOG.warn("The aggregation strategy {} of {} in route {} is not used, as it extends"
-                         + " UseOriginalAggregationStrategy without overriding newInstance(Exchange), so a plain"
-                         + " UseOriginalAggregationStrategy is used instead."
-                         + " Override newInstance(Exchange) to return your class, or implement"
-                         + " aggregate(oldExchange, newExchange, inputExchange) of AggregationStrategy instead.",
-                        type.getName(), id, routeId);
-            }
+    private void warnIfAggregationStrategyIsReplaced() {
+        if (!(aggregationStrategy instanceof UseOriginalAggregationStrategy)
+                || aggregationStrategy.getClass() == UseOriginalAggregationStrategy.class) {
+            return;
         }
+        Class<?> type = aggregationStrategy.getClass();
+        try {
+            if (type.getMethod("newInstance", Exchange.class).getDeclaringClass() != UseOriginalAggregationStrategy.class) {
+                return;
+            }
+        } catch (NoSuchMethodException e) {
+            // a native image without reflection metadata for the class: it cannot be checked, which must not fail the start
+            LOG.debug("Cannot check if {} overrides newInstance. This exception is ignored.", type.getName(), e);
+            return;
+        }
+        // there are no ids outside a route, such as for the @RecipientList annotation
+        String location = id != null && routeId != null ? " of " + id + " in route " + routeId : "";
+        LOG.warn("The aggregation strategy {}{} extends UseOriginalAggregationStrategy without overriding"
+                 + " newInstance(Exchange), so its aggregate method is not used."
+                 + " Override newInstance(Exchange) to return a new instance of your class, created with the given exchange"
+                 + " as the original, or implement AggregationStrategy directly instead of extending"
+                 + " UseOriginalAggregationStrategy.",
+                type.getName(), location);
     }
 
     @Override

@@ -41,8 +41,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Split, Multicast and Recipient List use a new instance of a {@link UseOriginalAggregationStrategy} per exchange, so a
- * subclass that does not override newInstance is never used, which logs a WARN (CAMEL-28782).
+ * Split, Multicast and Recipient List aggregate with a new instance of a {@link UseOriginalAggregationStrategy} per
+ * exchange, so the aggregate method of a subclass that does not override newInstance is not used, which logs a WARN
+ * (CAMEL-28782).
  */
 public class UseOriginalAggregationStrategySubclassTest {
 
@@ -52,12 +53,13 @@ public class UseOriginalAggregationStrategySubclassTest {
 
     @BeforeEach
     public void captureWarnings() {
-        // only of the route of this test, as other tests can run at the same time
+        // only of the route and the strategies of this test, as other tests can run at the same time
         appender = new AbstractAppender(routeId, null, null, true, Property.EMPTY_ARRAY) {
             @Override
             public void append(LogEvent event) {
                 String message = event.getMessage().getFormattedMessage();
-                if (event.getLevel() == Level.WARN && message.contains(routeId)) {
+                if (event.getLevel() == Level.WARN && (message.contains(routeId)
+                        || message.contains(UseOriginalAggregationStrategySubclassTest.class.getName()))) {
                     warnings.add(message);
                 }
             }
@@ -78,16 +80,11 @@ public class UseOriginalAggregationStrategySubclassTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "split", "multicast", "recipientList" })
-    public void aSubclassWithoutNewInstanceIsNotUsed(String eip) throws Exception {
-        // the WARN is once, not per message, and is true: the header of the strategy is not there
+    public void aggregateOfASubclassWithoutNewInstanceIsNotUsed(String eip) throws Exception {
+        // the WARN is once per start of the route, not per message, and is true: the header of the strategy is not there
         assertThat(sendTwice(eip, new WithoutNewInstance("a"))).containsExactly(null, null);
 
-        assertThat(warnings).containsExactly(
-                "The aggregation strategy " + WithoutNewInstance.class.getName() + " of my-eip in route " + routeId
-                                             + " is not used, as it extends UseOriginalAggregationStrategy without overriding"
-                                             + " newInstance(Exchange), so a plain UseOriginalAggregationStrategy is used instead."
-                                             + " Override newInstance(Exchange) to return your class, or implement"
-                                             + " aggregate(oldExchange, newExchange, inputExchange) of AggregationStrategy instead.");
+        assertThat(warnings).containsExactly(warning(" of my-eip in route " + routeId));
     }
 
     @ParameterizedTest
@@ -115,6 +112,27 @@ public class UseOriginalAggregationStrategySubclassTest {
     public void aSplitWithoutAStrategyIsNoWarning() throws Exception {
         sendTwice("split", null);
         assertThat(warnings).isEmpty();
+    }
+
+    @Test
+    public void aRecipientListOutsideARouteHasNoIdsInTheWarning() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.start();
+            // as the @RecipientList annotation does
+            RecipientList recipientList = new RecipientList(context);
+            recipientList.setAggregationStrategy(new WithoutNewInstance("a"));
+            recipientList.start();
+            recipientList.stop();
+        }
+        assertThat(warnings).containsExactly(warning(""));
+    }
+
+    private static String warning(String location) {
+        return "The aggregation strategy " + WithoutNewInstance.class.getName() + location
+               + " extends UseOriginalAggregationStrategy without overriding newInstance(Exchange), so its aggregate method"
+               + " is not used. Override newInstance(Exchange) to return a new instance of your class, created with the"
+               + " given exchange as the original, or implement AggregationStrategy directly instead of extending"
+               + " UseOriginalAggregationStrategy.";
     }
 
     /**
