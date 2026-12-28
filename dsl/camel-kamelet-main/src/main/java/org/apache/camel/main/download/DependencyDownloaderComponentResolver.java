@@ -114,7 +114,7 @@ public final class DependencyDownloaderComponentResolver extends DefaultComponen
             sc.setShadowPattern(stubPattern);
         }
         if (answer instanceof PlatformHttpComponent) {
-            MainHttpServerFactory.setupHttpServer(camelContext, silent);
+            MainHttpServerFactory.onPlatformHttpComponent(camelContext, silent);
         }
         if ("rest".equals(name)) {
             // include direct component when using rest-dsl

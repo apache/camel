@@ -40,7 +40,7 @@ INFO  MainHttpServerUtil :     http://0.0.0.0:9000/observe/health    (GET)    (p
 The defaults are port `8080`, host `0.0.0.0` (all network interfaces) and context path `/`. Port `0` picks a free
 port.
 
-[summary="camel run --observe (port 9876), --console, --management-port; the options that camel-observability-services presets",summary-hash=50b6ae81]
+[summary="camel run --observe (port 9876), --console, --management-port; the options that camel-observability-services presets",summary-hash=46dd6b94]
 === The Camel CLI and camel-observability-services
 
 With the Camel CLI you rarely set these options yourself:
@@ -49,6 +49,9 @@ With the Camel CLI you rarely set these options yourself:
   turns the server on with health checks and metrics, on port `9876`.
 * `camel run --console` turns it on with the developer console, health checks, info and Jolokia, on port `8080`.
 * `--management-port` sets the port, for example `camel run orders.camel.yaml --observe --management-port=9000`.
+
+The routes are served by the HTTP server, on the port of `camel.server.port` (default `8080`). With `--console` alone
+both servers have port `8080` by default, and share it.
 
 `camel-observability-services` is also the quickest way to the production endpoints in a Camel Main application:
 the dependency alone presets these options (your own values win):

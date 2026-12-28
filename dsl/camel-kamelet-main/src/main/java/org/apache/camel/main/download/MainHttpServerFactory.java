@@ -19,13 +19,16 @@ package org.apache.camel.main.download;
 import java.util.Properties;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Endpoint;
 import org.apache.camel.Service;
+import org.apache.camel.component.platform.http.PlatformHttpEndpoint;
 import org.apache.camel.component.platform.http.main.MainHttpServer;
 import org.apache.camel.component.platform.http.main.ManagementHttpServer;
 import org.apache.camel.main.HttpServerConfigurationProperties;
 import org.apache.camel.main.MainConstants;
 import org.apache.camel.main.MainHelper;
 import org.apache.camel.main.util.CamelJBangSettingsHelper;
+import org.apache.camel.support.LifecycleStrategySupport;
 import org.apache.camel.util.OrderedLocationProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,12 +41,17 @@ public class MainHttpServerFactory {
 
     private static final String PREFIX_SERVER = "camel.server.";
 
+    /**
+     * Sets up the HTTP server that serves the platform-http consumers, unless there is one already
+     * (camel.server.enabled=true or --port). Call this when something is served by it, such as when the first consumer
+     * is created or starts.
+     * <p>
+     * A management server (--observe, --console) is not a replacement for it: the routes are served on the configured
+     * port, and only share the management server when both have the same port (CAMEL-28976, CAMEL-28977).
+     */
     public static MainHttpServer setupHttpServer(CamelContext camelContext, boolean silent) {
-        // if we only use management then there is no main server already
         MainHttpServer server = camelContext.hasService(MainHttpServer.class);
-        ManagementHttpServer managementHttpServer = camelContext.hasService(ManagementHttpServer.class);
-        // but if none has already been created, and we are using platform-http, then we need an embedded default http server
-        if (server == null && managementHttpServer == null) {
+        if (server == null) {
             // set up a default http server on configured port if not already done
             HttpServerConfigurationProperties config = new HttpServerConfigurationProperties(null);
             // apply the camel.server.* settings (port, host, path ...) as camel-main does when the server is enabled
@@ -52,7 +60,7 @@ public class MainHttpServerFactory {
             // settings file of the current directory is shared, so another run in the same folder could change the port
             // of this one (CAMEL-26930). The port is written there for camel export, when the run did not write it
             CamelJBangSettingsHelper.writeSettingsIfNotExists("camel.server.port", String.valueOf(config.getPort()));
-            if (!silent) {
+            if (!silent && !isServedByManagementServer(camelContext, config.getPort())) {
                 try {
                     // enable http server if not silent
                     org.apache.camel.main.MainHttpServerFactory factory = resolveMainHttpServerFactory(camelContext);
@@ -62,8 +70,36 @@ public class MainHttpServerFactory {
                     throw new RuntimeException(e);
                 }
             }
+        } else if (silent) {
+            // camel export with camel.server.enabled=true, where camel-main has set up the server
+            CamelJBangSettingsHelper.writeSettingsIfNotExists("camel.server.port", String.valueOf(server.getPort()));
         }
         return server;
+    }
+
+    /**
+     * To be called when the platform-http component is created, which a management server does too, for its own
+     * endpoints. With a management server the HTTP server is therefore not set up until the first platform-http
+     * endpoint is created, so that a run that only uses the management server opens no other port.
+     */
+    static void onPlatformHttpComponent(CamelContext camelContext, boolean silent) {
+        if (camelContext.hasService(ManagementHttpServer.class) == null) {
+            setupHttpServer(camelContext, silent);
+            return;
+        }
+        camelContext.addLifecycleStrategy(new LifecycleStrategySupport() {
+            @Override
+            public void onEndpointAdd(Endpoint endpoint) {
+                if (endpoint instanceof PlatformHttpEndpoint) {
+                    setupHttpServer(camelContext, silent);
+                }
+            }
+        });
+    }
+
+    private static boolean isServedByManagementServer(CamelContext camelContext, int port) {
+        ManagementHttpServer management = camelContext.hasService(ManagementHttpServer.class);
+        return management != null && management.getPort() == port;
     }
 
     /**
