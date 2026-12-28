@@ -92,6 +92,10 @@ public class TransformDataWeave extends CamelCommand {
 
         List<Path> dwlFiles = new ArrayList<>();
         if (Files.isDirectory(inputPath)) {
+            if (output != null && Files.isRegularFile(Path.of(output))) {
+                printer().printErr("The input is a directory, but the output is a file: " + output);
+                return CliExitCode.USAGE;
+            }
             try (DirectoryStream<Path> stream = Files.newDirectoryStream(inputPath, "*.dwl")) {
                 for (Path entry : stream) {
                     dwlFiles.add(entry);
@@ -167,7 +171,8 @@ public class TransformDataWeave extends CamelCommand {
 
     private Path resolveOutputPath(Path dwlFile, Path outputPath) {
         String dsFileName = dwlFile.getFileName().toString().replaceFirst("\\.dwl$", ".ds");
-        if (Files.isDirectory(outputPath) || output.endsWith("/")) {
+        // the output of a directory is a directory, which may not exist yet
+        if (Files.isDirectory(Path.of(input)) || Files.isDirectory(outputPath) || output.endsWith("/")) {
             return outputPath.resolve(dsFileName);
         }
         // Single file output
