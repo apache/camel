@@ -968,7 +968,8 @@ public interface RedisEndpointBuilderFactory {
          * Boolean for SETBIT, the new name of the key for RENAME and RENAMENX,
          * and text for APPEND and ECHO. The serializer of the RedisTemplate
          * writes it, so with the default JDK serializer it must be
-         * Serializable.
+         * Serializable. For JSON_SET and JSON_MERGE it is JSON text, which is
+         * sent to Redis without the serializer.
          * 
          * The option is a: {@code Object} type.
          * 
@@ -1289,6 +1290,22 @@ public interface RedisEndpointBuilderFactory {
          */
         public String redisRadius() {
             return "CamelRedis.Radius";
+        }
+        /**
+         * The JSONPath of the values that JSON_SET, JSON_GET, JSON_DEL and
+         * JSON_MERGE work on, such as $.address.city. It starts with $, the
+         * root of the document. If not set, they work on the whole document.
+         * JSON_GET returns a JSON array with all the matches when it is set,
+         * and the document itself when it is not.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code Redis.Path}.
+         */
+        public String redisPath() {
+            return "CamelRedis.Path";
         }
     }
     static RedisEndpointBuilder endpointBuilder(String componentName, String path) {

@@ -46,7 +46,8 @@ import org.springframework.data.redis.core.RedisTemplate;
                                                 + " command come from headers, such as CamelRedis.Key and CamelRedis.Value, or"
                                                 + " CamelRedis.Channel and CamelRedis.Message for PUBLISH. Set CamelRedis.Value"
                                                 + " from the body to store the body: with the default serializer it must be"
-                                                + " Serializable, so a stream fails"),
+                                                + " Serializable, so a stream fails. For JSON_SET and JSON_MERGE it is JSON"
+                                                + " text, which can be a stream"),
            producerOut = @BodyType(value = Carrier.UNCHANGED, dependsOn = "command",
                                    byOption = {
                                            @BodyType.When(option = "command", value = "SET", carriers = Carrier.UNCHANGED),
@@ -109,13 +110,21 @@ import org.springframework.data.redis.core.RedisTemplate;
                                            @BodyType.When(option = "command", value = "ZREVRANGE", carriers = Carrier.LIST),
                                            @BodyType.When(option = "command", value = "LRANGE", carriers = Carrier.LIST),
                                            @BodyType.When(option = "command", value = "MGET", carriers = Carrier.LIST),
-                                           @BodyType.When(option = "command", value = "HMGET", carriers = Carrier.LIST) },
+                                           @BodyType.When(option = "command", value = "HMGET", carriers = Carrier.LIST),
+                                           @BodyType.When(option = "command", value = "JSON_SET", carriers = Carrier.VALUE,
+                                                          javaType = "java.lang.Boolean"),
+                                           @BodyType.When(option = "command", value = "JSON_MERGE", carriers = Carrier.VALUE,
+                                                          javaType = "java.lang.Boolean"),
+                                           @BodyType.When(option = "command", value = "JSON_DEL", carriers = Carrier.VALUE,
+                                                          javaType = "java.lang.Long"),
+                                           @BodyType.When(option = "command", value = "JSON_GET", carriers = Carrier.TEXT,
+                                                          javaType = "java.lang.String") },
                                    description = "The result of the command, which the CamelRedis.Command header can pick"
                                                  + " instead of the command option: SET, the default, PUBLISH and the other"
                                                  + " commands without a result keep the body; a Boolean or a number for those"
                                                  + " that test, count or increment, a Set or a List for those that read several"
-                                                 + " members, a Map for HGETALL, and the stored object, which can be anything,"
-                                                 + " for GET, HGET, LINDEX, LPOP, RPOP, SPOP and the other commands that read"
+                                                 + " members, a Map for HGETALL, JSON text for JSON_GET, and the stored object,"
+                                                 + " which can be anything, for GET, HGET, LINDEX, LPOP, RPOP, SPOP and the other commands that read"
                                                  + " or pop one value: these are not known. These set the body to null when"
                                                  + " there is no value, such as GET of a missing key. An unknown command, or one"
                                                  + " the producer does not run, fails"))

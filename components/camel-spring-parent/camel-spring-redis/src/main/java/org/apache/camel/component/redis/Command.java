@@ -145,5 +145,9 @@ public enum Command {
     GEOHASH,
     GEOPOS,
     GEORADIUS,
-    GEORADIUSBYMEMBER;
+    GEORADIUSBYMEMBER,
+    JSON_SET,
+    JSON_GET,
+    JSON_DEL,
+    JSON_MERGE;
 }

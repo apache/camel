@@ -19,6 +19,7 @@ package org.apache.camel.test.infra.redis.common;
 
 public final class RedisProperties {
     public static final String REDIS_CONTAINER = "redis.container";
+    public static final String REDIS8_CONTAINER = "redis8.container";
     public static final String REDIS_CONTAINER_STARTUP = "redis.container.startup.attempts";
     public static final String SERVICE_ADDRESS = "redis.service.address";
     public static final String HOST = "redis.host";

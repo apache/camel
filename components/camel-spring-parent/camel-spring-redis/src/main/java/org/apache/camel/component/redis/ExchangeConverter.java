@@ -20,10 +20,17 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.NoSuchHeaderException;
+import org.apache.camel.support.ExchangeHelper;
 
 public class ExchangeConverter {
+
+    /** The start of a JSONPath, as Redis tells it from the older syntax: $name is a property in the older one. */
+    private static final Pattern JSON_PATH = Pattern.compile("\\$([.\\[]|$)");
+
     String getKey(Exchange exchange) {
         return getInHeaderValue(exchange, RedisConstants.KEY, String.class);
     }
@@ -182,6 +189,34 @@ public class ExchangeConverter {
 
     Double getRadius(Exchange exchange) {
         return getInHeaderValue(exchange, RedisConstants.RADIUS, Double.class);
+    }
+
+    String getMandatoryKey(Exchange exchange) throws NoSuchHeaderException {
+        return ExchangeHelper.getMandatoryHeader(exchange, RedisConstants.KEY, String.class);
+    }
+
+    String getMandatoryStringValue(Exchange exchange) throws NoSuchHeaderException {
+        return ExchangeHelper.getMandatoryHeader(exchange, RedisConstants.VALUE, String.class);
+    }
+
+    /**
+     * The JSONPath for the JSON commands, or null when the header is not set. Redis also knows an older syntax without
+     * the $, for which it replies with one value instead of an array of matches: it is refused, so that the reply has
+     * the same form for every path.
+     */
+    String getPath(Exchange exchange) {
+        Object header = exchange.getIn().getHeader(RedisConstants.PATH);
+        if (header == null) {
+            return null;
+        }
+        String path = getInHeaderValue(exchange, RedisConstants.PATH, String.class);
+        // a value that is no text must not select the whole document
+        if (path == null || !JSON_PATH.matcher(path).lookingAt()) {
+            throw new IllegalArgumentException(
+                    "The " + RedisConstants.PATH + " header must be a JSONPath that starts with $, such as $.name, but is: "
+                                               + header);
+        }
+        return path;
     }
 
     private static <T> T getInHeaderValue(Exchange exchange, String key, Class<T> aClass) {

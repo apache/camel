@@ -53,7 +53,7 @@ public class RedisProducer extends HeaderSelectorProducer {
     static final Set<Command> SINGLE_VALUE_COMMANDS = EnumSet.of(
             Command.GET, Command.GETSET, Command.HGET, Command.LINDEX, Command.LPOP, Command.RPOP, Command.BLPOP,
             Command.BRPOP, Command.RPOPLPUSH, Command.BRPOPLPUSH, Command.SPOP, Command.SRANDMEMBER, Command.RANDOMKEY,
-            Command.ZSCORE, Command.ZRANK, Command.ZREVRANK, Command.GEODIST);
+            Command.ZSCORE, Command.ZRANK, Command.ZREVRANK, Command.GEODIST, Command.JSON_GET);
 
     private final ExchangeConverter exchangeConverter = new ExchangeConverter();
     private final RedisClient client;
@@ -705,6 +705,28 @@ public class RedisProducer extends HeaderSelectorProducer {
     public GeoResults<RedisGeoCommands.GeoLocation<Object>> invokeGeoradiusbymember(Exchange exchange) {
         return client.georadius(exchangeConverter.getKey(exchange), exchangeConverter.getValue(exchange),
                 exchangeConverter.getRadius(exchange), exchangeConverter.getCount(exchange));
+    }
+
+    @InvokeOnHeader("JSON_SET")
+    public Boolean invokeJsonSet(Exchange exchange) throws NoSuchHeaderException {
+        return client.jsonSet(exchangeConverter.getMandatoryKey(exchange), exchangeConverter.getPath(exchange),
+                exchangeConverter.getMandatoryStringValue(exchange));
+    }
+
+    @InvokeOnHeader("JSON_GET")
+    public String invokeJsonGet(Exchange exchange) throws NoSuchHeaderException {
+        return client.jsonGet(exchangeConverter.getMandatoryKey(exchange), exchangeConverter.getPath(exchange));
+    }
+
+    @InvokeOnHeader("JSON_DEL")
+    public Long invokeJsonDel(Exchange exchange) throws NoSuchHeaderException {
+        return client.jsonDel(exchangeConverter.getMandatoryKey(exchange), exchangeConverter.getPath(exchange));
+    }
+
+    @InvokeOnHeader("JSON_MERGE")
+    public Boolean invokeJsonMerge(Exchange exchange) throws NoSuchHeaderException {
+        return client.jsonMerge(exchangeConverter.getMandatoryKey(exchange), exchangeConverter.getPath(exchange),
+                exchangeConverter.getMandatoryStringValue(exchange));
     }
 
 }

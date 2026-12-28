@@ -16,8 +16,10 @@
  */
 package org.apache.camel.test.infra.redis.services;
 
+import org.apache.camel.test.infra.common.LocalPropertyResolver;
 import org.apache.camel.test.infra.common.services.SimpleTestServiceBuilder;
 import org.apache.camel.test.infra.common.services.SingletonService;
+import org.apache.camel.test.infra.redis.common.RedisProperties;
 
 public final class RedisServiceFactory {
 
@@ -52,6 +54,18 @@ public final class RedisServiceFactory {
                 .build();
     }
 
+    /**
+     * A service with Redis 8, for the tests that need its JSON commands.
+     */
+    public static RedisService createRedis8Service() {
+        return builder()
+                .addLocalMapping(() -> new RedisLocalContainerService(
+                        LocalPropertyResolver.getProperty(
+                                RedisLocalContainerInfraService.class, RedisProperties.REDIS8_CONTAINER)))
+                .addRemoteMapping(RedisRemoteService::new)
+                .build();
+    }
+
     public static RedisService createSingletonService() {
         return SingletonServiceHolder.INSTANCE;
     }
@@ -71,5 +85,11 @@ public final class RedisServiceFactory {
     }
 
     public static class RedisLocalContainerService extends RedisLocalContainerInfraService implements RedisService {
+        public RedisLocalContainerService() {
+        }
+
+        public RedisLocalContainerService(String imageName) {
+            super(imageName);
+        }
     }
 }

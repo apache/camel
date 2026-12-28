@@ -92,6 +92,14 @@ public class RedisProducerInvokeOnHeaderFactory implements InvokeOnHeaderStrateg
         case "INCR": return target.invokeIncr(exchange);
         case "incrby":
         case "INCRBY": return target.invokeIncrby(exchange);
+        case "json_del":
+        case "JSON_DEL": return target.invokeJsonDel(exchange);
+        case "json_get":
+        case "JSON_GET": return target.invokeJsonGet(exchange);
+        case "json_merge":
+        case "JSON_MERGE": return target.invokeJsonMerge(exchange);
+        case "json_set":
+        case "JSON_SET": return target.invokeJsonSet(exchange);
         case "keys":
         case "KEYS": return target.invokeKeys(exchange);
         case "lindex":
