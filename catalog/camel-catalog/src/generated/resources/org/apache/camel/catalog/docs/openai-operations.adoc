@@ -836,7 +836,7 @@ The prompt can also come from the `imagePrompt` endpoint option or the `CamelOpe
 |===
 | Parameter | Type | Description
 
-| `imageModel` | String | The model to use (e.g., `gpt-image-2.6-flare` for quick iterations, `gpt-image-2.6-sunburst` for fine detail). Required. The DALL-E models and the earlier GPT image models are shut down or deprecated by OpenAI, but remain valid values for compatible providers.
+| `imageModel` | String | The model to use (e.g., `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`). Required. The DALL-E models and the earlier GPT image models are shut down or deprecated by OpenAI, but remain valid values for compatible providers.
 | `imagePrompt` | String | The prompt, when it does not come from the message body.
 | `imageSize` | String | Image size such as `1024x1024`, `1536x1024`, `1024x1536` or `auto`. The accepted values depend on the model.
 | `imageQuality` | String | `auto`, `high`, `medium`, `low` for the GPT image models; `hd` and `standard` are DALL-E values kept for compatible providers.

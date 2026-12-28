@@ -576,8 +576,8 @@ public class OpenAIConfiguration implements Cloneable {
     // ========== IMAGE GENERATION/EDIT CONFIGURATION ==========
 
     @UriParam
-    @Metadata(description = "The model to use for image generation or editing (e.g., gpt-image-2.6-flare for quick "
-                            + "iterations, gpt-image-2.6-sunburst for fine detail). Required for the image-generation "
+    @Metadata(description = "The model to use for image generation or editing (e.g., gpt-image-2.6-flare, "
+                            + "gpt-image-2.6-sunburst). Required for the image-generation "
                             + "and image-edit operations, because the model determines which of the other image "
                             + "options are accepted. The DALL-E models and the earlier GPT image models are shut down or "
                             + "deprecated by OpenAI, but remain valid values for OpenAI-compatible providers.")
@@ -1878,10 +1878,10 @@ public class OpenAIConfiguration implements Cloneable {
     }
 
     /**
-     * The model to use for image generation or editing (e.g., gpt-image-2.6-flare for quick iterations,
-     * gpt-image-2.6-sunburst for fine detail). Required for the image-generation and image-edit operations, because the
-     * model determines which of the other image options are accepted. The DALL-E models and the earlier GPT image
-     * models are shut down or deprecated by OpenAI, but remain valid values for OpenAI-compatible providers.
+     * The model to use for image generation or editing (e.g., gpt-image-2.6-flare, gpt-image-2.6-sunburst). Required
+     * for the image-generation and image-edit operations, because the model determines which of the other image options
+     * are accepted. The DALL-E models and the earlier GPT image models are shut down or deprecated by OpenAI, but
+     * remain valid values for OpenAI-compatible providers.
      */
     public void setImageModel(String imageModel) {
         this.imageModel = imageModel;

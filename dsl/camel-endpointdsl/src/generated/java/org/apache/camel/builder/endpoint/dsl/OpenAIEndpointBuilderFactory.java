@@ -944,12 +944,11 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The model to use for image generation or editing (e.g.,
-         * gpt-image-2.6-flare for quick iterations, gpt-image-2.6-sunburst for
-         * fine detail). Required for the image-generation and image-edit
-         * operations, because the model determines which of the other image
-         * options are accepted. The DALL-E models and the earlier GPT image
-         * models are shut down or deprecated by OpenAI, but remain valid values
-         * for OpenAI-compatible providers.
+         * gpt-image-2.6-flare, gpt-image-2.6-sunburst). Required for the
+         * image-generation and image-edit operations, because the model
+         * determines which of the other image options are accepted. The DALL-E
+         * models and the earlier GPT image models are shut down or deprecated
+         * by OpenAI, but remain valid values for OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3768,12 +3767,11 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The model to use for image generation or editing (e.g.,
-         * gpt-image-2.6-flare for quick iterations, gpt-image-2.6-sunburst for
-         * fine detail). Required for the image-generation and image-edit
-         * operations, because the model determines which of the other image
-         * options are accepted. The DALL-E models and the earlier GPT image
-         * models are shut down or deprecated by OpenAI, but remain valid values
-         * for OpenAI-compatible providers.
+         * gpt-image-2.6-flare, gpt-image-2.6-sunburst). Required for the
+         * image-generation and image-edit operations, because the model
+         * determines which of the other image options are accepted. The DALL-E
+         * models and the earlier GPT image models are shut down or deprecated
+         * by OpenAI, but remain valid values for OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6441,12 +6439,11 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The model to use for image generation or editing (e.g.,
-         * gpt-image-2.6-flare for quick iterations, gpt-image-2.6-sunburst for
-         * fine detail). Required for the image-generation and image-edit
-         * operations, because the model determines which of the other image
-         * options are accepted. The DALL-E models and the earlier GPT image
-         * models are shut down or deprecated by OpenAI, but remain valid values
-         * for OpenAI-compatible providers.
+         * gpt-image-2.6-flare, gpt-image-2.6-sunburst). Required for the
+         * image-generation and image-edit operations, because the model
+         * determines which of the other image options are accepted. The DALL-E
+         * models and the earlier GPT image models are shut down or deprecated
+         * by OpenAI, but remain valid values for OpenAI-compatible providers.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
