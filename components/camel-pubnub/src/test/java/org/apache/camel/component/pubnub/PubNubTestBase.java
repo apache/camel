@@ -20,7 +20,6 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.pubnub.api.PubNub;
 import com.pubnub.api.UserId;
-import com.pubnub.api.enums.PNLogVerbosity;
 import com.pubnub.api.java.v2.PNConfiguration;
 import com.pubnub.internal.java.PubNubForJavaImpl;
 import org.apache.camel.BindToRegistry;
@@ -64,7 +63,6 @@ public class PubNubTestBase extends CamelTestSupport {
                     .publishKey("myPublishKey")
                     .secure(false)
                     .origin("localhost" + ":" + port.getPort())
-                    .logVerbosity(PNLogVerbosity.NONE)
                     .heartbeatNotificationOptions(NONE)
                     .build();
         } catch (Exception e) {

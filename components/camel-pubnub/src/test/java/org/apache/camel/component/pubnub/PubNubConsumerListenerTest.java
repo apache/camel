@@ -20,7 +20,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.google.gson.JsonPrimitive;
 import com.pubnub.api.UserId;
-import com.pubnub.api.enums.PNLogVerbosity;
 import com.pubnub.api.java.v2.PNConfiguration;
 import com.pubnub.api.models.consumer.pubsub.BasePubSubResult;
 import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
@@ -252,7 +251,6 @@ public class PubNubConsumerListenerTest extends PubNubTestBase {
                         .publishKey("myPublishKey")
                         .secure(false)
                         .origin("localhost:" + port)
-                        .logVerbosity(PNLogVerbosity.NONE)
                         .heartbeatNotificationOptions(NONE)
                         .build();
             } catch (Exception e) {
