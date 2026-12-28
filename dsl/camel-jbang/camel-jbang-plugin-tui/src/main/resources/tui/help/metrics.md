@@ -37,6 +37,10 @@ detecting slow event listeners or interceptors.
 - **Threads**: Current thread count, peak threads, daemon threads
 - **GC**: Per-cause collection count and total pause time
 
+The memory and process CPU are read by their Micrometer names, or by the
+names of the OpenTelemetry semantic conventions, which Spring Boot uses with
+`management.observations.conventions=open-telemetry`.
+
 ## Example Dashboard
 
 ```
@@ -87,7 +91,7 @@ exact format Prometheus scrapes, useful for:
 - `camel.exchanges.failed` — Failed exchanges
 - `camel.exchanges.inflight` — Currently processing
 - `camel.exchange.processing.time` — Processing duration timer
-- `jvm.memory.used` — JVM memory (tagged by area: heap/nonheap)
+- `jvm.memory.used` — JVM memory (tagged by `area`: heap/nonheap, or by `jvm.memory.type`: heap/non_heap with the OpenTelemetry conventions)
 - `jvm.gc.pause` — GC pause durations
 
 ## Keys

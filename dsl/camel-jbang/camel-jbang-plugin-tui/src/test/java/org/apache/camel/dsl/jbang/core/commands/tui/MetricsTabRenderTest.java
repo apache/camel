@@ -29,6 +29,7 @@ import dev.tamboui.tui.event.KeyModifiers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -36,6 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * inspects the rendered output.
  */
 class MetricsTabRenderTest {
+
+    private static final double MB = 1024 * 1024;
 
     private MonitorContext ctx;
     private IntegrationInfo info;
@@ -164,7 +167,65 @@ class MetricsTabRenderTest {
         assertTrue(rendered.contains("counter"), "Should render the metric type 'counter'");
     }
 
+    @Test
+    void dashboardShowsTheJvmMetersOfMicrometer() {
+        addMicrometerJvmMeters();
+
+        assertJvmPanel(TuiTestHelper.renderToString(new MetricsTab(ctx), 140, 30));
+    }
+
+    @Test
+    void dashboardShowsTheJvmMetersOfOpenTelemetry() {
+        addOpenTelemetryJvmMeters();
+
+        assertJvmPanel(TuiTestHelper.renderToString(new MetricsTab(ctx), 140, 30));
+    }
+
+    @Test
+    void dashboardCountsTheJvmMetersOnceWithBothSets() {
+        addMicrometerJvmMeters();
+        addOpenTelemetryJvmMeters();
+
+        assertJvmPanel(TuiTestHelper.renderToString(new MetricsTab(ctx), 140, 30));
+    }
+
     // ---- Helper methods ----
+
+    private static void assertJvmPanel(String rendered) {
+        assertThat(rendered)
+                .contains("Heap:       100MB / 400MB")
+                .contains("Committed:  200MB")
+                .contains("Non-heap:   50MB")
+                .contains("CPU (proc): " + String.format("%.1f%%", 12.5));
+    }
+
+    private void addMicrometerJvmMeters() {
+        addGauge("jvm.memory.used", 100 * MB, "area", "heap", "id", "G1 Old Gen");
+        addGauge("jvm.memory.used", 50 * MB, "area", "nonheap", "id", "Metaspace");
+        addGauge("jvm.memory.committed", 200 * MB, "area", "heap", "id", "G1 Old Gen");
+        addGauge("jvm.memory.max", 400 * MB, "area", "heap", "id", "G1 Old Gen");
+        addGauge("jvm.memory.max", -1, "area", "nonheap", "id", "Metaspace");
+        addGauge("process.cpu.usage", 0.125);
+    }
+
+    // the names and tags of the OpenTelemetry conventions of Micrometer, as Spring Boot registers them with
+    // management.observations.conventions=open-telemetry
+    private void addOpenTelemetryJvmMeters() {
+        addGauge("jvm.memory.used", 100 * MB, "jvm.memory.pool.name", "G1 Old Gen", "jvm.memory.type", "heap");
+        addGauge("jvm.memory.used", 50 * MB, "jvm.memory.pool.name", "Metaspace", "jvm.memory.type", "non_heap");
+        addGauge("jvm.memory.committed", 200 * MB, "jvm.memory.pool.name", "G1 Old Gen", "jvm.memory.type", "heap");
+        addGauge("jvm.memory.limit", 400 * MB, "jvm.memory.pool.name", "G1 Old Gen", "jvm.memory.type", "heap");
+        addGauge("jvm.memory.limit", -1, "jvm.memory.pool.name", "Metaspace", "jvm.memory.type", "non_heap");
+        addGauge("jvm.cpu.recent_utilization", 0.125);
+    }
+
+    private void addGauge(String name, double value, String... tags) {
+        MicrometerMeterInfo m = addMeter("gauge", name, null);
+        m.value = value;
+        for (int i = 0; i < tags.length; i += 2) {
+            m.tags.add(new String[] { tags[i], tags[i + 1] });
+        }
+    }
 
     private MicrometerMeterInfo addMeter(String type, String name, Long count) {
         MicrometerMeterInfo m = new MicrometerMeterInfo();
