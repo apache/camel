@@ -16,6 +16,10 @@
  */
 package org.apache.camel.component.springrabbit;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,11 +27,15 @@ import java.util.Set;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
+import org.apache.camel.TypeConverter;
 import org.apache.camel.spi.HeaderFilterStrategy;
 import org.springframework.amqp.core.MessageDeliveryMode;
 import org.springframework.amqp.core.MessageProperties;
 
 public class DefaultMessagePropertiesConverter implements MessagePropertiesConverter {
+
+    /** An earlier time is a delay in milliseconds, or a time in seconds, that was set by mistake. */
+    private static final Instant EARLIEST_DELIVERY_TIME = Instant.parse("2000-01-01T00:00:00Z");
 
     private HeaderFilterStrategy headerFilterStrategy;
 
@@ -100,7 +108,17 @@ public class DefaultMessagePropertiesConverter implements MessagePropertiesConve
         for (Map.Entry<String, Object> entry : entries) {
             String headerName = entry.getKey();
             Object headerValue = entry.getValue();
-            appendOutputHeader(answer, headerName, headerValue, exchange);
+            // the delivery time is sent as another header, also when the filter strategy keeps the headers of Camel
+            if (!SpringRabbitMQConstants.DELIVERY_TIME.equalsIgnoreCase(headerName)) {
+                appendOutputHeader(answer, headerName, headerValue, exchange);
+            }
+        }
+
+        // after the headers, as it wins over an x-opt-delivery-time header: a message that was consumed from RabbitMQ
+        // still has the one it was delivered with
+        Instant deliveryTime = toDeliveryTime(exchange);
+        if (deliveryTime != null) {
+            answer.setDeliveryTime(deliveryTime);
         }
 
         return answer;
@@ -180,6 +198,71 @@ public class DefaultMessagePropertiesConverter implements MessagePropertiesConve
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;
+    }
+
+    /**
+     * The time of the delivery time header, or null when the header is not set.
+     *
+     * @throws IllegalArgumentException when the value is not a time, or a time before the year 2000, as RabbitMQ would
+     *                                  otherwise deliver the message at once
+     */
+    private static Instant toDeliveryTime(Exchange exchange) {
+        Object value = exchange.getMessage().getHeader(SpringRabbitMQConstants.DELIVERY_TIME);
+        if (value == null) {
+            return null;
+        }
+        Instant answer = convertToInstant(exchange, value);
+        if (answer == null) {
+            throw new IllegalArgumentException(
+                    String.format("Cannot convert the %s header to a time: %s (%s)", SpringRabbitMQConstants.DELIVERY_TIME,
+                            value, value.getClass().getName()));
+        }
+        if (answer.isBefore(EARLIEST_DELIVERY_TIME)) {
+            throw new IllegalArgumentException(
+                    String.format("The %s header must be the time to deliver at, not a delay, and a number is the milliseconds"
+                                  + " since the epoch, but is: %s (%s), which is the time %s",
+                            SpringRabbitMQConstants.DELIVERY_TIME, value, value.getClass().getName(), answer));
+        }
+        return answer;
+    }
+
+    private static Instant convertToInstant(Exchange exchange, Object value) {
+        // these types do not need a type converter, which can also read them in another way
+        if (value instanceof Duration) {
+            // a delay is not a time, but converts to a Long, which would be a time in 1970
+            return null;
+        }
+        if (value instanceof Instant instant) {
+            return instant;
+        }
+        if (value instanceof ZonedDateTime zonedDateTime) {
+            return zonedDateTime.toInstant();
+        }
+        if (value instanceof OffsetDateTime offsetDateTime) {
+            return offsetDateTime.toInstant();
+        }
+        if (value instanceof Date date) {
+            // not toInstant, which a java.sql.Date does not support
+            return Instant.ofEpochMilli(date.getTime());
+        }
+
+        TypeConverter converter = exchange.getContext().getTypeConverter();
+        // a number first, as another converter can read it as seconds, such as the one of Jackson when it is enabled
+        Long millis = converter.tryConvertTo(Long.class, exchange, value);
+        if (millis != null) {
+            return Instant.ofEpochMilli(millis);
+        }
+        Instant instant = converter.tryConvertTo(Instant.class, exchange, value);
+        if (instant != null) {
+            return instant;
+        }
+        // a String without seconds or with a zone id does not convert to an Instant
+        ZonedDateTime zonedDateTime = converter.tryConvertTo(ZonedDateTime.class, exchange, value);
+        if (zonedDateTime != null) {
+            return zonedDateTime.toInstant();
+        }
+        Date date = converter.tryConvertTo(Date.class, exchange, value);
+        return date != null ? Instant.ofEpochMilli(date.getTime()) : null;
     }
 
     private void appendOutputHeader(MessageProperties answer, String headerName, Object headerValue, Exchange ex) {
