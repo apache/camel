@@ -53,7 +53,7 @@ include::partial$component-endpoint-headers.adoc[]
 [summary="Producer and consumer, transactions, locking, EntityManagerFactory, TransactionStrategy, enhancement, queries, idempotent repository",summary-hash=e3b0c442]
 == Usage
 
-[summary="Store entity beans, or a List with jpa:java.util.List; query, namedQuery, nativeQuery with Simple parameters; useExecuteUpdate",summary-hash=1e3a7abe]
+[summary="Store entity beans, or a List with jpa:java.util.List; query, namedQuery, nativeQuery with Simple parameters; useExecuteUpdate",summary-hash=ddc44715]
 === Sending to the endpoint
 
 You can store a Java entity bean in a database by sending it to a JPA
@@ -728,6 +728,7 @@ YAML::
 If you use the native query option without specifying `resultClass`, you will receive an object array in
 the message body.
 
+[summary="Named parameters: parameters.name option or CamelJpaParameters header; Simple on the producer, literal on the consumer and pollEnrich",summary-hash=cf2e221a]
 === Passing parameters to the query
 
 Use named parameters in the query, such as `:name`, instead of putting values from the message into the text of the
@@ -777,9 +778,11 @@ How a value is used depends on where it is set:
 expression for each message, so `${header.x}` is the value of the header `x`.
 * On the consumer, the values of the `parameters` option are used as they are, as there is no message yet when the query
 runs: `${header.x}` is then the text `${header.x}`.
-* With xref:eips:pollEnrich-eip.adoc[Poll Enrich], the values of the `parameters` option are also used as they are, even
-when its URI is dynamic: `${header.x}` is not replaced with the header of the message that is enriched. To use values of
-that message, call the endpoint as a producer instead, for example with xref:eips:enrich-eip.adoc[Enrich].
+* With xref:eips:pollEnrich-eip.adoc[Poll Enrich], which uses a consumer, the values of the `parameters` option are also
+used as they are. Known issue: this is also the case when its URI is dynamic, where `${header.x}` should be replaced with
+the header of the message that is enriched (https://issues.apache.org/jira/browse/CAMEL-28884[CAMEL-28884]). Until this
+is fixed, call the endpoint as a producer to use values of that message, for example with
+xref:eips:enrich-eip.adoc[Enrich].
 * The values of the `CamelJpaParameters` header are used as they are, also a String value such as `${header.x}`. Only the
 producer reads this header.
 
