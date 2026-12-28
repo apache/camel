@@ -16,14 +16,23 @@
  */
 package org.apache.camel.language.datasonnet;
 
+import java.time.Duration;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 import com.datasonnet.document.MediaTypes;
 import org.apache.camel.Exchange;
+import org.apache.camel.Expression;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 class DataWeaveAutoDetectTest extends CamelTestSupport {
 
@@ -43,6 +52,26 @@ class DataWeaveAutoDetectTest extends CamelTestSupport {
         Exchange exchange = mock.assertExchangeReceived(0);
         String response = exchange.getMessage().getBody(String.class);
         JSONAssert.assertEquals("{\"greeting\": \"Hello, Camel\"}", response, true);
+    }
+
+    /**
+     * The time of orderBy must not grow with the square of the number of items: with that this takes minutes.
+     */
+    @Test
+    void testOrderByOfManyItems() {
+        int size = 10_000;
+        String body = IntStream.range(0, size).mapToObj(i -> "{\"k\": \"k" + (size * 2 - i) + "\"}")
+                .collect(Collectors.joining(",", "[", "]"));
+        Expression expression = context.resolveLanguage("datasonnet").createExpression("""
+                %dw 2.0
+                output application/json
+                ---
+                (payload orderBy $.k)[0].k
+                """, new Object[] { String.class, null, "application/json", "application/json" });
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody(body);
+        String first = assertTimeoutPreemptively(Duration.ofSeconds(60), () -> expression.evaluate(exchange, String.class));
+        assertEquals("\"k10001\"", first);
     }
 
     /**

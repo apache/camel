@@ -198,6 +198,9 @@ public final class CML extends Library {
         answer.put("compare", makeSimpleFunc(
                 Arrays.asList("a", "b"),
                 params -> new Val.Num(compare(params.get(0), params.get(1)))));
+        answer.put("numberKey", makeSimpleFunc(
+                Collections.singletonList("value"),
+                params -> new Val.Str(numberKey(number(params.get(0))))));
 
         // Utility functions
         answer.put("uuid", makeSimpleFunc(
@@ -664,6 +667,22 @@ public final class CML extends Library {
             }
         }
         throw new IllegalArgumentException("Expected a number, got: " + value.prettyName());
+    }
+
+    // A text that sorts in the order of the numbers: the sign, the exponent and the digits. A negative number has the
+    // complement of the exponent and digits, and an end that sorts after a digit (-1.2 is more than -1.23)
+    private static String numberKey(BigDecimal number) {
+        if (number.signum() == 0) {
+            return "1";
+        }
+        BigDecimal n = number.abs().stripTrailingZeros();
+        String key = String.format(Locale.ROOT, "%010d", 5_000_000_000L + n.precision() - n.scale()) + n.unscaledValue();
+        if (number.signum() > 0) {
+            return "2" + key;
+        }
+        StringBuilder sb = new StringBuilder("0");
+        key.chars().forEach(digit -> sb.append((char) ('9' - digit + '0')));
+        return sb.append('~').toString();
     }
 
     // Compares two strings or booleans, or two numbers of which one can be a string with a number

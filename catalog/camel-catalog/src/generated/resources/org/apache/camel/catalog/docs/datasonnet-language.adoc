@@ -763,15 +763,16 @@ camel transform dataweave --input my-transform.dwl --output my-transform.ds
 camel transform dataweave --input src/main/resources/dwl/ --output src/main/resources/ds/
 ----
 
-[summary="DataWeave null semantics kept via camel-dataweave.libsonnet (dw); DataWeaveConversionException on invalid or unknown constructs; CLI TODO",summary-hash=040135e3]
+[summary="DataWeave null semantics kept via camel-dataweave.libsonnet (dw); DataWeaveConversionException on invalid or unknown constructs; CLI TODO",summary-hash=8797de16]
 === How DataWeave is converted
 
 The converted script keeps the DataWeave semantics, which differ from plain Jsonnet in important ways. For example, in
 DataWeave a missing field, an index out of range or a selector on `null` gives `null`, a field selector on an array
 selects the field of every element (`payload.items.price`), and most functions accept `null`. DataWeave calculates with
 decimal numbers (`0.1 + 0.2` is `0.3`), compares date-times by their instant, uses a string with a number as a number in
-`payload.qty * 2`, and fails on `null` in arithmetic, `++`, a string interpolation and a coercion, unless a `default`
-follows. The converted script uses
+`payload.qty * 2`, and fails on `null` in arithmetic, `++`, a string interpolation, a coercion and `sum`, `avg`, `min` or
+`max`, unless a `default` follows. As in DataWeave, a `default` applies to all of the expression before it:
+`"a" ++ payload.x default "b"` is `("a" ++ payload.x) default "b"`. The converted script uses
 the `camel-dataweave.libsonnet` library of camel-datasonnet for these semantics (imported as `dw`), DataSonnet's `ds` library,
 and the `cml` functions above.
 

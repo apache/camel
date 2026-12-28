@@ -200,6 +200,17 @@ class DataWeaveConverterTest {
         // but not in a function that is called for each item
         assertEquals("dw.default((dw.map(body, function(i, _1) dw.concat([i, \"x\"]))), [])",
                 expr("(payload map ((i) -> i ++ \"x\")) default []"));
+        assertEquals(
+                "dw.default(dw.map(dw.opt.concat([dw.sel(body, \"a\"), [1]]), function(item, index) dw.concat([item, 1])), [])",
+                expr("payload.a ++ [1] map ($ ++ 1) default []").replace("(dw.concat([item, 1]))", "dw.concat([item, 1])"));
+        assertEquals("dw.default(dw.opt.and(dw.sel(body, \"a\"), dw.opt.not(dw.sel(body, \"b\"))), true)",
+                expr("payload.a and !payload.b default true"));
+        assertEquals("dw.sel(body, \"a\") && (!dw.sel(body, \"b\"))", expr("payload.a and !payload.b"));
+        // f(x == 1) would be a named argument
+        assertEquals("dw.default(dw.sel(body, \"a\"), (1 == 1))", expr("payload.a default 1 == 1"));
+        // nor in a function of the script
+        assertEquals("local trim(x) = 1;\ndw.default(trim(dw.concat([dw.sel(body, \"a\"), \"x\"])), 2)",
+                expr("do { fun trim(x) = 1 --- trim(payload.a ++ \"x\") default 2 }").strip());
     }
 
     @Test
