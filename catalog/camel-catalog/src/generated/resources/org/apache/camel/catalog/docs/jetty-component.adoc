@@ -807,14 +807,21 @@ Exception Clause to construct the custom
 reply message. For example, as show here, where we return
 `Dude something went wrong` with HTTP error code 500:
 
-[summary="Multipart form posts: form data mapped to message headers, each uploaded file becomes an attachment named after the file",summary-hash=d85ed684]
+[summary="Multipart form posts: form data mapped to message headers, each part becomes an attachment named after the form field; files with one field name are name, name[1]",summary-hash=78a92cb0]
 === Multipart Form support
 
 The camel-jetty component supports multipart form post out of the box.
 The submitted form-data are mapped into the message header. Camel Jetty
-creates an attachment for each uploaded file. The file name is mapped to
-the name of the attachment. The content type is set as the content type
-of the attachment file name. You can find the example here.
+creates an attachment for each part of the form, keyed by its form field name.
+The content type of the part is the content type of the attachment.
+
+When several parts have the same field name, such as the files of
+`<input type="file" name="files" multiple>`, the first one is the attachment
+`files`, and the next ones are `files[1]`, `files[2]` and so on. The
+`CamelAttachmentsSize` header is the number of attachments.
+`DataHandler.getName()` is the file name that the client sent, or the field
+name when the part has none. As the client chooses this name, do not use it as
+a file path without a check.
 
 [summary="enableJmx at component or endpoint level, needs JMX in the CamelContext, evaluated once per protocol/host/port; shared MBeanContainer",summary-hash=fb1d56d2]
 === Jetty JMX support

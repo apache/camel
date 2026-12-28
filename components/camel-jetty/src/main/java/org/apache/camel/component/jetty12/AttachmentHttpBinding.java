@@ -29,9 +29,11 @@ import jakarta.activation.DataSource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.Part;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.attachment.Attachment;
+import org.apache.camel.attachment.AttachmentHelper;
 import org.apache.camel.attachment.AttachmentMessage;
 import org.apache.camel.attachment.DefaultAttachment;
 import org.apache.camel.attachment.DefaultAttachmentMessage;
@@ -61,6 +63,8 @@ final class AttachmentHttpBinding extends DefaultHttpBinding {
             Collection<Part> parts;
             try {
                 parts = request.getParts();
+                AttachmentMessage am = new DefaultAttachmentMessage(message);
+                int size = 0;
                 for (Part part : parts) {
                     // the whitelist accepts file name extensions, so it must be checked against the submitted
                     // file name and not against Part.getName(), which is the multipart field name
@@ -79,15 +83,16 @@ final class AttachmentHttpBinding extends DefaultHttpBinding {
                             attachment.addHeader(headerName, headerValue);
                         }
                     }
-                    AttachmentMessage am = new DefaultAttachmentMessage(message);
                     String name = part.getName();
-                    am.addAttachmentObject(name, attachment);
-                    // a file part is also exposed as a header carrying the DataHandler. The attachment is keyed on
-                    // the multipart field name, so the header must be looked up and named by that same key and not
-                    // by the client supplied file name. A plain form field carries no file name and is mapped by
+                    // several parts can have the same field name, such as the files of <input type="file" multiple>
+                    am.addAttachmentObject(AttachmentHelper.uniqueAttachmentName(am, name), attachment);
+                    size++;
+                    // a file part is also exposed as a header carrying the DataHandler. The header is named by the
+                    // multipart field name, and not by the client supplied file name. Several files with the same
+                    // field name become a list in that header. A plain form field carries no file name and is mapped by
                     // populateRequestParameters instead, so it is left alone here.
                     if (fileName != null && name != null) {
-                        Object value = am.getAttachment(name);
+                        Object value = attachment.getDataHandler();
                         Map<String, Object> headers = message.getHeaders();
                         if (getHeaderFilterStrategy() != null
                                 && !getHeaderFilterStrategy().applyFilterToExternalHeaders(name, value,
@@ -96,6 +101,7 @@ final class AttachmentHttpBinding extends DefaultHttpBinding {
                         }
                     }
                 }
+                message.setHeader(Exchange.ATTACHMENTS_SIZE, size);
             } catch (Exception e) {
                 throw new RuntimeCamelException("Cannot populate attachments", e);
             }
@@ -223,7 +229,9 @@ final class AttachmentHttpBinding extends DefaultHttpBinding {
 
         @Override
         public String getName() {
-            return part.getName();
+            // a form field that is not a file has no file name, and a file input with no file chosen an empty one
+            String fileName = part.getSubmittedFileName();
+            return fileName != null && !fileName.isEmpty() ? fileName : part.getName();
         }
 
         @Override

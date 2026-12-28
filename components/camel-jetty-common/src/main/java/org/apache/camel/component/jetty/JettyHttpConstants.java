@@ -38,6 +38,11 @@ public final class JettyHttpConstants {
                             + " jetty:http://0.0.0.0:8080/myapp?matchOnUriPrefix=true.",
               javaType = "String")
     public static final String HTTP_PATH = Exchange.HTTP_PATH;
+    /**
+     * The number of attachments that a multipart/form-data request is bound to.
+     */
+    @Metadata(description = "The number of attachments that a multipart/form-data request is bound to.", javaType = "Integer")
+    public static final String ATTACHMENTS_SIZE = Exchange.ATTACHMENTS_SIZE;
 
     private JettyHttpConstants() {
     }

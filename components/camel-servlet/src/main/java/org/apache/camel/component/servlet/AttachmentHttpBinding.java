@@ -125,9 +125,9 @@ public final class AttachmentHttpBinding extends DefaultHttpBinding {
 
         @Override
         public String getName() {
-            // a form field that is not a file has no file name
+            // a form field that is not a file has no file name, and a file input with no file chosen an empty one
             String fileName = part.getSubmittedFileName();
-            return fileName != null ? fileName : part.getName();
+            return fileName != null && !fileName.isEmpty() ? fileName : part.getName();
         }
 
         @Override

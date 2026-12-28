@@ -1555,6 +1555,19 @@ public interface JettyHttp12EndpointBuilderFactory {
         public String httpPath() {
             return "CamelHttpPath";
         }
+        /**
+         * The number of attachments that a multipart/form-data request is bound
+         * to.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code AttachmentsSize}.
+         */
+        public String attachmentsSize() {
+            return "CamelAttachmentsSize";
+        }
     }
     static JettyHttp12EndpointBuilder endpointBuilder(String componentName, String path) {
         class JettyHttp12EndpointBuilderImpl extends AbstractEndpointBuilder implements JettyHttp12EndpointBuilder, AdvancedJettyHttp12EndpointBuilder {
