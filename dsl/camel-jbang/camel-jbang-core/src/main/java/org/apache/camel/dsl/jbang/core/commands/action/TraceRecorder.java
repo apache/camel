@@ -114,7 +114,7 @@ final class TraceRecorder {
                         continue;
                     }
                     Object value = h.get("value");
-                    headers.put(key, mask && SensitiveUtils.containsSensitive(key)
+                    headers.put(key, mask && SensitiveUtils.isSensitiveHeader(key)
                             ? MASKED : value != null ? value.toString() : "");
                 }
             }
