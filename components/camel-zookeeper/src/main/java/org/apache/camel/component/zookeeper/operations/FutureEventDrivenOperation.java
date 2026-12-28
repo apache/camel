@@ -46,6 +46,8 @@ public abstract class FutureEventDrivenOperation<ResultType> extends ZooKeeperOp
 
     private volatile ExecutionException failure;
 
+    private volatile boolean watchInstalled;
+
     protected FutureEventDrivenOperation(ZooKeeper connection, String node, EventType... awaitedTypes) {
         super(connection, node);
         this.awaitedTypes = awaitedTypes;
@@ -85,7 +87,9 @@ public abstract class FutureEventDrivenOperation<ResultType> extends ZooKeeperOp
 
     @Override
     public OperationResult<ResultType> get() throws ExecutionException, InterruptedException {
-        installWatch();
+        if (!watchInstalled) {
+            installWatch();
+        }
         waitingThreads.add(Thread.currentThread());
         waitForAnyWatchedType.await();
         throwIfFailed();
@@ -95,7 +99,9 @@ public abstract class FutureEventDrivenOperation<ResultType> extends ZooKeeperOp
     @Override
     public OperationResult<ResultType> get(long timeout, TimeUnit unit)
             throws InterruptedException, ExecutionException, TimeoutException {
-        installWatch();
+        if (!watchInstalled) {
+            installWatch();
+        }
         waitingThreads.add(Thread.currentThread());
         waitForAnyWatchedType.await(timeout, unit);
         throwIfFailed();
@@ -126,6 +132,15 @@ public abstract class FutureEventDrivenOperation<ResultType> extends ZooKeeperOp
                     KeeperException.create(KeeperException.Code.get(rc), getNode()));
             waitForAnyWatchedType.countDown();
         }
+    }
+
+    /**
+     * To be called after a successful read that had this operation as its watcher: the watch is registered with the
+     * read, so {@link #get()} only waits for the event. A change made after the read is then never missed, also when it
+     * is made before {@link #get()} is called.
+     */
+    void watchInstalled() {
+        watchInstalled = true;
     }
 
     /**
