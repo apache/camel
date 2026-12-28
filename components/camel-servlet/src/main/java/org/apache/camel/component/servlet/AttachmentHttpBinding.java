@@ -26,9 +26,11 @@ import jakarta.activation.DataSource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.Part;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.attachment.Attachment;
+import org.apache.camel.attachment.AttachmentHelper;
 import org.apache.camel.attachment.AttachmentMessage;
 import org.apache.camel.attachment.DefaultAttachment;
 import org.apache.camel.attachment.DefaultAttachmentMessage;
@@ -67,6 +69,8 @@ public final class AttachmentHttpBinding extends DefaultHttpBinding {
             return;
         }
         try {
+            AttachmentMessage am = new DefaultAttachmentMessage(message);
+            int size = 0;
             Collection<Part> parts = request.getParts();
             for (Part part : parts) {
                 // the whitelist accepts file name extensions, so it must be checked against the submitted file
@@ -83,14 +87,16 @@ public final class AttachmentHttpBinding extends DefaultHttpBinding {
                             attachment.addHeader(headerName, headerValue);
                         }
                     }
-                    AttachmentMessage am = new DefaultAttachmentMessage(message);
-                    am.addAttachmentObject(part.getName(), attachment);
+                    // several parts can have the same field name, such as the files of <input type="file" multiple>
+                    am.addAttachmentObject(AttachmentHelper.uniqueAttachmentName(am, part.getName()), attachment);
+                    size++;
                 } else {
                     LOG.debug(
                             "Cannot add file as attachment: {} because the file is not accepted according to fileNameExtWhitelist: {}",
                             HttpHelper.sanitizeLog(fileName), fileNameExtWhitelist);
                 }
             }
+            message.setHeader(Exchange.ATTACHMENTS_SIZE, size);
         } catch (Exception e) {
             throw new RuntimeCamelException("Cannot populate attachments", e);
         }
@@ -119,7 +125,9 @@ public final class AttachmentHttpBinding extends DefaultHttpBinding {
 
         @Override
         public String getName() {
-            return part.getName();
+            // a form field that is not a file has no file name
+            String fileName = part.getSubmittedFileName();
+            return fileName != null ? fileName : part.getName();
         }
 
         @Override

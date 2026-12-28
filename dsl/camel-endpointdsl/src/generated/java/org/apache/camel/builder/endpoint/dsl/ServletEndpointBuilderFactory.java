@@ -1113,6 +1113,19 @@ public interface ServletEndpointBuilderFactory {
         public String contentEncoding() {
             return "Content-Encoding";
         }
+        /**
+         * The number of attachments that a multipart/form-data request is bound
+         * to. Set only when attachmentMultipartBinding is enabled.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code AttachmentsSize}.
+         */
+        public String attachmentsSize() {
+            return "CamelAttachmentsSize";
+        }
     }
     static ServletEndpointBuilder endpointBuilder(String componentName, String path) {
         class ServletEndpointBuilderImpl extends AbstractEndpointBuilder implements ServletEndpointBuilder, AdvancedServletEndpointBuilder {

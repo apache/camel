@@ -1032,6 +1032,19 @@ public interface AtmosphereWebsocketEndpointBuilderFactory {
         public String contentEncoding() {
             return "Content-Encoding";
         }
+        /**
+         * The number of attachments that a multipart/form-data request is bound
+         * to. Set only when attachmentMultipartBinding is enabled.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code AttachmentsSize}.
+         */
+        public String attachmentsSize() {
+            return "CamelAttachmentsSize";
+        }
     }
     static AtmosphereWebsocketEndpointBuilder endpointBuilder(String componentName, String path) {
         class AtmosphereWebsocketEndpointBuilderImpl extends AbstractEndpointBuilder implements AtmosphereWebsocketEndpointBuilder, AdvancedAtmosphereWebsocketEndpointBuilder {
