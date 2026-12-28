@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 /**
+ * Clocks that track the passage of time, such as the uptime of the CamelContext.
+ *
  * @since 4.21
  */
 @NullMarked

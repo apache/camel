@@ -1,7 +1,7 @@
 = Camel Lifecycle
 
 Camel uses a simple _lifecycle_ interface called
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Service.html[Service]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Service.html[Service]
 which has `start()` and `stop()` methods.
 
 Many of Camel's classes implement `Service` such as

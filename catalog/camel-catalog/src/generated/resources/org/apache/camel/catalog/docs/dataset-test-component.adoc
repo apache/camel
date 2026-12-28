@@ -55,7 +55,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
-[summary="Route to dataset-test:file://data/expectedOutput?noop=true in Java, XML and YAML; MockEndpoint.assertIsSatisfied does the assertions",summary-hash=de08a4c1]
+[summary="Route to dataset-test:file://data/expectedOutput?noop=true in Java, XML and YAML; MockEndpoint.assertIsSatisfied does the assertions",summary-hash=152116ff]
 == Example
 
 For example, you could write a test case as follows:
@@ -96,7 +96,7 @@ YAML::
 ====
 
 If your test then invokes the
-https://www.javadoc.io/doc/org.apache.camel/camel-mock/current/org/apache/camel/component/mock/MockEndpoint.html#assertIsSatisfied-org.apache.camel.CamelContext-[MockEndpoint.assertIsSatisfied(camelContext)
+https://www.javadoc.io/doc/org.apache.camel/camel-mock/latest/org/apache/camel/component/mock/MockEndpoint.html#assertIsSatisfied(org.apache.camel.CamelContext)[MockEndpoint.assertIsSatisfied(camelContext)
 method], your test case will perform the necessary assertions.
 
 To see how you can set other expectations on the test endpoint, see the

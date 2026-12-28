@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 /**
+ * Optional features a component can provide, such as verifying its parameters and connectivity, or looking up metadata.
+ *
  * @since 4.21
  */
 @NullMarked

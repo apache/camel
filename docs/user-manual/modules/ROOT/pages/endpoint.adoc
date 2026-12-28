@@ -1,7 +1,7 @@
 = Endpoints
 
 Camel supports the xref:components:eips:message-endpoint.adoc[Message Endpoint] pattern
-using the https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html[Endpoint]
+using the https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html[Endpoint]
 interface.
 
 Endpoints are created by a xref:component.adoc[Component] and these endpoints are referred
@@ -586,27 +586,27 @@ YAML::
 ====
 
 
-[summary="Endpoint methods createProducer(), createConsumer() for an Event Driven Consumer, and createPollingConsumer() for a Polling Consumer",summary-hash=8ae00262]
+[summary="Endpoint methods createProducer(), createConsumer() for an Event Driven Consumer, and createPollingConsumer() for a Polling Consumer",summary-hash=f93bb6fd]
 == Java Endpoint API
 
 You will almost never have the need for creating endpoints manually via Java API.
 
 From an `Endpoint` you can use the following Java API methods to create producers or consumers to the endpoint:
 
-* https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html#createProducer--[`createProducer()`]
+* https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createProducer()[`createProducer()`]
 will create a
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Producer.html[Producer]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Producer.html[Producer]
 for sending message exchanges to the endpoint.
 
-* https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html#createConsumer-org.apache.camel.Processor[`createConsumer()`]
+* https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createConsumer(org.apache.camel.Processor)[`createConsumer()`]
 implements the xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer]
 pattern for consuming message exchanges from the endpoint via a
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Processor.html[Processor]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html[Processor]
 when creating a
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Consumer.html[Consumer].
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Consumer.html[Consumer].
 
-* https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html#createPollingConsumer[`createPollingConsumer()`]
+* https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createPollingConsumer()[`createPollingConsumer()`]
 implements the xref:components:eips:polling-consumer.adoc[Polling Consumer] pattern for
 consuming message exchanges from the endpoint via a
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/PollingConsumer.html[PollingConsumer].
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/PollingConsumer.html[PollingConsumer].
 

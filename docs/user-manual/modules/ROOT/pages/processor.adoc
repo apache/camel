@@ -1,7 +1,7 @@
 = Processor
 
 The
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Processor.html[Processor]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html[Processor]
 interface is used to implement consumers of message exchanges, or to
 implement a xref:components:eips:message-translator.adoc[Message Translator],
 and other use-cases.

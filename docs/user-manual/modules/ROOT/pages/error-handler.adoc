@@ -1,7 +1,7 @@
 = Error Handler
 
 Camel supports pluggable
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/spi/ErrorHandler.html[ErrorHandler]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ErrorHandler.html[ErrorHandler]
 strategies to deal with errors processing an xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer].
 
 Use the error handler together with the xref:exception-clause.adoc[Exception Clause], which handles specific

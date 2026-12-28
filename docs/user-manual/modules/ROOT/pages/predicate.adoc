@@ -7,7 +7,7 @@ xref:components:eips:choice-eip.adoc[Content Based Router] EIP, or
 xref:components:eips:recipientList-eip.adoc[Recipient List] EIP.
 
 To support dynamic rules Camel supports pluggable
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Predicate.html[Predicate]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Predicate.html[Predicate]
 strategies using a variety of different xref:components:languages:index.adoc[Languages].
 
 NOTE: The xref:components:languages:simple-language.adoc[Simple] language is often used as predicates and expressions
@@ -253,7 +253,7 @@ YAML::
 ----
 ====
 
-[summary="Simple && and || in every DSL; PredicateBuilder and, or, isNull, isEqualTo, startsWith, in, regex; mixing languages such as XPath and Simple",summary-hash=69820b65]
+[summary="Simple && and || in every DSL; PredicateBuilder and, or, isNull, isEqualTo, startsWith, in, regex; mixing languages such as XPath and Simple",summary-hash=a24ef08c]
 == Compound Predicates
 
 You can also create compound predicates using boolean operators such as
@@ -308,7 +308,7 @@ YAML::
 ====
 
 Using the
-https://www.javadoc.io/doc/org.apache.camel/camel-support/current/org/apache/camel/support/builder/PredicateBuilder.html[`PredicateBuilder`] class,
+https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/PredicateBuilder.html[`PredicateBuilder`] class,
 you can combine predicates *from different Expression Languages* based on logical operators and comparison operators:
 
 * `not`, `and`, `or`

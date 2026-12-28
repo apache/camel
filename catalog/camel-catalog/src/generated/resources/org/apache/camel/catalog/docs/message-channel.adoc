@@ -8,7 +8,7 @@ patterns].
 
 The Message Channel is an internal implementation detail of
 the `Endpoint` interface, where all interactions of the channel is via the
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html[Endpoint].
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html[Endpoint].
 
 image::eip/MessageChannelSolution.gif[image]
 

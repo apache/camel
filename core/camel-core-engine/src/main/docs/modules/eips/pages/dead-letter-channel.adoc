@@ -4,7 +4,7 @@ Camel supports the
 http://www.enterpriseintegrationpatterns.com/DeadLetterChannel.html[Dead
 Letter Channel] from the xref:enterprise-integration-patterns.adoc[EIP
 patterns] using the
-https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/DeadLetterChannel.html[DeadLetterChannel]
+https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/DeadLetterChannel.html[DeadLetterChannel]
  processor, which is an xref:manual::error-handler.adoc[Error Handler].
 
 image::eip/DeadLetterChannelSolution.gif[image]
@@ -138,14 +138,14 @@ from("direct:dlq")
     .toD("jms:queue:${header.source}.DLQ");
 ----
 
-[summary="RedeliveryPolicy: redelivery count, initial delay, exponential backoff, collision avoidance, delay pattern, redelivery while stopping",summary-hash=40f93be0]
+[summary="RedeliveryPolicy: redelivery count, initial delay, exponential backoff, collision avoidance, delay pattern, redelivery while stopping",summary-hash=e1980240]
 === Redelivery
 
 It is common for a temporary outage or database deadlock to cause a message to fail to process; but the chances are if it is tried a few more times with some time delay then it will complete fine.
 So we typically wish to use some kind of redelivery policy to decide how many times to try to redeliver a message and how long to wait before redelivery attempts.
 
 The
-https://www.javadoc.io/doc/org.apache.camel/camel-base/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy]
+https://www.javadoc.io/doc/org.apache.camel/camel-base/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy]
 defines how the message is to be redelivered.
 You can customize things like:
 
@@ -158,7 +158,7 @@ You can customize things like:
 
 Only when all redelivery attempts have failed, then the message is moved to the dead letter queue.
 
-[summary="Defaults: maximumRedeliveries 0, redeliveryDelay 1000, maximumRedeliveryDelay 60s, retriesExhaustedLogLevel, logExhaustedMessageBody; -1 is unlimited",summary-hash=93cb863e]
+[summary="Defaults: maximumRedeliveries 0, redeliveryDelay 1000, maximumRedeliveryDelay 60s, retriesExhaustedLogLevel, logExhaustedMessageBody; -1 is unlimited",summary-hash=ff754a6c]
 ==== Redelivery default values
 
 Redelivery is disabled by default.
@@ -191,7 +191,7 @@ You can change this by specifying `retriesExhaustedLogLevel` and/or `retryAttemp
 You can turn logging of stack traces on/off.
 If turned off Camel will still log the redelivery attempt, it's just much less verbose.
 
-There are more options for fine-tuned logging configurations which you can find at https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy].
+There are more options for fine-tuned logging configurations which you can find at https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy].
 
 
 [summary="A new exception while sending to the dead letter endpoint is logged at WARN (logNewException); deadLetterHandleNewException=false to fail instead",summary-hash=0be2dd4b]

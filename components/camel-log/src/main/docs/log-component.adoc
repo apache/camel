@@ -327,7 +327,7 @@ YAML::
 If you want to use a custom masking formatter, put it into registry with the name `CamelCustomLogMask`.
 Note that the masking formatter must implement `org.apache.camel.spi.MaskingFormatter`.
 
-[summary="The fixed Exchange[...] log line structure; implement ExchangeFormatter; set exchangeFormatter on a LogComponent bean",summary-hash=e68f1163]
+[summary="The fixed Exchange[...] log line structure; implement ExchangeFormatter; set exchangeFormatter on a LogComponent bean",summary-hash=120a42c2]
 === Full customization of the logging output
 
 With the options outlined in the xref:log-component.adoc[#Formatting] section, you
@@ -353,7 +353,7 @@ Splunk.
 
 Whenever you require absolute customization, you can create a class that
 implements the
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/spi/ExchangeFormatter.html[`ExchangeFormatter`]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ExchangeFormatter.html[`ExchangeFormatter`]
 interface. Within the `format(Exchange)` method you have access to the
 full Exchange, so you can select and extract the precise information you
 need, format it in a custom manner and return it. The return value will

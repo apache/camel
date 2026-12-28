@@ -3,7 +3,7 @@
 Camel has optional support for JMX management, which is
 part of the `camel-management` and `camel-management-api` JARs.
 
-[summary="camel-management on the classpath registers MBeans in the MBeanServer; managed types CamelContext, Component, Consumer, Endpoint, Route, Processor",summary-hash=e78a24af]
+[summary="camel-management on the classpath registers MBeans in the MBeanServer; managed types CamelContext, Component, Consumer, Endpoint, Route, Processor",summary-hash=dc508861]
 == Using JMX to manage Apache Camel
 
 The JMX instrumentation agent is enabled in Camel when the `camel-management`
@@ -14,14 +14,14 @@ perform down to the individual processor level.
 
 The high level supported types of management objects are:
 
-- https://www.javadoc.io/doc/org.apache.camel/camel-management/current/org/apache/camel/management/mbean/ManagedCamelContext.html[CamelContext]
-- https://www.javadoc.io/doc/org.apache.camel/camel-management/current/org/apache/camel/management/mbean/ManagedComponent.html[Component]
-- https://www.javadoc.io/doc/org.apache.camel/camel-management/current/org/apache/camel/management/mbean/ManagedConsumer.html[Consumer]
-- https://www.javadoc.io/doc/org.apache.camel/camel-management/current/org/apache/camel/management/mbean/ManagedDataFormat.html[DataFormat]
-- https://www.javadoc.io/doc/org.apache.camel/camel-management/current/org/apache/camel/management/mbean/ManagedEndpoint.html[Endpoint]
-- https://www.javadoc.io/doc/org.apache.camel/camel-management/current/org/apache/camel/management/mbean/ManagedProcessor.html[Processor]
-- https://www.javadoc.io/doc/org.apache.camel/camel-management/current/org/apache/camel/management/mbean/ManagedRoute.html[Route]
-- https://www.javadoc.io/doc/org.apache.camel/camel-management/current/org/apache/camel/management/mbean/ManagedService.html[Service]
+- https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedCamelContext.html[CamelContext]
+- https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedComponent.html[Component]
+- https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedConsumer.html[Consumer]
+- https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedDataFormat.html[DataFormat]
+- https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedEndpoint.html[Endpoint]
+- https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedProcessor.html[Processor]
+- https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedRoute.html[Route]
+- https://www.javadoc.io/doc/org.apache.camel/camel-management/latest/org/apache/camel/management/mbean/ManagedService.html[Service]
 
 Most of these management objects also expose lifecycle operations in
 addition to performance counter-attributes.

@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 /**
+ * Events fired by the Camel AI components, such as tool calls and agentic loops, and attributes they share.
+ *
  * @since 4.21
  */
 @NullMarked
