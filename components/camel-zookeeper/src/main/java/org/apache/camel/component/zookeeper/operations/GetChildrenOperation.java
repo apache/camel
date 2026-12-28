@@ -29,8 +29,19 @@ import static java.lang.String.format;
  */
 public class GetChildrenOperation extends ZooKeeperOperation<List<String>> {
 
+    private final ChildrenChangedOperation watcher;
+
     public GetChildrenOperation(ZooKeeper connection, String node) {
+        this(connection, node, null);
+    }
+
+    /**
+     * @param watcher the operation that waits for the next change after this read, or null to use the default watcher
+     *                of the connection
+     */
+    public GetChildrenOperation(ZooKeeper connection, String node, ChildrenChangedOperation watcher) {
         super(connection, node);
+        this.watcher = watcher;
     }
 
     @Override
@@ -38,7 +49,13 @@ public class GetChildrenOperation extends ZooKeeperOperation<List<String>> {
         try {
             Stat statistics = new Stat();
 
-            List<String> children = connection.getChildren(node, true, statistics);
+            List<String> children;
+            if (watcher != null) {
+                children = connection.getChildren(node, watcher, statistics);
+                watcher.watchInstalled();
+            } else {
+                children = connection.getChildren(node, true, statistics);
+            }
             if (LOG.isDebugEnabled()) {
                 if (LOG.isTraceEnabled()) {
                     LOG.trace(format("Received children from '%s' path with statistics '%s'", node, statistics));

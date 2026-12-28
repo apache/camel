@@ -27,8 +27,19 @@ import static java.lang.String.format;
  */
 public class GetDataOperation extends ZooKeeperOperation<byte[]> {
 
+    private final DataChangedOperation watcher;
+
     public GetDataOperation(ZooKeeper connection, String node) {
+        this(connection, node, null);
+    }
+
+    /**
+     * @param watcher the operation that waits for the next change after this read, or null to use the default watcher
+     *                of the connection
+     */
+    public GetDataOperation(ZooKeeper connection, String node, DataChangedOperation watcher) {
         super(connection, node);
+        this.watcher = watcher;
     }
 
     @Override
@@ -43,7 +54,14 @@ public class GetDataOperation extends ZooKeeperOperation<byte[]> {
                     LOG.debug(format("Received data from '%s' path ", node));
                 }
             }
-            return new OperationResult<>(connection.getData(node, true, statistics), statistics);
+            byte[] data;
+            if (watcher != null) {
+                data = connection.getData(node, watcher, statistics);
+                watcher.watchInstalled();
+            } else {
+                data = connection.getData(node, true, statistics);
+            }
+            return new OperationResult<>(data, statistics);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return new OperationResult<>(e);

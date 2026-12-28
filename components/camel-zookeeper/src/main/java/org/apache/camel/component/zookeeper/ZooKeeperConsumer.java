@@ -258,14 +258,9 @@ public class ZooKeeperConsumer extends DefaultConsumer {
                     handleException(e);
                     restarted = backoffAndThenRestart();
                 } finally {
-                    // after a restart the queue holds the operations of the new sequence; a copy of the failed one
-                    // (which may use a handle whose session expired) must not be added to them
-                    if (configuration.isRepeat() && !restarted && isRunning()) {
-                        try {
-                            operations.offer(current.createCopy());
-                        } catch (Exception e) {
-                            backoffAndThenRestart();
-                        }
+                    // after a restart the queue already holds the operations of a new sequence
+                    if (configuration.isRepeat() && !restarted && operations.isEmpty() && isRunning()) {
+                        initializeConsumer();
                     }
                 }
             }
@@ -325,15 +320,20 @@ public class ZooKeeperConsumer extends DefaultConsumer {
         operations.clear();
         operations.add(new AnyOfOperations(
                 node, new ExistsOperation(connection, node), new ExistenceChangedOperation(connection, node)));
-        operations.add(new GetDataOperation(connection, node));
-        operations.add(new DataChangedOperation(connection, node, false, configuration.isSendEmptyMessageOnDelete()));
+        // the read sets the watch, so that no change is missed between the read and the wait for the next change
+        DataChangedOperation changed
+                = new DataChangedOperation(connection, node, false, configuration.isSendEmptyMessageOnDelete());
+        operations.add(new GetDataOperation(connection, node, changed));
+        operations.add(changed);
     }
 
     private void addBasicChildListingSequence(String node) {
         operations.clear();
         operations.add(new AnyOfOperations(
                 node, new ExistsOperation(connection, node), new ExistenceChangedOperation(connection, node)));
-        operations.add(new GetChildrenOperation(connection, node));
-        operations.add(new ChildrenChangedOperation(connection, node, false));
+        // the read sets the watch, so that no change is missed between the read and the wait for the next change
+        ChildrenChangedOperation changed = new ChildrenChangedOperation(connection, node, false);
+        operations.add(new GetChildrenOperation(connection, node, changed));
+        operations.add(changed);
     }
 }
