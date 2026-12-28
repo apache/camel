@@ -17,6 +17,7 @@
 package org.apache.camel.test.spring.junit5;
 
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -24,7 +25,10 @@ import org.apache.camel.spring.SpringCamelContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
+import org.springframework.test.context.TestContextAnnotationUtils;
 import org.springframework.test.context.support.AbstractTestExecutionListener;
 
 public class CamelSpringBootExecutionListener extends AbstractTestExecutionListener {
@@ -74,7 +78,7 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
      * Loads the Spring context and customizes the Camel context(s) with {@link CamelAnnotationsHandler}, without
      * starting them.
      */
-    private void prepareCamelContext(TestContext testContext) throws Exception {
+    private static void prepareCamelContext(TestContext testContext) throws Exception {
         Class<?> testClass = testContext.getTestClass();
 
         // need to prepare this before we load spring application context
@@ -134,12 +138,12 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
      * {@link CamelAnnotationsHandler} before it has been started. It's needed as early as possible to prevent other
      * extensions to start it <b>and</b> each time the Spring context is prepared.
      */
-    private void preventContextStart() {
+    private static void preventContextStart() {
         SpringCamelContext.setNoStart(true);
         System.setProperty(PROPERTY_SKIP_STARTING_CAMEL_CONTEXT, "true");
     }
 
-    private void allowContextStart() {
+    private static void allowContextStart() {
         System.clearProperty(PROPERTY_SKIP_STARTING_CAMEL_CONTEXT);
         SpringCamelContext.setNoStart(false);
     }
@@ -149,14 +153,22 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
         LOG.info("CamelSpringBootExecutionListener before: {}.{}", testContext.getTestClass(),
                 testContext.getTestMethod().getName());
 
-        Class<?> testClass = testContext.getTestClass();
-        String testName = testContext.getTestMethod().getName();
-
+        if (willDirtyBeforeMethod(testContext.getTestClass(), testContext.getTestMethod())) {
+            // DirtiesContextBeforeModesTestExecutionListener (order 1500) will discard the current context, and
+            // ReloadedContextListener (order 1750) will prepare and start the replacement before injection
+            return;
+        }
         if (!testContext.hasApplicationContext()) {
             // with PER_CLASS the test instance is prepared only once, so when the Spring context was dirtied by the
             // previous test method then the new Camel context must be customized as well
             prepareCamelContext(testContext);
         }
+        startCamelContext(testContext);
+    }
+
+    private static void startCamelContext(TestContext testContext) throws Exception {
+        Class<?> testClass = testContext.getTestClass();
+        String testName = testContext.getTestMethod().getName();
         ConfigurableApplicationContext context = (ConfigurableApplicationContext) testContext.getApplicationContext();
         threadApplicationContext.set(context);
 
@@ -169,6 +181,37 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
 
         LOG.info("Initialized CamelSpringBootExecutionListener now ready to start CamelContext");
         CamelAnnotationsHandler.handleCamelContextStartup(context, testClass);
+    }
+
+    private static boolean willDirtyBeforeMethod(Class<?> testClass, Method testMethod) {
+        DirtiesContext methodAnnotation = AnnotatedElementUtils.findMergedAnnotation(testMethod, DirtiesContext.class);
+        if (methodAnnotation != null && methodAnnotation.methodMode() == DirtiesContext.MethodMode.BEFORE_METHOD) {
+            return true;
+        }
+        DirtiesContext classAnnotation = TestContextAnnotationUtils.findMergedAnnotation(testClass, DirtiesContext.class);
+        return classAnnotation != null && classAnnotation.classMode() == DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD;
+    }
+
+    /**
+     * Runs after {@code DirtiesContextBeforeModesTestExecutionListener} (order 1500) and before
+     * {@code DependencyInjectionTestExecutionListener} (order 2000) so a Spring context discarded before a test method
+     * is customized with Camel's annotations and started (unless {@link UseAdviceWith} is set) before dependencies are
+     * injected.
+     */
+    public static final class ReloadedContextListener extends AbstractTestExecutionListener {
+
+        @Override
+        public int getOrder() {
+            return SpringTestExecutionListenerSorter.getPrecedence(getClass());
+        }
+
+        @Override
+        public void beforeTestMethod(TestContext testContext) throws Exception {
+            if (!testContext.hasApplicationContext()) {
+                prepareCamelContext(testContext);
+                startCamelContext(testContext);
+            }
+        }
     }
 
     @Override

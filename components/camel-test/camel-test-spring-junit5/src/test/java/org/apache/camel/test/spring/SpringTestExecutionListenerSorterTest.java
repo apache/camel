@@ -20,14 +20,18 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import org.apache.camel.test.spring.junit5.CamelSpringBootExecutionListener;
 import org.apache.camel.test.spring.junit5.CamelSpringTestContextLoaderTestExecutionListener;
 import org.apache.camel.test.spring.junit5.SpringTestExecutionListenerSorter;
 import org.apache.camel.test.spring.junit5.StopWatchTestExecutionListener;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.support.DependencyInjectionTestExecutionListener;
+import org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener;
 
 import static org.apache.camel.test.spring.junit5.SpringTestExecutionListenerSorter.getPrecedence;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SpringTestExecutionListenerSorterTest {
 
@@ -42,6 +46,13 @@ public class SpringTestExecutionListenerSorterTest {
         listenersSortedByPrecedence.sort(Comparator.comparingInt(SpringTestExecutionListenerSorter::getPrecedence));
 
         assertEquals(listenersInExpectedOrder, listenersSortedByPrecedence);
+    }
+
+    @Test
+    void reloadedContextListenerRunsBetweenDirtiesBeforeAndDependencyInjection() {
+        int order = getPrecedence(CamelSpringBootExecutionListener.ReloadedContextListener.class);
+        assertTrue(order > new DirtiesContextBeforeModesTestExecutionListener().getOrder());
+        assertTrue(order < new DependencyInjectionTestExecutionListener().getOrder());
     }
 
     @Test
