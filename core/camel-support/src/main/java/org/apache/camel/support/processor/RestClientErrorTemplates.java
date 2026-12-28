@@ -16,6 +16,7 @@
  */
 package org.apache.camel.support.processor;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,9 +76,11 @@ public final class RestClientErrorTemplates {
                     template.init(camelContext);
                     templates.put(status, template);
                 } catch (Exception e) {
+                    // a file that cannot be read is reported as illegal syntax, with the reason as the cause
+                    String reason = e.getCause() instanceof IOException io ? io.getMessage() : e.getMessage();
                     throw new IllegalArgumentException(
                             "Rest configuration clientError has a template for the status " + status
-                                                       + " that is not valid: " + e.getMessage(),
+                                                       + " that is not valid: " + reason,
                             e);
                 }
             }

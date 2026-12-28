@@ -34,6 +34,8 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 
 /**
  * Integration test that verifies the OpenAPI validator works end-to-end with real HTTP requests through Camel REST DSL
@@ -264,6 +266,16 @@ public class OpenApiValidatorIntegrationTest {
                         .body("details", hasSize(2))
                         .body("details", hasItem(containsString("photoUrls")));
             }
+
+            given().port(server.getPort())
+                    .contentType("application/json")
+                    .body("{\"name\": ")
+                    .when()
+                    .put("/api/v3/pet")
+                    .then()
+                    .statusCode(400)
+                    .body("details", hasItem(startsWith("Unable to parse JSON - Unexpected end-of-input")))
+                    .body(not(containsString("Source")));
 
             given().port(server.getPort())
                     .contentType("application/json")

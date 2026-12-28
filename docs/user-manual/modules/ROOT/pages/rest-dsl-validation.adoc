@@ -450,7 +450,7 @@ If any error is detected the HTTP Status 500 is returned.
 Also, the `camel-openapi-validator` can be added to the classpath to have a more powerful response validator,
 that can be used to validate the response payload is structured according to the OpenAPI specification.
 
-[summary="clientError 400/404/default Simple templates, CamelRestErrorStatus and CamelRestErrorReasons variables, escape(json), camel.rest.client-error properties, clientErrorContentType",summary-hash=a7332d82]
+[summary="clientError 400/404/default Simple templates, CamelRestErrorStatus and CamelRestErrorReasons variables, escape(json), camel.rest.client-error properties, clientErrorContentType",summary-hash=7959dd31]
 === Customizing the answer to a refused request
 
 A request that Rest DSL refuses itself is answered before a route runs, so `onException` in a route does not see it. To
@@ -544,8 +544,8 @@ Which requests Camel refuses itself depends on the status code:
 - 400: with `clientRequestValidation`.
 - 415 and 406: with `clientRequestValidation`. On xref:components::platform-http-component.adoc[Platform HTTP], the HTTP
   server answers them before that. Set `serverRequestValidation=false` on the component to leave it to Camel.
-- 404 and 405: only for contract-first Rest DSL, with `unmatchedRequestHandling` set to `camel`, which also applies to 415
-  and 406. See xref:next@components::rest-openapi-component.adoc#_unmatched_requests[Unmatched requests]. For code-first Rest
+- 404 and 405: only for contract-first Rest DSL. Set `unmatchedRequestHandling` to `camel`, so that the HTTP server leaves
+  these requests to Camel, and also those with a 415 or 406. See xref:next@components::rest-openapi-component.adoc#_unmatched_requests[Unmatched requests]. For code-first Rest
   DSL, the HTTP server answers these requests.
 
 [summary="a RestClientRequestValidator bean in the registry gives the answer to a refused request in Java; with RestUnmatchedRequestHandler also for 404, 405, 415, 406",summary-hash=7e9e13e9]

@@ -168,6 +168,7 @@ public class VertxRestClientErrorTest {
 
         assertThatThrownBy(() -> run(c -> {
         }, r -> r.clientError(400, "resource:classpath:errors/unknown.json"), () -> {
-        })).hasStackTraceContaining("clientError has a template for the status 400 that is not valid");
+        })).hasStackTraceContaining("clientError has a template for the status 400 that is not valid:"
+                                    + " Cannot find resource: resource:classpath:errors/unknown.json");
     }
 }
