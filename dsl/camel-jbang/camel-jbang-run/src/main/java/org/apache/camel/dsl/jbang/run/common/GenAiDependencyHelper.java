@@ -21,6 +21,7 @@ import java.util.Properties;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.main.download.GenAiObservabilityDownloader;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.tooling.model.ArtifactModel;
 import org.apache.camel.tooling.model.ComponentModel;
@@ -30,6 +31,8 @@ import org.apache.camel.tooling.model.ComponentModel;
  * <p>
  * GenAI component and LangChain4j provider JARs are resolved by the existing silent-run download pipeline
  * ({@code DependencyDownloaderComponentResolver}, {@code KnownDependenciesResolver}) — not by scanning route source.
+ * When camel run downloads a GenAI component that a route uses, {@code GenAiObservabilityDownloader} of
+ * camel-kamelet-main adds camel-ai-observability then.
  * </p>
  */
 public final class GenAiDependencyHelper {
@@ -66,7 +69,11 @@ public final class GenAiDependencyHelper {
         }
     }
 
-    static boolean includeAiObservability(Properties properties, boolean observe) {
+    /**
+     * Whether GenAI observability is requested: with {@code --observe} or {@code camel.aiObservability.enabled=true},
+     * unless {@code camel.aiObservability.enabled=false}.
+     */
+    public static boolean includeAiObservability(Properties properties, boolean observe) {
         String enabled = properties != null ? properties.getProperty(AI_OBSERVABILITY_ENABLED) : null;
         if ("false".equalsIgnoreCase(enabled)) {
             return false;
@@ -151,14 +158,6 @@ public final class GenAiDependencyHelper {
     }
 
     private static boolean isAiLabel(String label) {
-        if (label == null || label.isBlank()) {
-            return false;
-        }
-        for (String token : label.split(",")) {
-            if ("ai".equals(token.trim())) {
-                return true;
-            }
-        }
-        return false;
+        return GenAiObservabilityDownloader.isGenAiLabel(label);
     }
 }

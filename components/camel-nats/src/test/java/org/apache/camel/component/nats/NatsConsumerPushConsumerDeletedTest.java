@@ -741,7 +741,7 @@ class NatsConsumerPushConsumerDeletedTest extends CamelTestSupport {
                         new ApiResponse<Void>(
                                 JsonParser.parseUnchecked(
                                         "{\"error\":{\"code\":404,\"err_code\":10059,\"description\":\"stream not found\"}}")) {
-                        });
+                        }.getErrorObject());
             }
         }
 
@@ -766,7 +766,7 @@ class NatsConsumerPushConsumerDeletedTest extends CamelTestSupport {
                                 JsonParser.parseUnchecked(
                                         "{\"error\":{\"code\":400,\"err_code\":10101,"
                                                           + "\"description\":\"consumer must be deliver all on workqueue stream\"}}")) {
-                        });
+                        }.getErrorObject());
             }
             if (cc != null && cc.getDeliverPolicy() == DeliverPolicy.ByStartSequence && cc.getStartTime() != null) {
                 // as nats-server: a start time is not allowed with DeliverPolicy.ByStartSequence

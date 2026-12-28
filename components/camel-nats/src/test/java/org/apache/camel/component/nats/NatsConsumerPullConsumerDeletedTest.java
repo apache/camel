@@ -295,7 +295,7 @@ class NatsConsumerPullConsumerDeletedTest extends CamelTestSupport {
                                 JsonParser.parseUnchecked(
                                         "{\"error\":{\"code\":400,\"err_code\":10101,"
                                                           + "\"description\":\"consumer must be deliver all on workqueue stream\"}}")) {
-                        });
+                        }.getErrorObject());
             }
             subscribed.add(cc);
             FakeConsumer c = new FakeConsumer();

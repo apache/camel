@@ -99,9 +99,10 @@ Options:
                             specified. Also reads AZURE_OPENAI_ENDPOINT or
                             WATSONX_URL env vars
       --api-type=<api-type>
-                            API type: 'ollama', 'openai', 'anthropic', or
-                            'watsonx'. Valid values: ollama, openai, anthropic,
-                            gemini, watsonx
+                            API type: 'ollama', 'openai' (OpenAI-compatible),
+                            'anthropic' (Anthropic/Vertex AI), 'gemini' (Google
+                            Gemini), or 'watsonx' (IBM watsonx.ai). Valid
+                            values: ollama, openai, anthropic, gemini, watsonx
       --api-key=<api-key>   API key. Also reads ANTHROPIC_API_KEY,
                             OPENAI_API_KEY, WATSONX_APIKEY, or LLM_API_KEY env
                             vars
@@ -892,9 +893,10 @@ Options:
       --url=<url>           LLM API endpoint URL, as for camel ask.
                             Auto-detected if not specified
       --api-type=<api-type>
-                            API type: 'ollama', 'openai', 'anthropic', or
-                            'watsonx'. Valid values: ollama, openai, anthropic,
-                            gemini, watsonx
+                            API type: 'ollama', 'openai' (OpenAI-compatible),
+                            'anthropic' (Anthropic/Vertex AI), 'gemini' (Google
+                            Gemini), or 'watsonx' (IBM watsonx.ai). Valid
+                            values: ollama, openai, anthropic, gemini, watsonx
       --api-key=<api-key>   API key. Also reads ANTHROPIC_API_KEY,
                             OPENAI_API_KEY, WATSONX_APIKEY, or LLM_API_KEY env
                             vars
@@ -1696,7 +1698,9 @@ Options:
                             applicable when NOT using an existing running Camel)
       --endpoint, --uri=<endpoint>
                             Endpoint where to send the message (can be uri,
-                            pattern, or refer to a route id)
+                            pattern, or refer to a route id). A route of the
+                            Rest DSL is called with an HTTP request to the HTTP
+                            server of the integration
       --poll                Poll instead of sending a message. This can be used
                             to receive latest message from a Kafka topic or JMS
                             queue.
@@ -2358,7 +2362,8 @@ Options:
                             server to 127.0.0.1 (affecting health/metrics when
                             --observe is used).
                             Default: false
-      --mcp-stdio           Expose tagged ai-tool routes as MCP tools over
+      --mcp-stdio           Expose the tagged ai-tool, ai-resource and ai-prompt
+                            routes as MCP tools, resources and prompts over
                             process stdin/stdout for IDE subprocess integration
                             (no HTTP port). Requires --mcp-tags or
                             camel.server.mcp-tags. Logging and startup summaries
@@ -2366,9 +2371,10 @@ Options:
                             only.
                             Default: false
       --mcp-tags=<mcp-tags>
-                            Comma-separated ai-tool tags to expose on the
-                            ai-tool MCP server (maps to camel.server.mcp-tags).
-                            Use with --mcp-stdio or when
+                            Comma-separated tag patterns selecting the ai-tool,
+                            ai-resource and ai-prompt routes to expose as MCP
+                            tools, resources and prompts (maps to
+                            camel.server.mcp-tags). Use with --mcp-stdio or when
                             camel.server.mcp-enabled is configured for HTTP
                             transport. Not used by --mcp (dev/diagnostics MCP).
       --openapi-ui          Swagger UI for REST OpenAPI at /q/openapi (OpenAPI
@@ -3495,7 +3501,9 @@ Options:
       --scan-routes         Sync dependencies from route definitions. Only
                             manages org.apache.camel dependencies, preserving
                             non-Camel dependencies. Removes unused Camel
-                            dependencies.
+                            dependencies. When only the pom.xml is given, the
+                            source files of the Maven project (src/main/java and
+                            src/main/resources) are scanned.
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
@@ -3888,7 +3896,8 @@ Options:
                             server to 127.0.0.1 (affecting health/metrics when
                             --observe is used).
                             Default: false
-      --mcp-stdio           Expose tagged ai-tool routes as MCP tools over
+      --mcp-stdio           Expose the tagged ai-tool, ai-resource and ai-prompt
+                            routes as MCP tools, resources and prompts over
                             process stdin/stdout for IDE subprocess integration
                             (no HTTP port). Requires --mcp-tags or
                             camel.server.mcp-tags. Logging and startup summaries
@@ -3896,9 +3905,10 @@ Options:
                             only.
                             Default: false
       --mcp-tags=<mcp-tags>
-                            Comma-separated ai-tool tags to expose on the
-                            ai-tool MCP server (maps to camel.server.mcp-tags).
-                            Use with --mcp-stdio or when
+                            Comma-separated tag patterns selecting the ai-tool,
+                            ai-resource and ai-prompt routes to expose as MCP
+                            tools, resources and prompts (maps to
+                            camel.server.mcp-tags). Use with --mcp-stdio or when
                             camel.server.mcp-enabled is configured for HTTP
                             transport. Not used by --mcp (dev/diagnostics MCP).
       --openapi-ui          Swagger UI for REST OpenAPI at /q/openapi (OpenAPI
@@ -4186,9 +4196,9 @@ Options:
                             AZURE_OPENAI_ENDPOINT or WATSONX_URL env vars
       --api-type=<api-type>
                             API type: 'ollama', 'openai' (OpenAI-compatible),
-                            'anthropic' (Anthropic/Vertex AI), or 'watsonx' (IBM
-                            watsonx.ai). Valid values: ollama, openai,
-                            anthropic, gemini, watsonx
+                            'anthropic' (Anthropic/Vertex AI), 'gemini' (Google
+                            Gemini), or 'watsonx' (IBM watsonx.ai). Valid
+                            values: ollama, openai, anthropic, gemini, watsonx
       --api-key=<api-key>   API key for authentication. Also reads
                             ANTHROPIC_API_KEY, OPENAI_API_KEY, WATSONX_APIKEY,
                             or LLM_API_KEY env vars
@@ -5945,9 +5955,9 @@ Options:
                             AZURE_OPENAI_ENDPOINT or WATSONX_URL env vars
       --api-type=<api-type>
                             API type: 'ollama', 'openai' (OpenAI-compatible),
-                            'anthropic' (Anthropic/Vertex AI), or 'watsonx' (IBM
-                            watsonx.ai). Valid values: ollama, openai,
-                            anthropic, gemini, watsonx
+                            'anthropic' (Anthropic/Vertex AI), 'gemini' (Google
+                            Gemini), or 'watsonx' (IBM watsonx.ai). Valid
+                            values: ollama, openai, anthropic, gemini, watsonx
       --api-key=<api-key>   API key for authentication. Also reads
                             ANTHROPIC_API_KEY, OPENAI_API_KEY, WATSONX_APIKEY,
                             or LLM_API_KEY env vars
@@ -6364,7 +6374,8 @@ Options:
                             server to 127.0.0.1 (affecting health/metrics when
                             --observe is used).
                             Default: false
-      --mcp-stdio           Expose tagged ai-tool routes as MCP tools over
+      --mcp-stdio           Expose the tagged ai-tool, ai-resource and ai-prompt
+                            routes as MCP tools, resources and prompts over
                             process stdin/stdout for IDE subprocess integration
                             (no HTTP port). Requires --mcp-tags or
                             camel.server.mcp-tags. Logging and startup summaries
@@ -6372,9 +6383,10 @@ Options:
                             only.
                             Default: false
       --mcp-tags=<mcp-tags>
-                            Comma-separated ai-tool tags to expose on the
-                            ai-tool MCP server (maps to camel.server.mcp-tags).
-                            Use with --mcp-stdio or when
+                            Comma-separated tag patterns selecting the ai-tool,
+                            ai-resource and ai-prompt routes to expose as MCP
+                            tools, resources and prompts (maps to
+                            camel.server.mcp-tags). Use with --mcp-stdio or when
                             camel.server.mcp-enabled is configured for HTTP
                             transport. Not used by --mcp (dev/diagnostics MCP).
       --openapi-ui          Swagger UI for REST OpenAPI at /q/openapi (OpenAPI
@@ -7510,12 +7522,12 @@ Usage: camel update run [-h] [--camel-artifact=<camel-artifact>]
 
 Options:
       --camel-artifact, --camelArtifact=<camel-artifact>
-                            The Maven artifact coordinates for the Camel upgrade
-                            recipes.
+                            The artifactId of the Camel upgrade recipes (the
+                            groupId is org.apache.camel.upgrade).
                             Default: camel-upgrade-recipes
       --camel-spring-boot-artifact, --camelSpringBootArtifact=<camel-spring-boot-artifact>
-                            The Maven artifact coordinates for the Camel Spring
-                            Boot upgrade recipes.
+                            The artifactId of the Camel Spring Boot upgrade
+                            recipes (the groupId is org.apache.camel.upgrade).
                             Default: camel-spring-boot-upgrade-recipes
       --debug               Enables debug logging if set to true.
                             Default: false

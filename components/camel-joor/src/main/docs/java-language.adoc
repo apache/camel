@@ -13,14 +13,17 @@ The Java language (uses jOOR library to compile Java code) allows using Java cod
 
 The jOOR library integrates with the Java compiler and performs runtime compilation of Java code.
 
+[summary="The table of options of the Java language",summary-hash=2817f056]
 == Java Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Writing Java scripts: variables, bodyAs and headerAs functions, bean injection with #bean:, auto imports, camel-joor.properties",summary-hash=e3b0c442]
 == Usage
 
+[summary="Script variables: context, exchange, message, body and optionalBody",summary-hash=39ba20f5]
 === Variables
 
 The Java language allows the following variables to be used in the script:
@@ -35,6 +38,7 @@ The Java language allows the following variables to be used in the script:
 | `optionalBody` | Optional | The body wrapped in `java.util.Optional`.
 |===
 
+[summary="bodyAs, headerAs, exchangePropertyAs, with default values and optional variants; omit .class; imports in camel-joor.properties",summary-hash=87c97d09]
 === Functions
 
 The Java language allows the following functions to be used in the script:
@@ -88,6 +92,7 @@ And then the function can be shortened:
 var user = bodyAs(MyUser);
 ----
 
+[summary="Inject registry beans with #bean:beanId, singleton and thread safe, via the constructor; generated JoorScript1 source; Java, XML, YAML",summary-hash=f2ae5d15]
 === Dependency Injection
 
 The Camel Java language allows dependency injection by referring to beans by their id from the Camel registry.
@@ -227,6 +232,7 @@ Notice how we declare the bean as if it is a local variable via `var bean = #bea
 When doing this we must use a different name as `myEcho` is the variable used by the dependency injection.
 Therefore, we use _bean_ as name in the script.
 
+[summary="Packages imported by default: java.util, java.util.concurrent, java.util.stream, org.apache.camel, org.apache.camel.util",summary-hash=a0ca8d16]
 === Auto imports
 
 The Java language will automatically import from:
@@ -241,6 +247,7 @@ import org.apache.camel.*;
 import org.apache.camel.util.*;
 ----
 
+[summary="camel-joor.properties on the classpath or via configResource: extra imports, static imports, key=value aliases such as echo(); ref: bean",summary-hash=3091e500]
 === Configuration file
 
 You can configure the jOOR language in the `camel-joor.properties` file which by default is loaded from the root classpath.
@@ -332,6 +339,7 @@ String config = "....";
 camelContext.getRegistry().put("MyJoorConfig", config);
 ----
 
+[summary="Transform the message body to upper case with message.getBody(String.class); Java, XML and YAML",summary-hash=f1fc5d1f]
 == Example
 
 For example, to transform the message using jOOR language to the upper case
@@ -377,6 +385,7 @@ YAML::
 ----
 ====
 
+[summary="Several statements with return in one script; single quotes turned into double quotes (singleQuotes, on by default); Java, XML, YAML",summary-hash=37fb0991]
 === Multi statements
 
 It is possible to include multiple statements.
@@ -428,6 +437,7 @@ YAML::
 ----
 ====
 
+[summary="preCompile=false recompiles an external resource:file: script on each message for hot reload; setPreCompile on JavaLanguage; Java, XML, YAML",summary-hash=303ee304]
 === Hot re-load
 
 You can turn off pre-compilation for the Java language and then Camel will recompile an external script resource for each message
@@ -480,6 +490,7 @@ Here the Java code is externalized into the file `src/main/resources/orders.java
 file while running the Camel application and try the changes with hot-reloading. Pre-compilation can also be turned
 off for every script on the language, with `setPreCompile(false)` on the `JavaLanguage` (`context.resolveLanguage("java")`).
 
+[summary="An AggregationStrategy as a (e1, e2) lambda, a BiFunction of old and new Exchange returning the body, null to skip",summary-hash=63ed6c1b]
 === Lambda-based AggregationStrategy
 
 The Java language has special support for defining an `org.apache.camel.AggregationStrategy` as a lambda expression.
@@ -508,6 +519,7 @@ For example, to aggregate message bodies together, we can do this as shown:
 }
 ----
 
+[summary="Code compiles into a class with a single method; supported on standalone, Spring Boot and Camel Quarkus, not on application servers",summary-hash=9100b554]
 === Limitations
 
 The Java Camel language is only supported as a block of Java code that gets compiled into a Java class with a single method.
@@ -516,6 +528,7 @@ The code that you can write is therefore limited to a number of Java statements.
 The supported runtime is intended for Java standalone, Spring Boot, Camel Quarkus and other microservices runtimes.
 It is not supported on any kind of Java Application Server runtime.
 
+[summary="The camel-joor Maven dependency to add to pom.xml",summary-hash=6cd03a7b]
 == Dependencies
 
 To use scripting languages in your camel routes, you need to add a dependency on *camel-joor*.

@@ -20,12 +20,14 @@ persistence, network configuration (if needed), near cache, eviction,
 and so on. For more information, consult the Hazelcast documentation on
 http://www.hazelcast.com/docs.jsp[http://www.hazelcast.com/docs.jsp].
 
+[summary="Index of the hazelcast- components with a description of each",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:
 
 indexDescriptionList::[attributes='group={doctitle}',descriptionformat=description]
 
+[summary="The camel-hazelcast Maven dependency to add to the pom",summary-hash=e6ef0d2e]
 == Installation
 
 Maven users will need to add the following dependency to their `pom.xml`
@@ -42,8 +44,10 @@ for this component:
 ------------------------------------------------------------
 
 
+[summary="Ways to give the Hazelcast instance: by name, by bean reference, on the component, or as a client of an existing cluster",summary-hash=e3b0c442]
 == Using hazelcast reference
 
+[summary="Spring XML example: a Config named HZ.INSTANCE and hazelcast-map endpoints with hazelcastInstanceName, put and get via CamelHazelcastOperationType",summary-hash=faea492d]
 === By its name
 
 ._XML-only: Spring bean configuration with Hazelcast instance by name_
@@ -80,6 +84,7 @@ for this component:
 </camelContext>
 ----
 
+[summary="Spring XML example: a HazelcastInstance bean referenced with hazelcastInstance=#hazelcastInstance on hazelcast-map put and get routes",summary-hash=7828ea67]
 === By instance
 
 ._XML-only: Spring bean configuration with Hazelcast instance by reference_
@@ -111,6 +116,7 @@ for this component:
 </camelContext>
 ----
 
+[summary="Set hazelcastInstance on the component (HazelcastMapComponent) so all its endpoints share it; Spring XML with Config and NetworkConfig port",summary-hash=c53df06b]
 === Configuring HazelcastInstance on component
 
 You can also configure the hazelcast instance on the component which will then be used by all hazelcast endpoints.
@@ -136,6 +142,7 @@ In the example above we set up this for the hazelcast map component and setup ha
 </bean>
 ------------------------------------------------------------------------------
 
+[summary="No instance option starts an embedded member; use hazelcastInstance=#myClient, or hazelcastMode=client with ClientConfig or hazelcastConfigUri",summary-hash=4c20ee9b]
 === Connecting to an existing cluster as a client
 
 When an endpoint sets none of `hazelcastInstance`, `hazelcastInstanceName`, `hazelcastConfig` and
@@ -164,6 +171,7 @@ from("direct:put")
     .to("hazelcast-map:orders?hazelcastInstance=#myClient");
 ----
 
+[summary="Default JavaSerializationFilterConfig when Camel creates the instance (java., javax., org.apache.camel.; not java.net.); own config; jdk.serialFilter",summary-hash=d525a785]
 == Java serialization filter
 
 Hazelcast stores objects that implement `Serializable` or `Externalizable` using Java serialization, and deserializes
@@ -223,6 +231,7 @@ Java deserialization in the JVM, not only to Hazelcast.
 When Camel starts a Hazelcast member or client from a `Config` or `ClientConfig` you supplied that declares no
 filter, and no JVM-wide filter is set, it logs a WARN.
 
+[summary="HazelcastIdempotentRepository keeps keys in an IMap named repositoryName; expire with time-to-live-seconds or max-idle-seconds in hazelcast.xml",summary-hash=ae080470]
 == Idempotent repository
 
 `HazelcastIdempotentRepository` keeps the keys of the xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] in a
@@ -240,6 +249,7 @@ until they are removed. To expire them, configure that map in the Hazelcast conf
 </hazelcast>
 ----
 
+[summary="HazelcastAggregationRepository (IMap) and ReplicatedHazelcastAggregationRepository; optimistic=false can lose updates across members",summary-hash=0e7b1a3a]
 == Aggregation repositories
 
 `camel-hazelcast` provides two aggregation repositories for the xref:eips:aggregate-eip.adoc[Aggregate] EIP:

@@ -18,6 +18,7 @@ package org.apache.camel.component.vertx.http;
 
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 import com.sun.net.httpserver.HttpServer;
 import org.apache.camel.RoutesBuilder;
@@ -28,8 +29,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The optimised toD of this test keeps a percent-encoded character of its path, such as %2F, in the request. The server
- * of this test answers with the method and the raw path of the request line.
+ * Each optimised toD of this test keeps a percent-encoded character of its path, such as %2F, in the request. The
+ * server of this test answers with the method and the target of the request line.
  */
 class VertxHttpSendDynamicAwareEncodedPathTest extends CamelTestSupport {
 
@@ -40,7 +41,7 @@ class VertxHttpSendDynamicAwareEncodedPathTest extends CamelTestSupport {
         server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/", ex -> {
             ex.getRequestBody().readAllBytes();
-            String line = ex.getRequestMethod() + " " + ex.getRequestURI().getRawPath();
+            String line = ex.getRequestMethod() + " " + ex.getRequestURI();
             byte[] answer = line.getBytes(StandardCharsets.UTF_8);
             ex.sendResponseHeaders(200, answer.length);
             ex.getResponseBody().write(answer);
@@ -81,6 +82,13 @@ class VertxHttpSendDynamicAwareEncodedPathTest extends CamelTestSupport {
         assertEquals("POST /repos/a%3Fb/files", request("data", "a%3Fb"));
     }
 
+    @Test
+    void anEncodedQuestionMarkStaysEncodedWithAQuery() {
+        Map<String, Object> headers = Map.of("project", "a%3Fb", "ref", "main");
+        assertEquals("GET /repos/a%3Fb/files?ref=main",
+                template.requestBodyAndHeaders("direct:ref", null, headers, String.class));
+    }
+
     private String request(Object body, String project) {
         return template.requestBodyAndHeader("direct:files", body, "project", project, String.class);
     }
@@ -93,6 +101,10 @@ class VertxHttpSendDynamicAwareEncodedPathTest extends CamelTestSupport {
                 from("direct:files")
                         .toD("vertx-http:http://localhost:" + server.getAddress().getPort()
                              + "/repos/${header.project}/files");
+
+                from("direct:ref")
+                        .toD("vertx-http:http://localhost:" + server.getAddress().getPort()
+                             + "/repos/${header.project}/files?ref=${header.ref}");
             }
         };
     }

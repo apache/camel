@@ -27,6 +27,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import java.util.StringJoiner;
@@ -108,10 +109,6 @@ public class KubernetesRun extends KubernetesBaseCommand {
                 description = "Mount a volume into the integration container, for instance \"-v pvcname:/container/path\".")
     String[] volumes;
 
-    @OptionList(name = "connect", valueSeparator = OptionList.NO_SEPARATOR,
-                description = "A Service that the integration should bind to, specified as [[apigroup/]version:]kind:[namespace/]name.")
-    String[] connects;
-
     @OptionList(name = "annotation", valueSeparator = OptionList.NO_SEPARATOR,
                 description = "Add an annotation to the integration. Use name values pairs like \"--annotation my.company=hello\".")
     String[] annotations;
@@ -161,8 +158,9 @@ public class KubernetesRun extends KubernetesBaseCommand {
     String imageGroup;
 
     // no default value, so that detectCluster() can tell an explicit value from the default
-    @Option(name = "image-builder", description = "The image builder used to build the container image (e.g. docker, jib, s2i)."
-                                                  + " Default is jib, or docker on Minikube unless --disable-auto is set.")
+    @Option(name = "image-builder", description = "The image builder used to build the container image: docker or jib."
+                                                  + " Default is jib, or docker on Minikube unless --disable-auto is set."
+                                                  + " On OpenShift the image is always built with docker.")
     String imageBuilder;
 
     @Option(name = "cluster-type",
@@ -307,6 +305,13 @@ public class KubernetesRun extends KubernetesBaseCommand {
     }
 
     public Integer doCall() throws Exception {
+        // the options that the export would refuse, before the project is exported
+        String usageError = Optional.ofNullable(KubernetesExporter.imageBuilderError(imageBuilder))
+                .orElseGet(() -> KubernetesExporter.traitsError(traits, annotations));
+        if (usageError != null) {
+            throw CliException.usage(usageError);
+        }
+
         String projectName = getProjectName();
         computedTraits = TraitHelper.parseTraits(traits);
 
@@ -495,7 +500,6 @@ public class KubernetesRun extends KubernetesBaseCommand {
         request.resources = resources;
         request.envVars = envVars;
         request.volumes = volumes;
-        request.connects = connects;
         request.annotations = annotations;
         request.labels = labels;
         request.traits = traits;

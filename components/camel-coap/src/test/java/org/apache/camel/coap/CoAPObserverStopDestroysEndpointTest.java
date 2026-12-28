@@ -62,7 +62,9 @@ class CoAPObserverStopDestroysEndpointTest extends CoAPTestSupport {
 
     private int observerCount() {
         CoAPComponent component = context.getComponent("coap", CoAPComponent.class);
-        CoapResource resource = (CoapResource) component.servers.get(PORT.getPort()).getRoot().getChild("TestResource");
+        CoapResource resource
+                = (CoapResource) component.servers.get(new CoAPComponent.ServerKey(PORT.getPort(), "coap")).getRoot()
+                        .getChild("TestResource");
         return resource.getObserverCount();
     }
 

@@ -15,6 +15,7 @@ It is named `camel-opentelemetry2` to differentiate it from the existing `camel-
 
 NOTE: This component addresses inconsistencies found in the original `camel-opentelemetry` component and offers a more robust implementation.
 
+[summary="Tracer options: enabled, traceProcessors, disableCoreProcessors, traceCustomIdOnly, exclude and includePatterns, traceHeadersInclusion, exportTarget",summary-hash=685be9f5]
 == Configuration
 
 The configuration properties for the OpenTelemetry2 tracer are:
@@ -32,6 +33,7 @@ The configuration properties for the OpenTelemetry2 tracer are:
 | `exportTarget` | | Where to export traces when using the OpenTelemetry Java Agent: `tui` (embedded OTLP receiver, default) or `jaeger` (external Jaeger collector).
 |=======================================================================
 
+[summary="camel-main: camel.opentelemetry2.enabled and other options in application.properties; otel SDK system properties such as otel.metrics.exporter=none",summary-hash=e513844d]
 === Using with Standalone Camel
 
 When using `camel-main`, you can enable and configure OpenTelemetry declaratively in your `application.properties` file without writing any Java code.
@@ -52,6 +54,7 @@ When starting your application, you may also need to configure OpenTelemetry SDK
 java -Dotel.metrics.exporter=none -Dotel.logs.exporter=none -jar my-app.jar
 ----
 
+[summary="dev profile in-memory exporter of 500 spans: camel run --observe, camel cmd span with --trace, --flat, --json; opentelemetry dev console",summary-hash=ff55041a]
 === Dev Profile (In-Memory Span Exporter)
 
 When the Camel profile is set to `dev` (the default for Camel JBang), the component automatically configures
@@ -107,6 +110,7 @@ NOTE: The in-memory exporter is only activated when the Camel profile is `dev` a
 OTel `Tracer` bean is registered. For production deployments, configure a proper span exporter
 (OTLP, Jaeger, Zipkin, etc.).
 
+[summary="camel run --open-telemetry-agent attaches the Java agent, an embedded OTLP receiver at /v1/traces, port 8080; spans in the TUI or dev console",summary-hash=c44b4f3d]
 === Camel JBang with OpenTelemetry Java Agent
 
 When running with Camel JBang, you can use the `--open-telemetry-agent` flag to automatically attach the
@@ -131,6 +135,7 @@ The agent sends protobuf-encoded spans to the embedded OTLP receiver, which pars
 them into the in-memory `DevSpanExporter`. The captured spans are then visible in the Camel TUI
 under the OTel Spans tab, or through the dev console.
 
+[summary="camel infra run jaeger and --open-telemetry-agent-export=jaeger: the agent exports to OTLP port 4318; Jaeger UI on localhost:16686",summary-hash=65566a9f]
 ==== Exporting to Jaeger
 
 Instead of viewing traces in the TUI, you can export them to https://www.jaegertracing.io/[Jaeger]
@@ -146,6 +151,7 @@ This configures the Java Agent to export traces directly to Jaeger's OTLP endpoi
 No embedded OTLP receiver is started — the agent handles all export. Open the Jaeger UI at
 `http://localhost:16686` to browse traces for the `camel` service.
 
+[summary="Table comparing --observe, --open-telemetry-agent and agent with Jaeger: instrumentation scope, setup, collector, trace view; dev-only receiver",summary-hash=6f79bea3]
 ==== When to use `--observe` vs `--open-telemetry-agent` vs Jaeger
 
 All three modes enable tracing during development, but they cover different scopes:
@@ -165,6 +171,7 @@ development. For production deployments, configure the OpenTelemetry Java Agent 
 external collector such as Jaeger or an OpenTelemetry Collector.
 
 [[OpenTelemetry-JavaAgent]]
+[summary="Attach opentelemetry-javaagent.jar with -javaagent; OTLP to a Collector at localhost:4318; otel.service.name, otel.traces.exporter; Quarkus note",summary-hash=223e6969]
 === Using the OpenTelemetry Java Agent
 
 To capture and export traces, your application typically needs the OpenTelemetry Java agent. The agent automatically instruments your application to collect telemetry data.
@@ -198,10 +205,12 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
 ----
 
 [[OpenTelemetry-Collection]]
+[summary="Jaeger as an open-source distributed tracing system to collect traces, with a link to its getting started guide",summary-hash=973fc8c9]
 === Collect OpenTelemetry Traces
 
 A popular open-source choice is https://www.jaegertracing.io/[Jaeger], an end-to-end distributed tracing system. For setup instructions, see the https://www.jaegertracing.io/docs/latest/getting-started/[Jaeger Getting Started guide].
 
+[summary="W3C traceparent read from incoming headers as parent span, own span context written for outgoing calls; invalid values ignored; no-op propagators",summary-hash=69678869]
 === Context propagation
 
 When a route receives a message, Camel reads the trace context from the message headers with the OpenTelemetry
@@ -217,6 +226,7 @@ A `traceparent` that is not valid W3C Trace Context (a trace id of 32 and a span
 ignored, and Camel starts a new trace. Without an OpenTelemetry SDK or agent, and without a `ContextPropagators` bean,
 the global propagators are no-op, and no header is read or written.
 
+[summary="Failed exchange sets span status ERROR, error.type (HTTP status code or exception class) and an error event with exception.type and exception.message",summary-hash=156a3e5b]
 === Errors on spans
 
 When an exchange fails, Camel sets the span status to `ERROR` and adds these details:
@@ -232,6 +242,7 @@ The HTTP status code is also found when the HTTP error is the cause of another e
 The `error.type` attribute has few different values, so it works well as a dimension when you turn spans into
 metrics, for example with the `spanmetrics` connector of the OpenTelemetry Collector.
 
+[summary="Trace and span ids in MDC: traceHeadersInclusion with camel-mdc customExchangeHeaders CAMEL_TRACE_ID, CAMEL_SPAN_ID; or agent trace_id, span_id",summary-hash=7ee6e10d]
 === MDC Logging
 
 To correlate logs with traces, you can include trace and span IDs in your application's Mapped Diagnostic Context (MDC). This allows you to filter logs for a specific trace, which is invaluable for debugging.
@@ -258,6 +269,7 @@ As an alternative, you can use the agent's built-in MDC integration.
 . Configure your logging framework to include these MDC keys in your log format. The exact configuration depends on the logging library you use.
 
 [[OpenTelemetry-SpringBoot-starter]]
+[summary="opentelemetry-instrumentation-bom and opentelemetry-spring-boot-starter; define Tracer and ContextPropagators beans; otel settings in application.yml",summary-hash=a5110612]
 === Using the OpenTelemetry Spring Boot starter
 
 An alternative to the OpenTelemetry agent is to use https://opentelemetry.io/docs/zero-code/java/spring-boot-starter/[OpenTelemetry Spring Boot starter].
@@ -333,6 +345,7 @@ otel:
     exporter: otlp
 ----
 
+[summary="Create custom spans in a Processor with an OpenTelemetry Tracer spanBuilder, sharing the tracer with the route; Java example",summary-hash=c868e359]
 === Span customization
 
 When you're working at a very low level, you may need to tweak your metrics and add some in-process custom `span` in order to trace some specific measure of your application. If you need this advanced use case, you can create it during your process by configuring an Opentelemetry Tracer object and share it to your route. For example, in Java DSL:
@@ -353,6 +366,7 @@ public void process(Exchange exchange) throws Exception {
 }
 ----
 
+[summary="A @WithSpan method nests under the bean processor span with .bean(), but under the endpoint span with to(bean:); Java, XML, YAML",summary-hash=dba6bd00]
 ==== Custom spans or third party spans hierarchy
 
 In complex integrations it is advisable to have third party dependencies or add custom spans at a Processor level in order to get advanced telemetry information. When these spans are added at Processor level, then, you can expect the span to be nested under the specific core Processor. For example:
@@ -412,6 +426,7 @@ The spans produced are slightly different because now they include an additional
 
 For this reason, whenever you need to provide custom telemetry information, it is highly advisable to call directly the processors instead of the endpoints DSL. Otherwise you just have to expect the custom span to be nested under the endpoint.
 
+[summary="Exchange properties named CamelBaggage_xyz become OpenTelemetry Baggage entries, read with Baggage.current(); external baggage is propagated",summary-hash=acdb0470]
 === Baggage customization
 
 `Baggage` is a way to attach key-value metadata to a request and carry it across service boundaries. In the context of OpenTelemetry, baggage travels along with the context (like trace/span), but it's meant for custom data you define, not telemetry internals. Camel allows you to programmatically provide any `Baggage` information via Exchange property settings. Whenever the component finds a property defined as `CamelBaggage_xyz` it will consider it as a baggage variable named `xyz`. For example, in Java DSL:

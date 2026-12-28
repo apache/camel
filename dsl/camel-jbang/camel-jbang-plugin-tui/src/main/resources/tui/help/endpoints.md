@@ -66,6 +66,11 @@ A mirrored sparkline chart shows message rates over time:
 This helps you see if input and output rates are balanced. If
 inbound consistently exceeds outbound, messages may be queuing up.
 
+Press `a` to cycle what the charts show:
+- **all** — the messages of all endpoints (the flow panel and the charts)
+- **single** — the throughput and payload size of the selected endpoint only
+- **off** — no chart panel, the table uses the whole screen
+
 ## Payload Size Chart
 
 When message size tracking is available, a separate chart shows
@@ -77,12 +82,12 @@ unexpected large payloads that could cause memory pressure.
 Use `f` to cycle between filter modes:
 - **all** — show all endpoints
 - **remote** — show only remote endpoints (external connections)
-- **stub** — show only stubbed endpoints
+- **remote+stub** — show the remote endpoints and the stubbed ones
 
 ## Endpoint Documentation
 
-Press `d` to toggle the documentation panel. When enabled, the
-bottom panel shows detailed documentation for the selected endpoint's
+Press `d` to switch the bottom panel between the charts and the
+documentation panel. When enabled, the bottom panel shows detailed documentation for the selected endpoint's
 configured options — parsed from the endpoint URI and looked up in
 the Camel catalog matching the integration's Camel version.
 
@@ -94,7 +99,8 @@ For each configured option you'll see:
 - **Enum values** — valid choices for enum options
 - **Group** — whether it's a common, consumer, producer, or advanced option
 
-Use `PgUp/PgDn` to scroll the documentation panel.
+Press `Tab` to move the focus to the documentation panel (and back to
+the table), then use `Up/Down` and `PgUp/PgDn` to scroll it.
 
 ## WSDL
 
@@ -113,9 +119,13 @@ command that writes sample messages for the operations.
 ## Keys
 
 - `Up/Down` — select endpoint
+- `PgUp/PgDn`, `Home/End` — page through the table, or go to its first or last endpoint
 - `s` — cycle sort column
 - `S` — reverse sort order
-- `f` — cycle filter mode
-- `d` — toggle endpoint documentation panel
+- `f` — cycle filter mode: all, remote, remote+stub
+- `a` — cycle the charts: all, single (the selected endpoint), off
+- `d` — switch the bottom panel between the charts and the endpoint documentation
 - `w` — show the WSDL of a cxf endpoint (and back)
-- `PgUp/PgDn` — scroll documentation (when doc panel is open)
+- `Tab` — switch focus between the table and the documentation or WSDL panel
+- `Up/Down`, `PgUp/PgDn` — scroll the documentation or WSDL panel (when it has the focus)
+- `!` — open the Chaos screen with the known rules for the selected endpoint (when chaos is on in the integration)

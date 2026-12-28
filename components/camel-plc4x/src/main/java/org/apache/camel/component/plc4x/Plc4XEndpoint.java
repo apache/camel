@@ -68,7 +68,8 @@ import org.slf4j.LoggerFactory;
 public class Plc4XEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
     private static final Logger LOGGER = LoggerFactory.getLogger(Plc4XEndpoint.class);
 
-    // how long the producer and the triggered consumer wait for the PLC to answer a request
+    // how long the producer and the consumers wait for the PLC to answer a request, unless the caller of the polling
+    // consumer gives a timeout
     static final long REQUEST_TIMEOUT_MILLIS = 5000;
 
     protected DefaultPlcDriverManager plcDriverManager;

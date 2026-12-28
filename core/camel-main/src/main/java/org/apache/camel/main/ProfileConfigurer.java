@@ -95,7 +95,7 @@ public class ProfileConfigurer {
         if ("dev".equals(profile)) {
             // make tracing at least standby so we can use it in dev-mode
             if (!config.isTracing()) {
-                config.setTracingStandby(true);
+                setIfNotConfigured(autoConfigured, "camel.main.tracingStandby", () -> config.setTracingStandby(true));
             }
             // enable developer features as defaults — user properties can override any of these
             setIfNotConfigured(autoConfigured, "camel.main.devConsoleEnabled", () -> config.setDevConsoleEnabled(true));

@@ -45,48 +45,6 @@ public interface MllpEndpointBuilderFactory {
             return (AdvancedMllpEndpointConsumerBuilder) this;
         }
         /**
-         * Whether the consumer generates the HL7 acknowledgement it sends back:
-         * AA when the exchange completes, AE when it fails, or the type set in
-         * the CamelMllpAcknowledgementType exchange property. An
-         * acknowledgement that the route sets in the CamelMllpAcknowledgement
-         * or CamelMllpAcknowledgementString exchange property is sent instead.
-         * The CamelMllpAutoAcknowledge exchange property overrides this option
-         * for one exchange.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param autoAck the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointConsumerBuilder autoAck(boolean autoAck) {
-            doSetProperty("autoAck", autoAck);
-            return this;
-        }
-        /**
-         * Whether the consumer generates the HL7 acknowledgement it sends back:
-         * AA when the exchange completes, AE when it fails, or the type set in
-         * the CamelMllpAcknowledgementType exchange property. An
-         * acknowledgement that the route sets in the CamelMllpAcknowledgement
-         * or CamelMllpAcknowledgementString exchange property is sent instead.
-         * The CamelMllpAutoAcknowledge exchange property overrides this option
-         * for one exchange.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param autoAck the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointConsumerBuilder autoAck(String autoAck) {
-            doSetProperty("autoAck", autoAck);
-            return this;
-        }
-        /**
          * The charset of an HL7 message that has no MSH-18. The consumer
          * decodes, and the producer encodes, a message in the charset named in
          * MSH-18 of the message, and in this charset when the message has no
@@ -103,40 +61,6 @@ public interface MllpEndpointBuilderFactory {
          */
         default MllpEndpointConsumerBuilder charsetName(String charsetName) {
             doSetProperty("charsetName", charsetName);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the CamelMllp headers from the fields of
-         * the MSH segment of the received message, such as CamelMllpMessageType
-         * from MSH-9.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param hl7Headers the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointConsumerBuilder hl7Headers(boolean hl7Headers) {
-            doSetProperty("hl7Headers", hl7Headers);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the CamelMllp headers from the fields of
-         * the MSH segment of the received message, such as CamelMllpMessageType
-         * from MSH-9.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param hl7Headers the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointConsumerBuilder hl7Headers(String hl7Headers) {
-            doSetProperty("hl7Headers", hl7Headers);
             return this;
         }
         /**
@@ -180,44 +104,6 @@ public interface MllpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the consumer sets the body to a String, decoded in the
-         * charset named in MSH-18 of the message, or in charsetName when the
-         * message has no MSH-18 or MSH-18 names a charset that is not
-         * supported. When disabled, the body is the byte array as received, and
-         * the CamelCharsetName exchange property holds that charset.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param stringPayload the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointConsumerBuilder stringPayload(boolean stringPayload) {
-            doSetProperty("stringPayload", stringPayload);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the body to a String, decoded in the
-         * charset named in MSH-18 of the message, or in charsetName when the
-         * message has no MSH-18 or MSH-18 names a charset that is not
-         * supported. When disabled, the body is the byte array as received, and
-         * the CamelCharsetName exchange property holds that charset.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param stringPayload the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointConsumerBuilder stringPayload(String stringPayload) {
-            doSetProperty("stringPayload", stringPayload);
-            return this;
-        }
-        /**
          * Whether to validate the HL7 payloads received (an MSH segment first,
          * a segment delimiter at the end, no MLLP framing bytes inside). The
          * consumer fails the exchange of an invalid message with an
@@ -255,6 +141,48 @@ public interface MllpEndpointBuilderFactory {
          */
         default MllpEndpointConsumerBuilder validatePayload(String validatePayload) {
             doSetProperty("validatePayload", validatePayload);
+            return this;
+        }
+        /**
+         * Whether the consumer generates the HL7 acknowledgement it sends back:
+         * AA when the exchange completes, AE when it fails, or the type set in
+         * the CamelMllpAcknowledgementType exchange property. An
+         * acknowledgement that the route sets in the CamelMllpAcknowledgement
+         * or CamelMllpAcknowledgementString exchange property is sent instead.
+         * The CamelMllpAutoAcknowledge exchange property overrides this option
+         * for one exchange.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param autoAck the value to set
+         * @return the dsl builder
+         */
+        default MllpEndpointConsumerBuilder autoAck(boolean autoAck) {
+            doSetProperty("autoAck", autoAck);
+            return this;
+        }
+        /**
+         * Whether the consumer generates the HL7 acknowledgement it sends back:
+         * AA when the exchange completes, AE when it fails, or the type set in
+         * the CamelMllpAcknowledgementType exchange property. An
+         * acknowledgement that the route sets in the CamelMllpAcknowledgement
+         * or CamelMllpAcknowledgementString exchange property is sent instead.
+         * The CamelMllpAutoAcknowledge exchange property overrides this option
+         * for one exchange.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param autoAck the value to set
+         * @return the dsl builder
+         */
+        default MllpEndpointConsumerBuilder autoAck(String autoAck) {
+            doSetProperty("autoAck", autoAck);
             return this;
         }
         /**
@@ -297,6 +225,78 @@ public interface MllpEndpointBuilderFactory {
          */
         default MllpEndpointConsumerBuilder bridgeErrorHandler(String bridgeErrorHandler) {
             doSetProperty("bridgeErrorHandler", bridgeErrorHandler);
+            return this;
+        }
+        /**
+         * Whether the consumer sets the CamelMllp headers from the fields of
+         * the MSH segment of the received message, such as CamelMllpMessageType
+         * from MSH-9.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param hl7Headers the value to set
+         * @return the dsl builder
+         */
+        default MllpEndpointConsumerBuilder hl7Headers(boolean hl7Headers) {
+            doSetProperty("hl7Headers", hl7Headers);
+            return this;
+        }
+        /**
+         * Whether the consumer sets the CamelMllp headers from the fields of
+         * the MSH segment of the received message, such as CamelMllpMessageType
+         * from MSH-9.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param hl7Headers the value to set
+         * @return the dsl builder
+         */
+        default MllpEndpointConsumerBuilder hl7Headers(String hl7Headers) {
+            doSetProperty("hl7Headers", hl7Headers);
+            return this;
+        }
+        /**
+         * Whether the consumer sets the body to a String, decoded in the
+         * charset named in MSH-18 of the message, or in charsetName when the
+         * message has no MSH-18 or MSH-18 names a charset that is not
+         * supported. When disabled, the body is the byte array as received, and
+         * the CamelCharsetName exchange property holds that charset.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param stringPayload the value to set
+         * @return the dsl builder
+         */
+        default MllpEndpointConsumerBuilder stringPayload(boolean stringPayload) {
+            doSetProperty("stringPayload", stringPayload);
+            return this;
+        }
+        /**
+         * Whether the consumer sets the body to a String, decoded in the
+         * charset named in MSH-18 of the message, or in charsetName when the
+         * message has no MSH-18 or MSH-18 names a charset that is not
+         * supported. When disabled, the body is the byte array as received, and
+         * the CamelCharsetName exchange property holds that charset.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param stringPayload the value to set
+         * @return the dsl builder
+         */
+        default MllpEndpointConsumerBuilder stringPayload(String stringPayload) {
+            doSetProperty("stringPayload", stringPayload);
             return this;
         }
         /**
@@ -560,39 +560,6 @@ public interface MllpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to enable the SO_REUSEADDR socket option, on the server
-         * socket of the consumer and on the socket of the producer.
-         * 
-         * The option is a: <code>java.lang.Boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer
-         * 
-         * @param reuseAddress the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMllpEndpointConsumerBuilder reuseAddress(Boolean reuseAddress) {
-            doSetProperty("reuseAddress", reuseAddress);
-            return this;
-        }
-        /**
-         * Whether to enable the SO_REUSEADDR socket option, on the server
-         * socket of the consumer and on the socket of the producer.
-         * 
-         * The option will be converted to a <code>java.lang.Boolean</code>
-         * type.
-         * 
-         * Default: false
-         * Group: consumer
-         * 
-         * @param reuseAddress the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMllpEndpointConsumerBuilder reuseAddress(String reuseAddress) {
-            doSetProperty("reuseAddress", reuseAddress);
-            return this;
-        }
-        /**
          * To let the consumer use a custom ExceptionHandler. Notice if the
          * option bridgeErrorHandler is enabled then this option is not in use.
          * By default the consumer will deal with exceptions, that will be
@@ -638,7 +605,7 @@ public interface MllpEndpointBuilderFactory {
          * The option is a: <code>org.apache.camel.ExchangePattern</code> type.
          * 
          * Default: InOut
-         * Group: consumer (advanced)
+         * Group: advanced
          * 
          * @param exchangePattern the value to set
          * @return the dsl builder
@@ -658,13 +625,46 @@ public interface MllpEndpointBuilderFactory {
          * <code>org.apache.camel.ExchangePattern</code> type.
          * 
          * Default: InOut
-         * Group: consumer (advanced)
+         * Group: advanced
          * 
          * @param exchangePattern the value to set
          * @return the dsl builder
          */
         default AdvancedMllpEndpointConsumerBuilder exchangePattern(String exchangePattern) {
             doSetProperty("exchangePattern", exchangePattern);
+            return this;
+        }
+        /**
+         * Whether to enable the SO_KEEPALIVE socket option on the TCP
+         * connections of the producer and of the consumer.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param keepAlive the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointConsumerBuilder keepAlive(Boolean keepAlive) {
+            doSetProperty("keepAlive", keepAlive);
+            return this;
+        }
+        /**
+         * Whether to enable the SO_KEEPALIVE socket option on the TCP
+         * connections of the producer and of the consumer.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param keepAlive the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointConsumerBuilder keepAlive(String keepAlive) {
+            doSetProperty("keepAlive", keepAlive);
             return this;
         }
         /**
@@ -843,6 +843,39 @@ public interface MllpEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether to enable the SO_REUSEADDR socket option, on the server
+         * socket of the consumer and on the socket of the producer.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param reuseAddress the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointConsumerBuilder reuseAddress(Boolean reuseAddress) {
+            doSetProperty("reuseAddress", reuseAddress);
+            return this;
+        }
+        /**
+         * Whether to enable the SO_REUSEADDR socket option, on the server
+         * socket of the consumer and on the socket of the producer.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param reuseAddress the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointConsumerBuilder reuseAddress(String reuseAddress) {
+            doSetProperty("reuseAddress", reuseAddress);
+            return this;
+        }
+        /**
          * The SO_SNDBUF socket option, in bytes: the size of the send buffer of
          * the operating system for the TCP connections of the producer and of
          * the consumer. The operating system takes it as a hint. A value of 0
@@ -877,6 +910,41 @@ public interface MllpEndpointBuilderFactory {
          */
         default AdvancedMllpEndpointConsumerBuilder sendBufferSize(String sendBufferSize) {
             doSetProperty("sendBufferSize", sendBufferSize);
+            return this;
+        }
+        /**
+         * Whether to enable the TCP_NODELAY socket option (which disables
+         * Nagle's algorithm) on the TCP connections of the producer and of the
+         * consumer.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param tcpNoDelay the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointConsumerBuilder tcpNoDelay(Boolean tcpNoDelay) {
+            doSetProperty("tcpNoDelay", tcpNoDelay);
+            return this;
+        }
+        /**
+         * Whether to enable the TCP_NODELAY socket option (which disables
+         * Nagle's algorithm) on the TCP connections of the producer and of the
+         * consumer.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param tcpNoDelay the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointConsumerBuilder tcpNoDelay(String tcpNoDelay) {
+            doSetProperty("tcpNoDelay", tcpNoDelay);
             return this;
         }
         /**
@@ -931,48 +999,6 @@ public interface MllpEndpointBuilderFactory {
         }
 
         /**
-         * Whether the consumer generates the HL7 acknowledgement it sends back:
-         * AA when the exchange completes, AE when it fails, or the type set in
-         * the CamelMllpAcknowledgementType exchange property. An
-         * acknowledgement that the route sets in the CamelMllpAcknowledgement
-         * or CamelMllpAcknowledgementString exchange property is sent instead.
-         * The CamelMllpAutoAcknowledge exchange property overrides this option
-         * for one exchange.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param autoAck the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointProducerBuilder autoAck(boolean autoAck) {
-            doSetProperty("autoAck", autoAck);
-            return this;
-        }
-        /**
-         * Whether the consumer generates the HL7 acknowledgement it sends back:
-         * AA when the exchange completes, AE when it fails, or the type set in
-         * the CamelMllpAcknowledgementType exchange property. An
-         * acknowledgement that the route sets in the CamelMllpAcknowledgement
-         * or CamelMllpAcknowledgementString exchange property is sent instead.
-         * The CamelMllpAutoAcknowledge exchange property overrides this option
-         * for one exchange.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param autoAck the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointProducerBuilder autoAck(String autoAck) {
-            doSetProperty("autoAck", autoAck);
-            return this;
-        }
-        /**
          * The charset of an HL7 message that has no MSH-18. The consumer
          * decodes, and the producer encodes, a message in the charset named in
          * MSH-18 of the message, and in this charset when the message has no
@@ -989,40 +1015,6 @@ public interface MllpEndpointBuilderFactory {
          */
         default MllpEndpointProducerBuilder charsetName(String charsetName) {
             doSetProperty("charsetName", charsetName);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the CamelMllp headers from the fields of
-         * the MSH segment of the received message, such as CamelMllpMessageType
-         * from MSH-9.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param hl7Headers the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointProducerBuilder hl7Headers(boolean hl7Headers) {
-            doSetProperty("hl7Headers", hl7Headers);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the CamelMllp headers from the fields of
-         * the MSH segment of the received message, such as CamelMllpMessageType
-         * from MSH-9.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param hl7Headers the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointProducerBuilder hl7Headers(String hl7Headers) {
-            doSetProperty("hl7Headers", hl7Headers);
             return this;
         }
         /**
@@ -1063,44 +1055,6 @@ public interface MllpEndpointBuilderFactory {
          */
         default MllpEndpointProducerBuilder requireEndOfData(String requireEndOfData) {
             doSetProperty("requireEndOfData", requireEndOfData);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the body to a String, decoded in the
-         * charset named in MSH-18 of the message, or in charsetName when the
-         * message has no MSH-18 or MSH-18 names a charset that is not
-         * supported. When disabled, the body is the byte array as received, and
-         * the CamelCharsetName exchange property holds that charset.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param stringPayload the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointProducerBuilder stringPayload(boolean stringPayload) {
-            doSetProperty("stringPayload", stringPayload);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the body to a String, decoded in the
-         * charset named in MSH-18 of the message, or in charsetName when the
-         * message has no MSH-18 or MSH-18 names a charset that is not
-         * supported. When disabled, the body is the byte array as received, and
-         * the CamelCharsetName exchange property holds that charset.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param stringPayload the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointProducerBuilder stringPayload(String stringPayload) {
-            doSetProperty("stringPayload", stringPayload);
             return this;
         }
         /**
@@ -1300,74 +1254,6 @@ public interface MllpEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether to enable the SO_KEEPALIVE socket option on the TCP
-         * connections of the producer and of the consumer.
-         * 
-         * The option is a: <code>java.lang.Boolean</code> type.
-         * 
-         * Default: true
-         * Group: producer
-         * 
-         * @param keepAlive the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMllpEndpointProducerBuilder keepAlive(Boolean keepAlive) {
-            doSetProperty("keepAlive", keepAlive);
-            return this;
-        }
-        /**
-         * Whether to enable the SO_KEEPALIVE socket option on the TCP
-         * connections of the producer and of the consumer.
-         * 
-         * The option will be converted to a <code>java.lang.Boolean</code>
-         * type.
-         * 
-         * Default: true
-         * Group: producer
-         * 
-         * @param keepAlive the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMllpEndpointProducerBuilder keepAlive(String keepAlive) {
-            doSetProperty("keepAlive", keepAlive);
-            return this;
-        }
-        /**
-         * Whether to enable the TCP_NODELAY socket option (which disables
-         * Nagle's algorithm) on the TCP connections of the producer and of the
-         * consumer.
-         * 
-         * The option is a: <code>java.lang.Boolean</code> type.
-         * 
-         * Default: true
-         * Group: producer
-         * 
-         * @param tcpNoDelay the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMllpEndpointProducerBuilder tcpNoDelay(Boolean tcpNoDelay) {
-            doSetProperty("tcpNoDelay", tcpNoDelay);
-            return this;
-        }
-        /**
-         * Whether to enable the TCP_NODELAY socket option (which disables
-         * Nagle's algorithm) on the TCP connections of the producer and of the
-         * consumer.
-         * 
-         * The option will be converted to a <code>java.lang.Boolean</code>
-         * type.
-         * 
-         * Default: true
-         * Group: producer
-         * 
-         * @param tcpNoDelay the value to set
-         * @return the dsl builder
-         */
-        default AdvancedMllpEndpointProducerBuilder tcpNoDelay(String tcpNoDelay) {
-            doSetProperty("tcpNoDelay", tcpNoDelay);
-            return this;
-        }
-        /**
          * Whether the producer should be started lazy (on the first message).
          * By starting lazy you can use this to allow CamelContext and routes to
          * startup in situations where a producer may otherwise fail during
@@ -1411,6 +1297,78 @@ public interface MllpEndpointBuilderFactory {
          */
         default AdvancedMllpEndpointProducerBuilder lazyStartProducer(String lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
+            return this;
+        }
+        /**
+         * The exchange pattern of the endpoint. The consumer always creates
+         * InOut exchanges: with autoAck disabled, InOnly sends no
+         * acknowledgement when the route sets none, while InOut reports a
+         * missing acknowledgement as an error. With InOnly, the producer sends
+         * the message without waiting for an acknowledgement.
+         * 
+         * The option is a: <code>org.apache.camel.ExchangePattern</code> type.
+         * 
+         * Default: InOut
+         * Group: advanced
+         * 
+         * @param exchangePattern the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointProducerBuilder exchangePattern(org.apache.camel.ExchangePattern exchangePattern) {
+            doSetProperty("exchangePattern", exchangePattern);
+            return this;
+        }
+        /**
+         * The exchange pattern of the endpoint. The consumer always creates
+         * InOut exchanges: with autoAck disabled, InOnly sends no
+         * acknowledgement when the route sets none, while InOut reports a
+         * missing acknowledgement as an error. With InOnly, the producer sends
+         * the message without waiting for an acknowledgement.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.ExchangePattern</code> type.
+         * 
+         * Default: InOut
+         * Group: advanced
+         * 
+         * @param exchangePattern the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointProducerBuilder exchangePattern(String exchangePattern) {
+            doSetProperty("exchangePattern", exchangePattern);
+            return this;
+        }
+        /**
+         * Whether to enable the SO_KEEPALIVE socket option on the TCP
+         * connections of the producer and of the consumer.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param keepAlive the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointProducerBuilder keepAlive(Boolean keepAlive) {
+            doSetProperty("keepAlive", keepAlive);
+            return this;
+        }
+        /**
+         * Whether to enable the SO_KEEPALIVE socket option on the TCP
+         * connections of the producer and of the consumer.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param keepAlive the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointProducerBuilder keepAlive(String keepAlive) {
+            doSetProperty("keepAlive", keepAlive);
             return this;
         }
         /**
@@ -1589,6 +1547,39 @@ public interface MllpEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether to enable the SO_REUSEADDR socket option, on the server
+         * socket of the consumer and on the socket of the producer.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param reuseAddress the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointProducerBuilder reuseAddress(Boolean reuseAddress) {
+            doSetProperty("reuseAddress", reuseAddress);
+            return this;
+        }
+        /**
+         * Whether to enable the SO_REUSEADDR socket option, on the server
+         * socket of the consumer and on the socket of the producer.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param reuseAddress the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointProducerBuilder reuseAddress(String reuseAddress) {
+            doSetProperty("reuseAddress", reuseAddress);
+            return this;
+        }
+        /**
          * The SO_SNDBUF socket option, in bytes: the size of the send buffer of
          * the operating system for the TCP connections of the producer and of
          * the consumer. The operating system takes it as a hint. A value of 0
@@ -1623,6 +1614,41 @@ public interface MllpEndpointBuilderFactory {
          */
         default AdvancedMllpEndpointProducerBuilder sendBufferSize(String sendBufferSize) {
             doSetProperty("sendBufferSize", sendBufferSize);
+            return this;
+        }
+        /**
+         * Whether to enable the TCP_NODELAY socket option (which disables
+         * Nagle's algorithm) on the TCP connections of the producer and of the
+         * consumer.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param tcpNoDelay the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointProducerBuilder tcpNoDelay(Boolean tcpNoDelay) {
+            doSetProperty("tcpNoDelay", tcpNoDelay);
+            return this;
+        }
+        /**
+         * Whether to enable the TCP_NODELAY socket option (which disables
+         * Nagle's algorithm) on the TCP connections of the producer and of the
+         * consumer.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param tcpNoDelay the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointProducerBuilder tcpNoDelay(String tcpNoDelay) {
+            doSetProperty("tcpNoDelay", tcpNoDelay);
             return this;
         }
         /**
@@ -1678,48 +1704,6 @@ public interface MllpEndpointBuilderFactory {
         }
 
         /**
-         * Whether the consumer generates the HL7 acknowledgement it sends back:
-         * AA when the exchange completes, AE when it fails, or the type set in
-         * the CamelMllpAcknowledgementType exchange property. An
-         * acknowledgement that the route sets in the CamelMllpAcknowledgement
-         * or CamelMllpAcknowledgementString exchange property is sent instead.
-         * The CamelMllpAutoAcknowledge exchange property overrides this option
-         * for one exchange.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param autoAck the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointBuilder autoAck(boolean autoAck) {
-            doSetProperty("autoAck", autoAck);
-            return this;
-        }
-        /**
-         * Whether the consumer generates the HL7 acknowledgement it sends back:
-         * AA when the exchange completes, AE when it fails, or the type set in
-         * the CamelMllpAcknowledgementType exchange property. An
-         * acknowledgement that the route sets in the CamelMllpAcknowledgement
-         * or CamelMllpAcknowledgementString exchange property is sent instead.
-         * The CamelMllpAutoAcknowledge exchange property overrides this option
-         * for one exchange.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param autoAck the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointBuilder autoAck(String autoAck) {
-            doSetProperty("autoAck", autoAck);
-            return this;
-        }
-        /**
          * The charset of an HL7 message that has no MSH-18. The consumer
          * decodes, and the producer encodes, a message in the charset named in
          * MSH-18 of the message, and in this charset when the message has no
@@ -1736,40 +1720,6 @@ public interface MllpEndpointBuilderFactory {
          */
         default MllpEndpointBuilder charsetName(String charsetName) {
             doSetProperty("charsetName", charsetName);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the CamelMllp headers from the fields of
-         * the MSH segment of the received message, such as CamelMllpMessageType
-         * from MSH-9.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param hl7Headers the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointBuilder hl7Headers(boolean hl7Headers) {
-            doSetProperty("hl7Headers", hl7Headers);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the CamelMllp headers from the fields of
-         * the MSH segment of the received message, such as CamelMllpMessageType
-         * from MSH-9.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param hl7Headers the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointBuilder hl7Headers(String hl7Headers) {
-            doSetProperty("hl7Headers", hl7Headers);
             return this;
         }
         /**
@@ -1810,44 +1760,6 @@ public interface MllpEndpointBuilderFactory {
          */
         default MllpEndpointBuilder requireEndOfData(String requireEndOfData) {
             doSetProperty("requireEndOfData", requireEndOfData);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the body to a String, decoded in the
-         * charset named in MSH-18 of the message, or in charsetName when the
-         * message has no MSH-18 or MSH-18 names a charset that is not
-         * supported. When disabled, the body is the byte array as received, and
-         * the CamelCharsetName exchange property holds that charset.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param stringPayload the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointBuilder stringPayload(boolean stringPayload) {
-            doSetProperty("stringPayload", stringPayload);
-            return this;
-        }
-        /**
-         * Whether the consumer sets the body to a String, decoded in the
-         * charset named in MSH-18 of the message, or in charsetName when the
-         * message has no MSH-18 or MSH-18 names a charset that is not
-         * supported. When disabled, the body is the byte array as received, and
-         * the CamelCharsetName exchange property holds that charset.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param stringPayload the value to set
-         * @return the dsl builder
-         */
-        default MllpEndpointBuilder stringPayload(String stringPayload) {
-            doSetProperty("stringPayload", stringPayload);
             return this;
         }
         /**
@@ -1941,6 +1853,78 @@ public interface MllpEndpointBuilderFactory {
             return (MllpEndpointBuilder) this;
         }
 
+        /**
+         * The exchange pattern of the endpoint. The consumer always creates
+         * InOut exchanges: with autoAck disabled, InOnly sends no
+         * acknowledgement when the route sets none, while InOut reports a
+         * missing acknowledgement as an error. With InOnly, the producer sends
+         * the message without waiting for an acknowledgement.
+         * 
+         * The option is a: <code>org.apache.camel.ExchangePattern</code> type.
+         * 
+         * Default: InOut
+         * Group: advanced
+         * 
+         * @param exchangePattern the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointBuilder exchangePattern(org.apache.camel.ExchangePattern exchangePattern) {
+            doSetProperty("exchangePattern", exchangePattern);
+            return this;
+        }
+        /**
+         * The exchange pattern of the endpoint. The consumer always creates
+         * InOut exchanges: with autoAck disabled, InOnly sends no
+         * acknowledgement when the route sets none, while InOut reports a
+         * missing acknowledgement as an error. With InOnly, the producer sends
+         * the message without waiting for an acknowledgement.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.ExchangePattern</code> type.
+         * 
+         * Default: InOut
+         * Group: advanced
+         * 
+         * @param exchangePattern the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointBuilder exchangePattern(String exchangePattern) {
+            doSetProperty("exchangePattern", exchangePattern);
+            return this;
+        }
+        /**
+         * Whether to enable the SO_KEEPALIVE socket option on the TCP
+         * connections of the producer and of the consumer.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param keepAlive the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointBuilder keepAlive(Boolean keepAlive) {
+            doSetProperty("keepAlive", keepAlive);
+            return this;
+        }
+        /**
+         * Whether to enable the SO_KEEPALIVE socket option on the TCP
+         * connections of the producer and of the consumer.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param keepAlive the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointBuilder keepAlive(String keepAlive) {
+            doSetProperty("keepAlive", keepAlive);
+            return this;
+        }
         /**
          * Maximum size, in bytes, of the buffer used when receiving or sending
          * data over the wire.
@@ -2117,6 +2101,39 @@ public interface MllpEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether to enable the SO_REUSEADDR socket option, on the server
+         * socket of the consumer and on the socket of the producer.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param reuseAddress the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointBuilder reuseAddress(Boolean reuseAddress) {
+            doSetProperty("reuseAddress", reuseAddress);
+            return this;
+        }
+        /**
+         * Whether to enable the SO_REUSEADDR socket option, on the server
+         * socket of the consumer and on the socket of the producer.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param reuseAddress the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointBuilder reuseAddress(String reuseAddress) {
+            doSetProperty("reuseAddress", reuseAddress);
+            return this;
+        }
+        /**
          * The SO_SNDBUF socket option, in bytes: the size of the send buffer of
          * the operating system for the TCP connections of the producer and of
          * the consumer. The operating system takes it as a hint. A value of 0
@@ -2151,6 +2168,41 @@ public interface MllpEndpointBuilderFactory {
          */
         default AdvancedMllpEndpointBuilder sendBufferSize(String sendBufferSize) {
             doSetProperty("sendBufferSize", sendBufferSize);
+            return this;
+        }
+        /**
+         * Whether to enable the TCP_NODELAY socket option (which disables
+         * Nagle's algorithm) on the TCP connections of the producer and of the
+         * consumer.
+         * 
+         * The option is a: <code>java.lang.Boolean</code> type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param tcpNoDelay the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointBuilder tcpNoDelay(Boolean tcpNoDelay) {
+            doSetProperty("tcpNoDelay", tcpNoDelay);
+            return this;
+        }
+        /**
+         * Whether to enable the TCP_NODELAY socket option (which disables
+         * Nagle's algorithm) on the TCP connections of the producer and of the
+         * consumer.
+         * 
+         * The option will be converted to a <code>java.lang.Boolean</code>
+         * type.
+         * 
+         * Default: true
+         * Group: advanced
+         * 
+         * @param tcpNoDelay the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMllpEndpointBuilder tcpNoDelay(String tcpNoDelay) {
+            doSetProperty("tcpNoDelay", tcpNoDelay);
             return this;
         }
         /**

@@ -36,8 +36,8 @@ import org.apache.camel.support.LRUCacheFactory;
 final class IssuedTokenCache<K> {
 
     /**
-     * An issued token and when it expires, in epoch milliseconds; 0 when the response had no {@code expires_in}, and
-     * then it is not cached.
+     * An issued token and when it expires, in epoch milliseconds. When the response had no {@code expires_in}, the
+     * refresh token grant uses the default expiry of its config, and the token exchange uses 0: then it is not cached.
      */
     record IssuedToken(String token, long expiresAtMillis) {
 

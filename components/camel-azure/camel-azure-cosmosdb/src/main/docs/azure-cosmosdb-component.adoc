@@ -36,6 +36,7 @@ https://docs.microsoft.com/azure/[Azure Documentation Portal].
 ----
 
 
+[summary="azure-cosmosdb://databaseName/containerName URI; which names the consumer and each producer operation level need; tables of options and headers",summary-hash=04307a65]
 == URI Format
 
 [source,text]
@@ -56,8 +57,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Authentication, connection mode, async consumer and producer, consumer health check, and the producer operations by level",summary-hash=e3b0c442]
 == Usage
 
+[summary="accountKey with databaseEndpoint, or a CosmosAsyncClient instance in cosmosAsyncClient",summary-hash=d4cd243b]
 === Authentication Information
 
 To use this component, you have two options to provide the required Azure authentication information:
@@ -67,6 +70,7 @@ be generated through your CosmosDB Azure portal.
 - Provide a https://docs.microsoft.com/en-us/java/api/com.azure.cosmos.cosmosasyncclient?view=azure-java-stable[CosmosAsyncClient] instance which can be
 provided into `cosmosAsyncClient`.
 
+[summary="Direct TCP mode by default; connectionMode=GATEWAY for HTTPS through firewalls or emulators; not for a cosmosAsyncClient",summary-hash=482f8e40]
 === Connection mode
 
 The client that the component builds from `databaseEndpoint` works in the direct mode by default: it connects over TCP
@@ -74,12 +78,14 @@ to the replicas of the account. With `connectionMode=GATEWAY`, it sends its requ
 account instead, as needed behind a firewall that lets HTTPS only through, or with an emulator that serves the gateway
 mode only. The option does not apply to a client set in `cosmosAsyncClient`.
 
+[summary="The consumer and producer are asynchronous and do not block threads",summary-hash=c53bd0fa]
 === Async Consumer and Producer
 
 This component implements the async Consumer and producer.
 
 This allows camel route to consume and produce events asynchronously without blocking any threads.
 
+[summary="Change feed processor retries start with 1 to 30 s backoff; consumer readiness check DOWN with failed.starts, camel.health.exclude-pattern",summary-hash=d91410db]
 === Consumer health check
 
 When Cosmos DB cannot be reached yet, the lease container does not exist yet or a role assignment has not propagated
@@ -92,6 +98,7 @@ and UP once it has started. It does not follow what the change feed processor do
 consumer check, camel-health asks it only for a route that starts with the CamelContext, and
 `camel.health.exclude-pattern=consumer:<routeId>` leaves it out.
 
+[summary="Service, database and container operations, e.g. listDatabases, createContainer, createItem, queryItems; item body as POJO, Map or JSON",summary-hash=cf6542fa]
 === Azure CosmosDB Producer operations
 
 Camel Azure CosmosDB component provides a wide range of operations on the producer side:
@@ -154,9 +161,11 @@ These operations write one item: a `List` body, or JSON that is not an object (s
 
 Refer to the example section in this page to learn how to use these operations into your camel application.
 
+[summary="Change feed consumer to a file, an example per producer operation, and the consumer with lease options",summary-hash=e3b0c442]
 == Examples
 
 
+[summary="Consumer with accountKey, leaseDatabaseName and createLease options, marshal to JSON and write to a file; Java, XML and YAML",summary-hash=e116f38e]
 === Consuming records from a specific container
 
 For example, to consume records from a specific container in a specific database to a file, use the following snippet. The consumer gives a `List` of the changed items as `Map`, so marshal it to JSON before writing it:
@@ -204,6 +213,7 @@ YAML::
 ----
 ====
 
+[summary="Examples of listDatabases, createDatabase, createContainer, replaceDatabaseThroughput, queryContainers, createItem, replaceItem, queryItems and more",summary-hash=63bbe792]
 === Operations
 
 - `listDatabases`:
@@ -820,6 +830,7 @@ YAML::
 ====
 
 
+[summary="Change feed consumer, no deletions: leaseDatabaseName, leaseContainerName default camel-lease, hostName, changeFeedProcessorOptions; List of Map body",summary-hash=16726043]
 === Azure CosmosDB Consumer
 Camel Azure CosmosDB uses https://docs.microsoft.com/en-us/azure/cosmos-db/change-feed-design-patterns[ChangeFeed pattern] to capture a feed of events and feed them into the Camel in an Async manner, something similar to the Change Data Capture (CDC) design pattern.
 However, it doesn't capture deletions as these are removed from the feed as well.
@@ -833,6 +844,7 @@ To use the Camel Azure CosmosDB, `containerName` and `databaseName` are required
 
 The consumer will set `List<Map<String,>>` in exchange message body which reflect the list of items in a single feed.
 
+[summary="Consumer on myDb/myContainer with leaseDatabaseName, createLeaseDatabaseIfNotExists and createLeaseContainerIfNotExists; Java, XML, YAML",summary-hash=534de8af]
 ==== Example
 
 For example, to listen to the events in `myContainer` container in `myDb`:
@@ -874,6 +886,7 @@ YAML::
 ----
 ====
 
+[summary="Run integration tests with mvn verify against a Floci AZ container; tests needing a real account, with -Dendpoint and -DaccessKey",summary-hash=bb911dd4]
 == Important Development Notes
 
 When developing on this component, in addition to the mocked unit tests,

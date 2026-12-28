@@ -147,7 +147,7 @@ public class Hl7UtilTest {
         byte[] payload = TEST_MESSAGE.getBytes();
         String message = Hl7Util.generateInvalidPayloadExceptionMessage(payload, 10);
 
-        assertEquals("The HL7 payload terminating byte [0x7c] is incorrect - expected [0xd]  {ASCII [<CR>]}", message);
+        assertEquals("The HL7 payload terminating byte [0x52] is incorrect - expected [0xd] {ASCII [<CR>]}", message);
     }
 
     @Test
@@ -859,6 +859,18 @@ public class Hl7UtilTest {
 
         assertThat(actual, startsWith(EXPECTED_ACKNOWLEDGEMENT_PAYLOAD_START_OTHER_SEPARATOR));
         assertThat(actual, endsWith("||ACK$T01$ACK" + EXPECTED_ACKNOWLEDGEMENT_PAYLOAD_END_MSH));
+    }
+
+    @Test
+    public void testValidateHl7MessageReportsActualTerminatorByte() {
+        byte[] hl7Bytes = TEST_MESSAGE.getBytes();
+        hl7Bytes[hl7Bytes.length - 1] = 'X';
+
+        String message = Hl7Util.generateInvalidPayloadExceptionMessage(hl7Bytes, hl7Bytes.length);
+
+        assertEquals("The HL7 payload terminating byte [0x58] is incorrect - expected [0xd] {ASCII [<CR>]}",
+                message);
+
     }
 
     @Test

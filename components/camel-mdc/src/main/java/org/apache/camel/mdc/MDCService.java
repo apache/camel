@@ -320,14 +320,29 @@ public class MDCService extends ServiceSupport implements CamelMDCService {
         return filteredHeaders;
     }
 
+    // Whether the value matches the filter as a whole, where * stands for any characters (also none): foo* matches the
+    // names that start with foo, *foo the names that end with foo, and a*b the names that start with a and end with b.
     // NOTE: we avoid using regex on purpose in order to avoid potential vulnerabilities and better performances.
-    private boolean matches(String filter, String value) {
+    private static boolean matches(String filter, String value) {
         String[] parts = filter.split("\\*", -1);
+        if (parts.length == 1) {
+            // no wildcard
+            return filter.equals(value);
+        }
 
-        int pos = 0;
-        for (String part : parts) {
+        String first = parts[0];
+        String last = parts[parts.length - 1];
+        if (value.length() < first.length() + last.length() || !value.startsWith(first) || !value.endsWith(last)) {
+            return false;
+        }
+
+        // the parts between the wildcards must be in order between the first and the last part
+        int pos = first.length();
+        int end = value.length() - last.length();
+        for (int i = 1; i < parts.length - 1; i++) {
+            String part = parts[i];
             int idx = value.indexOf(part, pos);
-            if (idx == -1) {
+            if (idx == -1 || idx + part.length() > end) {
                 return false;
             }
             pos = idx + part.length();

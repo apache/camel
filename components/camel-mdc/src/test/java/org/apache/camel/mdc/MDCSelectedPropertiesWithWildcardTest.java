@@ -34,7 +34,7 @@ public class MDCSelectedPropertiesWithWildcardTest extends ExchangeTestSupport {
     @Override
     protected CamelContext createCamelContext() throws Exception {
         MDCService mdcSvc = new MDCService();
-        mdcSvc.setCustomProperties("prop*_filter,more*");
+        mdcSvc.setCustomProperties("prop*_filter,more*,*_ID,exact");
         CamelContext context = super.createCamelContext();
         CamelContextAware.trySetCamelContext(mdcSvc, context);
         mdcSvc.init(context);
@@ -58,6 +58,14 @@ public class MDCSelectedPropertiesWithWildcardTest extends ExchangeTestSupport {
             assertEquals("Property2", MDC.get("prop2_filter"));
             assertEquals("Property3", MDC.get("more_filter"));
             assertNull(MDC.get("prop4")); // intentionally not included
+
+            // a pattern matches the whole name, not a part of it
+            assertNull(MDC.get("xprop1_filter"));
+            assertNull(MDC.get("nomore"));
+            assertEquals("MyId", MDC.get("MY_ID"));
+            assertNull(MDC.get("MY_ID_X"));
+            assertEquals("Exact", MDC.get("exact"));
+            assertNull(MDC.get("exactX"));
         });
 
         // Trigger the route
@@ -79,6 +87,12 @@ public class MDCSelectedPropertiesWithWildcardTest extends ExchangeTestSupport {
                         .setProperty("prop2_filter", constant("Property2"))
                         .setProperty("more_filter", constant("Property3"))
                         .setProperty("prop4", constant("Property4"))
+                        .setProperty("xprop1_filter", constant("XProperty1"))
+                        .setProperty("nomore", constant("NoMore"))
+                        .setProperty("MY_ID", constant("MyId"))
+                        .setProperty("MY_ID_X", constant("MyIdX"))
+                        .setProperty("exact", constant("Exact"))
+                        .setProperty("exactX", constant("ExactX"))
                         // No assertions inside the route
                         .to("mock:assertMdc")
                         .to("log:info");

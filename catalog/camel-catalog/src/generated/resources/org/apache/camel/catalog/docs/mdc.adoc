@@ -87,8 +87,8 @@ The configuration properties for the MDC component are:
 |=======================================================================
 |Option |Default |Description
 |`camel.mdc.enabled`| false | Enable the MDC logging.
-|`camel.mdc.customExchangeHeaders` |  | Provide the exchange headers you would like to trace in MDC. Use `+*+` value as a wildcard to include more exchange headers at once, for example `+CAMEL_HTTP_*+` or only the `+*+` to include all available exchange headers.
-|`camel.mdc.customExchangeProperties` |  | Provide the exchange properties you would like to trace in MDC. Use `+*+` value as a wildcard to include more exchange properties at once, for example `+property_*+` or only the `+*+` to include all available exchange properties.
+|`camel.mdc.customExchangeHeaders` |  | Provide the exchange headers you would like to trace in MDC. Use `+*+` value as a wildcard to include more exchange headers at once, for example `+CAMEL_HTTP_*+` (the headers whose name starts with `CAMEL_HTTP_`) or only the `+*+` to include all available exchange headers. A name with a wildcard matches the whole header name: `+*_ID+` matches `MY_ID` but not `MY_ID_X`, and `+*foo*+` matches the names that contain `foo`.
+|`camel.mdc.customExchangeProperties` |  | Provide the exchange properties you would like to trace in MDC. Use `+*+` value as a wildcard to include more exchange properties at once, for example `+property_*+` (the properties whose name starts with `property_`) or only the `+*+` to include all available exchange properties. A name with a wildcard matches the whole property name, as with `camel.mdc.customExchangeHeaders`.
 |=======================================================================
 
 On Camel Main and Camel JBang, the older names `camel.mdc.customHeaders` and `camel.mdc.customProperties` also work.

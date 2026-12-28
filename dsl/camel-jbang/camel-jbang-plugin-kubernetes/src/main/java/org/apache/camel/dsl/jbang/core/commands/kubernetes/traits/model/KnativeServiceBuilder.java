@@ -20,7 +20,6 @@ import java.util.Map;
 
 public final class KnativeServiceBuilder {
     private Map<String, String> annotations;
-    private Boolean auto;
     private String autoscalingMetric;
     private Long autoscalingTarget;
     private KnativeService.Class _class;
@@ -40,11 +39,6 @@ public final class KnativeServiceBuilder {
 
     public KnativeServiceBuilder withAnnotations(Map<String, String> annotations) {
         this.annotations = annotations;
-        return this;
-    }
-
-    public KnativeServiceBuilder withAuto(Boolean auto) {
-        this.auto = auto;
         return this;
     }
 
@@ -96,7 +90,6 @@ public final class KnativeServiceBuilder {
     public KnativeService build() {
         KnativeService knativeService = new KnativeService();
         knativeService.setAnnotations(annotations);
-        knativeService.setAuto(auto);
         knativeService.setAutoscalingMetric(autoscalingMetric);
         knativeService.setAutoscalingTarget(autoscalingTarget);
         knativeService.set_class(_class);

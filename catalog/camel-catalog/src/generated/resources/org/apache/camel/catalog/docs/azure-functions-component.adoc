@@ -49,6 +49,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="azure-functions:functionApp/functionName; the invokeFunction URL, app and function name rules, custom routes, IllegalArgumentException",summary-hash=13fc122a]
 == URI Format
 
 [source]
@@ -69,8 +70,10 @@ function with a custom route, such as `products/42`, can be called. Characters t
 as a space, are encoded. A function name with `?`, `#`, `\`, `%`, an empty segment, or a `.` or `..` segment is
 rejected, and so is a function app that is not an app name: the exchange fails with an `IllegalArgumentException`.
 
+[summary="Using the component: credential types, service principal authentication, and how invokeFunction sends bodies and maps responses",summary-hash=e3b0c442]
 == Usage
 
+[summary="credentialType AZURE_IDENTITY (default credential chain), FUNCTION_KEY with functionKey, TOKEN_CREDENTIAL from the registry; Java, XML, YAML",summary-hash=9bf693ae]
 === Authentication Information
 
 There are three different Credential Types: `AZURE_IDENTITY`, `FUNCTION_KEY`, and `TOKEN_CREDENTIAL`.
@@ -168,6 +171,7 @@ YAML::
 ----
 ====
 
+[summary="clientId, clientSecret and tenantId with subscriptionId and resourceGroup for management operations such as listFunctionApps",summary-hash=39c039e2]
 === Service Principal Authentication
 
 For service principal authentication, provide the client credentials:
@@ -212,6 +216,7 @@ YAML::
 ----
 ====
 
+[summary="invokeFunction body conversion (marshal a Map or POJO first), Content-Type and CamelAzureFunctionsHttpHeaders, status code, throwExceptionOnFailure",summary-hash=dfa5a73d]
 === Invoking a function
 
 The `invokeFunction` operation sends the message body to the function: text, a number or a boolean is sent as text
@@ -231,10 +236,12 @@ as the HTTP components do: it holds the status, the response body and the respon
 still the request body, as in camel-http, with the status in the `CamelAzureFunctionsStatusCode` header. Set
 `throwExceptionOnFailure=false` to get the response of every status as the message body instead.
 
+[summary="Tables of the operation values: invocation, function app management, functions, configuration and tags",summary-hash=001b8249]
 == Operations
 
 The component supports the following operations:
 
+[summary="invokeFunction, the default operation, invokes an HTTP-triggered Azure Function",summary-hash=42235481]
 === Function Invocation
 
 [width="100%",cols="2,5",options="header"]
@@ -243,6 +250,7 @@ The component supports the following operations:
 | `invokeFunction` | Invokes an HTTP-triggered Azure Function (default operation)
 |===
 
+[summary="listFunctionApps, getFunctionApp, createFunctionApp, deleteFunctionApp, startFunctionApp, stopFunctionApp, restartFunctionApp",summary-hash=6a6fd7b2]
 === Function App Management
 
 [width="100%",cols="2,5",options="header"]
@@ -257,6 +265,7 @@ The component supports the following operations:
 | `restartFunctionApp` | Restart a function app
 |===
 
+[summary="listFunctions, getFunction, and getFunctionKeys for the master key of the function app",summary-hash=a788410d]
 === Function Operations
 
 [width="100%",cols="2,5",options="header"]
@@ -267,6 +276,7 @@ The component supports the following operations:
 | `getFunctionKeys` | Get the master key for the function app
 |===
 
+[summary="getFunctionAppConfiguration and updateFunctionAppConfiguration to read and update app settings",summary-hash=c5e20e13]
 === Configuration Operations
 
 [width="100%",cols="2,5",options="header"]
@@ -276,6 +286,7 @@ The component supports the following operations:
 | `updateFunctionAppConfiguration` | Update app settings
 |===
 
+[summary="listTags, tagResource and untagResource on the function app resource",summary-hash=3356469e]
 === Tag Operations
 
 [width="100%",cols="2,5",options="header"]
@@ -286,8 +297,10 @@ The component supports the following operations:
 | `untagResource` | Remove tags from the function app
 |===
 
+[summary="Route examples: invoke a function, list and stop function apps, update app settings, create a function app",summary-hash=e3b0c442]
 == Examples
 
+[summary="Send a JSON body to a function with functionKey and log the response; Java, XML, YAML",summary-hash=04b03c10]
 === Invoke a Function
 
 [tabs]
@@ -335,6 +348,7 @@ YAML::
 ----
 ====
 
+[summary="operation=listFunctionApps with subscriptionId and resourceGroup; Java, XML, YAML",summary-hash=ed1d5a18]
 === List Function Apps
 
 [tabs]
@@ -378,6 +392,7 @@ YAML::
 ----
 ====
 
+[summary="operation=stopFunctionApp with subscriptionId and resourceGroup; Java, XML, YAML",summary-hash=769cf278]
 === Stop a Function App
 
 [tabs]
@@ -421,6 +436,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only: CamelAzureFunctionsAppSettings header with a Map and operation=updateFunctionAppConfiguration",summary-hash=9302b85b]
 === Update Configuration
 
 ._Java-only: requires Java Map.of() for app settings_
@@ -433,6 +449,7 @@ from("direct:updateConfig")
     .log("Configuration updated: ${body}");
 ----
 
+[summary="operation=createFunctionApp with location, runtime, storageAccountConnectionString in RAW(); CamelAzureFunctionsResourceId; Java, XML, YAML",summary-hash=da0beb8d]
 === Create a Function App
 
 [tabs]

@@ -1,0 +1,59 @@
+= Messages and Data Transformation
+:description: How Camel converts and transforms message bodies: type converters, data formats, transformers, mapping languages, template engines, variables and streams, and which one to use.
+
+Systems rarely agree on a format: one sends CSV files, another wants JSON, a third needs XML in a certain shape. This
+page helps you pick the part of Camel that changes the message for you.
+
+[summary="Table: type converter, data format, expression, template engine, processor or bean, transformer and validator, with examples",summary-hash=5456312e]
+== Which one to use
+
+[cols="2,2,3",options="header"]
+|===
+| You want to | Use | Example
+
+| Read the body as another Java type
+| xref:type-converter.adoc[Type Converter]: automatic, or with the
+xref:components:eips:convertBodyTo-eip.adoc[Convert Body To] EIP
+| A file as a `String`, a `String` as an `InputStream`
+
+| Turn text or bytes into Java objects, and back
+| xref:data-format.adoc[Data Format], with the xref:components:eips:unmarshal-eip.adoc[Unmarshal] and
+xref:components:eips:marshal-eip.adoc[Marshal] EIPs
+| JSON to a `Map`, CSV to a list of rows, Java objects to XML
+
+| Compute a new body from the message
+| An xref:expression.adoc[expression] in one of the xref:languages.adoc[languages], with the
+xref:components:eips:setBody-eip.adoc[Set Body] or xref:components:eips:transform-eip.adoc[Transform] EIP
+| Pick a field with JSONPath, build a small text with Simple
+
+| Fill in a document from a template
+| xref:template-engines.adoc[Template Engines]
+| An email in HTML with FreeMarker, an XSLT stylesheet for XML
+
+| Write the transformation in Java
+| A xref:processor.adoc[Processor] or a xref:bean-integration.adoc[bean]
+| Rules that are easier to read as code
+
+| Declare the types a route takes and returns, and let Camel transform the message
+| xref:transformer.adoc[Transformer], and xref:validator.adoc[Validator] to check the content
+| A route that takes JSON and must get valid orders
+|===
+
+To try a transformation without writing the whole route, use the `camel transform` commands, see
+xref:camel-jbang-transforming.adoc[Data Transformation] in the Camel CLI documentation.
+
+[summary="Body types per step, stream caching for bodies read more than once, and large payloads",summary-hash=4b8b0753]
+== Know what the body is
+
+A step fails when the body is not of a kind it can take, such as a `Map` that goes to a file.
+xref:body-types.adoc[Message Body Types] explains which body each step needs and leaves.
+
+A body can also be a stream, which can be read only once. Camel caches streams by default, so later steps can read them
+again, see xref:stream-caching.adoc[Stream caching]. For files and messages of many megabytes, read
+xref:large-payloads.adoc[Large payloads] first, so they do not end up in memory.
+
+[summary="Store it in a variable, not in a header, as headers are sent to the next system",summary-hash=b9d434d7]
+== Keep a value for later
+
+To keep a value while the body changes, store it in a xref:variables.adoc[variable]. Do not use a message header for
+it: headers are sent to the next system.

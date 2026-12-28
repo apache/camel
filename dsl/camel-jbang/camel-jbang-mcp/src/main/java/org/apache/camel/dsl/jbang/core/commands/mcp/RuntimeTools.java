@@ -802,16 +802,66 @@ public class RuntimeTools {
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
           description = """
-                  Write a heap dump (.hprof) file from a running Camel integration for deep memory analysis \
-                  with tools like Eclipse MAT, VisualVM, or jhat. The dump is written to the process working directory.""")
-    public JsonObject camel_runtime_heap_dump(
+                  Write a heap dump of a running Camel integration, or diagnose a memory leak in it with Java Flight \
+                  Recorder (JFR). For the instance counts and bytes per class, use camel_runtime_heap_histogram. \
+                  view 'dump' writes a heap dump (.hprof) file to the process working directory, for deep analysis with \
+                  tools like Eclipse MAT, VisualVM, or jhat. \
+                  view 'leak' samples objects that survive multiple GC cycles and captures their reference chains back \
+                  to GC roots. This is lightweight and safe for production, but shows sampled sizes not total heap: \
+                  use values to compare classes relative to each other and spot trends, not as absolute numbers. \
+                  It needs a command: 'start' to begin a recording (it stops by itself after the duration), 'status' to \
+                  check it, 'query' (or 'stop' to end it early) to get the results, and 'compare' to compare the last two \
+                  recordings: growth ratios and trends (growing, stable, shrinking, new, gone). \
+                  For a trend, start a recording of X seconds, then one of 2X seconds, then compare. \
+                  mode 'dual' with 'start' does all of this in one call, which blocks for about three times the \
+                  duration (90 s with the default 30): use it only when the client waits that long. \
+                  Entries with lowConfidence=true have unreliable growth percentages due to low sample counts or \
+                  sample counts that diverge significantly between runs: recommend a longer recording duration.""")
+    public JsonObject camel_runtime_heap(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
-            @ToolArg(description = "File name for the heap dump, without a directory and without the .hprof extension. "
-                                   + "Defaults to heap-dump-<timestamp>",
+            @ToolArg(description = "What to do: dump or leak") String view,
+            @ToolArg(description = "For dump: file name for the heap dump, without a directory and without the .hprof "
+                                   + "extension. Defaults to heap-dump-<timestamp>",
                      required = false) String file,
-            @ToolArg(description = "Whether to dump only live objects (default true). Live dumps trigger a GC first",
-                     required = false) Boolean live) {
-        return delegateToRegistry("write_heap_dump", nameOrPid, heapDumpArgs(file, live));
+            @ToolArg(description = "For dump: whether to dump only live objects (default true). Live dumps trigger a GC first",
+                     required = false) Boolean live,
+            @ToolArg(description = "For leak, required: start, stop, status, query, or compare",
+                     required = false) String command,
+            @ToolArg(description = "For leak: recording duration in seconds, for start (default 60, use 0 to stop it "
+                                   + "manually; in dual mode default 30, the second recording takes twice as long)",
+                     required = false) Integer duration,
+            @ToolArg(description = "For leak: recording mode: single (default, start returns at once) or dual "
+                                   + "(two recordings at Xs and 2Xs with trend comparison, the call blocks until done)",
+                     required = false) String mode,
+            @ToolArg(description = "For leak: include allocation stack traces in results (default false, set true for detailed analysis)",
+                     required = false) Boolean stacktrace,
+            @ToolArg(description = "For leak: minimum total size in bytes to include a sample (e.g. 1024 for 1KB). Filters out small allocations to reduce noise. Default 1024 (1KB) in dual mode",
+                     required = false) Long minSize) {
+        String selected = view != null ? view.trim().toLowerCase(Locale.ROOT) : "";
+        switch (selected) {
+            case "dump" -> {
+                refuseArgsOfOtherView("dump", "leak", "command", command, "duration", duration, "mode", mode,
+                        "stacktrace", stacktrace, "minSize", minSize);
+                return delegateToRegistry("write_heap_dump", nameOrPid, heapDumpArgs(file, live));
+            }
+            case "leak" -> {
+                refuseArgsOfOtherView("leak", "dump", "file", file, "live", live);
+                return memoryLeak(nameOrPid, command, duration, mode, stacktrace, minSize);
+            }
+            default -> throw new ToolCallException(
+                    "view is required: dump or leak (camel_runtime_heap_histogram has the histogram)", null);
+        }
+    }
+
+    /** Refuses an argument that only the other view reads, as leaving it out silently would mislead the caller. */
+    private static void refuseArgsOfOtherView(String view, String otherView, Object... namesAndValues) {
+        for (int i = 0; i < namesAndValues.length; i += 2) {
+            Object value = namesAndValues[i + 1];
+            if (value != null && !(value instanceof String text && text.isBlank())) {
+                throw new ToolCallException(
+                        namesAndValues[i] + " is an argument of view=" + otherView + ", not of view=" + view, null);
+            }
+        }
     }
 
     static Map<String, String> heapDumpArgs(String file, Boolean live) {
@@ -821,38 +871,11 @@ public class RuntimeTools {
         return args;
     }
 
-    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
-          description = """
-                  Diagnose memory leaks in a running Camel integration using Java Flight Recorder (JFR). \
-                  JFR samples objects that survive multiple GC cycles and captures their reference chains back to GC roots. \
-                  This is lightweight and safe for production, but shows sampled sizes not total heap — \
-                  use values to compare classes relative to each other and spot trends, not as absolute numbers. \
-                  For deep analysis, use a full heap dump (camel_runtime_heap_dump) with tools like Eclipse MAT. \
-                  Use command 'start' to begin a recording (it stops by itself after the duration), 'status' to check \
-                  it, 'query' (or 'stop' to end it early) to get the results, and 'compare' to compare the last two \
-                  recordings: growth ratios and trends (growing, stable, shrinking, new, gone). \
-                  For a trend, start a recording of X seconds, then one of 2X seconds, then compare. \
-                  mode 'dual' with 'start' does all of this in one call, which blocks for about three times the \
-                  duration (90 s with the default 30): use it only when the client waits that long. \
-                  Entries with lowConfidence=true have unreliable growth percentages due to low sample counts or \
-                  sample counts that diverge significantly between runs — recommend a longer recording duration.""")
-    public JsonObject camel_runtime_memory_leak(
-            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
-            @ToolArg(description = "Command: start, stop, status, query, or compare") String command,
-            @ToolArg(description = "Recording duration in seconds, for start (default 60, use 0 to stop it manually; "
-                                   + "in dual mode default 30, the second recording takes twice as long)",
-                     required = false) Integer duration,
-            @ToolArg(description = "Recording mode: single (default, start returns at once) or dual "
-                                   + "(two recordings at Xs and 2Xs with trend comparison, the call blocks until done)",
-                     required = false) String mode,
-            @ToolArg(description = "Include allocation stack traces in results (default false, set true for detailed analysis)",
-                     required = false) Boolean stacktrace,
-            @ToolArg(description = "Minimum total size in bytes to include a sample (e.g. 1024 for 1KB). Filters out small allocations to reduce noise. Default 1024 (1KB) in dual mode",
-                     required = false) Long minSize) {
+    private JsonObject memoryLeak(
+            String nameOrPid, String command, Integer duration, String mode, Boolean stacktrace, Long minSize) {
         String cmd = command != null ? command.trim().toLowerCase(Locale.ROOT) : "";
         if (!MEMORY_LEAK_COMMANDS.contains(cmd)) {
-            throw new ToolCallException("command is required: start, stop, status, query, or compare", null);
+            throw new ToolCallException("command is required for view=leak: start, stop, status, query, or compare", null);
         }
         boolean dual = mode != null && "dual".equalsIgnoreCase(mode.trim());
         if (!dual && mode != null && !mode.isBlank() && !"single".equalsIgnoreCase(mode.trim())) {

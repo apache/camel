@@ -571,7 +571,7 @@ In a transacted route, `interceptFrom` runs before the transaction starts, so ou
 See xref:transactional-client.adoc#_transaction_boundaries[Transaction boundaries].
 
 [[Intercept-InterceptSendToEndpoint]]
-[summary="interceptSendToEndpoint kafka* before sending; also intercepts onException sends; afterUri to process the response, skipped when onWhen fails",summary-hash=b3c1e408]
+[summary="interceptSendToEndpoint kafka* before sending; also intercepts onException sends, not its own; afterUri for the response, skipped when onWhen fails",summary-hash=1d96646b]
 == Using `interceptSendToEndpoint`
 
 You can also intercept when Apache Camel is sending a message to an xref:message-endpoint.adoc[endpoint].
@@ -584,6 +584,10 @@ which means the message is detoured instead.
 
 Unlike `intercept`, the `interceptSendToEndpoint` also intercepts the sends from the steps of
 xref:manual::exception-clause.adoc[onException], such as an `onException` that sends to a dead letter queue.
+
+The steps of an `interceptSendToEndpoint` do not intercept their own sends: with `interceptSendToEndpoint("*")`
+and a step that sends to `mock:intercepted`, the send to `mock:intercepted` goes to the endpoint without the
+interceptor. Another `interceptSendToEndpoint` that matches the endpoint still intercepts it.
 
 A xref:manual::predicate.adoc[Predicate] can also be used
 to control when to intercept, which has been previously covered.

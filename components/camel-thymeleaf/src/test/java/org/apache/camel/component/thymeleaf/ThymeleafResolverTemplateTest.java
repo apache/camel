@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.thymeleaf;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.apache.camel.CamelExecutionException;
@@ -51,6 +53,19 @@ public class ThymeleafResolverTemplateTest extends ThymeleafAbstractBaseTest {
     public void testFileResourceWithFileResolver() throws Exception {
         String out = template.request("direct:file", basicHeaderProcessor).getMessage().getBody(String.class);
         assertTrue(out.contains(THANK_YOU_FOR_YOUR_ORDER), out);
+    }
+
+    @Test
+    public void testLoadedTemplateUsesEncodingOption() throws Exception {
+        Path latin1File = tempDir.resolve("latin1.txt");
+        Files.writeString(latin1File, "Café résumé [(${body})]", StandardCharsets.ISO_8859_1);
+        String latin1Uri = "thymeleaf:" + latin1File.toUri() + "?encoding=ISO-8859-1&templateMode=TEXT";
+        assertEquals("Café résumé World\n", template.requestBody(latin1Uri, "World", String.class));
+
+        Path utf16File = tempDir.resolve("utf16.txt");
+        Files.writeString(utf16File, "Café résumé [(${body})]", StandardCharsets.UTF_16);
+        String utf16Uri = "thymeleaf:" + utf16File.toUri() + "?encoding=UTF-16&templateMode=TEXT";
+        assertEquals("Café résumé World\n", template.requestBody(utf16Uri, "World", String.class));
     }
 
     @Test

@@ -1,4 +1,6 @@
-= Architecture
+= Core Concepts and Architecture
+:page-aliases: camel-core:working-with-camel-core:index.adoc
+:description: The main concepts of Apache Camel and how they fit together: the CamelContext, routes, components, endpoints, exchanges and processors.
 
 The following diagram shows a high-level view of the main concepts that make up Camel's architecture.
 
@@ -68,3 +70,38 @@ YAML::
             uri: activemq:queue:cheese
 ----
 ====
+
+[summary="Table of CamelContext, Component, Endpoint, Exchange, Processor and Registry",summary-hash=ae635dbb]
+== The concepts
+
+[cols="1,3",options="header"]
+|===
+| Concept | What it is
+
+| xref:camelcontext.adoc[CamelContext]
+| The Camel runtime. It holds the routes, components and everything else, and starts and stops them.
+
+| xref:component.adoc[Component]
+| Connects Camel to one kind of system, such as Kafka or a file system, and creates the endpoints for it.
+
+| xref:endpoint.adoc[Endpoint]
+| One place to read messages from or send them to, such as a topic or a directory. A xref:uris.adoc[URI] describes it.
+
+| xref:exchange.adoc[Exchange]
+| The message that travels through a route, with its body, headers, properties and variables, and the exception when a
+step fails. The xref:exchange-pattern.adoc[exchange pattern] says whether the sender waits for a reply.
+
+| xref:processor.adoc[Processor]
+| A step of a route. The EIPs are processors, and you can write your own in Java.
+
+| xref:registry.adoc[Registry]
+| Where Camel looks up beans, such as a `DataSource`. On Spring Boot and Quarkus, it finds the beans of the application.
+|===
+
+[summary="Links to DSLs, data transformation, error handling and runtimes",summary-hash=a2d5a3af]
+== Where to go next
+
+* xref:dsl.adoc[Routes and DSLs]: write routes.
+* xref:message-transformation.adoc[Messages and Data Transformation]: change what is in a message.
+* xref:error-handler.adoc[Error Handling]: what happens when a step fails.
+* xref:runtimes-and-deployment.adoc[Runtimes and Deployment]: where Camel runs.

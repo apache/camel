@@ -405,7 +405,7 @@ public class DefaultSupervisingRouteController extends DefaultRouteController im
             // from super class.
             super.resumeRoute(routeId);
         } else {
-            doStartRoute(route.get(), true, r -> super.startRoute(routeId));
+            doStartRoute(route.get(), true, r -> super.resumeRoute(routeId));
         }
     }
 

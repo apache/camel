@@ -109,7 +109,8 @@ public final class OAuthTokenRequest {
      * @param  parameters     the form parameters, grant_type included
      * @return                the parsed JSON response
      * @throws OAuthException if the token request fails; for an error response the message carries its error and
-     *                        error_description (RFC 6749 section 5.2), in which a repeated subject_token is masked
+     *                        error_description (RFC 6749 section 5.2), in which a repeated subject_token or
+     *                        refresh_token is masked
      */
     static JsonObject tokenRequest(
             String tokenEndpoint, String clientId, String clientSecret, List<NameValuePair> parameters) {
@@ -169,7 +170,7 @@ public final class OAuthTokenRequest {
                 JsonElement description = json.getAsJsonObject().get("error_description");
                 String text = ": " + error.getAsString()
                               + (description instanceof JsonPrimitive ? " (" + description.getAsString() + ")" : "");
-                return maskSubjectToken(text, parameters);
+                return maskTokens(text, parameters);
             }
         } catch (RuntimeException e) {
             // not an OAuth error response
@@ -177,9 +178,10 @@ public final class OAuthTokenRequest {
         return "";
     }
 
-    private static String maskSubjectToken(String text, List<NameValuePair> parameters) {
+    private static String maskTokens(String text, List<NameValuePair> parameters) {
         for (NameValuePair parameter : parameters) {
-            if ("subject_token".equals(parameter.getName()) && ObjectHelper.isNotEmpty(parameter.getValue())) {
+            boolean token = "subject_token".equals(parameter.getName()) || "refresh_token".equals(parameter.getName());
+            if (token && ObjectHelper.isNotEmpty(parameter.getValue())) {
                 text = text.replace(parameter.getValue(), "xxxxxx");
             }
         }

@@ -345,7 +345,7 @@ To check the text that goes to a LangChain4j model, or its answer, with a route,
 xref:next@components::ai-guardrail-component.adoc[AI Guardrail] route: it runs as a LangChain4j input or output
 guardrail.
 
-[summary="camel-ai-observability spans and metrics per LLM call, OpenTelemetry GenAI conventions; camel run --observe, camel get genai",summary-hash=92d097a8]
+[summary="camel-ai-observability spans and metrics per LLM call, OpenTelemetry GenAI conventions; camel run --observe, camel get genai",summary-hash=3bcfd530]
 == What happened: GenAI observability
 
 Add `camel-ai-observability` next to `camel-opentelemetry2` or `camel-micrometer`, and every LLM call from
@@ -357,9 +357,9 @@ The LLM spans sit inside the route's own trace, so one trace shows the request, 
 model call, in the observability stack you already run.
 
 With the Camel CLI, any `camel.aiObservability.*` option, such as `camel.aiObservability.level = detailed`, makes
-`camel run` add `camel-ai-observability`. `camel run --observe` adds it only when a GenAI component is declared as a
-dependency (`--dep` or `camel.jbang.dependencies`). `camel get genai` then lists the model calls, agent runs and tool
-calls of the running integration.
+`camel run` add `camel-ai-observability`. `camel run --observe` adds it when the integration uses a GenAI component:
+one declared as a dependency (`--dep` or `camel.jbang.dependencies`), or one that is downloaded when a route uses it.
+`camel get genai` then lists the model calls, agent runs and tool calls of the running integration.
 
 [summary="Checks in the route for business-data decisions; a governed proxy such as Wanaku in front when many apps expose tools to many agents",summary-hash=4c435843]
 == In the route, or at the perimeter

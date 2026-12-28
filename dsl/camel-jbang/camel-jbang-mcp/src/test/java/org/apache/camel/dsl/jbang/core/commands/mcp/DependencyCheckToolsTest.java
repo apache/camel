@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
+import java.util.List;
 import java.util.Optional;
 
 import io.quarkiverse.mcp.server.ToolCallException;
@@ -237,6 +238,37 @@ class DependencyCheckToolsTest {
             assertThat(d.groupId()).isEqualTo("org.apache.camel.quarkus");
             assertThat(d.artifactId()).isEqualTo("camel-quarkus-jms");
         });
+    }
+
+    // camel-main, another starter and Camel Quarkus do not bring camel-direct and the other core components
+    @Test
+    void coreComponentsAreMissingWithoutAnArtifactThatBringsThem() {
+        assertThat(missingForDirect(POM_WITHOUT_BOM)).isEmpty();
+        assertThat(missingForDirect(POM_SPRING_BOOT)).isEmpty();
+
+        assertThat(missingForDirect(POM_WITHOUT_BOM.replace("camel-core", "camel-main")))
+                .containsExactly("camel-direct");
+        assertThat(missingForDirect(POM_SPRING_BOOT.replace("camel-spring-boot-starter", "camel-kafka-starter")))
+                .containsExactly("camel-direct-starter");
+        // the engine of a starter or extension is not camel-core, although the names look alike
+        assertThat(missingForDirect(POM_SPRING_BOOT.replace("camel-spring-boot-starter", "camel-core-starter")))
+                .containsExactly("camel-direct-starter");
+        assertThat(missingForDirect("""
+                <project>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.apache.camel.quarkus</groupId>
+                            <artifactId>camel-quarkus-core</artifactId>
+                            <version>3.27.0</version>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """)).containsExactly("camel-quarkus-direct");
+    }
+
+    private List<String> missingForDirect(String pom) {
+        return tools.camel_dependency_check(pom, "from:\n  uri: direct:start\n  steps: []", null, null, null, null)
+                .missingDependencies().stream().map(DependencyCheckTools.MissingDependency::artifactId).toList();
     }
 
     @Test

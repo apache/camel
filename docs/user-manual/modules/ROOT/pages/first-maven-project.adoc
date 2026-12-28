@@ -1,0 +1,238 @@
+= Your First Maven Project
+:page-aliases: camel-core:getting-started:index.adoc, book-getting-started.adoc
+:description: Create a Camel project with a Maven archetype, run it, and learn the main concepts of Camel from its code: routes, endpoints, components, the CamelContext, exchanges and processors.
+
+This guide creates a Maven project with a Camel route in Java, runs it, and then explains the main concepts of Camel
+from its code.
+
+New to Camel and just want to see it run? xref:getting-started.adoc[Getting Started] does that in a few commands with
+the Camel CLI, without a Maven project.
+
+You need a https://adoptium.net/temurin/[JDK] version 21 or newer and https://maven.apache.org/[Apache Maven] 3.9.12 or
+newer. Use an LTS version of Java (21 or 25): these are the versions that Camel is tested with.
+
+[summary="mvn archetype:generate with camel-archetype-java; what archetypeVersion, package, groupId, artifactId and version mean",summary-hash=3d6ea0d0]
+== Generate the project
+
+Use one of the various https://maven.apache.org/guides/introduction/introduction-to-archetypes.html[Maven archetypes] of Camel to create the project. An archetype is a template for a project.
+
+Run this command to create your first Camel project:
+
+[source,bash]
+----
+mvn archetype:generate -B -DarchetypeGroupId=org.apache.camel.archetypes -DarchetypeArtifactId=camel-archetype-java -DarchetypeVersion=4.24.0 -Dpackage=org.apache.camel.learn -DgroupId=org.apache.camel.learn -DartifactId=first-camel-integration -Dversion=1.0.0-SNAPSHOT
+----
+
+If you have never used archetypes before, the command looks lengthy. These are the relevant arguments:
+
+* `-DarchetypeArtifactId`: this is the ID of the archetype to use (i.e., which of the templates of Camel to use - `camel-archetype-java` in this case)
+* `-DarchetypeVersion`: this is the version of the archetype to use. It is also the same version of Camel to use for the example. We are using `4.24.0` in this example. Check the link:/download/[Camel download page] for the latest released version.
+* `-Dpackage`: the package name for the project you are creating. We use `org.apache.camel.learn` in all this guide.
+* `-DgroupId`: the group ID for the project you are creating. We use `org.apache.camel.learn` in all this guide.
+* `-DartifactId`: the artifact name for the project you are creating.
+* `-Dversion`: the version for your project.
+
+TIP: The Camel CLI is another way to start: xref:getting-started.adoc[Getting started] writes a route and runs
+it with `camel run`, and `camel export` turns it into a Maven project (see
+xref:camel-jbang-projects.adoc[Export to Maven]).
+
+[summary="mvn clean package and mvn camel:run; the startup log, and the files copied to target/messages",summary-hash=7dda4b99]
+== Build and run it
+
+Go to the folder of the project, and build it:
+
+[source,bash]
+----
+cd first-camel-integration
+mvn clean package
+----
+
+Then run it:
+
+[source,bash]
+----
+mvn camel:run
+----
+
+The log shows that Camel starts, and that the route handles two files:
+
+[source,bash]
+----
+...
+[che.camel.learn.MainApp.main()] MainSupport                    INFO  Apache Camel (Main) 4.24.0 is starting
+[che.camel.learn.MainApp.main()] XPathBuilder                   INFO  Created default XPathFactory com.sun.org.apache.xpath.internal.jaxp.XPathFactoryImpl@2188c6f5
+[che.camel.learn.MainApp.main()] FileEndpoint                   INFO  Endpoint is configured with noop=true so forcing endpoint to be idempotent as well
+[che.camel.learn.MainApp.main()] FileEndpoint                   INFO  Using default memory based idempotent repository with cache max size: 1000
+[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO  Apache Camel 4.24.0 (camel-1) is starting
+[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO  Routes startup (total:1)
+[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO      Started route1 (file://src/data)
+[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO  Apache Camel 4.24.0 (camel-1) started in 4ms (build:0ms init:0ms start:4ms boot:125ms)
+[1) thread #2 - file://src/data] route1                         INFO  Other message
+[1) thread #2 - file://src/data] route1                         INFO  UK message
+----
+
+The route copied each file to a directory that depends on its content.
+
+[NOTE]
+====
+The integration keeps running and watches the `src/data` directory for new files. To stop it, press `ctrl` + `c` in
+the terminal.
+====
+
+Look at the `target/messages` directory of the project:
+
+[source,bash]
+----
+find target/messages
+----
+
+It has these files:
+
+----
+target/messages
+target/messages/others
+target/messages/others/message2.xml
+target/messages/uk
+target/messages/uk/message1.xml
+----
+
+[NOTE]
+====
+The `find` command is available on Linux, macOS and *BSDs. On Windows, use Windows Explorer or the equivalent shell command (such as `dir /s /b`).
+====
+
+[summary="MainApp.java and MyRouteBuilder.java; a file route with a choice on an XPath predicate",summary-hash=9aa24079]
+== What the project does
+
+The project has two Java files in `src/main/java/org/apache/camel/learn`:
+
+* `MyRouteBuilder.java` has the route.
+* `MainApp.java` starts Camel with that route.
+
+The route looks at the content of the XML files in the `src/data` directory. When the element `city` is London, it
+copies the file to `target/messages/uk`, otherwise to `target/messages/others`:
+
+[source,java]
+----
+public class MyRouteBuilder extends RouteBuilder {
+    public void configure() {
+        from("file:src/data?noop=true")
+            .choice()
+                .when(xpath("/person/city = 'London'"))
+                    .log("UK message")
+                    .to("file:target/messages/uk")
+                .otherwise()
+                    .log("Other message")
+                    .to("file:target/messages/others");
+    }
+}
+----
+
+[summary="Route, endpoint, component, EIP, CamelContext, exchange and processor, each explained from the project",summary-hash=e3b0c442]
+== The concepts, from the code
+
+[summary="from and steps in the configure method of a RouteBuilder; Java, YAML or XML DSL",summary-hash=8dc81df3]
+=== Route
+
+A xref:routes.adoc[route] moves a message, step by step, from one source to zero or more destinations. It starts with
+`from`, and each call after it is a step. You write routes in a class that extends
+xref:route-builder.adoc[RouteBuilder], in its `configure` method.
+
+This route is written in the xref:java-dsl.adoc[Java DSL]. The same route can be written in YAML or XML, see
+xref:dsl.adoc[DSL].
+
+[summary="The endpoint URI component:resource?options, explained with file:src/data?noop=true",summary-hash=1f2e6afc]
+=== Endpoint and component
+
+`file:src/data?noop=true` and `file:target/messages/uk` are xref:endpoint.adoc[endpoints]: the places a route reads
+messages from and sends messages to. An endpoint is written as a xref:uris.adoc[URI] with three parts:
+
+[source,text]
+----
+component:resource[?options]
+----
+
+[cols="1,2,2",options="header"]
+|===
+| Part | In `file:src/data?noop=true` | What it is
+
+| Component
+| `file`
+| What Camel connects to. There are more than xref:components::index.adoc[300 components], such as Kafka, JMS, HTTP,
+databases and cloud services.
+
+| Resource
+| `src/data`
+| Depends on the component: a directory for xref:components::file-component.adoc[File], a topic for
+xref:components::kafka-component.adoc[Kafka].
+
+| Options
+| `noop=true`
+| The settings of this endpoint. Here: leave the source files where they are.
+|===
+
+[summary="choice as the Content-Based Router EIP, with an XPath predicate",summary-hash=26295600]
+=== Enterprise Integration Patterns
+
+`choice` is an Enterprise Integration Pattern (EIP), the xref:components:eips:choice-eip.adoc[Content-Based Router]: it
+picks the next step from the content of the message. The patterns come from the book _Enterprise Integration Patterns_ by
+Gregor Hohpe and Bobby Woolf, and Camel implements most of them, see
+xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration Patterns].
+
+`xpath("/person/city = 'London'")` is a xref:predicate.adoc[predicate]: an expression in one of the
+xref:languages.adoc[languages] of Camel, that is true or false for a message.
+
+[summary="MainApp uses Camel Main to create the CamelContext, add the route and run until ctrl+c",summary-hash=ae2cf9a8]
+=== CamelContext
+
+`MainApp.java` starts Camel:
+
+[source,java]
+----
+public class MainApp {
+    public static void main(String... args) throws Exception {
+        Main main = new Main();
+        main.configure().addRoutesBuilder(new MyRouteBuilder());
+        main.run(args);
+    }
+}
+----
+
+xref:components:others:main.adoc[Camel Main] creates the xref:camelcontext.adoc[CamelContext], adds the route to it, and
+runs until you stop it with `ctrl` + `c`. The `CamelContext` is the Camel runtime, which holds the routes, endpoints and
+components. An application normally has one. On Spring Boot and Quarkus, the runtime creates it for you.
+
+[summary="The Exchange holds the message, with a body and headers",summary-hash=c594f510]
+=== Exchange and message
+
+What travels through a route is an xref:exchange.adoc[Exchange]. It holds the current message, which has a _body_ (here,
+the file) and _headers_ (such as the file name).
+
+[summary="A lambda Processor that reads the body as String and sets a new one",summary-hash=1ce0411b]
+=== Processor
+
+When no EIP or component does what you need, write the step in Java as a xref:processor.adoc[Processor]:
+
+[source,java]
+----
+from("file:src/data?noop=true")
+    .process(exchange -> {
+        String body = exchange.getMessage().getBody(String.class);
+        exchange.getMessage().setBody(body.replace("city", "town"));
+    })
+    .to("file:target/messages/changed");
+----
+
+`getBody(String.class)` reads the file as text: a xref:type-converter.adoc[type converter] of Camel turns the body into
+the type you ask for.
+
+[summary="Links to Core Concepts, DSLs, Testing, Runtimes and Deployment, books and Javadoc",summary-hash=e20df846]
+== Next steps
+
+* xref:architecture.adoc[Core Concepts]: how these parts fit together.
+* xref:dsl.adoc[Routes and DSLs]: write routes in Java, YAML or XML.
+* xref:testing.adoc[Testing]: test your routes.
+* xref:runtimes-and-deployment.adoc[Runtimes and Deployment]: Camel Main, Spring Boot, Quarkus and Kubernetes.
+* link:/community/books/[Books] about Camel, such as _Camel in Action_.
+* The API documentation of https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/index.html[camel-api] and
+https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/index.html[camel-support].

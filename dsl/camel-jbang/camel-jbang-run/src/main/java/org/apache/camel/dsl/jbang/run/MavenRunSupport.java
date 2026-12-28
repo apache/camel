@@ -281,7 +281,8 @@ final class MavenRunSupport {
     static List<String> existingCamelMainSystemProperties(RunRequest request, String appName, Path logConfig) {
         List<String> args = new ArrayList<>();
         args.add("-Dlog4j2.configurationFile=" + logConfig.toAbsolutePath());
-        if (request.profile != null && !"prod".equals(request.profile)) {
+        if (request.profile != null) {
+            // also prod: without a profile Camel runs with no profile active (not prod)
             args.add("-Dcamel.main.profile=" + request.profile);
         }
         args.add("-Dcamel.main.name=" + appName);
@@ -600,7 +601,8 @@ final class MavenRunSupport {
      */
     private static List<String> existingProjectProperties(RunRequest request, String appName, String portKey) {
         List<String> args = new ArrayList<>();
-        if (request.profile != null && !"prod".equals(request.profile)) {
+        if (request.profile != null) {
+            // also prod: without a profile Camel runs with no profile active (not prod)
             args.add("-Dcamel.main.profile=" + request.profile);
         }
         args.add("-Dcamel.main.name=" + appName);

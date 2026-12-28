@@ -170,8 +170,8 @@ public final class Hl7Util {
 
         if (hl7Bytes[validationLength - 1] != MllpProtocolConstants.SEGMENT_DELIMITER
                 && hl7Bytes[validationLength - 1] != MllpProtocolConstants.MESSAGE_TERMINATOR) {
-            String format = "The HL7 payload terminating byte [%#x] is incorrect - expected [%#x]  {ASCII [<CR>]}";
-            return String.format(format, hl7Bytes[validationLength - 2], (byte) MllpProtocolConstants.SEGMENT_DELIMITER);
+            String format = "The HL7 payload terminating byte [%#x] is incorrect - expected [%#x] {ASCII [<CR>]}";
+            return String.format(format, hl7Bytes[validationLength - 1], (byte) MllpProtocolConstants.SEGMENT_DELIMITER);
         }
 
         for (int i = 0; i < validationLength; ++i) {

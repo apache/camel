@@ -69,14 +69,26 @@ public final class DependencyDownloaderComponentResolver extends DefaultComponen
     private final String stubPattern;
     private final boolean silent;
     private final boolean transform;
+    private final GenAiObservabilityDownloader genAiObservability;
 
     public DependencyDownloaderComponentResolver(CamelContext camelContext, String stubPattern, boolean silent,
                                                  boolean transform) {
+        this(camelContext, stubPattern, silent, transform, false);
+    }
+
+    /**
+     * @param aiObservability whether to download camel-ai-observability when a GenAI component is resolved (camel run
+     *                        --observe)
+     */
+    public DependencyDownloaderComponentResolver(CamelContext camelContext, String stubPattern, boolean silent,
+                                                 boolean transform, boolean aiObservability) {
         this.camelContext = camelContext;
         this.downloader = camelContext.hasService(DependencyDownloader.class);
         this.stubPattern = stubPattern;
         this.silent = silent;
         this.transform = transform;
+        this.genAiObservability
+                = aiObservability ? new GenAiObservabilityDownloader(camelContext, downloader, catalog) : null;
     }
 
     @Override
@@ -84,6 +96,9 @@ public final class DependencyDownloaderComponentResolver extends DefaultComponen
         ComponentModel model = catalog.componentModel(name);
         if (model != null) {
             downloadLoader(model.getGroupId(), model.getArtifactId(), model.getVersion());
+            if (genAiObservability != null) {
+                genAiObservability.onComponent(model);
+            }
         }
 
         Component answer;

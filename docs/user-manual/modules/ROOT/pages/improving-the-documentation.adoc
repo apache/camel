@@ -288,10 +288,13 @@ you expect.
 . The pull request page shows the link to the Netlify preview. Check the build for problems and look at the preview.
 . When your content pull request is approved and merged, close the `camel-website` pull request: it is not merged.
 
-[summary="Update nav.adoc, add page-aliases for renamed pages, and build the entire website to check for broken xrefs",summary-hash=55f0ad30]
+[summary="Update nav.adoc, name a page about one part of a component after it so the generated menu has it below the component, add page-aliases, check xrefs",summary-hash=379e365c]
 == New, renamed, or removed pages
 
 * Add, rename or remove the xref of the page in the `nav.adoc` of the module.
+* The menu of the components, data formats and languages is generated from the pages. To add a page about one part of a
+component, name it after the component page: `kafka-security.adoc`, next to `kafka-component.adoc`, is below Kafka in the
+menu. With the title `Kafka - Security`, the menu shows it as _Security_. Build the `docs` module to update the menu.
 * For a renamed page, add `:page-aliases:` with the old name (see <<_documentation_conventions,Documentation conventions>>).
 * Build the entire website and check the Antora log for broken xrefs.
 

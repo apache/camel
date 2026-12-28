@@ -43,10 +43,15 @@ import org.apache.camel.component.mcp.server.McpPromptArgument;
 import org.apache.camel.component.mcp.server.McpPromptHandler;
 import org.apache.camel.component.mcp.server.McpPromptMessage;
 import org.apache.camel.component.mcp.server.McpPromptResult;
+import org.apache.camel.component.mcp.server.McpResourceReadHandler;
+import org.apache.camel.component.mcp.server.McpResourceReadResult;
+import org.apache.camel.component.mcp.server.McpResourceTemplateReadHandler;
 import org.apache.camel.component.mcp.server.McpServerBridge;
 import org.apache.camel.component.mcp.server.McpServerConfiguration;
 import org.apache.camel.component.mcp.server.McpServerInfo;
 import org.apache.camel.component.mcp.server.McpServerPrompt;
+import org.apache.camel.component.mcp.server.McpServerResource;
+import org.apache.camel.component.mcp.server.McpServerResourceTemplate;
 import org.apache.camel.component.mcp.server.McpServerTool;
 import org.apache.camel.component.mcp.server.McpToolCallHandler;
 import org.apache.camel.component.mcp.server.McpToolCallResult;
@@ -263,6 +268,57 @@ class StdioMcpServerEngineStartupTest {
     }
 
     @Test
+    void listsQueuedBeforeTheStartAreServedWithoutNotifyingListChanges() throws Exception {
+        StdioMcpServerEngine engine = newEngine();
+        engine.start();
+        try {
+            engine.toolAdded(sampleTool("queued_tool"));
+            engine.resourceAdded(sampleResource());
+            engine.resourceTemplateAdded(sampleResourceTemplate());
+            engine.promptAdded(structuredPrompt());
+            send(INITIALIZE);
+
+            camelContext.start();
+
+            // MCP allows no notification (but ping and logging) before the initialization: the first message is the
+            // answer to initialize
+            await().atMost(10, TimeUnit.SECONDS).until(() -> response(1).isPresent());
+            assertThat(stdout.toString(StandardCharsets.UTF_8).split("\n")[0]).contains("\"id\":1,")
+                    .contains("\"serverInfo\"");
+
+            send(INITIALIZED + LIST_TOOLS
+                 + "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"resources/list\",\"params\":{}}\n"
+                 + "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"resources/templates/list\",\"params\":{}}\n"
+                 + "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"prompts/list\",\"params\":{}}\n");
+            await().atMost(10, TimeUnit.SECONDS).until(() -> response(5).isPresent());
+            assertThat(response(2).get()).contains("\"name\":\"queued_tool\"");
+            assertThat(response(3).get()).contains("\"uri\":\"test://queued\"");
+            assertThat(response(4).get()).contains("\"uriTemplate\":\"test://queued/{id}\"");
+            assertThat(response(5).get()).contains("\"name\":\"structured_prompt\"");
+            assertThat(stdout.toString(StandardCharsets.UTF_8)).doesNotContain("list_changed");
+        } finally {
+            engine.stop();
+        }
+    }
+
+    @Test
+    void toolQueuedTwiceIsServedOnce() throws Exception {
+        StdioMcpServerEngine engine = newEngine();
+        engine.start();
+        try {
+            engine.toolAdded(sampleTool("twice"));
+            engine.toolAdded(sampleTool("twice"));
+            camelContext.start();
+            send(INITIALIZE + INITIALIZED + LIST_TOOLS);
+
+            await().atMost(10, TimeUnit.SECONDS).until(() -> response(2).isPresent());
+            assertThat(Pattern.compile("\"name\":\"twice\"").matcher(response(2).get()).results().count()).isOne();
+        } finally {
+            engine.stop();
+        }
+    }
+
+    @Test
     void stoppedBeforeTheRoutesAreWarmedUpDoesNotServe() throws Exception {
         StdioMcpServerEngine engine = newEngine();
         engine.start();
@@ -333,6 +389,64 @@ class StdioMcpServerEngineStartupTest {
             @Override
             public String outputSchemaJson() {
                 return null;
+            }
+        };
+    }
+
+    private static McpServerResource sampleResource() {
+        return new McpServerResource() {
+            @Override
+            public String uri() {
+                return "test://queued";
+            }
+
+            @Override
+            public String name() {
+                return "queued_resource";
+            }
+
+            @Override
+            public String description() {
+                return "Queued resource";
+            }
+
+            @Override
+            public String mimeType() {
+                return "text/plain";
+            }
+
+            @Override
+            public McpResourceReadHandler handler() {
+                return () -> McpResourceReadResult.text("queued");
+            }
+        };
+    }
+
+    private static McpServerResourceTemplate sampleResourceTemplate() {
+        return new McpServerResourceTemplate() {
+            @Override
+            public String uriTemplate() {
+                return "test://queued/{id}";
+            }
+
+            @Override
+            public String name() {
+                return "queued_template";
+            }
+
+            @Override
+            public String description() {
+                return "Queued resource template";
+            }
+
+            @Override
+            public String mimeType() {
+                return "text/plain";
+            }
+
+            @Override
+            public McpResourceTemplateReadHandler handler() {
+                return uri -> McpResourceReadResult.text(uri);
             }
         };
     }

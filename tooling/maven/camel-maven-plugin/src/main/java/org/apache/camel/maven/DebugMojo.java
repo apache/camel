@@ -20,6 +20,7 @@ import javax.inject.Inject;
 
 import org.apache.camel.spi.BacklogDebugger;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugins.annotations.Execute;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -30,6 +31,7 @@ import org.eclipse.aether.RepositorySystem;
  * The maven goal allowing to automatically set up the Camel application to debug the Camel routes thanks to the Camel
  * textual Route Debugger.
  */
+@Execute(phase = LifecyclePhase.PROCESS_CLASSES)
 @Mojo(name = "debug", defaultPhase = LifecyclePhase.PREPARE_PACKAGE,
       requiresDependencyResolution = ResolutionScope.COMPILE_PLUS_RUNTIME)
 public class DebugMojo extends DevMojo {

@@ -74,8 +74,6 @@ public abstract class ThymeleafAbstractBaseTest extends CamelTestSupport {
 
     protected TemplateHeaderProcessor templateHeaderProcessor = new TemplateHeaderProcessor();
 
-    protected UrlTemplateHeaderProcessor urlTemplateHeaderProcessor = new UrlTemplateHeaderProcessor();
-
     protected VariableMapHeaderProcessor variableMapHeaderProcessor = new VariableMapHeaderProcessor();
 
     protected static String resourceUri() {
@@ -111,9 +109,9 @@ public abstract class ThymeleafAbstractBaseTest extends CamelTestSupport {
                 [(${body})]""";
     }
 
-    protected static String urlTemplate() {
+    protected static String urlTemplate(String baseUrl) {
 
-        return "http://localhost:9843/dontcare.html";
+        return baseUrl + "/dontcare.html";
     }
 
     protected static String variableMapTemplate() {
@@ -202,12 +200,22 @@ public abstract class ThymeleafAbstractBaseTest extends CamelTestSupport {
 
     }
 
+    protected Processor urlTemplateHeaderProcessor(String baseUrl) {
+        return new UrlTemplateHeaderProcessor(baseUrl);
+    }
+
     protected static class UrlTemplateHeaderProcessor implements Processor {
+
+        private final String baseUrl;
+
+        UrlTemplateHeaderProcessor(String baseUrl) {
+            this.baseUrl = baseUrl;
+        }
 
         @Override
         public void process(Exchange exchange) {
 
-            exchange.getIn().setHeader(ThymeleafConstants.THYMELEAF_TEMPLATE, urlTemplate());
+            exchange.getIn().setHeader(ThymeleafConstants.THYMELEAF_TEMPLATE, urlTemplate(baseUrl));
             exchange.getIn().setHeader(LAST_NAME, "Doe");
             exchange.getIn().setHeader(FIRST_NAME, JANE);
             exchange.getIn().setHeader(ITEM, "Widgets for Dummies");

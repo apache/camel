@@ -50,14 +50,16 @@ public class SecurityResources {
     }
 
     /**
-     * All security-sensitive Camel components grouped by category with risk levels and security considerations.
+     * The curated security-sensitive Camel components grouped by category with risk levels and security considerations,
+     * and the names of the components that are security-sensitive only by their options in the catalog.
      */
     @Resource(uri = "camel://security/components",
               name = "camel_security_components",
               title = "Security-Sensitive Camel Components",
-              description = "Registry of all security-sensitive Camel components grouped by category "
+              description = "Security-sensitive Camel components: the most common ones grouped by category "
                             + "(Network/API, Messaging, File/Storage, Database, Email, Remote Execution, "
-                            + "Directory Services, Secrets Management) with risk levels and security considerations.",
+                            + "Directory Services, Secrets Management) with risk levels and security considerations, "
+                            + "and the names of the other components with a secret or insecure option.",
               mimeType = "application/json")
     public TextResourceContents securityComponents() {
         JsonObject result = new JsonObject();
@@ -89,7 +91,18 @@ public class SecurityResources {
         }
 
         result.put("categories", categories);
-        result.put("totalComponents", securityData.getSecuritySensitiveComponents().size());
+
+        // names only: with their details the answer would be several times as large
+        JsonArray others = new JsonArray();
+        catalog.findComponentNames().stream()
+                .filter(name -> !securityData.isCurated(name) && securityData.isSecuritySensitive(catalog, name))
+                .sorted()
+                .forEach(others::add);
+        result.put("otherComponents", others);
+        result.put("otherComponentsNote",
+                "Components with a secret or insecure option, without specific advice. "
+                                          + "Read camel://security/component/{name} for the options.");
+        result.put("totalComponents", securityData.getCuratedComponents().size() + others.size());
 
         return new TextResourceContents("camel://security/components", result.toJson(), "application/json");
     }
@@ -124,19 +137,25 @@ public class SecurityResources {
                       name = "camel_security_component_detail",
                       title = "Component Security Detail",
                       description = "Security detail for a specific Camel component including risk level, "
-                                    + "security considerations, category, and catalog information.",
+                                    + "security considerations, category, secret and insecure options, "
+                                    + "and catalog information.",
                       mimeType = "application/json")
     public TextResourceContents securityComponentDetail(
             @ResourceTemplateArg(name = "name") String name) {
 
         String uri = "camel://security/component/" + name;
 
-        if (!securityData.getSecuritySensitiveComponents().contains(name)) {
+        if (!securityData.isSecuritySensitive(catalog, name)) {
             JsonObject result = new JsonObject();
             result.put("name", name);
             result.put("securitySensitive", false);
-            result.put("message", "Component '" + name + "' is not in the security-sensitive components registry. "
-                                  + "It may still require security configuration depending on use case.");
+            if (catalog.componentModel(name) == null) {
+                result.put("message", "The catalog has no component '" + name + "'. Use the component scheme, such as "
+                                      + "spring-rabbitmq. camel://security/components lists the security-sensitive ones.");
+            } else {
+                result.put("message", "Component '" + name + "' has no secret or insecure option in the catalog. "
+                                      + "It may still require security configuration depending on use case.");
+            }
             return new TextResourceContents(uri, result.toJson(), "application/json");
         }
 
@@ -153,6 +172,9 @@ public class SecurityResources {
             result.put("description", model.getDescription());
             result.put("label", model.getLabel());
         }
+        JsonObject options = new JsonObject();
+        options.putAll(securityData.getSecurityOptions(model));
+        result.put("securityOptions", options);
 
         return new TextResourceContents(uri, result.toJson(), "application/json");
     }

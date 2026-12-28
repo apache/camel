@@ -382,12 +382,14 @@ public interface BacklogDebugger extends StatefulService {
     void setDebugTemplates(String debugTemplates);
 
     /**
-     * To limit the message body to a maximum size in the traced message. Use 0 or negative value to use unlimited size.
+     * To limit the message body to a maximum size in the traced message. Use 0 for unlimited size, and a negative value
+     * to leave the body out.
      */
     int getBodyMaxChars();
 
     /**
-     * To limit the message body to a maximum size in the traced message. Use 0 or negative value to use unlimited size.
+     * To limit the message body to a maximum size in the traced message. Use 0 for unlimited size, and a negative value
+     * to leave the body out.
      */
     void setBodyMaxChars(int bodyMaxChars);
 

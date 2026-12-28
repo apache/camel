@@ -124,6 +124,23 @@ class TraceRecorderTest {
     }
 
     @Test
+    void maskHidesTheValuesOfCredentialHeadersOfHttp() {
+        // CAMEL-28897: these are no names of a sensitive option, but carry a session or a token
+        List<String> lines = List.of(line(
+                trace(true, "orders", "E1", "x",
+                        Map.of("Cookie", "JSESSIONID=abc", "Set-Cookie", "JSESSIONID=abc", "X-Api-Key", "k",
+                                "X-Amz-Security-Token", "t", "Idempotency-Key", "42"))));
+
+        assertThat(TraceRecorder.messages(lines, "orders", true, new HashSet<>()).get(0).headers())
+                .containsOnly(
+                        Map.entry("Cookie", TraceRecorder.MASKED), Map.entry("Set-Cookie", TraceRecorder.MASKED),
+                        Map.entry("X-Api-Key", TraceRecorder.MASKED),
+                        Map.entry("X-Amz-Security-Token", TraceRecorder.MASKED),
+                        // not a secret
+                        Map.entry("Idempotency-Key", "42"));
+    }
+
+    @Test
     void writtenAsCamelCmdSendReadsThem() throws Exception {
         Path folder = dir.resolve("feeds/orders");
         assertThat(TraceRecorder.hasMessages(folder)).isFalse();

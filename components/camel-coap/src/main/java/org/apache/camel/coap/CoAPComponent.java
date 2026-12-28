@@ -86,7 +86,10 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
                             + " headers (Camel*, in any case).")
     private HeaderFilterStrategy headerFilterStrategy;
 
-    final Map<Integer, CoapServer> servers = new ConcurrentHashMap<>();
+    record ServerKey(int port, String scheme) {
+    }
+
+    final Map<ServerKey, CoapServer> servers = new ConcurrentHashMap<>();
 
     public CoAPComponent() {
     }
@@ -94,13 +97,26 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
     public CoapServer getServer(int port, CoAPEndpoint endpoint) throws IOException, GeneralSecurityException {
         lock.lock();
         try {
+            String scheme = endpoint.getUri().getScheme().toLowerCase(Locale.ROOT);
             if (port == -1) {
                 // no port in the URI: the default port of the scheme, as a client uses (5683 for coap and coap+tcp,
                 // 5684 for coaps and coaps+tcp)
-                port = CoAP.getDefaultPort(endpoint.getUri().getScheme());
+                port = CoAP.getDefaultPort(scheme);
             }
-            CoapServer server = servers.get(port);
+            ServerKey key = new ServerKey(port, scheme);
+            CoapServer server = servers.get(key);
             if (server == null) {
+                if (port != 0) {
+                    boolean tcp = isTcpScheme(scheme);
+                    for (ServerKey existing : servers.keySet()) {
+                        if (existing.port() == port && isTcpScheme(existing.scheme()) == tcp) {
+                            throw new IllegalStateException(
+                                    "Cannot create a " + scheme + " server on port " + port
+                                                            + ": a " + existing.scheme()
+                                                            + " server is already registered on that port");
+                        }
+                    }
+                }
                 CoapEndpoint.Builder builder = new CoapEndpoint.Builder();
                 Configuration config = loadConfiguration();
                 builder.setConfiguration(config);
@@ -119,15 +135,24 @@ public class CoAPComponent extends DefaultComponent implements RestConsumerFacto
                 server = new CoapServer(config);
                 server.addEndpoint(builder.build());
 
-                servers.put(port, server);
                 if (this.isStarted()) {
-                    server.start();
+                    try {
+                        server.start();
+                    } catch (RuntimeException e) {
+                        server.destroy();
+                        throw e;
+                    }
                 }
+                servers.put(key, server);
             }
             return server;
         } finally {
             lock.unlock();
         }
+    }
+
+    private static boolean isTcpScheme(String scheme) {
+        return scheme.endsWith("+tcp");
     }
 
     /**

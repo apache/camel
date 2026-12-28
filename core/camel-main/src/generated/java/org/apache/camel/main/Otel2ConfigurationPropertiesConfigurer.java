@@ -20,12 +20,14 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
     private static final Map<String, Object> ALL_OPTIONS;
     static {
         Map<String, Object> map = new CaseInsensitiveMap();
-        map.put("DisableCoreProcessors", java.lang.Boolean.class);
+        map.put("DisableCoreProcessors", boolean.class);
         map.put("Enabled", boolean.class);
         map.put("Encoding", boolean.class);
         map.put("ExcludePatterns", java.lang.String.class);
         map.put("IncludePatterns", java.lang.String.class);
         map.put("InstrumentationName", java.lang.String.class);
+        map.put("TraceCustomIdOnly", boolean.class);
+        map.put("TraceHeadersInclusion", boolean.class);
         map.put("TraceProcessors", boolean.class);
         ALL_OPTIONS = map;
     }
@@ -35,7 +37,7 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
         org.apache.camel.main.Otel2ConfigurationProperties target = (org.apache.camel.main.Otel2ConfigurationProperties) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "disablecoreprocessors":
-        case "disableCoreProcessors": target.setDisableCoreProcessors(property(camelContext, java.lang.Boolean.class, value)); return true;
+        case "disableCoreProcessors": target.setDisableCoreProcessors(property(camelContext, boolean.class, value)); return true;
         case "enabled": target.setEnabled(property(camelContext, boolean.class, value)); return true;
         case "encoding": target.setEncoding(property(camelContext, boolean.class, value)); return true;
         case "excludepatterns":
@@ -44,6 +46,10 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
         case "includePatterns": target.setIncludePatterns(property(camelContext, java.lang.String.class, value)); return true;
         case "instrumentationname":
         case "instrumentationName": target.setInstrumentationName(property(camelContext, java.lang.String.class, value)); return true;
+        case "tracecustomidonly":
+        case "traceCustomIdOnly": target.setTraceCustomIdOnly(property(camelContext, boolean.class, value)); return true;
+        case "traceheadersinclusion":
+        case "traceHeadersInclusion": target.setTraceHeadersInclusion(property(camelContext, boolean.class, value)); return true;
         case "traceprocessors":
         case "traceProcessors": target.setTraceProcessors(property(camelContext, boolean.class, value)); return true;
         default: return false;
@@ -59,7 +65,7 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "disablecoreprocessors":
-        case "disableCoreProcessors": return java.lang.Boolean.class;
+        case "disableCoreProcessors": return boolean.class;
         case "enabled": return boolean.class;
         case "encoding": return boolean.class;
         case "excludepatterns":
@@ -68,6 +74,10 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
         case "includePatterns": return java.lang.String.class;
         case "instrumentationname":
         case "instrumentationName": return java.lang.String.class;
+        case "tracecustomidonly":
+        case "traceCustomIdOnly": return boolean.class;
+        case "traceheadersinclusion":
+        case "traceHeadersInclusion": return boolean.class;
         case "traceprocessors":
         case "traceProcessors": return boolean.class;
         default: return null;
@@ -88,6 +98,10 @@ public class Otel2ConfigurationPropertiesConfigurer extends org.apache.camel.sup
         case "includePatterns": return target.getIncludePatterns();
         case "instrumentationname":
         case "instrumentationName": return target.getInstrumentationName();
+        case "tracecustomidonly":
+        case "traceCustomIdOnly": return target.isTraceCustomIdOnly();
+        case "traceheadersinclusion":
+        case "traceHeadersInclusion": return target.isTraceHeadersInclusion();
         case "traceprocessors":
         case "traceProcessors": return target.isTraceProcessors();
         default: return null;

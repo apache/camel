@@ -31,9 +31,8 @@ import com.fasterxml.jackson.annotation.Nulls;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonClassDescription("An OpenShift Route that exposes the Service of the application outside the cluster.")
 @JsonPropertyOrder({
-        "annotations", "enabled", "host", "tlsCACertificate", "tlsCACertificateSecret", "tlsCertificate",
-        "tlsCertificateSecret", "tlsDestinationCACertificate", "tlsDestinationCACertificateSecret",
-        "tlsInsecureEdgeTerminationPolicy", "tlsKey", "tlsKeySecret", "tlsTermination" })
+        "annotations", "enabled", "host", "tlsCACertificate", "tlsCertificate", "tlsDestinationCACertificate",
+        "tlsInsecureEdgeTerminationPolicy", "tlsKey", "tlsTermination" })
 public class Route {
     @JsonProperty("annotations")
     @JsonPropertyDescription("The annotations added to route. This can be used to set route specific annotations For annotations options see https://docs.openshift.com/container-platform/3.11/architecture/networking/routes.html#route-specific-annotations CLI usage example: --trait \"route.annotations.'haproxy.router.openshift.io/balance'=true\"")
@@ -55,31 +54,16 @@ public class Route {
     @JsonSetter(
                 nulls = Nulls.SKIP)
     private String tlsCACertificate;
-    @JsonProperty("tlsCACertificateSecret")
-    @JsonPropertyDescription("The secret name and key reference to the TLS CA certificate. The format is \"secret-name[/key-name]\", the value represents the secret name, if there is only one key in the secret it will be read, otherwise you can set a key name separated with a \"/\". \n Refer to the OpenShift route documentation for additional information.")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private String tlsCACertificateSecret;
     @JsonProperty("tlsCertificate")
     @JsonPropertyDescription("The TLS certificate contents. \n Refer to the OpenShift route documentation for additional information.")
     @JsonSetter(
                 nulls = Nulls.SKIP)
     private String tlsCertificate;
-    @JsonProperty("tlsCertificateSecret")
-    @JsonPropertyDescription("The secret name and key reference to the TLS certificate. The format is \"secret-name[/key-name]\", the value represents the secret name, if there is only one key in the secret it will be read, otherwise you can set a key name separated with a \"/\". \n Refer to the OpenShift route documentation for additional information.")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private String tlsCertificateSecret;
     @JsonProperty("tlsDestinationCACertificate")
     @JsonPropertyDescription("The destination CA certificate provides the contents of the ca certificate of the final destination.  When using reencrypt termination this file should be provided in order to have routers use it for health checks on the secure connection. If this field is not specified, the router may provide its own destination CA and perform hostname validation using the short service name (service.namespace.svc), which allows infrastructure generated certificates to automatically verify. \n Refer to the OpenShift route documentation for additional information.")
     @JsonSetter(
                 nulls = Nulls.SKIP)
     private String tlsDestinationCACertificate;
-    @JsonProperty("tlsDestinationCACertificateSecret")
-    @JsonPropertyDescription("The secret name and key reference to the destination CA certificate. The format is \"secret-name[/key-name]\", the value represents the secret name, if there is only one key in the secret it will be read, otherwise you can set a key name separated with a \"/\". \n Refer to the OpenShift route documentation for additional information.")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private String tlsDestinationCACertificateSecret;
     @JsonProperty("tlsInsecureEdgeTerminationPolicy")
     @JsonPropertyDescription("To configure how to deal with insecure traffic, e.g. `Allow`, `Disable` or `Redirect` traffic. \n Refer to the OpenShift route documentation for additional information.")
     @JsonSetter(
@@ -90,11 +74,6 @@ public class Route {
     @JsonSetter(
                 nulls = Nulls.SKIP)
     private String tlsKey;
-    @JsonProperty("tlsKeySecret")
-    @JsonPropertyDescription("The secret name and key reference to the TLS certificate key. The format is \"secret-name[/key-name]\", the value represents the secret name, if there is only one key in the secret it will be read, otherwise you can set a key name separated with a \"/\". \n Refer to the OpenShift route documentation for additional information.")
-    @JsonSetter(
-                nulls = Nulls.SKIP)
-    private String tlsKeySecret;
     @JsonProperty("tlsTermination")
     @JsonPropertyDescription("The TLS termination type, like `edge`, `passthrough` or `reencrypt`. \n Refer to the OpenShift route documentation for additional information.")
     @JsonSetter(
@@ -136,14 +115,6 @@ public class Route {
         this.tlsCACertificate = tlsCACertificate;
     }
 
-    public String getTlsCACertificateSecret() {
-        return this.tlsCACertificateSecret;
-    }
-
-    public void setTlsCACertificateSecret(String tlsCACertificateSecret) {
-        this.tlsCACertificateSecret = tlsCACertificateSecret;
-    }
-
     public String getTlsCertificate() {
         return this.tlsCertificate;
     }
@@ -152,28 +123,12 @@ public class Route {
         this.tlsCertificate = tlsCertificate;
     }
 
-    public String getTlsCertificateSecret() {
-        return this.tlsCertificateSecret;
-    }
-
-    public void setTlsCertificateSecret(String tlsCertificateSecret) {
-        this.tlsCertificateSecret = tlsCertificateSecret;
-    }
-
     public String getTlsDestinationCACertificate() {
         return this.tlsDestinationCACertificate;
     }
 
     public void setTlsDestinationCACertificate(String tlsDestinationCACertificate) {
         this.tlsDestinationCACertificate = tlsDestinationCACertificate;
-    }
-
-    public String getTlsDestinationCACertificateSecret() {
-        return this.tlsDestinationCACertificateSecret;
-    }
-
-    public void setTlsDestinationCACertificateSecret(String tlsDestinationCACertificateSecret) {
-        this.tlsDestinationCACertificateSecret = tlsDestinationCACertificateSecret;
     }
 
     public TlsInsecureEdgeTerminationPolicy getTlsInsecureEdgeTerminationPolicy() {
@@ -190,14 +145,6 @@ public class Route {
 
     public void setTlsKey(String tlsKey) {
         this.tlsKey = tlsKey;
-    }
-
-    public String getTlsKeySecret() {
-        return this.tlsKeySecret;
-    }
-
-    public void setTlsKeySecret(String tlsKeySecret) {
-        this.tlsKeySecret = tlsKeySecret;
     }
 
     public TlsTermination getTlsTermination() {

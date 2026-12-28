@@ -227,7 +227,7 @@ class NatsProducerJetStreamTest extends CamelTestSupport {
                         new ApiResponse<Void>(
                                 JsonParser.parseUnchecked(
                                         "{\"error\":{\"code\":404,\"err_code\":10059,\"description\":\"stream not found\"}}")) {
-                        });
+                        }.getErrorObject());
             }
             return new StreamInfo(
                     JsonParser.parseUnchecked("{\"config\":{\"name\":\"ORDERS\",\"subjects\":[\"orders\"]},\"state\":{}}"));

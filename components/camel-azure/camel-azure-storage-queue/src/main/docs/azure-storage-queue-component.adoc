@@ -36,6 +36,7 @@ for this component:
 </dependency>
 ----
 
+[summary="accountName and queueName rules per consumer/producer; queue must exist unless createQueue=true; credentialType options; options tables",summary-hash=cea725ce]
 == URI Format
 
 [source,text]
@@ -72,6 +73,7 @@ To use this component, you have multiple options to provide the required Azure a
 - Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html[StorageSharedKeyCredential] instance which can be injected into `credentials` option.
 
 
+[summary="Consume the messageQueue of storageAccount with accessKey into a file; Java, XML and YAML examples",summary-hash=79f36bf9]
 == Usage
 
 For example, to get a message content from the queue `messageQueue`
@@ -112,6 +114,7 @@ YAML::
 ----
 ====
 
+[summary="Build your own QueueServiceClient with StorageSharedKeyCredential, bind it and refer to it with serviceClient=#client",summary-hash=39e3d915]
 === Advanced Azure Storage Queue configuration
 If your Camel Application is running behind a firewall or if you need to
 have more control over the `QueueServiceClient` instance configuration, you can
@@ -171,12 +174,14 @@ YAML::
 ----
 ====
 
+[summary="A single QueueServiceClient bean in the registry is used as the client without setting serviceClient",summary-hash=111a8f9f]
 === Automatic detection of QueueServiceClient client in registry
 
 The component is capable of detecting the presence of an QueueServiceClient bean into the registry.
 If it's the only instance of that type, it will be used as the client, and you won't have to define it as uri parameter, like the example above.
 This may be really useful for smarter configuration of the endpoint.
 
+[summary="Operation tables: listQueues; createQueue, deleteQueue, clearQueue, sendMessage (default), deleteMessage, receiveMessages, peekMessages, updateMessage",summary-hash=ee77cc37]
 === Azure Storage Queue Producer operations
 
 Camel Azure Storage Queue component provides a wide range of operations on the producer side:
@@ -210,6 +215,7 @@ For these operations, `accountName` and `queueName` are *required*.
 
 Refer to the example section in this page to learn how to use these operations into your camel application.
 
+[summary="visibilityTimeout, delete on completion, failed messages redelivered; CamelAzureStorageQueueDequeueCount for a poison queue; Java, XML, YAML",summary-hash=f40d32f0]
 === Consumer: deleting messages and failures
 
 The consumer hides each message it receives for the `visibilityTimeout` (30 seconds if not set), and deletes the
@@ -284,8 +290,10 @@ YAML::
 The redeliveries of the Camel error handler happen in memory, and are lost when the application stops.
 For a long delay between attempts, let the exchange fail and use the `visibilityTimeout` of the queue instead.
 
+[summary="Consumer example with maxMessages, and an example per producer operation",summary-hash=e3b0c442]
 == Examples
 
+[summary="Consume a queue in batches of five with maxMessages=5 into a file; Java, XML and YAML examples",summary-hash=4d4fa202]
 === Consumer Examples
 To consume a queue into a file component with maximum five messages in one batch, this can be done like this:
 
@@ -328,6 +336,7 @@ YAML::
 ----
 ====
 
+[summary="One example per operation, listQueues with QueuesSegmentOptions to updateMessage with MessageId and PopReceipt headers; Java, XML, YAML",summary-hash=1d978ee6]
 === Producer Operations Examples
 - `listQueues`:
 
@@ -718,6 +727,7 @@ YAML::
 ====
 
 
+[summary="Run the integration tests with mvn verify -DaccountName and -DaccessKey on every change or client upgrade",summary-hash=9e02cc52]
 == Important Development Notes
 
 When developing on this component, you will need to obtain your Azure `accessKey` to run the integration tests. In addition to the mocked unit tests,
