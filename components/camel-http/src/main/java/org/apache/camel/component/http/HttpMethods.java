@@ -30,6 +30,7 @@ import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpPut;
 import org.apache.hc.client5.http.classic.methods.HttpTrace;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequest;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 
 public enum HttpMethods implements Expression {
 
@@ -40,7 +41,11 @@ public enum HttpMethods implements Expression {
     DELETE(false),
     HEAD(false),
     OPTIONS(false),
-    TRACE(false);
+    TRACE(false),
+    /**
+     * A safe and idempotent request with a body (RFC 10008).
+     */
+    QUERY(true);
 
     final boolean entity;
 
@@ -62,6 +67,7 @@ public enum HttpMethods implements Expression {
             case HEAD -> new HttpHead(uri);
             case OPTIONS -> new HttpOptions(uri);
             case TRACE -> new HttpTrace(uri);
+            case QUERY -> new HttpUriRequestBase(name(), uri);
         };
     }
 
