@@ -692,9 +692,11 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
             if (accepted) {
                 final File localFile = new File(upload.uploadedFileName());
                 final AttachmentMessage attachmentMessage = message.getExchange().getMessage(AttachmentMessage.class);
+                // a file input with no file chosen has an empty file name
+                final String dataName = ObjectHelper.isEmpty(fileName) ? name : fileName;
                 // several files can have the same field name, such as the files of <input type="file" multiple>
                 attachmentMessage.addAttachment(AttachmentHelper.uniqueAttachmentName(attachmentMessage, name),
-                        new DataHandler(new CamelFileDataSource(localFile, fileName)));
+                        new DataHandler(new CamelFileDataSource(localFile, dataName)));
                 size++;
 
                 // populate body in case there is only one attachment

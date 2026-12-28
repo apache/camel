@@ -267,7 +267,7 @@ catch-all is registered on this component and served by the platform-http starte
 last, so it never shadows the operations of other APIs served by the same server, even when their base paths
 are nested under this API.
 
-[summary="A multipart upload as the body with the CamelFileName, CamelFileContentType and CamelFileLength headers",summary-hash=22dadb7c]
+[summary="A multipart upload as the body with the CamelFileName, CamelFileContentType and CamelFileLength headers; several files are attachments name, name[1]",summary-hash=7644d801]
 === File Attachments handling
 
 Since Apache Camel 4.10, multipart file uploads are easier and harmonized across all runtimes. When a single file is uploaded, the Apache Camel framework provides the following:
@@ -278,4 +278,6 @@ Since Apache Camel 4.10, multipart file uploads are easier and harmonized across
 ** The file content type in the "CamelFileContentType" message header
 ** The file size in the "CamelFileLength" message header
 
-In case of multiple uploads, the header "CamelAttachmentsSize" contains the number of files uploaded.
+The header "CamelAttachmentsSize" contains the number of uploaded files that are bound as attachments. The files that `fileNameExtWhitelist` rejects are not counted.
+
+Each file is an attachment of the message, keyed by its form field name. When several files have the same field name, the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on.

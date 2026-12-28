@@ -73,6 +73,11 @@ class VertxPlatformHttpSameFieldNameUploadTest {
     }
 
     @Test
+    void testFileInputWithNoFileChosenHasTheFieldNameAsName() {
+        assertEquals("size=1 files=files:", upload("/upload", form().multiPart("files", "", new byte[0])));
+    }
+
+    @Test
     void testFileThatIsNotAcceptedIsNotCounted() {
         assertEquals("size=2 files=a.txt:A files[1]=c.txt:C",
                 upload("/text", form().multiPart("files", "a.txt", "A".getBytes())
