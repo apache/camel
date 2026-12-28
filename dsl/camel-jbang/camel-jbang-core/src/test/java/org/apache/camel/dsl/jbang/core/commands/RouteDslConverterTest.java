@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -120,6 +121,51 @@ class RouteDslConverterTest {
         assertThat(r.converted()).isTrue();
         assertThat(r.fileName()).isEqualTo("OrderRoute.camel.yaml");
         assertThat(r.content()).contains("id: tick", "uri: timer:tick", "Hello ${date:now}");
+    }
+
+    @Test
+    void theErrorHandlingOfARouteBuilderIsConverted() {
+        // CAMEL-28953: only the routes were converted
+        String java = """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class All extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        errorHandler(deadLetterChannel("mock:dead").maximumRedeliveries(2));
+                        onException(IllegalArgumentException.class).handled(true).to("mock:iae");
+                        interceptSendToEndpoint("mock:c").to("mock:instead");
+
+                        from("direct:a").routeId("a").to("mock:b");
+                    }
+                }
+                """;
+        for (String format : List.of("yaml", "xml")) {
+            RouteDslConverter.Result r = convert("All.java", java, format);
+            assertThat(r.converted()).as(r.refused()).isTrue();
+            assertThat(r.content()).contains("onException", "java.lang.IllegalArgumentException", "mock:iae",
+                    "deadLetterChannel", "mock:dead", "interceptSendToEndpoint", "mock:instead");
+            // reads back to the same routes
+            assertThat(r.notes()).as(format).isEmpty();
+        }
+    }
+
+    @Test
+    void theTopLevelErrorHandlerOfYamlIsConverted() {
+        String yaml = """
+                - errorHandler:
+                    deadLetterChannel:
+                      deadLetterUri: mock:dead
+                - route:
+                    id: a
+                    from:
+                      uri: direct:a
+                      steps:
+                        - to:
+                            uri: mock:b
+                """;
+        assertThat(convert("g.camel.yaml", yaml, "xml").content()).contains("<deadLetterChannel deadLetterUri=\"mock:dead\"");
+        assertThat(convert("g.camel.yaml", yaml, "java").content()).contains(".errorHandler(deadLetterChannel(\"mock:dead\")");
     }
 
     @Test

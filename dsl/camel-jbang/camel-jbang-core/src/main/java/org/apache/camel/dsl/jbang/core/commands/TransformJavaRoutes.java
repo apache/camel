@@ -51,13 +51,19 @@ public final class TransformJavaRoutes {
 
     /**
      * Whether the routes were dumped, and why not; and the parts the parser could not read (empty when every route was
-     * read completely).
+     * read completely); and the statements that are no route and were not read, which may be for all the routes.
      */
-    public record Result(boolean transformed, String reason, List<String> unread) {
+    public record Result(boolean transformed, String reason, List<String> unread, List<String> notes) {
     }
 
     /** The routes read from the files, and the parts of them the parser could not read. */
-    private record Read(List<JavaParseResult> results, List<Resource> resources, List<String> unread, String failure) {
+    private record Read(
+            List<JavaParseResult> results, List<Resource> resources, List<String> unread, List<String> notes,
+            String failure) {
+
+        static Read failed(String failure, List<String> unread) {
+            return new Read(List.of(), List.of(), unread, List.of(), failure);
+        }
     }
 
     private TransformJavaRoutes() {
@@ -79,12 +85,12 @@ public final class TransformJavaRoutes {
      */
     static Result transform(List<String> files, String format, String output, boolean uriAsParameters)
             throws Exception {
-        Read read = read(files, true);
+        Read read = read(files, format, true);
         if (read.failure() != null) {
-            return new Result(false, read.failure(), read.unread());
+            return new Result(false, read.failure(), read.unread(), List.of());
         }
         dump(read, format, output, uriAsParameters);
-        return new Result(true, null, List.of());
+        return new Result(true, null, List.of(), read.notes());
     }
 
     /**
@@ -98,12 +104,12 @@ public final class TransformJavaRoutes {
      * @return        whether they were dumped; else why not (no file has a route the parser can read)
      */
     public static Result dumpStructure(List<String> files, String output) throws Exception {
-        Read read = read(files, false);
+        Read read = read(files, "json", false);
         if (read.failure() != null) {
-            return new Result(false, read.failure(), read.unread());
+            return new Result(false, read.failure(), read.unread(), List.of());
         }
         dump(read, "json", output, false);
-        return new Result(true, null, read.unread());
+        return new Result(true, null, read.unread(), read.notes());
     }
 
     /**
@@ -112,12 +118,13 @@ public final class TransformJavaRoutes {
      * @param complete whether every route must be read completely: else the first part the parser could not read is the
      *                 failure; when not, a file without routes is skipped, and the failure is that no file has one
      */
-    private static Read read(List<String> files, boolean complete) throws Exception {
+    private static Read read(List<String> files, String format, boolean complete) throws Exception {
         CamelCatalog catalog = new DefaultCamelCatalog();
         Map<String, Supplier<String>> sources = javaSources(files);
         List<JavaParseResult> results = new ArrayList<>();
         List<Resource> resources = new ArrayList<>();
         List<String> unread = new ArrayList<>();
+        List<String> notes = new ArrayList<>();
         for (String f : files) {
             String content = Files.readString(Path.of(f), StandardCharsets.UTF_8);
             JavaParseResult result = ProjectRoutes.parseJava(content, sources, catalog);
@@ -125,7 +132,7 @@ public final class TransformJavaRoutes {
                 if (!JavaParseResult.configuresTheContext(u)) {
                     String part = f + ":" + u.line() + " " + u.text() + " (" + u.reason() + ")";
                     if (complete) {
-                        return new Read(List.of(), List.of(), List.of(part), part);
+                        return Read.failed(part, List.of(part));
                     }
                     unread.add(part);
                 }
@@ -134,23 +141,35 @@ public final class TransformJavaRoutes {
                     && result.routeTemplates().getRouteTemplates().isEmpty()
                     && result.routeConfigurations().getRouteConfigurations().isEmpty()) {
                 if (complete) {
-                    return new Read(List.of(), List.of(), List.of(), f + " has no routes the parser can read");
+                    return Read.failed(f + " has no routes the parser can read", List.of());
                 }
                 continue;
             }
+            if (complete) {
+                String unknown = RouteBuilderScope.unknownInterceptFrom(result);
+                if (unknown != null) {
+                    return Read.failed(f + " " + unknown, List.of(unknown));
+                }
+            }
+            notes.addAll(RouteBuilderScope.notes(result, f, format));
             results.add(result);
             // the source file, so each is dumped on its own and named after it, as when the routes run
             resources.add(ResourceHelper.fromString("file:" + Path.of(f).getFileName(), content));
         }
         if (results.isEmpty()) {
-            return new Read(List.of(), List.of(), unread, String.join(", ", files) + " has no routes the parser can read");
+            return Read.failed(String.join(", ", files) + " has no routes the parser can read", unread);
         }
-        return new Read(results, resources, unread, null);
+        return new Read(results, resources, unread, notes, null);
     }
 
     private static void dump(Read read, String format, String output, boolean uriAsParameters) throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             // never started: adding the definitions only registers them
+            // the onException and the others of each route builder, merged into its routes as when they run: before any
+            // route configuration is added, as those are dumped on their own
+            for (int i = 0; i < read.results().size(); i++) {
+                RouteBuilderScope.prepare(context, read.results().get(i), read.resources().get(i));
+            }
             for (int i = 0; i < read.results().size(); i++) {
                 JavaParseResult r = read.results().get(i);
                 Resource resource = read.resources().get(i);
@@ -158,6 +177,8 @@ public final class TransformJavaRoutes {
                 if ("json".equals(format)) {
                     // the source of each step, as a routes loader records it (the route structure shows it)
                     r.routes().getRoutes().forEach(d -> locate(d, resource.getLocation()));
+                } else {
+                    RouteBuilderScope.errorHandlerOnEachRoute(r.routes().getRoutes());
                 }
                 r.rests().getRests().forEach(d -> d.setResource(resource));
                 r.routeTemplates().getRouteTemplates().forEach(d -> d.setResource(resource));
@@ -170,16 +191,11 @@ public final class TransformJavaRoutes {
             if ("json".equals(format)) {
                 // the checksum of each route as written, which is the one the route has when it runs: only when the
                 // parser read the whole source, as a part it could not read is missing from the routes
-                if (read.unread().isEmpty()) {
-                    for (RouteDefinition route : context.getRouteDefinitions()) {
-                        if (route.getChecksum() == null) {
-                            route.setChecksum(RouteDefinitionHelper.checksum(context, route));
-                        }
-                    }
+                // (it was computed when the route was prepared)
+                if (!read.unread().isEmpty()) {
+                    context.getRouteDefinitions().forEach(route -> route.setChecksum(null));
                 }
                 // the ids a start assigns: the route structure looks each route up by its id, and shows the step ids
-                // (a route id that is a property placeholder is kept as it is, as there are no properties)
-                context.getPropertiesComponent().setIgnoreMissingProperty(true);
                 List<RouteDefinition> routes = context.getRouteDefinitions();
                 RouteDefinitionHelper.forceAssignIds(context, routes);
                 routes.forEach(route -> RouteDefinitionHelper.forceAssignIds(context, route));

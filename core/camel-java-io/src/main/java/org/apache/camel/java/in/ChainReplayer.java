@@ -188,6 +188,7 @@ final class ChainReplayer {
         RestsDefinition rests = null;
         RouteTemplatesDefinition templates = null;
         RouteConfigurationsDefinition configurations = null;
+        List<RoutesDefinition> routeBuilders = new ArrayList<>();
         // each configure() is a route builder of its own: its global onException and errorHandler come before its routes
         for (int b = 0; b < source.builders().size(); b++) {
             List<Node> statements = source.builders().get(b);
@@ -231,6 +232,7 @@ final class ChainReplayer {
             ModelNormalizer.normalize(builder.getRestCollection());
             ModelNormalizer.normalize(builder.getRouteTemplateCollection());
             ModelNormalizer.normalize(builder.getRouteConfigurationCollection());
+            routeBuilders.add(copy(builder.getRouteCollection()));
             if (routes == null) {
                 routes = builder.getRouteCollection();
                 rests = builder.getRestCollection();
@@ -265,7 +267,21 @@ final class ChainReplayer {
         }
         ignored.sort(Comparator.comparingInt(JavaParseResult.Unresolved::line));
         return new JavaParseResult(
-                routes, rests, templates, configurations, List.copyOf(unresolved), List.copyOf(ignored));
+                routes, rests, templates, configurations, List.copyOf(unresolved), List.copyOf(ignored),
+                List.copyOf(routeBuilders));
+    }
+
+    /** The same routes, and what is declared for all of them, in lists of their own. */
+    private static RoutesDefinition copy(RoutesDefinition routes) {
+        RoutesDefinition answer = new RoutesDefinition();
+        answer.setRoutes(new ArrayList<>(routes.getRoutes()));
+        answer.setOnExceptions(new ArrayList<>(routes.getOnExceptions()));
+        answer.setIntercepts(new ArrayList<>(routes.getIntercepts()));
+        answer.setInterceptFroms(new ArrayList<>(routes.getInterceptFroms()));
+        answer.setInterceptSendTos(new ArrayList<>(routes.getInterceptSendTos()));
+        answer.setOnCompletions(new ArrayList<>(routes.getOnCompletions()));
+        answer.setErrorHandlerFactory(routes.getErrorHandlerFactory());
+        return answer;
     }
 
     /** The constants of the source that are data (Strings, numbers, booleans), by name. */

@@ -149,6 +149,7 @@ public class TransformRoute extends CamelCommand {
                 // Java routes read without compiling them: in milliseconds, and no code of the project runs
                 TransformJavaRoutes.Result result = TransformJavaRoutes.transform(files, format, target, uriAsParameters);
                 if (result.transformed()) {
+                    result.notes().forEach(printer()::printWarn);
                     return printDump(target, transformed);
                 }
                 // a route the parser cannot read completely (a lambda, a value known only at runtime): compile them all
