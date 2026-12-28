@@ -93,8 +93,9 @@ import org.apache.kafka.common.record.TimestampType;
  * <li>[W] wakeup: "The thread which is blocking in an operation will throw WakeupException. If no thread is blocking in
  * a method which can throw WakeupException, the next call to such method will raise it instead." Here: poll, commitSync
  * and committed.</li>
- * <li>[X] seek, pause and resume of a partition that is not assigned: IllegalStateException ("No current assignment for
- * partition"). unsubscribe leaves the group (revocation callback first); close commits with auto-commit, completes the
+ * <li>[X] seek, seekToBeginning, seekToEnd, pause and resume of a partition that is not assigned: IllegalStateException
+ * ("No current assignment for partition"). The log of a partition starts at offset 0 and its end is the number of
+ * records. unsubscribe leaves the group (revocation callback first); close commits with auto-commit, completes the
  * pending async commits, and leaves the group.</li>
  * <li>[L] an exception of the rebalance listener: the client gives up the partitions (or takes the new ones) first,
  * then poll, unsubscribe or close throws it, wrapped in a KafkaException ("User rebalance callback throws an error"); a
@@ -211,6 +212,12 @@ final class FakeKafka {
                 case "seek":
                     seek((TopicPartition) args[0],
                             args[1] instanceof OffsetAndMetadata o ? o.offset() : (Long) args[1]);
+                    return null;
+                case "seekToBeginning":
+                    seekToBeginning(args);
+                    return null;
+                case "seekToEnd":
+                    seekToEnd(args);
                     return null;
                 case "pause":
                     pause(args, true);
@@ -590,6 +597,22 @@ final class FakeKafka {
             }
             position.put(tp, offset);
             dst.trace("fake: " + name + " seek " + tp + " to " + offset);
+        }
+
+        @SuppressWarnings("unchecked")
+        private void seekToBeginning(Object[] args) {
+            Collection<TopicPartition> partitions = (Collection<TopicPartition>) args[0];
+            for (TopicPartition tp : partitions) {
+                seek(tp, 0L);
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        private void seekToEnd(Object[] args) {
+            Collection<TopicPartition> partitions = (Collection<TopicPartition>) args[0];
+            for (TopicPartition tp : partitions) {
+                seek(tp, log.get(tp.partition()).size());
+            }
         }
 
         @SuppressWarnings("unchecked")

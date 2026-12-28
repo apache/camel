@@ -17,6 +17,8 @@
 package org.apache.camel.component.kafka.consumer.support.classic;
 
 import java.util.Collection;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.component.kafka.KafkaConfiguration;
 import org.apache.camel.component.kafka.consumer.CommitManager;
@@ -37,11 +39,17 @@ public class ClassicRebalanceListener implements ConsumerRebalanceListener {
 
     public ClassicRebalanceListener(String threadId, KafkaConfiguration configuration,
                                     CommitManager commitManager, Consumer<?, ?> consumer) {
+        this(threadId, configuration, commitManager, consumer, ConcurrentHashMap.newKeySet());
+    }
+
+    public ClassicRebalanceListener(String threadId, KafkaConfiguration configuration,
+                                    CommitManager commitManager, Consumer<?, ?> consumer,
+                                    Set<TopicPartition> seekToApplied) {
         this.threadId = threadId;
         this.configuration = configuration;
         this.commitManager = commitManager;
 
-        assignmentAdapter = AssignmentAdapterHelper.resolveBuiltinResumeAdapters(configuration);
+        assignmentAdapter = AssignmentAdapterHelper.resolveBuiltinResumeAdapters(configuration, seekToApplied);
         assignmentAdapter.setConsumer(consumer);
     }
 

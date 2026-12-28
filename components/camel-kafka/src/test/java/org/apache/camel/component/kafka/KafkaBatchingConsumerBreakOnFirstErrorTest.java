@@ -45,15 +45,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * With batching and breakOnFirstError (without manual commit), a failed batch is consumed again after the reconnect,
+ * With batching and breakOnFirstError (without manual commit), a failed batch is consumed again after the seek-back,
  * also when its partition has no committed offset yet (a new consumer group, a partition added to the topic, or
- * committed offsets that expired). Without a committed offset, the new Kafka consumer would start from autoOffsetReset,
- * which is latest by default, and skip the failed batch and the records after it (CAMEL-28300). A {@link MockConsumer}
- * on a simulated log and committed offsets replaces the broker: each Kafka consumer of the fetcher is a new instance
- * that starts from the committed offset of the group, or else from the end of the partition.
+ * committed offsets that expired). The first offset of the failed batch is committed so the seek-back can start there
+ * (CAMEL-28300). A {@link MockConsumer} on a simulated log and committed offsets replaces the broker.
  */
 class KafkaBatchingConsumerBreakOnFirstErrorTest extends CamelTestSupport {
 
@@ -99,7 +96,8 @@ class KafkaBatchingConsumerBreakOnFirstErrorTest extends CamelTestSupport {
             @Override
             public void configure() {
                 from("kafka:" + TOPIC + "?brokers=localhost:9092&kafkaClientFactory=#logFactory&groupId=batching-break"
-                     + "&autoOffsetReset=latest&batching=true&maxPollRecords=2&pollTimeoutMs=10&breakOnFirstError=true")
+                     + "&autoOffsetReset=latest&batching=true&maxPollRecords=2&pollTimeoutMs=10&breakOnFirstError=true"
+                     + "&breakOnFirstErrorDelay=0")
                         .routeId("kafka")
                         .process(this::process);
             }
@@ -132,7 +130,7 @@ class KafkaBatchingConsumerBreakOnFirstErrorTest extends CamelTestSupport {
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(
                 () -> assertEquals(4L, committedOffset(), "The records must all be processed and committed"));
         assertEquals(1, failures.get());
-        assertTrue(consumersCreated.get() >= 2, "The break must create a new Kafka consumer");
+        assertEquals(1, consumersCreated.get(), "The break must keep the same Kafka consumer");
         // the failed batch is consumed again, also its record that was processed before the error
         assertEquals(List.of("a", "b", "a", "b", "c", "d"), routed);
     }

@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Test breakOnFirstError functionality and the issue reported in CAMEL-20563 regarding leaking resources, mainly
- * heartbeat-threads, while reconnecting.
+ * heartbeat-threads, while retrying a failed record.
  *
  */
 @EnabledOnOs(value = { OS.LINUX, OS.MAC, OS.FREEBSD, OS.OPENBSD, OS.WINDOWS },

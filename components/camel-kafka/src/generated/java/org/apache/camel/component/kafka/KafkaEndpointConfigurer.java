@@ -37,6 +37,8 @@ public class KafkaEndpointConfigurer extends PropertyConfigurerSupport implement
         case "batchingIntervalMs": target.getConfiguration().setBatchingIntervalMs(property(camelContext, java.lang.Integer.class, value)); return true;
         case "breakonfirsterror":
         case "breakOnFirstError": target.getConfiguration().setBreakOnFirstError(property(camelContext, boolean.class, value)); return true;
+        case "breakonfirsterrordelay":
+        case "breakOnFirstErrorDelay": target.getConfiguration().setBreakOnFirstErrorDelay(property(camelContext, long.class, value)); return true;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
         case "brokers": target.getConfiguration().setBrokers(property(camelContext, java.lang.String.class, value)); return true;
@@ -295,6 +297,8 @@ public class KafkaEndpointConfigurer extends PropertyConfigurerSupport implement
         case "batchingIntervalMs": return java.lang.Integer.class;
         case "breakonfirsterror":
         case "breakOnFirstError": return boolean.class;
+        case "breakonfirsterrordelay":
+        case "breakOnFirstErrorDelay": return long.class;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
         case "brokers": return java.lang.String.class;
@@ -554,6 +558,8 @@ public class KafkaEndpointConfigurer extends PropertyConfigurerSupport implement
         case "batchingIntervalMs": return target.getConfiguration().getBatchingIntervalMs();
         case "breakonfirsterror":
         case "breakOnFirstError": return target.getConfiguration().isBreakOnFirstError();
+        case "breakonfirsterrordelay":
+        case "breakOnFirstErrorDelay": return target.getConfiguration().getBreakOnFirstErrorDelay();
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
         case "brokers": return target.getConfiguration().getBrokers();

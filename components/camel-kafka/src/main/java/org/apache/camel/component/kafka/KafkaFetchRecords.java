@@ -21,11 +21,15 @@ import java.lang.reflect.Modifier;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Pattern;
 
@@ -55,9 +59,11 @@ import org.apache.camel.util.TimeUtils;
 import org.apache.kafka.clients.CommonClientConfigs;
 import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.Consumer;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.OffsetAndMetadata;
+import org.apache.kafka.clients.consumer.OffsetAndTimestamp;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.errors.InterruptException;
 import org.apache.kafka.common.errors.WakeupException;
@@ -330,7 +336,8 @@ public class KafkaFetchRecords implements Runnable {
 
         if (kafkaConsumer.getResumeStrategy() == null) {
             listener = new ClassicRebalanceListener(
-                    threadId, kafkaConsumer.getEndpoint().getConfiguration(), commitManager, consumer);
+                    threadId, kafkaConsumer.getEndpoint().getConfiguration(), commitManager, consumer,
+                    kafkaConsumer.getSeekToApplied());
         } else {
             listener = new ResumeRebalanceListener(
                     threadId, kafkaConsumer.getEndpoint().getConfiguration(),
@@ -399,6 +406,7 @@ public class KafkaFetchRecords implements Runnable {
                  * The processing of the polled records is under the lock: stop() waits for it to finish, including
                  * the commit, before it wakes up the consumer, so a WakeupException does not interrupt it.
                  */
+                boolean breakOnError = false;
                 lock.lock();
                 try {
                     if (consumerListener != null) {
@@ -419,16 +427,18 @@ public class KafkaFetchRecords implements Runnable {
                     }
                     updateTaskState();
 
-                    // when breakOnFirstError we want to unsubscribe from Kafka, also when the consumer was just paused
-                    // (the new Kafka consumer is paused again)
+                    // when breakOnFirstError, seek the same Kafka consumer back to the last committed offset and poll
+                    // again, also when the consumer was just paused
                     if (result != null && result.isBreakOnErrorHit()) {
-                        LOG.debug("We hit an error ... setting flags to force reconnect");
-                        // force re-connect
-                        setReconnect(true);
-                        setConnected(false);
+                        seekBackAfterBreak();
+                        breakOnError = true;
                     }
                 } finally {
                     lock.unlock();
+                }
+                // the delay is outside the lock: a stop of the route must not wait for it
+                if (breakOnError) {
+                    waitBreakOnFirstErrorDelay();
                 }
             }
 
@@ -482,6 +492,97 @@ public class KafkaFetchRecords implements Runnable {
         } else {
             return new KafkaRecordStreamingProcessorFacade(
                     kafkaConsumer, threadId, commitManager, consumerListener);
+        }
+    }
+
+    /**
+     * After a breakOnFirstError failure, keeps the same Kafka consumer, seeks every assigned partition back to its last
+     * committed offset (or to autoOffsetReset when the partition has none), and lets the poll loop read the failed
+     * record again. No close and no group rebalance. The wait of breakOnFirstErrorDelay happens after this, outside the
+     * lock.
+     */
+    private void seekBackAfterBreak() {
+        Set<TopicPartition> assignment = consumer.assignment();
+        if (assignment.isEmpty()) {
+            return;
+        }
+
+        Map<TopicPartition, OffsetAndMetadata> committed = consumer.committed(assignment);
+        List<TopicPartition> withoutCommittedOffset = new ArrayList<>();
+        for (TopicPartition partition : assignment) {
+            OffsetAndMetadata offset = committed.get(partition);
+            if (offset != null) {
+                LOG.debug("Seeking partition {} back to the committed offset {} after breakOnFirstError", partition,
+                        offset.offset());
+                consumer.seek(partition, offset.offset());
+                commitManager.discardRecordedOffset(partition);
+            } else {
+                withoutCommittedOffset.add(partition);
+                commitManager.discardRecordedOffset(partition);
+            }
+        }
+        if (!withoutCommittedOffset.isEmpty()) {
+            seekPartitionsWithoutCommittedOffset(withoutCommittedOffset);
+        }
+        KafkaRecordProcessorFacade facade = recordProcessorFacade;
+        if (facade != null) {
+            facade.discardPendingRecords(assignment);
+        }
+    }
+
+    private void seekPartitionsWithoutCommittedOffset(Collection<TopicPartition> partitions) {
+        String reset = kafkaProps.getProperty(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG);
+        if (reset == null || reset.isBlank()) {
+            reset = kafkaConsumer.getEndpoint().getConfiguration().getAutoOffsetReset();
+        }
+        if (reset == null) {
+            reset = "latest";
+        }
+        String normalized = reset.trim().toLowerCase();
+        if ("earliest".equals(normalized)) {
+            LOG.debug("Seeking partitions {} to the beginning after breakOnFirstError: no committed offset", partitions);
+            consumer.seekToBeginning(partitions);
+        } else if ("none".equals(normalized)) {
+            throw new IllegalStateException(
+                    "Cannot seek partitions " + partitions
+                                            + " after breakOnFirstError: they have no committed offset and autoOffsetReset is none");
+        } else if (normalized.startsWith("by_duration:")) {
+            seekPartitionsByDuration(partitions, reset.trim().substring("by_duration:".length()));
+        } else {
+            LOG.debug("Seeking partitions {} to the end after breakOnFirstError: no committed offset", partitions);
+            consumer.seekToEnd(partitions);
+        }
+    }
+
+    private void seekPartitionsByDuration(Collection<TopicPartition> partitions, String durationText) {
+        long timestamp = System.currentTimeMillis() - Duration.parse(durationText).toMillis();
+        Map<TopicPartition, Long> timestamps = new HashMap<>();
+        for (TopicPartition partition : partitions) {
+            timestamps.put(partition, timestamp);
+        }
+        Map<TopicPartition, OffsetAndTimestamp> found = consumer.offsetsForTimes(timestamps);
+        for (TopicPartition partition : partitions) {
+            OffsetAndTimestamp offset = found.get(partition);
+            if (offset != null) {
+                consumer.seek(partition, offset.offset());
+            } else {
+                consumer.seekToEnd(List.of(partition));
+            }
+        }
+    }
+
+    private void waitBreakOnFirstErrorDelay() {
+        long delay = kafkaConsumer.getEndpoint().getConfiguration().getBreakOnFirstErrorDelay();
+        if (delay <= 0) {
+            return;
+        }
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(delay);
+        while (isKafkaConsumerRunnableAndNotStopped()) {
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0) {
+                return;
+            }
+            LockSupport.parkNanos(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(50)));
         }
     }
 

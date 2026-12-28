@@ -3775,12 +3775,18 @@ protected method `KafkaConsumerListener.seekConsumer()` is removed: a subclass t
 
 With `batching=true` and `breakOnFirstError=true`, and without manual commit, a failed batch was committed: the consumer
 reconnected after the batch, and the records of the failed batch were not consumed again. Now the failed batch is not
-committed: Camel commits the offset of its first record, so the consumer consumes the batch again after it reconnects,
+committed: Camel commits the offset of its first record, so the consumer consumes the batch again after it seeks back,
 as the documentation describes and as a failed record in streaming mode. All records of the batch are consumed again,
 also those that were processed before the error.
 
 A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in
 the route, for example send them to a dead letter topic, so the batch can complete.
+
+=== camel-kafka - breakOnFirstError seeks back instead of reconnecting
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `breakOnFirstError=true`, a failed record no longer closes the Kafka consumer and creates a new one. The same consumer seeks back to the last committed offset, waits `breakOnFirstErrorDelay` milliseconds (default 1000), and polls again. The failed record is still consumed again, and a record that always fails is still retried. The consumer stays in the group, so a break does not trigger a rebalance. Set `breakOnFirstErrorDelay=0` to poll again at once. The delay must stay below `max.poll.interval.ms`.
 
 === camel-kafka - closing the consumer waits at most commitTimeoutMs
 
@@ -3791,14 +3797,20 @@ the 30 seconds that the Kafka client waits by default. The close makes the last 
 async commits of the consumer: when the broker is gone, the stop of each consumer now waits at most `commitTimeoutMs`.
 Set a higher `commitTimeoutMs` when the last commit needs more time.
 
-Only the stop is bounded: when the consumer reconnects (`pollOnError=RECONNECT` or `breakOnFirstError`) or terminates
-on an error, the Kafka consumer is closed with `close()` as before.
+Only the stop is bounded: when the consumer reconnects (`pollOnError=RECONNECT`) or terminates
+on an error, the Kafka consumer is closed with `close()` as before. `breakOnFirstError` no longer closes the consumer.
 
 The bounded close calls `close(CloseOptions)` of the Kafka consumer. A consumer that a custom `KafkaClientFactory`
 returns is closed with `close()` instead (without the bound) when it overrides `close()` but not `close(CloseOptions)`,
 such as a `KafkaConsumer` subclass that releases its own resources in `close()`, or when it does not implement
 `close(CloseOptions)`, such as a wrapper built against a Kafka client older than 4.1. Override `close(CloseOptions)` as
 well to have the stop of such a consumer bounded.
+
+=== camel-kafka - seekTo applies only on the first assignment of a partition
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `seekTo` option (`BEGINNING` or `END`) used to run on every partition assignment: when the consumer started, after a rebalance, and after a reconnect. `BEGINNING` then replayed the whole partition, and `END` skipped records. Now `seekTo` is applied only the first time a partition is assigned after the route starts. A later assignment of the same partition keeps the committed offset.
 
 === camel-kafka - the records of an Iterable body use the partition, key and timestamp of the message
 

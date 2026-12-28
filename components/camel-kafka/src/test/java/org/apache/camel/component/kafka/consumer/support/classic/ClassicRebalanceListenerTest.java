@@ -18,6 +18,7 @@ package org.apache.camel.component.kafka.consumer.support.classic;
 
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.component.kafka.KafkaConfiguration;
 import org.apache.camel.component.kafka.SeekPolicy;
@@ -34,6 +35,7 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -106,13 +108,47 @@ class ClassicRebalanceListenerTest {
     }
 
     @Test
+    void seekToIsAppliedOnlyOnTheFirstAssignmentOfAPartition() {
+        configuration.setSeekTo(SeekPolicy.BEGINNING);
+        Set<TopicPartition> seekToApplied = ConcurrentHashMap.newKeySet();
+        ClassicRebalanceListener first = new ClassicRebalanceListener(
+                "thread-1", configuration, mock(CommitManager.class), consumer, seekToApplied);
+
+        first.onPartitionsAssigned(List.of(KEPT));
+        verify(consumer).seekToBeginning(List.of(KEPT));
+
+        first.onPartitionsAssigned(List.of(KEPT));
+        verify(consumer, times(1)).seekToBeginning(anyCollection());
+
+        ClassicRebalanceListener otherThread = new ClassicRebalanceListener(
+                "thread-2", configuration, mock(CommitManager.class), consumer, seekToApplied);
+        otherThread.onPartitionsAssigned(List.of(KEPT, ADDED));
+        verify(consumer).seekToBeginning(List.of(ADDED));
+    }
+
+    @Test
     void eagerRebalanceMovesAllPartitions() {
         configuration.setSeekTo(SeekPolicy.BEGINNING);
 
         // an eager assignor (RangeAssignor) revokes everything and assigns all the partitions of the consumer again
         listener().onPartitionsAssigned(List.of(KEPT, ADDED));
 
-        // the same as before: every partition of the consumer is moved
+        // first assignment of these partitions: every partition of the consumer is moved
         verify(consumer).seekToBeginning(argThat(partitions -> Set.copyOf(partitions).equals(Set.of(KEPT, ADDED))));
+    }
+
+    @Test
+    void eagerRebalanceDoesNotSeekPartitionsAlreadyAssigned() {
+        configuration.setSeekTo(SeekPolicy.BEGINNING);
+        Set<TopicPartition> seekToApplied = ConcurrentHashMap.newKeySet();
+        ClassicRebalanceListener listener = new ClassicRebalanceListener(
+                "thread-1", configuration, mock(CommitManager.class), consumer, seekToApplied);
+
+        listener.onPartitionsAssigned(List.of(KEPT, ADDED));
+        verify(consumer).seekToBeginning(argThat(partitions -> Set.copyOf(partitions).equals(Set.of(KEPT, ADDED))));
+
+        // the same partitions are assigned again after an eager rebalance: seekTo is not applied again
+        listener.onPartitionsAssigned(List.of(KEPT, ADDED));
+        verify(consumer, times(1)).seekToBeginning(anyCollection());
     }
 }

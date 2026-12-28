@@ -205,7 +205,7 @@ final class KafkaWorld {
                      + "&consumersCount=1&autoOffsetReset=earliest&pollTimeoutMs=" + pollTimeoutMs + "&maxPollRecords="
                      + kafka.maxPollRecords + "&shutdownTimeout=" + shutdownTimeout + "&commitTimeoutMs="
                      + commitTimeoutMs + "&pollOnError=" + pollOnError + "&breakOnFirstError=" + breakOnFirstError
-                     + "&autoCommitEnable=" + "AUTO".equals(mode) + "&autoCommitIntervalMs="
+                     + "&breakOnFirstErrorDelay=0&autoCommitEnable=" + "AUTO".equals(mode) + "&autoCommitIntervalMs="
                      + kafka.autoCommitIntervalMs + "&allowManualCommit=" + manual + "&batching=" + "BATCH".equals(mode);
         context.addRoutes(new RouteBuilder() {
             @Override
