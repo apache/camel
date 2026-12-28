@@ -5025,7 +5025,7 @@ message body and the `CamelFileName`, `CamelFileLength`, `CamelFileContentType` 
 `CamelAttachmentsSize` header counts only the files that `fileNameExtWhitelist` accepts.
 
 `DataHandler.getName()` of an uploaded file is now the file name that the client sent instead of the field name, also when
-the request uploads one file.
+the request uploads one file, or the field name when the client sends an empty file name.
 
 === camel-platform-http-vertx - a colon inside a path segment is literal
 
