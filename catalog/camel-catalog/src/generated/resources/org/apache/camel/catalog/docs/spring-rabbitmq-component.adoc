@@ -49,7 +49,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
-[summary="Connection factory, TLS, dead brokers, auto declare, message mapping, request/reply, dynamic destinations, acknowledgement and retries",summary-hash=e3b0c442]
+[summary="Connection factory, TLS, dead brokers, auto declare, message mapping, delayed delivery, request/reply, dynamic destinations, acknowledgement and retries",summary-hash=e3b0c442]
 == Usage
 
 [summary="CachingConnectionFactory bean; a single ConnectionFactory in the registry is used; connectionFactory per endpoint for several brokers",summary-hash=a2505832]
@@ -384,6 +384,99 @@ YAML::
               routingKey: binary
 ----
 ====
+
+[summary="CamelSpringRabbitmqDeliveryTime header: time to deliver at, quorum queues of RabbitMQ 4.4; accepted types, x-opt-delivery-time, TTL, x-delay plugin",summary-hash=6025fca5]
+=== Delayed delivery
+
+A quorum queue of RabbitMQ 4.4 or newer holds a message back until its delivery time. No plugin and no queue argument is
+needed for it. Set the delivery time in the `CamelSpringRabbitmqDeliveryTime` header, for example to receive a reminder
+15 minutes after the order:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .setHeader("CamelSpringRabbitmqDeliveryTime", simple("${date:now+15m}"))
+    .to("spring-rabbitmq:orders?routingKey=reminder");
+
+from("spring-rabbitmq:orders?routingKey=reminder&queues=reminders&arg.queue.x-queue-type=quorum")
+    .to("bean:reminder");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <setHeader name="CamelSpringRabbitmqDeliveryTime">
+    <simple>${date:now+15m}</simple>
+  </setHeader>
+  <to uri="spring-rabbitmq:orders?routingKey=reminder"/>
+</route>
+<route>
+  <from uri="spring-rabbitmq:orders?routingKey=reminder&amp;queues=reminders&amp;arg.queue.x-queue-type=quorum"/>
+  <to uri="bean:reminder"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - setHeader:
+            name: CamelSpringRabbitmqDeliveryTime
+            simple: "${date:now+15m}"
+        - to:
+            uri: spring-rabbitmq:orders
+            parameters:
+              routingKey: reminder
+- route:
+    from:
+      uri: spring-rabbitmq:orders
+      parameters:
+        routingKey: reminder
+        queues: reminders
+        arg.queue.x-queue-type: quorum
+      steps:
+        - to:
+            uri: bean:reminder
+----
+====
+
+The value is a point in time, not a delay: an `Instant`, a `Date`, a `ZonedDateTime` or an `OffsetDateTime`, the
+milliseconds since the epoch as a number or a `String`, or an ISO-8601 `String` with an offset, such as
+`2026-12-24T18:00:00Z`. The exchange fails when Camel cannot convert the value to a time. When the delivery time has
+passed already, RabbitMQ delivers the message at once.
+
+* Any other queue, such as a classic queue, and any older RabbitMQ delivers the message at once, without an error.
+* The producer sends the time as the `x-opt-delivery-time` header, which is the one RabbitMQ uses. A route can also set
+  that header itself, to a `Long` with the milliseconds since the epoch: RabbitMQ ignores a `String` and delivers the
+  message at once. `CamelSpringRabbitmqDeliveryTime` wins when both are set.
+* A consumed message has the `x-opt-delivery-time` header, and not `CamelSpringRabbitmqDeliveryTime`. When the route sends
+  the message to another queue it still has that time, which has passed, so it is not delayed again. A message that was
+  not held back, such as one from a classic queue, can have a time that has not passed: remove the `x-opt-delivery-time`
+  header to send it to a quorum queue without a delay.
+* `CamelSpringRabbitmqDeliveryTime` stays on the message of the route after it is sent. Remove it when the route then sends
+  another message, or a reply, that must not be delayed.
+* When the body is a Spring AMQP `org.springframework.amqp.core.Message`, the producer sends it as it is, without the
+  headers of the Camel message. Set the time with `setDeliveryTime` on its `MessageProperties` instead.
+* The time to live of the message (`CamelSpringRabbitmqExpiration`) starts when it is sent: a message that expires before
+  its delivery time is dead-lettered or discarded, and never delivered.
+* With request/reply (InOut), the `replyTimeout` also starts when the message is sent: with a later delivery time the
+  exchange fails, and the message is delivered anyway.
+
+The delayed message exchange plugin (`x-delayed-message` exchanges) is another mechanism: its `x-delay` header is a delay
+in milliseconds instead of a point in time, and the exchange holds the message back instead of the queue. RabbitMQ no
+longer maintains this plugin, and Spring AMQP has deprecated its support for it. Neither header is translated to the
+other: a quorum queue does not use `x-delay`.
 
 [summary="Direct reply-to with InOut, replyTimeout, disableReplyTo; reply content type from the request; Message body as reply; no mandatory flag",summary-hash=452da406]
 === Request / Reply

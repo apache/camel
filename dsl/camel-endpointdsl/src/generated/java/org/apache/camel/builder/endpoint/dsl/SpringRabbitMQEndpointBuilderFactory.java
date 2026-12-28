@@ -2672,6 +2672,23 @@ public interface SpringRabbitMQEndpointBuilderFactory {
         public String springRabbitmqClusterId() {
             return "CamelSpringRabbitmqClusterId";
         }
+        /**
+         * The time to deliver the message at, instead of at once: an Instant,
+         * Date, ZonedDateTime or OffsetDateTime, the milliseconds since the
+         * epoch, or an ISO-8601 date-time with an offset such as
+         * 2026-12-24T18:00:00Z. It is a point in time, not a delay. Only quorum
+         * queues of RabbitMQ 4.4 or newer hold the message back, other queues
+         * deliver it at once.
+         * 
+         * The option is a: {@code java.time.Instant} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code SpringRabbitmqDeliveryTime}.
+         */
+        public String springRabbitmqDeliveryTime() {
+            return "CamelSpringRabbitmqDeliveryTime";
+        }
     }
     static SpringRabbitMQEndpointBuilder endpointBuilder(String componentName, String path) {
         class SpringRabbitMQEndpointBuilderImpl extends AbstractEndpointBuilder implements SpringRabbitMQEndpointBuilder, AdvancedSpringRabbitMQEndpointBuilder {

@@ -163,6 +163,18 @@ public final class SpringRabbitMQConstants {
      */
     @Metadata(description = "The cluster id.", javaType = "String")
     public static final String CLUSTER_ID = "CamelSpringRabbitmqClusterId";
+    /**
+     * The time to deliver the message at, instead of at once: an Instant, Date, ZonedDateTime or OffsetDateTime, the
+     * milliseconds since the epoch, or an ISO-8601 date-time with an offset such as 2026-12-24T18:00:00Z. It is a point
+     * in time, not a delay. Only quorum queues of RabbitMQ 4.4 or newer hold the message back, other queues deliver it
+     * at once.
+     */
+    @Metadata(description = "The time to deliver the message at, instead of at once: an Instant, Date, ZonedDateTime or"
+                            + " OffsetDateTime, the milliseconds since the epoch, or an ISO-8601 date-time with an offset such as"
+                            + " 2026-12-24T18:00:00Z. It is a point in time, not a delay. Only quorum queues of RabbitMQ 4.4 or"
+                            + " newer hold the message back, other queues deliver it at once.",
+              javaType = "java.time.Instant", label = "producer")
+    public static final String DELIVERY_TIME = "CamelSpringRabbitmqDeliveryTime";
 
     public static final String DIRECT_MESSAGE_LISTENER_CONTAINER = "DMLC";
     public static final String SIMPLE_MESSAGE_LISTENER_CONTAINER = "SMLC";
