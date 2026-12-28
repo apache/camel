@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class AboutTest {
 
@@ -230,5 +231,142 @@ class AboutTest {
     void notRunning() throws Exception {
         String text = AboutReport.text("shop", AboutReport.json(shop(), null, null));
         assertThat(text).contains("Routes").doesNotContain("Last ");
+    }
+
+    private About.Model named(About.RunningRoute... running) {
+        ProjectOverview.Overview o = ProjectOverview.analyze(dir, CATALOG);
+        return About.named(About.of(dir, o), o, List.of(running));
+    }
+
+    @Test
+    void aRouteWithoutAnIdHasTheOneOfTheRuntime() throws Exception {
+        Files.writeString(dir.resolve("Orders.java"), """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Orders extends RouteBuilder {
+                    public void configure() {
+                        from("timer:orders?period=1000")
+                            .to("http:{{carrier}}/book");
+                        from("timer:stock").routeId("stock")
+                            .to("file:target/stock");
+                    }
+                }
+                """);
+        About.Model m = named(
+                new About.RunningRoute("route1", "file:Orders.java:5", "timer://orders?period=1000"),
+                new About.RunningRoute("stock", "file:Orders.java:7", "timer://stock"));
+        assertThat(m.in()).extracting(About.In::route).containsExactly("route1", "stock");
+        assertThat(m.in().get(0).label()).startsWith("timer:orders");
+        assertThat(m.routes()).extracting(About.RouteLine::routeId).containsExactly("route1", "stock");
+        assertThat(m.out()).extracting(About.Out::route).containsExactly("route1", "stock");
+
+        // its numbers are found, and those of the endpoint with a property placeholder
+        JsonObject status = (JsonObject) Jsoner.deserialize("""
+                {"routes": [
+                  {"routeId": "route1", "source": "file:Orders.java:5", "statistics": {"exchangesTotal": 23}}],
+                 "endpoints": {"endpoints": [
+                  {"direction": "out", "uri": "http://localhost:1234/book", "routeId": "route1", "hits": 21}]}}
+                """);
+        assertThat(AboutReport.runningRoutes(status))
+                .containsExactly(new About.RunningRoute("route1", "file:Orders.java:5", null));
+        String text = AboutReport.text("orders", AboutReport.json(m, status, null));
+        assertThat(text).containsPattern("timer:orders.* 23\n").containsPattern("route1  timer → 1 step +23\n")
+                .containsPattern("from route1 +21\n");
+    }
+
+    @Test
+    void anEndpointIsMatchedByAPlaceholderAndByTheStartOfALongUri() {
+        assertThat(AboutReport.matches("http:{{carrier}}/book", "http:localhost:1234/book")).isTrue();
+        assertThat(AboutReport.matches("http:{{carrier}}/book", "http:localhost:1234/refund")).isFalse();
+        assertThat(AboutReport.matches("{{ship.url}}", "http:localhost:1234/book")).isFalse();
+        String insert = "sql:insert into orders values (:#id, :#item, :#${variable.delivery})";
+        assertThat(AboutReport.matches("sql:insert into orders values (:#id, :#item, :#${variable.del...", insert)).isTrue();
+        assertThat(AboutReport.matches("sql:insert into {{table}} values (:#id, :#item, :#${varia...", insert)).isTrue();
+        assertThat(AboutReport.matches("sql:insert into stock values (:#id, :#item, :#${variable.deli...", insert)).isFalse();
+    }
+
+    @Test
+    void theRuntimeLocationIsInTheRouteNotAlwaysItsFirstLine() throws Exception {
+        Files.writeString(dir.resolve("a.camel.yaml"), """
+                - route:
+                    description: one
+                    from:
+                      uri: timer:one
+                      steps:
+                        - to: file:target/one
+                - from:
+                    uri: timer:two
+                    steps:
+                      - to: file:target/two
+                """);
+        Files.writeString(dir.resolve("b.camel.xml"), """
+                <camel>
+                  <!-- not a <route> -->
+                  <route>
+                    <from uri="timer:three"/>
+                    <to uri="file:target/three"/>
+                  </route>
+                  <route>
+                    <from uri="timer:four"/>
+                    <to uri="file:target/four"/>
+                  </route>
+                </camel>
+                """);
+        About.Model m = named(
+                new About.RunningRoute("route1", "file:a.camel.yaml:4", "timer://one"),
+                new About.RunningRoute("route2", "file:a.camel.yaml:7", "timer://two"),
+                new About.RunningRoute("route3", "file:b.camel.xml:4", "timer://three"),
+                new About.RunningRoute("route4", "file:b.camel.xml:8", "timer://four"));
+        assertThat(m.in()).extracting(About.In::label, About.In::route).containsExactly(
+                tuple("timer:one", "route1"), tuple("timer:two", "route2"),
+                tuple("timer:three", "route3"), tuple("timer:four", "route4"));
+        assertThat(m.routes()).extracting(About.RouteLine::routeId).containsExactly("route1", "route2", "route3", "route4");
+        assertThat(m.out()).extracting(About.Out::uri, About.Out::route)
+                .contains(tuple("file:target/three", "route3"), tuple("file:target/four", "route4"));
+    }
+
+    @Test
+    void theRoutesOfALoopAreOneLineEach() throws Exception {
+        Files.writeString(dir.resolve("Loop.java"), """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Loop extends RouteBuilder {
+                    public void configure() {
+                        for (String n : new String[] { "a", "b" }) {
+                            from("timer:" + n).to("file:target/out");
+                        }
+                    }
+                }
+                """);
+        About.Model m = named(
+                new About.RunningRoute("route1", "file:Loop.java:6", "timer://a"),
+                new About.RunningRoute("route2", "file:Loop.java:6", "timer://b"));
+        assertThat(m.in()).extracting(About.In::label, About.In::route)
+                .containsExactly(tuple("timer:a", "route1"), tuple("timer:b", "route2"));
+        assertThat(m.routes()).containsExactly(
+                new About.RouteLine("route1", 0, null, "timer", 1),
+                new About.RouteLine("route2", 0, null, "timer", 1));
+    }
+
+    @Test
+    void aRunningRouteOfNoKnownPlaceChangesNothing() throws Exception {
+        Files.writeString(dir.resolve("One.java"), """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class One extends RouteBuilder {
+                    public void configure() {
+                        from("timer:one").to("file:target/one");
+                    }
+                }
+                """);
+        assertThat(named(
+                new About.RunningRoute("route1", null, "timer://one"),
+                new About.RunningRoute("route2", "file:Other.java:5", "timer://one"),
+                new About.RunningRoute("route3", "file:One.java", "timer://one"),
+                new About.RunningRoute("route4", "file:One.java:2", "timer://one")).routes())
+                .extracting(About.RouteLine::routeId).containsExactly("One.java:5");
+        // a full path, as the runtime has it when it runs from another directory
+        assertThat(named(new About.RunningRoute("route1", "file:/work/shop/One.java:5", "timer://one")).routes())
+                .extracting(About.RouteLine::routeId).containsExactly("route1");
     }
 }

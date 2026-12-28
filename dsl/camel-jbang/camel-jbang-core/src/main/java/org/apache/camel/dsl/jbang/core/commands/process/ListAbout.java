@@ -72,7 +72,8 @@ public class ListAbout extends ProcessWatchCommand {
                 return;
             }
             Path dir = Path.of(directory);
-            About.Model model = About.of(dir, ProjectOverview.analyze(dir, catalog()));
+            ProjectOverview.Overview overview = ProjectOverview.analyze(dir, catalog());
+            About.Model model = About.named(About.of(dir, overview), overview, AboutReport.runningRoutes(root));
             JsonObject about = AboutReport.json(model, root, loadTimeline(ph.pid()));
             about.put("pid", Long.toString(ph.pid()));
             about.put("name", integrationName);

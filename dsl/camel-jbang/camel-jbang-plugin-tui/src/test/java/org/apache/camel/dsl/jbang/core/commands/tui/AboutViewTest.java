@@ -749,6 +749,48 @@ class AboutViewTest {
         assertThat(about.selected()).isEqualTo(new AboutView.Target("orders", "http:localhost:8765/ship"));
     }
 
+    @Test
+    void aRouteWithoutAnIdHasTheNumbersOfTheRuntime() throws Exception {
+        Files.writeString(dir.resolve("Orders.java"), """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Orders extends RouteBuilder {
+                    public void configure() {
+                        from("timer:tick")
+                            .to("http:{{carrier}}")
+                            .to("sql:insert into orders values (:#id, :#item, :#${variable.delivery})");
+                    }
+                }
+                """);
+        IntegrationInfo info = new IntegrationInfo();
+        info.pid = "1234";
+        info.name = "orders";
+        info.directory = dir.toString();
+        RouteInfo r = new RouteInfo();
+        r.routeId = "route1";
+        r.source = "file:Orders.java:5";
+        r.from = "timer://tick";
+        r.state = "Started";
+        r.total = 121;
+        info.routes.add(r);
+        info.endpoints.add(endpoint("http://localhost:8765", "out", "route1", 119));
+        info.endpoints
+                .add(endpoint("sql://insert%20into%20orders%20values%20(:%23id,%20:%23item,%20:%23$%7Bvariable.delivery%7D)",
+                        "out", "route1", 117));
+        MonitorContext ctx = new MonitorContext(new AtomicReference<>(List.of(info)), new AtomicReference<>(List.of()));
+        AboutView about = new AboutView(ctx);
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            String screen = render(about, info);
+            assertThat(screen).contains("timer:tick  121").contains("route1  timer → 2 steps  121")
+                    .contains("http:{{carrier}}  119").contains("from route1");
+            // the endpoint is there once, not also as what its placeholder stands for
+            assertThat(screen).doesNotContain("localhost:8765").doesNotContain("Orders.java:5");
+            // nor the one with a long URI, which leaves room for its count
+            assertThat(screen).containsPattern("sql:insert into orders .*…  117").containsOnlyOnce("insert");
+        });
+    }
+
     /** Clicks on the first line that has the text, on its second character. */
     private static boolean click(AboutView about, List<String> screen, String text) {
         for (int y = 0; y < screen.size(); y++) {

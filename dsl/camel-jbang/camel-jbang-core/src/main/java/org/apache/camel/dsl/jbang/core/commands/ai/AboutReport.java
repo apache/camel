@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
 import org.apache.camel.util.json.JsonArray;
@@ -36,6 +37,9 @@ import org.apache.camel.util.json.JsonObject;
  * (its status), and the last minutes from the timeline it records (the timeline dev console).
  */
 public final class AboutReport {
+
+    /** The end of a URI the sources cut off as it is long. */
+    private static final String CUT_OFF = "...";
 
     private AboutReport() {
     }
@@ -102,7 +106,7 @@ public final class AboutReport {
      * About the integration that runs from the directory, if one does: its pid and name, and {@link #json} with its
      * status and timeline; null when none runs from there.
      */
-    public static JsonObject running(Path dir, About.Model model) {
+    public static JsonObject running(Path dir, ProjectOverview.Overview overview, About.Model model) {
         Path wanted = dir.toAbsolutePath().normalize();
         for (RuntimeHelper.ProcessInfo p : RuntimeHelper.discoverProcesses()) {
             JsonObject status = RuntimeHelper.readStatus(p.pid());
@@ -120,7 +124,8 @@ public final class AboutReport {
             } catch (IOException e) {
                 // no timeline: the routes since the start only
             }
-            JsonObject answer = json(model, status, timeline != null && timeline.containsKey("routes") ? timeline : null);
+            About.Model named = About.named(model, overview, runningRoutes(status));
+            JsonObject answer = json(named, status, timeline != null && timeline.containsKey("routes") ? timeline : null);
             answer.put("pid", Long.toString(p.pid()));
             answer.put("name", p.name());
             return answer;
@@ -309,6 +314,13 @@ public final class AboutReport {
         return answer;
     }
 
+    /** The routes in the status of a running integration, for {@link About#named}. */
+    public static List<About.RunningRoute> runningRoutes(JsonObject status) {
+        return routeStatus(status).values().stream()
+                .map(r -> new About.RunningRoute(r.getString("routeId"), r.getString("source"), r.getString("from")))
+                .toList();
+    }
+
     private static void putTotal(JsonObject jo, JsonObject route) {
         if (route != null && route.get("statistics") instanceof Map<?, ?> stats) {
             if (stats.get("exchangesTotal") instanceof Number total) {
@@ -322,7 +334,7 @@ public final class AboutReport {
 
     /**
      * How many times the route sent to the endpoint, from the endpoint statistics in the status; null when there is no
-     * such endpoint (a URI with a placeholder, or no statistics).
+     * such endpoint, or no statistics.
      */
     static Long sends(JsonObject status, String uri, String route) {
         if (status == null || !(status.get("endpoints") instanceof JsonObject endpoints)
@@ -333,12 +345,47 @@ public final class AboutReport {
         Long answer = null;
         for (Object o : list) {
             if (o instanceof JsonObject ep && "out".equals(ep.getString("direction"))
-                    && (route == null || route.equals(ep.getString("routeId"))) && base.equals(baseUri(ep.getString("uri")))
+                    && (route == null || route.equals(ep.getString("routeId"))) && matches(base, baseUri(ep.getString("uri")))
                     && ep.get("hits") instanceof Number hits) {
                 answer = (answer != null ? answer : 0) + hits.longValue();
             }
         }
         return answer;
+    }
+
+    /**
+     * Whether the base URI of the sources is the one of an endpoint of the runtime. A property placeholder after the
+     * scheme stands for its value, which the runtime has: http:localhost:{{camel.server.port}}/payment is
+     * http://localhost:8080/payment. Not one before it: {{ship.url}} can be any endpoint. A long URI is cut off in the
+     * sources (sql:insert into orders values (:#id, ...), and stands for the ones that start as it does.
+     */
+    public static boolean matches(String sourceUri, String endpointUri) {
+        if (sourceUri.length() > CUT_OFF.length() && sourceUri.endsWith(CUT_OFF)) {
+            String start = sourceUri.substring(0, sourceUri.length() - CUT_OFF.length());
+            return placeholders(start).matcher(endpointUri).lookingAt();
+        }
+        int placeholder = sourceUri.indexOf("{{");
+        if (placeholder > 0 && sourceUri.lastIndexOf(':', placeholder) > 0) {
+            return placeholders(sourceUri).matcher(endpointUri).matches();
+        }
+        return sourceUri.equals(endpointUri);
+    }
+
+    private static Pattern placeholders(String uri) {
+        StringBuilder regex = new StringBuilder();
+        int i = 0;
+        int start = uri.indexOf("{{");
+        while (start >= 0) {
+            int end = uri.indexOf("}}", start);
+            if (end < 0) {
+                break;
+            }
+            regex.append(Pattern.quote(uri.substring(i, start))).append(".+?");
+            i = end + 2;
+            start = uri.indexOf("{{", i);
+        }
+        regex.append(Pattern.quote(uri.substring(i)));
+        return Pattern.compile(regex.toString());
     }
 
     /** The URI without its options, and the same however many slashes follow the scheme: file:/x is file:///x. */
