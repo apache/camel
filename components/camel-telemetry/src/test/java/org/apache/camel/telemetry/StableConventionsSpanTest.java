@@ -96,7 +96,7 @@ public class StableConventionsSpanTest extends CamelTestSupport {
         send();
 
         assertEquals("POST", span.getTag(TagConstants.HTTP_REQUEST_METHOD));
-        assertEquals(Map.of(TagConstants.HTTP_RESPONSE_STATUS_CODE, 202L), tracer.numbers);
+        assertEquals(Map.of(TagConstants.HTTP_RESPONSE_STATUS_CODE, 202L, TagConstants.SERVER_PORT, 8080L), tracer.numbers);
         assertNull(span.getTag(TagConstants.HTTP_METHOD));
         assertNull(span.getTag(TagConstants.HTTP_STATUS));
     }

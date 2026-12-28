@@ -20,6 +20,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
 
@@ -277,14 +278,18 @@ public class StableHttpTagsTest {
     }
 
     private String status(String kind, Integer header, Exception exception) {
+        return response(kind, header, exception).getTag(TagConstants.HTTP_RESPONSE_STATUS_CODE);
+    }
+
+    private MockSpanAdapter response(String kind, Integer header, Exception exception) {
         Endpoint endpoint = endpoint("http://localhost:8080", "http://localhost:8080", null);
         exchange.setException(null);
-        String answer = tags(kind, endpoint, () -> {
+        MockSpanAdapter answer = tags(kind, endpoint, () -> {
             if (header != null) {
                 exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, header);
             }
             exchange.setException(exception);
-        }).getTag(TagConstants.HTTP_RESPONSE_STATUS_CODE);
+        });
         if (header != null) {
             exchange.getMessage().removeHeader(Exchange.HTTP_RESPONSE_CODE);
         }
@@ -307,13 +312,13 @@ public class StableHttpTagsTest {
             }
         };
 
-        Endpoint endpoint = endpoint("http://localhost:8080?q=1", null, null);
+        Endpoint endpoint = endpoint("http://localhost:8080?q=1", "http://localhost:8080?q=1", null);
         Mockito.when(endpoint.toString()).thenReturn("http://localhost:8080?q=1");
 
         new HttpSpanDecorator().beforeTracingEvent(span, exchange, endpoint);
 
-        assertEquals(List.of("component", "url.scheme", "exchangeId", "camel.uri", "url.path", "url.query", "http.url",
-                "http.method"), keys);
+        assertEquals(List.of("component", "url.scheme", "exchangeId", "camel.uri", "url.path", "url.query",
+                "server.address", "http.url", "http.method"), keys);
     }
 
     @Test
@@ -436,6 +441,202 @@ public class StableHttpTagsTest {
     }
 
     @Test
+    public void testClientAddress() {
+        assertClientAddress("http://localhost:8080/stock?q=1", "localhost", "8080");
+        assertClientAddress("http://my_service:8080", "my_service", "8080");
+        assertClientAddress("http://10.1.2.80?q=me@acme.org:1", "10.1.2.80", "80");
+        // the default port of the scheme
+        assertClientAddress("http://shop.example.com/stock", "shop.example.com", "80");
+        assertClientAddress("https://shop.example.com", "shop.example.com", "443");
+        assertClientAddress("https://shop.example.com:/stock", "shop.example.com", "443");
+        // IPv6
+        assertClientAddress("http://[::1]:8080/users/me@acme.org", "::1", "8080");
+        assertClientAddress("https://[2001:db8::7]", "2001:db8::7", "443");
+        assertClientAddress("http://[fe80::1%25en0]:8080", "fe80::1", "8080");
+    }
+
+    @Test
+    public void testClientAddressHasNoUserInfo() {
+        assertClientAddress("http://scott:tiger@localhost:8080/stock", "localhost", "8080");
+        assertClientAddress("http://scott:1234@localhost/stock", "localhost", "80");
+        assertClientAddress("https://token@[::1]/stock", "::1", "443");
+        assertClientAddress("http://scott:ti@ger@localhost:8080", "localhost", "8080");
+        assertClientAddress("http://scott:ti/ger@localhost:8080/stock", "localhost", "8080");
+        assertClientAddress("http://scott:tiger@", null, null);
+    }
+
+    @Test
+    public void testClientAddressThatIsNotAHost() {
+        for (String url : List.of("http://{{stock.host}}:8080/stock", "http://${header.host}/stock",
+                "http://localhost:{{port}}",
+                "http://", "http:///stock", "http://:8080", "http://[::1", "http://a b", "http://localhost:123456")) {
+            assertClientAddress(url, null, null);
+        }
+        // not a port
+        assertClientAddress("http://localhost:99999", "localhost", null);
+    }
+
+    private void assertClientAddress(String url, String address, String port) {
+        MockSpanAdapter span = client("http://endpoint", url);
+        assertEquals(address, span.getTag(TagConstants.SERVER_ADDRESS), url);
+        assertEquals(port, span.getTag(TagConstants.SERVER_PORT), url);
+    }
+
+    @Test
+    public void testClientAddressIsThatOfTheUrlThatIsCalled() {
+        exchange.getIn().setHeader(Exchange.HTTP_URI, "https://other/api");
+        // of the request that the route has received
+        exchange.getIn().setHeader("Host", "shop.example.com");
+        exchange.getIn().setHeader("X-Forwarded-Host", "proxy.example.com");
+        assertClientAddress("http://localhost:8080", "other", "443");
+
+        // the endpoint does not use the header
+        Endpoint endpoint = endpoint("http://localhost:8080", "http://localhost:8080", "bridgeEndpoint");
+        MockSpanAdapter span = tags("CLIENT", endpoint);
+        assertEquals("localhost", span.getTag(TagConstants.SERVER_ADDRESS));
+        assertEquals("8080", span.getTag(TagConstants.SERVER_PORT));
+    }
+
+    @Test
+    public void testClientAddressIsNotKnown() {
+        // not the service URL
+        MockSpanAdapter span = client("netty-http:localhost:8080", "http:localhost:8080");
+
+        assertNull(span.getTag(TagConstants.SERVER_ADDRESS));
+        assertNull(span.getTag(TagConstants.SERVER_PORT));
+    }
+
+    @Test
+    public void testClientAddressOfAnEndpointWithAnEncodedIPv6Address() {
+        // netty-http has no HTTP service URL
+        MockSpanAdapter span = client("netty-http://http://%5B::1%5D:8080/stock", "tcp:[::1]:8080");
+
+        assertEquals("http://[::1]:8080/stock", span.getTag(TagConstants.URL_FULL));
+        assertEquals("::1", span.getTag(TagConstants.SERVER_ADDRESS));
+        assertEquals("8080", span.getTag(TagConstants.SERVER_PORT));
+    }
+
+    @Test
+    public void testClientSchemeInUpperCase() {
+        exchange.getIn().setHeader(Exchange.HTTP_URI, "HTTPS://other/api");
+
+        assertClientAddress("http://localhost:8080", "other", "443");
+        assertEquals("https://other/api",
+                client("http://localhost:8080", "http://localhost:8080").getTag(TagConstants.URL_FULL));
+    }
+
+    @Test
+    public void testServerAddressIsTheHostOfTheRequest() {
+        assertServerAddress(Map.of(Exchange.HTTP_URL, "https://shop.example.com:8443/orders"), "shop.example.com", "8443");
+        assertServerAddress(Map.of(Exchange.HTTP_URL, "http://scott:tiger@localhost:8080"), "localhost", "8080");
+        assertServerAddress(Map.of(Exchange.HTTP_URL, "http://[::1]:8080/users/me@acme.org"), "::1", "8080");
+        // the port that the client has used is not known, as a proxy can have ended the TLS connection
+        assertServerAddress(Map.of(Exchange.HTTP_URL, "http://shop.example.com/orders"), "shop.example.com", null);
+        assertServerAddress(Map.of(), null, null);
+        for (String url : List.of("/orders", "http:///orders", "http://[bad]:8443", "http://{{host}}:8080")) {
+            assertServerAddress(Map.of(Exchange.HTTP_URL, url), null, null);
+        }
+    }
+
+    @Test
+    public void testServerAddressIsNotThatOfAParameter() {
+        // the parameters of the request are message headers too
+        assertServerAddress(Map.of(Exchange.HTTP_URL, "http://shop.example.com:8080/hosts/db1", "host", "db1",
+                "X-Forwarded-Host", "other", "Forwarded", "host=other"), "shop.example.com", "8080");
+        assertServerAddress(Map.of("Host", "db1:5432"), null, null);
+        assertServerAddress(Map.of(Exchange.HTTP_URL, "http://shop.example.com:8080/hosts/db1", Exchange.HTTP_HOST, "db1"),
+                "shop.example.com", "8080");
+    }
+
+    @Test
+    public void testServerAddressOfNettyHttp() {
+        assertNettyAddress("shop.example.com", "shop.example.com:9090", "shop.example.com", "9090");
+        assertNettyAddress("[::1]", "[::1]:9090", "::1", "9090");
+        assertNettyAddress("shop.example.com", "shop.example.com", "shop.example.com", null);
+        // the host of the request line
+        assertNettyAddress("SHOP.example.com", "shop.example.com:9090", "shop.example.com", "9090");
+        // the message header is that of a parameter with this name, or has both values
+        assertNettyAddress("shop.example.com", "db1:5432", "shop.example.com", null);
+        assertNettyAddress("shop.example.com", List.of("shop.example.com:9090", "db1"), "shop.example.com", null);
+        // no host in the request
+        assertNettyAddress("0.0.0.0", "", null, null);
+        // not a host
+        assertNettyAddress("scott", "scott:tiger@localhost", null, null);
+        assertNettyAddress("shop:123", "shop:123:456", null, null);
+        // not in the message
+        assertServerAddress("netty-http", Map.of(Exchange.HTTP_URL, "http://0.0.0.0:8080/orders", Exchange.HTTP_HOST, "scott"),
+                null, null);
+    }
+
+    private void assertNettyAddress(String host, Object header, String address, String port) {
+        // the URL has the host and port that the endpoint is bound to
+        assertServerAddress("netty-http",
+                Map.of(Exchange.HTTP_URL, "http://0.0.0.0:8080/orders", Exchange.HTTP_HOST, host, "Host", header), address,
+                port);
+    }
+
+    private void assertServerAddress(Map<String, Object> headers, String address, String port) {
+        assertServerAddress("platform-http", headers, address, port);
+    }
+
+    private void assertServerAddress(String component, Map<String, Object> headers, String address, String port) {
+        exchange.getIn().removeHeaders("*");
+        headers.forEach(exchange.getIn()::setHeader);
+        MockSpanAdapter span = server(component);
+        assertEquals(address, span.getTag(TagConstants.SERVER_ADDRESS));
+        assertEquals(port, span.getTag(TagConstants.SERVER_PORT));
+    }
+
+    @Test
+    public void testErrorType() {
+        assertNull(errorType("CLIENT", 200, null));
+        assertNull(errorType("CLIENT", 302, null));
+        assertEquals("404", errorType("CLIENT", 404, null));
+        assertEquals("503", errorType("CLIENT", 503, null));
+        assertNull(errorType("CLIENT", 600, null));
+        assertNull(errorType("CLIENT", null, null));
+
+        assertNull(errorType("SERVER", 200, null));
+        // an error of the client
+        assertNull(errorType("SERVER", 404, null));
+        assertEquals("503", errorType("SERVER", 503, null));
+        assertNull(errorType("SERVER", 600, null));
+        assertNull(errorType("SERVER", null, null));
+    }
+
+    @Test
+    public void testErrorTypeIsNotThatOfAnEarlierCall() {
+        // still on the message after the call, as with variableReceive
+        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 503);
+
+        assertNull(errorType("CLIENT", null, null));
+    }
+
+    @Test
+    public void testStatusCodeThatIsTheSameObject() {
+        // camel-http uses one object for all responses with this code
+        Integer ok = 200;
+        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, ok);
+
+        assertEquals("200", status("CLIENT", ok, null));
+    }
+
+    @Test
+    public void testErrorTypeOfAnException() {
+        String type = IllegalStateException.class.getName();
+        for (String kind : List.of("CLIENT", "SERVER")) {
+            assertEquals(type, errorType(kind, null, new IllegalStateException("Forced")));
+            assertEquals(type, errorType(kind, 503, new IllegalStateException("Forced")));
+            assertEquals("404",
+                    errorType(kind, 503, new HttpOperationFailedException(null, 404, null, null, null, null)));
+        }
+    }
+
+    private String errorType(String kind, Integer header, Exception exception) {
+        return response(kind, header, exception).getTag(TagConstants.ERROR_TYPE);
+    }
+
+    @Test
     public void testMethod() {
         assertMethod("GET", "GET", null);
         assertMethod("QUERY", "QUERY", null);
@@ -487,9 +688,16 @@ public class StableHttpTagsTest {
     }
 
     private MockSpanAdapter server() {
+        return server("platform-http");
+    }
+
+    private MockSpanAdapter server(String name) {
         String uri = "platform-http:/orders?httpMethodRestrict=GET";
         Endpoint endpoint = Mockito.mock(Endpoint.class, uri);
         Mockito.when(endpoint.getEndpointUri()).thenReturn(uri);
+        Component component = Mockito.mock(Component.class);
+        Mockito.when(component.getDefaultName()).thenReturn(name);
+        Mockito.when(endpoint.getComponent()).thenReturn(component);
         return tags("SERVER", endpoint);
     }
 

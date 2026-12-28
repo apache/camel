@@ -107,7 +107,7 @@ The tracer writes the headers when the span of a route or an endpoint begins, an
 
 The component automatically includes certain useful parameter out of the box for the different components you may use within Camel. As an example, if you're using the Kafka component (`camel-kafka`), then, it will include in the Kafka endpoint span a few useful information such as *partition* or *offset* which you will be able to verify later in the trace collector.
 
-[summary="stableSemanticConventions=http: http.request.method, http.response.status_code, url.full on client and url.scheme, url.path, url.query on server spans",summary-hash=7085e783]
+[summary="stableSemanticConventions=http: http.request.method, http.response.status_code, url.full, url.scheme/path/query, server.address/port, error.type",summary-hash=54ecf661]
 ==== Stable HTTP semantic conventions
 
 By default, the spans of the HTTP components have the attribute names of an earlier version of the OpenTelemetry semantic conventions. Set `stableSemanticConventions=http` to get the names of the https://opentelemetry.io/docs/specs/semconv/http/http-spans/[stable HTTP semantic conventions] instead:
@@ -119,15 +119,19 @@ By default, the spans of the HTTP components have the attribute names of an earl
 |`http.status_code` |`http.response.status_code` | The status code, as a number and not as text (`camel-telemetry-dev`, and the Brave bridge of Micrometer Tracing, have all attributes as text). Server spans have it also when the route does not set a status code: it is then the one that the HTTP consumers send by default. When the route has failed, it is the one that these consumers send for a failure. Client spans have the one of the response, and none if there was no response.
 |`http.url` |`url.full` | Client spans only: the URL that is called.
 |`http.url` |`url.scheme`, `url.path`, `url.query` | Server spans only: the parts of the URL of the request. By default, all spans have these attributes, with the scheme, path and options of the Camel endpoint URI. They are still in the `camel.uri` attribute.
+|`server.address` |`server.address`, `server.port` | By default, the service URL of the endpoint. With the stable names, the name or IP address of the host, and the port as a number. Client spans have those of the URL that is called, with the default port of the scheme when the URL has none. Server spans have those of the URL of the request, from its `Host` header. When it has no port, the span has no `server.port`: behind a proxy that ends the TLS connection, the default port of the scheme can be the wrong one. The headers of a proxy, such as `Forwarded` and `X-Forwarded-Host`, are only used when the HTTP server applies them to the URL of the request.
+|`error.type` |`error.type` | By default, only a call that fails with an exception has it. With the stable names, a response with an error status code has it also without an exception, for example with `throwExceptionOnFailure=false`: it is then the status code, as text. For client spans, 4xx and 5xx are errors, and for server spans only 5xx.
 |=======================================================================
 
-Secrets in the URL are masked, including the user name and the signatures and keys of signed URLs that the conventions list. The spans of other components do not change, and neither do the names of the spans and the other attributes, such as `server.address`: for an HTTP endpoint, it has the whole address and not only the name of the host.
+Secrets in the URL are masked, including the user name and the signatures and keys of signed URLs that the conventions list. Camel masks them with `xxxxxx`, as in its other attributes, where the conventions ask for `REDACTED`. The list of known methods cannot be changed: the environment variable `OTEL_INSTRUMENTATION_HTTP_KNOWN_METHODS` is not read.
+
+The spans of other components do not change, and neither do the names of the spans and the other attributes.
 
 In some cases, not all values of the request or the response are known:
 
 * `toD`: when the endpoint is reused for different paths, `url.full` does not have the path and query of the evaluated URI. Set `allowOptimisedComponents=false` on the `toD` to have them.
-* `rest` producer: the span has no `url.full`, as the HTTP component that it uses determines the URL when it sends the request.
-* `netty-http`: `url.full` does not have the query parameters of the endpoint URI, but only those of the message headers. It is not set when the endpoint URI has no protocol, such as `netty-http:localhost:8080`. With `mapHeaders=false`, or when the message body is a request or response object of Netty, the method, URL and status code of that request or response are not used.
+* `rest` producer: the span has no `url.full`, `server.address` and `server.port`, as the HTTP component that it uses determines the URL when it sends the request.
+* `netty-http`: `url.full` does not have the query parameters of the endpoint URI, but only those of the message headers. `url.full`, `server.address` and `server.port` are not set when the address in the endpoint URI does not start with `http://` or `https://`, such as `netty-http:localhost:8080`. With `mapHeaders=false`, or when the message body is a request or response object of Netty, the method, URL and status code of that request or response are not used.
 * `vertx-http`: with `transferException=true`, a call that fails with the exception of the server has no `http.response.status_code`.
 * `variableReceive`: the headers of the response are stored in the variable. The span has no `http.response.status_code`, or the one that the message had before the call.
 * Server spans: the status code is determined when the route ends. The client gets another one when the consumer cannot write the response after that, for example when it cannot convert the message body.

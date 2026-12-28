@@ -16,6 +16,10 @@
  */
 package org.apache.camel.opentelemetry2;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
@@ -29,6 +33,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.telemetry.Op;
 import org.apache.camel.test.AvailablePortFinder;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -43,13 +48,28 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSupport {
 
+    // bound but not listening: connections are refused, and no other process can take the port
+    private static final Socket NOT_LISTENING = bind();
     @RegisterExtension
     static AvailablePortFinder.Port port = AvailablePortFinder.find();
-    @RegisterExtension
-    static AvailablePortFinder.Port unusedPort = AvailablePortFinder.find();
 
     private final String address = "http://localhost:" + port.getPort() + "/orders";
     private OpenTelemetryTracer tracer;
+
+    private static Socket bind() {
+        try {
+            Socket answer = new Socket();
+            answer.bind(new InetSocketAddress("127.0.0.1", 0));
+            return answer;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    @AfterAll
+    static void unbind() throws IOException {
+        NOT_LISTENING.close();
+    }
 
     @Override
     protected CamelContext createCamelContext() throws Exception {
@@ -114,7 +134,8 @@ public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSu
         client.put("http.request.method", "GET");
         client.put("http.response.status_code", 202L);
         client.put("op", "EVENT_SENT");
-        client.put("server.address", address + "?password=xxxxxx&q=1");
+        client.put("server.address", "localhost");
+        client.put("server.port", (long) port.getPort());
         client.put("server.protocol", "http");
         client.put("url.full", address + "?password=xxxxxx&q=1");
         assertEquals(client, attributes(Op.EVENT_SENT, "GET"));
@@ -126,7 +147,8 @@ public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSu
         server.put("http.request.method", "GET");
         server.put("http.response.status_code", 202L);
         server.put("op", "EVENT_RECEIVED");
-        server.put("server.address", address);
+        server.put("server.address", "localhost");
+        server.put("server.port", (long) port.getPort());
         server.put("server.protocol", "http");
         server.put("url.path", "/orders");
         server.put("url.query", "password=xxxxxx&q=1");
@@ -143,6 +165,33 @@ public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSu
         assertEquals(404L, client.get("http.response.status_code"));
         assertEquals("404", client.get("error.type"));
         assertEquals(404L, attributes(Op.EVENT_RECEIVED, "GET").get("http.response.status_code"));
+    }
+
+    @Test
+    void errorTypeOfAResponseWithoutAnException() {
+        tracer.setStableSemanticConventions("http");
+        template.sendBodyAndHeader("direct:noException", null, "status", 404);
+
+        assertEquals("404", attributes(Op.EVENT_SENT, "GET").get("error.type"));
+        // an error of the client
+        assertNull(attributes(Op.EVENT_RECEIVED, "GET").get("error.type"));
+    }
+
+    @Test
+    void errorTypeOfAServerErrorWithoutAnException() {
+        tracer.setStableSemanticConventions("http");
+        template.sendBodyAndHeader("direct:noException", null, "status", 503);
+
+        assertEquals("503", attributes(Op.EVENT_SENT, "GET").get("error.type"));
+        assertEquals("503", attributes(Op.EVENT_RECEIVED, "GET").get("error.type"));
+    }
+
+    @Test
+    void noErrorTypeWithoutAnExceptionByDefault() {
+        template.sendBodyAndHeader("direct:noException", null, "status", 503);
+
+        assertNull(attributes(Op.EVENT_SENT, "GET").get("error.type"));
+        assertNull(attributes(Op.EVENT_RECEIVED, "GET").get("error.type"));
     }
 
     @Test
@@ -184,7 +233,11 @@ public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSu
         assertThrows(CamelExecutionException.class,
                 () -> template.sendBodyAndHeader("direct:refused", null, Exchange.HTTP_RESPONSE_CODE, 200));
 
-        assertNull(attributes(Op.EVENT_SENT, "GET").get("http.response.status_code"));
+        Map<String, Object> client = attributes(Op.EVENT_SENT, "GET");
+        assertNull(client.get("http.response.status_code"));
+        assertEquals("java.net.ConnectException", client.get("error.type"));
+        assertEquals("127.0.0.1", client.get("server.address"));
+        assertEquals((long) NOT_LISTENING.getLocalPort(), client.get("server.port"));
     }
 
     @Test
@@ -233,6 +286,9 @@ public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSu
                 from("direct:call").routeId("call")
                         .to("undertow:" + address + "?q=1&password=secret");
 
+                from("direct:noException").routeId("noException")
+                        .to("undertow:" + address + "?throwExceptionOnFailure=false");
+
                 from("undertow:" + address).routeId("orders")
                         .process(e -> {
                             if (e.getMessage().getHeader("changeNames") != null) {
@@ -243,7 +299,7 @@ public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSu
                         .setBody(constant("ok"));
 
                 from("direct:refused").routeId("refused")
-                        .to("undertow:http://localhost:" + unusedPort.getPort());
+                        .to("undertow:http://127.0.0.1:" + NOT_LISTENING.getLocalPort());
             }
         };
     }

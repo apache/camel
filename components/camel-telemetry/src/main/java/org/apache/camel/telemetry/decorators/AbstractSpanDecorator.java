@@ -155,7 +155,7 @@ public abstract class AbstractSpanDecorator implements SpanDecorator {
         // enrich with server location details
         if (endpoint instanceof EndpointServiceLocation ela) {
             String adr = ela.getServiceUrl();
-            if (adr != null) {
+            if (adr != null && endpointUrl) {
                 // the address is presented the same way as the camel.uri tag
                 span.setTag(TagConstants.SERVER_ADDRESS, URISupport.sanitizeUri(adr));
             }
@@ -182,7 +182,8 @@ public abstract class AbstractSpanDecorator implements SpanDecorator {
     }
 
     /**
-     * Whether the <tt>url.*</tt> tags are the scheme, path and options of the endpoint URI.
+     * Whether the <tt>url.*</tt> tags are the scheme, path and options of the endpoint URI, and <tt>server.address</tt>
+     * is the service URL of the endpoint.
      */
     boolean hasUrlTagsOfEndpoint(Span span) {
         return true;

@@ -58,6 +58,15 @@ final class StableHttpTags {
     private static final Pattern HOST = Pattern.compile("^https?://(?:\\[[^\\]/?#@]*]|[^/?#@:]*)(?::\\d+)?(?=[/?#]|$)");
     private static final String ANY_HOST = "http://host";
 
+    private static final Pattern SCHEME = Pattern.compile("^https?:", Pattern.CASE_INSENSITIVE);
+    // the endpoint URI of netty-http has an IPv6 address like this
+    private static final Pattern ENCODED_IPV6 = Pattern.compile("^(https?://(?:[^/?#]*@)?)%5B([^/?#]*)%5D");
+
+    // host and port without a user name: an IPv6 address in brackets, which can have a zone, or a name or IPv4 address
+    private static final Pattern AUTHORITY
+            = Pattern.compile("(?:\\[([0-9A-Fa-f.]*:[0-9A-Fa-f:.]*)(?:%[^]]*)?]|([\\p{L}\\p{N}._~-]+))(?::(\\d{0,5}))?");
+    private static final String HOST_HEADER = "Host";
+
     // the signatures and keys of signed URLs that the conventions list
     private static final Pattern SIGNED_URL_SECRETS = Pattern.compile(
             "([?&](?:X-Amz-Signature|X-Amz-Credential|X-Amz-Security-Token|AWSAccessKeyId|Signature|sig|X-Goog-Signature)=)[^&]*",
@@ -96,16 +105,22 @@ final class StableHttpTags {
             String method = in.getHeader(Exchange.HTTP_METHOD, String.class);
             setMethod(span, method != null ? method : decorator.getHttpMethod(exchange, endpoint));
             setServerUrl(span, in);
+            setServerAddress(span, in, component);
             span.setState(response ? SERVLET_MESSAGES.contains(in.getClass().getName()) : NO_RESPONSE);
             return;
         }
 
         String address = AbstractHttpSpanDecorator.getHttpAddress(endpoint);
+        if (address != null) {
+            address = ENCODED_IPV6.matcher(address).replaceFirst("$1[$2]");
+        }
         String url = address != null ? getClientUrl(in, endpoint, component, address) : null;
         String method = getClientMethod(in, endpoint, component, address, url);
         setMethod(span, method != null ? method : decorator.getHttpMethod(exchange, endpoint));
         if (url != null) {
-            span.setTag(TagConstants.URL_FULL, sanitize(url));
+            url = sanitize(url);
+            span.setTag(TagConstants.URL_FULL, url);
+            setAddress(span, getAuthority(url), url.startsWith("https:") ? 443 : 80);
         }
         // to know at the end whether the header is that of an earlier call
         span.setState(response ? exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE) : NO_RESPONSE);
@@ -118,10 +133,18 @@ final class StableHttpTags {
         if (span.getState() == NO_RESPONSE) {
             return;
         }
-        Integer code
-                = SERVER.equals(span.getKind()) ? getServerStatusCode(span, exchange) : getClientStatusCode(span, exchange);
-        if (code != null) {
-            span.setTag(TagConstants.HTTP_RESPONSE_STATUS_CODE, code.longValue());
+        boolean server = SERVER.equals(span.getKind());
+        Integer code = server ? getServerStatusCode(span, exchange) : getClientStatusCode(span, exchange);
+        if (code == null) {
+            return;
+        }
+        span.setTag(TagConstants.HTTP_RESPONSE_STATUS_CODE, code.longValue());
+        // an exception has set it already, the same header object is that of an earlier call, and 4xx is not an error of the
+        // server
+        if (exchange.getException() == null
+                && exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE) != span.getState()
+                && (code / 100 == 5 || code / 100 == 4 && !server)) {
+            span.setTag(TagConstants.ERROR_TYPE, code.toString());
         }
     }
 
@@ -224,6 +247,9 @@ final class StableHttpTags {
         if (url == null && !undertow && !NETTY_HTTP.equals(component) && !isOptionEnabled(endpoint, "bridgeEndpoint")) {
             url = in.getHeader(Exchange.HTTP_URI, String.class);
         }
+        if (url != null) {
+            url = SCHEME.matcher(url).replaceFirst(scheme -> scheme.group().toLowerCase(Locale.ENGLISH));
+        }
         if (!AbstractHttpSpanDecorator.isHttpAddress(url)) {
             url = address;
         }
@@ -289,6 +315,65 @@ final class StableHttpTags {
         if (query != null && !query.isEmpty()) {
             span.setTag(TagConstants.URL_QUERY, query);
         }
+    }
+
+    /**
+     * The host and port of the URL of the request, which are those of its <tt>Host</tt> header. That header and the
+     * ones of a reverse proxy are not taken from the message, where they can also be parameters of the request. The
+     * default port is not used, as behind a proxy the client can have used another scheme.
+     */
+    private static void setServerAddress(Span span, Message in, String component) {
+        if (!NETTY_HTTP.equals(component)) {
+            String url = in.getHeader(Exchange.HTTP_URL, String.class);
+            if (AbstractHttpSpanDecorator.isHttpAddress(url)) {
+                setAddress(span, getAuthority(sanitize(url)), 0);
+            }
+            return;
+        }
+        // its URL has the host and port that the endpoint is bound to, and CamelHttpHost the Host header without the port
+        String host = in.getHeader(Exchange.HTTP_HOST, String.class);
+        String header = in.getHeader(HOST_HEADER, String.class);
+        if (host == null || header == null || header.isEmpty() || header.contains("@")) {
+            return;
+        }
+        String prefix = host + ":";
+        if (!header.regionMatches(true, 0, prefix, 0, prefix.length()) || !setAddress(span, header, 0)) {
+            // no port, or the message header has (also) the value of a parameter
+            setAddress(span, prefix, 0);
+        }
+    }
+
+    /**
+     * The host and port of an HTTP URL, without a user name.
+     */
+    private static String getAuthority(String url) {
+        int start = url.indexOf("://") + 3;
+        int end = start;
+        while (end < url.length() && "/?#".indexOf(url.charAt(end)) == -1) {
+            end++;
+        }
+        String authority = url.substring(start, end);
+        return authority.substring(authority.lastIndexOf('@') + 1);
+    }
+
+    /**
+     * Sets the host and port.
+     *
+     * @param  defaultPort the port when there is none after the host, or <tt>0</tt> when it is not known
+     * @return             <tt>false</tt> when this is not a host, such as a property placeholder. Then no tag is set.
+     */
+    private static boolean setAddress(Span span, String authority, int defaultPort) {
+        Matcher matcher = AUTHORITY.matcher(authority);
+        if (!matcher.matches()) {
+            return false;
+        }
+        span.setTag(TagConstants.SERVER_ADDRESS, matcher.group(1) != null ? matcher.group(1) : matcher.group(2));
+        String text = matcher.group(3);
+        int port = text == null || text.isEmpty() ? defaultPort : Integer.parseInt(text);
+        if (port > 0 && port <= 65535) {
+            span.setTag(TagConstants.SERVER_PORT, (long) port);
+        }
+        return true;
     }
 
     private static boolean isOptionEnabled(Endpoint endpoint, String name) {

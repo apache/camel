@@ -137,7 +137,7 @@ public class MicrometerObservabilityTracer extends org.apache.camel.telemetry.Tr
 
         @Override
         public void setTag(String key, long value) {
-            if (TagConstants.HTTP_RESPONSE_STATUS_CODE.equals(key)) {
+            if (TagConstants.HTTP_RESPONSE_STATUS_CODE.equals(key) || TagConstants.SERVER_PORT.equals(key)) {
                 getSpan().tag(key, value);
             } else {
                 super.setTag(key, value);

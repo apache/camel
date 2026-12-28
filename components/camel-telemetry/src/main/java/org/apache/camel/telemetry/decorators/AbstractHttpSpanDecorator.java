@@ -87,7 +87,7 @@ public abstract class AbstractHttpSpanDecorator extends AbstractSpanDecorator {
 
     @Override
     boolean hasUrlTagsOfEndpoint(Span span) {
-        // the stable names are for the URL of the request
+        // the stable names are for the URL and the host of the request
         return !SemanticConvention.HTTP.isStable(span);
     }
 

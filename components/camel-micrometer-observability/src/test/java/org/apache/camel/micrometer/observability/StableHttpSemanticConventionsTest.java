@@ -52,6 +52,8 @@ public class StableHttpSemanticConventionsTest extends MicrometerObservabilityTr
         assertEquals("GET", client.get(AttributeKey.stringKey("http.request.method")));
         assertEquals(202L, client.get(AttributeKey.longKey("http.response.status_code")));
         assertEquals(address + "?q=1", client.get(AttributeKey.stringKey("url.full")));
+        assertEquals("localhost", client.get(AttributeKey.stringKey("server.address")));
+        assertEquals(port.getPort(), client.get(AttributeKey.longKey("server.port")));
         assertNull(client.get(AttributeKey.stringKey("url.scheme")));
 
         SpanData span = span(Op.EVENT_RECEIVED);
@@ -61,6 +63,8 @@ public class StableHttpSemanticConventionsTest extends MicrometerObservabilityTr
         assertEquals("http", server.get(AttributeKey.stringKey("url.scheme")));
         assertEquals("/orders", server.get(AttributeKey.stringKey("url.path")));
         assertEquals("q=1", server.get(AttributeKey.stringKey("url.query")));
+        assertEquals("localhost", server.get(AttributeKey.stringKey("server.address")));
+        assertEquals(port.getPort(), server.get(AttributeKey.longKey("server.port")));
         assertNull(server.get(AttributeKey.stringKey("http.method")));
         assertNull(server.get(AttributeKey.stringKey("http.status_code")));
         assertNull(server.get(AttributeKey.stringKey("http.url")));
@@ -75,6 +79,8 @@ public class StableHttpSemanticConventionsTest extends MicrometerObservabilityTr
         assertEquals("202", client.get(AttributeKey.stringKey("http.status_code")));
         assertEquals(address + "?q=1", client.get(AttributeKey.stringKey("http.url")));
         assertEquals("http", client.get(AttributeKey.stringKey("url.scheme")));
+        assertEquals(address + "?q=1", client.get(AttributeKey.stringKey("server.address")));
+        assertNull(client.get(AttributeKey.longKey("server.port")));
         assertNull(client.get(AttributeKey.stringKey("url.full")));
         assertNull(client.get(AttributeKey.stringKey("http.request.method")));
         assertNull(client.get(AttributeKey.longKey("http.response.status_code")));
