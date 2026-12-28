@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.spring.cloud.config;
 
+import java.util.Arrays;
+import java.util.HashMap;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.vault.SpringCloudConfigConfiguration;
@@ -137,12 +140,15 @@ public class SpringConfigProvider {
         SpringCloudConfigConfiguration defaults = new SpringCloudConfigConfiguration();
         String uris = configuration.getUris();
         if (uris != null && !uris.isEmpty() && !uris.equals(defaults.getUris())) {
-            answer.setUri(uris.split(","));
-            if (uris.contains("@")) {
-                // the credentials in the URI are also options of Camel, but Spring prefers the username and password
+            String[] uri = uris.split(",");
+            if (!Arrays.equals(uri, answer.getUri())) {
+                // do not send the credentials of Spring to another server than the one they are for
                 answer.setUsername(null);
                 answer.setPassword(null);
+                answer.setToken(null);
+                answer.setHeaders(new HashMap<>());
             }
+            answer.setUri(uri);
         }
         if (configuration.getPassword() != null || !defaults.getUsername().equals(configuration.getUsername())) {
             answer.setUsername(configuration.getUsername());

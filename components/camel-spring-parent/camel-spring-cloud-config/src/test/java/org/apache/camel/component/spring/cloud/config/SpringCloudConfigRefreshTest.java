@@ -511,8 +511,8 @@ public class SpringCloudConfigRefreshTest {
     @Test
     void credentialsOfSpringAreUsed() {
         environment.getPropertySources().addFirst(new MapPropertySource(
-                "boot", Map.of("spring.cloud.config.username", "jack", "spring.cloud.config.password", "pw",
-                        "spring.cloud.config.token", "spring-token")));
+                "boot", Map.of("spring.cloud.config.uri", serverUri(), "spring.cloud.config.username", "jack",
+                        "spring.cloud.config.password", "pw", "spring.cloud.config.token", "spring-token")));
 
         function.apply("greeting");
 
@@ -572,6 +572,21 @@ public class SpringCloudConfigRefreshTest {
         function.apply("greeting");
 
         assertEquals(basic("camel:camel-pw"), requestAuthorization);
+    }
+
+    @Test
+    void credentialsOfSpringAreNotSentToAnotherServer() {
+        ConfigClientProperties bean = springBean();
+        bean.setUri(new String[] { "http://spring-server:8888" });
+        bean.setToken("spring-token");
+        bean.setHeaders(Map.of("authorization", "Bearer spring"));
+        context.getRegistry().bind(ConfigServerConfigDataLocationResolver.PROPERTIES_BEAN_NAME, bean);
+
+        assertEquals("server", function.apply("greeting"));
+
+        assertEquals("/orders/default", requestPath);
+        assertNull(requestAuthorization);
+        assertNull(requestToken);
     }
 
     @Test
