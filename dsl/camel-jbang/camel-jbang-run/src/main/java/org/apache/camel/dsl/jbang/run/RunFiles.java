@@ -64,7 +64,8 @@ public final class RunFiles {
             "routeTemplate", "routeTemplates",
             "templatedRoute", "templatedRoutes",
             "rest", "rests",
-            "routeConfiguration",
+            "routeConfiguration", "routeConfigurations",
+            "dataFormat", "dataFormats",
             // blueprint is not supported, but loaded so the XML DSL reports how to migrate
             "beans", "blueprint", "camel"
     };
@@ -82,6 +83,16 @@ public final class RunFiles {
 
     private static final Set<String> ACCEPTED_YAML_ROOT_ELEMENTS
             = new HashSet<>(Arrays.asList(ACCEPTED_YAML_ROOT_ELEMENT_NAMES));
+
+    /**
+     * The other top-level elements of the YAML DSL, which a file can have without any route. Only as an item of the
+     * top-level list, as some of the names are used in YAML files that are not for Camel.
+     */
+    private static final Pattern YAML_ROOT_ELEMENTS_WITHOUT_ROUTE = Pattern.compile(
+            "^- (?:" + String.join("|", "dataFormats", "errorHandler", "intercept", "interceptFrom",
+                    "interceptSendToEndpoint", "onCompletion", "onException", "restConfiguration", "semantic",
+                    "sslContextParameters", "transformers", "validators") + "):",
+            Pattern.MULTILINE);
 
     /**
      * The names of a Citrus test that no route has: name.citrus.yaml, name.citrus.it.yaml and any other
@@ -125,7 +136,7 @@ public final class RunFiles {
                     if (!"camel.yaml".equals(ext) && !"yaml".equals(ext)) {
                         return false;
                     }
-                    return ACCEPTED_YAML_ROOT_ELEMENTS.stream().anyMatch(tag -> source.content().contains(tag));
+                    return isCamelYaml(source.content());
                 }
             }
             // if the ext is an accepted file then we include it as a potential route
@@ -135,6 +146,14 @@ public final class RunFiles {
             // assume match as it can be wildcard or dir
             return true;
         }
+    }
+
+    /**
+     * Whether the content of a YAML file is of the YAML DSL: it has at least one of its top-level elements.
+     */
+    public static boolean isCamelYaml(String content) {
+        return ACCEPTED_YAML_ROOT_ELEMENTS.stream().anyMatch(content::contains)
+                || YAML_ROOT_ELEMENTS_WITHOUT_ROUTE.matcher(content).find();
     }
 
     /**

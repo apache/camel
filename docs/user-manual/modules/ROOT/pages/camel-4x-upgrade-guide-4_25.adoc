@@ -6677,6 +6677,16 @@ longer needed for `camel mcp`, and JBang settings (such as its Java version or `
 first start needs network access to Maven Central, or to the Maven repositories configured for the Camel CLI. See
 xref:camel-jbang-mcp.adoc[Camel CLI MCP Server].
 
+=== Camel CLI - camel run and camel export load all the files of the YAML and XML DSL
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel run` and `camel export` now also load a YAML file that has only top-level elements that are not routes, such as
+`restConfiguration`, `sslContextParameters`, `dataFormats` or `errorHandler`, and an XML file with `routeConfigurations`
+or `dataFormats` as its root element. Before, such a file was added to the classpath and not loaded, without a warning,
+so what it configures now takes effect: the context path of a `restConfiguration`, or the `onException` of the route
+configurations, for example. Use `--exclude` to leave a file out.
+
 === Camel CLI - camel run --mcp no longer offers the tools that the camel_* tools replaced
 
 [.upgrade-impact-breaking]#Breaking#

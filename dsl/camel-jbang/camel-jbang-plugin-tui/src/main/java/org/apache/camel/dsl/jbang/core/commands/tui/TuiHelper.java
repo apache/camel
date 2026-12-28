@@ -41,6 +41,7 @@ import dev.tamboui.widgets.scrollbar.Scrollbar;
 import dev.tamboui.widgets.scrollbar.ScrollbarState;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.dsl.jbang.core.common.ProcessHelper;
+import org.apache.camel.dsl.jbang.run.RunFiles;
 import org.apache.camel.support.PatternHelper;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.json.JsonObject;
@@ -1034,14 +1035,6 @@ final class TuiHelper {
 
     // ---- File emoji helpers (shared by FilesBrowser, FolderBrowser) ----
 
-    private static final String[] CAMEL_YAML_MARKERS = {
-            "- from:", "- route:",
-            "- routeTemplate:", "- route-template:",
-            "- templatedRoute:", "- templated-route:",
-            "- routeConfiguration:", "- route-configuration:",
-            "- rest:", "- beans:"
-    };
-
     private static final String[] CAMEL_XML_MARKERS = {
             "<route", "<routes", "<routeTemplate", "<routeTemplates",
             "<templatedRoute", "<templatedRoutes",
@@ -1155,12 +1148,7 @@ final class TuiHelper {
 
     static boolean isCamelYaml(Path path) {
         try {
-            String content = Files.readString(path, StandardCharsets.UTF_8);
-            for (String marker : CAMEL_YAML_MARKERS) {
-                if (content.contains(marker)) {
-                    return true;
-                }
-            }
+            return RunFiles.isCamelYaml(Files.readString(path, StandardCharsets.UTF_8));
         } catch (IOException e) {
             // ignore
         }
