@@ -15,6 +15,9 @@
  * limitations under the License.
  */
 /**
+ * Traits that carry extra runtime state of a message, such as its redelivery state or data type. For internal use by
+ * Camel.
+ *
  * @since 4.21
  */
 @NullMarked

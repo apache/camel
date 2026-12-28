@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 /**
+ * CloudEvents versions and attributes, for converting messages to and from the CloudEvents specification.
+ *
  * @since 4.21
  */
 @NullMarked

@@ -129,7 +129,7 @@ See the xref:sftp-component.adoc[SFTP component] documentation for more details 
 == Limitations
 
 Currently, camel-jsch only supports a
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Producer.html[Producer]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Producer.html[Producer]
 (i.e., copy files to another host).
 
 The scp protocol sends the size of a file before its content. The producer takes the size from the message body when

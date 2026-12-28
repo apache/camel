@@ -4,7 +4,7 @@ Camel supports the
 http://www.enterpriseintegrationpatterns.com/DeadLetterChannel.html[Dead
 Letter Channel] from the xref:enterprise-integration-patterns.adoc[EIP
 patterns] using the
-https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/DeadLetterChannel.html[DeadLetterChannel]
+https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/DeadLetterChannel.html[DeadLetterChannel]
  processor, which is an xref:manual::error-handler.adoc[Error Handler].
 
 image::eip/DeadLetterChannelSolution.gif[image]
@@ -145,7 +145,7 @@ It is common for a temporary outage or database deadlock to cause a message to f
 So we typically wish to use some kind of redelivery policy to decide how many times to try to redeliver a message and how long to wait before redelivery attempts.
 
 The
-https://www.javadoc.io/doc/org.apache.camel/camel-base/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy]
+https://www.javadoc.io/doc/org.apache.camel/camel-base/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy]
 defines how the message is to be redelivered.
 You can customize things like:
 
@@ -191,7 +191,7 @@ You can change this by specifying `retriesExhaustedLogLevel` and/or `retryAttemp
 You can turn logging of stack traces on/off.
 If turned off Camel will still log the redelivery attempt, it's just much less verbose.
 
-There are more options for fine-tuned logging configurations which you can find at https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy].
+There are more options for fine-tuned logging configurations which you can find at https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy].
 
 
 [summary="A new exception while sending to the dead letter endpoint is logged at WARN (logNewException); deadLetterHandleNewException=false to fail instead",summary-hash=0be2dd4b]

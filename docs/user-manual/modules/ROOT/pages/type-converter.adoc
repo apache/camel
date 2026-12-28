@@ -68,7 +68,7 @@ Convert the elements in a xref:processor.adoc[Processor] or a xref:bean-integrat
 == How Type Conversion works
 
 The type conversion strategy is defined by the
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/TypeConverter.html[TypeConverter]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/TypeConverter.html[TypeConverter]
 interface. The interface has several methods, however the most important and common API is:
 
 [source,java]

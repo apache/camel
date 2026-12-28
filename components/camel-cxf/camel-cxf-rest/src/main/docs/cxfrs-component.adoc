@@ -438,9 +438,9 @@ http://cxf.apache.org/docs/jax-rs.html[CXF JAXRS front end]:
 ==== HTTP centric client API
 
 You need to specify the
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Exchange.html#HTTP_PATH[HTTP_PATH]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Exchange.html#HTTP_PATH[HTTP_PATH]
 and
-the https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Exchange.html#HTTP_METHOD[HTTP_METHOD]
+the https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Exchange.html#HTTP_METHOD[HTTP_METHOD]
 headers. Without the `CamelHttpMethod` header, CXF sends a `POST`, even when the message has no body.
 You can turn the response object to the type class specified with the
 message

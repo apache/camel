@@ -15,6 +15,8 @@
  * limitations under the License.
  */
 /**
+ * Service Provider Interfaces used by the Camel runtime which are plugin strategies.
+ *
  * @since 4.21
  */
 @NullMarked

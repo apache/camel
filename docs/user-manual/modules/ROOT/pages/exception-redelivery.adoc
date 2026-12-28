@@ -7,7 +7,7 @@ xref:exception-clause.adoc[Back to Exception Clause]
 == Configuring RedeliveryPolicy (redeliver options)
 
 The
-https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy]
+https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy]
 is supported by the default error handler, the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]
 and the transaction error handler (see xref:error-handler.adoc[Error Handler]). See
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] for further
@@ -32,7 +32,7 @@ redeliver, while other exceptions, e.g., *`IOException`*, are retried according 
 redelivery policy of the error handler.
 
 If you want to customize any methods on the
-https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy]
+https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy]
 object, you can do this via the fluent API. So lets retry in case
 of *`org.apache.camel.ValidationException`* up till two times.
 

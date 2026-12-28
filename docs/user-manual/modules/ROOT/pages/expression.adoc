@@ -7,7 +7,7 @@ xref:components:eips:choice-eip.adoc[Content Based Router] EIP, or
 xref:components:eips:recipientList-eip.adoc[Recipient List] EIP.
 
 To support dynamic rules Camel supports pluggable
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Expression.html[Expression]
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Expression.html[Expression]
 strategies using a variety of different xref:components:languages:index.adoc[Languages].
 
 NOTE: The xref:components:languages:simple-language.adoc[Simple] language is often used as predicates and expressions
@@ -15,9 +15,9 @@ with the Camel EIPs.
 
 If you are outside the DSL and want to create your own
 expressions you can either implement the
-https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Expression.html[Expression
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Expression.html[Expression
 interface], reuse one of the other builders or try the
-https://www.javadoc.io/doc/org.apache.camel/camel-support/current/org/apache/camel/support/builder/ExpressionBuilder.html[ExpressionBuilder
+https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/ExpressionBuilder.html[ExpressionBuilder
 class].
 
 [summary="The org.apache.camel.Expression interface and its evaluate(exchange, type) method; one API for functions, data mapping and templating",summary-hash=6ff9e2c2]
