@@ -18,8 +18,10 @@ package org.apache.camel.telemetry.decorators;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.telemetry.SemanticConvention;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.TagConstants;
+import org.apache.camel.util.ObjectHelper;
 
 public class AwsDdbSpanDecorator extends AbstractSpanDecorator {
 
@@ -36,6 +38,9 @@ public class AwsDdbSpanDecorator extends AbstractSpanDecorator {
     static final String INDEX_NAME = "CamelAwsDdbIndexName";
     static final String CONSUMED_CAPACITY = "CamelAwsDdbConsumedCapacity";
 
+    private static final String[] TABLE_OPERATIONS = {
+            "DeleteItem", "DeleteTable", "DescribeTable", "GetItem", "PutItem", "Query", "Scan", "UpdateItem", "UpdateTable" };
+
     @Override
     public String getComponent() {
         return "aws2-ddb";
@@ -50,12 +55,19 @@ public class AwsDdbSpanDecorator extends AbstractSpanDecorator {
     public void beforeTracingEvent(Span span, Exchange exchange, Endpoint endpoint) {
         super.beforeTracingEvent(span, exchange, endpoint);
 
-        span.setTag(TagConstants.DB_SYSTEM, "dynamodb");
+        boolean stable = SemanticConvention.DATABASE.isStable(span);
+        if (stable) {
+            span.setTag(TagConstants.DB_SYSTEM_NAME, "aws.dynamodb");
+        } else {
+            span.setTag(TagConstants.DB_SYSTEM, "dynamodb");
+        }
 
         String tableName = exchange.getIn().getHeader(TABLE_NAME, String.class);
         if (tableName != null) {
             span.setTag(DDB_TABLE_NAME, tableName);
-            span.setTag(TagConstants.DB_NAME, tableName);
+            if (!stable) {
+                span.setTag(TagConstants.DB_NAME, tableName);
+            }
         }
 
         Object operation = exchange.getIn().getHeader(OPERATION);
@@ -71,6 +83,12 @@ public class AwsDdbSpanDecorator extends AbstractSpanDecorator {
         Double consumedCapacity = exchange.getIn().getHeader(CONSUMED_CAPACITY, Double.class);
         if (consumedCapacity != null) {
             span.setTag(DDB_CONSUMED_CAPACITY, consumedCapacity.toString());
+        }
+
+        // the other operations have the tables in their requests or statements
+        if (stable && StableDatabaseTags.isOperation(exchange, OPERATION, endpoint, TABLE_OPERATIONS)) {
+            span.setTag(TagConstants.DB_COLLECTION_NAME,
+                    ObjectHelper.isNotEmpty(tableName) ? tableName : stripSchemeAndOptions(endpoint));
         }
     }
 

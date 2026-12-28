@@ -33,6 +33,8 @@ public class SemanticConventionTest {
         assertEquals(Set.of(), SemanticConvention.parse(" "));
         assertEquals(Set.of(SemanticConvention.HTTP), SemanticConvention.parse("http"));
         assertEquals(Set.of(SemanticConvention.HTTP), SemanticConvention.parse(" HTTP ,, http"));
+        assertEquals(Set.of(SemanticConvention.HTTP, SemanticConvention.DATABASE),
+                SemanticConvention.parse("http,database"));
     }
 
     @Test
@@ -41,7 +43,7 @@ public class SemanticConventionTest {
 
         Exception e = assertThrows(IllegalArgumentException.class, () -> tracer.setStableSemanticConventions("http,foo"));
 
-        assertEquals("Unknown semantic convention: foo. Supported: http", e.getMessage());
+        assertEquals("Unknown semantic convention: foo. Supported: http, database", e.getMessage());
         assertNull(tracer.getStableSemanticConventions());
     }
 

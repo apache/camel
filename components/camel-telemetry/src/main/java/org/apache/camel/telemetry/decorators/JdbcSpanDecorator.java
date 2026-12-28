@@ -18,6 +18,7 @@ package org.apache.camel.telemetry.decorators;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.telemetry.SemanticConvention;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.TagConstants;
 
@@ -36,6 +37,12 @@ public class JdbcSpanDecorator extends AbstractSpanDecorator {
     @Override
     public void beforeTracingEvent(Span span, Exchange exchange, Endpoint endpoint) {
         super.beforeTracingEvent(span, exchange, endpoint);
+
+        if (SemanticConvention.DATABASE.isStable(span)) {
+            // the product behind the data source is not known
+            span.setTag(TagConstants.DB_SYSTEM_NAME, "other_sql");
+            return;
+        }
 
         span.setTag(TagConstants.DB_SYSTEM, "sql");
 

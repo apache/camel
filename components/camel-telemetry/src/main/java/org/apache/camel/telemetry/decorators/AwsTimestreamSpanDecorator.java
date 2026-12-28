@@ -18,6 +18,7 @@ package org.apache.camel.telemetry.decorators;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.telemetry.SemanticConvention;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.TagConstants;
 
@@ -34,6 +35,11 @@ public class AwsTimestreamSpanDecorator extends AbstractSpanDecorator {
     static final String DATABASE_NAME = "CamelAwsTimestreamDatabaseName";
     static final String TABLE_NAME = "CamelAwsTimestreamTableName";
 
+    private static final String[] TABLE_OPERATIONS = {
+            "createScheduledQuery", "createTable", "deleteTable", "describeTable", "updateTable", "writeRecords" };
+    private static final String[] DATABASE_OPERATIONS = {
+            "createDatabase", "deleteDatabase", "describeDatabase", "listTables", "updateDatabase" };
+
     @Override
     public String getComponent() {
         return "aws2-timestream";
@@ -48,7 +54,12 @@ public class AwsTimestreamSpanDecorator extends AbstractSpanDecorator {
     public void beforeTracingEvent(Span span, Exchange exchange, Endpoint endpoint) {
         super.beforeTracingEvent(span, exchange, endpoint);
 
-        span.setTag(TagConstants.DB_SYSTEM, "timestream");
+        boolean stable = SemanticConvention.DATABASE.isStable(span);
+        if (stable) {
+            span.setTag(TagConstants.DB_SYSTEM_NAME, "aws.timestream");
+        } else {
+            span.setTag(TagConstants.DB_SYSTEM, "timestream");
+        }
 
         String operation = exchange.getIn().getHeader(OPERATION, String.class);
         if (operation != null) {
@@ -58,12 +69,25 @@ public class AwsTimestreamSpanDecorator extends AbstractSpanDecorator {
         String databaseName = exchange.getIn().getHeader(DATABASE_NAME, String.class);
         if (databaseName != null) {
             span.setTag(TIMESTREAM_DATABASE_NAME, databaseName);
-            span.setTag(TagConstants.DB_NAME, databaseName);
+            if (!stable) {
+                span.setTag(TagConstants.DB_NAME, databaseName);
+            }
         }
 
         String tableName = exchange.getIn().getHeader(TABLE_NAME, String.class);
         if (tableName != null) {
             span.setTag(TIMESTREAM_TABLE_NAME, tableName);
+        }
+
+        // a request in the body has its own names
+        if (stable && !Boolean.TRUE.equals(getOption(endpoint, "pojoRequest"))) {
+            boolean table = StableDatabaseTags.isOperation(exchange, OPERATION, endpoint, TABLE_OPERATIONS);
+            if (table || StableDatabaseTags.isOperation(exchange, OPERATION, endpoint, DATABASE_OPERATIONS)) {
+                StableDatabaseTags.setTag(span, TagConstants.DB_NAMESPACE, databaseName);
+            }
+            if (table) {
+                StableDatabaseTags.setTag(span, TagConstants.DB_COLLECTION_NAME, tableName);
+            }
         }
     }
 
