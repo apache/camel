@@ -31,11 +31,30 @@ following dependency to their `pom.xml`:
 ----
 
 
-[summary="workday:report or workday:commonAPI with a path; host, tenant, clientId, clientSecret, tokenRefresh YAML examples; the tables of options and headers",summary-hash=a0beb622]
+[summary="workday:report or workday:commonAPI with a path; oauthProfile with a camel.oauth refresh-token profile, token caching, retry on 401; YAML examples; the tables of options and headers",summary-hash=5e24e06e]
 == Usage
 
 The entity is `report` (a Workday report as a service) or `commonAPI` (the Workday REST API), and the path is the path of
-the report or of the API resource. The credentials come from the API client that Workday generates for the integration.
+the report or of the API resource.
+
+The credentials come from the API client that Workday generates for the integration. Configure them as an OAuth profile
+of `camel-oauth`, which must be on the classpath, and set the name of the profile in the `oauthProfile` option:
+
+[source,properties]
+----
+camel.oauth.workday.grant-type=refresh-token
+camel.oauth.workday.client-id=my-client
+camel.oauth.workday.client-secret=my-secret
+camel.oauth.workday.refresh-token=my-refresh-token
+camel.oauth.workday.token-endpoint=https://impl.workday.com/ccx/oauth2/my-tenant/token
+----
+
+The access token is cached and used for all calls until it expires. When Workday refuses it earlier with HTTP 401, the
+component requests a new one and sends the call once more. For all the properties of a profile, see
+xref:components:others:oauth.adoc[OAuth].
+
+The `clientId`, `clientSecret` and `tokenRefresh` options are deprecated: with them, the component requests a new access
+token before each call. They are not used when `oauthProfile` is set.
 
 The following route reads a report every hour. The body is the JSON of the report:
 
@@ -52,9 +71,7 @@ The following route reads a report every hour. The body is the JSON of the repor
             parameters:
               host: impl.workday.com
               tenant: "{{workday.tenant}}"
-              clientId: "{{workday.client-id}}"
-              clientSecret: "{{workday.client-secret}}"
-              tokenRefresh: "{{workday.token-refresh}}"
+              oauthProfile: workday
         - log:
             message: "${body}"
 ----
@@ -72,9 +89,7 @@ The following route reads the workers through the Common API:
             parameters:
               host: impl.workday.com
               tenant: "{{workday.tenant}}"
-              clientId: "{{workday.client-id}}"
-              clientSecret: "{{workday.client-secret}}"
-              tokenRefresh: "{{workday.token-refresh}}"
+              oauthProfile: workday
 ----
 
 // component options: START

@@ -94,6 +94,17 @@ final class IssuedTokenCache<K> {
         }
     }
 
+    /**
+     * Drops the given token. A newer token of the same key is kept.
+     */
+    void invalidate(String token) {
+        tokens.forEach((key, issued) -> {
+            if (issued.token().equals(token)) {
+                tokens.remove(key, issued);
+            }
+        });
+    }
+
     private static String sharedResult(CompletableFuture<IssuedToken> request) {
         try {
             return request.join().token();

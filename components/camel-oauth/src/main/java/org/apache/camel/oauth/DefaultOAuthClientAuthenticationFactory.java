@@ -98,6 +98,13 @@ public class DefaultOAuthClientAuthenticationFactory implements OAuthClientAuthe
         return isTokenExchange(context, "camel.oauth." + profileName + ".");
     }
 
+    @Override
+    public void invalidateToken(String token) {
+        resolver.invalidateToken(token);
+        refreshTokenResolver.invalidateToken(token);
+        tokenExchangeResolver.invalidateToken(token);
+    }
+
     /**
      * The validation result of the caller of the exchange, on whose behalf a token exchange profile acts, with the
      * token of the caller. Without it the token exchange fails: it never falls back to the client credentials grant,

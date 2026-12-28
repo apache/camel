@@ -6312,6 +6312,15 @@ When the endpoint stops, it now shuts down the `HttpClient` that it created, whi
 flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient`
 option of the endpoint or the `client` option of the component is neither closed nor replaced.
 
+=== camel-workday - clientId, clientSecret and tokenRefresh are deprecated in favour of oauthProfile
+
+[.upgrade-impact-deprecation]#Deprecation#
+
+The `clientId`, `clientSecret` and `tokenRefresh` options are deprecated, and no longer marked as required in the catalog.
+They keep working as before: the component requests a new access token before each call. Use the new `oauthProfile` option
+instead, which caches the access token. It needs `camel-oauth` on the classpath and an OAuth profile with
+`grant-type=refresh-token`, see the xref:components::workday-component.adoc[Workday] component.
+
 === camel-workday - report parameters are URL-encoded
 
 [.upgrade-impact-behavior]#Behavior change#

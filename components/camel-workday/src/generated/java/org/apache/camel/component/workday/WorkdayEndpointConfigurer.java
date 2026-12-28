@@ -29,6 +29,8 @@ public class WorkdayEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "httpConnectionManager": target.getWorkdayConfiguration().setHttpConnectionManager(property(camelContext, org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
+        case "oauthprofile":
+        case "oauthProfile": target.getWorkdayConfiguration().setOauthProfile(property(camelContext, java.lang.String.class, value)); return true;
         case "reportformat":
         case "reportFormat": target.getWorkdayConfiguration().setReportFormat(property(camelContext, java.lang.String.class, value)); return true;
         case "tenant": target.getWorkdayConfiguration().setTenant(property(camelContext, java.lang.String.class, value)); return true;
@@ -50,6 +52,8 @@ public class WorkdayEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "httpConnectionManager": return org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
+        case "oauthprofile":
+        case "oauthProfile": return java.lang.String.class;
         case "reportformat":
         case "reportFormat": return java.lang.String.class;
         case "tenant": return java.lang.String.class;
@@ -72,6 +76,8 @@ public class WorkdayEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "httpConnectionManager": return target.getWorkdayConfiguration().getHttpConnectionManager();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
+        case "oauthprofile":
+        case "oauthProfile": return target.getWorkdayConfiguration().getOauthProfile();
         case "reportformat":
         case "reportFormat": return target.getWorkdayConfiguration().getReportFormat();
         case "tenant": return target.getWorkdayConfiguration().getTenant();

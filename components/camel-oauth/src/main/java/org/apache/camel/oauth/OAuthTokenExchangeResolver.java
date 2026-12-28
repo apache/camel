@@ -94,6 +94,10 @@ final class OAuthTokenExchangeResolver {
                 () -> exchangeToken(config, parameters, subjectToken));
     }
 
+    void invalidateToken(String token) {
+        cache.invalidate(token);
+    }
+
     private static IssuedToken exchangeToken(OAuthClientConfig config, Parameters parameters, String subjectToken) {
         List<NameValuePair> form = new ArrayList<>();
         form.add(new BasicNameValuePair("grant_type", GRANT_TYPE));

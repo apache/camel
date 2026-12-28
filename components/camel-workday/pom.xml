@@ -64,6 +64,11 @@
       <artifactId>camel-mock</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.apache.camel</groupId>
+      <artifactId>camel-oauth</artifactId>
+      <scope>test</scope>
+    </dependency>
 
   </dependencies>
 

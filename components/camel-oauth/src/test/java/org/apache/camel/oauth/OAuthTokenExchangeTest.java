@@ -164,6 +164,17 @@ class OAuthTokenExchangeTest {
         assertEquals(BOB_TOKEN, requests.get(1).get("subject_token"));
     }
 
+    @Test
+    void invalidatedTokenIsExchangedAgainForItsCallerOnly() throws Exception {
+        assertEquals("exchanged-1", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+        assertEquals("exchanged-2", OAuthHelper.resolveOAuthToken(callerExchange(BOB_TOKEN), PROFILE));
+
+        OAuthHelper.invalidateOAuthToken(context, "exchanged-1");
+
+        assertEquals("exchanged-3", OAuthHelper.resolveOAuthToken(callerExchange(ALICE_TOKEN), PROFILE));
+        assertEquals("exchanged-2", OAuthHelper.resolveOAuthToken(callerExchange(BOB_TOKEN), PROFILE));
+    }
+
     @ParameterizedTest
     @MethodSource("profileChanges")
     void profilesThatRequestDifferentTokensDoNotShareThem(String property, String value) throws Exception {

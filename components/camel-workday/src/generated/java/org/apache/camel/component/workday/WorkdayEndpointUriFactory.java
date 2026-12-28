@@ -23,13 +23,14 @@ public class WorkdayEndpointUriFactory extends org.apache.camel.support.componen
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(10);
+        Set<String> props = new HashSet<>(11);
         props.add("clientId");
         props.add("clientSecret");
         props.add("entity");
         props.add("host");
         props.add("httpConnectionManager");
         props.add("lazyStartProducer");
+        props.add("oauthProfile");
         props.add("path");
         props.add("reportFormat");
         props.add("tenant");
