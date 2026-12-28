@@ -86,7 +86,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
-[summary="Calling services, HTTPS, SOAP faults, SOAP and WS-Addressing actions, SOAP headers, attachments, message filters, exposing services",summary-hash=e3b0c442]
+[summary="Calling services, HTTPS, SOAP faults, SOAP and WS-Addressing actions, SOAP headers, attachments, message filters, observability, exposing services",summary-hash=e3b0c442]
 == Usage
 
 [summary="Producer route in Java, XML, YAML; body converts to Source, must be one XML element; CamelSpringWebserviceEndpointUri header",summary-hash=1943420b]
@@ -533,6 +533,128 @@ Spring configuration:
     </property>
 </bean>
 ----
+
+[summary="Producer records soap.client.requests observations with the observationRegistry option; server side on messageReceiverHandlerAdapter",summary-hash=5a1cc52a]
+=== Observability
+
+Spring WS can record SOAP calls as https://docs.micrometer.io/micrometer/reference/observation.html[Micrometer
+observations]. The handlers of the `io.micrometer.observation.ObservationRegistry` that it uses make metrics and tracing
+spans from them.
+
+The producer records nothing by default, also when there is an `ObservationRegistry` in the registry. Set the
+`observationRegistry` option of the component to observe the requests of all endpoints, for example with the registry of
+Spring Boot:
+
+[source,properties]
+----
+camel.component.spring-ws.observation-registry = #bean:observationRegistry
+----
+
+Each request is then a `soap.client.requests` observation, with these low cardinality key values:
+
+[width="100%",cols="25%,75%",options="header"]
+|===
+| Key | Value
+
+| `namespace`, `operation.name` | The namespace and the name of the root element of the payload.
+| `soap.action` | The SOAP action.
+| `protocol` | The scheme of the address, for example `http`.
+| `outcome` | `SUCCESS`, `FAULT` for a SOAP fault, `ERROR` for another failure, for example of the connection, or
+`UNKNOWN` when there is no response.
+| `fault.code` | The code of the SOAP fault.
+| `exception` | The simple name of the exception class.
+|===
+
+A key without a value has the value `none`. The address of the service with its query string (`uri`) and the reason of a
+SOAP fault (`fault.reason`) are high cardinality key values, which only spans have. An `ObservationFilter` of the
+registry can change or remove them. The span of a failed request also has the exception, with the reason of the SOAP fault
+as its message, which such a filter does not remove.
+
+With tracing, Spring WS also sends the trace context as HTTP headers of the request. With
+xref:others:micrometer-observability.adoc[camel-micrometer-observability], the span of Spring WS is in the trace of the
+route, next to the span that Camel makes for the endpoint.
+
+The `observationRegistry` option of the endpoint is for one endpoint, and replaces the one of the component. Set it to
+`ObservationRegistry.NOOP` to record nothing for that endpoint:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:example")
+    .to("spring-ws:http://foo.com/bar?observationRegistry=#myObservationRegistry");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:example"/>
+  <to uri="spring-ws:http://foo.com/bar?observationRegistry=#myObservationRegistry"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:example
+      steps:
+        - to:
+            uri: spring-ws:http://foo.com/bar
+            parameters:
+              observationRegistry: "#myObservationRegistry"
+----
+====
+
+Some requests that work without an observation fail or change with it in Spring WS 5.1.1:
+
+- When the service returns a SOAP 1.1 fault without a `faultcode`, the exchange fails with a `NullPointerException` and
+not with the `SoapFaultClientException`.
+- With tracing, the `MailMessageSender` of Spring WS fails, as it has no message yet when Spring WS adds the trace context.
+- Spring WS reads the payload of the request message before it sends the message. With a `messageFactory` of your own,
+a message whose payload can be read only once is sent with an empty payload.
+
+Camel does not change the observation settings of a `webServiceTemplate` of your own. Call `setObservationRegistry` on
+that template to observe its requests, and `setObservationConvention` to change the name or the key values:
+
+._Java-only: a WebServiceTemplate with an ObservationRegistry_
+[source,java]
+----
+WebServiceTemplate template = new WebServiceTemplate();
+template.setObservationRegistry(observationRegistry);
+context.getRegistry().bind("webServiceTemplate", template);
+----
+
+The requests that a consumer receives are recorded by the message receiver of Spring WS, and not by Camel, as
+`soap.server.requests` observations. Set the `ObservationRegistry` on that receiver. For the `MessageDispatcherServlet`,
+this is the bean with the name `messageReceiverHandlerAdapter`:
+
+._Java-only: Spring beans that observe the requests of the MessageDispatcherServlet_
+[source,java]
+----
+@Bean
+public SaajSoapMessageFactory messageFactory() {
+    return new SaajSoapMessageFactory();
+}
+
+@Bean
+public WebServiceMessageReceiverHandlerAdapter messageReceiverHandlerAdapter(
+        WebServiceMessageFactory messageFactory, ObservationRegistry observationRegistry) {
+    WebServiceMessageReceiverHandlerAdapter adapter = new WebServiceMessageReceiverHandlerAdapter();
+    adapter.setMessageFactory(messageFactory);
+    adapter.setObservationRegistry(observationRegistry);
+    return adapter;
+}
+----
+
+The `namespace` and the `operation.name` of these observations are `none` for the consumers that use a
+`CamelEndpointMapping` or a `WSACamelEndpointMapping`, as Spring WS only gets them from its own endpoint mappings.
 
 [summary="MessageDispatcherServlet in web.xml, CamelEndpointMapping and DefaultWsdl11Definition beans; reply body converted to Source, null gives empty body",summary-hash=cd8f9fe6]
 === Exposing web services

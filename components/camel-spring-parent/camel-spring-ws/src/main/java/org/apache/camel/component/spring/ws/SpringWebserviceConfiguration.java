@@ -19,6 +19,7 @@ package org.apache.camel.component.spring.ws;
 import java.net.URI;
 import java.net.URISyntaxException;
 
+import io.micrometer.observation.ObservationRegistry;
 import org.apache.camel.component.spring.ws.bean.CamelEndpointDispatcher;
 import org.apache.camel.component.spring.ws.bean.CamelSpringWSEndpointMapping;
 import org.apache.camel.component.spring.ws.filter.MessageFilter;
@@ -131,6 +132,13 @@ public class SpringWebserviceConfiguration {
                             + " each attachment of the response to the Camel message under its content id, where it replaces an"
                             + " attachment that the Camel message already has under that id.")
     private boolean allowResponseAttachmentOverride;
+    @UriParam(label = "producer,advanced",
+              description = "The io.micrometer.observation.ObservationRegistry for the requests that the producer sends."
+                            + " Spring-WS records each request as a soap.client.requests observation, from which Micrometer"
+                            + " makes metrics and spans. If not set, the observationRegistry of the component is used. Set it"
+                            + " to ObservationRegistry.NOOP to record nothing when the component has one. Not used with the"
+                            + " webServiceTemplate option, as that template has an ObservationRegistry of its own.")
+    private ObservationRegistry observationRegistry;
 
     /* Consumer configuration */
     @UriPath(label = "consumer", name = "type",
@@ -574,5 +582,20 @@ public class SpringWebserviceConfiguration {
      */
     public void setAllowResponseAttachmentOverride(boolean allowResponseAttachmentOverride) {
         this.allowResponseAttachmentOverride = allowResponseAttachmentOverride;
+    }
+
+    public ObservationRegistry getObservationRegistry() {
+        return observationRegistry;
+    }
+
+    /**
+     * The io.micrometer.observation.ObservationRegistry for the requests that the producer sends. Spring-WS records
+     * each request as a soap.client.requests observation, from which Micrometer makes metrics and spans. If not set,
+     * the observationRegistry of the component is used. Set it to ObservationRegistry.NOOP to record nothing when the
+     * component has one. Not used with the webServiceTemplate option, as that template has an ObservationRegistry of
+     * its own.
+     */
+    public void setObservationRegistry(ObservationRegistry observationRegistry) {
+        this.observationRegistry = observationRegistry;
     }
 }

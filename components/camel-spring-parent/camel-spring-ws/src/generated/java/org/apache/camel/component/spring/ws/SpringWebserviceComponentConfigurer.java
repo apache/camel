@@ -26,6 +26,8 @@ public class SpringWebserviceComponentConfigurer extends PropertyConfigurerSuppo
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
+        case "observationregistry":
+        case "observationRegistry": target.setObservationRegistry(property(camelContext, io.micrometer.observation.ObservationRegistry.class, value)); return true;
         case "useglobalsslcontextparameters":
         case "useGlobalSslContextParameters": target.setUseGlobalSslContextParameters(property(camelContext, boolean.class, value)); return true;
         default: return false;
@@ -41,6 +43,8 @@ public class SpringWebserviceComponentConfigurer extends PropertyConfigurerSuppo
         case "bridgeErrorHandler": return boolean.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
+        case "observationregistry":
+        case "observationRegistry": return io.micrometer.observation.ObservationRegistry.class;
         case "useglobalsslcontextparameters":
         case "useGlobalSslContextParameters": return boolean.class;
         default: return null;
@@ -57,6 +61,8 @@ public class SpringWebserviceComponentConfigurer extends PropertyConfigurerSuppo
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
+        case "observationregistry":
+        case "observationRegistry": return target.getObservationRegistry();
         case "useglobalsslcontextparameters":
         case "useGlobalSslContextParameters": return target.isUseGlobalSslContextParameters();
         default: return null;

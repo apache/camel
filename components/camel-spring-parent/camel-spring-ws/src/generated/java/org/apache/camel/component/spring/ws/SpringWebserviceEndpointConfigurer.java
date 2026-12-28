@@ -51,6 +51,8 @@ public class SpringWebserviceEndpointConfigurer extends PropertyConfigurerSuppor
         case "messageIdStrategy": target.getConfiguration().setMessageIdStrategy(property(camelContext, org.springframework.ws.soap.addressing.messageid.MessageIdStrategy.class, value)); return true;
         case "messagesender":
         case "messageSender": target.getConfiguration().setMessageSender(property(camelContext, org.springframework.ws.transport.WebServiceMessageSender.class, value)); return true;
+        case "observationregistry":
+        case "observationRegistry": target.getConfiguration().setObservationRegistry(property(camelContext, io.micrometer.observation.ObservationRegistry.class, value)); return true;
         case "outputaction":
         case "outputAction": target.getConfiguration().setOutputAction(property(camelContext, java.net.URI.class, value)); return true;
         case "replyto":
@@ -102,6 +104,8 @@ public class SpringWebserviceEndpointConfigurer extends PropertyConfigurerSuppor
         case "messageIdStrategy": return org.springframework.ws.soap.addressing.messageid.MessageIdStrategy.class;
         case "messagesender":
         case "messageSender": return org.springframework.ws.transport.WebServiceMessageSender.class;
+        case "observationregistry":
+        case "observationRegistry": return io.micrometer.observation.ObservationRegistry.class;
         case "outputaction":
         case "outputAction": return java.net.URI.class;
         case "replyto":
@@ -154,6 +158,8 @@ public class SpringWebserviceEndpointConfigurer extends PropertyConfigurerSuppor
         case "messageIdStrategy": return target.getConfiguration().getMessageIdStrategy();
         case "messagesender":
         case "messageSender": return target.getConfiguration().getMessageSender();
+        case "observationregistry":
+        case "observationRegistry": return target.getConfiguration().getObservationRegistry();
         case "outputaction":
         case "outputAction": return target.getConfiguration().getOutputAction();
         case "replyto":

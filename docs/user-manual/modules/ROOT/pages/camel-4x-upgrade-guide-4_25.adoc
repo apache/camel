@@ -5838,6 +5838,14 @@ Camel uses Spring WS 5.1.1 (Spring Boot 4.2.1). The `spring-ws` producer now fai
 `onException` and the error handler of the route then apply, including redelivery. Before, the exchange completed without
 an error and without a response. Error responses without content and with another content type already failed the exchange.
 
+=== camel-spring-ws - the producer can record Micrometer observations
+
+[.upgrade-impact-info]#Good to know#
+
+With the new `observationRegistry` option of the component or the endpoint, Spring WS records each request of the
+producer as a `soap.client.requests` observation, for metrics and tracing. Without the option nothing changes: an
+`ObservationRegistry` in the registry, such as the one of Spring Boot, is not used by default.
+
 === camel-sql - a dynamic uri keeps the expression parameters of the query
 
 [.upgrade-impact-breaking]#Breaking#
