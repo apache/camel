@@ -149,7 +149,10 @@ public class CxfRsInvoker extends JAXRSInvoker {
                         cxfExchange.put(SUSPENDED, Boolean.FALSE);
                         org.apache.camel.Exchange camelExchange = (org.apache.camel.Exchange) continuation.getObject();
                         camelExchange
-                                .setException(new ExchangeTimedOutException(camelExchange, endpoint.getContinuationTimeout()));
+                                .setException(new ExchangeTimedOutException(
+                                        camelExchange, endpoint.getContinuationTimeout(),
+                                        "to the continuationTimeout of the cxfrs consumer: set continuationTimeout"
+                                                                                          + " on the endpoint (0 for no timeout)"));
                         try {
                             Object result = returnResponse(cxfExchange, camelExchange);
                             // detach so UnitOfWorkCloserInterceptor won't close UoW;
