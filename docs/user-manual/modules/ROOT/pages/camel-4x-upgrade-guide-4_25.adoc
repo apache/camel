@@ -3203,6 +3203,18 @@ set on the component must therefore be thread-safe. An endpoint `cookieStore` st
 `bridgeEndpoint` or a `cookieHandler` still keeps no cookies, and without a component `cookieStore` each endpoint keeps
 its own store as before.
 
+=== camel-http - toD applies the timeout options
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `toD` that camel-http optimizes ignored the `connectTimeout`, `soTimeout`, `responseTimeout` and
+`connectionRequestTimeout` options of its uri, and sent them to the server as query parameters. They now configure the
+endpoint, as with `to`, and are not sent. So a call that took longer than such a timeout, and succeeded before, now fails
+with a `SocketTimeoutException` (`responseTimeout` and `soTimeout`). `httpBinding`, `httpMethodRestrict` and
+`muteException`, which have no effect on this producer, are no longer sent to the server either. The optimization is
+enabled by default: see the section "Using optimized components with toD" of the xref:components:eips:toD-eip.adoc[toD
+EIP].
+
 === camel-http, camel-netty-http, camel-vertx-http - optimized toD keeps percent-encoded characters of the path
 
 [.upgrade-impact-behavior]#Behavior change#
