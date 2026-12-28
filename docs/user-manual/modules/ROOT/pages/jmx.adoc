@@ -3,7 +3,7 @@
 Camel has optional support for JMX management, which is
 part of the `camel-management` and `camel-management-api` JARs.
 
-[summary="camel-management on the classpath registers MBeans in the MBeanServer; managed types CamelContext, Component, Consumer, Endpoint, Route, Processor",summary-hash=e78a24af]
+[summary="camel-management on the classpath registers MBeans in the MBeanServer; managed types CamelContext, Component, Consumer, Endpoint, Route, Processor",summary-hash=dc508861]
 == Using JMX to manage Apache Camel
 
 The JMX instrumentation agent is enabled in Camel when the `camel-management`

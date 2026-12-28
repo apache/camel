@@ -434,7 +434,7 @@ http://cxf.apache.org/docs/jax-rs.html[CXF JAXRS front end]:
 * the http://cxf.apache.org/docs/jax-rs-client-api.html#JAX-RSClientAPI-Proxy-basedAPI[proxy-based client API], with
 `httpClientAPI=false` or the message header `CamelCxfRsUsingHttpAPI` set to `false`.
 
-[summary="CamelHttpPath and CamelHttpMethod (default POST); CamelCxfRsResponseClass; body as entity; query parameters from URI or CamelCxfRsQueryMap",summary-hash=b92d70e2]
+[summary="CamelHttpPath and CamelHttpMethod (default POST); CamelCxfRsResponseClass; body as entity; query parameters from URI or CamelCxfRsQueryMap",summary-hash=d894414b]
 ==== HTTP centric client API
 
 You need to specify the

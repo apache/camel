@@ -55,7 +55,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
-[summary="Route to dataset-test:file://data/expectedOutput?noop=true in Java, XML and YAML; MockEndpoint.assertIsSatisfied does the assertions",summary-hash=de08a4c1]
+[summary="Route to dataset-test:file://data/expectedOutput?noop=true in Java, XML and YAML; MockEndpoint.assertIsSatisfied does the assertions",summary-hash=152116ff]
 == Example
 
 For example, you could write a test case as follows:

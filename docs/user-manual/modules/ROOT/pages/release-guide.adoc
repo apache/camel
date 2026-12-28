@@ -472,6 +472,14 @@ signs them, and imports them as `apache-camel-<version>-sbom.json` and `.xml`:
 * The script clones `camel-website` into a temporary folder and copies the schemas into it. Then review, commit and
 push the changes with the commands it prints.
 
+. Request the Javadoc of the release on https://www.javadoc.io[javadoc.io], when it is the newest Camel version (not a patch
+release of an older LTS line). The docs link to `latest` there, and javadoc.io only builds a version when someone requests it:
++
+* The release must be available from https://repo1.maven.org/maven2/org/apache/camel/camel-api/[Maven Central].
+* Open `\https://www.javadoc.io/versions/org.apache.camel/<module>` for each of the modules the docs link to: `camel-api`,
+`camel-support`, `camel-core-model`, `camel-core-processor`, `camel-management`, `camel-mock` and `camel-dataset`.
+* Click *Sync from Maven*, select the version, and click *Upload selected*. You do not need an account.
+
 . Merge the release branch back into its base branch (for example, merge `release/4.22.3` into `camel-4.22.x`):
 
   git checkout BASE_BRANCH

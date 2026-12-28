@@ -64,7 +64,7 @@ known at runtime (Java erases generics), so a converter from `List<A>` to `List<
 `getBody(List.class)` returns the list as it is, with the old elements.
 Convert the elements in a xref:processor.adoc[Processor] or a xref:bean-integration.adoc[bean] instead.
 
-[summary="The TypeConverter interface and its convertTo(type, exchange, value) method; converters from camel-core and components",summary-hash=90d4dcd3]
+[summary="The TypeConverter interface and its convertTo(type, exchange, value) method; converters from camel-core and components",summary-hash=d7999e13]
 == How Type Conversion works
 
 The type conversion strategy is defined by the

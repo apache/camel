@@ -253,7 +253,7 @@ YAML::
 ----
 ====
 
-[summary="Simple && and || in every DSL; PredicateBuilder and, or, isNull, isEqualTo, startsWith, in, regex; mixing languages such as XPath and Simple",summary-hash=69820b65]
+[summary="Simple && and || in every DSL; PredicateBuilder and, or, isNull, isEqualTo, startsWith, in, regex; mixing languages such as XPath and Simple",summary-hash=a24ef08c]
 == Compound Predicates
 
 You can also create compound predicates using boolean operators such as

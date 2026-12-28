@@ -26,7 +26,7 @@ both as a source of messages and as a way to assert that the data set is receive
 
 Camel will use the xref:log-component.adoc[throughput logger] when sending the dataset.
 
-[summary="dataset:name looks up a DataSet bean in the Registry; DataSetSupport base class, SimpleDataSet, ListDataSet and FileDataSet; options tables",summary-hash=cfb9c074]
+[summary="dataset:name looks up a DataSet bean in the Registry; DataSetSupport base class, SimpleDataSet, ListDataSet and FileDataSet; options tables",summary-hash=4d5a47e9]
 == URI format
 
 ----

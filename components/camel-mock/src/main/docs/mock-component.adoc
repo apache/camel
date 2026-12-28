@@ -170,7 +170,7 @@ resultEndpoint.expectedMessageCount(2);
 resultEndpoint.assertIsSatisfied();
 ----
 
-[summary="expectedMessageCount, expectedMinimumMessageCount, expectedBodiesReceived, expectedHeaderReceived, expectsAscending, expectsNoDuplicates",summary-hash=22938bb8]
+[summary="expectedMessageCount, expectedMinimumMessageCount, expectedBodiesReceived, expectedHeaderReceived, expectsAscending, expectsNoDuplicates",summary-hash=09276edd]
 === Setting expectations
 
 You can see from the Javadoc of

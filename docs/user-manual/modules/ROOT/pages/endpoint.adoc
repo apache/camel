@@ -586,7 +586,7 @@ YAML::
 ====
 
 
-[summary="Endpoint methods createProducer(), createConsumer() for an Event Driven Consumer, and createPollingConsumer() for a Polling Consumer",summary-hash=8ae00262]
+[summary="Endpoint methods createProducer(), createConsumer() for an Event Driven Consumer, and createPollingConsumer() for a Polling Consumer",summary-hash=f93bb6fd]
 == Java Endpoint API
 
 You will almost never have the need for creating endpoints manually via Java API.
