@@ -4907,6 +4907,20 @@ A route that connects to a local server that does not use TLS, such as Pinecone 
 explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
 unaffected: it still uses the scheme of the `host` option.
 
+=== camel-platform-http - the QUERY method of RFC 10008
+
+[.upgrade-impact-info]#Good to know#
+
+A consumer can now be restricted to the HTTP QUERY method (https://www.rfc-editor.org/rfc/rfc10008.html[RFC 10008]), a
+safe and idempotent request with a body, with `httpMethodRestrict=QUERY`. Before, this failed the route at startup.
+
+Existing routes answer the same requests as before. With `camel-platform-http-vertx`, a route without
+`httpMethodRestrict` accepts any method, so it already got a QUERY. By default, a QUERY with a form as its body is still
+answered with a 500 response there.
+
+`Method.QUERY` is a new constant, so `Method.values()` has one more method, and code that builds an `httpMethodRestrict`
+from it now allows QUERY too. `Method.getAll()` still returns the nine methods from before.
+
 === camel-platform-http-jolokia - Jolokia 2.7 calls the MBean server as the principal jolokia
 
 [.upgrade-impact-breaking]#Breaking#

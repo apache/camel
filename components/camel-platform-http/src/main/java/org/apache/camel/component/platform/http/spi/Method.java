@@ -35,18 +35,28 @@ public enum Method {
     TRACE,
     OPTIONS,
     CONNECT,
-    PATCH;
+    PATCH,
+    /**
+     * A safe and idempotent request with a body (RFC 10008).
+     */
+    QUERY;
 
-    private static final Set<Method> ALL = Collections.unmodifiableSet(EnumSet.allOf(Method.class));
+    private static final Set<Method> ALL = Collections.unmodifiableSet(EnumSet.complementOf(EnumSet.of(QUERY)));
 
+    /**
+     * The methods of a consumer without a restriction, which {@link #parseList(String)} returns for {@code all}.
+     * {@link #QUERY}, which was added later, is not one of them: an engine that serves each of these methods keeps
+     * serving the same methods, and a list of these methods is still no restriction. An engine that does not check the
+     * method when there is no restriction, such as camel-platform-http-vertx, serves a QUERY too.
+     */
     public static Set<Method> getAll() {
         return ALL;
     }
 
     /**
      * Parse the given comma separated {@code methodList} to a {@link Set} of {@link Method}s. Each entry is trimmed and
-     * compared ignoring case, and empty entries are ignored. If {@code methodList} is {@code null} or lists
-     * {@code all}, returns {@link #ALL}.
+     * compared ignoring case, and empty entries are ignored. If {@code methodList} is {@code null} or lists {@code all}
+     * or each of the methods of {@link #getAll()}, returns {@link #getAll()}.
      *
      * @param  methodList               a comma separated list of HTTP method names.
      * @return                          a {@link Set} of {@link Method}s
@@ -62,7 +72,7 @@ public enum Method {
         for (String name : names) {
             result.add(Method.valueOf(name));
         }
-        if (ALL.equals(result)) {
+        if (result.containsAll(ALL)) {
             return ALL;
         } else if (result.size() == 1) {
             return Collections.singleton(result.iterator().next());
