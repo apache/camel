@@ -25,7 +25,7 @@ public class HttpEndpointUriFactory extends org.apache.camel.support.component.E
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(71);
+        Set<String> props = new HashSet<>(75);
         props.add("authBearerToken");
         props.add("authDomain");
         props.add("authHost");
@@ -37,7 +37,9 @@ public class HttpEndpointUriFactory extends org.apache.camel.support.component.E
         props.add("clearExpiredCookies");
         props.add("clientBuilder");
         props.add("clientConnectionManager");
+        props.add("connectTimeout");
         props.add("connectionClose");
+        props.add("connectionRequestTimeout");
         props.add("connectionsPerRoute");
         props.add("contentTypeCharsetEnabled");
         props.add("cookieHandler");
@@ -89,9 +91,11 @@ public class HttpEndpointUriFactory extends org.apache.camel.support.component.E
         props.add("proxyAuthUsername");
         props.add("proxyHost");
         props.add("proxyPort");
+        props.add("responseTimeout");
         props.add("skipControlHeaders");
         props.add("skipRequestHeaders");
         props.add("skipResponseHeaders");
+        props.add("soTimeout");
         props.add("sslContextParameters");
         props.add("throwExceptionOnFailure");
         props.add("useSystemProperties");
