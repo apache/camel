@@ -39,7 +39,9 @@ public class RouteOneInputAllowedTest extends ContextTestSupport {
                         from("direct:a").from("direct:b").to("mock:ab");
                     }
                 }));
-        assertEquals("Only one input is allowed per route. Cannot accept input: From[direct:b]", exception.getMessage());
+        assertEquals("Only one input is allowed per route. Cannot accept input: From[direct:b]."
+                     + " Use a second route for it, and join the two routes with direct:",
+                exception.getMessage());
     }
 
 }

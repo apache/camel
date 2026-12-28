@@ -626,7 +626,9 @@ public abstract class ProcessorReifier<T extends ProcessorDefinition<?>> extends
         }
 
         if (children == null && mandatory) {
-            throw new IllegalArgumentException("Definition has no children on " + definition);
+            String name = definition.getShortName();
+            throw new IllegalArgumentException(
+                    name + " has no steps: add at least one step inside the block (in Java DSL before .end()): " + definition);
         }
         return children;
     }

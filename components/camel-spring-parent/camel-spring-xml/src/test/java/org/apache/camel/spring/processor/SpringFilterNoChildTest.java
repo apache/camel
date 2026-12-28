@@ -38,7 +38,9 @@ public class SpringFilterNoChildTest extends SpringTestSupport {
         });
         FailedToCreateRouteException cause = assertIsInstanceOf(FailedToCreateRouteException.class, e);
         IllegalArgumentException iae = assertIsInstanceOf(IllegalArgumentException.class, cause.getCause());
-        assertEquals("Definition has no children on Filter[xpath{$foo = 'bar'} -> []]", iae.getMessage());
+        assertEquals("filter has no steps: add at least one step inside the block (in Java DSL before .end()):"
+                     + " Filter[xpath{$foo = 'bar'} -> []]",
+                iae.getMessage());
         return null;
     }
 

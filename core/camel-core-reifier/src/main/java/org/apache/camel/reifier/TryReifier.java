@@ -37,7 +37,8 @@ public class TryReifier extends ProcessorReifier<TryDefinition> {
     public Processor createProcessor() throws Exception {
         Processor tryProcessor = createOutputsProcessor(definition.getOutputsWithoutCatches());
         if (tryProcessor == null) {
-            throw new IllegalArgumentException("Definition has no children on " + this);
+            throw new IllegalArgumentException(
+                    "doTry has no steps: add at least one step inside the block, before doCatch or doFinally: " + definition);
         }
 
         List<Processor> catchProcessors = new ArrayList<>();
