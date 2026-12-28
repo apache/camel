@@ -510,6 +510,122 @@ class ExporterCopySourceFilesTest {
         return settings;
     }
 
+    /**
+     * CAMEL-28975: the files in subfolders that a route refers to by their path are exported with their folder, and so
+     * are the files that these refer to. Other files in subfolders are not exported.
+     */
+    @Test
+    void shouldExportTheFilesInSubfoldersThatTheRoutesUse() throws Exception {
+        Path route = write("app/hello.camel.yaml", """
+                # not used: map/comment.groovy
+                - rest:
+                    openApi:
+                      specification: api/openapi.yaml
+                - route:
+                    from:
+                      uri: direct:hello
+                      steps:
+                        - transform:
+                            groovy: "resource:classpath:map/hello.groovy"
+                        - to:
+                            uri: xslt
+                            parameters:
+                              resourceUri: xsl/a.xsl
+                        - to: "velocity:mail/hello.html?contentCache=true"
+                        - to: "file:data/in.txt"
+                """);
+        Path readme = write("app/README.md", "see map/unused.groovy");
+        write("app/map/hello.groovy", "'hello'");
+        write("app/map/comment.groovy", "'comment'");
+        write("app/map/unused.groovy", "'unused'");
+        write("app/api/openapi.yaml", "schema:\n  $ref: 'types.yaml#/Hello'\n");
+        write("app/api/types.yaml", "Hello:\n  type: string\n");
+        write("app/xsl/a.xsl", "<xsl:include href=\"inc/b.xsl\"/>");
+        write("app/xsl/inc/b.xsl", "<xsl:import href=\"../c.xsl\"/>");
+        write("app/xsl/c.xsl", "<c/>");
+        write("app/mail/hello.html", "<p>hello</p>");
+        write("app/data/in.txt", "in");
+        Path settings = write(".camel-jbang-run.properties",
+                "camel.main.routesIncludePattern=file:" + propertyPath(route) + "\n"
+                                                             + "camel.jbang.classpathFiles=" + propertyPath(readme) + "\n");
+
+        assertThat(exportedResources(settings)).containsExactlyInAnyOrder("README.md", "camel/hello.camel.yaml",
+                "map/hello.groovy", "api/openapi.yaml", "api/types.yaml", "xsl/a.xsl", "xsl/inc/b.xsl", "xsl/c.xsl",
+                "mail/hello.html");
+    }
+
+    /**
+     * CAMEL-28975: a file in a subfolder that is given to the export keeps its folder when a route refers to it with
+     * the folder, else it is exported by its name.
+     */
+    @Test
+    void shouldKeepTheFolderOfAGivenFileThatTheRoutesUse() throws Exception {
+        Path route = write("app/hello.camel.yaml", """
+                - route:
+                    from:
+                      uri: direct:hello
+                      steps:
+                        - transform:
+                            groovy: "resource:classpath:map/hello.groovy"
+                        - to: "velocity:hello.vm"
+                        - to: "json-validator:schema/hello.json"
+                """);
+        Path groovy = write("app/map/hello.groovy", "'hello'");
+        Path compiled = write("app/src/Greeting.groovy", "class Greeting {}");
+        Path template = write("app/mail/hello.vm", "hello");
+        Path schema = write("app/schema/hello.json", "{}");
+        Path settings = write(".camel-jbang-run.properties",
+                "camel.main.routesIncludePattern=file:" + propertyPath(route) + "\n"
+                                                             + "camel.jbang.groovyFiles=file:" + propertyPath(groovy)
+                                                             + ",file:" + propertyPath(compiled) + "\n"
+                                                             + "camel.jbang.classpathFiles=" + propertyPath(template)
+                                                             + "," + propertyPath(schema) + "\n");
+
+        assertThat(exportedResources(settings)).containsExactlyInAnyOrder("camel/hello.camel.yaml", "map/hello.groovy",
+                "camel-groovy/Greeting.groovy", "hello.vm", "schema/hello.json");
+    }
+
+    /**
+     * CAMEL-28975: a route given from a subfolder is exported without that folder, and so is a file next to it that it
+     * refers to by its name.
+     */
+    @Test
+    void shouldNotKeepTheFolderOfAGivenRouteForTheFilesNextToIt() throws Exception {
+        Path route = write("app/routes/hello.camel.yaml", """
+                - route:
+                    from:
+                      uri: direct:hello
+                      steps:
+                        - to: "velocity:hello.vm"
+                """);
+        Path template = write("app/routes/hello.vm", "hello");
+        Path settings = write(".camel-jbang-run.properties",
+                "camel.main.routesIncludePattern=file:" + propertyPath(route) + "\n"
+                                                             + "camel.jbang.classpathFiles=" + propertyPath(template)
+                                                             + "\n");
+
+        assertThat(exportedResources(settings)).containsExactlyInAnyOrder("camel/hello.camel.yaml", "hello.vm");
+    }
+
+    private Path write(String name, String content) throws IOException {
+        Path file = tempDir.resolve(name);
+        Files.createDirectories(file.getParent());
+        return Files.writeString(file, content);
+    }
+
+    /** The files in src/main/resources of an export of the integration in the directory app. */
+    private List<String> exportedResources(Path settings) throws Exception {
+        TestableExport cmd = new TestableExport();
+        cmd.request.baseDir = tempDir.resolve("app");
+        Path build = tempDir.resolve("build");
+        runCopySourceFiles(cmd, settings, build);
+        Path resources = build.resolve("src/main/resources");
+        try (var files = Files.walk(resources)) {
+            return files.filter(Files::isRegularFile).map(f -> resources.relativize(f).toString().replace('\\', '/'))
+                    .filter(f -> !f.equals("log4j2.properties")).toList();
+        }
+    }
+
     private void runCopySourceFiles(TestableExport cmd, Path settings, Path build) throws Exception {
         Path srcRoot = Files.createDirectories(build.resolve("src/main/java"));
         Path srcResources = Files.createDirectories(build.resolve("src/main/resources"));
